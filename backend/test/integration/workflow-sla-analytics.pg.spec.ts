@@ -50,7 +50,7 @@ describePg('Workflow SLA and analytics from approval_steps', () => {
       notifications as any,
       ds,
     ),
-    analytics: new WorkflowAnalyticsService(ds.getRepository(WorkflowApproval)),
+    analytics: new WorkflowAnalyticsService(ds.getRepository(WorkflowApproval), ds),
     tasks: new UserTaskService(ds.getRepository(WorkflowApproval), approvals),
   });
 
@@ -193,6 +193,30 @@ describePg('Workflow SLA and analytics from approval_steps', () => {
 
     const b = await as(B, 'mgr', () => analytics.getWorkflowMetrics());
     expect(b).toMatchObject({ totalWorkflows: 1, pendingWorkflows: 1 });
+  });
+
+  it('reports approvals and names their approvers, per company', async () => {
+    for (const [company, firstName] of [
+      [A, 'Asha'],
+      [B, 'Bela'],
+    ]) {
+      await ds.query(
+        `INSERT INTO hr_employees ("companyId", "employeeCode", "firstName", "lastName") VALUES ($1, 'mgr', $2, 'Rao')`,
+        [company, firstName],
+      );
+    }
+    const { analytics } = services();
+    const a = await as(A, 'mgr', () => analytics.getApprovalReport(30));
+    expect(a.summary).toMatchObject({ total: 3, onTime: 1, breached: 2 });
+    expect(a.waiting).toEqual({ open: 2, approaching: 0, overdue: 1 });
+    expect(a.approvers.map((p) => p.approverName)).toEqual(['Asha Rao', 'fin']);
+
+    // Older than the period, but still waiting.
+    const b = await as(B, 'mgr', () => analytics.getApprovalReport(1));
+    expect(b.summary.total).toBe(0);
+    expect(b.waiting).toEqual({ open: 1, approaching: 0, overdue: 1 });
+    const b30 = await as(B, 'mgr', () => analytics.getApprovalReport(30));
+    expect(b30.approvers.map((p) => p.approverName)).toEqual(['Bela Rao']);
   });
 
   it('sends each SLA escalation once and records it on the step', async () => {

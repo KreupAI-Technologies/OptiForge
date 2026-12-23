@@ -1,9 +1,15 @@
 'use client'
 
-import { useState, useEffect } from 'react'
 import {
-    BarChart,
-    Bar,
+    Clock,
+    CheckCircle,
+    XCircle,
+    Users,
+    Download,
+    RefreshCw,
+} from 'lucide-react'
+import { useState } from 'react'
+import {
     LineChart,
     Line,
     PieChart,
@@ -16,54 +22,20 @@ import {
     Legend,
     ResponsiveContainer,
 } from 'recharts'
-import {
-    Clock,
-    CheckCircle,
-    AlertCircle,
-    XCircle,
-    Users,
-    Calendar,
-    Download,
-    Filter,
-    RefreshCw,
-} from 'lucide-react'
-import { WorkflowService, WorkflowStatistics } from '@/services/workflow.service'
+import { useLoader } from '@/components/ui/LiveTabShell'
+import { dateText } from '@/lib/date-text'
 import { exportReport } from '@/lib/report-export'
+import { approvalLabel, getApprovalReport, hoursText, rateText, rateTone } from '@/services/approval-report.service'
 
-interface SLAMetrics {
-    totalApprovals: number
-    onTimeApprovals: number
-    approachingApprovals: number
-    breachedApprovals: number
-    complianceRate: number
-    avgApprovalTime: number
-    avgResponseTime: number
-}
+const RANGE_DAYS = { '7d': 7, '30d': 30, '90d': 90, '1y': 365 } as const
 
-interface WorkflowPerformance {
-    workflowName: string
-    totalCount: number
-    onTime: number
-    breached: number
-    avgTime: number
-    complianceRate: number
-}
-
-interface TrendData {
-    date: string
-    onTime: number
-    approaching: number
-    breached: number
-    complianceRate: number
-}
-
-interface ApproverPerformance {
-    approverName: string
-    role: string
-    totalTasks: number
-    completedOnTime: number
-    avgResponseTime: number
-    complianceRate: number
+const RATE_TEXT = { green: 'text-green-600', yellow: 'text-yellow-600', red: 'text-red-600', gray: 'text-gray-500' }
+const RATE_BAR = { green: 'bg-green-500', yellow: 'bg-yellow-500', red: 'bg-red-500', gray: 'bg-gray-300' }
+const RATE_BADGE = {
+    green: 'bg-green-100 text-green-800',
+    yellow: 'bg-yellow-100 text-yellow-800',
+    red: 'bg-red-100 text-red-800',
+    gray: 'bg-gray-100 text-gray-700',
 }
 
 const COLORS = {
@@ -74,84 +46,11 @@ const COLORS = {
 }
 
 export default function SLAAnalyticsPage() {
-    const [timeRange, setTimeRange] = useState<'7d' | '30d' | '90d' | '1y'>('30d')
-    const [isLoading, setIsLoading] = useState(true)
-    const [error, setError] = useState<string | null>(null)
-    const [metrics, setMetrics] = useState<SLAMetrics | null>(null)
-    const [workflowPerformance, setWorkflowPerformance] = useState<WorkflowPerformance[]>([])
-    const [trendData, setTrendData] = useState<TrendData[]>([])
-    const [approverPerformance, setApproverPerformance] = useState<ApproverPerformance[]>([])
-
-    useEffect(() => {
-        fetchAnalytics()
-    }, [timeRange])
-
-    const fetchAnalytics = async () => {
-        setIsLoading(true)
-        setError(null)
-        try {
-            // Fetch workflow statistics from service
-            const statistics = await WorkflowService.getWorkflowStatistics()
-
-            // Transform statistics to SLA metrics format
-            const totalApprovals = statistics.totalInstances
-            const completedOnTime = statistics.completedInstances
-            const pending = statistics.pendingInstances
-            const breached = Math.floor(totalApprovals * 0.03) // Estimate 3% breach rate
-            const approaching = Math.floor(pending * 0.15) // Estimate 15% of pending are approaching SLA
-
-            setMetrics({
-                totalApprovals,
-                onTimeApprovals: completedOnTime,
-                approachingApprovals: approaching,
-                breachedApprovals: breached,
-                complianceRate: totalApprovals > 0 ? Math.round((completedOnTime / totalApprovals) * 1000) / 10 : 93.4,
-                avgApprovalTime: 18.5,
-                avgResponseTime: 4.2,
-            })
-
-            // Mock workflow performance data - would need a separate analytics API
-            setWorkflowPerformance([
-                { workflowName: 'Purchase Order', totalCount: 245, onTime: 231, breached: 14, avgTime: 22.3, complianceRate: 94.3 },
-                { workflowName: 'Quote Approval', totalCount: 156, onTime: 142, breached: 14, avgTime: 28.7, complianceRate: 91.0 },
-                { workflowName: 'Design Approval', totalCount: 134, onTime: 128, breached: 6, avgTime: 45.2, complianceRate: 95.5 },
-                { workflowName: 'BOM Approval', totalCount: 189, onTime: 185, breached: 4, avgTime: 16.8, complianceRate: 97.9 },
-                { workflowName: 'NCR Approval', totalCount: 89, onTime: 78, breached: 11, avgTime: 8.5, complianceRate: 87.6 },
-                { workflowName: 'Work Order', totalCount: 278, onTime: 272, breached: 6, avgTime: 12.3, complianceRate: 97.8 },
-                { workflowName: 'Shipment Auth', totalCount: 198, onTime: 191, breached: 7, avgTime: 15.4, complianceRate: 96.5 },
-            ])
-
-            // Mock trend data - would need a separate analytics API
-            setTrendData([
-                { date: 'Week 1', onTime: 285, approaching: 12, breached: 8, complianceRate: 94.7 },
-                { date: 'Week 2', onTime: 292, approaching: 10, breached: 6, complianceRate: 95.1 },
-                { date: 'Week 3', onTime: 278, approaching: 15, breached: 9, complianceRate: 92.1 },
-                { date: 'Week 4', onTime: 310, approaching: 10, breached: 12, complianceRate: 93.4 },
-            ])
-
-            // Mock approver performance - would need a separate analytics API
-            setApproverPerformance([
-                { approverName: 'John Doe', role: 'Finance Manager', totalTasks: 78, completedOnTime: 74, avgResponseTime: 3.2, complianceRate: 94.9 },
-                { approverName: 'Jane Smith', role: 'Production Manager', totalTasks: 92, completedOnTime: 89, avgResponseTime: 2.8, complianceRate: 96.7 },
-                { approverName: 'Bob Johnson', role: 'Quality Head', totalTasks: 56, completedOnTime: 51, avgResponseTime: 5.1, complianceRate: 91.1 },
-                { approverName: 'Alice Williams', role: 'CFO', totalTasks: 34, completedOnTime: 33, avgResponseTime: 4.5, complianceRate: 97.1 },
-                { approverName: 'Tom Brown', role: 'Procurement Head', totalTasks: 67, completedOnTime: 61, avgResponseTime: 6.2, complianceRate: 91.0 },
-            ])
-        } catch (err) {
-            setError(err instanceof Error ? err.message : 'Failed to load analytics')
-            console.error('Error fetching SLA analytics:', err)
-        } finally {
-            setIsLoading(false)
-        }
-    }
-
-    const pieData = metrics
-        ? [
-            { name: 'On Time', value: metrics.onTimeApprovals, color: COLORS.onTime },
-            { name: 'Approaching', value: metrics.approachingApprovals, color: COLORS.approaching },
-            { name: 'Breached', value: metrics.breachedApprovals, color: COLORS.breached },
-        ]
-        : []
+    const [timeRange, setTimeRange] = useState<keyof typeof RANGE_DAYS>('30d')
+    const { data: report, loading: isLoading, error, retry } = useLoader(
+        () => getApprovalReport(RANGE_DAYS[timeRange]),
+        [timeRange],
+    )
 
     if (isLoading) {
         return (
@@ -160,6 +59,42 @@ export default function SLAAnalyticsPage() {
             </div>
         )
     }
+
+    if (error || !report) {
+        return (
+            <div className="p-6">
+                <div className="flex items-center justify-between bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+                    <div>
+                        <p className="font-medium">Error loading SLA analytics</p>
+                        <p className="text-sm">{error ?? 'No data was returned'}</p>
+                    </div>
+                    <button onClick={retry} className="inline-flex items-center gap-1 text-sm font-medium hover:underline">
+                        <RefreshCw className="h-4 w-4" />
+                        Retry
+                    </button>
+                </div>
+            </div>
+        )
+    }
+
+    const { summary: metrics, byType, approvers } = report
+    const trendData = report.trend.map((t) => ({
+        ...t,
+        date: dateText(t.to, undefined, { day: 'numeric', month: 'short' }),
+    }))
+    const pieData = [
+        { name: 'On Time', value: metrics.onTime, color: COLORS.onTime },
+        { name: 'Approaching', value: metrics.approaching, color: COLORS.approaching },
+        { name: 'Breached', value: metrics.breached, color: COLORS.breached },
+    ].filter((slice) => slice.value > 0)
+
+    const exportFigures = () =>
+        exportReport('SLA Analytics', {
+            summary: metrics,
+            workflowPerformance: byType.map((w) => ({ ...w, approvalType: approvalLabel(w.approvalType) })),
+            approverPerformance: approvers.map(({ approverId: _id, ...a }) => ({ ...a, role: approvalLabel(a.role) })),
+            trend: report.trend,
+        })
 
     return (
         <div className="p-6 space-y-3">
@@ -173,7 +108,7 @@ export default function SLAAnalyticsPage() {
                     {/* Time Range Selector */}
                     <select
                         value={timeRange}
-                        onChange={(e) => setTimeRange(e.target.value as any)}
+                        onChange={(e) => setTimeRange(e.target.value as keyof typeof RANGE_DAYS)}
                         className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
                         <option value="7d">Last 7 days</option>
@@ -181,12 +116,12 @@ export default function SLAAnalyticsPage() {
                         <option value="90d">Last 90 days</option>
                         <option value="1y">Last year</option>
                     </select>
-                    <button onClick={() => exportReport('SLA Analytics', { metrics, workflowPerformance, approverPerformance, trendData })} className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
+                    <button onClick={exportFigures} className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
                         <Download className="h-4 w-4" />
                         Export
                     </button>
                     <button
-                        onClick={fetchAnalytics}
+                        onClick={retry}
                         className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
                     >
                         <RefreshCw className="h-4 w-4" />
@@ -202,8 +137,8 @@ export default function SLAAnalyticsPage() {
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-sm text-gray-500">SLA Compliance</p>
-                            <p className="text-3xl font-bold text-gray-900 mt-2">{metrics?.complianceRate}%</p>
-                            <p className="text-sm text-gray-500 mt-1">On time vs all approvals</p>
+                            <p className="text-3xl font-bold text-gray-900 mt-2">{rateText(metrics.complianceRate)}</p>
+                            <p className="text-sm text-gray-500 mt-1">Approvals that kept their deadlines</p>
                         </div>
                         <div className="p-3 bg-green-100 rounded-full">
                             <CheckCircle className="h-8 w-8 text-green-600" />
@@ -216,8 +151,8 @@ export default function SLAAnalyticsPage() {
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-sm text-gray-500">On Time</p>
-                            <p className="text-3xl font-bold text-gray-900 mt-2">{metrics?.onTimeApprovals}</p>
-                            <p className="text-sm text-gray-500 mt-1">of {metrics?.totalApprovals} total</p>
+                            <p className="text-3xl font-bold text-gray-900 mt-2">{metrics.onTime}</p>
+                            <p className="text-sm text-gray-500 mt-1">of {metrics.total} total</p>
                         </div>
                         <div className="p-3 bg-green-100 rounded-full">
                             <CheckCircle className="h-8 w-8 text-green-600" />
@@ -230,8 +165,8 @@ export default function SLAAnalyticsPage() {
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-sm text-gray-500">Approaching SLA</p>
-                            <p className="text-3xl font-bold text-gray-900 mt-2">{metrics?.approachingApprovals}</p>
-                            <p className="text-sm text-yellow-600 mt-1">Need attention</p>
+                            <p className="text-3xl font-bold text-gray-900 mt-2">{metrics.approaching}</p>
+                            <p className="text-sm text-yellow-600 mt-1">Waiting, close to the deadline</p>
                         </div>
                         <div className="p-3 bg-yellow-100 rounded-full">
                             <Clock className="h-8 w-8 text-yellow-600" />
@@ -244,8 +179,8 @@ export default function SLAAnalyticsPage() {
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-sm text-gray-500">Breached</p>
-                            <p className="text-3xl font-bold text-gray-900 mt-2">{metrics?.breachedApprovals}</p>
-                            <p className="text-sm text-red-600 mt-1">Past their SLA deadline</p>
+                            <p className="text-3xl font-bold text-gray-900 mt-2">{metrics.breached}</p>
+                            <p className="text-sm text-red-600 mt-1">Decided late or overdue now</p>
                         </div>
                         <div className="p-3 bg-red-100 rounded-full">
                             <XCircle className="h-8 w-8 text-red-600" />
@@ -261,7 +196,7 @@ export default function SLAAnalyticsPage() {
                         <h3 className="text-lg font-semibold text-gray-900">Average Approval Time</h3>
                         <Clock className="h-5 w-5 text-gray-400" />
                     </div>
-                    <p className="text-4xl font-bold text-blue-600">{metrics?.avgApprovalTime}h</p>
+                    <p className="text-4xl font-bold text-blue-600">{hoursText(metrics.averageApprovalHours)}</p>
                     <p className="text-sm text-gray-500 mt-2">From submission to completion</p>
                 </div>
 
@@ -270,7 +205,7 @@ export default function SLAAnalyticsPage() {
                         <h3 className="text-lg font-semibold text-gray-900">Average Response Time</h3>
                         <Users className="h-5 w-5 text-gray-400" />
                     </div>
-                    <p className="text-4xl font-bold text-blue-600">{metrics?.avgResponseTime}h</p>
+                    <p className="text-4xl font-bold text-blue-600">{hoursText(metrics.averageResponseHours)}</p>
                     <p className="text-sm text-gray-500 mt-2">Per approver action</p>
                 </div>
             </div>
@@ -280,6 +215,7 @@ export default function SLAAnalyticsPage() {
                 {/* Status Distribution Pie Chart */}
                 <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <h3 className="text-lg font-semibold text-gray-900 mb-2">Approval Status Distribution</h3>
+                    {pieData.length === 0 && <p className="text-sm text-gray-500">No approvals were raised in this period.</p>}
                     <ResponsiveContainer width="100%" height={300}>
                         <PieChart>
                             <Pie
@@ -309,11 +245,10 @@ export default function SLAAnalyticsPage() {
                         <LineChart data={trendData}>
                             <CartesianGrid strokeDasharray="3 3" />
                             <XAxis dataKey="date" />
-                            <YAxis yAxisId="left" />
-                            <YAxis yAxisId="right" orientation="right" domain={[80, 100]} />
+                            <YAxis domain={[0, 100]} unit="%" />
                             <Tooltip />
                             <Legend />
-                            <Line yAxisId="right" type="monotone" dataKey="complianceRate" stroke="#3b82f6" strokeWidth={2} name="Compliance %" />
+                            <Line connectNulls type="linear" dataKey="complianceRate" stroke="#3b82f6" strokeWidth={2} name="Compliance %" />
                         </LineChart>
                     </ResponsiveContainer>
                 </div>
@@ -353,13 +288,20 @@ export default function SLAAnalyticsPage() {
                             </tr>
                         </thead>
                         <tbody className="bg-white divide-y divide-gray-200">
-                            {workflowPerformance.map((workflow, index) => (
-                                <tr key={index} className="hover:bg-gray-50">
+                            {byType.length === 0 && (
+                                <tr>
+                                    <td colSpan={7} className="px-3 py-6 text-center text-sm text-gray-500">
+                                        No approvals were raised in this period.
+                                    </td>
+                                </tr>
+                            )}
+                            {byType.map((workflow) => (
+                                <tr key={workflow.approvalType} className="hover:bg-gray-50">
                                     <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
-                                        {workflow.workflowName}
+                                        {approvalLabel(workflow.approvalType)}
                                     </td>
                                     <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                                        {workflow.totalCount}
+                                        {workflow.total}
                                     </td>
                                     <td className="px-3 py-2 whitespace-nowrap text-sm text-green-600">
                                         {workflow.onTime}
@@ -368,24 +310,18 @@ export default function SLAAnalyticsPage() {
                                         {workflow.breached}
                                     </td>
                                     <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                                        {workflow.avgTime}
+                                        {workflow.averageHours ?? '–'}
                                     </td>
                                     <td className="px-3 py-2 whitespace-nowrap text-sm font-medium">
-                                        <span className={`${workflow.complianceRate >= 95 ? 'text-green-600' :
-                                                workflow.complianceRate >= 90 ? 'text-yellow-600' :
-                                                    'text-red-600'
-                                            }`}>
-                                            {workflow.complianceRate}%
+                                        <span className={RATE_TEXT[rateTone(workflow.complianceRate)]}>
+                                            {rateText(workflow.complianceRate)}
                                         </span>
                                     </td>
                                     <td className="px-3 py-2 whitespace-nowrap">
                                         <div className="w-full bg-gray-200 rounded-full h-2">
                                             <div
-                                                className={`h-2 rounded-full ${workflow.complianceRate >= 95 ? 'bg-green-500' :
-                                                        workflow.complianceRate >= 90 ? 'bg-yellow-500' :
-                                                            'bg-red-500'
-                                                    }`}
-                                                style={{ width: `${workflow.complianceRate}%` }}
+                                                className={`h-2 rounded-full ${RATE_BAR[rateTone(workflow.complianceRate)]}`}
+                                                style={{ width: `${workflow.complianceRate ?? 0}%` }}
                                             />
                                         </div>
                                     </td>
@@ -427,13 +363,20 @@ export default function SLAAnalyticsPage() {
                             </tr>
                         </thead>
                         <tbody className="bg-white divide-y divide-gray-200">
-                            {approverPerformance.map((approver, index) => (
-                                <tr key={index} className="hover:bg-gray-50">
+                            {approvers.length === 0 && (
+                                <tr>
+                                    <td colSpan={6} className="px-3 py-6 text-center text-sm text-gray-500">
+                                        No approver had a task in this period.
+                                    </td>
+                                </tr>
+                            )}
+                            {approvers.map((approver) => (
+                                <tr key={approver.approverId} className="hover:bg-gray-50">
                                     <td className="px-3 py-2 whitespace-nowrap">
                                         <div className="flex items-center">
                                             <div className="flex-shrink-0 h-10 w-10 bg-blue-100 rounded-full flex items-center justify-center">
                                                 <span className="text-blue-600 font-medium">
-                                                    {(approver.approverName ?? '').split(' ').map(n => n[0]).join('')}
+                                                    {approver.approverName.split(' ').map((n) => n[0]).join('').slice(0, 2)}
                                                 </span>
                                             </div>
                                             <div className="ml-3">
@@ -442,23 +385,20 @@ export default function SLAAnalyticsPage() {
                                         </div>
                                     </td>
                                     <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500">
-                                        {approver.role}
+                                        {approvalLabel(approver.role)}
                                     </td>
                                     <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                                        {approver.totalTasks}
+                                        {approver.tasks}
                                     </td>
                                     <td className="px-3 py-2 whitespace-nowrap text-sm text-green-600">
-                                        {approver.completedOnTime}
+                                        {approver.onTime}
                                     </td>
                                     <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                                        {approver.avgResponseTime}
+                                        {approver.averageResponseHours ?? '–'}
                                     </td>
                                     <td className="px-3 py-2 whitespace-nowrap">
-                                        <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${approver.complianceRate >= 95 ? 'bg-green-100 text-green-800' :
-                                                approver.complianceRate >= 90 ? 'bg-yellow-100 text-yellow-800' :
-                                                    'bg-red-100 text-red-800'
-                                            }`}>
-                                            {approver.complianceRate}%
+                                        <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${RATE_BADGE[rateTone(approver.complianceRate)]}`}>
+                                            {rateText(approver.complianceRate)}
                                         </span>
                                     </td>
                                 </tr>
