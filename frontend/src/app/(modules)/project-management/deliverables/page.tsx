@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -281,7 +282,7 @@ export default function DeliverablesListPage() {
 
     return (
         <div className="w-full h-screen overflow-y-auto overflow-x-hidden">
-            <div className="px-3 py-2 space-y-3">
+            <div className="px-3 py-2 space-y-2">
                 {loading && (
                     <div className="text-sm text-gray-500">Loading deliverables…</div>
                 )}
@@ -291,96 +292,95 @@ export default function DeliverablesListPage() {
                 {/* Header Actions */}
                 <div className="flex justify-between mb-2">
                     <div className="flex gap-2">
-                        <button
+                        <Button
+                            variant="outline"
                             onClick={() => setShowTemplates(true)}
-                            className="flex items-center gap-2 bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors"
                         >
-                            <FileText className="w-5 h-5" />
+                            <FileText />
                             Templates
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                            variant="outline"
                             onClick={() => setShowExport(true)}
-                            className="flex items-center gap-2 bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors"
                         >
-                            <Download className="w-5 h-5" />
+                            <Download />
                             Export
-                        </button>
+                        </Button>
                     </div>
-                    <button
+                    <Button
                         onClick={() => setShowCreateDeliverable(true)}
-                        className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
                     >
-                        <Plus className="w-5 h-5" />
+                        <Plus />
                         Add Deliverable
-                    </button>
+                    </Button>
                 </div>
 
                 {/* Statistics Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2">
-                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+                    <div className="bg-white rounded-lg border border-gray-200 p-3">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-600">Total</p>
-                                <p className="text-2xl font-bold text-gray-900 mt-1">{stats.total}</p>
+                                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
                             </div>
-                            <Package className="w-8 h-8 text-gray-400" />
+                            <Package className="w-5 h-5 text-gray-400" />
                         </div>
                     </div>
 
-                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+                    <div className="bg-white rounded-lg border border-gray-200 p-3">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-600">Completed</p>
-                                <p className="text-2xl font-bold text-green-900 mt-1">{stats.completed}</p>
+                                <p className="text-xl font-semibold text-green-900 mt-1">{stats.completed}</p>
                             </div>
-                            <CheckCircle className="w-8 h-8 text-green-600" />
+                            <CheckCircle className="w-5 h-5 text-green-600" />
                         </div>
                     </div>
 
-                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+                    <div className="bg-white rounded-lg border border-gray-200 p-3">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-600">In Progress</p>
-                                <p className="text-2xl font-bold text-blue-900 mt-1">{stats.inProgress}</p>
+                                <p className="text-xl font-semibold text-blue-900 mt-1">{stats.inProgress}</p>
                             </div>
-                            <Clock className="w-8 h-8 text-blue-600" />
+                            <Clock className="w-5 h-5 text-blue-600" />
                         </div>
                     </div>
 
-                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+                    <div className="bg-white rounded-lg border border-gray-200 p-3">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-600">Delayed</p>
-                                <p className="text-2xl font-bold text-red-900 mt-1">{stats.delayed}</p>
+                                <p className="text-xl font-semibold text-red-900 mt-1">{stats.delayed}</p>
                             </div>
-                            <AlertCircle className="w-8 h-8 text-red-600" />
+                            <AlertCircle className="w-5 h-5 text-red-600" />
                         </div>
                     </div>
 
-                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+                    <div className="bg-white rounded-lg border border-gray-200 p-3">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-600">Not Started</p>
-                                <p className="text-2xl font-bold text-gray-600 mt-1">{stats.notStarted}</p>
+                                <p className="text-xl font-semibold text-gray-600 mt-1">{stats.notStarted}</p>
                             </div>
-                            <Clock className="w-8 h-8 text-gray-400" />
+                            <Clock className="w-5 h-5 text-gray-400" />
                         </div>
                     </div>
                 </div>
 
                 {/* Filters */}
-                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+                <div className="bg-white rounded-lg border border-gray-200 p-3">
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
                         {/* Search */}
                         <div className="lg:col-span-2">
                             <div className="relative">
-                                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                                 <input
                                     type="text"
                                     placeholder="Search deliverables..."
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
-                                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                                 />
                             </div>
                         </div>
@@ -389,7 +389,7 @@ export default function DeliverablesListPage() {
                         <select
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}
-                            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                             <option value="All">All Status</option>
                             <option value="Not Started">Not Started</option>
@@ -403,7 +403,7 @@ export default function DeliverablesListPage() {
                         <select
                             value={typeFilter}
                             onChange={(e) => setTypeFilter(e.target.value)}
-                            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                             <option value="All">All Types</option>
                             <option value="Equipment">Equipment</option>
@@ -416,24 +416,24 @@ export default function DeliverablesListPage() {
                 </div>
 
                 {/* Deliverables List */}
-                <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+                <div className="bg-white rounded-lg border border-gray-200">
                     <div className="divide-y divide-gray-200">
                         {paginatedDeliverables.map((deliverable) => (
-                            <div key={deliverable.id} className="p-6 hover:bg-gray-50 transition-colors">
+                            <div key={deliverable.id} className="p-3 hover:bg-gray-50 transition-colors">
                                 <div className="flex items-start justify-between">
                                     <div className="flex items-start gap-2 flex-1">
                                         {/* Icon */}
-                                        <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                                            <Package className="w-6 h-6 text-blue-600" />
+                                        <div className="flex-shrink-0 text-gray-400">
+                                            <Package className="h-4 w-4" />
                                         </div>
 
                                         {/* Details */}
                                         <div className="flex-1">
                                             <div className="flex items-center gap-3 mb-2">
-                                                <h3 className="text-lg font-semibold text-gray-900">
+                                                <h3 className="text-sm font-semibold text-gray-900">
                                                     {deliverable.deliverableName}
                                                 </h3>
-                                                <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(deliverable.status)}`}>
+                                                <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(deliverable.status)}`}>
                                                     {getStatusIcon(deliverable.status)}
                                                     {deliverable.status}
                                                 </span>
@@ -442,9 +442,9 @@ export default function DeliverablesListPage() {
                                                 </span>
                                             </div>
 
-                                            <p className="text-sm text-gray-600 mb-3">{deliverable.description}</p>
+                                            <p className="text-sm text-gray-600 mb-2">{deliverable.description}</p>
 
-                                            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
+                                            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
                                                 <div>
                                                     <p className="text-xs text-gray-500">Deliverable #</p>
                                                     <p className="text-sm font-medium text-gray-900">{deliverable.deliverableNumber}</p>
@@ -470,14 +470,14 @@ export default function DeliverablesListPage() {
                                             </div>
 
                                             {/* Progress Bar */}
-                                            <div className="mb-3">
+                                            <div className="mb-2">
                                                 <div className="flex items-center justify-between mb-1">
                                                     <span className="text-xs text-gray-600">Progress</span>
                                                     <span className="text-xs font-medium text-gray-900">{deliverable.progress}%</span>
                                                 </div>
                                                 <div className="w-full bg-gray-200 rounded-full h-2">
                                                     <div
-                                                        className="bg-blue-600 h-2 rounded-full transition-all"
+                                                        className="bg-blue-600 h-2 rounded-full"
                                                         style={{ width: `${deliverable.progress}%` }}
                                                     ></div>
                                                 </div>
@@ -519,64 +519,72 @@ export default function DeliverablesListPage() {
                                     {/* Actions */}
                                     <div className="flex flex-col gap-2 ml-4">
                                         <div className="flex items-center gap-2">
-                                            <button
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
                                                 onClick={() => openTimelineModal(deliverable)}
-                                                className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                                                 title="View Timeline"
                                             >
-                                                <GitBranch className="w-4 h-4" />
-                                            </button>
-                                            <button
+                                                <GitBranch />
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
                                                 onClick={() => openEditModal(deliverable)}
-                                                className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
                                                 title="Edit Deliverable"
                                             >
-                                                <Edit className="w-4 h-4" />
-                                            </button>
-                                            <button
+                                                <Edit />
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
                                                 onClick={() => openUploadModal(deliverable)}
-                                                className="p-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
                                                 title="Upload Document"
                                             >
-                                                <Upload className="w-4 h-4" />
-                                            </button>
-                                            <button
+                                                <Upload />
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
                                                 onClick={() => openVersionHistoryModal(deliverable)}
-                                                className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
                                                 title="Version History"
                                             >
-                                                <History className="w-4 h-4" />
-                                            </button>
+                                                <History />
+                                            </Button>
                                         </div>
                                         <div className="flex items-center gap-2">
-                                            <button
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
                                                 onClick={() => openReviewModal(deliverable)}
-                                                className="p-2 text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
                                                 title="Review & Approval"
                                             >
-                                                <CheckCircle className="w-4 h-4" />
-                                            </button>
-                                            <button
+                                                <CheckCircle />
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
                                                 onClick={() => openLinkTasksModal(deliverable)}
-                                                className="p-2 text-teal-600 hover:bg-teal-50 rounded-lg transition-colors"
                                                 title="Link to Tasks"
                                             >
-                                                <Link2 className="w-4 h-4" />
-                                            </button>
-                                            <button
+                                                <Link2 />
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
                                                 onClick={() => openQualityModal(deliverable)}
-                                                className="p-2 text-pink-600 hover:bg-pink-50 rounded-lg transition-colors"
                                                 title="Quality Checklist"
                                             >
-                                                <ClipboardCheck className="w-4 h-4" />
-                                            </button>
-                                            <button
+                                                <ClipboardCheck />
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
                                                 onClick={() => openDependenciesModal(deliverable)}
-                                                className="p-2 text-violet-600 hover:bg-violet-50 rounded-lg transition-colors"
                                                 title="Dependencies"
                                             >
-                                                <Network className="w-4 h-4" />
-                                            </button>
+                                                <Network />
+                                            </Button>
                                         </div>
                                     </div>
                                 </div>
@@ -591,20 +599,20 @@ export default function DeliverablesListPage() {
                             {filteredDeliverables.length} deliverables
                         </div>
                         <div className="flex gap-2">
-                            <button
+                            <Button
+                                variant="outline"
                                 onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                                 disabled={currentPage === 1}
-                                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 Previous
-                            </button>
-                            <button
+                            </Button>
+                            <Button
+                                variant="outline"
                                 onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
                                 disabled={currentPage === totalPages}
-                                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 Next
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </div>

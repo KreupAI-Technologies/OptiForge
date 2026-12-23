@@ -1,11 +1,10 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { goodsReceiptService } from '@/services/goods-receipt.service';
 import {
-  Package,
-  FileText,
   User,
   Calendar,
   Save,
@@ -13,7 +12,6 @@ import {
   Plus,
   Trash2,
   Upload,
-  Truck,
   Building2,
   AlertCircle,
   CheckCircle,
@@ -32,7 +30,6 @@ import {
   ArrowLeft,
   Info,
   FileCheck,
-  BarChart3
 } from 'lucide-react';
 import { currentActorName } from '@/lib/current-actor';
 
@@ -364,7 +361,7 @@ const GRNEditPage = () => {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="text-center">
-          <Loader className="w-12 h-12 text-blue-600 animate-spin mb-2" />
+          <Loader className="w-5 h-5 text-blue-600 animate-spin mb-2" />
           <p className="text-gray-600">Loading GRN data...</p>
         </div>
       </div>
@@ -375,15 +372,14 @@ const GRNEditPage = () => {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="text-center">
-          <AlertCircle className="w-12 h-12 text-red-500 mb-2 mx-auto" />
-          <h2 className="text-xl font-bold text-gray-800 mb-2">Unable to load GRN</h2>
-          <p className="text-gray-600 mb-3">{loadError}</p>
-          <button
+          <AlertCircle className="w-5 h-5 text-red-500 mb-2 mx-auto" />
+          <h2 className="text-base font-semibold text-gray-800 mb-2">Unable to load GRN</h2>
+          <p className="text-gray-600 mb-2">{loadError}</p>
+          <Button
             onClick={() => router.push('/procurement/grn')}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             Back to GRN List
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -393,48 +389,48 @@ const GRNEditPage = () => {
     <div className="min-h-screen bg-gray-50 p-3">
       <div className="w-full">
         {submitError && (
-          <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{submitError}</div>
+          <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{submitError}</div>
         )}
         {/* Header */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => router.push(`/procurement/grn/view/${grnId}`)}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
               >
-                <ArrowLeft className="w-5 h-5 text-gray-600" />
-              </button>
+                <ArrowLeft />
+              </Button>
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">Edit GRN</h1>
+                <h1 className="text-xl font-semibold text-gray-900">Edit GRN</h1>
                 <p className="text-sm text-gray-600 mt-1">GRN Number: {formData.grn_number}</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={handleCancel}
                 disabled={saving}
-                className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
               >
-                <X className="w-4 h-4" />
+                <X />
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => handleSubmit('draft')}
                 disabled={saving}
-                className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
               >
-                <Save className="w-4 h-4" />
+                <Save />
                 Save Draft
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => handleSubmit('submit')}
                 disabled={saving}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
                 {saving ? <Loader className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
                 {saving ? 'Saving...' : 'Submit for QC'}
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -448,9 +444,8 @@ const GRNEditPage = () => {
         </div>
 
         {/* PO and Vendor Details */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2 flex items-center gap-2">
-            <FileText className="w-5 h-5 text-blue-600" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Purchase Order Details
           </h2>
 
@@ -463,7 +458,7 @@ const GRNEditPage = () => {
                 type="text"
                 value={formData.po_number}
                 readOnly
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-700"
+                className="h-8 w-full bg-gray-100 text-gray-700 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -472,7 +467,7 @@ const GRNEditPage = () => {
                 type="text"
                 value={formData.vendor_name}
                 readOnly
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-700"
+                className="h-8 w-full bg-gray-100 text-gray-700 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -483,16 +478,15 @@ const GRNEditPage = () => {
                 type="date"
                 value={formData.grn_date}
                 onChange={(e) => handleInputChange('grn_date', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
         </div>
 
         {/* Receipt Details */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2 flex items-center gap-2">
-            <Package className="w-5 h-5 text-green-600" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Receipt Details
           </h2>
 
@@ -505,7 +499,7 @@ const GRNEditPage = () => {
                 type="date"
                 value={formData.receipt_date}
                 onChange={(e) => handleInputChange('receipt_date', e.target.value)}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.receipt_date ? 'border-red-500' : 'border-gray-300'
+                className={`w-full px-3 py-2 border rounded-lg ${errors.receipt_date ? 'border-red-500' : 'border-gray-300'
                   }`}
               />
               {errors.receipt_date && <p className="text-xs text-red-500 mt-1">{errors.receipt_date}</p>}
@@ -518,7 +512,7 @@ const GRNEditPage = () => {
                 type="time"
                 value={formData.receipt_time}
                 onChange={(e) => handleInputChange('receipt_time', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -527,7 +521,7 @@ const GRNEditPage = () => {
                 type="text"
                 value={formData.received_by}
                 onChange={(e) => handleInputChange('received_by', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -537,16 +531,15 @@ const GRNEditPage = () => {
                 value={formData.gate_entry_no}
                 onChange={(e) => handleInputChange('gate_entry_no', e.target.value)}
                 placeholder="Optional"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
         </div>
 
         {/* Invoice Details */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2 flex items-center gap-2">
-            <Receipt className="w-5 h-5 text-purple-600" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Invoice Details
           </h2>
 
@@ -559,7 +552,7 @@ const GRNEditPage = () => {
                 type="text"
                 value={formData.invoice_number}
                 onChange={(e) => handleInputChange('invoice_number', e.target.value)}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.invoice_number ? 'border-red-500' : 'border-gray-300'
+                className={`w-full px-3 py-2 border rounded-lg ${errors.invoice_number ? 'border-red-500' : 'border-gray-300'
                   }`}
               />
               {errors.invoice_number && <p className="text-xs text-red-500 mt-1">{errors.invoice_number}</p>}
@@ -572,7 +565,7 @@ const GRNEditPage = () => {
                 type="date"
                 value={formData.invoice_date}
                 onChange={(e) => handleInputChange('invoice_date', e.target.value)}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.invoice_date ? 'border-red-500' : 'border-gray-300'
+                className={`w-full px-3 py-2 border rounded-lg ${errors.invoice_date ? 'border-red-500' : 'border-gray-300'
                   }`}
               />
               {errors.invoice_date && <p className="text-xs text-red-500 mt-1">{errors.invoice_date}</p>}
@@ -585,7 +578,7 @@ const GRNEditPage = () => {
                 type="number"
                 value={formData.invoice_value}
                 onChange={(e) => handleInputChange('invoice_value', parseFloat(e.target.value))}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.invoice_value ? 'border-red-500' : 'border-gray-300'
+                className={`w-full px-3 py-2 border rounded-lg ${errors.invoice_value ? 'border-red-500' : 'border-gray-300'
                   }`}
               />
               {errors.invoice_value && <p className="text-xs text-red-500 mt-1">{errors.invoice_value}</p>}
@@ -594,9 +587,8 @@ const GRNEditPage = () => {
         </div>
 
         {/* Transporter Details */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2 flex items-center gap-2">
-            <Truck className="w-5 h-5 text-orange-600" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Transporter Details
           </h2>
 
@@ -607,7 +599,7 @@ const GRNEditPage = () => {
                 type="text"
                 value={formData.transporter_name}
                 onChange={(e) => handleInputChange('transporter_name', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -617,7 +609,7 @@ const GRNEditPage = () => {
                 value={formData.vehicle_number}
                 onChange={(e) => handleInputChange('vehicle_number', e.target.value)}
                 placeholder="MH-12-AB-1234"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -626,7 +618,7 @@ const GRNEditPage = () => {
                 type="text"
                 value={formData.driver_name}
                 onChange={(e) => handleInputChange('driver_name', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -636,7 +628,7 @@ const GRNEditPage = () => {
                 value={formData.driver_mobile}
                 onChange={(e) => handleInputChange('driver_mobile', e.target.value)}
                 placeholder="+91 98765 43210"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -645,7 +637,7 @@ const GRNEditPage = () => {
                 type="text"
                 value={formData.lr_number}
                 onChange={(e) => handleInputChange('lr_number', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -654,7 +646,7 @@ const GRNEditPage = () => {
                 type="date"
                 value={formData.lr_date}
                 onChange={(e) => handleInputChange('lr_date', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -663,7 +655,7 @@ const GRNEditPage = () => {
                 type="number"
                 value={formData.freight_charges}
                 onChange={(e) => handleInputChange('freight_charges', parseFloat(e.target.value))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -671,7 +663,7 @@ const GRNEditPage = () => {
               <select
                 value={formData.freight_paid_by}
                 onChange={(e) => handleInputChange('freight_paid_by', e.target.value as 'vendor' | 'company')}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="vendor">Vendor</option>
                 <option value="company">Company</option>
@@ -681,76 +673,75 @@ const GRNEditPage = () => {
         </div>
 
         {/* Line Items */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2 flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-indigo-600" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Line Items
           </h2>
 
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse">
+            <table className="of-table">
               <thead>
                 <tr className="bg-gray-100">
-                  <th className="text-left text-xs font-semibold text-gray-700 p-3 border-b">Item</th>
-                  <th className="text-center text-xs font-semibold text-gray-700 p-3 border-b">Unit</th>
-                  <th className="text-right text-xs font-semibold text-gray-700 p-3 border-b">Ordered</th>
-                  <th className="text-right text-xs font-semibold text-gray-700 p-3 border-b">Prev. Recv.</th>
-                  <th className="text-right text-xs font-semibold text-gray-700 p-3 border-b">Pending</th>
-                  <th className="text-right text-xs font-semibold text-gray-700 p-3 border-b">Receiving</th>
-                  <th className="text-right text-xs font-semibold text-gray-700 p-3 border-b">Accepted</th>
-                  <th className="text-right text-xs font-semibold text-gray-700 p-3 border-b">Rejected</th>
-                  <th className="text-left text-xs font-semibold text-gray-700 p-3 border-b">Rejection Reason</th>
-                  <th className="text-left text-xs font-semibold text-gray-700 p-3 border-b">Storage Location</th>
-                  <th className="text-center text-xs font-semibold text-gray-700 p-3 border-b">QC</th>
+                  <th>Item</th>
+                  <th className="text-center">Unit</th>
+                  <th className="text-right">Ordered</th>
+                  <th className="text-right">Prev. Recv.</th>
+                  <th className="text-right">Pending</th>
+                  <th className="text-right">Receiving</th>
+                  <th className="text-right">Accepted</th>
+                  <th className="text-right">Rejected</th>
+                  <th>Rejection Reason</th>
+                  <th>Storage Location</th>
+                  <th className="text-center">QC</th>
                 </tr>
               </thead>
               <tbody>
                 {(formData.line_items ?? []).map((item, index) => (
                   <tr key={item.id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                    <td className="p-3 border-b">
+                    <td>
                       <div>
-                        <p className="text-sm font-medium text-gray-900">{item.item_code}</p>
+                        <p className="font-medium text-gray-900">{item.item_code}</p>
                         <p className="text-xs text-gray-500">{item.item_name}</p>
                       </div>
                     </td>
-                    <td className="p-3 border-b text-center text-sm text-gray-700">{item.unit}</td>
-                    <td className="p-3 border-b text-right text-sm text-gray-700">
+                    <td className="text-center text-gray-700">{item.unit}</td>
+                    <td className="text-right text-gray-700">
                       {(item.po_quantity ?? 0).toLocaleString()}
                     </td>
-                    <td className="p-3 border-b text-right text-sm text-gray-500">
+                    <td className="text-right text-gray-500">
                       {(item.previously_received ?? 0).toLocaleString()}
                     </td>
-                    <td className="p-3 border-b text-right text-sm font-medium text-blue-700">
+                    <td className="text-right font-medium text-blue-700">
                       {(item.pending_quantity ?? 0).toLocaleString()}
                     </td>
-                    <td className="p-3 border-b">
+                    <td>
                       <input
                         type="number"
                         value={item.received_quantity}
                         onChange={(e) => handleLineItemChange(index, 'received_quantity', parseFloat(e.target.value))}
                         max={item.pending_quantity}
-                        className={`w-24 px-2 py-1 border rounded text-sm text-right focus:ring-2 focus:ring-blue-500 ${errors[`line_item_${index}_received`] ? 'border-red-500' : 'border-gray-300'
+                        className={`w-24 px-2 py-1 border rounded text-right ${errors[`line_item_${index}_received`] ? 'border-red-500' : 'border-gray-300'
                           }`}
                       />
                     </td>
-                    <td className="p-3 border-b">
+                    <td>
                       <input
                         type="number"
                         value={item.accepted_quantity}
                         onChange={(e) => handleLineItemChange(index, 'accepted_quantity', parseFloat(e.target.value))}
                         max={item.received_quantity}
-                        className="w-24 px-2 py-1 border border-gray-300 rounded text-sm text-right focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-24 text-right rounded border border-gray-300 px-2 text-sm"
                       />
                     </td>
-                    <td className="p-3 border-b text-right text-sm font-medium text-red-600">
+                    <td className="text-right font-medium text-red-600">
                       {item.rejected_quantity}
                     </td>
-                    <td className="p-3 border-b">
+                    <td>
                       {item.rejected_quantity > 0 && (
                         <select
                           value={item.rejection_reason || ''}
                           onChange={(e) => handleLineItemChange(index, 'rejection_reason', e.target.value)}
-                          className={`w-full px-2 py-1 border rounded text-sm focus:ring-2 focus:ring-blue-500 ${errors[`line_item_${index}_rejection`] ? 'border-red-500' : 'border-gray-300'
+                          className={`w-full px-2 py-1 border rounded ${errors[`line_item_${index}_rejection`] ? 'border-red-500' : 'border-gray-300'
                             }`}
                         >
                           <option value="">Select reason...</option>
@@ -760,26 +751,27 @@ const GRNEditPage = () => {
                         </select>
                       )}
                     </td>
-                    <td className="p-3 border-b">
+                    <td>
                       <select
                         value={item.storage_location}
                         onChange={(e) => handleLineItemChange(index, 'storage_location', e.target.value)}
-                        className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         {STORAGE_LOCATIONS.map(location => (
                           <option key={location} value={location}>{location}</option>
                         ))}
                       </select>
                     </td>
-                    <td className="p-3 border-b text-center">
+                    <td className="text-center">
                       {item.qc_required && (
-                        <button
+                        <Button
+                          variant="outline"
+                          size="sm"
                           type="button"
                           onClick={() => router.push(`/procurement/grn/${grnId}/inspect`)}
-                          className="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded hover:bg-blue-200"
                         >
                           Inspect
-                        </button>
+                        </Button>
                       )}
                     </td>
                   </tr>
@@ -790,9 +782,8 @@ const GRNEditPage = () => {
         </div>
 
         {/* Document Upload */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2 flex items-center gap-2">
-            <Upload className="w-5 h-5 text-gray-600" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Documents
           </h2>
 
@@ -843,12 +834,14 @@ const GRNEditPage = () => {
                 {(formData.documents ?? []).map(doc => (
                   <div key={doc.id} className="flex items-center justify-between p-2 bg-gray-50 rounded border border-gray-200">
                     <span className="text-sm text-gray-700 truncate">{doc.document_name}</span>
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => removeDocument(doc.id)}
-                      className="p-1 text-red-600 hover:bg-red-50 rounded"
+                      className="text-red-700"
                     >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                      <Trash2 />
+                    </Button>
                   </div>
                 ))}
               </div>
@@ -857,9 +850,9 @@ const GRNEditPage = () => {
         </div>
 
         {/* Notes */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2 flex items-center gap-2">
-            <FileCheck className="w-5 h-5 text-gray-600" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
+            <FileCheck className="w-4 h-4 text-gray-600" />
             Notes
           </h2>
           <textarea
@@ -867,36 +860,35 @@ const GRNEditPage = () => {
             onChange={(e) => handleInputChange('notes', e.target.value)}
             rows={4}
             placeholder="Add any additional notes or comments..."
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
           />
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-3 mb-3">
-          <button
+        <div className="flex items-center justify-end gap-3 mb-2">
+          <Button
+            variant="outline"
             onClick={handleCancel}
             disabled={saving}
-            className="flex items-center gap-2 px-3 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
           >
-            <X className="w-5 h-5" />
+            <X />
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={() => handleSubmit('draft')}
             disabled={saving}
-            className="flex items-center gap-2 px-3 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
           >
-            <Save className="w-5 h-5" />
+            <Save />
             Save Draft
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => handleSubmit('submit')}
             disabled={saving}
-            className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
           >
-            {saving ? <Loader className="w-5 h-5 animate-spin" /> : <CheckCircle className="w-5 h-5" />}
+            {saving ? <Loader className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
             {saving ? 'Saving...' : 'Submit for QC'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

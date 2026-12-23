@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, {
   useRef,
   useEffect,
@@ -266,7 +267,7 @@ export function AccessibleModal({
     >
       {/* Overlay */}
       <div
-        className="fixed inset-0 bg-black/50 transition-opacity"
+        className="fixed inset-0 bg-gray-950/40 transition-opacity"
         aria-hidden="true"
         onClick={closeOnOverlayClick ? onClose : undefined}
       />
@@ -284,12 +285,7 @@ export function AccessibleModal({
             aria-modal="true"
             aria-labelledby={titleId}
             aria-describedby={descriptionId}
-            className={`
-              relative w-full ${sizeClasses[size]}
-              bg-white dark:bg-gray-900
-              rounded-xl shadow-2xl
-              transform transition-all
-              ${className}
+            className={`relative w-full ${sizeClasses[size]} bg-white dark:bg-gray-900 rounded-lg ${className}
             `}
             onClick={(e) => e.stopPropagation()}
           >
@@ -297,21 +293,21 @@ export function AccessibleModal({
             <div className="flex items-center justify-between p-3 border-b border-gray-200 dark:border-gray-700">
               <h2
                 id={titleId}
-                className="text-xl font-semibold text-gray-900 dark:text-white"
+                className="text-base font-semibold text-gray-900 dark:text-white"
               >
                 {title}
               </h2>
               {showCloseButton && (
-                <button
+                <Button
+                  variant="ghost"
                   type="button"
                   onClick={onClose}
                   aria-label="Close modal"
-                  className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                   </svg>
-                </button>
+                </Button>
               )}
             </div>
 
@@ -319,14 +315,14 @@ export function AccessibleModal({
             {description && (
               <p
                 id={descriptionId}
-                className="px-4 pt-4 text-sm text-gray-500 dark:text-gray-400"
+                className="px-4 pt-3 text-sm text-gray-500 dark:text-gray-400"
               >
                 {description}
               </p>
             )}
 
             {/* Content */}
-            <div className="p-4">
+            <div className="p-3">
               {children}
             </div>
           </div>

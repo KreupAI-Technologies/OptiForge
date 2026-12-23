@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import {
@@ -229,7 +230,7 @@ export function WorkflowQuickActions({
         <div className="flex items-center gap-2 mb-2">
           <Sparkles className="w-4 h-4 text-yellow-500" />
           <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Quick Actions</h3>
-          <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-full">Enhanced Forms</span>
+          <span className="text-xs bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded">Enhanced Forms</span>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {phases.flatMap(phase =>
@@ -252,12 +253,12 @@ export function WorkflowQuickActions({
 
   if (variant === 'list') {
     return (
-      <div className={`bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 ${className}`}>
-        <div className="p-4 border-b border-gray-200 dark:border-gray-700">
+      <div className={`bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 ${className}`}>
+        <div className="p-3 border-b border-gray-200 dark:border-gray-700">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-yellow-500" />
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Workflow Quick Actions</h2>
-            <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full ml-auto">FormUX Enhanced</span>
+            <Sparkles className="w-4 h-4 text-yellow-500" />
+            <h2 className="text-base font-semibold text-gray-900 dark:text-white">Workflow Quick Actions</h2>
+            <span className="text-xs bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded ml-auto">FormUX Enhanced</span>
           </div>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
             Access enhanced forms with auto-save, draft recovery, and step-by-step wizards
@@ -271,15 +272,16 @@ export function WorkflowQuickActions({
 
             return (
               <div key={phase.id}>
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => togglePhase(phase.id)}
-                  className="w-full flex items-center gap-2 p-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                  className="w-full"
                 >
                   <div className={`w-10 h-10 rounded-lg ${colors.bg} text-white flex items-center justify-center`}>
                     {showPhaseNumbers ? (
-                      <span className="font-bold">{phase.number}</span>
+                      <span className="font-semibold">{phase.number}</span>
                     ) : (
-                      <PhaseIcon className="w-5 h-5" />
+                      <PhaseIcon className="w-4 h-4" />
                     )}
                   </div>
                   <div className="flex-1 text-left">
@@ -287,28 +289,28 @@ export function WorkflowQuickActions({
                     <p className="text-sm text-gray-500">{(phase.actions ?? []).length} enhanced form(s)</p>
                   </div>
                   {isExpanded ? (
-                    <ChevronUp className="w-5 h-5 text-gray-400" />
+                    <ChevronUp className="w-4 h-4 text-gray-400" />
                   ) : (
-                    <ChevronDown className="w-5 h-5 text-gray-400" />
+                    <ChevronDown className="w-4 h-4 text-gray-400" />
                   )}
-                </button>
+                </Button>
                 {isExpanded && (
-                  <div className={`p-4 pt-0 ${colors.light}`}>
+                  <div className={`p-3 pt-0 ${colors.light}`}>
                     <div className="space-y-2">
                       {(phase.actions ?? []).map(action => (
                         <Link
                           key={action.id}
                           href={action.href}
-                          className={`flex items-center gap-3 p-3 rounded-lg bg-white dark:bg-gray-800 border ${colors.border} hover:shadow-md transition-all`}
+                          className={`flex items-center gap-3 p-3 rounded-lg bg-white dark:bg-gray-800 border ${colors.border} `}
                         >
-                          <div className={`w-8 h-8 rounded-full ${colors.light} ${colors.text} flex items-center justify-center`}>
-                            <action.icon className="w-4 h-4" />
+                          <div className="flex-shrink-0 text-gray-400">
+                            <action.icon className="h-4 w-4" />
                           </div>
                           <div className="flex-1">
                             <p className="font-medium text-gray-900 dark:text-white flex items-center gap-2">
                               {action.label}
                               {action.isEnhanced && (
-                                <span className="inline-flex items-center gap-1 text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full">
+                                <span className="inline-flex items-center gap-1 text-xs bg-yellow-100 text-yellow-700 px-1.5 py-0.5 rounded">
                                   <Sparkles className="w-3 h-3" />
                                   Enhanced
                                 </span>
@@ -331,15 +333,15 @@ export function WorkflowQuickActions({
 
   // Default grid variant
   return (
-    <div className={`bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-3 ${className}`}>
-      <div className="flex items-center justify-between mb-3">
+    <div className={`bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3 ${className}`}>
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-yellow-500" />
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Workflow Quick Actions</h2>
+          <Sparkles className="w-4 h-4 text-yellow-500" />
+          <h2 className="text-base font-semibold text-gray-900 dark:text-white">Workflow Quick Actions</h2>
         </div>
-        <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">FormUX Enhanced</span>
+        <span className="text-xs bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded">FormUX Enhanced</span>
       </div>
-      <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
+      <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">
         Quick access to enhanced forms with auto-save, draft recovery, and step-by-step wizards
       </p>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
@@ -349,8 +351,8 @@ export function WorkflowQuickActions({
 
           return (
             <div key={phase.id} className={`rounded-lg border ${colors.border} ${colors.light} p-3`}>
-              <div className="flex items-center gap-2 mb-3">
-                <div className={`w-8 h-8 rounded-full ${colors.bg} text-white flex items-center justify-center text-sm font-bold`}>
+              <div className="flex items-center gap-2 mb-2">
+                <div className={`w-8 h-8 rounded-full ${colors.bg} text-white flex items-center justify-center text-sm font-semibold`}>
                   {phase.number}
                 </div>
                 <div>
@@ -362,7 +364,7 @@ export function WorkflowQuickActions({
                   <Link
                     key={action.id}
                     href={action.href}
-                    className="flex items-center gap-2 p-2 rounded-lg bg-white dark:bg-gray-800 hover:shadow-md transition-all text-sm"
+                    className="flex items-center gap-2 p-2 rounded-lg bg-white dark:bg-gray-800 text-sm"
                   >
                     <action.icon className={`w-4 h-4 ${colors.text}`} />
                     <span className="text-gray-700 dark:text-gray-300 flex-1 truncate">{action.label}</span>

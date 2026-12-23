@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { Save } from 'lucide-react';
 import { PRICE_LIST_STATUSES, PRICE_LIST_TYPES, type PriceListFormValues, validatePriceList } from './price-list-form';
@@ -34,7 +35,7 @@ export default function PriceListForm({
         setErrors(found);
         if (Object.keys(found).length === 0) onSubmit(v);
       }}
-      className="bg-white rounded-xl border border-gray-200 p-3 space-y-3"
+      className="bg-white rounded-lg border border-gray-200 p-3 space-y-3"
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div className="md:col-span-2">
@@ -79,10 +80,10 @@ export default function PriceListForm({
         </div>
       </div>
       <div className="flex justify-end gap-2 border-t border-gray-100 pt-3">
-        <button type="button" onClick={onCancel} className="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50">Cancel</button>
-        <button type="submit" disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2">
-          <Save className="w-4 h-4" /> {saving ? 'Saving…' : submitLabel}
-        </button>
+        <Button variant="outline" type="button" onClick={onCancel}>Cancel</Button>
+        <Button type="submit" disabled={saving}>
+          <Save /> {saving ? 'Saving…' : submitLabel}
+        </Button>
       </div>
     </form>
   );

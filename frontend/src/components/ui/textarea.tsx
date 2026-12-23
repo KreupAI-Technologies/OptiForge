@@ -70,11 +70,9 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(({
         disabled={disabled}
         maxLength={maxLength}
         value={value}
-        className={`
-          w-full px-4 py-2 text-sm rounded-lg transition-all outline-none
-          ${resizeClasses[resize]}
+        className={`w-full px-4 py-2 text-sm rounded-lg outline-none ${resizeClasses[resize]}
           ${variantClasses[variant]}
-          ${error ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}
+          ${error ? 'border-red-500' : ''}
           ${disabled ? 'bg-gray-100 cursor-not-allowed opacity-60' : ''}
           ${className}
         `}

@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Download, Filter, Users, Clock, Award, TrendingUp, AlertCircle, CheckCircle, Package } from 'lucide-react';
@@ -198,114 +200,115 @@ export default function ShopFloorOperatorPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
-      {isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
-      {loadError && !isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>)}
+    <div className="p-3">
+      {isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
+      {loadError && !isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
       {/* Inline Header */}
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Operator Dashboard</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Operator Dashboard</h1>
             <p className="text-sm text-gray-500 mt-1">Monitor operator performance and assignments</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="outline"
             onClick={handleExport}
-            className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             <span>Export</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Operators</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{totalOperators}</p>
+              <p className="text-sm font-medium text-gray-600">Total Operators</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalOperators}</p>
             </div>
-            <div className="p-3 bg-blue-200 rounded-lg">
-              <Users className="w-6 h-6 text-blue-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Users className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Active Now</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{totalActiveOperators}</p>
+              <p className="text-sm font-medium text-gray-600">Active Now</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalActiveOperators}</p>
             </div>
-            <div className="p-3 bg-green-200 rounded-lg">
-              <CheckCircle className="w-6 h-6 text-green-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <CheckCircle className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Avg Quality Score</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{avgQualityScore.toFixed(1)}%</p>
+              <p className="text-sm font-medium text-gray-600">Avg Quality Score</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{avgQualityScore.toFixed(1)}%</p>
             </div>
-            <div className="p-3 bg-purple-200 rounded-lg">
-              <Award className="w-6 h-6 text-purple-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Award className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Today Produced</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{totalTodayProduced}</p>
+              <p className="text-sm font-medium text-gray-600">Today Produced</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalTodayProduced}</p>
             </div>
-            <div className="p-3 bg-orange-200 rounded-lg">
-              <Package className="w-6 h-6 text-orange-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Package className="h-4 w-4" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Shift Summaries */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
         {shiftSummaries.map((shift) => (
-          <div key={shift.shift} className="bg-white rounded-xl border border-gray-200 p-3">
-            <h3 className="text-lg font-bold text-gray-900 mb-2">{shift.shift} Shift</h3>
+          <div key={shift.shift} className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">{shift.shift} Shift</h3>
             <div className="grid grid-cols-2 gap-2">
-              <div className="p-3 bg-blue-50 rounded-lg">
-                <p className="text-sm text-blue-600">Total Operators</p>
-                <p className="text-2xl font-bold text-blue-900">{shift.totalOperators}</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-sm text-gray-600">Total Operators</p>
+                <p className="text-xl font-semibold text-gray-900">{shift.totalOperators}</p>
               </div>
-              <div className="p-3 bg-green-50 rounded-lg">
-                <p className="text-sm text-green-600">Active</p>
-                <p className="text-2xl font-bold text-green-900">{shift.activeOperators}</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-sm text-gray-600">Active</p>
+                <p className="text-xl font-semibold text-gray-900">{shift.activeOperators}</p>
               </div>
-              <div className="p-3 bg-yellow-50 rounded-lg">
-                <p className="text-sm text-yellow-600">On Break</p>
-                <p className="text-2xl font-bold text-yellow-900">{shift.onBreak}</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-sm text-gray-600">On Break</p>
+                <p className="text-xl font-semibold text-gray-900">{shift.onBreak}</p>
               </div>
-              <div className="p-3 bg-orange-50 rounded-lg">
-                <p className="text-sm text-orange-600">Idle</p>
-                <p className="text-2xl font-bold text-orange-900">{shift.idle}</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-sm text-gray-600">Idle</p>
+                <p className="text-xl font-semibold text-gray-900">{shift.idle}</p>
               </div>
-              <div className="p-3 bg-purple-50 rounded-lg">
-                <p className="text-sm text-purple-600">Produced Today</p>
-                <p className="text-2xl font-bold text-purple-900">{shift.totalProduced}</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-sm text-gray-600">Produced Today</p>
+                <p className="text-xl font-semibold text-gray-900">{shift.totalProduced}</p>
               </div>
-              <div className="p-3 bg-pink-50 rounded-lg">
-                <p className="text-sm text-pink-600">Avg Efficiency</p>
-                <p className="text-2xl font-bold text-pink-900">{Number(shift.avgEfficiency ?? 0).toFixed(0)}%</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-sm text-gray-600">Avg Efficiency</p>
+                <p className="text-xl font-semibold text-gray-900">{Number(shift.avgEfficiency ?? 0).toFixed(0)}%</p>
               </div>
             </div>
           </div>
@@ -313,13 +316,13 @@ export default function ShopFloorOperatorPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-2">
-          <Filter className="w-5 h-5 text-gray-400" />
+          <Filter className="w-4 h-4 text-gray-400" />
           <select
             value={filterDepartment}
             onChange={(e) => setFilterDepartment(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Departments</option>
             <option value="Cutting">Cutting</option>
@@ -332,7 +335,7 @@ export default function ShopFloorOperatorPage() {
           <select
             value={filterShift}
             onChange={(e) => setFilterShift(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Shifts</option>
             <option value="morning">Morning</option>
@@ -342,7 +345,7 @@ export default function ShopFloorOperatorPage() {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
@@ -354,87 +357,87 @@ export default function ShopFloorOperatorPage() {
       </div>
 
       {/* Operators Table */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Operator</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
-                <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Shift</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Current Assignment</th>
-                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Today</th>
-                <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Efficiency</th>
-                <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Quality</th>
-                <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Skill</th>
-                <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th>Operator</th>
+                <th>Department</th>
+                <th className="text-center">Shift</th>
+                <th>Current Assignment</th>
+                <th className="text-right">Today</th>
+                <th className="text-center">Efficiency</th>
+                <th className="text-center">Quality</th>
+                <th className="text-center">Skill</th>
+                <th className="text-center">Status</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredOperators.map((operator) => (
                 <tr
                   key={operator.id}
-                  className="hover:bg-gray-50 cursor-pointer transition-all hover:shadow-md"
+                  className="cursor-pointer"
                   onClick={() => handleViewOperator(operator)}
                 >
-                  <td className="px-3 py-2">
+                  <td>
                     <div>
-                      <div className="text-sm font-medium text-gray-900">{operator.operatorName}</div>
-                      <div className="text-sm text-gray-500">{operator.employeeId}</div>
+                      <div className="font-medium text-gray-900">{operator.operatorName}</div>
+                      <div className="text-gray-500">{operator.employeeId}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm text-gray-700">{operator.department}</span>
+                  <td>
+                    <span className="text-gray-700">{operator.department}</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center">
-                    <span className="text-sm text-gray-700 capitalize">{operator.shift}</span>
+                  <td className="text-center">
+                    <span className="text-gray-700 capitalize">{operator.shift}</span>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     {operator.status === 'active' && operator.currentWO ? (
                       <div>
-                        <div className="text-sm font-medium text-blue-600">{operator.currentWO}</div>
-                        <div className="text-sm text-gray-500">{operator.station}</div>
+                        <div className="font-medium text-blue-600">{operator.currentWO}</div>
+                        <div className="text-gray-500">{operator.station}</div>
                         <div className="text-xs text-gray-400">{operator.currentProduct}</div>
                       </div>
                     ) : (
-                      <span className="text-sm text-gray-400">Not assigned</span>
+                      <span className="text-gray-400">Not assigned</span>
                     )}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <div className="text-sm font-medium text-gray-900">{operator.todayProduced}</div>
+                  <td className="text-right">
+                    <div className="font-medium text-gray-900">{operator.todayProduced}</div>
                     {operator.todayRejected > 0 && (
                       <div className="text-xs text-red-600">{operator.todayRejected} rejected</div>
                     )}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center">
+                  <td className="text-center">
                     {operator.status === 'active' ? (
-                      <span className={`text-sm font-bold ${getEfficiencyColor(operator.todayEfficiency)}`}>
+                      <span className={`font-semibold ${getEfficiencyColor(operator.todayEfficiency)}`}>
                         {operator.todayEfficiency}%
                       </span>
                     ) : (
-                      <span className="text-sm text-gray-400">-</span>
+                      <span className="text-gray-400">-</span>
                     )}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center">
+                  <td className="text-center">
                     <div className="flex items-center justify-center gap-1">
                       <Award className={`w-4 h-4 ${operator.qualityScore >= 95 ? 'text-green-600' : 'text-yellow-600'}`} />
-                      <span className="text-sm font-medium text-gray-900">{Number(operator.qualityScore ?? 0).toFixed(1)}%</span>
+                      <span className="font-medium text-gray-900">{Number(operator.qualityScore ?? 0).toFixed(1)}%</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center">
-                    <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${getSkillColor(operator.skillLevel)}`}>
+                  <td className="text-center">
+                    <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium ${getSkillColor(operator.skillLevel)}`}>
                       {operator.skillLevel}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center">
-                    <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(operator.status)}`}>
+                  <td className="text-center">
+                    <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(operator.status)}`}>
                       {operator.status}
                     </span>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 

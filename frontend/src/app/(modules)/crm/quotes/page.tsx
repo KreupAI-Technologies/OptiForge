@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { FileText, Plus, Search, DollarSign, TrendingUp, CheckCircle, Clock, XCircle, Calendar, User, Building2, Download, Send, Eye, Edit, Copy, Trash2, AlertCircle } from 'lucide-react';
@@ -219,93 +220,93 @@ export default function QuotesPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading quotes…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && quotes.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No quotes found.
         </div>
       )}
-      <div className="mb-8">
-        <div className="flex justify-end mb-3">
+      <div className="mb-3">
+        <div className="flex justify-end mb-2">
           <Link href="/crm/quotes/create">
-            <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-              <Plus className="w-4 h-4" />
+            <Button>
+              <Plus />
               Create Quote
-            </button>
+            </Button>
           </Link>
         </div>
 
         {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-3 mb-8">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <FileText className="w-8 h-8 opacity-80" />
+              <FileText className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.totalQuotes}</div>
+            <div className="text-xl font-semibold mb-1">{stats.totalQuotes}</div>
             <div className="text-blue-100">Total Quotes</div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
+          <div className="bg-green-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-8 h-8 opacity-80" />
+              <DollarSign className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">${((Number(stats.totalValue) || 0) / 1000000).toFixed(2)}M</div>
+            <div className="text-xl font-semibold mb-1">${((Number(stats.totalValue) || 0) / 1000000).toFixed(2)}M</div>
             <div className="text-green-100">Total Value</div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <Send className="w-8 h-8 opacity-80" />
+              <Send className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.sent}</div>
+            <div className="text-xl font-semibold mb-1">{stats.sent}</div>
             <div className="text-purple-100">Sent</div>
           </div>
 
-          <div className="bg-gradient-to-br from-teal-500 to-teal-600 rounded-lg p-3 text-white">
+          <div className="bg-green-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <CheckCircle className="w-8 h-8 opacity-80" />
+              <CheckCircle className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.accepted}</div>
+            <div className="text-xl font-semibold mb-1">{stats.accepted}</div>
             <div className="text-teal-100">Accepted</div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
+          <div className="bg-orange-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <TrendingUp className="w-8 h-8 opacity-80" />
+              <TrendingUp className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{Number(stats.acceptanceRate ?? 0).toFixed(0)}%</div>
+            <div className="text-xl font-semibold mb-1">{Number(stats.acceptanceRate ?? 0).toFixed(0)}%</div>
             <div className="text-orange-100">Acceptance Rate</div>
           </div>
 
-          <div className="bg-gradient-to-br from-pink-500 to-pink-600 rounded-lg p-3 text-white">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-8 h-8 opacity-80" />
+              <DollarSign className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">${((Number(stats.avgDealSize) || 0) / 1000).toFixed(0)}K</div>
+            <div className="text-xl font-semibold mb-1">${((Number(stats.avgDealSize) || 0) / 1000).toFixed(0)}K</div>
             <div className="text-pink-100">Avg Deal Size</div>
           </div>
         </div>
 
         {/* Quick Links */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
           <Link href="/crm/quotes/templates">
-            <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow cursor-pointer">
+            <div className="bg-white rounded-lg border border-gray-200 p-3 cursor-pointer">
               <div className="flex items-center gap-3">
-                <Copy className="w-8 h-8 text-purple-600" />
+                <Copy className="w-5 h-5 text-purple-600" />
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900">Quote Templates</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">Quote Templates</h3>
                   <p className="text-sm text-gray-600">Manage quote templates</p>
                 </div>
               </div>
@@ -313,11 +314,11 @@ export default function QuotesPage() {
           </Link>
 
           <Link href="/crm/quotes/pricing">
-            <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow cursor-pointer">
+            <div className="bg-white rounded-lg border border-gray-200 p-3 cursor-pointer">
               <div className="flex items-center gap-3">
-                <DollarSign className="w-8 h-8 text-green-600" />
+                <DollarSign className="w-5 h-5 text-green-600" />
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900">Pricing Rules</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">Pricing Rules</h3>
                   <p className="text-sm text-gray-600">Configure pricing & discounts</p>
                 </div>
               </div>
@@ -325,11 +326,11 @@ export default function QuotesPage() {
           </Link>
 
           <Link href="/crm/proposals">
-            <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow cursor-pointer">
+            <div className="bg-white rounded-lg border border-gray-200 p-3 cursor-pointer">
               <div className="flex items-center gap-3">
-                <FileText className="w-8 h-8 text-blue-600" />
+                <FileText className="w-5 h-5 text-blue-600" />
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900">Proposals</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">Proposals</h3>
                   <p className="text-sm text-gray-600">Detailed sales proposals</p>
                 </div>
               </div>
@@ -342,13 +343,13 @@ export default function QuotesPage() {
           <div className="flex flex-wrap gap-2">
             <div className="flex-1 min-w-[300px]">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
                   type="text"
                   placeholder="Search quotes..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -357,7 +358,7 @@ export default function QuotesPage() {
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value as any)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="draft">Draft</option>
@@ -371,7 +372,7 @@ export default function QuotesPage() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="date">Sort by Date</option>
                 <option value="amount">Sort by Amount</option>
@@ -387,20 +388,20 @@ export default function QuotesPage() {
         {filteredQuotes.map((quote) => (
           <div
             key={quote.id}
-            className={`bg-white rounded-lg border-2 p-3 hover:shadow-lg transition-shadow ${
+            className={`bg-white rounded-lg border-2 p-3 ${
               isExpiringSoon(quote.validUntil) && quote.status === 'sent' ? 'border-orange-300 bg-orange-50' : 'border-gray-200'
             }`}
           >
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-xl font-semibold text-gray-900">{quote.title}</h3>
-                  <span className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(quote.status)}`}>
+                  <h3 className="text-sm font-semibold text-gray-900">{quote.title}</h3>
+                  <span className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(quote.status)}`}>
                     {getStatusIcon(quote.status)}
                     {quote.status}
                   </span>
                   {isExpiringSoon(quote.validUntil) && quote.status === 'sent' && (
-                    <span className="px-2 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-medium">
+                    <span className="px-1.5 py-0.5 bg-orange-100 text-orange-700 rounded text-xs font-medium">
                       Expiring Soon
                     </span>
                   )}
@@ -424,24 +425,24 @@ export default function QuotesPage() {
                 <div className="grid grid-cols-4 gap-2 mb-2">
                   <div className="bg-blue-50 rounded-lg p-3">
                     <div className="text-xs text-blue-600 mb-1">Original Amount</div>
-                    <div className="text-lg font-bold text-blue-900">${((Number(quote.amount) || 0) / 1000).toFixed(0)}K</div>
+                    <div className="text-base font-semibold text-blue-900">${((Number(quote.amount) || 0) / 1000).toFixed(0)}K</div>
                   </div>
 
                   <div className="bg-orange-50 rounded-lg p-3">
                     <div className="text-xs text-orange-600 mb-1">Discount</div>
-                    <div className="text-lg font-bold text-orange-900">
+                    <div className="text-base font-semibold text-orange-900">
                       {quote.discount > 0 ? `$${((Number(quote.discount) || 0) / 1000).toFixed(0)}K (${percentText(quote.discount, quote.amount, 0)}%)` : 'None'}
                     </div>
                   </div>
 
                   <div className="bg-green-50 rounded-lg p-3">
                     <div className="text-xs text-green-600 mb-1">Final Amount</div>
-                    <div className="text-lg font-bold text-green-900">${((Number(quote.finalAmount) || 0) / 1000).toFixed(0)}K</div>
+                    <div className="text-base font-semibold text-green-900">${((Number(quote.finalAmount) || 0) / 1000).toFixed(0)}K</div>
                   </div>
 
                   <div className="bg-purple-50 rounded-lg p-3">
                     <div className="text-xs text-purple-600 mb-1">Win Probability</div>
-                    <div className="text-lg font-bold text-purple-900">{quote.probability}%</div>
+                    <div className="text-base font-semibold text-purple-900">{quote.probability}%</div>
                   </div>
                 </div>
 
@@ -465,7 +466,7 @@ export default function QuotesPage() {
                 </div>
 
                 {/* Timeline */}
-                <div className="mt-4 pt-4 border-t border-gray-100 text-xs text-gray-600">
+                <div className="mt-3 pt-3 border-t border-gray-100 text-xs text-gray-600">
                   <div className="flex gap-2">
                     <span>Created: {dateText(quote.createdDate)}</span>
                     {quote.sentDate && <span>• Sent: {dateText(quote.sentDate)}</span>}
@@ -475,50 +476,50 @@ export default function QuotesPage() {
               </div>
 
               <div className="flex gap-2 ml-4">
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => handleViewQuote(quote)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                 >
-                  <Eye className="w-4 h-4 text-gray-600" />
+                  <Eye />
                   <span className="text-gray-700">View</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={() => handleDownloadQuote(quote)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                 >
-                  <Download className="w-4 h-4 text-gray-600" />
+                  <Download />
                   <span className="text-gray-700">Download</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={() => handleEditQuote(quote)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                 >
-                  <Edit className="w-4 h-4 text-gray-600" />
+                  <Edit />
                   <span className="text-gray-700">Edit</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={() => handleCopyQuote(quote)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-blue-300 rounded-lg hover:bg-blue-50 text-sm"
                 >
-                  <Copy className="w-4 h-4 text-blue-600" />
+                  <Copy />
                   <span className="text-blue-600">Copy</span>
-                </button>
+                </Button>
                 {quote.status === 'draft' && (
-                  <button
+                  <Button
+                    variant="outline"
                     onClick={() => handleSendQuote(quote)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 border border-green-300 rounded-lg hover:bg-green-50 text-sm"
                   >
-                    <Send className="w-4 h-4 text-green-600" />
+                    <Send />
                     <span className="text-green-600">Send</span>
-                  </button>
+                  </Button>
                 )}
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => handleDeleteQuote(quote)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm"
                 >
-                  <Trash2 className="w-4 h-4 text-red-600" />
+                  <Trash2 />
                   <span className="text-red-600">Delete</span>
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -526,9 +527,9 @@ export default function QuotesPage() {
       </div>
 
       {filteredQuotes.length === 0 && (
-        <div className="text-center py-12">
-          <FileText className="w-16 h-16 text-gray-400 mb-2" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No quotes found</h3>
+        <div className="text-center py-6">
+          <FileText className="w-5 h-5 text-gray-400 mb-2" />
+          <h3 className="text-sm font-medium text-gray-900 mb-2">No quotes found</h3>
           <p className="text-gray-600">Try adjusting your search or filters</p>
         </div>
       )}

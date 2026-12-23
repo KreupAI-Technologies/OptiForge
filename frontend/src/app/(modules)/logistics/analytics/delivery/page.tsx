@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -93,50 +95,48 @@ export default function DeliveryAnalyticsPage() {
   const periodLabel = PERIODS.find((p) => p.value === days)?.label ?? `Last ${days} days`;
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <Package className="w-8 h-8 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Delivery Analytics</span>
           </h1>
           <p className="text-gray-600 mt-1">
             Outbound shipments dispatched in the period. On time = delivered on or before the planned delivery day.
           </p>
         </div>
-        <button
+        <Button
           onClick={() => exportReport('Delivery Performance', { period: periodLabel, ...(data ?? {}) })}
           disabled={!data}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center space-x-2"
         >
-          <Download className="w-4 h-4" />
+          <Download />
           <span>Export Report</span>
-        </button>
+        </Button>
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading deliveries…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-          <select value={days} onChange={(e) => setDays(Number(e.target.value))} className="px-4 py-2 border border-gray-300 rounded-lg">
+          <select value={days} onChange={(e) => setDays(Number(e.target.value))} className="h-8 rounded border border-gray-300 px-2 text-sm">
             {PERIODS.map((p) => (
               <option key={p.value} value={p.value}>
                 {p.label}
               </option>
             ))}
           </select>
-          <select value={state} onChange={(e) => setState(e.target.value)} className="px-4 py-2 border border-gray-300 rounded-lg">
+          <select value={state} onChange={(e) => setState(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="all">All destination states</option>
             {(data?.filters.states ?? []).map((s) => (
               <option key={s} value={s}>
@@ -144,7 +144,7 @@ export default function DeliveryAnalyticsPage() {
               </option>
             ))}
           </select>
-          <select value={mode} onChange={(e) => setMode(e.target.value)} className="px-4 py-2 border border-gray-300 rounded-lg">
+          <select value={mode} onChange={(e) => setMode(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="all">All modes</option>
             {(data?.filters.modes ?? []).map((m) => (
               <option key={m} value={m}>
@@ -155,56 +155,56 @@ export default function DeliveryAnalyticsPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-8 h-8 text-green-600" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
             <Delta value={change(cur?.onTimeRate ?? null, prev?.onTimeRate ?? null)} />
           </div>
-          <div className="text-3xl font-bold text-green-900">{show(cur?.onTimeRate, '%')}</div>
-          <div className="text-sm font-medium text-green-700">On-Time Delivery Rate</div>
-          <div className="text-xs text-green-600 mt-1">
+          <div className="text-xl font-semibold text-gray-900">{show(cur?.onTimeRate, '%')}</div>
+          <div className="text-sm font-medium text-gray-600">On-Time Delivery Rate</div>
+          <div className="text-xs text-gray-600 mt-1">
             {cur?.onTime ?? 0} of {cur?.measured ?? 0} measured deliveries
           </div>
         </div>
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Clock className="w-8 h-8 text-blue-600" />
+            <Clock className="h-4 w-4 text-gray-400" />
             <Delta value={change(cur?.avgTransitHours ?? null, prev?.avgTransitHours ?? null)} lowerIsBetter />
           </div>
-          <div className="text-3xl font-bold text-blue-900">{show(cur?.avgTransitHours, 'h')}</div>
-          <div className="text-sm font-medium text-blue-700">Avg Transit Time</div>
-          <div className="text-xs text-blue-600 mt-1">Dispatch to delivery</div>
+          <div className="text-xl font-semibold text-gray-900">{show(cur?.avgTransitHours, 'h')}</div>
+          <div className="text-sm font-medium text-gray-600">Avg Transit Time</div>
+          <div className="text-xs text-gray-600 mt-1">Dispatch to delivery</div>
         </div>
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-8 h-8 text-purple-600" />
+            <Package className="h-4 w-4 text-gray-400" />
             <Delta value={change(cur?.shipments ?? null, prev?.shipments ?? null)} />
           </div>
-          <div className="text-3xl font-bold text-purple-900">{show(cur?.shipments)}</div>
-          <div className="text-sm font-medium text-purple-700">Shipments</div>
-          <div className="text-xs text-purple-600 mt-1">
+          <div className="text-xl font-semibold text-gray-900">{show(cur?.shipments)}</div>
+          <div className="text-sm font-medium text-gray-600">Shipments</div>
+          <div className="text-xs text-gray-600 mt-1">
             {show(cur?.delivered)} delivered · {show(cur?.inTransit)} in transit · {show(cur?.totalDistance, ' km')}
           </div>
         </div>
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <AlertTriangle className="w-8 h-8 text-orange-600" />
+            <AlertTriangle className="h-4 w-4 text-gray-400" />
             <Delta value={change(cur?.failed ?? null, prev?.failed ?? null)} lowerIsBetter />
           </div>
-          <div className="text-3xl font-bold text-orange-900">{show(cur?.failed)}</div>
-          <div className="text-sm font-medium text-orange-700">Failed / Returned</div>
-          <div className="text-xs text-orange-600 mt-1">
+          <div className="text-xl font-semibold text-gray-900">{show(cur?.failed)}</div>
+          <div className="text-sm font-medium text-gray-600">Failed / Returned</div>
+          <div className="text-xs text-gray-600 mt-1">
             {cur?.shipments ? `${percentText(cur.failed, cur.shipments, 1)}% of shipments` : 'No shipments'} · cost{' '}
             {cur?.costPerShipment === null || cur?.costPerShipment === undefined ? '—' : money(cur.costPerShipment)} each
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow p-3">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-semibold text-gray-900">Last 6 Months</h2>
-          <div className="flex items-center space-x-4 text-sm">
+      <div className="bg-white rounded-lg p-3">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-base font-semibold text-gray-900">Last 6 Months</h2>
+          <div className="flex items-center space-x-3 text-sm">
             <span className="flex items-center gap-2"><span className="w-3 h-3 bg-green-500 rounded"></span>On-Time</span>
             <span className="flex items-center gap-2"><span className="w-3 h-3 bg-yellow-500 rounded"></span>Late</span>
             <span className="flex items-center gap-2"><span className="w-3 h-3 bg-red-500 rounded"></span>Failed</span>
@@ -231,55 +231,55 @@ export default function DeliveryAnalyticsPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow overflow-hidden">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">Lanes</h2>
+      <div className="bg-white rounded-lg overflow-hidden">
+        <div className="p-3 border-b border-gray-200">
+          <h2 className="text-base font-semibold text-gray-900">Lanes</h2>
           <p className="text-sm text-gray-600 mt-1">Origin city to destination city, {periodLabel.toLowerCase()}</p>
         </div>
         {!isLoading && (data?.lanes.length ?? 0) === 0 ? (
-          <p className="p-6 text-sm text-gray-500">
+          <p className="p-3 text-sm text-gray-500">
             No shipments dispatched in this period. <Link href="/logistics/shipments" className="text-blue-600 hover:underline">Open shipments</Link>
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+            <DataGrid>
+              <thead>
                 <tr>
                   {['Lane', 'Shipments', 'On-Time %', 'Avg Transit', 'Avg Distance', 'Cost / Shipment', 'Rating'].map((h) => (
-                    <th key={h} className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{h}</th>
+                    <th key={h}>{h}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody>
                 {(data?.lanes ?? []).map((lane) => (
-                  <tr key={lane.lane} className="hover:bg-gray-50">
-                    <td className="px-3 py-2 font-medium text-gray-900">{lane.lane}</td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{lane.shipments}</div>
+                  <tr key={lane.lane}>
+                    <td className="font-medium text-gray-900">{lane.lane}</td>
+                    <td>
+                      <div className="text-gray-900">{lane.shipments}</div>
                       <div className="text-xs text-green-600">{lane.onTime} on-time · {lane.failed} failed</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-lg font-bold text-green-600">{show(lane.onTimeRate, '%')}</div>
+                    <td>
+                      <div className="text-base font-semibold text-green-600">{show(lane.onTimeRate, '%')}</div>
                       {lane.onTimeRate !== null && (
                         <div className="w-20 bg-gray-200 rounded-full h-2 mt-1">
                           <div className="bg-green-500 h-2 rounded-full" style={{ width: `${lane.onTimeRate}%` }} />
                         </div>
                       )}
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{show(lane.avgTransitHours, 'h')}</td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{show(lane.avgDistance, ' km')}</td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                    <td className="text-gray-900">{show(lane.avgTransitHours, 'h')}</td>
+                    <td className="text-gray-900">{show(lane.avgDistance, ' km')}</td>
+                    <td className="text-gray-900">
                       {lane.costPerShipment === null ? '—' : money(lane.costPerShipment)}
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium border ${RATING_STYLE[lane.rating]}`}>
+                    <td>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${RATING_STYLE[lane.rating]}`}>
                         {(lane.rating ?? '').toUpperCase()}
                       </span>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         )}
       </div>

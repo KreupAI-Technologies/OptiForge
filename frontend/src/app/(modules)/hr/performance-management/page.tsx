@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Target, Star, MessageSquare, BarChart3, TrendingUp, AlertTriangle,
@@ -79,9 +80,9 @@ function PerformanceReportsSection({
 
   if (total === 0) {
     return (
-      <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-        <div className="text-center py-8 text-gray-400">
-          <BarChart3 className="h-12 w-12 mx-auto mb-4 opacity-50" />
+      <div className="bg-gray-800 rounded-lg p-3 border border-gray-700">
+        <div className="text-center py-6 text-gray-400">
+          <BarChart3 className="h-5 w-5 mx-auto mb-3 opacity-50" />
           <p>No performance review data yet</p>
           <p className="text-sm mt-2">Reports aggregate over performance review records.</p>
         </div>
@@ -90,30 +91,30 @@ function PerformanceReportsSection({
   }
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-          <p className="text-2xl font-bold text-white">{total}</p>
+    <div className="space-y-2">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+        <div className="bg-gray-800 rounded-lg p-3 border border-gray-700">
+          <p className="text-xl font-semibold text-white">{total}</p>
           <p className="text-sm text-gray-400">Total Reviews</p>
         </div>
-        <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-          <p className="text-2xl font-bold text-white">{rated.length}</p>
+        <div className="bg-gray-800 rounded-lg p-3 border border-gray-700">
+          <p className="text-xl font-semibold text-white">{rated.length}</p>
           <p className="text-sm text-gray-400">Finalised</p>
         </div>
-        <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-          <p className="text-2xl font-bold text-white">{avgRating.toFixed(2)}</p>
+        <div className="bg-gray-800 rounded-lg p-3 border border-gray-700">
+          <p className="text-xl font-semibold text-white">{avgRating.toFixed(2)}</p>
           <p className="text-sm text-gray-400">Avg. Final Rating</p>
         </div>
-        <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-          <p className="text-2xl font-bold text-white">{Object.keys(byDept).length}</p>
+        <div className="bg-gray-800 rounded-lg p-3 border border-gray-700">
+          <p className="text-xl font-semibold text-white">{Object.keys(byDept).length}</p>
           <p className="text-sm text-gray-400">Departments</p>
         </div>
       </div>
 
       {(subTab === 'analytics' || subTab === 'distribution') && (
-        <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-          <p className="text-sm text-gray-400 mb-3">Rating Distribution</p>
-          <div className="space-y-3">
+        <div className="bg-gray-800 rounded-lg p-3 border border-gray-700">
+          <p className="text-sm text-gray-400 mb-2">Rating Distribution</p>
+          <div className="space-y-2">
             {[5, 4, 3, 2, 1].map((star) => {
               const count = distribution[star];
               const pct = rated.length ? (count / rated.length) * 100 : 0;
@@ -137,33 +138,33 @@ function PerformanceReportsSection({
 
       {(subTab === 'analytics' || subTab === 'department') && (
         <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-900">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Department</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Reviews</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Avg. Rating</th>
+                <th>Department</th>
+                <th>Reviews</th>
+                <th>Avg. Rating</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-700">
+            <tbody>
               {Object.entries(byDept).map(([dept, v]) => (
                 <tr key={dept} className="hover:bg-gray-750">
-                  <td className="px-4 py-3 text-white">{dept}</td>
-                  <td className="px-4 py-3 text-gray-300">{v.count}</td>
-                  <td className="px-4 py-3 text-gray-300">
+                  <td className="text-white">{dept}</td>
+                  <td className="text-gray-300">{v.count}</td>
+                  <td className="text-gray-300">
                     {v.rated ? (v.sum / v.rated).toFixed(2) : '-'}
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       )}
 
       {subTab === 'trends' && (
-        <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-          <p className="text-sm text-gray-400 mb-3">Reviews by Status</p>
-          <div className="space-y-3">
+        <div className="bg-gray-800 rounded-lg p-3 border border-gray-700">
+          <p className="text-sm text-gray-400 mb-2">Reviews by Status</p>
+          <div className="space-y-2">
             {Object.entries(byStatus).map(([status, count]) => (
               <div key={status}>
                 <div className="flex justify-between text-xs mb-1">
@@ -301,26 +302,26 @@ export default function PerformanceManagementPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-900 p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="p-3 bg-gray-900">
+      <div className="max-w-7xl mx-auto space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-white">Performance Management</h1>
+            <h1 className="text-xl font-semibold text-white">Performance Management</h1>
             <p className="text-gray-400">Goals, review cycles, ratings, feedback, KPIs and improvement plans</p>
           </div>
           <div className="relative">
             <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search people, goals, feedback…" className="pl-9 pr-4 py-2 bg-gray-800 text-white rounded-lg border border-gray-700 text-sm w-72" />
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search people, goals, feedback…" className="h-8 pl-9 bg-gray-800 w-72 rounded border border-gray-300 px-2 text-sm" />
           </div>
         </div>
-        {loadError && <div className="rounded-lg border border-red-900 bg-red-900/30 px-4 py-2 text-sm text-red-300">{loadError}</div>}
+        {loadError && <div className="rounded-lg border border-red-900 bg-red-900/30 px-3 py-2 text-sm text-red-300">{loadError}</div>}
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {tiles.map((t) => (
-            <div key={t.label} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
+            <div key={t.label} className="bg-gray-800 rounded-lg p-3 border border-gray-700">
               <div className="flex items-center justify-between mb-2">
                 <t.icon className={`h-5 w-5 ${t.tone}`} />
-                <span className="text-2xl font-bold text-white">{t.value}</span>
+                <span className="text-xl font-semibold text-white">{t.value}</span>
               </div>
               <p className="text-sm text-gray-400">{t.label}</p>
               <p className="text-xs text-gray-500 mt-1">{t.sub}</p>
@@ -353,7 +354,7 @@ export default function PerformanceManagementPage() {
             </button>
           ))}
         </div>
-        <div>{loading ? <p className="text-sm text-gray-400 py-8 text-center">Loading performance data…</p> : content()}</div>
+        <div>{loading ? <p className="text-sm text-gray-400 py-6 text-center">Loading performance data…</p> : content()}</div>
       </div>
     </div>
   );

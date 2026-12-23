@@ -37,18 +37,18 @@ export const ProjectProfitabilityGauge: React.FC<ProjectProfitabilityGaugeProps>
     };
 
     return (
-        <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm hover:shadow-md transition-all">
-            <div className="flex items-center justify-between mb-4">
+        <div className="bg-white rounded-lg p-3 border border-slate-100">
+            <div className="flex items-center justify-between mb-2">
                 <div>
-                    <h3 className="text-sm font-black text-slate-900 uppercase tracking-tight">Financial Health</h3>
-                    <p className="text-[10px] text-slate-400 font-bold uppercase">Income and spend across live projects</p>
+                    <h3 className="text-sm font-semibold text-slate-900">Financial Health</h3>
+                    <p className="text-xs text-slate-400 font-semibold">Income and spend across live projects</p>
                 </div>
                 <div className={`p-2 rounded-lg ${isProfitable ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>
                     {isProfitable ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
                 </div>
             </div>
 
-            <div className="relative h-32 flex items-center justify-center mb-4">
+            <div className="relative h-32 flex items-center justify-center mb-2">
                 {/* Simple SVG Gauge */}
                 <svg viewBox="0 0 100 50" className="w-40">
                     <path
@@ -68,34 +68,34 @@ export const ProjectProfitabilityGauge: React.FC<ProjectProfitabilityGaugeProps>
                     />
                 </svg>
                 <div className="absolute bottom-4 text-center">
-                    <span className={`text-2xl font-black ${isProfitable ? 'text-emerald-600' : 'text-rose-600'}`}>
+                    <span className={`text-xl font-semibold ${isProfitable ? 'text-emerald-600' : 'text-rose-600'}`}>
                         {margin.toFixed(1)}%
                     </span>
-                    <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest mt-1">Net Margin</p>
+                    <p className="text-xs font-semibold text-slate-400 mt-1">Net Margin</p>
                 </div>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-                <div className="p-2 bg-slate-50 rounded-xl">
+                <div className="p-2 bg-slate-50 rounded-lg">
                     <div className="flex items-center gap-1 mb-1">
                         <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                        <span className="text-[8px] font-black text-slate-400 uppercase">Revenue</span>
+                        <span className="text-xs font-semibold text-slate-400">Revenue</span>
                     </div>
-                    <p className="text-xs font-black text-slate-900">{formatCurrency(income)}</p>
+                    <p className="text-xs font-semibold text-slate-900">{formatCurrency(income)}</p>
                 </div>
-                <div className="p-2 bg-slate-50 rounded-xl">
+                <div className="p-2 bg-slate-50 rounded-lg">
                     <div className="flex items-center gap-1 mb-1">
                         <div className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-                        <span className="text-[8px] font-black text-slate-400 uppercase">Expense</span>
+                        <span className="text-xs font-semibold text-slate-400">Expense</span>
                     </div>
-                    <p className="text-xs font-black text-slate-900">{formatCurrency(expenditure)}</p>
+                    <p className="text-xs font-semibold text-slate-900">{formatCurrency(expenditure)}</p>
                 </div>
             </div>
 
             <div className="mt-3 pt-3 border-t border-slate-50">
                 <div className="flex items-center justify-between">
-                    <span className="text-[9px] font-black text-slate-500 uppercase">Project P&L</span>
-                    <span className={`text-xs font-black ${isProfitable ? 'text-emerald-600' : 'text-rose-600'}`}>
+                    <span className="text-xs font-semibold text-slate-500">Project P&L</span>
+                    <span className={`text-xs font-semibold ${isProfitable ? 'text-emerald-600' : 'text-rose-600'}`}>
                         {isProfitable ? '+' : ''}{formatCurrency(profit)}
                     </span>
                 </div>

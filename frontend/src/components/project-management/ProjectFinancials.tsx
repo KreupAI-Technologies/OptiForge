@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -147,7 +148,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
     if (error || !financials) {
         return (
             <div className="flex items-center justify-center h-64">
-                <div className="text-red-500 bg-red-50 px-4 py-2 rounded-lg border border-red-200">
+                <div className="text-red-500 bg-red-50 px-3 py-2 rounded-lg border border-red-200">
                     {error || 'No financial data available'}
                 </div>
             </div>
@@ -157,11 +158,11 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
     const COLORS = (financials.expensesByCategory ?? []).map((item: any) => item.color);
 
     return (
-        <div className="space-y-3 animate-in fade-in duration-500">
+        <div className="space-y-2 animate-in fade-in duration-500">
             {/* Action Toolbar */}
             <div className="flex justify-between items-center">
                 <div>
-                    <h2 className="text-lg font-semibold text-gray-900">Financial Overview</h2>
+                    <h2 className="text-base font-semibold text-gray-900">Financial Overview</h2>
                     <p className="text-sm text-gray-500">Track project budget, expenses, and profitability</p>
                 </div>
                 <div className="flex gap-3">
@@ -177,18 +178,18 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
             </div>
 
             {showTxModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                    <div className="bg-white rounded-lg shadow-xl w-full max-w-md">
-                        <div className="px-4 py-3 border-b">
-                            <h3 className="font-semibold text-lg">Add Transaction</h3>
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+                    <div className="bg-white rounded-lg w-full max-w-md">
+                        <div className="px-3 py-2 border-b">
+                            <h3 className="font-semibold text-sm">Add Transaction</h3>
                         </div>
-                        <div className="p-4 space-y-3">
+                        <div className="p-3 space-y-3">
                             <div>
                                 <label className="text-sm font-medium">Type</label>
                                 <select
                                     value={txType}
                                     onChange={(e) => setTxType(e.target.value as 'expense' | 'income')}
-                                    className="w-full mt-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
                                 >
                                     <option value="expense">Expense</option>
                                     <option value="income">Income</option>
@@ -202,7 +203,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                                     value={txAmount}
                                     onChange={(e) => setTxAmount(e.target.value)}
                                     placeholder="0"
-                                    className="w-full mt-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
                                 />
                             </div>
                             <div>
@@ -212,7 +213,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                                     value={txCategory}
                                     onChange={(e) => setTxCategory(e.target.value)}
                                     placeholder={txType === 'expense' ? 'e.g. Materials' : 'e.g. Milestone Payment'}
-                                    className="w-full mt-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
                                 />
                             </div>
                             <div>
@@ -221,12 +222,12 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                                     value={txDescription}
                                     onChange={(e) => setTxDescription(e.target.value)}
                                     rows={2}
-                                    className="w-full mt-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="py-1.5 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
                                 />
                             </div>
                         </div>
                         {txError && <p className="px-4 pb-2 text-sm text-red-600">{txError}</p>}
-                        <div className="px-4 py-3 border-t flex justify-end gap-2">
+                        <div className="px-3 py-2 border-t flex justify-end gap-2">
                             <Button variant="outline" onClick={() => setShowTxModal(false)} disabled={savingTx}>
                                 Cancel
                             </Button>
@@ -244,27 +245,27 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
 
             {/* KPI Cards */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-                <Card className="bg-gradient-to-br from-blue-50 to-white border-blue-100">
+                <Card className="bg-white border-blue-100">
                     <CardHeader className="pb-2">
                         <CardTitle className="text-sm font-medium text-blue-600 flex items-center gap-2">
                             <Wallet className="w-4 h-4" /> Total Budget
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-gray-900">₹{(financials.budget ?? 0).toLocaleString()}</div>
+                        <div className="text-xl font-semibold text-gray-900">₹{(financials.budget ?? 0).toLocaleString()}</div>
                         <p className="text-xs text-blue-600 mt-1 flex items-center">
                             <TrendingUp className="w-3 h-3 mr-1" /> +2.5% from initial
                         </p>
                     </CardContent>
                 </Card>
-                <Card className="bg-gradient-to-br from-red-50 to-white border-red-100">
+                <Card className="bg-white border-red-100">
                     <CardHeader className="pb-2">
                         <CardTitle className="text-sm font-medium text-red-600 flex items-center gap-2">
                             <TrendingDown className="w-4 h-4" /> Total Expenditure
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-gray-900">₹{(financials.totalExpenditure ?? 0).toLocaleString()}</div>
+                        <div className="text-xl font-semibold text-gray-900">₹{(financials.totalExpenditure ?? 0).toLocaleString()}</div>
                         <div className="w-full bg-red-100 h-1.5 mt-2 rounded-full overflow-hidden">
                             <div
                                 className="bg-red-500 h-full rounded-full"
@@ -276,27 +277,27 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                         </p>
                     </CardContent>
                 </Card>
-                <Card className="bg-gradient-to-br from-green-50 to-white border-green-100">
+                <Card className="bg-white border-green-100">
                     <CardHeader className="pb-2">
                         <CardTitle className="text-sm font-medium text-green-600 flex items-center gap-2">
                             <DollarSign className="w-4 h-4" /> Total Income
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-gray-900">₹{(financials.totalIncome ?? 0).toLocaleString()}</div>
+                        <div className="text-xl font-semibold text-gray-900">₹{(financials.totalIncome ?? 0).toLocaleString()}</div>
                         <p className="text-xs text-green-600 mt-1 flex items-center">
                             <TrendingUp className="w-3 h-3 mr-1" /> On track
                         </p>
                     </CardContent>
                 </Card>
-                <Card className="bg-gradient-to-br from-purple-50 to-white border-purple-100">
+                <Card className="bg-white border-purple-100">
                     <CardHeader className="pb-2">
                         <CardTitle className="text-sm font-medium text-purple-600 flex items-center gap-2">
                             <TrendingUp className="w-4 h-4" /> Net Margin
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className={`text-2xl font-bold ${financials.margin >= 0 ? 'text-gray-900' : 'text-red-600'}`}>
+                        <div className={`text-xl font-semibold ${financials.margin >= 0 ? 'text-gray-900' : 'text-red-600'}`}>
                             ₹{(financials.margin ?? 0).toLocaleString()}
                         </div>
                         <p className="text-xs text-purple-600 mt-1">
@@ -307,8 +308,8 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
             </div>
 
             {/* Charts Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                <Card className="shadow-sm">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+                <Card>
                     <CardHeader>
                         <CardTitle>Cash Flow Analysis</CardTitle>
                         <CardDescription>Monthly income vs expenses breakdown</CardDescription>
@@ -331,7 +332,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                     </CardContent>
                 </Card>
 
-                <Card className="shadow-sm">
+                <Card>
                     <CardHeader>
                         <CardTitle>Cumulative Cash Flow</CardTitle>
                         <CardDescription>Net cash position over time</CardDescription>
@@ -359,8 +360,8 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                 </Card>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-                <Card className="lg:col-span-1 shadow-sm">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
+                <Card className="lg:col-span-1">
                     <CardHeader>
                         <CardTitle>Expense Distribution</CardTitle>
                         <CardDescription>Breakdown by category</CardDescription>
@@ -388,7 +389,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                     </CardContent>
                 </Card>
 
-                <Card className="lg:col-span-2 shadow-sm">
+                <Card className="lg:col-span-2">
                     <CardHeader className="flex flex-row items-center justify-between">
                         <div>
                             <CardTitle>{allTransactions ? 'All Transactions' : 'Recent Transactions'}</CardTitle>
@@ -405,28 +406,28 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                     </CardHeader>
                     <CardContent>
                         <div className="overflow-x-auto">
-                            <table className="w-full text-sm text-left">
-                                <thead className="text-xs text-gray-700 uppercase bg-gray-50">
+                            <DataGrid>
+                                <thead className="text-gray-700">
                                     <tr>
-                                        <th className="px-4 py-3 rounded-l-lg">Date</th>
-                                        <th className="px-4 py-3">Description</th>
-                                        <th className="px-4 py-3">Category</th>
-                                        <th className="px-4 py-3">Status</th>
-                                        <th className="px-4 py-3 text-right rounded-r-lg">Amount</th>
+                                        <th className="rounded-l-lg">Date</th>
+                                        <th>Description</th>
+                                        <th>Category</th>
+                                        <th>Status</th>
+                                        <th className="text-right rounded-r-lg">Amount</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {(financials.recentTransactions ?? []).map((tx: any) => (
-                                        <tr key={tx.id} className="border-b hover:bg-gray-50 transition-colors">
-                                            <td className="px-4 py-3 font-medium text-gray-900">{tx.date}</td>
-                                            <td className="px-4 py-3">{tx.description}</td>
-                                            <td className="px-4 py-3">
-                                                <span className="px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-800">
+                                        <tr key={tx.id}>
+                                            <td className="font-medium text-gray-900">{tx.date}</td>
+                                            <td>{tx.description}</td>
+                                            <td>
+                                                <span className="px-1.5 py-0.5 text-xs font-medium rounded bg-gray-100 text-gray-800">
                                                     {tx.category}
                                                 </span>
                                             </td>
-                                            <td className="px-4 py-3">
-                                                <span className={`px-2 py-1 text-xs font-medium rounded-full ${tx.status === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+                                            <td>
+                                                <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${tx.status === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
                                                     }`}>
                                                     {tx.status}
                                                 </span>
@@ -438,7 +439,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                                         </tr>
                                     ))}
                                 </tbody>
-                            </table>
+                            </DataGrid>
                         </div>
                     </CardContent>
                 </Card>

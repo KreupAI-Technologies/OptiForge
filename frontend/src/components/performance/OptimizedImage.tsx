@@ -365,10 +365,7 @@ export function AvatarImage({
     return (
       <div
         className={`
-          ${sizeConfig.container}
-          rounded-full flex items-center justify-center
-          text-white font-semibold
-          ${sizeConfig.text}
+          ${sizeConfig.container} rounded-full flex items-center justify-center text-white font-semibold ${sizeConfig.text}
           ${className}
         `}
         style={{ backgroundColor: bgColor }}
@@ -430,10 +427,7 @@ export function BackgroundImage({
     <div className={`relative overflow-hidden ${className}`}>
       {/* Background image */}
       <div
-        className={`
-          absolute inset-0
-          transition-opacity duration-500
-          ${isLoaded ? 'opacity-100' : 'opacity-0'}
+        className={`absolute inset-0 transition-opacity duration-500 ${isLoaded ? 'opacity-100' : 'opacity-0'}
         `}
         style={{
           backgroundImage: `url(${src})`,
@@ -512,7 +506,7 @@ export function ImageGallery({
         <button
           key={index}
           onClick={() => onImageClick?.(image, index)}
-          className="relative overflow-hidden rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+          className="relative overflow-hidden rounded-lg"
           style={{ aspectRatio }}
         >
           <OptimizedImage
@@ -521,7 +515,7 @@ export function ImageGallery({
             fit="cover"
             lazy
             rootMargin="100px"
-            className="w-full h-full transition-transform duration-300 hover:scale-105"
+            className="w-full h-full"
           />
         </button>
       ))}

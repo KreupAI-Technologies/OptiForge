@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText, percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -223,58 +224,57 @@ export default function KnowledgeBasePage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading articles…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && articles.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No articles found.
         </div>
       )}
-      <div className="mb-8">
-        <div className="flex justify-end mb-3">
-          <button
+      <div className="mb-3">
+        <div className="flex justify-end mb-2">
+          <Button
             onClick={handleCreateArticle}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             <Plus className="w-4 h-4" />
             Create Article
-          </button>
+          </Button>
         </div>
 
         {/* Statistics */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-8">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
             <BookOpen className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.totalArticles}</div>
+            <div className="text-xl font-semibold mb-1">{stats.totalArticles}</div>
             <div className="text-blue-100">Published Articles</div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
             <TrendingUp className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{((Number(stats.totalViews) || 0) / 1000).toFixed(1)}K</div>
+            <div className="text-xl font-semibold mb-1">{((Number(stats.totalViews) || 0) / 1000).toFixed(1)}K</div>
             <div className="text-purple-100">Total Views</div>
           </div>
 
-          <div className="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-lg p-3 text-white">
+          <div className="bg-amber-600 rounded-lg p-3 text-white">
             <Star className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.avgRating}/5</div>
+            <div className="text-xl font-semibold mb-1">{stats.avgRating}/5</div>
             <div className="text-yellow-100">Avg Rating</div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
+          <div className="bg-green-600 rounded-lg p-3 text-white">
             <ThumbsUp className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.helpfulRate}%</div>
+            <div className="text-xl font-semibold mb-1">{stats.helpfulRate}%</div>
             <div className="text-green-100">Helpful Rate</div>
           </div>
         </div>
@@ -284,13 +284,13 @@ export default function KnowledgeBasePage() {
           <div className="flex gap-2 items-center flex-wrap">
             <div className="flex-1 min-w-[300px]">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <input
                   type="text"
                   placeholder="Search articles..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -298,7 +298,7 @@ export default function KnowledgeBasePage() {
             <select
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value as any)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Categories</option>
               <option value="getting_started">Getting Started</option>
@@ -313,7 +313,7 @@ export default function KnowledgeBasePage() {
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value as any)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
               <option value="article">Article</option>
@@ -325,7 +325,7 @@ export default function KnowledgeBasePage() {
             <select
               value={filterDifficulty}
               onChange={(e) => setFilterDifficulty(e.target.value as any)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Levels</option>
               <option value="beginner">Beginner</option>
@@ -338,15 +338,15 @@ export default function KnowledgeBasePage() {
 
       {/* Pinned Articles */}
       {pinnedArticles.length > 0 && (
-        <div className="mb-8">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2 flex items-center gap-2">
+        <div className="mb-2">
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
             <Star className="w-5 h-5 text-yellow-500 fill-yellow-500" />
             Pinned Articles
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {pinnedArticles.map((article) => (
-              <div key={article.id} className="bg-white rounded-lg border-2 border-yellow-300 p-3 hover:shadow-lg transition-shadow">
-                <div className="flex items-start justify-between mb-3">
+              <div key={article.id} className="bg-white rounded-lg border-2 border-yellow-300 p-3">
+                <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-2">
                     {getTypeIcon(article.type)}
                     <span className={`px-2 py-1 rounded text-xs font-medium ${getCategoryColor(article.category)}`}>
@@ -356,17 +356,17 @@ export default function KnowledgeBasePage() {
                   <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
                 </div>
 
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">{article.title}</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">{article.title}</h3>
                 <p className="text-sm text-gray-600 mb-2 line-clamp-2">{article.excerpt}</p>
 
                 <div className="grid grid-cols-2 gap-2 mb-2">
                   <div className="bg-blue-50 rounded p-2">
                     <div className="text-xs text-blue-600 mb-1">Views</div>
-                    <div className="text-lg font-bold text-blue-900">{((Number(article.views) || 0) / 1000).toFixed(1)}K</div>
+                    <div className="text-base font-semibold text-blue-900">{((Number(article.views) || 0) / 1000).toFixed(1)}K</div>
                   </div>
                   <div className="bg-yellow-50 rounded p-2">
                     <div className="text-xs text-yellow-600 mb-1">Rating</div>
-                    <div className="text-lg font-bold text-yellow-900">{article.averageRating}/5</div>
+                    <div className="text-base font-semibold text-yellow-900">{article.averageRating}/5</div>
                   </div>
                 </div>
 
@@ -380,7 +380,7 @@ export default function KnowledgeBasePage() {
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+                <div className="flex items-center justify-between pt-3 border-t border-gray-100">
                   <div className="flex gap-3 text-sm">
                     <div className="flex items-center gap-1 text-green-600">
                       <ThumbsUp className="w-4 h-4" />
@@ -408,16 +408,16 @@ export default function KnowledgeBasePage() {
 
       {/* All Articles */}
       <div>
-        <h2 className="text-xl font-semibold text-gray-900 mb-2">All Articles</h2>
+        <h2 className="text-base font-semibold text-gray-900 mb-2">All Articles</h2>
         <div className="space-y-2">
           {unpinnedArticles.map((article) => (
-            <div key={article.id} className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-md transition-shadow">
+            <div key={article.id} className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
                     <div className="flex items-center gap-2">
                       {getTypeIcon(article.type)}
-                      <h3 className="text-lg font-semibold text-gray-900">{article.title}</h3>
+                      <h3 className="text-sm font-semibold text-gray-900">{article.title}</h3>
                     </div>
                     <span className={`px-2 py-1 rounded text-xs font-medium ${getCategoryColor(article.category)}`}>
                       {(article.category ?? '').replace('_', ' ')}
@@ -430,44 +430,44 @@ export default function KnowledgeBasePage() {
                   <p className="text-sm text-gray-600 mb-2">{article.excerpt}</p>
 
                   <div className="grid grid-cols-6 gap-2 mb-2">
-                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3">
-                      <div className="flex items-center gap-1 text-blue-700 mb-1">
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                      <div className="flex items-center gap-1 text-gray-600 mb-1">
                         <Eye className="w-3 h-3" />
                         <span className="text-xs font-medium">Views</span>
                       </div>
-                      <div className="text-xl font-bold text-blue-900">{((Number(article.views) || 0) / 1000).toFixed(1)}K</div>
+                      <div className="text-xl font-semibold text-gray-900">{((Number(article.views) || 0) / 1000).toFixed(1)}K</div>
                     </div>
 
-                    <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3">
-                      <div className="flex items-center gap-1 text-yellow-700 mb-1">
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                      <div className="flex items-center gap-1 text-gray-600 mb-1">
                         <Star className="w-3 h-3" />
                         <span className="text-xs font-medium">Rating</span>
                       </div>
-                      <div className="text-xl font-bold text-yellow-900">{article.averageRating}/5</div>
-                      <div className="text-xs text-yellow-700">({article.totalRatings})</div>
+                      <div className="text-xl font-semibold text-gray-900">{article.averageRating}/5</div>
+                      <div className="text-xs text-gray-600">({article.totalRatings})</div>
                     </div>
 
-                    <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3">
-                      <div className="flex items-center gap-1 text-green-700 mb-1">
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                      <div className="flex items-center gap-1 text-gray-600 mb-1">
                         <ThumbsUp className="w-3 h-3" />
                         <span className="text-xs font-medium">Helpful</span>
                       </div>
-                      <div className="text-xl font-bold text-green-900">{article.helpful}</div>
-                      <div className="text-xs text-green-700">
+                      <div className="text-xl font-semibold text-gray-900">{article.helpful}</div>
+                      <div className="text-xs text-gray-600">
                         {percentOf(article.helpful, article.helpful + article.notHelpful)}%
                       </div>
                     </div>
 
-                    <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3">
-                      <div className="flex items-center gap-1 text-orange-700 mb-1">
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                      <div className="flex items-center gap-1 text-gray-600 mb-1">
                         <Clock className="w-3 h-3" />
                         <span className="text-xs font-medium">Read Time</span>
                       </div>
-                      <div className="text-xl font-bold text-orange-900">{article.estimatedReadTime}</div>
-                      <div className="text-xs text-orange-700">minutes</div>
+                      <div className="text-xl font-semibold text-gray-900">{article.estimatedReadTime}</div>
+                      <div className="text-xs text-gray-600">minutes</div>
                     </div>
 
-                    <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3">
+                    <div className="bg-white border border-gray-200 rounded-lg p-3">
                       <div className="flex items-center gap-1 text-purple-700 mb-1">
                         <User className="w-3 h-3" />
                         <span className="text-xs font-medium">Author</span>
@@ -475,16 +475,16 @@ export default function KnowledgeBasePage() {
                       <div className="text-sm font-medium text-purple-900 truncate">{article.author}</div>
                     </div>
 
-                    <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3">
+                    <div className="bg-white border border-gray-200 rounded-lg p-3">
                       <div className="flex items-center gap-1 text-teal-700 mb-1">
                         <FileText className="w-3 h-3" />
                         <span className="text-xs font-medium">Article ID</span>
                       </div>
-                      <div className="text-sm font-bold text-teal-900">{article.articleNumber}</div>
+                      <div className="text-sm font-semibold text-teal-900">{article.articleNumber}</div>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap gap-2 mb-3">
+                  <div className="flex flex-wrap gap-2 mb-2">
                     {(article.tags ?? []).map((tag, index) => (
                       <span key={index} className="px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs">
                         {tag}
@@ -507,22 +507,22 @@ export default function KnowledgeBasePage() {
                 </div>
 
                 <div className="ml-4 flex flex-col gap-2">
-                  <button
+                  <Button
+                    variant="outline"
                     type="button"
                     onClick={() => openArticle(article.id, 'view')}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                   >
                     <Eye className="w-4 h-4 text-gray-600" />
                     <span className="text-gray-700">View</span>
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="outline"
                     type="button"
                     onClick={() => openArticle(article.id, 'edit')}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                   >
                     <Edit className="w-4 h-4 text-gray-600" />
                     <span className="text-gray-700">Edit</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>
@@ -531,22 +531,22 @@ export default function KnowledgeBasePage() {
       </div>
 
       {filteredArticles.length === 0 && (
-        <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
+        <div className="text-center py-6 bg-white rounded-lg border border-gray-200">
           <BookOpen className="w-16 h-16 text-gray-400 mb-2" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No articles found</h3>
+          <h3 className="text-sm font-medium text-gray-900 mb-2">No articles found</h3>
           <p className="text-gray-600">Try adjusting your search or filters</p>
         </div>
       )}
       {actionError && (
-        <div className="fixed bottom-4 right-4 z-50 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 shadow">
+        <div className="fixed bottom-4 right-4 z-50 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {actionError}
         </div>
       )}
 
       {viewing && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3" role="dialog" aria-modal="true">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col">
-            <div className="flex justify-between items-start px-4 py-3 border-b">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" role="dialog" aria-modal="true">
+          <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] flex flex-col">
+            <div className="flex justify-between items-start px-3 py-2 border-b">
               <div>
                 <h2 className="font-semibold text-gray-900">{viewing.article.title}</h2>
                 <p className="text-xs text-gray-500">
@@ -554,11 +554,11 @@ export default function KnowledgeBasePage() {
                   {viewing.article.viewCount ?? 0} views
                 </p>
               </div>
-              <button type="button" onClick={() => setViewing(null)} aria-label="Close" className="p-1 rounded hover:bg-gray-100">
-                <X className="h-5 w-5" />
-              </button>
+              <Button variant="ghost" size="icon" type="button" onClick={() => setViewing(null)} aria-label="Close">
+                <X />
+              </Button>
             </div>
-            <div className="p-4 overflow-y-auto space-y-3">
+            <div className="p-3 overflow-y-auto space-y-2">
               {viewing.article.summary && <p className="text-sm text-gray-600 italic">{viewing.article.summary}</p>}
               <div className="text-sm text-gray-800 whitespace-pre-wrap">{viewing.article.content}</div>
               {Array.isArray(viewing.article.tags) && (viewing.article.tags ?? []).length > 0 && (
@@ -571,38 +571,39 @@ export default function KnowledgeBasePage() {
                 </div>
               )}
             </div>
-            <div className="px-4 py-3 border-t bg-gray-50 rounded-b-lg flex flex-wrap items-center justify-between gap-2">
+            <div className="px-3 py-2 border-t bg-gray-50 rounded-b-lg flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-sm">
                 {viewing.voted ? (
                   <span className="text-gray-600">Thanks for the feedback.</span>
                 ) : (
                   <>
                     <span className="text-gray-600">Was this helpful?</span>
-                    <button type="button" onClick={() => vote(true)} className="flex items-center gap-1 px-2 py-1 rounded border border-green-300 text-green-700 hover:bg-green-50">
+                    <Button variant="outline" size="sm" type="button" onClick={() => vote(true)}>
                       <ThumbsUp className="h-4 w-4" /> {viewing.article.helpfulCount ?? 0}
-                    </button>
-                    <button type="button" onClick={() => vote(false)} className="flex items-center gap-1 px-2 py-1 rounded border border-red-300 text-red-700 hover:bg-red-50">
+                    </Button>
+                    <Button variant="outline" size="sm" type="button" onClick={() => vote(false)} className="text-red-700">
                       <ThumbsDown className="h-4 w-4" /> {viewing.article.notHelpfulCount ?? 0}
-                    </button>
+                    </Button>
                   </>
                 )}
               </div>
               <div className="flex gap-2">
                 {viewing.article.status !== 'published' && (
-                  <button type="button" onClick={publish} className="px-3 py-1.5 text-sm rounded-lg bg-green-600 text-white hover:bg-green-700">
+                  <Button size="sm" type="button" onClick={publish}>
                     Publish
-                  </button>
+                  </Button>
                 )}
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   onClick={() => {
                     setEditing(viewing.article);
                     setViewing(null);
                   }}
-                  className="px-3 py-1.5 text-sm rounded-lg border border-gray-300 bg-white hover:bg-gray-50"
                 >
                   Edit
-                </button>
+                </Button>
               </div>
             </div>
           </div>

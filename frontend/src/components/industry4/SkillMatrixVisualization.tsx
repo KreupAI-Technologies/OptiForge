@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useState, useMemo } from 'react';
 
@@ -62,10 +64,10 @@ export interface SkillMatrixVisualizationProps {
 
 const skillCategories: Record<SkillCategory, { name: string; color: string; icon: string }> = {
   technical: { name: 'Technical', color: 'blue', icon: '⚙️' },
-  operational: { name: 'Operational', color: 'green', icon: '🏭' },
+  operational: { name: 'Operational', color: 'green', icon: '' },
   quality: { name: 'Quality', color: 'purple', icon: '✅' },
-  safety: { name: 'Safety', color: 'red', icon: '🛡️' },
-  soft_skills: { name: 'Soft Skills', color: 'amber', icon: '🤝' },
+  safety: { name: 'Safety', color: 'red', icon: '' },
+  soft_skills: { name: 'Soft Skills', color: 'amber', icon: '' },
 };
 
 export function SkillMatrixVisualization({
@@ -128,20 +130,20 @@ export function SkillMatrixVisualization({
 
   const renderMatrix = () => (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse">
+      <DataGrid>
         <thead>
           <tr>
-            <th className="sticky left-0 bg-gray-800 p-3 text-left text-gray-400 font-medium min-w-48 z-10">
+            <th className="sticky left-0 min-w-48 z-10">
               Employee
             </th>
             {filteredSkills.map(skill => (
               <th
                 key={skill.id}
-                className="p-2 text-center text-gray-400 font-medium min-w-16 cursor-pointer hover:bg-gray-700"
+                className="text-center min-w-16 cursor-pointer hover:bg-gray-700"
                 onClick={() => onSkillClick?.(skill)}
               >
                 <div className="flex flex-col items-center gap-1">
-                  <span className="text-lg">{skillCategories[skill.category].icon}</span>
+                  <span className="text-base">{skillCategories[skill.category].icon}</span>
                   <span className="text-xs whitespace-nowrap truncate max-w-16" title={skill.name}>
                     {(skill.name ?? '').split(' ')[0]}
                   </span>
@@ -149,7 +151,7 @@ export function SkillMatrixVisualization({
                 </div>
               </th>
             ))}
-            <th className="p-3 text-center text-gray-400 font-medium">Score</th>
+            <th className="text-center">Score</th>
           </tr>
         </thead>
         <tbody>
@@ -161,7 +163,7 @@ export function SkillMatrixVisualization({
             return (
               <tr key={employee.id} className="hover:bg-gray-800/50">
                 <td
-                  className="sticky left-0 bg-gray-900 p-3 cursor-pointer hover:bg-gray-800 z-10"
+                  className="sticky left-0 bg-gray-900 cursor-pointer hover:bg-gray-800 z-10"
                   onClick={() => {
                     setSelectedEmployee(employee);
                     setView('individual');
@@ -169,7 +171,7 @@ export function SkillMatrixVisualization({
                   }}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
+                    <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-semibold">
                       {(employee.name ?? '').split(' ').map(n => n[0]).join('')}
                     </div>
                     <div>
@@ -183,7 +185,7 @@ export function SkillMatrixVisualization({
                   return (
                     <td
                       key={skill.id}
-                      className="p-2 text-center"
+                      className="text-center"
                       onClick={() => {
                         if (level < skill.requiredLevel) {
                           setShowTrainingModal({ employee, skill });
@@ -191,7 +193,7 @@ export function SkillMatrixVisualization({
                       }}
                     >
                       <div
-                        className={`w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold cursor-pointer transition-transform hover:scale-110 ${getSkillCellColor(level, skill.requiredLevel)}`}
+                        className={`w-10 h-10 rounded-lg flex items-center justify-center text-white font-semibold cursor-pointer ${getSkillCellColor(level, skill.requiredLevel)}`}
                         title={`${skill.name}: ${getLevelLabel(level)} (Required: ${skill.requiredLevel})`}
                       >
                         {level}
@@ -199,7 +201,7 @@ export function SkillMatrixVisualization({
                     </td>
                   );
                 })}
-                <td className="p-3 text-center">
+                <td className="text-center">
                   <div className="inline-flex items-center gap-2">
                     <div className="w-20 h-2 bg-gray-700 rounded-full overflow-hidden">
                       <div
@@ -209,71 +211,71 @@ export function SkillMatrixVisualization({
                         style={{ width: `${scorePercent}%` }}
                       />
                     </div>
-                    <span className="text-white font-medium text-sm">{scorePercent}%</span>
+                    <span className="text-white font-medium">{scorePercent}%</span>
                   </div>
                 </td>
               </tr>
             );
           })}
         </tbody>
-      </table>
+      </DataGrid>
     </div>
   );
 
   const renderGaps = () => (
     <div className="space-y-2">
-      <div className="grid grid-cols-3 gap-2 mb-3">
+      <div className="grid grid-cols-3 gap-2 mb-2">
         <div className="bg-red-900/30 border border-red-700 rounded-lg p-3">
-          <p className="text-3xl font-bold text-red-400">{skillGaps.filter(g => g.gap >= 3).length}</p>
+          <p className="text-xl font-semibold text-red-400">{skillGaps.filter(g => g.gap >= 3).length}</p>
           <p className="text-sm text-gray-400">Critical Gaps (3+ levels)</p>
         </div>
         <div className="bg-yellow-900/30 border border-yellow-700 rounded-lg p-3">
-          <p className="text-3xl font-bold text-yellow-400">{skillGaps.filter(g => g.gap === 2).length}</p>
+          <p className="text-xl font-semibold text-yellow-400">{skillGaps.filter(g => g.gap === 2).length}</p>
           <p className="text-sm text-gray-400">Moderate Gaps (2 levels)</p>
         </div>
         <div className="bg-blue-900/30 border border-blue-700 rounded-lg p-3">
-          <p className="text-3xl font-bold text-blue-400">{skillGaps.filter(g => g.gap === 1).length}</p>
+          <p className="text-xl font-semibold text-blue-400">{skillGaps.filter(g => g.gap === 1).length}</p>
           <p className="text-sm text-gray-400">Minor Gaps (1 level)</p>
         </div>
       </div>
 
       <div className="bg-gray-800 rounded-lg overflow-hidden">
-        <table className="w-full">
+        <DataGrid>
           <thead>
             <tr className="bg-gray-700">
-              <th className="p-3 text-left text-gray-400 font-medium">Employee</th>
-              <th className="p-3 text-left text-gray-400 font-medium">Skill</th>
-              <th className="p-3 text-center text-gray-400 font-medium">Current</th>
-              <th className="p-3 text-center text-gray-400 font-medium">Required</th>
-              <th className="p-3 text-center text-gray-400 font-medium">Gap</th>
-              <th className="p-3 text-center text-gray-400 font-medium">Action</th>
+              <th>Employee</th>
+              <th>Skill</th>
+              <th className="text-center">Current</th>
+              <th className="text-center">Required</th>
+              <th className="text-center">Gap</th>
+              <th className="text-center">Action</th>
             </tr>
           </thead>
           <tbody>
             {skillGaps.slice(0, 15).map((gap, i) => (
-              <tr key={i} className="border-t border-gray-700 hover:bg-gray-700/50">
-                <td className="p-3">
+              <tr key={i} className="border-t hover:bg-gray-700/50">
+                <td>
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-bold">
+                    <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white font-semibold">
                       {(gap.employee.name ?? '').split(' ').map(n => n[0]).join('')}
                     </div>
                     <span className="text-white">{gap.employee.name}</span>
                   </div>
                 </td>
-                <td className="p-3">
+                <td>
                   <div className="flex items-center gap-2">
                     <span>{skillCategories[gap.skill.category].icon}</span>
                     <span className="text-white">{gap.skill.name}</span>
                   </div>
                 </td>
-                <td className="p-3 text-center">
+                <td className="text-center">
                   <span className="text-white">{gap.currentLevel}</span>
                 </td>
-                <td className="p-3 text-center">
+                <td className="text-center">
                   <span className="text-white">{gap.requiredLevel}</span>
                 </td>
-                <td className="p-3 text-center">
-                  <span className={`inline-block px-3 py-1 rounded-full text-sm font-bold ${
+                <td className="text-center">
+                  <span className={`inline-block px-1.5 py-0.5 rounded text-xs font-semibold ${
                     gap.gap >= 3 ? 'bg-red-600 text-white' :
                     gap.gap === 2 ? 'bg-yellow-600 text-white' :
                     'bg-blue-600 text-white'
@@ -281,20 +283,20 @@ export function SkillMatrixVisualization({
                     -{gap.gap}
                   </span>
                 </td>
-                <td className="p-3 text-center">
-                  <button
+                <td className="text-center">
+                  <Button
+                    size="sm"
                     onClick={() => {
                       setShowTrainingModal({ employee: gap.employee, skill: gap.skill });
                     }}
-                    className="px-3 py-1 bg-purple-600 hover:bg-purple-700 text-white text-sm rounded-lg transition-colors"
                   >
                     Request Training
-                  </button>
+                  </Button>
                 </td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
     </div>
   );
@@ -302,7 +304,7 @@ export function SkillMatrixVisualization({
   const renderIndividual = () => {
     if (!selectedEmployee) {
       return (
-        <div className="text-center py-12 text-gray-400">
+        <div className="text-center py-6 text-gray-400">
           Select an employee from the matrix to view their skill profile
         </div>
       );
@@ -311,34 +313,34 @@ export function SkillMatrixVisualization({
     const employeeSkillMap = new Map((selectedEmployee.skills ?? []).map(s => [s.skillId, s]));
 
     return (
-      <div className="space-y-3">
+      <div className="space-y-2">
         {/* Employee Header */}
         <div className="bg-gray-800 rounded-lg p-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-white text-2xl font-bold">
+            <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-white text-xl font-semibold">
               {(selectedEmployee.name ?? '').split(' ').map(n => n[0]).join('')}
             </div>
             <div>
-              <h3 className="text-2xl font-bold text-white">{selectedEmployee.name}</h3>
+              <h3 className="text-sm font-semibold text-white">{selectedEmployee.name}</h3>
               <p className="text-gray-400">{selectedEmployee.role} - {selectedEmployee.department}</p>
             </div>
           </div>
-          <button
+          <Button
+            variant="outline"
             onClick={() => {
               setSelectedEmployee(null);
               setView('matrix');
             }}
-            className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors"
           >
             Back to Matrix
-          </button>
+          </Button>
         </div>
 
         {/* Skills Radar Chart (simplified) */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2">
           <div className="bg-gray-800 rounded-lg p-3">
-            <h4 className="text-lg font-semibold text-white mb-2">Skill Levels</h4>
-            <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-white mb-2">Skill Levels</h4>
+            <div className="space-y-2">
               {filteredSkills.map(skill => {
                 const empSkill = employeeSkillMap.get(skill.id);
                 const current = empSkill?.currentLevel || 0;
@@ -372,8 +374,8 @@ export function SkillMatrixVisualization({
           </div>
 
           <div className="bg-gray-800 rounded-lg p-3">
-            <h4 className="text-lg font-semibold text-white mb-2">Certifications</h4>
-            <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-white mb-2">Certifications</h4>
+            <div className="space-y-2">
               {(selectedEmployee.certifications ?? []).map(cert => (
                 <div
                   key={cert.id}
@@ -388,7 +390,7 @@ export function SkillMatrixVisualization({
                       <p className="text-white font-medium">{cert.name}</p>
                       <p className="text-sm text-gray-400">{cert.issuer}</p>
                     </div>
-                    <span className={`px-2 py-1 rounded text-xs font-bold ${
+                    <span className={`px-2 py-1 rounded text-xs font-semibold ${
                       cert.status === 'valid' ? 'bg-green-600 text-white' :
                       cert.status === 'expiring' ? 'bg-yellow-600 text-white' :
                       'bg-red-600 text-white'
@@ -409,7 +411,7 @@ export function SkillMatrixVisualization({
 
         {/* Training Recommendations */}
         <div className="bg-gray-800 rounded-lg p-3">
-          <h4 className="text-lg font-semibold text-white mb-2">Recommended Training</h4>
+          <h4 className="text-sm font-semibold text-white mb-2">Recommended Training</h4>
           <div className="grid grid-cols-3 gap-2">
             {filteredSkills
               .filter(skill => {
@@ -423,7 +425,7 @@ export function SkillMatrixVisualization({
                     <span className="text-xl">{skillCategories[skill.category].icon}</span>
                     <span className="text-white font-medium">{skill.name}</span>
                   </div>
-                  <p className="text-sm text-gray-400 mb-3">
+                  <p className="text-sm text-gray-400 mb-2">
                     Current: {employeeSkillMap.get(skill.id)?.currentLevel || 0} → Target: {skill.requiredLevel}
                   </p>
                   <button
@@ -442,19 +444,19 @@ export function SkillMatrixVisualization({
 
   if (employees.length === 0) {
     return (
-      <div className={`bg-gray-900 rounded-xl p-3 text-gray-300 text-sm ${className}`}>
-        <h2 className="text-2xl font-bold text-white mb-1">Skill Matrix</h2>
+      <div className={`bg-gray-900 rounded-lg p-3 text-gray-300 text-sm ${className}`}>
+        <h2 className="text-base font-semibold text-white mb-1">Skill Matrix</h2>
         No assessed employee skills yet. Record skills under HR &gt; Skills; required levels come from skill gaps.
       </div>
     );
   }
 
   return (
-    <div className={`bg-gray-900 rounded-xl p-3 ${className}`}>
+    <div className={`bg-gray-900 rounded-lg p-3 ${className}`}>
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
         <div>
-          <h2 className="text-2xl font-bold text-white">Skill Matrix</h2>
+          <h2 className="text-base font-semibold text-white">Skill Matrix</h2>
           <p className="text-gray-400">Employee skills vs. required skills gap analysis</p>
         </div>
 
@@ -463,7 +465,7 @@ export function SkillMatrixVisualization({
           <select
             value={selectedCategory}
             onChange={e => setSelectedCategory(e.target.value as SkillCategory | 'all')}
-            className="bg-gray-800 text-white rounded-lg px-4 py-2 border border-gray-700 focus:border-blue-500 outline-none"
+            className="h-8 bg-gray-800 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
             {Object.entries(skillCategories).map(([key, val]) => (
@@ -474,9 +476,9 @@ export function SkillMatrixVisualization({
           {/* View Tabs */}
           <div className="flex bg-gray-800 rounded-lg p-1">
             {[
-              { id: 'matrix', label: 'Matrix', icon: '📊' },
+              { id: 'matrix', label: 'Matrix', icon: '' },
               { id: 'gaps', label: 'Gaps', icon: '⚠️' },
-              { id: 'individual', label: 'Individual', icon: '👤' },
+              { id: 'individual', label: 'Individual', icon: '' },
             ].map(tab => (
               <button
                 key={tab.id}
@@ -524,10 +526,10 @@ export function SkillMatrixVisualization({
 
       {/* Training Request Modal */}
       {showTrainingModal && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-3">
-          <div className="bg-gray-800 rounded-xl p-3 w-full max-w-md">
-            <h3 className="text-xl font-bold text-white mb-2">Request Training</h3>
-            <div className="space-y-2 mb-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-gray-800 rounded-lg p-3 w-full max-w-md">
+            <h3 className="text-sm font-semibold text-white mb-2">Request Training</h3>
+            <div className="space-y-2 mb-2">
               <div>
                 <label className="text-gray-400 text-sm">Employee</label>
                 <p className="text-white font-medium">{showTrainingModal.employee.name}</p>

@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -19,9 +21,9 @@ function typeLabel(type: string): string {
 
 function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
       <p className="text-sm text-gray-600">{label}</p>
-      <p className="text-2xl font-bold text-gray-900">{value}</p>
+      <p className="text-xl font-semibold text-gray-900">{value}</p>
       {note && <p className="text-xs text-gray-500 mt-0.5">{note}</p>}
     </div>
   );
@@ -50,13 +52,13 @@ export default function NotificationSettingsPage() {
   const max = Math.max(1, ...(s?.byType.map((t) => t.count) ?? [1]));
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2 w-full max-w-full">
+    <div className="p-3">
       <div className="mb-3 flex items-center gap-2">
-        <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back">
-          <ArrowLeft className="w-5 h-5 text-gray-600" />
-        </button>
+        <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Back">
+          <ArrowLeft />
+        </Button>
         <div className="flex-1">
-          <h1 className="text-2xl font-bold text-gray-900">Notifications</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Notifications</h1>
           <p className="text-sm text-gray-500 mt-1">
             What this company&apos;s users were sent, the channels that can deliver, and the rules that decide who hears about what.
           </p>
@@ -64,7 +66,7 @@ export default function NotificationSettingsPage() {
         <select
           value={days}
           onChange={(e) => setDays(Number(e.target.value))}
-          className="px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white"
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
           aria-label="Period"
         >
           {PERIODS.map((p) => (
@@ -75,12 +77,12 @@ export default function NotificationSettingsPage() {
         </select>
       </div>
 
-      {error && <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>}
+      {error && <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
       {!data && !error && <p className="text-sm text-gray-500">Loading…</p>}
 
       {data && s && (
         <>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
             <Tile label="Notifications sent" value={(s.total ?? 0).toLocaleString()} />
             <Tile label="Still unread" value={(s.unread ?? 0).toLocaleString()} />
             <Tile label="Read" value={s.readRate === null ? '-' : `${s.readRate}%`} />
@@ -91,35 +93,35 @@ export default function NotificationSettingsPage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-3">
-            <section className="bg-white rounded-xl border border-gray-200 p-3 lg:col-span-2">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 mb-2">
+            <section className="bg-white rounded-lg border border-gray-200 p-3 lg:col-span-2">
               <h2 className="font-semibold text-gray-900 mb-2">Sent by type</h2>
               {(s.byType ?? []).length === 0 ? (
                 <p className="text-sm text-gray-500">Nothing was sent in this period.</p>
               ) : (
-                <table className="w-full text-sm">
+                <DataGrid emptyText={null}>
                   <thead>
-                    <tr className="text-left text-xs text-gray-500 border-b border-gray-200">
-                      <th className="py-2 pr-3">Type</th>
-                      <th className="py-2 pr-3 w-1/2">Sent</th>
-                      <th className="py-2 pr-3 text-right">Unread</th>
+                    <tr className="text-gray-500">
+                      <th className="pr-3">Type</th>
+                      <th className="pr-3 w-1/2">Sent</th>
+                      <th className="pr-3 text-right">Unread</th>
                     </tr>
                   </thead>
                   <tbody>
                     {(s.byType ?? []).map((t) => (
-                      <tr key={t.type} className="border-b border-gray-100" title={`${typeLabel(t.type)}: ${t.count} sent, ${t.unread} unread`}>
-                        <td className="py-2 pr-3 text-gray-900">{typeLabel(t.type)}</td>
-                        <td className="py-2 pr-3">
+                      <tr key={t.type} title={`${typeLabel(t.type)}: ${t.count} sent, ${t.unread} unread`}>
+                        <td className="pr-3 text-gray-900">{typeLabel(t.type)}</td>
+                        <td className="pr-3">
                           <div className="flex items-center gap-2">
                             <div className="h-2 rounded-r" style={{ width: `${(t.count / max) * 100}%`, background: BAR, minWidth: 2 }} />
                             <span className="tabular-nums text-gray-900">{(t.count ?? 0).toLocaleString()}</span>
                           </div>
                         </td>
-                        <td className="py-2 pr-3 text-right tabular-nums">{(t.unread ?? 0).toLocaleString()}</td>
+                        <td className="pr-3 text-right tabular-nums">{(t.unread ?? 0).toLocaleString()}</td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               )}
               {(s.byPriority ?? []).length > 0 && (
                 <p className="text-xs text-gray-500 mt-2">
@@ -128,9 +130,9 @@ export default function NotificationSettingsPage() {
               )}
             </section>
 
-            <section className="bg-white rounded-xl border border-gray-200 p-3">
+            <section className="bg-white rounded-lg border border-gray-200 p-3">
               <h2 className="font-semibold text-gray-900 mb-2">Channels</h2>
-              <ul className="space-y-3">
+              <ul className="space-y-2">
                 <li className="text-sm">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-medium text-gray-900">In-app</span>

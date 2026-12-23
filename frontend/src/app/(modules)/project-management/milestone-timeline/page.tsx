@@ -62,7 +62,7 @@ export default function MilestoneTimelinePage() {
  }, []);
 
  return (
-  <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+  <div className="min-h-screen dark:bg-gray-900">
    {/* Header */}
    <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-3 py-2">
     <div className="flex items-center justify-between flex-wrap gap-2">
@@ -71,12 +71,12 @@ export default function MilestoneTimelinePage() {
        onClick={() => router.back()}
        className="flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
       >
-       <ArrowLeft className="h-5 w-5" />
+       <ArrowLeft className="h-4 w-4" />
        <span>Back</span>
       </button>
       <div className="h-6 w-px bg-gray-300 dark:bg-gray-600" />
       <div>
-       <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Milestone Timeline</h1>
+       <h1 className="text-xl font-semibold text-gray-900 dark:text-white">Milestone Timeline</h1>
        <p className="text-sm text-gray-600 dark:text-gray-400">Visual milestone tracking and progress</p>
       </div>
      </div>
@@ -108,13 +108,13 @@ export default function MilestoneTimelinePage() {
    </div>
 
    {/* Milestone Timeline Component */}
-   <div className="p-6">
+   <div className="p-3">
     {loadError ? (
-     <div className="py-24 text-center text-red-600">{loadError}</div>
+     <div className="py-6 text-center text-red-600">{loadError}</div>
     ) : milestones === null ? (
-     <div className="py-24 text-center text-gray-500 dark:text-gray-400">Loading milestones…</div>
+     <div className="py-6 text-center text-gray-500 dark:text-gray-400">Loading milestones…</div>
     ) : milestones.length === 0 ? (
-     <div className="py-24 text-center text-gray-500 dark:text-gray-400">No project milestones yet.</div>
+     <div className="py-6 text-center text-gray-500 dark:text-gray-400">No project milestones yet.</div>
     ) : (
     <MilestoneTimeline
      milestones={milestones}
@@ -132,18 +132,18 @@ export default function MilestoneTimelinePage() {
    {/* Milestone Detail Modal */}
    {selectedMilestone && (
     <div
-     className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+     className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3"
      onClick={() => setSelectedMilestone(null)}
     >
      <div
-      className="w-full max-w-md rounded-lg bg-white dark:bg-gray-800 shadow-xl"
+      className="w-full max-w-md rounded-lg bg-white dark:bg-gray-800"
       onClick={(e) => e.stopPropagation()}
      >
-      <div className="flex items-start justify-between border-b border-gray-200 dark:border-gray-700 px-5 py-4">
+      <div className="flex items-start justify-between border-b border-gray-200 dark:border-gray-700 px-3 py-3">
        <div>
-        <h2 className="text-lg font-bold text-gray-900 dark:text-white">{selectedMilestone.name}</h2>
+        <h2 className="text-base font-semibold text-gray-900 dark:text-white">{selectedMilestone.name}</h2>
         <span
-         className={`mt-1 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_BADGE[selectedMilestone.status] ?? STATUS_BADGE.upcoming}`}
+         className={`mt-1 inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium ${STATUS_BADGE[selectedMilestone.status] ?? STATUS_BADGE.upcoming}`}
         >
          {(selectedMilestone.status ?? '').replace('-', ' ')}
         </span>
@@ -153,10 +153,10 @@ export default function MilestoneTimelinePage() {
         className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
         aria-label="Close"
        >
-        <X className="h-5 w-5" />
+        <X className="h-4 w-4" />
        </button>
       </div>
-      <div className="space-y-3 px-5 py-4 text-sm">
+      <div className="space-y-2 px-3 py-3 text-sm">
        <div className="flex justify-between">
         <span className="text-gray-500 dark:text-gray-400">Target Date</span>
         <span className="font-medium text-gray-900 dark:text-white">

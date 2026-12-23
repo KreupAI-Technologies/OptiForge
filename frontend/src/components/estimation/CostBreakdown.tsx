@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
@@ -143,53 +145,52 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
   const finalPrice = totalCostWithContingency + marginAmount;
 
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div className={`space-y-2 ${className}`}>
       {/* Header Section */}
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-start justify-between mb-2">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-1">{data.estimateName}</h2>
+            <h2 className="text-base font-semibold text-gray-900 mb-1">{data.estimateName}</h2>
             <p className="text-sm text-gray-600">
               Estimate ID: {data.estimateId} • Updated by {data.updatedBy} on{' '}
               {dateTimeText(data.lastUpdated)}
             </p>
           </div>
           <div className="flex items-center space-x-2">
-            <button
+            <Button
+              variant="outline"
               onClick={() => setViewMode(viewMode === 'summary' ? 'detailed' : 'summary')}
-              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors text-sm"
             >
               {viewMode === 'summary' ? 'Detailed View' : 'Summary View'}
-            </button>
+            </Button>
             {onExport && (
-              <button
+              <Button
                 onClick={onExport}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-2"
               >
-                <Download className="h-4 w-4" />
+                <Download />
                 <span>Export</span>
-              </button>
+              </Button>
             )}
           </div>
         </div>
 
         {/* Cost Summary Cards */}
         <div className="grid grid-cols-4 gap-2">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
             <p className="text-sm opacity-90 mb-1">Total Direct Cost</p>
-            <p className="text-3xl font-bold">${(data.totalCost ?? 0).toLocaleString()}</p>
+            <p className="text-xl font-semibold">${(data.totalCost ?? 0).toLocaleString()}</p>
           </div>
-          <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
+          <div className="bg-orange-600 rounded-lg p-3 text-white">
             <p className="text-sm opacity-90 mb-1">Contingency ({data.contingency}%)</p>
-            <p className="text-3xl font-bold">${(data.contingencyAmount ?? 0).toLocaleString()}</p>
+            <p className="text-xl font-semibold">${(data.contingencyAmount ?? 0).toLocaleString()}</p>
           </div>
-          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
+          <div className="bg-green-600 rounded-lg p-3 text-white">
             <p className="text-sm opacity-90 mb-1">Target Margin ({data.targetMargin}%)</p>
-            <p className="text-3xl font-bold">${marginAmount.toLocaleString()}</p>
+            <p className="text-xl font-semibold">${marginAmount.toLocaleString()}</p>
           </div>
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
             <p className="text-sm opacity-90 mb-1">Suggested Price</p>
-            <p className="text-3xl font-bold">${finalPrice.toLocaleString()}</p>
+            <p className="text-xl font-semibold">${finalPrice.toLocaleString()}</p>
           </div>
         </div>
       </div>
@@ -197,8 +198,8 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
       {/* Category Summary - Pie Chart View */}
       {viewMode === 'summary' && (
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h3 className="text-lg font-bold text-gray-900 mb-2">Cost Distribution by Category</h3>
-          <div className="grid grid-cols-2 gap-3">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">Cost Distribution by Category</h3>
+          <div className="grid grid-cols-2 gap-2">
             {/* Visual Pie Chart Representation */}
             <div className="flex items-center justify-center">
               <div className="relative w-64 h-64">
@@ -211,13 +212,13 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
 
                     return (
                       <div key={summary.category} className="flex items-center space-x-3">
-                        <div className={`p-2 rounded-lg ${config.bg}`}>
-                          <CategoryIcon className={`h-5 w-5 ${config.color}`} />
+                        <div className="flex-shrink-0 text-gray-400">
+                          <CategoryIcon className="h-4 w-4" />
                         </div>
                         <div className="flex-1">
                           <div className="flex items-center justify-between mb-1">
                             <span className="text-sm font-semibold text-gray-900">{config.label}</span>
-                            <span className="text-sm font-bold text-gray-900">
+                            <span className="text-sm font-semibold text-gray-900">
                               ${(summary.totalCost ?? 0).toLocaleString()}
                             </span>
                           </div>
@@ -253,7 +254,7 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
             </div>
 
             {/* Category Cards */}
-            <div className="space-y-3">
+            <div className="space-y-2">
               {(data.categorySummary ?? []).map((summary) => {
                 const config = getCategoryConfig(summary.category);
                 const statusConfig = getStatusConfig(summary.status);
@@ -262,7 +263,7 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
                 return (
                   <div
                     key={summary.category}
-                    className={`border-2 rounded-lg p-3 hover:shadow-md transition-all cursor-pointer ${
+                    className={`border-2 rounded-lg p-3 cursor-pointer ${
                       summary.status === 'critical'
                         ? 'border-red-300 bg-red-50'
                         : summary.status === 'warning'
@@ -273,16 +274,16 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-3">
-                        <div className={`p-2 rounded-lg ${config.bg}`}>
-                          <config.icon className={`h-5 w-5 ${config.color}`} />
+                        <div className="flex-shrink-0 text-gray-400">
+                          <config.icon className="h-4 w-4" />
                         </div>
                         <div>
-                          <h4 className="text-sm font-bold text-gray-900">{config.label}</h4>
+                          <h4 className="text-sm font-semibold text-gray-900">{config.label}</h4>
                           <p className="text-xs text-gray-600">{summary.itemCount} line items</p>
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="text-lg font-bold text-gray-900">${(summary.totalCost ?? 0).toLocaleString()}</p>
+                        <p className="text-base font-semibold text-gray-900">${(summary.totalCost ?? 0).toLocaleString()}</p>
                         <div className="flex items-center justify-end space-x-2">
                           <span className="text-xs text-gray-600">{Number(summary.percentage ?? 0).toFixed(1)}%</span>
                           <StatusIcon className={`h-4 w-4 ${statusConfig.color}`} />
@@ -300,16 +301,15 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
       {/* Detailed Line Items View */}
       {viewMode === 'detailed' && (
         <div className="bg-white rounded-lg border border-gray-200">
-          <div className="p-4 border-b border-gray-200 flex items-center justify-between">
-            <h3 className="text-lg font-bold text-gray-900">Cost Line Items</h3>
+          <div className="p-3 border-b border-gray-200 flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-gray-900">Cost Line Items</h3>
             {editable && onAddLineItem && (
-              <button
+              <Button
                 onClick={onAddLineItem}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
               >
-                <Plus className="h-4 w-4" />
+                <Plus />
                 <span>Add Item</span>
-              </button>
+              </Button>
             )}
           </div>
 
@@ -322,85 +322,90 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
               return (
                 <div key={summary.category}>
                   {/* Category Header */}
-                  <button
+                  <Button
+                    variant="ghost"
                     onClick={() => toggleCategory(summary.category)}
-                    className="w-full px-3 py-2 flex items-center justify-between hover:bg-gray-50 transition-colors"
+                    className="w-full justify-between"
                   >
                     <div className="flex items-center space-x-3">
                       <div className={`p-2 rounded-lg ${config.bg}`}>
                         <config.icon className={`h-5 w-5 ${config.color}`} />
                       </div>
                       <div className="text-left">
-                        <h4 className="text-sm font-bold text-gray-900">{config.label}</h4>
+                        <h4 className="text-sm font-semibold text-gray-900">{config.label}</h4>
                         <p className="text-xs text-gray-600">
                           {summary.itemCount} items • ${(summary.totalCost ?? 0).toLocaleString()}
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center space-x-4">
+                    <div className="flex items-center space-x-3">
                       <span className="text-sm font-semibold text-gray-900">{Number(summary.percentage ?? 0).toFixed(1)}%</span>
                       {isExpanded ? (
-                        <ChevronUp className="h-5 w-5 text-gray-400" />
+                        <ChevronUp className="h-4 w-4 text-gray-400" />
                       ) : (
-                        <ChevronDown className="h-5 w-5 text-gray-400" />
+                        <ChevronDown className="h-4 w-4 text-gray-400" />
                       )}
                     </div>
-                  </button>
+                  </Button>
 
                   {/* Category Items */}
                   {isExpanded && (
                     <div className="bg-gray-50 px-3 py-2">
-                      <table className="w-full">
+                      <DataGrid>
                         <thead>
-                          <tr className="text-left text-xs text-gray-600 border-b border-gray-200">
-                            <th className="pb-2 font-semibold">Description</th>
-                            <th className="pb-2 font-semibold text-right">Quantity</th>
-                            <th className="pb-2 font-semibold text-right">Unit</th>
-                            <th className="pb-2 font-semibold text-right">Unit Cost</th>
-                            <th className="pb-2 font-semibold text-right">Total Cost</th>
-                            {editable && <th className="pb-2 font-semibold text-right">Actions</th>}
+                          <tr className="text-gray-600">
+                            <th className="pb-2">Description</th>
+                            <th className="pb-2 text-right">Quantity</th>
+                            <th className="pb-2 text-right">Unit</th>
+                            <th className="pb-2 text-right">Unit Cost</th>
+                            <th className="pb-2 text-right">Total Cost</th>
+                            {editable && <th className="pb-2 text-right">Actions</th>}
                           </tr>
                         </thead>
                         <tbody>
                           {categoryItems.map((item) => (
-                            <tr key={item.id} className="border-b border-gray-200 last:border-0">
-                              <td className="py-3">
+                            <tr key={item.id} className="last:border-0">
+                              <td>
                                 <div>
-                                  <p className="text-sm font-semibold text-gray-900">{item.description}</p>
+                                  <p className="font-semibold text-gray-900">{item.description}</p>
                                   {item.notes && <p className="text-xs text-gray-600 mt-1">{item.notes}</p>}
                                   {item.vendor && (
                                     <p className="text-xs text-blue-600 mt-1">Vendor: {item.vendor}</p>
                                   )}
                                 </div>
                               </td>
-                              <td className="py-3 text-right text-sm text-gray-900">{item.quantity}</td>
-                              <td className="py-3 text-right text-sm text-gray-900">{item.unit}</td>
-                              <td className="py-3 text-right text-sm text-gray-900">
+                              <td className="text-right text-gray-900">{item.quantity}</td>
+                              <td className="text-right text-gray-900">{item.unit}</td>
+                              <td className="text-right text-gray-900">
                                 ${(item.unitCost ?? 0).toLocaleString()}
                               </td>
-                              <td className="py-3 text-right text-sm font-bold text-gray-900">
+                              <td className="text-right font-semibold text-gray-900">
                                 ${(item.totalCost ?? 0).toLocaleString()}
                               </td>
                               {editable && (
-                                <td className="py-3 text-right">
+                                <td className="text-right">
                                   <div className="flex items-center justify-end space-x-2">
                                     {onEditLineItem && (
-                                      <button
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
                                         onClick={() => onEditLineItem(item.id)}
-                                        className="p-1 text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                                        className="h-7 w-7"
                                         title="Edit"
                                       >
-                                        <Edit className="h-4 w-4" />
-                                      </button>
+                                        <Edit />
+                                      </Button>
                                     )}
                                     {onDeleteLineItem && (
-                                      <button
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
                                         onClick={() => onDeleteLineItem(item.id)}
-                                        className="p-1 text-red-600 hover:bg-red-50 rounded transition-colors"
+                                        className="text-red-700 h-7 w-7"
                                         title="Delete"
                                       >
-                                        <Trash2 className="h-4 w-4" />
-                                      </button>
+                                        <Trash2 />
+                                      </Button>
                                     )}
                                   </div>
                                 </td>
@@ -408,7 +413,7 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
                             </tr>
                           ))}
                         </tbody>
-                      </table>
+                      </DataGrid>
                     </div>
                   )}
                 </div>
@@ -420,57 +425,59 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
 
       {/* Price Calculation Summary */}
       <div className="bg-white rounded-lg border border-gray-200 p-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2">Price Calculation</h3>
-        <div className="space-y-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Price Calculation</h3>
+        <div className="space-y-2">
           <div className="flex items-center justify-between py-2">
             <span className="text-gray-700">Total Direct Cost</span>
-            <span className="text-lg font-semibold text-gray-900">${(data.totalCost ?? 0).toLocaleString()}</span>
+            <span className="text-base font-semibold text-gray-900">${(data.totalCost ?? 0).toLocaleString()}</span>
           </div>
           <div className="flex items-center justify-between py-2 border-t border-gray-200">
             <div className="flex items-center space-x-2">
               <span className="text-gray-700">Contingency</span>
               {editable && onUpdateContingency && (
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => onUpdateContingency(data.contingency)}
-                  className="p-1 text-blue-600 hover:bg-blue-50 rounded"
                   title="Edit Contingency"
                 >
-                  <Edit className="h-3 w-3" />
-                </button>
+                  <Edit />
+                </Button>
               )}
             </div>
             <div className="text-right">
               <span className="text-sm text-gray-600 mr-2">({data.contingency}%)</span>
-              <span className="text-lg font-semibold text-gray-900">
+              <span className="text-base font-semibold text-gray-900">
                 ${(data.contingencyAmount ?? 0).toLocaleString()}
               </span>
             </div>
           </div>
           <div className="flex items-center justify-between py-2 border-t border-gray-200">
             <span className="text-gray-700 font-semibold">Total Cost with Contingency</span>
-            <span className="text-lg font-bold text-gray-900">${totalCostWithContingency.toLocaleString()}</span>
+            <span className="text-base font-semibold text-gray-900">${totalCostWithContingency.toLocaleString()}</span>
           </div>
           <div className="flex items-center justify-between py-2 border-t border-gray-200">
             <div className="flex items-center space-x-2">
               <span className="text-gray-700">Target Margin</span>
               {editable && onUpdateMargin && (
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => onUpdateMargin(data.targetMargin)}
-                  className="p-1 text-blue-600 hover:bg-blue-50 rounded"
                   title="Edit Margin"
                 >
-                  <Edit className="h-3 w-3" />
-                </button>
+                  <Edit />
+                </Button>
               )}
             </div>
             <div className="text-right">
               <span className="text-sm text-gray-600 mr-2">({data.targetMargin}%)</span>
-              <span className="text-lg font-semibold text-green-600">${marginAmount.toLocaleString()}</span>
+              <span className="text-base font-semibold text-green-600">${marginAmount.toLocaleString()}</span>
             </div>
           </div>
-          <div className="flex items-center justify-between py-3 border-t-2 border-gray-300 bg-blue-50 px-4 rounded-lg">
-            <span className="text-lg font-bold text-gray-900">Suggested Selling Price</span>
-            <span className="text-2xl font-bold text-blue-600">${finalPrice.toLocaleString()}</span>
+          <div className="flex items-center justify-between rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <span className="text-base font-semibold text-gray-900">Suggested Selling Price</span>
+            <span className="text-xl font-semibold text-gray-900">${finalPrice.toLocaleString()}</span>
           </div>
         </div>
       </div>

@@ -13,6 +13,8 @@
 
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState } from 'react'
 import { useAuth } from '@/context/AuthContext'
@@ -28,7 +30,6 @@ import {
   Target,
   Award,
   DollarSign,
-  Calendar,
   ChevronRight,
   ChevronLeft,
   Upload,
@@ -42,11 +43,10 @@ import {
   BarChart3,
   Lightbulb,
   Shield,
-  Zap,
   Star,
   Eye,
-  Settings
-} from 'lucide-react'
+  Settings,
+} from 'lucide-react';
 
 // ============================================================================
 // TYPE DEFINITIONS
@@ -287,19 +287,19 @@ export const CreateRCAModal: React.FC<CreateRCAModalProps> = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-purple-600 to-purple-700 text-white px-3 py-2 flex items-center justify-between">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <AlertCircle className="w-6 h-6" />
-            <h2 className="text-xl font-semibold">Create RCA Investigation</h2>
+            <AlertCircle className="w-4 h-4" />
+            <h2 className="text-base font-semibold">Create RCA Investigation</h2>
           </div>
           <button
             onClick={handleClose}
-            className="text-white hover:text-gray-200 transition-colors"
+            className="text-gray-900 hover:text-gray-600 transition-colors"
           >
-            <X className="w-6 h-6" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -314,7 +314,7 @@ export const CreateRCAModal: React.FC<CreateRCAModalProps> = ({
               <select
                 value={formData.downtimeEventId}
                 onChange={(e) => setFormData(prev => ({ ...prev, downtimeEventId: e.target.value }))}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   errors.downtimeEventId ? 'border-red-500' : 'border-gray-300'
                 }`}
               >
@@ -340,7 +340,7 @@ export const CreateRCAModal: React.FC<CreateRCAModalProps> = ({
                 value={formData.investigationLead}
                 onChange={(e) => setFormData(prev => ({ ...prev, investigationLead: e.target.value }))}
                 placeholder="Enter lead investigator name"
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   errors.investigationLead ? 'border-red-500' : 'border-gray-300'
                 }`}
               />
@@ -364,22 +364,21 @@ export const CreateRCAModal: React.FC<CreateRCAModalProps> = ({
                   onChange={(e) => setTeamMemberInput(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddTeamMember())}
                   placeholder="Enter team member name"
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                 />
-                <button
+                <Button
                   type="button"
                   onClick={handleAddTeamMember}
-                  className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
                 >
-                  <Plus className="w-5 h-5" />
-                </button>
+                  <Plus />
+                </Button>
               </div>
               {(formData.teamMembers ?? []).length > 0 && (
                 <div className="flex flex-wrap gap-2">
                   {(formData.teamMembers ?? []).map((member, index) => (
                     <div
                       key={index}
-                      className="flex items-center space-x-1 bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-sm"
+                      className="flex items-center space-x-1 bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded text-xs"
                     >
                       <span>{member}</span>
                       <button
@@ -408,7 +407,7 @@ export const CreateRCAModal: React.FC<CreateRCAModalProps> = ({
                 onChange={(e) => setFormData(prev => ({ ...prev, problemStatement: e.target.value }))}
                 placeholder="Describe the problem in detail (minimum 20 characters)..."
                 rows={4}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none ${
+                className={`w-full px-4 py-2 border rounded-lg resize-none ${
                   errors.problemStatement ? 'border-red-500' : 'border-gray-300'
                 }`}
               />
@@ -435,7 +434,7 @@ export const CreateRCAModal: React.FC<CreateRCAModalProps> = ({
                     ...prev,
                     priority: e.target.value as 'critical' | 'high' | 'medium'
                   }))}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="critical">Critical</option>
                   <option value="high">High</option>
@@ -451,7 +450,7 @@ export const CreateRCAModal: React.FC<CreateRCAModalProps> = ({
                   type="date"
                   value={formData.targetCloseDate}
                   onChange={(e) => setFormData(prev => ({ ...prev, targetCloseDate: e.target.value }))}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.targetCloseDate ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
@@ -467,7 +466,7 @@ export const CreateRCAModal: React.FC<CreateRCAModalProps> = ({
                 Estimated Cost (USD)
               </label>
               <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="number"
                   value={formData.estimatedCost}
@@ -478,7 +477,7 @@ export const CreateRCAModal: React.FC<CreateRCAModalProps> = ({
                   min="0"
                   step="100"
                   placeholder="0.00"
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -494,19 +493,18 @@ export const CreateRCAModal: React.FC<CreateRCAModalProps> = ({
             Cancel
           </button>
           <div className="flex items-center space-x-3">
-            <button
+            <Button
+              variant="outline"
               onClick={() => handleSubmit(true)}
-              className="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
             >
               Save Draft
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => handleSubmit(false)}
-              className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center space-x-2"
             >
-              <CheckCircle className="w-5 h-5" />
+              <CheckCircle />
               <span>Create & Start Investigation</span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -563,28 +561,28 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
     : 0
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-3 py-2">
-          <div className="flex items-center justify-between mb-3">
+        <div className="px-3 py-2 bg-white border-b border-gray-200 text-gray-900">
+          <div className="flex items-center justify-between mb-2">
             <div className="flex items-center space-x-3">
-              <FileText className="w-6 h-6" />
-              <h2 className="text-xl font-semibold">RCA Investigation Details</h2>
+              <FileText className="w-4 h-4" />
+              <h2 className="text-base font-semibold">RCA Investigation Details</h2>
             </div>
             <button
               onClick={onClose}
-              className="text-white hover:text-gray-200 transition-colors"
+              className="text-gray-900 hover:text-gray-600 transition-colors"
             >
-              <X className="w-6 h-6" />
+              <X className="w-4 h-4" />
             </button>
           </div>
-          <div className="flex items-center space-x-4">
-            <span className="text-2xl font-bold">{investigation.rcaNumber}</span>
-            <span className={`px-3 py-1 rounded-full text-sm border ${getStatusBadgeColor(investigation.status)}`}>
+          <div className="flex items-center space-x-3">
+            <span className="text-xl font-semibold">{investigation.rcaNumber}</span>
+            <span className={`px-1.5 py-0.5 rounded text-xs border ${getStatusBadgeColor(investigation.status)}`}>
               {(investigation.status ?? '').replace('-', ' ').toUpperCase()}
             </span>
-            <span className={`px-3 py-1 rounded-full text-sm border ${getSeverityBadgeColor(investigation.severity)}`}>
+            <span className={`px-1.5 py-0.5 rounded text-xs border ${getSeverityBadgeColor(investigation.severity)}`}>
               {(investigation.severity ?? '').toUpperCase()}
             </span>
           </div>
@@ -592,11 +590,11 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-3">
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Investigation Info */}
             <div className="bg-gray-50 rounded-lg p-3">
-              <h3 className="text-lg font-semibold text-gray-800 mb-2 flex items-center">
-                <AlertCircle className="w-5 h-5 mr-2 text-indigo-600" />
+              <h3 className="text-sm font-semibold text-gray-800 mb-2 flex items-center">
+                <AlertCircle className="w-4 h-4 mr-2 text-indigo-600" />
                 Investigation Information
               </h3>
               <div className="grid grid-cols-2 gap-2">
@@ -625,7 +623,7 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
                     {(investigation.teamMembers ?? []).map((member, index) => (
                       <span
                         key={index}
-                        className="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-sm"
+                        className="px-1.5 py-0.5 bg-indigo-100 text-indigo-700 rounded text-xs"
                       >
                         {member}
                       </span>
@@ -637,8 +635,8 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
 
             {/* Problem Statement */}
             <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-              <h3 className="text-lg font-semibold text-gray-800 mb-2 flex items-center">
-                <AlertTriangle className="w-5 h-5 mr-2 text-yellow-600" />
+              <h3 className="text-sm font-semibold text-gray-800 mb-2 flex items-center">
+                <AlertTriangle className="w-4 h-4 mr-2 text-yellow-600" />
                 Problem Statement
               </h3>
               <p className="text-gray-700 leading-relaxed">{investigation.problemStatement}</p>
@@ -647,14 +645,13 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
             {/* Immediate Actions */}
             {(investigation.immediateActions ?? []).length > 0 && (
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                <h3 className="text-lg font-semibold text-gray-800 mb-3 flex items-center">
-                  <Zap className="w-5 h-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-800 mb-2 flex items-center">
                   Immediate Actions Taken
                 </h3>
                 <ul className="space-y-2">
                   {(investigation.immediateActions ?? []).map((action, index) => (
                     <li key={index} className="flex items-start space-x-2">
-                      <CheckCircle2 className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
                       <span className="text-gray-700">{action}</span>
                     </li>
                   ))}
@@ -664,12 +661,12 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
 
             {/* Root Causes Section */}
             <div className="border border-gray-200 rounded-lg">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => toggleSection('rootCauses')}
-                className="w-full px-4 py-3 bg-gray-50 hover:bg-gray-100 transition-colors flex items-center justify-between"
+                className="w-full justify-between"
               >
-                <h3 className="text-lg font-semibold text-gray-800 flex items-center">
-                  <Lightbulb className="w-5 h-5 mr-2 text-yellow-600" />
+                <h3 className="text-sm font-semibold text-gray-800 flex items-center">
                   Root Causes ({(investigation.rootCauses ?? []).length})
                 </h3>
                 <ChevronRight
@@ -677,41 +674,41 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
                     expandedSections.rootCauses ? 'rotate-90' : ''
                   }`}
                 />
-              </button>
+              </Button>
               {expandedSections.rootCauses && (
-                <div className="p-4">
+                <div className="p-3">
                   {(investigation.rootCauses ?? []).length === 0 ? (
-                    <p className="text-gray-500 text-center py-4">No root causes identified yet</p>
+                    <p className="text-gray-500 text-center py-3">No root causes identified yet</p>
                   ) : (
                     <div className="overflow-x-auto">
-                      <table className="w-full">
+                      <DataGrid emptyText={null}>
                         <thead>
-                          <tr className="border-b border-gray-200">
-                            <th className="text-left py-2 px-3 text-sm font-semibold text-gray-700">Root Cause</th>
-                            <th className="text-left py-2 px-3 text-sm font-semibold text-gray-700">Category</th>
-                            <th className="text-left py-2 px-3 text-sm font-semibold text-gray-700">Why Level</th>
-                            <th className="text-right py-2 px-3 text-sm font-semibold text-gray-700">Contribution</th>
+                          <tr>
+                            <th>Root Cause</th>
+                            <th>Category</th>
+                            <th>Why Level</th>
+                            <th className="text-right">Contribution</th>
                           </tr>
                         </thead>
                         <tbody>
                           {(investigation.rootCauses ?? []).map((cause) => (
-                            <tr key={cause.id} className="border-b border-gray-100 hover:bg-gray-50">
-                              <td className="py-3 px-3 text-sm text-gray-900">{cause.cause}</td>
-                              <td className="py-3 px-3 text-sm">
+                            <tr key={cause.id}>
+                              <td className="text-gray-900">{cause.cause}</td>
+                              <td>
                                 <span className="px-2 py-1 bg-purple-100 text-purple-700 rounded text-xs">
                                   {cause.category}
                                 </span>
                               </td>
-                              <td className="py-3 px-3 text-sm text-gray-600">
+                              <td className="text-gray-600">
                                 Why {(cause.whyLevels ?? []).length}
                               </td>
-                              <td className="py-3 px-3 text-sm text-right font-medium text-gray-900">
+                              <td className="text-right font-medium text-gray-900">
                                 {cause.contribution}%
                               </td>
                             </tr>
                           ))}
                         </tbody>
-                      </table>
+                      </DataGrid>
                     </div>
                   )}
                 </div>
@@ -720,12 +717,12 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
 
             {/* Corrective Actions Section */}
             <div className="border border-gray-200 rounded-lg">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => toggleSection('correctiveActions')}
-                className="w-full px-4 py-3 bg-gray-50 hover:bg-gray-100 transition-colors flex items-center justify-between"
+                className="w-full justify-between"
               >
-                <h3 className="text-lg font-semibold text-gray-800 flex items-center">
-                  <Settings className="w-5 h-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-800 flex items-center">
                   Corrective Actions ({(investigation.correctiveActions ?? []).length})
                 </h3>
                 <ChevronRight
@@ -733,43 +730,43 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
                     expandedSections.correctiveActions ? 'rotate-90' : ''
                   }`}
                 />
-              </button>
+              </Button>
               {expandedSections.correctiveActions && (
-                <div className="p-4">
+                <div className="p-3">
                   {(investigation.correctiveActions ?? []).length === 0 ? (
-                    <p className="text-gray-500 text-center py-4">No corrective actions defined yet</p>
+                    <p className="text-gray-500 text-center py-3">No corrective actions defined yet</p>
                   ) : (
                     <div className="overflow-x-auto">
-                      <table className="w-full">
+                      <DataGrid emptyText={null}>
                         <thead>
-                          <tr className="border-b border-gray-200">
-                            <th className="text-left py-2 px-3 text-sm font-semibold text-gray-700">Action</th>
-                            <th className="text-left py-2 px-3 text-sm font-semibold text-gray-700">Assigned To</th>
-                            <th className="text-left py-2 px-3 text-sm font-semibold text-gray-700">Target Date</th>
-                            <th className="text-left py-2 px-3 text-sm font-semibold text-gray-700">Status</th>
-                            <th className="text-left py-2 px-3 text-sm font-semibold text-gray-700">Completed</th>
+                          <tr>
+                            <th>Action</th>
+                            <th>Assigned To</th>
+                            <th>Target Date</th>
+                            <th>Status</th>
+                            <th>Completed</th>
                           </tr>
                         </thead>
                         <tbody>
                           {(investigation.correctiveActions ?? []).map((action) => (
-                            <tr key={action.id} className="border-b border-gray-100 hover:bg-gray-50">
-                              <td className="py-3 px-3 text-sm text-gray-900">{action.action}</td>
-                              <td className="py-3 px-3 text-sm text-gray-600">{action.assignedTo}</td>
-                              <td className="py-3 px-3 text-sm text-gray-600">
+                            <tr key={action.id}>
+                              <td className="text-gray-900">{action.action}</td>
+                              <td className="text-gray-600">{action.assignedTo}</td>
+                              <td className="text-gray-600">
                                 {formatDate(action.targetDate)}
                               </td>
-                              <td className="py-3 px-3 text-sm">
-                                <span className={`px-2 py-1 rounded-full text-xs border ${getStatusBadgeColor(action.status)}`}>
+                              <td>
+                                <span className={`px-1.5 py-0.5 rounded text-xs border ${getStatusBadgeColor(action.status)}`}>
                                   {(action.status ?? '').replace('-', ' ')}
                                 </span>
                               </td>
-                              <td className="py-3 px-3 text-sm text-gray-600">
+                              <td className="text-gray-600">
                                 {formatDate(action.completionDate)}
                               </td>
                             </tr>
                           ))}
                         </tbody>
-                      </table>
+                      </DataGrid>
                     </div>
                   )}
                 </div>
@@ -778,12 +775,12 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
 
             {/* Preventive Actions Section */}
             <div className="border border-gray-200 rounded-lg">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => toggleSection('preventiveActions')}
-                className="w-full px-4 py-3 bg-gray-50 hover:bg-gray-100 transition-colors flex items-center justify-between"
+                className="w-full justify-between"
               >
-                <h3 className="text-lg font-semibold text-gray-800 flex items-center">
-                  <Shield className="w-5 h-5 mr-2 text-green-600" />
+                <h3 className="text-sm font-semibold text-gray-800 flex items-center">
                   Preventive Actions ({(investigation.preventiveActions ?? []).length})
                 </h3>
                 <ChevronRight
@@ -791,46 +788,46 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
                     expandedSections.preventiveActions ? 'rotate-90' : ''
                   }`}
                 />
-              </button>
+              </Button>
               {expandedSections.preventiveActions && (
-                <div className="p-4">
+                <div className="p-3">
                   {(investigation.preventiveActions ?? []).length === 0 ? (
-                    <p className="text-gray-500 text-center py-4">No preventive actions defined yet</p>
+                    <p className="text-gray-500 text-center py-3">No preventive actions defined yet</p>
                   ) : (
                     <div className="overflow-x-auto">
-                      <table className="w-full">
+                      <DataGrid emptyText={null}>
                         <thead>
-                          <tr className="border-b border-gray-200">
-                            <th className="text-left py-2 px-3 text-sm font-semibold text-gray-700">Action</th>
-                            <th className="text-left py-2 px-3 text-sm font-semibold text-gray-700">Assigned To</th>
-                            <th className="text-left py-2 px-3 text-sm font-semibold text-gray-700">Target Date</th>
-                            <th className="text-left py-2 px-3 text-sm font-semibold text-gray-700">Type</th>
-                            <th className="text-left py-2 px-3 text-sm font-semibold text-gray-700">Status</th>
+                          <tr>
+                            <th>Action</th>
+                            <th>Assigned To</th>
+                            <th>Target Date</th>
+                            <th>Type</th>
+                            <th>Status</th>
                           </tr>
                         </thead>
                         <tbody>
                           {(investigation.preventiveActions ?? []).map((action) => (
-                            <tr key={action.id} className="border-b border-gray-100 hover:bg-gray-50">
-                              <td className="py-3 px-3 text-sm text-gray-900">{action.action}</td>
-                              <td className="py-3 px-3 text-sm text-gray-600">{action.assignedTo}</td>
-                              <td className="py-3 px-3 text-sm text-gray-600">
+                            <tr key={action.id}>
+                              <td className="text-gray-900">{action.action}</td>
+                              <td className="text-gray-600">{action.assignedTo}</td>
+                              <td className="text-gray-600">
                                 {formatDate(action.targetDate)}
                               </td>
-                              <td className="py-3 px-3 text-sm">
+                              <td>
                                 <span className="px-2 py-1 bg-green-100 text-green-700 rounded text-xs">
                                   {action.recurrenceType}
                                   {action.frequency && ` - ${action.frequency}`}
                                 </span>
                               </td>
-                              <td className="py-3 px-3 text-sm">
-                                <span className={`px-2 py-1 rounded-full text-xs border ${getStatusBadgeColor(action.status)}`}>
+                              <td>
+                                <span className={`px-1.5 py-0.5 rounded text-xs border ${getStatusBadgeColor(action.status)}`}>
                                   {(action.status ?? '').replace('-', ' ')}
                                 </span>
                               </td>
                             </tr>
                           ))}
                         </tbody>
-                      </table>
+                      </DataGrid>
                     </div>
               )}
                 </div>
@@ -838,21 +835,20 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
             </div>
 
             {/* Cost Tracking */}
-            <div className="bg-gradient-to-r from-green-50 to-blue-50 border border-gray-200 rounded-lg p-3">
-              <h3 className="text-lg font-semibold text-gray-800 mb-2 flex items-center">
-                <DollarSign className="w-5 h-5 mr-2 text-green-600" />
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-800 mb-2 flex items-center">
                 Cost Tracking
               </h3>
               <div className="grid grid-cols-2 gap-2 mb-2">
                 <div>
                   <label className="text-sm font-medium text-gray-600">Estimated Cost</label>
-                  <p className="text-2xl font-bold text-gray-900 mt-1">
+                  <p className="text-xl font-semibold text-gray-900 mt-1">
                     {formatCurrency(investigation.estimatedCost)}
                   </p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-600">Actual Cost</label>
-                  <p className="text-2xl font-bold text-gray-900 mt-1">
+                  <p className="text-xl font-semibold text-gray-900 mt-1">
                     {formatCurrency(investigation.actualCost)}
                   </p>
                 </div>
@@ -864,7 +860,7 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-3">
                   <div
-                    className={`h-3 rounded-full transition-all ${
+                    className={`h-3 rounded-full ${
                       costProgress > 100 ? 'bg-red-500' : 'bg-green-500'
                     }`}
                     style={{ width: `${Math.min(costProgress, 100)}%` }}
@@ -875,8 +871,7 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
 
             {/* Timeline */}
             <div className="bg-gray-50 rounded-lg p-3">
-              <h3 className="text-lg font-semibold text-gray-800 mb-2 flex items-center">
-                <Calendar className="w-5 h-5 mr-2 text-indigo-600" />
+              <h3 className="text-sm font-semibold text-gray-800 mb-2 flex items-center">
                 Timeline
               </h3>
               <div className="grid grid-cols-2 gap-2">
@@ -909,12 +904,12 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
             {/* Verification Section */}
             {investigation.status === 'completed' && (
               <div className="border border-gray-200 rounded-lg">
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => toggleSection('verification')}
-                  className="w-full px-4 py-3 bg-green-50 hover:bg-green-100 transition-colors flex items-center justify-between"
+                  className="w-full justify-between"
                 >
-                  <h3 className="text-lg font-semibold text-gray-800 flex items-center">
-                    <Award className="w-5 h-5 mr-2 text-green-600" />
+                  <h3 className="text-sm font-semibold text-gray-800 flex items-center">
                     Verification & Closure
                   </h3>
                   <ChevronRight
@@ -922,9 +917,9 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
                       expandedSections.verification ? 'rotate-90' : ''
                     }`}
                   />
-                </button>
+                </Button>
                 {expandedSections.verification && (
-                  <div className="p-4 space-y-2">
+                  <div className="p-3 space-y-2">
                     <div className="grid grid-cols-2 gap-2">
                       <div>
                         <label className="text-sm font-medium text-gray-600">Verified By</label>
@@ -992,60 +987,55 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
               {investigation.status !== 'completed' && (
                 <>
                   {onEdit && (
-                    <button
+                    <Button
+                      variant="outline"
                       onClick={onEdit}
-                      className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors flex items-center space-x-2"
                     >
-                      <Edit className="w-4 h-4" />
+                      <Edit />
                       <span>Edit</span>
-                    </button>
+                    </Button>
                   )}
                   {onAddRootCause && (
-                    <button
+                    <Button
                       onClick={onAddRootCause}
-                      className="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors flex items-center space-x-2"
                     >
-                      <Plus className="w-4 h-4" />
+                      <Plus />
                       <span>Add Root Cause</span>
-                    </button>
+                    </Button>
                   )}
                   {onAddCorrectiveAction && (
-                    <button
+                    <Button
                       onClick={onAddCorrectiveAction}
-                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
                     >
-                      <Plus className="w-4 h-4" />
+                      <Plus />
                       <span>Add Corrective Action</span>
-                    </button>
+                    </Button>
                   )}
                   {onAddPreventiveAction && (
-                    <button
+                    <Button
                       onClick={onAddPreventiveAction}
-                      className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-2"
                     >
-                      <Plus className="w-4 h-4" />
+                      <Plus />
                       <span>Add Preventive Action</span>
-                    </button>
+                    </Button>
                   )}
                   {onVerifyClose && allActionsCompleted && (
-                    <button
+                    <Button
                       onClick={onVerifyClose}
-                      className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-2"
                     >
-                      <CheckCircle className="w-4 h-4" />
+                      <CheckCircle />
                       <span>Verify & Close</span>
-                    </button>
+                    </Button>
                   )}
                 </>
               )}
               {onExportReport && (
-                <button
+                <Button
                   onClick={onExportReport}
-                  className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors flex items-center space-x-2"
                 >
-                  <Download className="w-4 h-4" />
+                  <Download />
                   <span>Export Report</span>
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -1142,20 +1132,20 @@ export const AddRootCauseModal: React.FC<AddRootCauseModalProps> = ({
   ]
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-yellow-600 to-orange-600 text-white px-3 py-2">
-          <div className="flex items-center justify-between mb-3">
+        <div className="px-3 py-2 bg-white border-b border-gray-200 text-gray-900">
+          <div className="flex items-center justify-between mb-2">
             <div className="flex items-center space-x-3">
-              <Lightbulb className="w-6 h-6" />
-              <h2 className="text-xl font-semibold">5 Whys Root Cause Analysis</h2>
+              <Lightbulb className="w-4 h-4" />
+              <h2 className="text-base font-semibold">5 Whys Root Cause Analysis</h2>
             </div>
             <button
               onClick={handleClose}
-              className="text-white hover:text-gray-200 transition-colors"
+              className="text-gray-900 hover:text-gray-600 transition-colors"
             >
-              <X className="w-6 h-6" />
+              <X className="w-4 h-4" />
             </button>
           </div>
           {/* Progress Indicator */}
@@ -1167,7 +1157,7 @@ export const AddRootCauseModal: React.FC<AddRootCauseModalProps> = ({
                     className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold transition-colors ${
                       index <= currentStep
                         ? 'bg-white text-orange-600'
-                        : 'bg-orange-400 text-white'
+                        : 'bg-orange-400 text-gray-900'
                     }`}
                   >
                     {index + 1}
@@ -1188,8 +1178,8 @@ export const AddRootCauseModal: React.FC<AddRootCauseModalProps> = ({
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-3">
-          <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-800 mb-1">
+          <div className="mb-2">
+            <h3 className="text-sm font-semibold text-gray-800 mb-1">
               {steps[currentStep].label}
             </h3>
             <p className="text-sm text-gray-600">{steps[currentStep].description}</p>
@@ -1197,8 +1187,8 @@ export const AddRootCauseModal: React.FC<AddRootCauseModalProps> = ({
 
           {/* Display all previous whys */}
           {currentStep > 0 && currentStep < 5 && (
-            <div className="mb-3 bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-              <h4 className="text-sm font-semibold text-gray-700 mb-3">Previous Analysis:</h4>
+            <div className="mb-2 bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+              <h4 className="text-sm font-semibold text-gray-700 mb-2">Previous Analysis:</h4>
               <div className="space-y-2">
                 {whyLevels.slice(0, currentStep).map((why, index) => (
                   why && (
@@ -1240,7 +1230,7 @@ export const AddRootCauseModal: React.FC<AddRootCauseModalProps> = ({
                       : 'Explain why the previous issue occurred...'
                   }
                   rows={6}
-                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent resize-none ${
+                  className={`w-full px-4 py-3 border rounded-lg resize-none ${
                     errors[currentStep] ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
@@ -1266,7 +1256,7 @@ export const AddRootCauseModal: React.FC<AddRootCauseModalProps> = ({
                       <button
                         key={cat.value}
                         onClick={() => setCategory(cat.value)}
-                        className={`p-4 border-2 rounded-lg transition-all ${
+                        className={`p-4 border-2 rounded-lg ${
                           category === cat.value
                             ? 'border-orange-500 bg-orange-50'
                             : 'border-gray-200 hover:border-orange-300 hover:bg-gray-50'
@@ -1288,7 +1278,7 @@ export const AddRootCauseModal: React.FC<AddRootCauseModalProps> = ({
                     )
                   })}
                 </div>
-                <div className="mt-6 bg-gray-50 border border-gray-200 rounded-lg p-3">
+                <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-3">
                   <h4 className="text-sm font-semibold text-gray-700 mb-2">Root Cause Summary:</h4>
                   <p className="text-sm text-gray-700">{whyLevels[4]}</p>
                 </div>
@@ -1299,7 +1289,7 @@ export const AddRootCauseModal: React.FC<AddRootCauseModalProps> = ({
                   Contribution Percentage <span className="text-red-500">*</span>
                 </label>
                 <div className="space-y-2">
-                  <div className="flex items-center space-x-4">
+                  <div className="flex items-center space-x-3">
                     <input
                       type="range"
                       min="0"
@@ -1309,8 +1299,8 @@ export const AddRootCauseModal: React.FC<AddRootCauseModalProps> = ({
                       className="flex-1 h-3 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-orange-600"
                     />
                     <div className="w-20 text-center">
-                      <span className="text-3xl font-bold text-orange-600">{contribution}</span>
-                      <span className="text-lg text-gray-600">%</span>
+                      <span className="text-xl font-semibold text-orange-600">{contribution}</span>
+                      <span className="text-base text-gray-600">%</span>
                     </div>
                   </div>
                   <div className="flex justify-between text-xs text-gray-500">
@@ -1321,7 +1311,7 @@ export const AddRootCauseModal: React.FC<AddRootCauseModalProps> = ({
                     <span>100% - Complete</span>
                   </div>
                 </div>
-                <div className="mt-6 bg-gray-50 border border-gray-200 rounded-lg p-3">
+                <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-3">
                   <h4 className="text-sm font-semibold text-gray-700 mb-2">Complete Analysis:</h4>
                   <div className="space-y-2">
                     <p className="text-sm">
@@ -1355,32 +1345,30 @@ export const AddRootCauseModal: React.FC<AddRootCauseModalProps> = ({
               Cancel
             </button>
             {currentStep > 0 && (
-              <button
+              <Button
+                variant="outline"
                 onClick={handleBack}
-                className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors flex items-center space-x-2"
               >
-                <ChevronLeft className="w-5 h-5" />
+                <ChevronLeft />
                 <span>Back</span>
-              </button>
+              </Button>
             )}
           </div>
           <div>
             {currentStep < steps.length - 1 ? (
-              <button
+              <Button
                 onClick={handleNext}
-                className="px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors flex items-center space-x-2"
               >
                 <span>Next</span>
-                <ChevronRight className="w-5 h-5" />
-              </button>
+                <ChevronRight />
+              </Button>
             ) : (
-              <button
+              <Button
                 onClick={handleSubmit}
-                className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-2"
               >
-                <CheckCircle className="w-5 h-5" />
+                <CheckCircle />
                 <span>Add Root Cause</span>
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -1472,25 +1460,25 @@ export const AddCorrectiveActionModal: React.FC<AddCorrectiveActionModalProps> =
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-2 flex items-center justify-between">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Settings className="w-6 h-6" />
-            <h2 className="text-xl font-semibold">Add Corrective Action</h2>
+            <Settings className="w-4 h-4" />
+            <h2 className="text-base font-semibold">Add Corrective Action</h2>
           </div>
           <button
             onClick={handleClose}
-            className="text-white hover:text-gray-200 transition-colors"
+            className="text-gray-900 hover:text-gray-600 transition-colors"
           >
-            <X className="w-6 h-6" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-3">
-          <div className="space-y-5">
+          <div className="space-y-3">
             {/* Action Description */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -1501,7 +1489,7 @@ export const AddCorrectiveActionModal: React.FC<AddCorrectiveActionModalProps> =
                 onChange={(e) => setFormData(prev => ({ ...prev, action: e.target.value }))}
                 placeholder="Describe the corrective action to be taken (minimum 15 characters)..."
                 rows={4}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none ${
+                className={`w-full px-4 py-2 border rounded-lg resize-none ${
                   errors.action ? 'border-red-500' : 'border-gray-300'
                 }`}
               />
@@ -1524,7 +1512,7 @@ export const AddCorrectiveActionModal: React.FC<AddCorrectiveActionModalProps> =
                 value={formData.assignedTo}
                 onChange={(e) => setFormData(prev => ({ ...prev, assignedTo: e.target.value }))}
                 placeholder="Enter assignee name"
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   errors.assignedTo ? 'border-red-500' : 'border-gray-300'
                 }`}
               />
@@ -1545,7 +1533,7 @@ export const AddCorrectiveActionModal: React.FC<AddCorrectiveActionModalProps> =
                 <select
                   value={formData.priority}
                   onChange={(e) => setFormData(prev => ({ ...prev, priority: e.target.value }))}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="high">High</option>
                   <option value="medium">Medium</option>
@@ -1561,7 +1549,7 @@ export const AddCorrectiveActionModal: React.FC<AddCorrectiveActionModalProps> =
                   type="date"
                   value={formData.targetDate}
                   onChange={(e) => setFormData(prev => ({ ...prev, targetDate: e.target.value }))}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.targetDate ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
@@ -1581,7 +1569,7 @@ export const AddCorrectiveActionModal: React.FC<AddCorrectiveActionModalProps> =
                 onChange={(e) => setFormData(prev => ({ ...prev, resourcesNeeded: e.target.value }))}
                 placeholder="List any resources, tools, or materials needed..."
                 rows={3}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                className="py-1.5 w-full resize-none rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -1591,7 +1579,7 @@ export const AddCorrectiveActionModal: React.FC<AddCorrectiveActionModalProps> =
                 Estimated Cost (USD)
               </label>
               <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="number"
                   value={formData.estimatedCost}
@@ -1602,7 +1590,7 @@ export const AddCorrectiveActionModal: React.FC<AddCorrectiveActionModalProps> =
                   min="0"
                   step="10"
                   placeholder="0.00"
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -1618,20 +1606,19 @@ export const AddCorrectiveActionModal: React.FC<AddCorrectiveActionModalProps> =
             Cancel
           </button>
           <div className="flex items-center space-x-3">
-            <button
+            <Button
+              variant="outline"
               onClick={() => handleSubmit(true)}
-              className="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors flex items-center space-x-2"
             >
-              <Plus className="w-5 h-5" />
+              <Plus />
               <span>Add & Create Another</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => handleSubmit(false)}
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
             >
-              <CheckCircle className="w-5 h-5" />
+              <CheckCircle />
               <span>Add Action</span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -1736,25 +1723,25 @@ export const AddPreventiveActionModal: React.FC<AddPreventiveActionModalProps> =
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-green-600 to-green-700 text-white px-3 py-2 flex items-center justify-between">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Shield className="w-6 h-6" />
-            <h2 className="text-xl font-semibold">Add Preventive Action</h2>
+            <Shield className="w-4 h-4" />
+            <h2 className="text-base font-semibold">Add Preventive Action</h2>
           </div>
           <button
             onClick={handleClose}
-            className="text-white hover:text-gray-200 transition-colors"
+            className="text-gray-900 hover:text-gray-600 transition-colors"
           >
-            <X className="w-6 h-6" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-3">
-          <div className="space-y-5">
+          <div className="space-y-3">
             {/* Action Description */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -1765,7 +1752,7 @@ export const AddPreventiveActionModal: React.FC<AddPreventiveActionModalProps> =
                 onChange={(e) => setFormData(prev => ({ ...prev, action: e.target.value }))}
                 placeholder="Describe the preventive action to be taken (minimum 15 characters)..."
                 rows={4}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none ${
+                className={`w-full px-4 py-2 border rounded-lg resize-none ${
                   errors.action ? 'border-red-500' : 'border-gray-300'
                 }`}
               />
@@ -1788,7 +1775,7 @@ export const AddPreventiveActionModal: React.FC<AddPreventiveActionModalProps> =
                 value={formData.assignedTo}
                 onChange={(e) => setFormData(prev => ({ ...prev, assignedTo: e.target.value }))}
                 placeholder="Enter assignee name"
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   errors.assignedTo ? 'border-red-500' : 'border-gray-300'
                 }`}
               />
@@ -1809,7 +1796,7 @@ export const AddPreventiveActionModal: React.FC<AddPreventiveActionModalProps> =
                 <select
                   value={formData.priority}
                   onChange={(e) => setFormData(prev => ({ ...prev, priority: e.target.value }))}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="high">High</option>
                   <option value="medium">Medium</option>
@@ -1825,7 +1812,7 @@ export const AddPreventiveActionModal: React.FC<AddPreventiveActionModalProps> =
                   type="date"
                   value={formData.targetDate}
                   onChange={(e) => setFormData(prev => ({ ...prev, targetDate: e.target.value }))}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.targetDate ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
@@ -1840,7 +1827,7 @@ export const AddPreventiveActionModal: React.FC<AddPreventiveActionModalProps> =
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Recurrence Type <span className="text-red-500">*</span>
               </label>
-              <div className="flex space-x-4">
+              <div className="flex space-x-3">
                 <label className="flex items-center space-x-2 cursor-pointer">
                   <input
                     type="radio"
@@ -1851,7 +1838,7 @@ export const AddPreventiveActionModal: React.FC<AddPreventiveActionModalProps> =
                       recurrenceType: e.target.value as 'one-time',
                       frequency: ''
                     }))}
-                    className="w-4 h-4 text-green-600 focus:ring-green-500"
+                    className="w-4 h-4 text-green-600"
                   />
                   <span className="text-sm text-gray-700">One-time</span>
                 </label>
@@ -1864,7 +1851,7 @@ export const AddPreventiveActionModal: React.FC<AddPreventiveActionModalProps> =
                       ...prev,
                       recurrenceType: e.target.value as 'recurring'
                     }))}
-                    className="w-4 h-4 text-green-600 focus:ring-green-500"
+                    className="w-4 h-4 text-green-600"
                   />
                   <span className="text-sm text-gray-700">Recurring</span>
                 </label>
@@ -1880,7 +1867,7 @@ export const AddPreventiveActionModal: React.FC<AddPreventiveActionModalProps> =
                 <select
                   value={formData.frequency}
                   onChange={(e) => setFormData(prev => ({ ...prev, frequency: e.target.value }))}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.frequency ? 'border-red-500' : 'border-gray-300'
                   }`}
                 >
@@ -1906,7 +1893,7 @@ export const AddPreventiveActionModal: React.FC<AddPreventiveActionModalProps> =
                 onChange={(e) => setFormData(prev => ({ ...prev, resourcesNeeded: e.target.value }))}
                 placeholder="List any resources, tools, or materials needed..."
                 rows={3}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
+                className="py-1.5 w-full resize-none rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -1916,7 +1903,7 @@ export const AddPreventiveActionModal: React.FC<AddPreventiveActionModalProps> =
                 Estimated Cost (USD)
               </label>
               <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="number"
                   value={formData.estimatedCost}
@@ -1927,7 +1914,7 @@ export const AddPreventiveActionModal: React.FC<AddPreventiveActionModalProps> =
                   min="0"
                   step="10"
                   placeholder="0.00"
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -1943,20 +1930,19 @@ export const AddPreventiveActionModal: React.FC<AddPreventiveActionModalProps> =
             Cancel
           </button>
           <div className="flex items-center space-x-3">
-            <button
+            <Button
+              variant="outline"
               onClick={() => handleSubmit(true)}
-              className="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors flex items-center space-x-2"
             >
-              <Plus className="w-5 h-5" />
+              <Plus />
               <span>Add & Create Another</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => handleSubmit(false)}
-              className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-2"
             >
-              <CheckCircle className="w-5 h-5" />
+              <CheckCircle />
               <span>Add Action</span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -2063,32 +2049,32 @@ export const UpdateActionStatusModal: React.FC<UpdateActionStatusModalProps> = (
   if (!isOpen || !action) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-2 flex items-center justify-between">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <CheckCircle className="w-6 h-6" />
-            <h2 className="text-xl font-semibold">Update Action Status</h2>
+            <CheckCircle className="w-4 h-4" />
+            <h2 className="text-base font-semibold">Update Action Status</h2>
           </div>
           <button
             onClick={handleClose}
-            className="text-white hover:text-gray-200 transition-colors"
+            className="text-gray-900 hover:text-gray-600 transition-colors"
           >
-            <X className="w-6 h-6" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-3">
-          <div className="space-y-5">
+          <div className="space-y-3">
             {/* Action Description (Read-only) */}
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Action Description
               </label>
               <p className="text-gray-900">{action.action}</p>
-              <div className="mt-3 flex items-center space-x-4 text-sm text-gray-600">
+              <div className="mt-3 flex items-center space-x-3 text-sm text-gray-600">
                 <span>Assigned to: <strong>{action.assignedTo}</strong></span>
                 <span>Target: <strong>{formatDate(action.targetDate)}</strong></span>
               </div>
@@ -2102,7 +2088,7 @@ export const UpdateActionStatusModal: React.FC<UpdateActionStatusModalProps> = (
               <select
                 value={formData.status}
                 onChange={(e) => setFormData(prev => ({ ...prev, status: e.target.value }))}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="pending">Pending</option>
                 <option value="in-progress">In Progress</option>
@@ -2120,7 +2106,7 @@ export const UpdateActionStatusModal: React.FC<UpdateActionStatusModalProps> = (
                   type="date"
                   value={formData.completionDate}
                   onChange={(e) => setFormData(prev => ({ ...prev, completionDate: e.target.value }))}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.completionDate ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
@@ -2145,7 +2131,7 @@ export const UpdateActionStatusModal: React.FC<UpdateActionStatusModalProps> = (
                     : 'Add any notes about progress or challenges...'
                 }
                 rows={4}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none ${
+                className={`w-full px-4 py-2 border rounded-lg resize-none ${
                   errors.completionNotes ? 'border-red-500' : 'border-gray-300'
                 }`}
               />
@@ -2160,7 +2146,7 @@ export const UpdateActionStatusModal: React.FC<UpdateActionStatusModalProps> = (
                 Actual Cost (USD)
               </label>
               <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="number"
                   value={formData.actualCost}
@@ -2171,7 +2157,7 @@ export const UpdateActionStatusModal: React.FC<UpdateActionStatusModalProps> = (
                   min="0"
                   step="10"
                   placeholder="0.00"
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -2194,7 +2180,7 @@ export const UpdateActionStatusModal: React.FC<UpdateActionStatusModalProps> = (
                   htmlFor="file-upload"
                   className="flex flex-col items-center cursor-pointer"
                 >
-                  <Upload className="w-10 h-10 text-gray-400 mb-2" />
+                  <Upload className="w-5 h-5 text-gray-400 mb-2" />
                   <span className="text-sm text-gray-600">
                     Click to upload or drag and drop
                   </span>
@@ -2241,13 +2227,12 @@ export const UpdateActionStatusModal: React.FC<UpdateActionStatusModalProps> = (
           >
             Cancel
           </button>
-          <button
+          <Button
             onClick={handleSubmit}
-            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
           >
-            <CheckCircle className="w-5 h-5" />
+            <CheckCircle />
             <span>Update Status</span>
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -2360,34 +2345,34 @@ export const VerifyRCAModal: React.FC<VerifyRCAModalProps> = ({
   const ratingLabels = ['Poor', 'Fair', 'Good', 'Very Good', 'Excellent']
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-green-600 to-green-700 text-white px-3 py-2 flex items-center justify-between">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Award className="w-6 h-6" />
-            <h2 className="text-xl font-semibold">Verify & Close RCA Investigation</h2>
+            <Award className="w-4 h-4" />
+            <h2 className="text-base font-semibold">Verify & Close RCA Investigation</h2>
           </div>
           <button
             onClick={handleClose}
-            className="text-white hover:text-gray-200 transition-colors"
+            className="text-gray-900 hover:text-gray-600 transition-colors"
           >
-            <X className="w-6 h-6" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-3">
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Prerequisites Check */}
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-              <h3 className="text-lg font-semibold text-gray-800 mb-2">Prerequisites Check</h3>
+              <h3 className="text-sm font-semibold text-gray-800 mb-2">Prerequisites Check</h3>
               <div className="space-y-2">
                 <div className="flex items-center space-x-3">
                   {allRootCausesIdentified ? (
-                    <CheckCircle2 className="w-5 h-5 text-green-600" />
+                    <CheckCircle2 className="w-4 h-4 text-green-600" />
                   ) : (
-                    <XCircle className="w-5 h-5 text-red-600" />
+                    <XCircle className="w-4 h-4 text-red-600" />
                   )}
                   <span className={allRootCausesIdentified ? 'text-green-700' : 'text-red-700'}>
                     All root causes identified ({(investigation.rootCauses ?? []).length} total)
@@ -2395,9 +2380,9 @@ export const VerifyRCAModal: React.FC<VerifyRCAModalProps> = ({
                 </div>
                 <div className="flex items-center space-x-3">
                   {allCorrectiveActionsCompleted ? (
-                    <CheckCircle2 className="w-5 h-5 text-green-600" />
+                    <CheckCircle2 className="w-4 h-4 text-green-600" />
                   ) : (
-                    <XCircle className="w-5 h-5 text-red-600" />
+                    <XCircle className="w-4 h-4 text-red-600" />
                   )}
                   <span className={allCorrectiveActionsCompleted ? 'text-green-700' : 'text-red-700'}>
                     All corrective actions completed ({(investigation.correctiveActions ?? []).length} total)
@@ -2405,9 +2390,9 @@ export const VerifyRCAModal: React.FC<VerifyRCAModalProps> = ({
                 </div>
                 <div className="flex items-center space-x-3">
                   {allPreventiveActionsCompleted ? (
-                    <CheckCircle2 className="w-5 h-5 text-green-600" />
+                    <CheckCircle2 className="w-4 h-4 text-green-600" />
                   ) : (
-                    <XCircle className="w-5 h-5 text-red-600" />
+                    <XCircle className="w-4 h-4 text-red-600" />
                   )}
                   <span className={allPreventiveActionsCompleted ? 'text-green-700' : 'text-red-700'}>
                     All preventive actions completed ({(investigation.preventiveActions ?? []).length} total)
@@ -2415,7 +2400,7 @@ export const VerifyRCAModal: React.FC<VerifyRCAModalProps> = ({
                 </div>
               </div>
               {!canVerify && (
-                <div className="mt-4 bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                <div className="mt-3 bg-yellow-50 border border-yellow-200 rounded-lg p-3">
                   <p className="text-sm text-yellow-800 flex items-center">
                     <AlertTriangle className="w-4 h-4 mr-2" />
                     Complete all prerequisites before verifying the RCA investigation.
@@ -2434,7 +2419,7 @@ export const VerifyRCAModal: React.FC<VerifyRCAModalProps> = ({
                 onChange={(e) => setFormData(prev => ({ ...prev, verificationNotes: e.target.value }))}
                 placeholder="Summarize the verification process and findings..."
                 rows={4}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none ${
+                className={`w-full px-4 py-2 border rounded-lg resize-none ${
                   errors.verificationNotes ? 'border-red-500' : 'border-gray-300'
                 }`}
               />
@@ -2449,7 +2434,7 @@ export const VerifyRCAModal: React.FC<VerifyRCAModalProps> = ({
                 Actual Total Cost (USD) <span className="text-red-500">*</span>
               </label>
               <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="number"
                   value={formData.actualTotalCost}
@@ -2460,7 +2445,7 @@ export const VerifyRCAModal: React.FC<VerifyRCAModalProps> = ({
                   min="0"
                   step="100"
                   placeholder="0.00"
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <p className="mt-1 text-xs text-gray-500">
@@ -2474,14 +2459,13 @@ export const VerifyRCAModal: React.FC<VerifyRCAModalProps> = ({
               <label className="block text-sm font-medium text-gray-700 mb-3">
                 Effectiveness Rating <span className="text-red-500">*</span>
               </label>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div className="flex items-center justify-center space-x-2">
                   {[1, 2, 3, 4, 5].map((rating) => (
                     <button
                       key={rating}
                       type="button"
                       onClick={() => setFormData(prev => ({ ...prev, effectivenessRating: rating }))}
-                      className="transition-transform hover:scale-110"
                     >
                       <Star
                         className={`w-10 h-10 ${
@@ -2494,7 +2478,7 @@ export const VerifyRCAModal: React.FC<VerifyRCAModalProps> = ({
                   ))}
                 </div>
                 <div className="text-center">
-                  <span className="text-lg font-semibold text-gray-800">
+                  <span className="text-base font-semibold text-gray-800">
                     {ratingLabels[formData.effectivenessRating - 1]}
                   </span>
                   <span className="text-gray-600 ml-2">({formData.effectivenessRating}/5)</span>
@@ -2519,7 +2503,7 @@ export const VerifyRCAModal: React.FC<VerifyRCAModalProps> = ({
                 onChange={(e) => setFormData(prev => ({ ...prev, lessonsLearned: e.target.value }))}
                 placeholder="Document key learnings and recommendations for future improvements (minimum 50 characters)..."
                 rows={5}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none ${
+                className={`w-full px-4 py-2 border rounded-lg resize-none ${
                   errors.lessonsLearned ? 'border-red-500' : 'border-gray-300'
                 }`}
               />
@@ -2542,7 +2526,7 @@ export const VerifyRCAModal: React.FC<VerifyRCAModalProps> = ({
                   type="text"
                   value={formData.verifiedBy}
                   onChange={(e) => setFormData(prev => ({ ...prev, verifiedBy: e.target.value }))}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.verifiedBy ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
@@ -2559,7 +2543,7 @@ export const VerifyRCAModal: React.FC<VerifyRCAModalProps> = ({
                   type="date"
                   value={formData.verificationDate}
                   onChange={(e) => setFormData(prev => ({ ...prev, verificationDate: e.target.value }))}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.verificationDate ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
@@ -2572,7 +2556,7 @@ export const VerifyRCAModal: React.FC<VerifyRCAModalProps> = ({
             {/* Warning */}
             <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
               <div className="flex items-start space-x-3">
-                <AlertTriangle className="w-5 h-5 text-orange-600 mt-0.5 flex-shrink-0" />
+                <AlertTriangle className="w-4 h-4 text-orange-600 mt-0.5 flex-shrink-0" />
                 <div>
                   <h4 className="text-sm font-semibold text-orange-800 mb-1">Important</h4>
                   <p className="text-sm text-orange-700">
@@ -2594,13 +2578,12 @@ export const VerifyRCAModal: React.FC<VerifyRCAModalProps> = ({
             >
               Cancel
             </button>
-            <button
+            <Button
               onClick={onRequestRevisions}
-              className="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors flex items-center space-x-2"
             >
-              <AlertTriangle className="w-5 h-5" />
+              <AlertTriangle />
               <span>Request Revisions</span>
-            </button>
+            </Button>
           </div>
           <button
             onClick={handleSubmit}
@@ -2611,7 +2594,7 @@ export const VerifyRCAModal: React.FC<VerifyRCAModalProps> = ({
                 : 'bg-gray-300 text-gray-500 cursor-not-allowed'
             }`}
           >
-            <CheckCircle className="w-5 h-5" />
+            <CheckCircle className="w-4 h-4" />
             <span>Verify & Close RCA</span>
           </button>
         </div>

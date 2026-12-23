@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { BarChart3, Edit, Plus, Search, Trash2 } from 'lucide-react';
@@ -152,19 +153,19 @@ export function AgentsManager() {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Team Agents</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Team Agents</h1>
           <p className="text-sm text-gray-600">Support agents and their live ticket load</p>
         </div>
         <div className="flex gap-2">
-          <Link href="/support/team/performance" className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1">
-            <BarChart3 className="h-4 w-4" /> Performance
+          <Link href="/support/team/performance" className={buttonVariants({ variant: 'outline' })}>
+            <BarChart3 /> Performance
           </Link>
-          <button onClick={() => setEditing('new')} className="px-3 py-2 text-sm rounded-lg bg-blue-600 text-white flex items-center gap-1">
-            <Plus className="h-4 w-4" /> Add Agent
-          </button>
+          <Button onClick={() => setEditing('new')}>
+            <Plus /> Add Agent
+          </Button>
         </div>
       </div>
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
         {[
           ['Agents', totals.agents],
           ['Available now', totals.available],
@@ -182,15 +183,15 @@ export function AgentsManager() {
         <div className="flex flex-wrap gap-2 p-3 border-b">
           <div className="relative">
             <Search className="h-4 w-4 absolute left-2 top-2.5 text-gray-400" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name, email, role…" className="pl-8 pr-3 py-2 text-sm border rounded-lg w-56" />
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name, email, role…" className="h-8 pl-8 w-56 rounded border border-gray-300 px-2 text-sm" />
           </div>
-          <select aria-label="Team" value={team} onChange={(e) => setTeam(e.target.value)} className="border rounded-lg px-2 py-2 text-sm">
+          <select aria-label="Team" value={team} onChange={(e) => setTeam(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="">All teams</option>
             {teams.map((t) => (
               <option key={t}>{t}</option>
             ))}
           </select>
-          <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} className="border rounded-lg px-2 py-2 text-sm">
+          <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="">Any status</option>
             {AGENT_STATUSES.map((s) => (
               <option key={s}>{s}</option>
@@ -199,11 +200,11 @@ export function AgentsManager() {
         </div>
         {error && <p className="px-3 pt-2 text-sm text-red-600">{error}</p>}
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="of-table">
             <thead>
-              <tr className="text-left text-xs text-gray-500 bg-gray-50 border-b">
+              <tr className="text-gray-500 bg-gray-50">
                 {['Agent', 'Team', 'Status', 'Open', 'Overdue', 'Resolved (month)', 'Avg first response', 'Avg resolution', 'CSAT', 'SLA met', ''].map((h) => (
-                  <th key={h} className="px-3 py-2 font-medium">
+                  <th key={h}>
                     {h}
                   </th>
                 ))}
@@ -212,19 +213,19 @@ export function AgentsManager() {
             <tbody>
               {!loading && !shown.length && (
                 <tr>
-                  <td colSpan={11} className="px-3 py-8 text-center text-gray-500">
+                  <td colSpan={11} className="text-center text-gray-500">
                     No agents yet.
                   </td>
                 </tr>
               )}
               {shown.map((a) => (
-                <tr key={a.id} className="border-b">
-                  <td className="px-3 py-2">
+                <tr key={a.id}>
+                  <td>
                     <p className="font-medium">{a.name}</p>
                     <p className="text-xs text-gray-500">{[a.role, a.email].filter(Boolean).join(' · ')}</p>
                   </td>
-                  <td className="px-3 py-2">{a.team ?? '—'}</td>
-                  <td className="px-3 py-2">
+                  <td>{a.team ?? '—'}</td>
+                  <td>
                     <select
                       aria-label={`Status of ${a.name}`}
                       value={a.status}
@@ -236,25 +237,25 @@ export function AgentsManager() {
                       ))}
                     </select>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <Link href={`/support/tickets/assigned`} className="hover:text-blue-600">
                       {a.openTickets}
                     </Link>
                   </td>
                   <td className={`px-3 py-2 ${a.overdueTickets ? 'text-red-600' : ''}`}>{a.overdueTickets}</td>
-                  <td className="px-3 py-2">{a.resolvedThisMonth}</td>
-                  <td className="px-3 py-2">{fmtMinutes(a.averageFirstResponseMinutes)}</td>
-                  <td className="px-3 py-2">{fmtMinutes(a.averageResolutionMinutes)}</td>
-                  <td className="px-3 py-2">{a.csat ?? '—'}</td>
-                  <td className="px-3 py-2">{a.slaCompliance == null ? '—' : `${a.slaCompliance}%`}</td>
-                  <td className="px-3 py-2">
+                  <td>{a.resolvedThisMonth}</td>
+                  <td>{fmtMinutes(a.averageFirstResponseMinutes)}</td>
+                  <td>{fmtMinutes(a.averageResolutionMinutes)}</td>
+                  <td>{a.csat ?? '—'}</td>
+                  <td>{a.slaCompliance == null ? '—' : `${a.slaCompliance}%`}</td>
+                  <td>
                     <div className="flex gap-1">
-                      <button aria-label={`Edit ${a.name}`} onClick={() => setEditing(a)} className="p-1.5 rounded hover:bg-gray-100">
-                        <Edit className="h-4 w-4" />
-                      </button>
-                      <button aria-label={`Delete ${a.name}`} onClick={() => remove(a)} className="p-1.5 rounded hover:bg-red-50 text-red-600">
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                      <Button variant="ghost" size="icon" aria-label={`Edit ${a.name}`} onClick={() => setEditing(a)} className="h-7 w-7">
+                        <Edit />
+                      </Button>
+                      <Button variant="ghost" size="icon" aria-label={`Delete ${a.name}`} onClick={() => remove(a)} className="text-red-700 h-7 w-7">
+                        <Trash2 />
+                      </Button>
                     </div>
                   </td>
                 </tr>

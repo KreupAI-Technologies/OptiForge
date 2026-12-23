@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, ArrowLeft, Save } from 'lucide-react';
@@ -73,20 +74,21 @@ export function PartyAccountForm({ title, backTo, fields, load, save }: Props) {
   return (
     <div className="w-full space-y-3 px-3 py-2">
       <div className="flex items-center gap-3">
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={() => router.push(backTo)}
           aria-label="Back"
-          className="rounded-lg p-2 hover:bg-gray-100"
         >
-          <ArrowLeft className="h-5 w-5 text-gray-600" />
-        </button>
-        <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
+          <ArrowLeft />
+        </Button>
+        <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
       </div>
 
       {error && (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
         >
           <AlertCircle className="h-4 w-4" />
           {error}
@@ -95,7 +97,7 @@ export function PartyAccountForm({ title, backTo, fields, load, save }: Props) {
       {!values && !error && <p className="text-sm text-gray-600">Loading account…</p>}
 
       {values && (
-        <form onSubmit={submit} className="rounded-lg border border-gray-200 bg-white p-4">
+        <form onSubmit={submit} className="rounded-lg border border-gray-200 bg-white p-3">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             {fields.map((f) => {
               const props = {
@@ -136,15 +138,14 @@ export function PartyAccountForm({ title, backTo, fields, load, save }: Props) {
               );
             })}
           </div>
-          <div className="mt-4 flex justify-end">
-            <button
+          <div className="mt-3 flex justify-end">
+            <Button
               type="submit"
               disabled={saving}
-              className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
             >
-              <Save className="h-4 w-4" />
+              <Save />
               {saving ? 'Saving…' : 'Save account'}
-            </button>
+            </Button>
           </div>
         </form>
       )}

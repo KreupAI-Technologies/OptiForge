@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Car, Calendar, Gauge } from 'lucide-react';
@@ -214,52 +215,52 @@ export default function Page() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Company Vehicles</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Company Vehicles</h1>
         <p className="text-sm text-gray-600 mt-1">Manage company vehicle inventory</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading vehicles…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-          <p className="text-sm font-medium text-blue-600">Total Vehicles</p>
-          <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Total Vehicles</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
         </div>
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-          <p className="text-sm font-medium text-blue-600">Assigned</p>
-          <p className="text-2xl font-bold text-blue-900 mt-1">{stats.assigned}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Assigned</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.assigned}</p>
         </div>
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-          <p className="text-sm font-medium text-green-600">Available</p>
-          <p className="text-2xl font-bold text-green-900 mt-1">{stats.available}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Available</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.available}</p>
         </div>
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
-          <p className="text-sm font-medium text-orange-600">Maintenance</p>
-          <p className="text-2xl font-bold text-orange-900 mt-1">{stats.maintenance}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Maintenance</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.maintenance}</p>
         </div>
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
-          <p className="text-sm font-medium text-purple-600">Fleet Value</p>
-          <p className="text-2xl font-bold text-purple-900 mt-1">₹{((Number(stats.totalValue) || 0) / 10000000).toFixed(2)}Cr</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Fleet Value</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.totalValue) || 0) / 10000000).toFixed(2)}Cr</p>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Status</option>
               <option value="available">Available</option>
               <option value="assigned">Assigned</option>
@@ -268,7 +269,7 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Vehicle Type</label>
-            <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Types</option>
               <option value="sedan">Sedan</option>
               <option value="suv">SUV</option>
@@ -277,9 +278,9 @@ export default function Page() {
             </select>
           </div>
           <div className="flex items-end">
-            <button onClick={() => setShowAdd(true)} className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+            <Button onClick={() => setShowAdd(true)} className="w-full">
               Add Vehicle
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -291,15 +292,15 @@ export default function Page() {
           const expiringSoon = insuranceDays <= 30 || pucDays <= 30;
 
           return (
-            <div key={vehicle.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+            <div key={vehicle.id} className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="h-12 w-12 bg-blue-50 rounded-lg flex items-center justify-center">
-                      <Car className="h-6 w-6 text-blue-600" />
+                    <div className="flex-shrink-0 text-gray-400">
+                      <Car className="h-4 w-4" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-bold text-gray-900">{vehicle.make} {vehicle.model}</h3>
+                      <h3 className="text-sm font-semibold text-gray-900">{vehicle.make} {vehicle.model}</h3>
                       <p className="text-sm text-gray-600">{vehicle.registrationNumber} • {vehicle.vehicleNumber}</p>
                     </div>
                   </div>
@@ -307,7 +308,7 @@ export default function Page() {
                     <span className={`px-2 py-1 text-xs font-semibold rounded ${typeColors[vehicle.vehicleType]}`}>
                       {(vehicle.vehicleType ?? '').charAt(0).toUpperCase() + (vehicle.vehicleType ?? '').slice(1)}
                     </span>
-                    <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[vehicle.status]}`}>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[vehicle.status]}`}>
                       {(vehicle.status ?? '').charAt(0).toUpperCase() + (vehicle.status ?? '').slice(1)}
                     </span>
                     <span className="px-2 py-1 text-xs font-semibold rounded bg-gray-100 text-gray-700">
@@ -319,33 +320,33 @@ export default function Page() {
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Purchase Value</p>
-                  <p className="text-2xl font-bold text-blue-600">₹{((Number(vehicle.purchaseCost) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Purchase Value</p>
+                  <p className="text-xl font-semibold text-blue-600">₹{((Number(vehicle.purchaseCost) || 0) / 100000).toFixed(2)}L</p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 py-4 border-y border-gray-200">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 py-3 border-y border-gray-200">
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Odometer</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Odometer</p>
                   <p className="text-sm font-semibold text-gray-900 flex items-center gap-1">
                     <Gauge className="h-4 w-4 text-gray-500" />
                     {(vehicle.currentOdometer ?? 0).toLocaleString('en-IN')} km
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Purchase Date</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Purchase Date</p>
                   <p className="text-sm font-semibold text-gray-900 flex items-center gap-1">
                     <Calendar className="h-4 w-4 text-gray-500" />
                     {dateText(vehicle.purchaseDate, 'en-IN', { month: 'short', year: 'numeric' })}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Location</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Location</p>
                   <p className="text-sm font-semibold text-gray-900">{vehicle.location}</p>
                 </div>
                 {vehicle.assignedTo && (
                   <div>
-                    <p className="text-xs text-gray-500 uppercase font-medium mb-1">Assigned To</p>
+                    <p className="text-xs text-gray-500 font-medium mb-1">Assigned To</p>
                     <p className="text-sm font-semibold text-gray-900">{vehicle.assignedTo}</p>
                   </div>
                 )}
@@ -367,7 +368,7 @@ export default function Page() {
                   {pucDays <= 30 && <p className="text-xs text-red-600 mt-1">{pucDays} days left</p>}
                 </div>
                 <div className="bg-blue-50 rounded-lg p-3">
-                  <p className="text-xs text-blue-600 uppercase font-medium mb-1">Fitness</p>
+                  <p className="text-xs text-blue-600 font-medium mb-1">Fitness</p>
                   <p className="text-sm font-semibold text-blue-700">
                     {dateText(vehicle.fitnessExpiry, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
@@ -375,18 +376,18 @@ export default function Page() {
               </div>
 
               <div className="flex gap-2">
-                <button onClick={() => setSelected(vehicle)} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
+                <Button variant="outline" onClick={() => setSelected(vehicle)}>
                   View Details
-                </button>
+                </Button>
                 {vehicle.status === 'available' && (
-                  <button onClick={() => setAssignTarget(vehicle)} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+                  <Button onClick={() => setAssignTarget(vehicle)}>
                     Assign Vehicle
-                  </button>
+                  </Button>
                 )}
                 {expiringSoon && (
-                  <button onClick={() => handleRenew(vehicle)} disabled={saving} className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium text-sm disabled:opacity-50">
+                  <Button variant="destructive" onClick={() => handleRenew(vehicle)} disabled={saving}>
                     Renew Documents
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -395,51 +396,51 @@ export default function Page() {
       </div>
 
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setSelected(null)}>
-          <div className="bg-white rounded-lg shadow-lg w-full max-w-lg max-h-[90vh] overflow-y-auto p-5" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-lg font-bold text-gray-900 mb-3">{selected.make} {selected.model}</h2>
-            <div className="grid grid-cols-2 gap-3 text-sm">
-              <div><p className="text-xs text-gray-500 uppercase font-medium">Registration</p><p className="font-semibold text-gray-900">{selected.registrationNumber}</p></div>
-              <div><p className="text-xs text-gray-500 uppercase font-medium">Vehicle Number</p><p className="font-semibold text-gray-900">{selected.vehicleNumber}</p></div>
-              <div><p className="text-xs text-gray-500 uppercase font-medium">Type</p><p className="font-semibold text-gray-900">{selected.vehicleType}</p></div>
-              <div><p className="text-xs text-gray-500 uppercase font-medium">Status</p><p className="font-semibold text-gray-900">{selected.status}</p></div>
-              <div><p className="text-xs text-gray-500 uppercase font-medium">Fuel Type</p><p className="font-semibold text-gray-900">{selected.fuelType}</p></div>
-              <div><p className="text-xs text-gray-500 uppercase font-medium">Year</p><p className="font-semibold text-gray-900">{selected.year}</p></div>
-              <div><p className="text-xs text-gray-500 uppercase font-medium">Purchase Cost</p><p className="font-semibold text-gray-900">₹{(selected.purchaseCost ?? 0).toLocaleString('en-IN')}</p></div>
-              <div><p className="text-xs text-gray-500 uppercase font-medium">Odometer</p><p className="font-semibold text-gray-900">{(selected.currentOdometer ?? 0).toLocaleString('en-IN')} km</p></div>
-              <div><p className="text-xs text-gray-500 uppercase font-medium">Location</p><p className="font-semibold text-gray-900">{selected.location}</p></div>
-              <div><p className="text-xs text-gray-500 uppercase font-medium">Assigned To</p><p className="font-semibold text-gray-900">{selected.assignedTo || '—'}</p></div>
-              <div><p className="text-xs text-gray-500 uppercase font-medium">Insurance Expiry</p><p className="font-semibold text-gray-900">{selected.insuranceExpiry || '—'}</p></div>
-              <div><p className="text-xs text-gray-500 uppercase font-medium">PUC Expiry</p><p className="font-semibold text-gray-900">{selected.pucExpiry || '—'}</p></div>
-              <div><p className="text-xs text-gray-500 uppercase font-medium">Fitness Expiry</p><p className="font-semibold text-gray-900">{selected.fitnessExpiry || '—'}</p></div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setSelected(null)}>
+          <div className="bg-white rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto p-3" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-base font-semibold text-gray-900 mb-2">{selected.make} {selected.model}</h2>
+            <div className="grid grid-cols-2 gap-2 text-sm">
+              <div><p className="text-xs text-gray-500 font-medium">Registration</p><p className="font-semibold text-gray-900">{selected.registrationNumber}</p></div>
+              <div><p className="text-xs text-gray-500 font-medium">Vehicle Number</p><p className="font-semibold text-gray-900">{selected.vehicleNumber}</p></div>
+              <div><p className="text-xs text-gray-500 font-medium">Type</p><p className="font-semibold text-gray-900">{selected.vehicleType}</p></div>
+              <div><p className="text-xs text-gray-500 font-medium">Status</p><p className="font-semibold text-gray-900">{selected.status}</p></div>
+              <div><p className="text-xs text-gray-500 font-medium">Fuel Type</p><p className="font-semibold text-gray-900">{selected.fuelType}</p></div>
+              <div><p className="text-xs text-gray-500 font-medium">Year</p><p className="font-semibold text-gray-900">{selected.year}</p></div>
+              <div><p className="text-xs text-gray-500 font-medium">Purchase Cost</p><p className="font-semibold text-gray-900">₹{(selected.purchaseCost ?? 0).toLocaleString('en-IN')}</p></div>
+              <div><p className="text-xs text-gray-500 font-medium">Odometer</p><p className="font-semibold text-gray-900">{(selected.currentOdometer ?? 0).toLocaleString('en-IN')} km</p></div>
+              <div><p className="text-xs text-gray-500 font-medium">Location</p><p className="font-semibold text-gray-900">{selected.location}</p></div>
+              <div><p className="text-xs text-gray-500 font-medium">Assigned To</p><p className="font-semibold text-gray-900">{selected.assignedTo || '—'}</p></div>
+              <div><p className="text-xs text-gray-500 font-medium">Insurance Expiry</p><p className="font-semibold text-gray-900">{selected.insuranceExpiry || '—'}</p></div>
+              <div><p className="text-xs text-gray-500 font-medium">PUC Expiry</p><p className="font-semibold text-gray-900">{selected.pucExpiry || '—'}</p></div>
+              <div><p className="text-xs text-gray-500 font-medium">Fitness Expiry</p><p className="font-semibold text-gray-900">{selected.fitnessExpiry || '—'}</p></div>
             </div>
-            <div className="flex justify-end mt-4">
-              <button onClick={() => setSelected(null)} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">Close</button>
+            <div className="flex justify-end mt-3">
+              <Button variant="outline" onClick={() => setSelected(null)}>Close</Button>
             </div>
           </div>
         </div>
       )}
 
       {showAdd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setShowAdd(false)}>
-          <div className="bg-white rounded-lg shadow-lg w-full max-w-lg max-h-[90vh] overflow-y-auto p-5" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-lg font-bold text-gray-900 mb-3">Add Vehicle</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setShowAdd(false)}>
+          <div className="bg-white rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto p-3" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Add Vehicle</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Make</label>
-                <input value={addForm.make} onChange={(e) => setAddForm({ ...addForm, make: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input value={addForm.make} onChange={(e) => setAddForm({ ...addForm, make: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Model</label>
-                <input value={addForm.model} onChange={(e) => setAddForm({ ...addForm, model: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input value={addForm.model} onChange={(e) => setAddForm({ ...addForm, model: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Registration Number</label>
-                <input value={addForm.registrationNumber} onChange={(e) => setAddForm({ ...addForm, registrationNumber: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input value={addForm.registrationNumber} onChange={(e) => setAddForm({ ...addForm, registrationNumber: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Vehicle Type</label>
-                <select value={addForm.vehicleType} onChange={(e) => setAddForm({ ...addForm, vehicleType: e.target.value as Vehicle['vehicleType'] })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <select value={addForm.vehicleType} onChange={(e) => setAddForm({ ...addForm, vehicleType: e.target.value as Vehicle['vehicleType'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="sedan">Sedan</option>
                   <option value="suv">SUV</option>
                   <option value="hatchback">Hatchback</option>
@@ -449,7 +450,7 @@ export default function Page() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Fuel Type</label>
-                <select value={addForm.fuelType} onChange={(e) => setAddForm({ ...addForm, fuelType: e.target.value as Vehicle['fuelType'] })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <select value={addForm.fuelType} onChange={(e) => setAddForm({ ...addForm, fuelType: e.target.value as Vehicle['fuelType'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="petrol">Petrol</option>
                   <option value="diesel">Diesel</option>
                   <option value="cng">CNG</option>
@@ -458,43 +459,43 @@ export default function Page() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Purchase Cost</label>
-                <input type="number" value={addForm.purchaseCost} onChange={(e) => setAddForm({ ...addForm, purchaseCost: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input type="number" value={addForm.purchaseCost} onChange={(e) => setAddForm({ ...addForm, purchaseCost: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>
-                <input value={addForm.location} onChange={(e) => setAddForm({ ...addForm, location: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input value={addForm.location} onChange={(e) => setAddForm({ ...addForm, location: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
-            <div className="flex justify-end gap-2 mt-4">
-              <button onClick={() => setShowAdd(false)} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">Cancel</button>
-              <button onClick={handleAdd} disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm disabled:opacity-50">{saving ? 'Saving…' : 'Save'}</button>
+            <div className="flex justify-end gap-2 mt-3">
+              <Button variant="outline" onClick={() => setShowAdd(false)}>Cancel</Button>
+              <Button onClick={handleAdd} disabled={saving}>{saving ? 'Saving…' : 'Save'}</Button>
             </div>
           </div>
         </div>
       )}
 
       {assignTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setAssignTarget(null)}>
-          <div className="bg-white rounded-lg shadow-lg w-full max-w-md p-5" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-lg font-bold text-gray-900 mb-1">Assign Vehicle</h2>
-            <p className="text-sm text-gray-600 mb-3">{assignTarget.make} {assignTarget.model} • {assignTarget.registrationNumber}</p>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setAssignTarget(null)}>
+          <div className="bg-white rounded-lg w-full max-w-md p-3" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-base font-semibold text-gray-900 mb-1">Assign Vehicle</h2>
+            <p className="text-sm text-gray-600 mb-2">{assignTarget.make} {assignTarget.model} • {assignTarget.registrationNumber}</p>
             <div className="grid grid-cols-1 gap-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Employee Name</label>
-                <input value={assignForm.employeeName} onChange={(e) => setAssignForm({ ...assignForm, employeeName: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input value={assignForm.employeeName} onChange={(e) => setAssignForm({ ...assignForm, employeeName: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Employee Code</label>
-                <input value={assignForm.employeeCode} onChange={(e) => setAssignForm({ ...assignForm, employeeCode: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input value={assignForm.employeeCode} onChange={(e) => setAssignForm({ ...assignForm, employeeCode: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
-                <input value={assignForm.department} onChange={(e) => setAssignForm({ ...assignForm, department: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input value={assignForm.department} onChange={(e) => setAssignForm({ ...assignForm, department: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
-            <div className="flex justify-end gap-2 mt-4">
-              <button onClick={() => setAssignTarget(null)} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">Cancel</button>
-              <button onClick={handleAssign} disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm disabled:opacity-50">{saving ? 'Saving…' : 'Save'}</button>
+            <div className="flex justify-end gap-2 mt-3">
+              <Button variant="outline" onClick={() => setAssignTarget(null)}>Cancel</Button>
+              <Button onClick={handleAssign} disabled={saving}>{saving ? 'Saving…' : 'Save'}</Button>
             </div>
           </div>
         </div>

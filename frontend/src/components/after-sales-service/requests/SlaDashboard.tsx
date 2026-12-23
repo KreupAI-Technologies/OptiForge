@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Plus, RefreshCw, Trash2, Zap } from 'lucide-react';
@@ -107,7 +109,7 @@ function PolicyDialog({ policy, onClose, onSaved }: { policy: SlaPolicy | null; 
           <input type="number" min={1} className={input} value={f.resolution} onChange={(e) => setF({ ...f, resolution: e.target.value })} />
         </label>
       </div>
-      <div className="flex gap-6 text-sm">
+      <div className="flex gap-3 text-sm">
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={f.businessHours} onChange={(e) => setF({ ...f, businessHours: e.target.checked })} /> Count business hours only (Mon-Sat 09-18)
         </label>
@@ -190,28 +192,28 @@ export function SlaDashboard({ compact = false }: { compact?: boolean }) {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {!compact && (
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Service SLA Dashboard</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Service SLA Dashboard</h1>
             <p className="text-sm text-gray-600">Response and resolution SLAs, requests at risk and escalations</p>
           </div>
         )}
         <div className="flex gap-2">
-          <button onClick={load} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1">
+          <Button variant="outline" onClick={load}>
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
-          </button>
-          <button onClick={runEscalations} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1">
-            <Zap className="h-4 w-4" /> Run escalations
-          </button>
+          </Button>
+          <Button variant="outline" onClick={runEscalations}>
+            <Zap /> Run escalations
+          </Button>
         </div>
       </div>
       {notice && <p className="text-sm text-green-700">{notice}</p>}
       {error && <p className="text-sm text-red-600">{error}</p>}
       {d && (
         <>
-          <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-2">
             {[
               ['Open', d.openRequests, ''],
               ['At risk', d.atRisk, d.atRisk ? 'text-amber-600' : ''],
@@ -224,22 +226,22 @@ export function SlaDashboard({ compact = false }: { compact?: boolean }) {
             ].map(([k, v, tone]) => (
               <div key={String(k)} className="bg-white border rounded-lg p-3">
                 <p className="text-xs text-gray-500">{k}</p>
-                <p className={`text-lg font-semibold ${tone || 'text-gray-900'}`}>{v}</p>
+                <p className={`text-base font-semibold ${tone || 'text-gray-900'}`}>{v}</p>
               </div>
             ))}
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
             <div className="bg-white border rounded-lg p-3 lg:col-span-2">
               <h2 className="font-semibold mb-2">Watch list: at risk, breached or escalated</h2>
               {(d.watchList ?? []).length === 0 ? (
-                <p className="text-sm text-gray-500 py-4">Nothing at risk right now.</p>
+                <p className="text-sm text-gray-500 py-3">Nothing at risk right now.</p>
               ) : (
-                <table className="w-full text-sm">
+                <DataGrid emptyText={null}>
                   <thead>
-                    <tr className="text-left text-xs text-gray-500 border-b">
+                    <tr className="text-gray-500">
                       {['Request', 'Customer', 'Priority', 'SLA', 'Due', 'Escalation', 'Technician'].map((h) => (
-                        <th key={h} className="py-1 pr-2 font-medium">
+                        <th key={h} className="pr-2">
                           {h}
                         </th>
                       ))}
@@ -247,32 +249,32 @@ export function SlaDashboard({ compact = false }: { compact?: boolean }) {
                   </thead>
                   <tbody>
                     {(d.watchList ?? []).map((r) => (
-                      <tr key={r.id} className="border-b last:border-0">
-                        <td className="py-1 pr-2">
+                      <tr key={r.id} className="last:border-0">
+                        <td className="pr-2">
                           <Link className="text-blue-600 hover:underline" href={`/after-sales-service/service-requests/view/${r.id}`}>
                             {r.requestNumber}
                           </Link>
                         </td>
-                        <td className="py-1 pr-2">{r.customerName}</td>
-                        <td className="py-1 pr-2 capitalize">{r.priority}</td>
-                        <td className="py-1 pr-2">
+                        <td className="pr-2">{r.customerName}</td>
+                        <td className="pr-2 capitalize">{r.priority}</td>
+                        <td className="pr-2">
                           <span className={`text-xs px-2 py-0.5 rounded ${SLA_TONE[r.slaStatus]}`}>{SLA_LABEL[r.slaStatus]}</span>
                         </td>
-                        <td className="py-1 pr-2 text-xs">{fmtDateTime(r.slaResolutionDue)}</td>
-                        <td className="py-1 pr-2 text-xs">{r.escalationLevel ? `L${r.escalationLevel} ${r.escalatedTo ?? ''}` : '-'}</td>
-                        <td className="py-1 pr-2">{r.assignedTechnician ?? '-'}</td>
+                        <td className="pr-2">{fmtDateTime(r.slaResolutionDue)}</td>
+                        <td className="pr-2">{r.escalationLevel ? `L${r.escalationLevel} ${r.escalatedTo ?? ''}` : '-'}</td>
+                        <td className="pr-2">{r.assignedTechnician ?? '-'}</td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               )}
             </div>
             <div className="bg-white border rounded-lg p-3">
               <h2 className="font-semibold mb-2">By priority</h2>
-              <table className="w-full text-sm">
+              <DataGrid emptyText={null}>
                 <thead>
-                  <tr className="text-left text-xs text-gray-500 border-b">
-                    <th className="py-1">Priority</th>
+                  <tr className="text-gray-500">
+                    <th>Priority</th>
                     <th>Open</th>
                     <th>Breached</th>
                     <th>Met</th>
@@ -280,15 +282,15 @@ export function SlaDashboard({ compact = false }: { compact?: boolean }) {
                 </thead>
                 <tbody>
                   {Object.entries(d.byPriority).map(([p, v]) => (
-                    <tr key={p} className="border-b last:border-0">
-                      <td className="py-1 capitalize">{p}</td>
+                    <tr key={p} className="last:border-0">
+                      <td className="capitalize">{p}</td>
                       <td>{v.open}</td>
                       <td className={v.breached ? 'text-red-600' : ''}>{v.breached}</td>
                       <td>{v.compliance != null ? `${v.compliance}%` : '-'}</td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
         </>
@@ -298,15 +300,15 @@ export function SlaDashboard({ compact = false }: { compact?: boolean }) {
         <div className="bg-white border rounded-lg p-3">
           <div className="flex justify-between items-center mb-2">
             <h2 className="font-semibold">SLA policies</h2>
-            <button onClick={() => setEditing('new')} className="px-3 py-1.5 text-sm rounded-lg bg-blue-600 text-white flex items-center gap-1">
-              <Plus className="h-4 w-4" /> New policy
-            </button>
+            <Button size="sm" onClick={() => setEditing('new')}>
+              <Plus /> New policy
+            </Button>
           </div>
-          <table className="w-full text-sm">
+          <DataGrid emptyText={null}>
             <thead>
-              <tr className="text-left text-xs text-gray-500 border-b">
+              <tr className="text-gray-500">
                 {['Code', 'Name', 'Priority', 'Service type', 'Respond', 'Resolve', 'Escalation', 'Active', ''].map((h) => (
-                  <th key={h} className="py-1 pr-2 font-medium">
+                  <th key={h} className="pr-2">
                     {h}
                   </th>
                 ))}
@@ -314,20 +316,20 @@ export function SlaDashboard({ compact = false }: { compact?: boolean }) {
             </thead>
             <tbody>
               {policies.map((p) => (
-                <tr key={p.id} className="border-b last:border-0">
-                  <td className="py-1 pr-2">{p.slaCode}</td>
-                  <td className="py-1 pr-2">{p.slaName}</td>
-                  <td className="py-1 pr-2 capitalize">{p.priority}</td>
-                  <td className="py-1 pr-2">{p.serviceType ? humanise(p.serviceType) : 'Any'}</td>
-                  <td className="py-1 pr-2">{p.responseTimeHours} h</td>
-                  <td className="py-1 pr-2">
+                <tr key={p.id} className="last:border-0">
+                  <td className="pr-2">{p.slaCode}</td>
+                  <td className="pr-2">{p.slaName}</td>
+                  <td className="pr-2 capitalize">{p.priority}</td>
+                  <td className="pr-2">{p.serviceType ? humanise(p.serviceType) : 'Any'}</td>
+                  <td className="pr-2">{p.responseTimeHours} h</td>
+                  <td className="pr-2">
                     {p.resolutionTimeHours} h{p.resolutionBusinessHours ? ' (business)' : ''}
                   </td>
-                  <td className="py-1 pr-2 text-xs">
+                  <td className="pr-2">
                     {(p.escalationRules ?? []).map((s) => `L${s.level}@${Math.round(s.atPercent * 100)}%`).join(', ') || 'Default'}
                   </td>
-                  <td className="py-1 pr-2">{p.isActive ? 'Yes' : 'No'}</td>
-                  <td className="py-1 pr-2 text-right whitespace-nowrap">
+                  <td className="pr-2">{p.isActive ? 'Yes' : 'No'}</td>
+                  <td className="pr-2 text-right">
                     <button onClick={() => setEditing(p)} className="text-blue-600 text-xs mr-2">
                       Edit
                     </button>
@@ -338,7 +340,7 @@ export function SlaDashboard({ compact = false }: { compact?: boolean }) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
           <p className="text-xs text-gray-500 mt-2">
             Without a policy for a priority the defaults apply:{' '}
             {Object.entries(defaults)

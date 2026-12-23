@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   TrendingUp,
@@ -211,94 +213,93 @@ export default function DriverPerformancePage() {
   });
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <TrendingUp className="w-8 h-8 text-green-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Driver Performance</span>
           </h1>
           <p className="text-gray-600 mt-1">Comprehensive driver performance metrics and KPIs</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button onClick={() => exportReport('Driver Performance', sortedData)} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center space-x-2">
-            <Award className="w-4 h-4" />
+          <Button onClick={() => exportReport('Driver Performance', sortedData)}>
+            <Award />
             <span>Generate Report</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading drivers…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Target className="w-8 h-8 text-green-600" />
-            <span className="text-2xl font-bold text-green-900">{avgPerformanceScore.toFixed(1)}</span>
+            <Target className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{avgPerformanceScore.toFixed(1)}</span>
           </div>
-          <div className="text-sm font-medium text-green-700">Avg Performance Score</div>
-          <div className="text-xs text-green-600 mt-1">Out of 100</div>
+          <div className="text-sm font-medium text-gray-600">Avg Performance Score</div>
+          <div className="text-xs text-gray-600 mt-1">Out of 100</div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Award className="w-8 h-8 text-blue-600" />
-            <span className="text-2xl font-bold text-blue-900">{excellentDrivers}</span>
+            <Award className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{excellentDrivers}</span>
           </div>
-          <div className="text-sm font-medium text-blue-700">Excellent Performers</div>
-          <div className="text-xs text-blue-600 mt-1">≥90% Score</div>
+          <div className="text-sm font-medium text-gray-600">Excellent Performers</div>
+          <div className="text-xs text-gray-600 mt-1">≥90% Score</div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-8 h-8 text-purple-600" />
-            <span className="text-2xl font-bold text-purple-900">{totalDrivers}</span>
+            <CheckCircle className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{totalDrivers}</span>
           </div>
-          <div className="text-sm font-medium text-purple-700">Total Drivers</div>
-          <div className="text-xs text-purple-600 mt-1">Under Evaluation</div>
+          <div className="text-sm font-medium text-gray-600">Total Drivers</div>
+          <div className="text-xs text-gray-600 mt-1">Under Evaluation</div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <AlertTriangle className="w-8 h-8 text-orange-600" />
-            <span className="text-2xl font-bold text-orange-900">{probationDrivers}</span>
+            <AlertTriangle className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{probationDrivers}</span>
           </div>
-          <div className="text-sm font-medium text-orange-700">On Probation</div>
-          <div className="text-xs text-orange-600 mt-1">Requires Attention</div>
+          <div className="text-sm font-medium text-gray-600">On Probation</div>
+          <div className="text-xs text-gray-600 mt-1">Requires Attention</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div className="relative">
-            <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search drivers..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           <select
             value={selectedRating}
             onChange={(e) => setSelectedRating(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Performance Ratings</option>
             <option value="excellent">Excellent</option>
@@ -310,7 +311,7 @@ export default function DriverPerformancePage() {
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
@@ -321,7 +322,7 @@ export default function DriverPerformancePage() {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="performanceScore">Sort by Performance Score</option>
             <option value="onTimePercentage">Sort by On-Time %</option>
@@ -332,33 +333,33 @@ export default function DriverPerformancePage() {
       </div>
 
       {/* Performance Table */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="bg-white rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Driver Details</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Performance Score</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Trip Performance</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Safety & Compliance</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Revenue</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rating</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th>Driver Details</th>
+                <th>Performance Score</th>
+                <th>Trip Performance</th>
+                <th>Safety & Compliance</th>
+                <th>Revenue</th>
+                <th>Customer</th>
+                <th>Rating</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {sortedData.map((driver) => (
-                <tr key={driver.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={driver.id}>
+                  <td>
                     <div className="font-medium text-gray-900">{driver.driverName}</div>
-                    <div className="text-sm text-gray-600">{driver.driverId}</div>
+                    <div className="text-gray-600">{driver.driverId}</div>
                     <div className="text-xs text-gray-500 mt-1">{driver.vehicleNumber}</div>
                     <div className="text-xs text-gray-500">{driver.totalExperience}y exp • {driver.period}</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center">
-                    <div className={`text-3xl font-bold ${getScoreColor(driver.performanceScore)}`}>
+                  <td className="text-center">
+                    <div className={`text-xl font-semibold ${getScoreColor(driver.performanceScore)}`}>
                       {driver.performanceScore}
                     </div>
                     <div className="flex-1 bg-gray-200 rounded-full h-2 w-20 mt-2">
@@ -373,35 +374,35 @@ export default function DriverPerformancePage() {
                       />
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">{driver.completedTrips}/{driver.totalTrips} trips</div>
+                  <td>
+                    <div className="text-gray-900">{driver.completedTrips}/{driver.totalTrips} trips</div>
                     <div className="text-xs text-green-600">{Number(driver.onTimePercentage ?? 0).toFixed(1)}% on-time</div>
                     <div className="text-xs text-gray-600">{(driver.totalDistance ?? 0).toLocaleString()} km</div>
                     <div className="text-xs text-gray-500">Avg delay: {driver.avgDelay}min</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm font-medium text-gray-900">Safety: {driver.safetyScore}/100</div>
+                  <td>
+                    <div className="font-medium text-gray-900">Safety: {driver.safetyScore}/100</div>
                     <div className="text-xs text-red-600">Accidents: {driver.accidentsCount}</div>
                     <div className="text-xs text-orange-600">Violations: {driver.violationsCount}</div>
                     <div className="text-xs text-yellow-600">Incidents: {driver.incidentsCount}</div>
                     <div className="text-xs text-blue-600">Rest: {driver.restCompliance}%</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm font-bold text-gray-900">₹{((Number(driver.totalRevenue) || 0) / 1000).toFixed(0)}K</div>
+                  <td>
+                    <div className="font-semibold text-gray-900">₹{((Number(driver.totalRevenue) || 0) / 1000).toFixed(0)}K</div>
                     <div className="text-xs text-gray-600">₹{(driver.revenuePerTrip ?? 0).toLocaleString()}/trip</div>
                     <div className="text-xs text-gray-600">₹{driver.revenuePerKm}/km</div>
                     <div className="text-xs text-green-600">{driver.fuelEfficiency} km/L</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="flex items-center space-x-1">
                       <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                      <span className="text-sm font-medium text-gray-900">{Number(driver.customerRating ?? 0).toFixed(1)}</span>
+                      <span className="font-medium text-gray-900">{Number(driver.customerRating ?? 0).toFixed(1)}</span>
                     </div>
-                    <div className="text-xs text-green-600">👍 {driver.customerCompliments}</div>
-                    <div className="text-xs text-red-600">👎 {driver.customerComplaints}</div>
+                    <div className="text-xs text-green-600">{driver.customerCompliments}</div>
+                    <div className="text-xs text-red-600">{driver.customerComplaints}</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getRatingColor(driver.performanceRating)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getRatingColor(driver.performanceRating)}`}>
                       {(driver.performanceRating ?? '').toUpperCase()}
                     </span>
                     {(driver.awards ?? []).length > 0 && (
@@ -411,12 +412,12 @@ export default function DriverPerformancePage() {
                       </div>
                     )}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(driver.status)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(driver.status)}`}>
                       {(driver.status ?? '').toUpperCase()}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
+                  <td>
                     <div className="flex items-center space-x-2">
                       <button onClick={() => setDialog({ mode: 'view', record: rawOf.current.get(driver) })} className="text-blue-600 hover:text-blue-800">
                         <Eye className="w-4 h-4" />
@@ -426,20 +427,20 @@ export default function DriverPerformancePage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Performance Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="bg-white rounded-lg shadow p-3">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+        <div className="bg-white rounded-lg p-3">
           <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <Target className="w-6 h-6 text-green-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Target className="h-4 w-4" />
             </div>
             <h3 className="font-semibold text-gray-900">Performance Metrics</h3>
           </div>
-          <p className="text-sm text-gray-600 mb-3">
+          <p className="text-sm text-gray-600 mb-2">
             Comprehensive KPIs including trip completion, on-time delivery, safety, and customer satisfaction.
           </p>
           <div className="text-xs text-gray-500 space-y-1">
@@ -450,14 +451,14 @@ export default function DriverPerformancePage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-3">
+        <div className="bg-white rounded-lg p-3">
           <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <Award className="w-6 h-6 text-blue-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Award className="h-4 w-4" />
             </div>
             <h3 className="font-semibold text-gray-900">Recognition & Rewards</h3>
           </div>
-          <p className="text-sm text-gray-600 mb-3">
+          <p className="text-sm text-gray-600 mb-2">
             Track driver awards, achievements, and penalties to motivate performance and recognize excellence.
           </p>
           <div className="text-xs text-gray-500 space-y-1">
@@ -468,14 +469,14 @@ export default function DriverPerformancePage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-3">
+        <div className="bg-white rounded-lg p-3">
           <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-orange-100 rounded-lg">
-              <TrendingUp className="w-6 h-6 text-orange-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <TrendingUp className="h-4 w-4" />
             </div>
             <h3 className="font-semibold text-gray-900">Performance Improvement</h3>
           </div>
-          <p className="text-sm text-gray-600 mb-3">
+          <p className="text-sm text-gray-600 mb-2">
             Identify strengths and areas for improvement with actionable recommendations for each driver.
           </p>
           <div className="text-xs text-gray-500 space-y-1">

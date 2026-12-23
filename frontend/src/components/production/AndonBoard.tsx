@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
@@ -16,12 +17,11 @@ import {
   Users,
   Package,
   Timer,
-  Bell,
   Volume2,
   VolumeX,
   Maximize2,
   RefreshCw,
-  Settings
+  Settings,
 } from 'lucide-react';
 
 export interface ProductionLine {
@@ -157,11 +157,11 @@ export function AndonBoard({
 
   const getStatusBgGradient = (status: ProductionLine['status']) => {
     const gradients = {
-      running: 'from-green-500 to-green-600',
-      stopped: 'from-red-500 to-red-600',
-      changeover: 'from-yellow-500 to-yellow-600',
-      breakdown: 'from-red-600 to-red-700',
-      idle: 'from-gray-400 to-gray-500'
+      running: 'bg-green-600',
+      stopped: 'bg-red-600',
+      changeover: 'bg-amber-600',
+      breakdown: 'bg-red-600',
+      idle: 'bg-gray-600'
     };
     return gradients[status];
   };
@@ -214,15 +214,12 @@ export function AndonBoard({
   return (
     <div className={`min-h-screen bg-gray-900 text-white ${className}`}>
       {/* Header */}
-      <header className="bg-gradient-to-r from-gray-800 to-gray-900 border-b border-gray-700 px-3 py-2">
+      <header className="bg-gray-900 border-b border-gray-700 px-3 py-2">
         <div className="flex items-center justify-between">
           {/* Company Info */}
           <div className="flex items-center gap-2">
-            <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
-              <Factory className="w-7 h-7 text-white" />
-            </div>
             <div>
-              <h1 className="text-2xl font-bold">{companyName}</h1>
+              <h1 className="text-xl font-semibold">{companyName}</h1>
               <p className="text-gray-400">{plantName} - Production Andon</p>
             </div>
           </div>
@@ -230,17 +227,17 @@ export function AndonBoard({
           {/* Alerts Summary */}
           <div className="flex items-center gap-2">
             {criticalAlerts.length > 0 && (
-              <div className={`flex items-center gap-2 px-4 py-2 rounded-lg ${
+              <div className={`flex items-center gap-2 px-3 py-2 rounded-lg ${
                 blinkingAlerts ? 'bg-red-600' : 'bg-red-700'
               } transition-colors`}>
-                <AlertTriangle className="w-5 h-5" />
-                <span className="font-bold">{criticalAlerts.length} Critical</span>
+                <AlertTriangle className="w-4 h-4" />
+                <span className="font-semibold">{criticalAlerts.length} Critical</span>
               </div>
             )}
             {warningAlerts.length > 0 && (
-              <div className="flex items-center gap-2 px-4 py-2 bg-yellow-600 rounded-lg">
-                <AlertTriangle className="w-5 h-5" />
-                <span className="font-bold">{warningAlerts.length} Warnings</span>
+              <div className="flex items-center gap-2 px-3 py-2 bg-yellow-600 rounded-lg">
+                <AlertTriangle className="w-4 h-4" />
+                <span className="font-semibold">{warningAlerts.length} Warnings</span>
               </div>
             )}
           </div>
@@ -249,49 +246,51 @@ export function AndonBoard({
           <div className="flex items-center gap-3">
             {showClock && (
               <div className="text-right">
-                <div className="text-3xl font-mono font-bold">{formatTime(currentTime)}</div>
+                <div className="text-xl font-mono font-semibold">{formatTime(currentTime)}</div>
                 <div className="text-sm text-gray-400">{formatDate(currentTime)}</div>
               </div>
             )}
 
             <div className="flex items-center gap-2">
-              <button
+              <Button
+                variant="ghost"
                 onClick={() => setSoundEnabled(!soundEnabled)}
-                className="p-3 rounded-lg bg-gray-700 hover:bg-gray-600 transition-colors"
                 title={soundEnabled ? 'Mute alerts' : 'Enable sound'}
               >
-                {soundEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
-              </button>
-              <button
+                {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={toggleFullscreen}
-                className="p-3 rounded-lg bg-gray-700 hover:bg-gray-600 transition-colors"
                 title="Toggle fullscreen"
               >
-                <Maximize2 className="w-5 h-5" />
-              </button>
-              <button
+                <Maximize2 />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => { onRefresh?.(); setLastRefresh(new Date()); }}
-                className="p-3 rounded-lg bg-gray-700 hover:bg-gray-600 transition-colors"
                 title="Refresh"
               >
-                <RefreshCw className="w-5 h-5" />
-              </button>
+                <RefreshCw />
+              </Button>
             </div>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="p-6">
+      <main className="p-3">
         {/* Top Metrics */}
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 mb-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 mb-2">
           {/* OEE */}
-          <div className="bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl p-5">
+          <div className="bg-primary-600 rounded-lg p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-blue-200 text-sm font-medium">Overall OEE</span>
-              <Activity className="w-5 h-5 text-blue-200" />
+              <Activity className="w-4 h-4 text-blue-200" />
             </div>
-            <div className="text-4xl font-bold">{Number(calculatedMetrics.totalOEE ?? 0).toFixed(1)}%</div>
+            <div className="text-xl font-semibold">{Number(calculatedMetrics.totalOEE ?? 0).toFixed(1)}%</div>
             <div className="flex items-center gap-1 mt-1 text-sm text-blue-200">
               {calculatedMetrics.totalOEE >= 85 ? (
                 <><TrendingUp className="w-4 h-4" /> On Target</>
@@ -302,36 +301,36 @@ export function AndonBoard({
           </div>
 
           {/* Output */}
-          <div className="bg-gradient-to-br from-green-600 to-green-700 rounded-2xl p-5">
+          <div className="bg-green-600 rounded-lg p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-green-200 text-sm font-medium">Output</span>
-              <Package className="w-5 h-5 text-green-200" />
+              <Package className="w-4 h-4 text-green-200" />
             </div>
-            <div className="text-4xl font-bold">{(calculatedMetrics.totalOutput ?? 0).toLocaleString()}</div>
+            <div className="text-xl font-semibold">{(calculatedMetrics.totalOutput ?? 0).toLocaleString()}</div>
             <div className="text-sm text-green-200 mt-1">
               Target: {(calculatedMetrics.totalTarget ?? 0).toLocaleString()}
             </div>
           </div>
 
           {/* Active Lines */}
-          <div className="bg-gradient-to-br from-purple-600 to-purple-700 rounded-2xl p-5">
+          <div className="bg-primary-600 rounded-lg p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-purple-200 text-sm font-medium">Active Lines</span>
-              <Factory className="w-5 h-5 text-purple-200" />
+              <Factory className="w-4 h-4 text-purple-200" />
             </div>
-            <div className="text-4xl font-bold">{calculatedMetrics.activeLines}/{calculatedMetrics.totalLines}</div>
+            <div className="text-xl font-semibold">{calculatedMetrics.activeLines}/{calculatedMetrics.totalLines}</div>
             <div className="text-sm text-purple-200 mt-1">
               {percentText(calculatedMetrics.activeLines, calculatedMetrics.totalLines, 0)}% Running
             </div>
           </div>
 
           {/* Availability */}
-          <div className="bg-gradient-to-br from-cyan-600 to-cyan-700 rounded-2xl p-5">
+          <div className="bg-primary-600 rounded-lg p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-cyan-200 text-sm font-medium">Availability</span>
-              <Clock className="w-5 h-5 text-cyan-200" />
+              <Clock className="w-4 h-4 text-cyan-200" />
             </div>
-            <div className="text-4xl font-bold">{Number(calculatedMetrics.availability ?? 0).toFixed(1)}%</div>
+            <div className="text-xl font-semibold">{Number(calculatedMetrics.availability ?? 0).toFixed(1)}%</div>
             <div className="h-2 bg-cyan-800 rounded-full mt-2">
               <div
                 className="h-full bg-cyan-300 rounded-full"
@@ -341,12 +340,12 @@ export function AndonBoard({
           </div>
 
           {/* Performance */}
-          <div className="bg-gradient-to-br from-orange-600 to-orange-700 rounded-2xl p-5">
+          <div className="bg-orange-600 rounded-lg p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-orange-200 text-sm font-medium">Performance</span>
-              <Zap className="w-5 h-5 text-orange-200" />
+              <Zap className="w-4 h-4 text-orange-200" />
             </div>
-            <div className="text-4xl font-bold">{Number(calculatedMetrics.performance ?? 0).toFixed(1)}%</div>
+            <div className="text-xl font-semibold">{Number(calculatedMetrics.performance ?? 0).toFixed(1)}%</div>
             <div className="h-2 bg-orange-800 rounded-full mt-2">
               <div
                 className="h-full bg-orange-300 rounded-full"
@@ -356,12 +355,12 @@ export function AndonBoard({
           </div>
 
           {/* Quality */}
-          <div className="bg-gradient-to-br from-pink-600 to-pink-700 rounded-2xl p-5">
+          <div className="bg-primary-600 rounded-lg p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-pink-200 text-sm font-medium">Quality</span>
-              <CheckCircle2 className="w-5 h-5 text-pink-200" />
+              <CheckCircle2 className="w-4 h-4 text-pink-200" />
             </div>
-            <div className="text-4xl font-bold">{Number(calculatedMetrics.qualityRate ?? 0).toFixed(1)}%</div>
+            <div className="text-xl font-semibold">{Number(calculatedMetrics.qualityRate ?? 0).toFixed(1)}%</div>
             <div className="h-2 bg-pink-800 rounded-full mt-2">
               <div
                 className="h-full bg-pink-300 rounded-full"
@@ -383,22 +382,22 @@ export function AndonBoard({
               <div
                 key={line.id}
                 onClick={() => onLineClick?.(line)}
-                className={`relative bg-gray-800 rounded-2xl overflow-hidden cursor-pointer transition-all hover:scale-[1.02] hover:shadow-xl ${
+                className={`relative bg-gray-800 rounded-lg overflow-hidden cursor-pointer ${
                   criticalAlert && blinkingAlerts ? 'ring-4 ring-red-500' : ''
                 }`}
               >
                 {/* Status Banner */}
-                <div className={`h-2 bg-gradient-to-r ${getStatusBgGradient(line.status)}`} />
+                <div className={`h-2 ${getStatusBgGradient(line.status)}`} />
 
-                <div className="p-5">
+                <div className="p-3">
                   {/* Header */}
                   <div className="flex items-start justify-between mb-2">
                     <div>
-                      <h3 className="text-xl font-bold text-white">{line.name}</h3>
+                      <h3 className="text-sm font-semibold text-white">{line.name}</h3>
                       <p className="text-gray-400 text-sm">{line.workOrderNumber || 'No active order'}</p>
                     </div>
                     <div className={`p-2 rounded-lg ${getStatusColor(line.status)}`}>
-                      <StatusIcon className="w-6 h-6 text-white" />
+                      <StatusIcon className="w-4 h-4 text-white" />
                     </div>
                   </div>
 
@@ -413,13 +412,13 @@ export function AndonBoard({
                   {/* Metrics */}
                   <div className="grid grid-cols-2 gap-2 mb-2">
                     <div>
-                      <p className="text-gray-400 text-xs uppercase">Output</p>
-                      <p className="text-2xl font-bold text-white">{line.actual}</p>
+                      <p className="text-gray-400 text-xs">Output</p>
+                      <p className="text-xl font-semibold text-white">{line.actual}</p>
                       <p className="text-xs text-gray-500">/ {line.target} target</p>
                     </div>
                     <div>
-                      <p className="text-gray-400 text-xs uppercase">OEE</p>
-                      <p className={`text-2xl font-bold ${
+                      <p className="text-gray-400 text-xs">OEE</p>
+                      <p className={`text-xl font-semibold ${
                         line.oee >= 85 ? 'text-green-400' : line.oee >= 70 ? 'text-yellow-400' : 'text-red-400'
                       }`}>
                         {Number(line.oee ?? 0).toFixed(1)}%
@@ -435,7 +434,7 @@ export function AndonBoard({
                     </div>
                     <div className="h-3 bg-gray-700 rounded-full overflow-hidden">
                       <div
-                        className={`h-full transition-all duration-500 ${
+                        className={`h-full ${
                           efficiency >= 100 ? 'bg-green-500' : efficiency >= 80 ? 'bg-blue-500' : 'bg-yellow-500'
                         }`}
                         style={{ width: `${Math.min(efficiency, 100)}%` }}
@@ -467,7 +466,7 @@ export function AndonBoard({
 
                 {/* Active Alert Banner */}
                 {criticalAlert && (
-                  <div className={`px-5 py-3 bg-red-600 ${blinkingAlerts ? 'opacity-100' : 'opacity-80'}`}>
+                  <div className={`px-3 py-2 bg-red-600 ${blinkingAlerts ? 'opacity-100' : 'opacity-80'}`}>
                     <div className="flex items-center gap-2">
                       <AlertTriangle className="w-4 h-4 flex-shrink-0" />
                       <span className="text-sm font-medium truncate">{criticalAlert.message}</span>
@@ -481,9 +480,8 @@ export function AndonBoard({
 
         {/* Recent Alerts */}
         {(criticalAlerts.length > 0 || warningAlerts.length > 0) && (
-          <div className="mt-6 bg-gray-800 rounded-2xl p-5">
-            <h3 className="text-lg font-bold mb-2 flex items-center gap-2">
-              <Bell className="w-5 h-5" />
+          <div className="mt-3 bg-gray-800 rounded-lg p-3">
+            <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
               Recent Alerts
             </h3>
             <div className="space-y-2 max-h-48 overflow-y-auto">
@@ -505,15 +503,16 @@ export function AndonBoard({
                       </p>
                     </div>
                   </div>
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={(e) => {
                       e.stopPropagation();
                       onAlertAcknowledge?.(alert.id, '');
                     }}
-                    className="px-3 py-1 text-sm bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors"
                   >
                     Acknowledge
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>

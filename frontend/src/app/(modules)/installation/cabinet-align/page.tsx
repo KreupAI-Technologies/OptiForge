@@ -12,16 +12,15 @@ import { AttachmentsService } from '@/services/attachments.service';
 /** Alignment photos are linked to the checklist item in the attachments module. */
 const PHOTO_ENTITY = 'installation-checklist-item';
 import {
-    ArrowLeft,
-    ArrowRight,
-    Ruler,
-    CheckCircle2,
-    AlertTriangle,
-    Camera,
-    Search,
-    Loader2,
-    FolderKanban,
-    Building2
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  AlertTriangle,
+  Camera,
+  Search,
+  Loader2,
+  FolderKanban,
+  Building2,
 } from 'lucide-react';
 
 interface ProjectInfo {
@@ -242,14 +241,11 @@ function CabinetAlignPageContent() {
     if (!selectedProject) {
         return (
             <div className="w-full h-screen overflow-y-auto bg-gray-50">
-                <div className="px-4 py-4 space-y-4">
-                    <div className="bg-white rounded-lg border p-4">
+                <div className="px-3 py-3 space-y-3">
+                    <div className="bg-white rounded-lg border p-3">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                                <Ruler className="h-5 w-5 text-orange-600" />
-                            </div>
                             <div>
-                                <h1 className="text-2xl font-bold text-gray-900">Cabinet Alignment</h1>
+                                <h1 className="text-xl font-semibold text-gray-900">Cabinet Alignment</h1>
                                 <p className="text-sm text-gray-600">Select a project to check alignment</p>
                             </div>
                         </div>
@@ -262,23 +258,23 @@ function CabinetAlignPageContent() {
                             placeholder="Search projects..."
                             value={projectSearch}
                             onChange={(e) => setProjectSearch(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
 
                     {isLoadingProjects ? (
-                        <div className="flex items-center justify-center py-12">
-                            <Loader2 className="h-8 w-8 animate-spin text-orange-600" />
+                        <div className="flex items-center justify-center py-6">
+                            <Loader2 className="h-5 w-5 animate-spin text-orange-600" />
                             <span className="ml-2 text-gray-600">Loading projects...</span>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                             {filteredProjects.map((project) => (
-                                <Card key={project.id} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => handleProjectSelect(project)}>
+                                <Card key={project.id} className="cursor-pointer" onClick={() => handleProjectSelect(project)}>
                                     <CardHeader className="pb-2">
                                         <div className="flex items-start justify-between">
                                             <div className="flex items-center gap-2">
-                                                <FolderKanban className="h-5 w-5 text-orange-600" />
+                                                <FolderKanban className="h-4 w-4 text-orange-600" />
                                                 <CardTitle className="text-base">{project.name}</CardTitle>
                                             </div>
                                             <Badge variant="outline" className="capitalize">{project.status}</Badge>
@@ -308,12 +304,11 @@ function CabinetAlignPageContent() {
     }
 
     return (
-        <div className="w-full py-2 space-y-8">
+        <div className="w-full py-2 space-y-3">
             <input ref={fileInputRef} type="file" accept="image/*" capture="environment" multiple className="hidden" onChange={handlePhotoChosen} />
             <div className="flex justify-between items-center">
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-bold flex items-center gap-2">
-                        <Ruler className="h-8 w-8 text-orange-600" />
+                    <h1 className="text-xl font-semibold flex items-center gap-2">
                         8.4 Cabinet Alignment
                     </h1>
                     <p className="text-muted-foreground">
@@ -343,7 +338,7 @@ function CabinetAlignPageContent() {
                         <CardTitle className="text-sm font-medium text-muted-foreground">Pending Checks</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">
+                        <div className="text-xl font-semibold">
                             {checks.filter(c => c.status === 'Pending').length}
                         </div>
                     </CardContent>
@@ -353,7 +348,7 @@ function CabinetAlignPageContent() {
                         <CardTitle className="text-sm font-medium text-muted-foreground">Aligned</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-green-600">
+                        <div className="text-xl font-semibold text-green-600">
                             {checks.filter(c => c.status === 'Aligned').length}
                         </div>
                     </CardContent>
@@ -363,7 +358,7 @@ function CabinetAlignPageContent() {
                         <CardTitle className="text-sm font-medium text-muted-foreground">Issues Found</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-red-600">
+                        <div className="text-xl font-semibold text-red-600">
                             {checks.filter(c => c.status === 'Issue').length}
                         </div>
                     </CardContent>
@@ -376,25 +371,25 @@ function CabinetAlignPageContent() {
                 </CardHeader>
                 <CardContent>
                     <div className="rounded-md border">
-                        <table className="w-full text-sm text-left">
+                        <table className="of-table">
                             <thead className="bg-muted/50 text-muted-foreground">
                                 <tr>
-                                    <th className="p-4 font-medium">Section</th>
-                                    <th className="p-4 font-medium">Status</th>
-                                    <th className="p-4 font-medium">Deviation (mm)</th>
-                                    <th className="p-4 font-medium">Notes</th>
-                                    <th className="p-4 font-medium text-right">Actions</th>
+                                    <th>Section</th>
+                                    <th>Status</th>
+                                    <th>Deviation (mm)</th>
+                                    <th>Notes</th>
+                                    <th className="text-right">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {checks.map((check) => (
                                     <tr key={check.id} className="border-t hover:bg-muted/50">
-                                        <td className="p-4 font-medium">{check.section}</td>
-                                        <td className="p-4">{getStatusBadge(check.status)}</td>
-                                        <td className="p-4">
+                                        <td className="font-medium">{check.section}</td>
+                                        <td>{getStatusBadge(check.status)}</td>
+                                        <td>
                                             <input
                                                 type="text"
-                                                className="w-20 border rounded px-2 py-1 text-sm"
+                                                className="h-8 w-20 rounded border border-gray-300 px-2 text-sm"
                                                 placeholder="0 mm"
                                                 disabled={check.status === 'Pending'}
                                                 value={check.deviation === '-' ? '' : check.deviation}
@@ -402,17 +397,17 @@ function CabinetAlignPageContent() {
                                                 onBlur={(e) => handleDeviationCommit(check.id, e.target.value)}
                                             />
                                         </td>
-                                        <td className="p-4">
+                                        <td>
                                             <input
                                                 type="text"
-                                                className="w-full border rounded px-2 py-1 text-sm"
+                                                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                                 placeholder="Add notes..."
                                                 value={check.notes}
                                                 onChange={(e) => handleNotesChange(check.id, e.target.value)}
                                                 onBlur={(e) => handleNotesCommit(check.id, e.target.value)}
                                             />
                                         </td>
-                                        <td className="p-4 text-right">
+                                        <td className="text-right">
                                             <div className="flex justify-end gap-2">
                                                 <Button
                                                     size="sm"

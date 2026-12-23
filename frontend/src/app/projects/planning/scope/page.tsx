@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Target, Search, Filter, PlusCircle, CheckCircle, XCircle, AlertCircle, Download } from 'lucide-react';
@@ -178,126 +179,125 @@ export default function ScopeManagementPage() {
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <Target className="h-8 w-8 text-teal-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Scope Management
         </h1>
         <p className="text-gray-600 mt-2">Define and manage project scope boundaries, deliverables, and exclusions</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading scope items…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Action Bar */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2 justify-between">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder="Search scope items by name, code, or description..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div className="flex gap-2">
-            <button onClick={() => exportToCsv('scope-management', filteredItems as unknown as Record<string, unknown>[])} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Download className="h-4 w-4" />
+            <Button variant="outline" onClick={() => exportToCsv('scope-management', filteredItems as unknown as Record<string, unknown>[])}>
+              <Download />
               Export
-            </button>
-            <button onClick={() => { setAddError(null); setShowAdd(true); }} className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">
-              <PlusCircle className="h-4 w-4" />
+            </Button>
+            <Button onClick={() => { setAddError(null); setShowAdd(true); }}>
+              <PlusCircle />
               Add Scope Item
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-green-600 text-sm font-medium">In Scope</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">{stats.inScopeItems}</p>
+              <p className="text-gray-600 text-sm font-medium">In Scope</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.inScopeItems}</p>
             </div>
-            <CheckCircle className="h-12 w-12 text-green-600 opacity-50" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-red-600 text-sm font-medium">Out of Scope</p>
-              <p className="text-3xl font-bold text-red-900 mt-1">{stats.outOfScopeItems}</p>
+              <p className="text-gray-600 text-sm font-medium">Out of Scope</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.outOfScopeItems}</p>
             </div>
-            <XCircle className="h-12 w-12 text-red-600 opacity-50" />
+            <XCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-yellow-600 text-sm font-medium">Changed</p>
-              <p className="text-3xl font-bold text-yellow-900 mt-1">{stats.changedItems}</p>
+              <p className="text-gray-600 text-sm font-medium">Changed</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.changedItems}</p>
             </div>
-            <AlertCircle className="h-12 w-12 text-yellow-600 opacity-50" />
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-blue-600 text-sm font-medium">Approved</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">{stats.approvedItems}</p>
+              <p className="text-gray-600 text-sm font-medium">Approved</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.approvedItems}</p>
             </div>
-            <CheckCircle className="h-12 w-12 text-blue-600 opacity-50" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-purple-600 text-sm font-medium">Total Cost</p>
-              <p className="text-3xl font-bold text-purple-900 mt-1">₹{((Number(stats.totalCost) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-gray-600 text-sm font-medium">Total Cost</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.totalCost) || 0) / 100000).toFixed(1)}L</p>
             </div>
-            <Target className="h-12 w-12 text-purple-600 opacity-50" />
+            <Target className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3 border border-teal-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-teal-600 text-sm font-medium">Max Duration</p>
-              <p className="text-3xl font-bold text-teal-900 mt-1">{stats.totalDuration}d</p>
+              <p className="text-gray-600 text-sm font-medium">Max Duration</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalDuration}d</p>
             </div>
-            <Target className="h-12 w-12 text-teal-600 opacity-50" />
+            <Target className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-3 flex-wrap">
           <Filter className="h-4 w-4 text-gray-500" />
 
           <select
             value={projectFilter}
             onChange={(e) => setProjectFilter(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {projects.map(project => (
               <option key={project} value={project}>
@@ -309,7 +309,7 @@ export default function ScopeManagementPage() {
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Types</option>
             <option value="in-scope">In Scope</option>
@@ -319,7 +319,7 @@ export default function ScopeManagementPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="defined">Defined</option>
@@ -331,7 +331,7 @@ export default function ScopeManagementPage() {
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
             <option value="deliverable">Deliverable</option>
@@ -350,11 +350,11 @@ export default function ScopeManagementPage() {
       {/* Scope Items List */}
       <div className="space-y-2">
         {filteredItems.map((item) => (
-          <div key={item.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 hover:shadow-md transition-shadow">
+          <div key={item.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-lg font-semibold text-gray-900">{item.itemName}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{item.itemName}</h3>
                   <span className={`px-2 py-1 text-xs font-medium rounded border ${getTypeColor(item.type)}`}>
                     {item.type === 'in-scope' ? <CheckCircle className="inline h-3 w-3 mr-1" /> : <XCircle className="inline h-3 w-3 mr-1" />}
                     {(item.type ?? '').toUpperCase().replace('-', ' ')}
@@ -366,7 +366,7 @@ export default function ScopeManagementPage() {
                     {item.category}
                   </span>
                 </div>
-                <p className="text-sm text-gray-600 mb-3">{item.description}</p>
+                <p className="text-sm text-gray-600 mb-2">{item.description}</p>
                 <div className="flex items-center gap-2 text-sm text-gray-600">
                   <span className="font-medium">{item.itemCode}</span>
                   <span>•</span>
@@ -428,19 +428,19 @@ export default function ScopeManagementPage() {
         ))}
 
         {filteredItems.length === 0 && (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
-            <Target className="h-16 w-16 mb-2 text-gray-400" />
-            <h3 className="text-lg font-semibold text-gray-700 mb-2">No Scope Items Found</h3>
+          <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+            <Target className="h-5 w-5 mb-2 text-gray-400" />
+            <h3 className="text-sm font-semibold text-gray-700 mb-2">No Scope Items Found</h3>
             <p className="text-gray-600">No scope items match your current filters</p>
           </div>
         )}
       </div>
 
       {/* Guidelines Section */}
-      <div className="mt-8 bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-3 border border-gray-200">
-        <h2 className="text-lg font-semibold text-gray-800 mb-2">Scope Management Guidelines</h2>
+      <div className="mt-3 bg-white rounded-lg p-3 border border-gray-200">
+        <h2 className="text-base font-semibold text-gray-800 mb-2">Scope Management Guidelines</h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div>
             <h3 className="font-medium text-gray-700 mb-2">Scope Definition</h3>
             <ul className="space-y-2 text-sm text-gray-600">
@@ -492,7 +492,7 @@ export default function ScopeManagementPage() {
           </div>
         </div>
 
-        <div className="mt-6 p-3 bg-green-50 border border-green-200 rounded-lg">
+        <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
           <h3 className="font-medium text-green-800 mb-2">Scope Baseline</h3>
           <p className="text-sm text-green-700">
             The scope baseline consists of the approved scope statement, WBS, and WBS dictionary. It serves as the
@@ -505,22 +505,22 @@ export default function ScopeManagementPage() {
       {showAdd && (
         <Shell title="Add Scope Item" onClose={() => setShowAdd(false)} onSubmit={saveScopeItem} submitLabel="Save" busy={saving} error={addError}>
           <div className="grid grid-cols-2 gap-3 text-sm">
-            <label className="col-span-2">Item name<input value={form.itemName} onChange={(e) => setForm({ ...form, itemName: e.target.value })} className="mt-1 w-full border rounded px-2 py-1" /></label>
-            <label className="col-span-2">Description<textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="mt-1 w-full border rounded px-2 py-1" rows={2} /></label>
-            <label>Project name<input value={form.projectName} onChange={(e) => setForm({ ...form, projectName: e.target.value })} className="mt-1 w-full border rounded px-2 py-1" /></label>
-            <label>Project code<input value={form.projectCode} onChange={(e) => setForm({ ...form, projectCode: e.target.value })} className="mt-1 w-full border rounded px-2 py-1" /></label>
-            <label>Category<select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="mt-1 w-full border rounded px-2 py-1">
+            <label className="col-span-2">Item name<input value={form.itemName} onChange={(e) => setForm({ ...form, itemName: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" /></label>
+            <label className="col-span-2">Description<textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm" rows={2} /></label>
+            <label>Project name<input value={form.projectName} onChange={(e) => setForm({ ...form, projectName: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" /></label>
+            <label>Project code<input value={form.projectCode} onChange={(e) => setForm({ ...form, projectCode: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" /></label>
+            <label>Category<select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
               {['deliverable', 'feature', 'function', 'constraint', 'assumption'].map((c) => <option key={c} value={c}>{c}</option>)}
             </select></label>
-            <label>Type<select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="mt-1 w-full border rounded px-2 py-1">
+            <label>Type<select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="in-scope">In scope</option><option value="out-of-scope">Out of scope</option>
             </select></label>
-            <label>Priority<select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className="mt-1 w-full border rounded px-2 py-1">
+            <label>Priority<select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
               {['critical', 'high', 'medium', 'low'].map((c) => <option key={c} value={c}>{c}</option>)}
             </select></label>
-            <label>WBS reference<input value={form.wbsReference} onChange={(e) => setForm({ ...form, wbsReference: e.target.value })} className="mt-1 w-full border rounded px-2 py-1" /></label>
-            <label>Estimated cost<input type="number" min={0} value={form.estimatedCost} onChange={(e) => setForm({ ...form, estimatedCost: e.target.value })} className="mt-1 w-full border rounded px-2 py-1" /></label>
-            <label>Duration (days)<input type="number" min={0} value={form.estimatedDuration} onChange={(e) => setForm({ ...form, estimatedDuration: e.target.value })} className="mt-1 w-full border rounded px-2 py-1" /></label>
+            <label>WBS reference<input value={form.wbsReference} onChange={(e) => setForm({ ...form, wbsReference: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" /></label>
+            <label>Estimated cost<input type="number" min={0} value={form.estimatedCost} onChange={(e) => setForm({ ...form, estimatedCost: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" /></label>
+            <label>Duration (days)<input type="number" min={0} value={form.estimatedDuration} onChange={(e) => setForm({ ...form, estimatedDuration: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" /></label>
           </div>
         </Shell>
       )}

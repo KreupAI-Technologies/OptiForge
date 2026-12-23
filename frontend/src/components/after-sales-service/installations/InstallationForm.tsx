@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Trash2 } from 'lucide-react';
@@ -94,11 +95,11 @@ export function InstallationForm({ existing }: { existing?: Installation }) {
   };
 
   return (
-    <form onSubmit={submit} className="space-y-4 max-w-4xl">
-      <h1 className="text-2xl font-bold text-gray-900">{existing ? `Edit ${existing.installationNumber}` : 'New installation'}</h1>
+    <form onSubmit={submit} className="space-y-3 max-w-4xl">
+      <h1 className="text-xl font-semibold text-gray-900">{existing ? `Edit ${existing.installationNumber}` : 'New installation'}</h1>
       {error && <p className="text-red-600 text-sm">{error}</p>}
 
-      <section className="bg-white rounded-lg border p-4 space-y-3">
+      <section className="bg-white rounded-lg border p-3 space-y-3">
         <h2 className="font-semibold">Customer</h2>
         {existing ? (
           <p className="text-sm">{existing.customerName}</p>
@@ -139,7 +140,7 @@ export function InstallationForm({ existing }: { existing?: Installation }) {
         </div>
       </section>
 
-      <section className="bg-white rounded-lg border p-4 space-y-3">
+      <section className="bg-white rounded-lg border p-3 space-y-3">
         <h2 className="font-semibold">Site</h2>
         <label className="block text-sm">
           Installation address
@@ -181,15 +182,15 @@ export function InstallationForm({ existing }: { existing?: Installation }) {
         </div>
       </section>
 
-      <section className="bg-white rounded-lg border p-4 space-y-3">
+      <section className="bg-white rounded-lg border p-3 space-y-3">
         <div className="flex justify-between items-center">
           <h2 className="font-semibold">Equipment</h2>
-          <button type="button" onClick={() => setRows([...rows, { ...blank }])} className="px-2 py-1 text-sm border rounded flex items-center gap-1">
-            <Plus className="w-4 h-4" /> Add unit
-          </button>
+          <Button variant="outline" size="sm" type="button" onClick={() => setRows([...rows, { ...blank }])}>
+            <Plus /> Add unit
+          </Button>
         </div>
-        <table className="w-full text-sm">
-          <thead className="text-left text-gray-500">
+        <table className="of-table">
+          <thead className="text-gray-500">
             <tr>
               <th>Product</th>
               <th>Code</th>
@@ -205,7 +206,7 @@ export function InstallationForm({ existing }: { existing?: Installation }) {
                 setRows(rows.map((x, i) => (i === idx ? { ...x, [k]: e.target.value } : x)));
               return (
                 <tr key={idx}>
-                  <td className="pr-2 py-1">
+                  <td className="pr-2">
                     <input className={input} value={r.productName} onChange={upd('productName')} />
                   </td>
                   <td className="pr-2">
@@ -240,12 +241,12 @@ export function InstallationForm({ existing }: { existing?: Installation }) {
       </label>
 
       <div className="flex gap-2">
-        <button type="button" onClick={() => router.back()} className="px-4 py-2 border rounded-lg text-sm">
+        <Button variant="outline" type="button" onClick={() => router.back()}>
           Back
-        </button>
-        <button type="submit" disabled={busy} className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm disabled:opacity-50">
+        </Button>
+        <Button type="submit" disabled={busy}>
           {busy ? 'Saving…' : existing ? 'Save changes' : 'Register installation'}
-        </button>
+        </Button>
       </div>
     </form>
   );

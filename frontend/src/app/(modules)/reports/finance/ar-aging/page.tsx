@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import { percentText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -59,10 +60,10 @@ export default function ARAgingReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
-            <div className="flex justify-between items-center mb-3">
+        <div className="p-3">
+            <div className="flex justify-between items-center mb-2">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Accounts Receivable Aging Report</h1>
+                    <h1 className="text-xl font-semibold mb-2">Accounts Receivable Aging Report</h1>
                     <p className="text-gray-600">Customer payment tracking and collection analysis</p>
                 </div>
                 <Button variant="outline" onClick={() => exportToCsv('ar-aging', data.agingBuckets)} disabled={(data.agingBuckets ?? []).length === 0}><Download className="mr-2 h-4 w-4" />Export</Button>
@@ -71,11 +72,11 @@ export default function ARAgingReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
-                <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium text-gray-600">Total AR</CardTitle><DollarSign className="h-4 w-4 text-blue-600" /></CardHeader><CardContent><div className="text-2xl font-bold text-blue-600">${((Number(data.totalAR) || 0) / 1000000).toFixed(2)}M</div></CardContent></Card>
-                <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium text-gray-600">Overdue</CardTitle><AlertTriangle className="h-4 w-4 text-red-600" /></CardHeader><CardContent><div className="text-2xl font-bold text-red-600">${((Number(data.overdueAmount) || 0) / 1000).toFixed(0)}K</div><p className="text-xs text-gray-500 mt-1">{percentText(data.overdueAmount, data.totalAR, 0)}% of total</p></CardContent></Card>
-                <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium text-gray-600">DSO</CardTitle><Users className="h-4 w-4 text-orange-600" /></CardHeader><CardContent><div className="text-2xl font-bold text-orange-600">{data.dso}</div><p className="text-xs text-gray-500 mt-1">Days Sales Outstanding</p></CardContent></Card>
-                <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium text-gray-600">Collection Rate</CardTitle><DollarSign className="h-4 w-4 text-green-600" /></CardHeader><CardContent><div className="text-2xl font-bold text-green-600">78.6%</div></CardContent></Card>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+                <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium text-gray-600">Total AR</CardTitle><DollarSign className="h-4 w-4 text-blue-600" /></CardHeader><CardContent><div className="text-xl font-semibold text-blue-600">${((Number(data.totalAR) || 0) / 1000000).toFixed(2)}M</div></CardContent></Card>
+                <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium text-gray-600">Overdue</CardTitle><AlertTriangle className="h-4 w-4 text-red-600" /></CardHeader><CardContent><div className="text-xl font-semibold text-red-600">${((Number(data.overdueAmount) || 0) / 1000).toFixed(0)}K</div><p className="text-xs text-gray-500 mt-1">{percentText(data.overdueAmount, data.totalAR, 0)}% of total</p></CardContent></Card>
+                <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium text-gray-600">DSO</CardTitle><Users className="h-4 w-4 text-orange-600" /></CardHeader><CardContent><div className="text-xl font-semibold text-orange-600">{data.dso}</div><p className="text-xs text-gray-500 mt-1">Days Sales Outstanding</p></CardContent></Card>
+                <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium text-gray-600">Collection Rate</CardTitle><DollarSign className="h-4 w-4 text-green-600" /></CardHeader><CardContent><div className="text-xl font-semibold text-green-600">78.6%</div></CardContent></Card>
             </div>
 
             <Card className="mb-3">
@@ -107,27 +108,27 @@ export default function ARAgingReport() {
             <Card>
                 <CardHeader><CardTitle>Top Debtors</CardTitle></CardHeader>
                 <CardContent className="p-0">
-                    <table className="w-full">
-                        <thead className="bg-gray-50">
+                    <DataGrid>
+                        <thead>
                             <tr>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Customer</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Current</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Overdue</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Total</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Avg Days</th>
+                                <th>Customer</th>
+                                <th className="text-right">Current</th>
+                                <th className="text-right">Overdue</th>
+                                <th className="text-right">Total</th>
+                                <th className="text-center">Avg Days</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y">
+                        <tbody>
                             {(data.topDebtors ?? []).map((debtor, idx) => (
                                 <ClickableTableRow
                                     key={idx}
                                     onClick={() => router.push(`/crm/customers/${idx + 1}`)}
                                 >
-                                    <td className="px-4 py-3 text-sm font-medium">{debtor.customer}</td>
-                                    <td className="px-4 py-3 text-sm text-right text-green-600">${(debtor.current ?? 0).toLocaleString()}</td>
-                                    <td className="px-4 py-3 text-sm text-right text-red-600">{debtor.overdue > 0 ? `$${(debtor.overdue ?? 0).toLocaleString()}` : '-'}</td>
-                                    <td className="px-4 py-3 text-sm text-right font-semibold">${(debtor.total ?? 0).toLocaleString()}</td>
-                                    <td className="px-4 py-3 text-center">
+                                    <td className="font-medium">{debtor.customer}</td>
+                                    <td className="text-right text-green-600">${(debtor.current ?? 0).toLocaleString()}</td>
+                                    <td className="text-right text-red-600">{debtor.overdue > 0 ? `$${(debtor.overdue ?? 0).toLocaleString()}` : '-'}</td>
+                                    <td className="text-right font-semibold">${(debtor.total ?? 0).toLocaleString()}</td>
+                                    <td className="text-center">
                                         <span className={`font-semibold ${debtor.days > 90 ? 'text-red-600' : debtor.days > 60 ? 'text-orange-600' : 'text-green-600'}`}>
                                             {debtor.days} days
                                         </span>
@@ -135,7 +136,7 @@ export default function ARAgingReport() {
                                 </ClickableTableRow>
                             ))}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </CardContent>
             </Card>
         </div>

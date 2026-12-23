@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { FinanceService } from '@/services/finance.service'
 import { exportToCsv } from '@/lib/export'
@@ -102,17 +104,18 @@ export default function FinancialConsolidationPage() {
   }
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-violet-50 to-purple-50 px-3 py-2">
-      <div className="w-full space-y-3">
+    <div className="p-3">
+      <div className="w-full space-y-2">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Financial Consolidation</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Financial Consolidation</h1>
             <p className="text-gray-600 mt-1">Consolidated financial statements for group companies</p>
             {loading && <p className="text-sm text-gray-500 mt-1">Loading…</p>}
             {error && <p className="text-sm text-red-600 mt-1">{error}</p>}
           </div>
           <div className="flex items-center gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={() =>
                 exportToCsv('consolidated-statements', [
                   ...(entities as unknown as Record<string, unknown>[]),
@@ -128,19 +131,17 @@ export default function FinancialConsolidationPage() {
                 ])
               }
               disabled={entities.length === 0}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Download className="h-5 w-5" />
+              <Download />
               Export Report
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => void load()}
               disabled={loading}
-              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-violet-600 to-purple-600 text-white rounded-lg hover:from-violet-700 hover:to-purple-700 shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <RefreshCw className={`h-5 w-5 ${loading ? 'animate-spin' : ''}`} />
               {loading ? 'Running…' : 'Run Consolidation'}
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -163,83 +164,83 @@ export default function FinancialConsolidationPage() {
           ))}
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-          <div className="p-6 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">Consolidated Income Statement</h2>
+        <div className="bg-white rounded-lg border border-gray-200">
+          <div className="p-3 border-b border-gray-200">
+            <h2 className="text-base font-semibold text-gray-900">Consolidated Income Statement</h2>
           </div>
-          <div className="p-6">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b-2 border-gray-200">
+          <div className="p-3">
+            <DataGrid>
+              <thead>
                 <tr>
-                  <th className="px-3 py-2 text-left text-sm font-semibold text-gray-700">Entity</th>
-                  <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">Revenue</th>
-                  <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">Expenses</th>
-                  <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">Net Income</th>
+                  <th>Entity</th>
+                  <th className="text-right">Revenue</th>
+                  <th className="text-right">Expenses</th>
+                  <th className="text-right">Net Income</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody>
                 {entities.map((entity, idx) => (
-                  <tr key={idx} className="hover:bg-gray-50">
-                    <td className="px-3 py-2 font-medium text-gray-900">{entity.name}</td>
-                    <td className="px-3 py-2 text-right font-medium text-gray-900">{formatCurrency(entity.revenue)}</td>
-                    <td className="px-3 py-2 text-right font-medium text-orange-600">{formatCurrency(entity.expenses)}</td>
-                    <td className="px-3 py-2 text-right font-medium text-green-600">{formatCurrency(entity.netIncome)}</td>
+                  <tr key={idx}>
+                    <td className="font-medium text-gray-900">{entity.name}</td>
+                    <td className="text-right font-medium text-gray-900">{formatCurrency(entity.revenue)}</td>
+                    <td className="text-right font-medium text-orange-600">{formatCurrency(entity.expenses)}</td>
+                    <td className="text-right font-medium text-green-600">{formatCurrency(entity.netIncome)}</td>
                   </tr>
                 ))}
                 <tr className="bg-yellow-50 font-semibold">
-                  <td className="px-3 py-2">Eliminations</td>
-                  <td className="px-3 py-2 text-right text-red-600">({formatCurrency(eliminations.revenue)})</td>
-                  <td className="px-3 py-2 text-right text-green-600">({formatCurrency(eliminations.expenses)})</td>
-                  <td className="px-3 py-2 text-right text-red-600">({formatCurrency(eliminations.revenue - eliminations.expenses)})</td>
+                  <td>Eliminations</td>
+                  <td className="text-right text-red-600">({formatCurrency(eliminations.revenue)})</td>
+                  <td className="text-right text-green-600">({formatCurrency(eliminations.expenses)})</td>
+                  <td className="text-right text-red-600">({formatCurrency(eliminations.revenue - eliminations.expenses)})</td>
                 </tr>
-                <tr className="bg-violet-100 font-bold border-t-2 border-violet-300">
-                  <td className="px-3 py-2 text-violet-900">Consolidated Total</td>
-                  <td className="px-3 py-2 text-right text-violet-900">{formatCurrency(consolidated.revenue)}</td>
-                  <td className="px-3 py-2 text-right text-violet-900">{formatCurrency(consolidated.expenses)}</td>
-                  <td className="px-3 py-2 text-right text-violet-900">{formatCurrency(consolidated.netIncome)}</td>
+                <tr className="bg-violet-100 font-semibold border-t-2 border-violet-300">
+                  <td className="text-gray-900">Consolidated Total</td>
+                  <td className="text-right text-gray-900">{formatCurrency(consolidated.revenue)}</td>
+                  <td className="text-right text-gray-900">{formatCurrency(consolidated.expenses)}</td>
+                  <td className="text-right text-gray-900">{formatCurrency(consolidated.netIncome)}</td>
                 </tr>
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-          <div className="p-6 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">Consolidated Balance Sheet</h2>
+        <div className="bg-white rounded-lg border border-gray-200">
+          <div className="p-3 border-b border-gray-200">
+            <h2 className="text-base font-semibold text-gray-900">Consolidated Balance Sheet</h2>
           </div>
-          <div className="p-6">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b-2 border-gray-200">
+          <div className="p-3">
+            <DataGrid>
+              <thead>
                 <tr>
-                  <th className="px-3 py-2 text-left text-sm font-semibold text-gray-700">Entity</th>
-                  <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">Assets</th>
-                  <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">Liabilities</th>
-                  <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">Equity</th>
+                  <th>Entity</th>
+                  <th className="text-right">Assets</th>
+                  <th className="text-right">Liabilities</th>
+                  <th className="text-right">Equity</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody>
                 {entities.map((entity, idx) => (
-                  <tr key={idx} className="hover:bg-gray-50">
-                    <td className="px-3 py-2 font-medium text-gray-900">{entity.name}</td>
-                    <td className="px-3 py-2 text-right font-medium text-blue-600">{formatCurrency(entity.assets)}</td>
-                    <td className="px-3 py-2 text-right font-medium text-orange-600">{formatCurrency(entity.liabilities)}</td>
-                    <td className="px-3 py-2 text-right font-medium text-green-600">{formatCurrency(entity.equity)}</td>
+                  <tr key={idx}>
+                    <td className="font-medium text-gray-900">{entity.name}</td>
+                    <td className="text-right font-medium text-blue-600">{formatCurrency(entity.assets)}</td>
+                    <td className="text-right font-medium text-orange-600">{formatCurrency(entity.liabilities)}</td>
+                    <td className="text-right font-medium text-green-600">{formatCurrency(entity.equity)}</td>
                   </tr>
                 ))}
                 <tr className="bg-yellow-50 font-semibold">
-                  <td className="px-3 py-2">Eliminations</td>
-                  <td className="px-3 py-2 text-right text-red-600">({formatCurrency(eliminations.assets)})</td>
-                  <td className="px-3 py-2 text-right text-green-600">({formatCurrency(eliminations.liabilities)})</td>
-                  <td className="px-3 py-2 text-right">-</td>
+                  <td>Eliminations</td>
+                  <td className="text-right text-red-600">({formatCurrency(eliminations.assets)})</td>
+                  <td className="text-right text-green-600">({formatCurrency(eliminations.liabilities)})</td>
+                  <td className="text-right">-</td>
                 </tr>
-                <tr className="bg-violet-100 font-bold border-t-2 border-violet-300">
-                  <td className="px-3 py-2 text-violet-900">Consolidated Total</td>
-                  <td className="px-3 py-2 text-right text-violet-900">{formatCurrency(consolidated.assets)}</td>
-                  <td className="px-3 py-2 text-right text-violet-900">{formatCurrency(consolidated.liabilities)}</td>
-                  <td className="px-3 py-2 text-right text-violet-900">{formatCurrency(consolidated.equity)}</td>
+                <tr className="bg-violet-100 font-semibold border-t-2 border-violet-300">
+                  <td className="text-gray-900">Consolidated Total</td>
+                  <td className="text-right text-gray-900">{formatCurrency(consolidated.assets)}</td>
+                  <td className="text-right text-gray-900">{formatCurrency(consolidated.liabilities)}</td>
+                  <td className="text-right text-gray-900">{formatCurrency(consolidated.equity)}</td>
                 </tr>
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
       </div>

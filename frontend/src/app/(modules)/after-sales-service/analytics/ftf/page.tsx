@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText, percentText, timeText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { AfterSalesPagesService } from '@/services/after-sales-pages.service';
@@ -145,117 +146,117 @@ export default function FTFAnalyticsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-              <CheckCircle className="h-8 w-8 text-emerald-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
+              <CheckCircle className="h-5 w-5 text-emerald-600" />
               First Time Fix (FTF) Analytics
             </h1>
             <p className="text-gray-600 mt-1">Track first-time fix success rate and performance metrics</p>
           </div>
-          <button onClick={handleExport} className="bg-emerald-600 text-white px-3 py-2 rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2 shadow-md">
-            <Download className="h-5 w-5" />
+          <Button onClick={handleExport}>
+            <Download />
             Export Report
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Statistics */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
-        <button onClick={() => setSelectedStatus('all')} className="bg-white rounded-lg border-2 border-gray-200 p-5 shadow-sm hover:border-blue-500 transition-all text-left">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <button onClick={() => setSelectedStatus('all')} className="bg-white rounded-lg border-2 border-gray-200 p-5 hover:border-blue-500 text-left">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Services</p>
-              <p className="text-3xl font-bold text-gray-900 mt-2">{stats.total}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-2">{stats.total}</p>
               <p className="text-xs text-blue-600 mt-2">Click to view all</p>
             </div>
             <div className="bg-blue-100 p-3 rounded-lg">
-              <BarChart3 className="h-6 w-6 text-blue-600" />
+              <BarChart3 className="h-4 w-4 text-blue-600" />
             </div>
           </div>
         </button>
 
-        <button onClick={() => setSelectedStatus('ftf')} className="bg-white rounded-lg border-2 border-gray-200 p-5 shadow-sm hover:border-green-500 transition-all text-left">
+        <button onClick={() => setSelectedStatus('ftf')} className="bg-white rounded-lg border-2 border-gray-200 p-5 hover:border-green-500 text-left">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">First Time Fix</p>
-              <p className="text-3xl font-bold text-green-600 mt-2">{stats.ftf}</p>
+              <p className="text-xl font-semibold text-green-600 mt-2">{stats.ftf}</p>
               <p className="text-xs text-emerald-600 font-semibold mt-1">{stats.ftfRate}% Success Rate</p>
               <p className="text-xs text-green-600 mt-2">Click to filter</p>
             </div>
             <div className="bg-green-100 p-3 rounded-lg">
-              <CheckCircle className="h-6 w-6 text-green-600" />
+              <CheckCircle className="h-4 w-4 text-green-600" />
             </div>
           </div>
         </button>
 
-        <button onClick={() => setSelectedStatus('not-ftf')} className="bg-white rounded-lg border-2 border-gray-200 p-5 shadow-sm hover:border-red-500 transition-all text-left">
+        <button onClick={() => setSelectedStatus('not-ftf')} className="bg-white rounded-lg border-2 border-gray-200 p-5 hover:border-red-500 text-left">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Not FTF</p>
-              <p className="text-3xl font-bold text-red-600 mt-2">{stats.notFtf}</p>
+              <p className="text-xl font-semibold text-red-600 mt-2">{stats.notFtf}</p>
               <p className="text-xs text-red-600 font-semibold mt-1">{(100 - parseFloat(stats.ftfRate)).toFixed(1)}% Failure</p>
               <p className="text-xs text-red-600 mt-2">Click to filter</p>
             </div>
             <div className="bg-red-100 p-3 rounded-lg">
-              <AlertCircle className="h-6 w-6 text-red-600" />
+              <AlertCircle className="h-4 w-4 text-red-600" />
             </div>
           </div>
         </button>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Resolution Time</p>
-              <p className="text-3xl font-bold text-emerald-600 mt-2">{stats.avgResolutionTime}</p>
+              <p className="text-xl font-semibold text-emerald-600 mt-2">{stats.avgResolutionTime}</p>
               <p className="text-xs text-gray-500 mt-1">minutes</p>
             </div>
-            <div className="bg-emerald-100 p-3 rounded-lg">
-              <TrendingUp className="h-6 w-6 text-emerald-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <TrendingUp className="h-4 w-4" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Performance Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-        <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm">
-          <p className="text-sm font-medium text-gray-600 mb-3">Best Performing Technician</p>
-          <p className="text-lg font-bold text-gray-900">{stats.bestPerformer?.technician ?? '—'}</p>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <p className="text-sm font-medium text-gray-600 mb-2">Best Performing Technician</p>
+          <p className="text-base font-semibold text-gray-900">{stats.bestPerformer?.technician ?? '—'}</p>
           <p className="text-xs text-gray-600 mt-2">{stats.bestPerformer ? `${stats.bestPerformer.region} • ${stats.bestPerformer.resolutionTime} min` : 'No records'}</p>
         </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm">
-          <p className="text-sm font-medium text-gray-600 mb-3">Quickest Resolution</p>
-          <p className="text-lg font-bold text-emerald-600">{stats.quickestTime} minutes</p>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <p className="text-sm font-medium text-gray-600 mb-2">Quickest Resolution</p>
+          <p className="text-base font-semibold text-emerald-600">{stats.quickestTime} minutes</p>
           <p className="text-xs text-gray-600 mt-2">Fastest service completion time</p>
         </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm">
-          <p className="text-sm font-medium text-gray-600 mb-3">Slowest Resolution</p>
-          <p className="text-lg font-bold text-orange-600">{stats.slowestTime} minutes</p>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <p className="text-sm font-medium text-gray-600 mb-2">Slowest Resolution</p>
+          <p className="text-base font-semibold text-orange-600">{stats.slowestTime} minutes</p>
           <p className="text-xs text-gray-600 mt-2">Required follow-up or additional parts</p>
         </div>
       </div>
 
       {/* Regional Performance */}
-      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3 shadow-sm">
-        <h3 className="text-lg font-bold text-gray-900 mb-2">Regional FTF Performance</h3>
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Regional FTF Performance</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           {regionStats.filter(r => r.total > 0).map((stat, idx) => (
-            <button key={idx} onClick={() => handleViewRegion(stat)} className="flex items-center justify-between p-3 border-2 border-gray-200 rounded-lg hover:border-emerald-500 transition-all text-left">
+            <button key={idx} onClick={() => handleViewRegion(stat)} className="flex items-center justify-between p-3 border-2 border-gray-200 rounded-lg hover:border-emerald-500 text-left">
               <div className="flex items-center gap-3">
-                <MapPin className="h-5 w-5 text-emerald-600" />
+                <MapPin className="h-4 w-4 text-emerald-600" />
                 <div>
                   <p className="font-medium text-gray-900">{stat.region}</p>
                   <p className="text-xs text-gray-600">{stat.total} services</p>
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-lg font-bold text-emerald-600">{stat.ftf}/{stat.total}</p>
+                <p className="text-base font-semibold text-emerald-600">{stat.ftf}/{stat.total}</p>
                 <p className="text-xs text-gray-600">{stat.rate}% FTF</p>
               </div>
             </button>
@@ -264,10 +265,10 @@ export default function FTFAnalyticsPage() {
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3 shadow-sm">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-3 bg-gray-50 px-4 py-2 rounded-lg border border-gray-200">
-            <Search className="h-5 w-5 text-gray-400" />
+          <div className="flex items-center gap-3 bg-gray-50 px-3 py-2 rounded-lg border border-gray-200">
+            <Search className="h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search by service ID, customer, or equipment..."
@@ -283,7 +284,7 @@ export default function FTFAnalyticsPage() {
               <select
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white hover:border-gray-300"
+                className="h-8 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="ftf">First Time Fix</option>
@@ -296,7 +297,7 @@ export default function FTFAnalyticsPage() {
               <select
                 value={selectedRegion}
                 onChange={(e) => setSelectedRegion(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white hover:border-gray-300"
+                className="h-8 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Regions</option>
                 {regions.map(region => (
@@ -310,7 +311,7 @@ export default function FTFAnalyticsPage() {
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white hover:border-gray-300"
+                className="h-8 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Categories</option>
                 {categories.map(cat => (
@@ -324,7 +325,7 @@ export default function FTFAnalyticsPage() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white hover:border-gray-300"
+                className="h-8 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="recent">Recently Completed</option>
                 <option value="resolutionTime">Fastest Resolution</option>
@@ -337,11 +338,11 @@ export default function FTFAnalyticsPage() {
       {/* Records List */}
       <div className="space-y-2">
         {filteredRecords.map((record) => (
-          <div key={record.id} className={`rounded-lg border p-5 shadow-sm hover:shadow-md transition-all ${record.ftfStatus ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+          <div key={record.id} className={`rounded-lg border p-3 ${record.ftfStatus ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
             <div className="flex items-start justify-between">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-lg font-semibold text-gray-900">{record.serviceId}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{record.serviceId}</h3>
                   <span className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium ${record.ftfStatus ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
                     {record.ftfStatus ? <CheckCircle className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
                     {record.ftfStatus ? 'FTF Success' : 'Multiple Visits'}
@@ -349,9 +350,9 @@ export default function FTFAnalyticsPage() {
                 </div>
 
                 <p className="text-gray-700 font-medium mb-2">{record.customerName}</p>
-                <p className="text-gray-600 text-sm mb-3">{record.equipment} • {record.issueType}</p>
+                <p className="text-gray-600 text-sm mb-2">{record.equipment} • {record.issueType}</p>
 
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-3">
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-2">
                   <div className="bg-white bg-opacity-60 p-3 rounded-lg">
                     <p className="text-xs text-gray-600 mb-1">Technician</p>
                     <p className="text-sm font-semibold text-gray-900">{record.technician}</p>
@@ -380,9 +381,9 @@ export default function FTFAnalyticsPage() {
                 </div>
               </div>
 
-              <button onClick={() => handleViewDetails(record)} className="ml-4 bg-emerald-600 hover:bg-emerald-700 text-white p-3 rounded-lg transition-colors">
-                <Eye className="h-5 w-5" />
-              </button>
+              <Button size="icon" onClick={() => handleViewDetails(record)} className="ml-4">
+                <Eye />
+              </Button>
             </div>
           </div>
         ))}
@@ -390,28 +391,28 @@ export default function FTFAnalyticsPage() {
 
       {/* Details Modal */}
       {showDetailsModal && selectedRecord && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
-            <div className="sticky top-0 bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-3 py-2 flex items-center justify-between">
+            <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
               <div>
-                <h2 className="text-xl font-bold">{selectedRecord.serviceId}</h2>
-                <p className="text-emerald-100 text-sm">FTF Service Record Details</p>
+                <h2 className="text-base font-semibold">{selectedRecord.serviceId}</h2>
+                <p className="text-gray-600 text-sm">FTF Service Record Details</p>
               </div>
-              <button onClick={() => setShowDetailsModal(false)} className="text-white hover:bg-white hover:bg-opacity-20 p-2 rounded-lg transition-colors">
-                <X className="h-6 w-6" />
+              <button onClick={() => setShowDetailsModal(false)} className="text-gray-900 hover:bg-white hover:bg-opacity-20 p-2 rounded-lg transition-colors">
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 space-y-3">
+            <div className="p-3 space-y-2">
               {/* Service Status */}
               <div className={`rounded-lg p-3 ${selectedRecord.ftfStatus ? 'bg-green-50 border-2 border-green-200' : 'bg-red-50 border-2 border-red-200'}`}>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    {selectedRecord.ftfStatus ? <CheckCircle className="h-8 w-8 text-green-600" /> : <AlertCircle className="h-8 w-8 text-red-600" />}
+                    {selectedRecord.ftfStatus ? <CheckCircle className="h-5 w-5 text-green-600" /> : <AlertCircle className="h-5 w-5 text-red-600" />}
                     <div>
-                      <h3 className={`text-lg font-bold ${selectedRecord.ftfStatus ? 'text-green-900' : 'text-red-900'}`}>
+                      <h3 className={`text-sm font-semibold ${selectedRecord.ftfStatus ? 'text-green-900' : 'text-red-900'}`}>
                         {selectedRecord.ftfStatus ? 'First Time Fix - Success' : 'Multiple Visits Required'}
                       </h3>
                       <p className={`text-sm ${selectedRecord.ftfStatus ? 'text-green-700' : 'text-red-700'}`}>
@@ -420,7 +421,7 @@ export default function FTFAnalyticsPage() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className={`text-3xl font-bold ${selectedRecord.ftfStatus ? 'text-green-600' : 'text-red-600'}`}>
+                    <p className={`text-xl font-semibold ${selectedRecord.ftfStatus ? 'text-green-600' : 'text-red-600'}`}>
                       {selectedRecord.resolutionTime}
                     </p>
                     <p className="text-xs text-gray-600">minutes</p>
@@ -429,10 +430,10 @@ export default function FTFAnalyticsPage() {
               </div>
 
               {/* Customer & Equipment Information */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                  <h4 className="font-bold text-blue-900 mb-3 flex items-center gap-2">
-                    <User className="h-5 w-5" />
+                  <h4 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
+                    <User className="h-4 w-4" />
                     Customer Information
                   </h4>
                   <div className="space-y-2">
@@ -452,8 +453,8 @@ export default function FTFAnalyticsPage() {
                 </div>
 
                 <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-                  <h4 className="font-bold text-purple-900 mb-3 flex items-center gap-2">
-                    <Wrench className="h-5 w-5" />
+                  <h4 className="font-semibold text-purple-900 mb-2 flex items-center gap-2">
+                    <Wrench className="h-4 w-4" />
                     Equipment Details
                   </h4>
                   <div className="space-y-2">
@@ -475,17 +476,17 @@ export default function FTFAnalyticsPage() {
 
               {/* Issue Description */}
               <div className="bg-orange-50 rounded-lg p-3 border border-orange-200">
-                <h4 className="font-bold text-orange-900 mb-2">Issue Description</h4>
+                <h4 className="font-semibold text-orange-900 mb-2">Issue Description</h4>
                 <p className="text-sm text-gray-700">{selectedRecord.issueDescription}</p>
               </div>
 
               {/* Service Timeline */}
-              <div className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-lg p-3 border border-emerald-200">
-                <h4 className="font-bold text-emerald-900 mb-2 flex items-center gap-2">
-                  <Clock className="h-5 w-5" />
+              <div className="bg-white rounded-lg p-3 border border-emerald-200">
+                <h4 className="font-semibold text-emerald-900 mb-2 flex items-center gap-2">
+                  <Clock className="h-4 w-4" />
                   Service Timeline
                 </h4>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div className="flex items-center gap-3">
                     <div className="bg-emerald-600 rounded-full w-3 h-3"></div>
                     <div className="flex-1">
@@ -514,10 +515,10 @@ export default function FTFAnalyticsPage() {
 
               {/* Parts Used */}
               <div className="bg-indigo-50 rounded-lg p-3 border border-indigo-200">
-                <h4 className="font-bold text-indigo-900 mb-3">Parts Used in Service</h4>
+                <h4 className="font-semibold text-indigo-900 mb-2">Parts Used in Service</h4>
                 <div className="flex flex-wrap gap-2">
                   {(selectedRecord.partsUsed ?? []).map((part, idx) => (
-                    <span key={idx} className="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm font-medium">
+                    <span key={idx} className="bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded text-xs font-medium">
                       {part}
                     </span>
                   ))}
@@ -526,12 +527,12 @@ export default function FTFAnalyticsPage() {
 
               {/* Technician Information */}
               <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                <h4 className="font-bold text-gray-900 mb-3 flex items-center gap-2">
-                  <User className="h-5 w-5" />
+                <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                  <User className="h-4 w-4" />
                   Assigned Technician
                 </h4>
                 <div className="flex items-center gap-2">
-                  <div className="bg-emerald-600 text-white rounded-full w-12 h-12 flex items-center justify-center font-bold text-lg">
+                  <div className="bg-emerald-600 text-white rounded-full w-12 h-12 flex items-center justify-center font-semibold text-base">
                     {(selectedRecord.technician ?? '').split(' ').map(n => n[0]).join('')}
                   </div>
                   <div>
@@ -544,16 +545,15 @@ export default function FTFAnalyticsPage() {
 
             {/* Modal Footer */}
             <div className="bg-gray-50 px-3 py-2 flex justify-end gap-3 border-t">
-              <button onClick={() => setShowDetailsModal(false)} className="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300 transition-colors">
+              <Button variant="outline" onClick={() => setShowDetailsModal(false)}>
                 Close
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => exportToCsv(`ftf-${selectedRecord.serviceId || selectedRecord.id}`, [{ ...selectedRecord, partsUsed: (selectedRecord.partsUsed ?? []).join('; ') }])}
-                className="px-6 py-2 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2"
               >
-                <Download className="h-4 w-4" />
+                <Download />
                 Export Record
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -561,44 +561,43 @@ export default function FTFAnalyticsPage() {
 
       {/* Region Performance Modal */}
       {showRegionModal && selectedRegionData && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
-            <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-3 py-2 flex items-center justify-between">
+            <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
               <div>
-                <h2 className="text-xl font-bold flex items-center gap-2">
-                  <MapPin className="h-6 w-6" />
+                <h2 className="text-base font-semibold flex items-center gap-2">
                   {selectedRegionData.region} Region Performance
                 </h2>
-                <p className="text-blue-100 text-sm">FTF Analytics & Service Breakdown</p>
+                <p className="text-gray-600 text-sm">FTF Analytics & Service Breakdown</p>
               </div>
-              <button onClick={() => setShowRegionModal(false)} className="text-white hover:bg-white hover:bg-opacity-20 p-2 rounded-lg transition-colors">
-                <X className="h-6 w-6" />
+              <button onClick={() => setShowRegionModal(false)} className="text-gray-900 hover:bg-white hover:bg-opacity-20 p-2 rounded-lg transition-colors">
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 space-y-3">
+            <div className="p-3 space-y-2">
               {/* Region Stats Overview */}
               <div className="grid grid-cols-3 gap-2">
-                <div className="bg-blue-50 rounded-lg p-3 border-2 border-blue-200 text-center">
-                  <p className="text-sm font-medium text-blue-700 mb-1">Total Services</p>
-                  <p className="text-3xl font-bold text-blue-900">{selectedRegionData.total}</p>
+                <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-sm font-medium text-gray-600 mb-1">Total Services</p>
+                  <p className="text-xl font-semibold text-gray-900">{selectedRegionData.total}</p>
                 </div>
-                <div className="bg-green-50 rounded-lg p-3 border-2 border-green-200 text-center">
-                  <p className="text-sm font-medium text-green-700 mb-1">First Time Fix</p>
-                  <p className="text-3xl font-bold text-green-900">{selectedRegionData.ftf}</p>
+                <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-sm font-medium text-gray-600 mb-1">First Time Fix</p>
+                  <p className="text-xl font-semibold text-gray-900">{selectedRegionData.ftf}</p>
                 </div>
-                <div className="bg-emerald-50 rounded-lg p-3 border-2 border-emerald-200 text-center">
-                  <p className="text-sm font-medium text-emerald-700 mb-1">Success Rate</p>
-                  <p className="text-3xl font-bold text-emerald-900">{selectedRegionData.rate}%</p>
+                <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-sm font-medium text-gray-600 mb-1">Success Rate</p>
+                  <p className="text-xl font-semibold text-gray-900">{selectedRegionData.rate}%</p>
                 </div>
               </div>
 
               {/* Regional Services List */}
               <div>
-                <h4 className="font-bold text-gray-900 mb-3">Services in {selectedRegionData.region}</h4>
-                <div className="space-y-3">
+                <h4 className="font-semibold text-gray-900 mb-2">Services in {selectedRegionData.region}</h4>
+                <div className="space-y-2">
                   {mockFTFRecords.filter(r => r.region === selectedRegionData.region).map((record) => (
                     <div key={record.id} className={`rounded-lg p-3 border-2 ${record.ftfStatus ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
                       <div className="flex items-center justify-between mb-2">
@@ -620,8 +619,8 @@ export default function FTFAnalyticsPage() {
               </div>
 
               {/* Regional Insights */}
-              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-3 border border-blue-200">
-                <h4 className="font-bold text-blue-900 mb-3">Regional Insights</h4>
+              <div className="bg-white rounded-lg p-3 border border-blue-200">
+                <h4 className="font-semibold text-blue-900 mb-2">Regional Insights</h4>
                 <div className="space-y-2 text-sm">
                   <p className="text-gray-700">
                     <strong>Average Resolution Time:</strong>{' '}
@@ -641,10 +640,10 @@ export default function FTFAnalyticsPage() {
 
             {/* Modal Footer */}
             <div className="bg-gray-50 px-3 py-2 flex justify-end gap-3 border-t">
-              <button onClick={() => setShowRegionModal(false)} className="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300 transition-colors">
+              <Button variant="outline" onClick={() => setShowRegionModal(false)}>
                 Close
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() =>
                   exportToCsv(
                     `ftf-${selectedRegionData.region}`,
@@ -653,11 +652,10 @@ export default function FTFAnalyticsPage() {
                       .map((r) => ({ ...r, partsUsed: (r.partsUsed ?? []).join('; ') })),
                   )
                 }
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center gap-2"
               >
-                <Download className="h-4 w-4" />
+                <Download />
                 Export Regional Report
-              </button>
+              </Button>
             </div>
           </div>
         </div>

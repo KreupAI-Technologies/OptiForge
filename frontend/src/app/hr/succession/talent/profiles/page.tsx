@@ -1,7 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useMemo, useState } from 'react';
-import { UserCircle } from 'lucide-react';
+
 import type { TalentRow } from '@/services/hr-talent.service';
 import { AssessTalentDialog, BOX_TONE, TalentState, useTalent } from '@/components/hr/succession/TalentKit';
 import { READINESS_LABEL } from '@/components/hr/succession/PositionsKit';
@@ -9,7 +10,7 @@ import { READINESS_LABEL } from '@/components/hr/succession/PositionsKit';
 function List({ title, items }: { title: string; items: string[] }) {
   return (
     <div>
-      <p className="text-xs font-medium uppercase text-gray-500">{title}</p>
+      <p className="text-xs font-medium text-gray-500 capitalize">{title}</p>
       {items.length ? (
         <ul className="list-disc pl-5 text-sm text-gray-800">
           {items.map((i) => (
@@ -33,32 +34,31 @@ export default function Page() {
   }, [rows, search]);
 
   return (
-    <div className="w-full h-full px-3 py-2">
+    <div className="p-3">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <UserCircle className="h-6 w-6 text-teal-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Talent Profiles
           </h1>
           <p className="text-sm text-gray-600 mt-1">Assessed employees: performance from reviews, potential, the plans naming them as successor, and their development.</p>
         </div>
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name, code, department" className="w-64 rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name, code, department" className="h-8 w-64 rounded border border-gray-300 px-2 text-sm" />
       </div>
 
       <TalentState loading={loading} error={error} empty={!loading && !error && rows.length === 0} onAssess={() => setEditing('new')} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {shown.map((t) => (
-          <div key={t.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 space-y-2">
+          <div key={t.id} className="bg-white rounded-lg border border-gray-200 p-3 space-y-2">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h3 className="text-lg font-bold text-gray-900">{t.name}</h3>
+                <h3 className="text-sm font-semibold text-gray-900">{t.name}</h3>
                 <p className="text-sm text-gray-600">
                   {[t.position, t.department, t.employeeCode].filter(Boolean).join(' · ')}
                   {t.yearsInCompany !== null ? ` · ${t.yearsInCompany} yr(s) with us` : ''}
                 </p>
               </div>
-              <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${BOX_TONE[t.box] ?? 'bg-gray-100'}`}>{t.box}</span>
+              <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${BOX_TONE[t.box] ?? 'bg-gray-100'}`}>{t.box}</span>
             </div>
             <p className="text-sm text-gray-700">
               Latest review rating: <span className="font-semibold">{t.rating ?? '—'}</span>
@@ -66,7 +66,7 @@ export default function Page() {
               {t.assessedBy ? ` · assessed by ${t.assessedBy} on ${String(t.assessedAt ?? '').slice(0, 10)}` : ''}
             </p>
             <div>
-              <p className="text-xs font-medium uppercase text-gray-500">Successor for</p>
+              <p className="text-xs font-medium text-gray-500">Successor for</p>
               {(t.successorFor ?? []).length ? (
                 <div className="flex flex-wrap gap-1">
                   {(t.successorFor ?? []).map((s) => (
@@ -85,9 +85,9 @@ export default function Page() {
               <List title="Career aspirations" items={t.careerAspirations} />
             </div>
             {t.notes && <p className="text-sm text-gray-600">{t.notes}</p>}
-            <button type="button" onClick={() => setEditing(t)} className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
+            <Button variant="outline" type="button" onClick={() => setEditing(t)}>
               Update assessment
-            </button>
+            </Button>
           </div>
         ))}
       </div>

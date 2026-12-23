@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
 import {
   X,
@@ -193,11 +195,11 @@ export function EquipmentAnalysisModal({
   const getTrendIcon = (trend: 'improving' | 'stable' | 'worsening') => {
     switch (trend) {
       case 'improving':
-        return <TrendingUp className="h-5 w-5 text-green-600" />
+        return <TrendingUp className="h-4 w-4 text-green-600" />
       case 'worsening':
-        return <TrendingDown className="h-5 w-5 text-red-600" />
+        return <TrendingDown className="h-4 w-4 text-red-600" />
       default:
-        return <Minus className="h-5 w-5 text-yellow-600" />
+        return <Minus className="h-4 w-4 text-yellow-600" />
     }
   }
 
@@ -209,7 +211,7 @@ export function EquipmentAnalysisModal({
     }
 
     return (
-      <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium ${styles[trend]}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${styles[trend]}`}>
         {getTrendIcon(trend)}
         {trend.charAt(0).toUpperCase() + trend.slice(1)}
       </span>
@@ -225,7 +227,7 @@ export function EquipmentAnalysisModal({
     }
 
     return (
-      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${styles[severity as keyof typeof styles]}`}>
+      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${styles[severity as keyof typeof styles]}`}>
         {severity.charAt(0).toUpperCase() + severity.slice(1)}
       </span>
     )
@@ -239,7 +241,7 @@ export function EquipmentAnalysisModal({
     }
 
     return (
-      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${styles[status as keyof typeof styles]}`}>
+      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${styles[status as keyof typeof styles]}`}>
         {status.charAt(0).toUpperCase() + status.slice(1)}
       </span>
     )
@@ -256,31 +258,31 @@ export function EquipmentAnalysisModal({
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">
-      <div className="absolute inset-0 bg-black bg-opacity-50" onClick={onClose} />
+      <div className="absolute inset-0 bg-gray-950/40" onClick={onClose} />
 
       <div className="absolute inset-4 flex items-center justify-center">
-        <div className="relative bg-white rounded-lg shadow-xl w-full  max-h-full overflow-hidden flex flex-col">
+        <div className="relative bg-white rounded-lg w-full max-h-full overflow-hidden flex flex-col">
           {/* Header */}
-          <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 px-3 py-2 flex items-center justify-between">
+          <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
             <div className="flex items-center gap-3">
-              <Activity className="h-6 w-6 text-white" />
-              <h2 className="text-xl font-semibold text-white">Equipment Analysis</h2>
+              <Activity className="h-4 w-4 text-gray-900" />
+              <h2 className="text-base font-semibold text-gray-900">Equipment Analysis</h2>
             </div>
             <button
               onClick={onClose}
-              className="text-white hover:bg-indigo-800 p-2 rounded-lg transition-colors"
+              className="text-gray-900 hover:bg-indigo-800 p-2 rounded-lg transition-colors"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
           </div>
 
           {/* Content */}
           <div className="flex-1 overflow-y-auto p-3">
             {/* Equipment Header */}
-            <div className="mb-3 pb-6 border-b border-gray-200">
+            <div className="mb-2 pb-3 border-b border-gray-200">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-2xl font-bold text-gray-900">{data.equipmentName}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{data.equipmentName}</h3>
                   <p className="text-sm text-gray-500 mt-1">
                     {data.type} • {data.period}
                   </p>
@@ -292,11 +294,11 @@ export function EquipmentAnalysisModal({
             </div>
 
             {/* Key Metrics Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
               {/* Total Downtime */}
               <div className="bg-white border border-gray-200 rounded-lg p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <Clock className="h-5 w-5 text-indigo-600" />
+                  <Clock className="h-4 w-4 text-indigo-600" />
                   <div className="flex items-center gap-1 text-sm">
                     {data.metrics.trend === 'improving' ? (
                       <ArrowDownRight className="h-4 w-4 text-green-600" />
@@ -305,14 +307,14 @@ export function EquipmentAnalysisModal({
                     )}
                   </div>
                 </div>
-                <p className="text-2xl font-bold text-gray-900">{Number(data.metrics.totalDowntime ?? 0).toFixed(1)}</p>
+                <p className="text-xl font-semibold text-gray-900">{Number(data.metrics.totalDowntime ?? 0).toFixed(1)}</p>
                 <p className="text-sm text-gray-500 mt-1">Total Downtime (hours)</p>
               </div>
 
               {/* Event Count */}
               <div className="bg-white border border-gray-200 rounded-lg p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <AlertTriangle className="h-5 w-5 text-orange-600" />
+                  <AlertTriangle className="h-4 w-4 text-orange-600" />
                   <div className="flex items-center gap-1 text-sm">
                     {data.metrics.trend === 'improving' ? (
                       <ArrowDownRight className="h-4 w-4 text-green-600" />
@@ -321,14 +323,14 @@ export function EquipmentAnalysisModal({
                     )}
                   </div>
                 </div>
-                <p className="text-2xl font-bold text-gray-900">{data.metrics.eventCount}</p>
+                <p className="text-xl font-semibold text-gray-900">{data.metrics.eventCount}</p>
                 <p className="text-sm text-gray-500 mt-1">Event Count</p>
               </div>
 
               {/* MTBF */}
               <div className="bg-white border border-gray-200 rounded-lg p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <Activity className="h-5 w-5 text-blue-600" />
+                  <Activity className="h-4 w-4 text-blue-600" />
                   <span className={`text-xs px-2 py-1 rounded ${
                     data.metrics.mtbf >= data.metrics.targetMTBF
                       ? 'bg-green-100 text-green-800'
@@ -337,7 +339,7 @@ export function EquipmentAnalysisModal({
                     {data.metrics.mtbf >= data.metrics.targetMTBF ? 'Above' : 'Below'} Target
                   </span>
                 </div>
-                <p className="text-2xl font-bold text-gray-900">{Number(data.metrics.mtbf ?? 0).toFixed(1)}</p>
+                <p className="text-xl font-semibold text-gray-900">{Number(data.metrics.mtbf ?? 0).toFixed(1)}</p>
                 <p className="text-sm text-gray-500 mt-1">
                   MTBF (hours) • Target: {data.metrics.targetMTBF}
                 </p>
@@ -346,7 +348,7 @@ export function EquipmentAnalysisModal({
               {/* MTTR */}
               <div className="bg-white border border-gray-200 rounded-lg p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <Wrench className="h-5 w-5 text-purple-600" />
+                  <Wrench className="h-4 w-4 text-purple-600" />
                   <span className={`text-xs px-2 py-1 rounded ${
                     data.metrics.mttr <= data.metrics.targetMTTR
                       ? 'bg-green-100 text-green-800'
@@ -355,7 +357,7 @@ export function EquipmentAnalysisModal({
                     {data.metrics.mttr <= data.metrics.targetMTTR ? 'Below' : 'Above'} Target
                   </span>
                 </div>
-                <p className="text-2xl font-bold text-gray-900">{Number(data.metrics.mttr ?? 0).toFixed(1)}</p>
+                <p className="text-xl font-semibold text-gray-900">{Number(data.metrics.mttr ?? 0).toFixed(1)}</p>
                 <p className="text-sm text-gray-500 mt-1">
                   MTTR (hours) • Target: {data.metrics.targetMTTR}
                 </p>
@@ -363,16 +365,16 @@ export function EquipmentAnalysisModal({
             </div>
 
             {/* Performance Charts */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
               {/* Monthly Downtime Trend Chart Placeholder */}
               <div className="bg-white border border-gray-200 rounded-lg p-3">
                 <div className="flex items-center gap-2 mb-2">
-                  <BarChart3 className="h-5 w-5 text-indigo-600" />
-                  <h4 className="text-lg font-semibold text-gray-900">Monthly Downtime Trend</h4>
+                  <BarChart3 className="h-4 w-4 text-indigo-600" />
+                  <h4 className="text-sm font-semibold text-gray-900">Monthly Downtime Trend</h4>
                 </div>
-                <div className="bg-gray-50 border border-gray-200 rounded-lg p-8 flex items-center justify-center h-64">
+                <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 flex items-center justify-center h-64">
                   <div className="text-center">
-                    <BarChart3 className="h-12 w-12 text-gray-400 mb-2" />
+                    <BarChart3 className="h-5 w-5 text-gray-400 mb-2" />
                     <p className="text-sm text-gray-500">Bar Chart Placeholder</p>
                   </div>
                 </div>
@@ -381,12 +383,12 @@ export function EquipmentAnalysisModal({
               {/* Downtime by Category Pie Chart Placeholder */}
               <div className="bg-white border border-gray-200 rounded-lg p-3">
                 <div className="flex items-center gap-2 mb-2">
-                  <PieChart className="h-5 w-5 text-purple-600" />
-                  <h4 className="text-lg font-semibold text-gray-900">Downtime by Category</h4>
+                  <PieChart className="h-4 w-4 text-purple-600" />
+                  <h4 className="text-sm font-semibold text-gray-900">Downtime by Category</h4>
                 </div>
-                <div className="bg-gray-50 border border-gray-200 rounded-lg p-8 flex items-center justify-center h-64">
+                <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 flex items-center justify-center h-64">
                   <div className="text-center">
-                    <PieChart className="h-12 w-12 text-gray-400 mb-2" />
+                    <PieChart className="h-5 w-5 text-gray-400 mb-2" />
                     <p className="text-sm text-gray-500">Pie Chart Placeholder</p>
                   </div>
                 </div>
@@ -394,9 +396,9 @@ export function EquipmentAnalysisModal({
             </div>
 
             {/* Breakdown History Table */}
-            <div className="mb-3">
+            <div className="mb-2">
               <div className="flex items-center justify-between mb-2">
-                <h4 className="text-lg font-semibold text-gray-900">Breakdown History</h4>
+                <h4 className="text-sm font-semibold text-gray-900">Breakdown History</h4>
                 <button
                   onClick={onViewAllEvents}
                   className="text-sm text-indigo-600 hover:text-indigo-700 font-medium flex items-center gap-1"
@@ -408,12 +410,12 @@ export function EquipmentAnalysisModal({
 
               <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
                 <div className="overflow-x-auto">
-                  <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gray-50">
+                  <DataGrid>
+                    <thead>
                       <tr>
                         <th
                           onClick={() => handleSort('date')}
-                          className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                          className="cursor-pointer hover:bg-gray-100"
                         >
                           <div className="flex items-center gap-2">
                             Date
@@ -424,7 +426,7 @@ export function EquipmentAnalysisModal({
                         </th>
                         <th
                           onClick={() => handleSort('duration')}
-                          className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                          className="cursor-pointer hover:bg-gray-100"
                         >
                           <div className="flex items-center gap-2">
                             Duration
@@ -435,7 +437,7 @@ export function EquipmentAnalysisModal({
                         </th>
                         <th
                           onClick={() => handleSort('category')}
-                          className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                          className="cursor-pointer hover:bg-gray-100"
                         >
                           <div className="flex items-center gap-2">
                             Category
@@ -444,43 +446,43 @@ export function EquipmentAnalysisModal({
                             )}
                           </div>
                         </th>
-                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th>
                           Severity
                         </th>
-                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th>
                           Cause
                         </th>
-                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th>
                           Status
                         </th>
-                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th>
                           Actions
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="bg-white divide-y divide-gray-200">
+                    <tbody>
                       {data.events.slice(0, 10).map((event) => (
                         <React.Fragment key={event.id}>
-                        <tr className="hover:bg-gray-50">
-                          <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                        <tr>
+                          <td className="text-gray-900">
                             {event.date}
                           </td>
-                          <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                          <td className="text-gray-900">
                             {Number(event.duration ?? 0).toFixed(1)} hrs
                           </td>
-                          <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                          <td className="text-gray-900">
                             {event.category}
                           </td>
-                          <td className="px-3 py-2 whitespace-nowrap">
+                          <td>
                             {getSeverityBadge(event.severity)}
                           </td>
-                          <td className="px-3 py-2 text-sm text-gray-900 max-w-xs truncate">
+                          <td className="text-gray-900 max-w-xs truncate">
                             {event.cause}
                           </td>
-                          <td className="px-3 py-2 whitespace-nowrap">
+                          <td>
                             {getStatusBadge(event.status)}
                           </td>
-                          <td className="px-3 py-2 whitespace-nowrap text-sm">
+                          <td>
                             <button
                               onClick={() => setExpandedEvent(expandedEvent === event.id ? null : event.id)}
                               className="text-indigo-600 hover:text-indigo-900"
@@ -492,7 +494,7 @@ export function EquipmentAnalysisModal({
                         </tr>
                         {expandedEvent === event.id && (
                           <tr className="bg-indigo-50">
-                            <td colSpan={7} className="px-3 py-2 text-sm text-gray-700">
+                            <td colSpan={7} className="text-gray-700">
                               <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                                 <div><span className="text-gray-500">Event:</span> {event.id}</div>
                                 <div><span className="text-gray-500">Date:</span> {event.date}</div>
@@ -506,18 +508,18 @@ export function EquipmentAnalysisModal({
                         </React.Fragment>
                       ))}
                     </tbody>
-                  </table>
+                  </DataGrid>
                 </div>
               </div>
             </div>
 
             {/* Category Breakdown */}
-            <div className="mb-3">
-              <h4 className="text-lg font-semibold text-gray-900 mb-2">Category Breakdown</h4>
+            <div className="mb-2">
+              <h4 className="text-sm font-semibold text-gray-900 mb-2">Category Breakdown</h4>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                 {(data.categoryBreakdown ?? []).map((category, index) => (
                   <div key={index} className="bg-white border border-gray-200 rounded-lg p-3">
-                    <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center justify-between mb-2">
                       <h5 className="font-medium text-gray-900">{category.category}</h5>
                       {category.trend === 'increasing' && (
                         <TrendingUp className="h-4 w-4 text-red-600" />
@@ -559,33 +561,33 @@ export function EquipmentAnalysisModal({
             </div>
 
             {/* Cost Analysis */}
-            <div className="mb-3">
-              <h4 className="text-lg font-semibold text-gray-900 mb-2">Cost Analysis</h4>
+            <div className="mb-2">
+              <h4 className="text-sm font-semibold text-gray-900 mb-2">Cost Analysis</h4>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-2 mb-2">
-                    <DollarSign className="h-5 w-5 text-green-600" />
+                    <DollarSign className="h-4 w-4 text-green-600" />
                     <span className="text-sm text-gray-500">Total Cost Impact</span>
                   </div>
-                  <p className="text-2xl font-bold text-gray-900">
+                  <p className="text-xl font-semibold text-gray-900">
                     ${(data.costImpact.total ?? 0).toLocaleString()}
                   </p>
                 </div>
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-2 mb-2">
-                    <DollarSign className="h-5 w-5 text-blue-600" />
+                    <DollarSign className="h-4 w-4 text-blue-600" />
                     <span className="text-sm text-gray-500">Average per Event</span>
                   </div>
-                  <p className="text-2xl font-bold text-gray-900">
+                  <p className="text-xl font-semibold text-gray-900">
                     ${(data.costImpact.average ?? 0).toLocaleString()}
                   </p>
                 </div>
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-2 mb-2">
-                    <TrendingUp className="h-5 w-5 text-purple-600" />
+                    <TrendingUp className="h-4 w-4 text-purple-600" />
                     <span className="text-sm text-gray-500">Cost Trend</span>
                   </div>
-                  <p className={`text-2xl font-bold ${
+                  <p className={`text-xl font-semibold ${
                     data.costImpact.trend > 0 ? 'text-red-600' : 'text-green-600'
                   }`}>
                     {data.costImpact.trend > 0 ? '+' : ''}{Number(data.costImpact.trend ?? 0).toFixed(1)}%
@@ -598,9 +600,9 @@ export function EquipmentAnalysisModal({
             {data.metrics.trend === 'worsening' && (data.recommendations ?? []).length > 0 && (
               <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
                 <div className="flex items-start gap-3">
-                  <AlertTriangle className="h-6 w-6 text-orange-600 flex-shrink-0 mt-1" />
+                  <AlertTriangle className="h-4 w-4 text-orange-600 flex-shrink-0 mt-1" />
                   <div className="flex-1">
-                    <h4 className="text-lg font-semibold text-gray-900 mb-3">
+                    <h4 className="text-sm font-semibold text-gray-900 mb-2">
                       Recommended Actions
                     </h4>
                     <ul className="space-y-2">
@@ -619,33 +621,32 @@ export function EquipmentAnalysisModal({
 
           {/* Footer Actions */}
           <div className="border-t border-gray-200 px-3 py-2 bg-gray-50 flex items-center justify-end gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={onExportReport}
-              className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 font-medium"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               Export Report
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={onViewAllEvents}
-              className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 font-medium"
             >
-              <Eye className="h-4 w-4" />
+              <Eye />
               View All Events
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={onScheduleMaintenance}
-              className="flex items-center gap-2 px-4 py-2 text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 font-medium"
             >
-              <Settings className="h-4 w-4" />
+              <Settings />
               Schedule Maintenance
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 font-medium"
             >
               Close
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -688,7 +689,7 @@ export function CategoryTrendModal({
     }
 
     return (
-      <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium ${styles[status]}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${styles[status]}`}>
         {icons[status]}
         {status.charAt(0).toUpperCase() + status.slice(1)}
       </span>
@@ -708,31 +709,31 @@ export function CategoryTrendModal({
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">
-      <div className="absolute inset-0 bg-black bg-opacity-50" onClick={onClose} />
+      <div className="absolute inset-0 bg-gray-950/40" onClick={onClose} />
 
       <div className="absolute inset-4 flex items-center justify-center">
-        <div className="relative bg-white rounded-lg shadow-xl w-full  max-h-full overflow-hidden flex flex-col">
+        <div className="relative bg-white rounded-lg w-full max-h-full overflow-hidden flex flex-col">
           {/* Header */}
-          <div className="bg-gradient-to-r from-purple-600 to-purple-700 px-3 py-2 flex items-center justify-between">
+          <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
             <div className="flex items-center gap-3">
-              <PieChart className="h-6 w-6 text-white" />
-              <h2 className="text-xl font-semibold text-white">Category Trend Analysis</h2>
+              <PieChart className="h-4 w-4 text-gray-900" />
+              <h2 className="text-base font-semibold text-gray-900">Category Trend Analysis</h2>
             </div>
             <button
               onClick={onClose}
-              className="text-white hover:bg-purple-800 p-2 rounded-lg transition-colors"
+              className="text-gray-900 hover:bg-purple-800 p-2 rounded-lg transition-colors"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
           </div>
 
           {/* Content */}
           <div className="flex-1 overflow-y-auto p-3">
             {/* Category Header */}
-            <div className="mb-3 pb-6 border-b border-gray-200">
+            <div className="mb-2 pb-3 border-b border-gray-200">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-2xl font-bold text-gray-900">{data.category}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{data.category}</h3>
                   <div className="flex items-center gap-2 mt-2">
                     <span className="text-sm text-gray-500">
                       Total Events: <span className="font-semibold text-gray-900">{data.totalEvents}</span>
@@ -749,30 +750,30 @@ export function CategoryTrendModal({
             </div>
 
             {/* Trend Overview Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
               <div className="bg-white border border-gray-200 rounded-lg p-3">
                 <div className="flex items-center gap-2 mb-2">
-                  <Clock className="h-5 w-5 text-purple-600" />
+                  <Clock className="h-4 w-4 text-purple-600" />
                   <span className="text-sm text-gray-500">Average Duration</span>
                 </div>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-xl font-semibold text-gray-900">
                   {Number(data.avgDuration ?? 0).toFixed(0)} min
                 </p>
               </div>
 
               <div className="bg-white border border-gray-200 rounded-lg p-3">
                 <div className="flex items-center gap-2 mb-2">
-                  <DollarSign className="h-5 w-5 text-green-600" />
+                  <DollarSign className="h-4 w-4 text-green-600" />
                   <span className="text-sm text-gray-500">Total Cost Impact</span>
                 </div>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-xl font-semibold text-gray-900">
                   ${(data.totalCost ?? 0).toLocaleString()}
                 </p>
               </div>
 
               <div className="bg-white border border-gray-200 rounded-lg p-3">
                 <div className="flex items-center gap-2 mb-2">
-                  <Activity className="h-5 w-5 text-blue-600" />
+                  <Activity className="h-4 w-4 text-blue-600" />
                   <span className="text-sm text-gray-500">Trend Status</span>
                 </div>
                 <div className="mt-2">
@@ -782,15 +783,15 @@ export function CategoryTrendModal({
             </div>
 
             {/* Monthly Trend Chart Placeholder */}
-            <div className="mb-3">
+            <div className="mb-2">
               <div className="flex items-center gap-2 mb-2">
-                <BarChart3 className="h-5 w-5 text-purple-600" />
-                <h4 className="text-lg font-semibold text-gray-900">12-Month Trend</h4>
+                <BarChart3 className="h-4 w-4 text-purple-600" />
+                <h4 className="text-sm font-semibold text-gray-900">12-Month Trend</h4>
               </div>
-              <div className="bg-gray-50 border border-gray-200 rounded-lg p-8">
+              <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
                 <div className="flex items-center justify-center h-64">
                   <div className="text-center">
-                    <BarChart3 className="h-12 w-12 text-gray-400 mb-2" />
+                    <BarChart3 className="h-5 w-5 text-gray-400 mb-2" />
                     <p className="text-sm text-gray-500">Line Chart: Count & Hours Over Time</p>
                   </div>
                 </div>
@@ -798,43 +799,43 @@ export function CategoryTrendModal({
             </div>
 
             {/* Top Contributing Equipment Table */}
-            <div className="mb-3">
-              <h4 className="text-lg font-semibold text-gray-900 mb-2">Top Contributing Equipment</h4>
+            <div className="mb-2">
+              <h4 className="text-sm font-semibold text-gray-900 mb-2">Top Contributing Equipment</h4>
               <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
                 <div className="overflow-x-auto">
-                  <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gray-50">
+                  <DataGrid emptyText={null}>
+                    <thead>
                       <tr>
-                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th>
                           Equipment
                         </th>
-                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th>
                           Event Count
                         </th>
-                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th>
                           Total Hours
                         </th>
-                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th>
                           Percentage
                         </th>
-                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th>
                           Trend
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="bg-white divide-y divide-gray-200">
+                    <tbody>
                       {(data.topEquipment ?? []).map((equipment, index) => (
-                        <tr key={index} className="hover:bg-gray-50">
-                          <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                        <tr key={index}>
+                          <td className="font-medium text-gray-900">
                             {equipment.equipment}
                           </td>
-                          <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                          <td className="text-gray-900">
                             {equipment.eventCount}
                           </td>
-                          <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                          <td className="text-gray-900">
                             {Number(equipment.totalHours ?? 0).toFixed(1)}
                           </td>
-                          <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                          <td className="text-gray-900">
                             <div className="flex items-center gap-2">
                               <div className="w-24 bg-gray-200 rounded-full h-2">
                                 <div
@@ -845,43 +846,43 @@ export function CategoryTrendModal({
                               <span>{Number(equipment.percentage ?? 0).toFixed(1)}%</span>
                             </div>
                           </td>
-                          <td className="px-3 py-2 whitespace-nowrap">
+                          <td>
                             {getEquipmentTrendIcon(equipment.trend)}
                           </td>
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </DataGrid>
                 </div>
               </div>
             </div>
 
             {/* Average Duration Trend */}
-            <div className="mb-3">
-              <h4 className="text-lg font-semibold text-gray-900 mb-2">Average Duration Trend</h4>
+            <div className="mb-2">
+              <h4 className="text-sm font-semibold text-gray-900 mb-2">Average Duration Trend</h4>
               <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
                 <div className="overflow-x-auto">
-                  <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gray-50">
+                  <DataGrid emptyText={null}>
+                    <thead>
                       <tr>
-                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th>
                           Month
                         </th>
-                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th>
                           Event Count
                         </th>
-                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th>
                           Total Hours
                         </th>
-                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th>
                           Avg Duration
                         </th>
-                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th>
                           Trend
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="bg-white divide-y divide-gray-200">
+                    <tbody>
                       {(data.monthlyTrends ?? []).map((month, index) => {
                         const prevMonth = index > 0 ? data.monthlyTrends[index - 1] : null
                         const trendDirection = prevMonth
@@ -893,20 +894,20 @@ export function CategoryTrendModal({
                           : 'stable'
 
                         return (
-                          <tr key={index} className="hover:bg-gray-50">
-                            <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                          <tr key={index}>
+                            <td className="font-medium text-gray-900">
                               {month.month}
                             </td>
-                            <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                            <td className="text-gray-900">
                               {month.count}
                             </td>
-                            <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                            <td className="text-gray-900">
                               {Number(month.hours ?? 0).toFixed(1)}
                             </td>
-                            <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                            <td className="text-gray-900">
                               {Number(month.avgDuration ?? 0).toFixed(0)} min
                             </td>
-                            <td className="px-3 py-2 whitespace-nowrap">
+                            <td>
                               {trendDirection === 'up' && (
                                 <ArrowUpRight className="h-4 w-4 text-red-600" />
                               )}
@@ -921,46 +922,46 @@ export function CategoryTrendModal({
                         )
                       })}
                     </tbody>
-                  </table>
+                  </DataGrid>
                 </div>
               </div>
             </div>
 
             {/* Cost Impact Over Time */}
-            <div className="mb-3">
-              <h4 className="text-lg font-semibold text-gray-900 mb-2">Cost Impact Over Time</h4>
+            <div className="mb-2">
+              <h4 className="text-sm font-semibold text-gray-900 mb-2">Cost Impact Over Time</h4>
               <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
                 <div className="overflow-x-auto">
-                  <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gray-50">
+                  <DataGrid emptyText={null}>
+                    <thead>
                       <tr>
-                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th>
                           Month
                         </th>
-                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th>
                           Total Cost
                         </th>
-                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th>
                           Avg per Event
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="bg-white divide-y divide-gray-200">
+                    <tbody>
                       {(data.monthlyTrends ?? []).map((month, index) => (
-                        <tr key={index} className="hover:bg-gray-50">
-                          <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                        <tr key={index}>
+                          <td className="font-medium text-gray-900">
                             {month.month}
                           </td>
-                          <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                          <td className="text-gray-900">
                             ${(month.cost ?? 0).toLocaleString()}
                           </td>
-                          <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                          <td className="text-gray-900">
                             ${(month.cost / month.count).toLocaleString()}
                           </td>
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </DataGrid>
                 </div>
               </div>
             </div>
@@ -968,26 +969,26 @@ export function CategoryTrendModal({
 
           {/* Footer Actions */}
           <div className="border-t border-gray-200 px-3 py-2 bg-gray-50 flex items-center justify-end gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={onExport}
-              className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 font-medium"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               Export
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={onFilterPeriod}
-              className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 font-medium"
             >
-              <Filter className="h-4 w-4" />
+              <Filter />
               Filter Period
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 font-medium"
             >
               Close
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -1038,18 +1039,18 @@ export function PeriodComparisonModal({
   }
 
   const getVarianceIcon = (variance: number, inverse: boolean = false) => {
-    if (variance === 0) return <Minus className="h-5 w-5" />
+    if (variance === 0) return <Minus className="h-4 w-4" />
     if (inverse) {
       return variance > 0 ? (
-        <TrendingUp className="h-5 w-5" />
+        <TrendingUp className="h-4 w-4" />
       ) : (
-        <TrendingDown className="h-5 w-5" />
+        <TrendingDown className="h-4 w-4" />
       )
     }
     return variance > 0 ? (
-      <TrendingUp className="h-5 w-5" />
+      <TrendingUp className="h-4 w-4" />
     ) : (
-      <TrendingDown className="h-5 w-5" />
+      <TrendingDown className="h-4 w-4" />
     )
   }
 
@@ -1069,21 +1070,21 @@ export function PeriodComparisonModal({
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">
-      <div className="absolute inset-0 bg-black bg-opacity-50" onClick={onClose} />
+      <div className="absolute inset-0 bg-gray-950/40" onClick={onClose} />
 
       <div className="absolute inset-4 flex items-center justify-center">
-        <div className="relative bg-white rounded-lg shadow-xl w-full  max-h-full overflow-hidden flex flex-col">
+        <div className="relative bg-white rounded-lg w-full max-h-full overflow-hidden flex flex-col">
           {/* Header */}
-          <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-3 py-2 flex items-center justify-between">
+          <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
             <div className="flex items-center gap-3">
-              <Calendar className="h-6 w-6 text-white" />
-              <h2 className="text-xl font-semibold text-white">Period Comparison</h2>
+              <Calendar className="h-4 w-4 text-gray-900" />
+              <h2 className="text-base font-semibold text-gray-900">Period Comparison</h2>
             </div>
             <button
               onClick={onClose}
-              className="text-white hover:bg-blue-800 p-2 rounded-lg transition-colors"
+              className="text-gray-900 hover:bg-blue-800 p-2 rounded-lg transition-colors"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
           </div>
 
@@ -1091,33 +1092,34 @@ export function PeriodComparisonModal({
           <div className="flex-1 overflow-y-auto p-3">
             {/* Configuration Section */}
             <div className="mb-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setIsConfigOpen(!isConfigOpen)}
-                className="flex items-center justify-between w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 hover:bg-gray-100"
+                className="justify-between w-full"
               >
                 <div className="flex items-center gap-2">
-                  <Settings className="h-5 w-5 text-gray-600" />
+                  <Settings className="h-4 w-4 text-gray-600" />
                   <span className="font-medium text-gray-900">Configuration</span>
                 </div>
                 {isConfigOpen ? (
-                  <ChevronUp className="h-5 w-5 text-gray-600" />
+                  <ChevronUp className="h-4 w-4 text-gray-600" />
                 ) : (
-                  <ChevronDown className="h-5 w-5 text-gray-600" />
+                  <ChevronDown className="h-4 w-4 text-gray-600" />
                 )}
-              </button>
+              </Button>
 
               {isConfigOpen && (
-                <div className="mt-4 bg-white border border-gray-200 rounded-lg p-3">
+                <div className="mt-3 bg-white border border-gray-200 rounded-lg p-3">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
                     {/* Period 1 */}
                     <div>
-                      <h4 className="font-semibold text-gray-900 mb-3">Period 1</h4>
+                      <h4 className="font-semibold text-gray-900 mb-2">Period 1</h4>
                       <div className="space-y-3">
                         <div>
                           <label className="block text-sm text-gray-700 mb-1">From</label>
                           <input
                             type="date"
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                             value={data.period1.start}
                             max={data.period1.end}
                             onChange={(e) => e.target.value && onPeriodChange('period1', 'start', e.target.value)}
@@ -1127,7 +1129,7 @@ export function PeriodComparisonModal({
                           <label className="block text-sm text-gray-700 mb-1">To</label>
                           <input
                             type="date"
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                             value={data.period1.end}
                             min={data.period1.start}
                             onChange={(e) => e.target.value && onPeriodChange('period1', 'end', e.target.value)}
@@ -1138,13 +1140,13 @@ export function PeriodComparisonModal({
 
                     {/* Period 2 */}
                     <div>
-                      <h4 className="font-semibold text-gray-900 mb-3">Period 2</h4>
+                      <h4 className="font-semibold text-gray-900 mb-2">Period 2</h4>
                       <div className="space-y-3">
                         <div>
                           <label className="block text-sm text-gray-700 mb-1">From</label>
                           <input
                             type="date"
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                             value={data.period2.start}
                             max={data.period2.end}
                             onChange={(e) => e.target.value && onPeriodChange('period2', 'start', e.target.value)}
@@ -1154,7 +1156,7 @@ export function PeriodComparisonModal({
                           <label className="block text-sm text-gray-700 mb-1">To</label>
                           <input
                             type="date"
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                             value={data.period2.end}
                             min={data.period2.start}
                             onChange={(e) => e.target.value && onPeriodChange('period2', 'end', e.target.value)}
@@ -1166,7 +1168,7 @@ export function PeriodComparisonModal({
 
                   {/* Metrics to Compare */}
                   <div className="mb-2">
-                    <h4 className="font-semibold text-gray-900 mb-3">Metrics to Compare</h4>
+                    <h4 className="font-semibold text-gray-900 mb-2">Metrics to Compare</h4>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                       {Object.entries(selectedMetrics).map(([key, value]) => (
                         <label key={key} className="flex items-center gap-2 cursor-pointer">
@@ -1179,7 +1181,7 @@ export function PeriodComparisonModal({
                                 [key]: e.target.checked,
                               })
                             }
-                            className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                            className="rounded border-gray-300 text-blue-600"
                           />
                           <span className="text-sm text-gray-700">
                             {key.replace(/([A-Z])/g, ' $1').replace(/^./, (str) => str.toUpperCase())}
@@ -1201,15 +1203,15 @@ export function PeriodComparisonModal({
             </div>
 
             {/* Comparison Display */}
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Total Downtime */}
               {selectedMetrics.totalDowntime && (
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <h4 className="font-semibold text-gray-900 mb-2">Total Downtime (hours)</h4>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-3 gap-2">
                     <div className="text-center">
                       <p className="text-sm text-gray-500 mb-2">Period 1</p>
-                      <p className="text-3xl font-bold text-gray-900">
+                      <p className="text-xl font-semibold text-gray-900">
                         {Number(data.period1.metrics.totalDowntime ?? 0).toFixed(1)}
                       </p>
                       <p className="text-xs text-gray-500 mt-1">
@@ -1221,7 +1223,7 @@ export function PeriodComparisonModal({
                     </div>
                     <div className="text-center">
                       <p className="text-sm text-gray-500 mb-2">Period 2</p>
-                      <p className="text-3xl font-bold text-gray-900">
+                      <p className="text-xl font-semibold text-gray-900">
                         {Number(data.period2.metrics.totalDowntime ?? 0).toFixed(1)}
                       </p>
                       <p className="text-xs text-gray-500 mt-1">
@@ -1236,10 +1238,10 @@ export function PeriodComparisonModal({
               {selectedMetrics.eventCount && (
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <h4 className="font-semibold text-gray-900 mb-2">Event Count</h4>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-3 gap-2">
                     <div className="text-center">
                       <p className="text-sm text-gray-500 mb-2">Period 1</p>
-                      <p className="text-3xl font-bold text-gray-900">
+                      <p className="text-xl font-semibold text-gray-900">
                         {data.period1.metrics.eventCount}
                       </p>
                     </div>
@@ -1248,7 +1250,7 @@ export function PeriodComparisonModal({
                     </div>
                     <div className="text-center">
                       <p className="text-sm text-gray-500 mb-2">Period 2</p>
-                      <p className="text-3xl font-bold text-gray-900">
+                      <p className="text-xl font-semibold text-gray-900">
                         {data.period2.metrics.eventCount}
                       </p>
                     </div>
@@ -1260,10 +1262,10 @@ export function PeriodComparisonModal({
               {selectedMetrics.mtbf && (
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <h4 className="font-semibold text-gray-900 mb-2">MTBF (hours)</h4>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-3 gap-2">
                     <div className="text-center">
                       <p className="text-sm text-gray-500 mb-2">Period 1</p>
-                      <p className="text-3xl font-bold text-gray-900">
+                      <p className="text-xl font-semibold text-gray-900">
                         {Number(data.period1.metrics.mtbf ?? 0).toFixed(1)}
                       </p>
                     </div>
@@ -1272,7 +1274,7 @@ export function PeriodComparisonModal({
                     </div>
                     <div className="text-center">
                       <p className="text-sm text-gray-500 mb-2">Period 2</p>
-                      <p className="text-3xl font-bold text-gray-900">
+                      <p className="text-xl font-semibold text-gray-900">
                         {Number(data.period2.metrics.mtbf ?? 0).toFixed(1)}
                       </p>
                     </div>
@@ -1284,10 +1286,10 @@ export function PeriodComparisonModal({
               {selectedMetrics.mttr && (
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <h4 className="font-semibold text-gray-900 mb-2">MTTR (hours)</h4>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-3 gap-2">
                     <div className="text-center">
                       <p className="text-sm text-gray-500 mb-2">Period 1</p>
-                      <p className="text-3xl font-bold text-gray-900">
+                      <p className="text-xl font-semibold text-gray-900">
                         {Number(data.period1.metrics.mttr ?? 0).toFixed(1)}
                       </p>
                     </div>
@@ -1296,7 +1298,7 @@ export function PeriodComparisonModal({
                     </div>
                     <div className="text-center">
                       <p className="text-sm text-gray-500 mb-2">Period 2</p>
-                      <p className="text-3xl font-bold text-gray-900">
+                      <p className="text-xl font-semibold text-gray-900">
                         {Number(data.period2.metrics.mttr ?? 0).toFixed(1)}
                       </p>
                     </div>
@@ -1308,10 +1310,10 @@ export function PeriodComparisonModal({
               {selectedMetrics.cost && (
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <h4 className="font-semibold text-gray-900 mb-2">Total Cost</h4>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-3 gap-2">
                     <div className="text-center">
                       <p className="text-sm text-gray-500 mb-2">Period 1</p>
-                      <p className="text-3xl font-bold text-gray-900">
+                      <p className="text-xl font-semibold text-gray-900">
                         ${(data.period1.metrics.totalCost ?? 0).toLocaleString()}
                       </p>
                     </div>
@@ -1320,7 +1322,7 @@ export function PeriodComparisonModal({
                     </div>
                     <div className="text-center">
                       <p className="text-sm text-gray-500 mb-2">Period 2</p>
-                      <p className="text-3xl font-bold text-gray-900">
+                      <p className="text-xl font-semibold text-gray-900">
                         ${(data.period2.metrics.totalCost ?? 0).toLocaleString()}
                       </p>
                     </div>
@@ -1332,10 +1334,10 @@ export function PeriodComparisonModal({
               {selectedMetrics.availability && (
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <h4 className="font-semibold text-gray-900 mb-2">Availability</h4>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-3 gap-2">
                     <div className="text-center">
                       <p className="text-sm text-gray-500 mb-2">Period 1</p>
-                      <p className="text-3xl font-bold text-gray-900">
+                      <p className="text-xl font-semibold text-gray-900">
                         {Number(data.period1.metrics.availability ?? 0).toFixed(2)}%
                       </p>
                     </div>
@@ -1344,7 +1346,7 @@ export function PeriodComparisonModal({
                     </div>
                     <div className="text-center">
                       <p className="text-sm text-gray-500 mb-2">Period 2</p>
-                      <p className="text-3xl font-bold text-gray-900">
+                      <p className="text-xl font-semibold text-gray-900">
                         {Number(data.period2.metrics.availability ?? 0).toFixed(2)}%
                       </p>
                     </div>
@@ -1357,24 +1359,24 @@ export function PeriodComparisonModal({
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <h4 className="font-semibold text-gray-900 mb-2">Category Breakdown</h4>
                   <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
-                      <thead className="bg-gray-50">
+                    <DataGrid emptyText={null}>
+                      <thead>
                         <tr>
-                          <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th>
                             Category
                           </th>
-                          <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="text-center">
                             Period 1 (hrs)
                           </th>
-                          <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="text-center">
                             Change
                           </th>
-                          <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <th className="text-center">
                             Period 2 (hrs)
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="bg-white divide-y divide-gray-200">
+                      <tbody>
                         {(data.period1.metrics.categoryBreakdown ?? []).map((cat, index) => {
                           const period2Cat = (data.period2.metrics.categoryBreakdown ?? []).find(
                             (c) => c.category === cat.category
@@ -1384,37 +1386,37 @@ export function PeriodComparisonModal({
                             : 0
 
                           return (
-                            <tr key={index} className="hover:bg-gray-50">
-                              <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                            <tr key={index}>
+                              <td className="font-medium text-gray-900">
                                 {cat.category}
                               </td>
-                              <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900 text-center">
+                              <td className="text-gray-900 text-center">
                                 {Number(cat.totalHours ?? 0).toFixed(1)}
                               </td>
-                              <td className="px-3 py-2 whitespace-nowrap text-sm text-center">
+                              <td className="text-center">
                                 <span className={getVarianceColor(variance, false)}>
                                   {variance > 0 ? '+' : ''}{variance.toFixed(1)}%
                                 </span>
                               </td>
-                              <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900 text-center">
+                              <td className="text-gray-900 text-center">
                                 {period2Cat?.totalHours.toFixed(1) || '0.0'}
                               </td>
                             </tr>
                           )
                         })}
                       </tbody>
-                    </table>
+                    </DataGrid>
                   </div>
                 </div>
               )}
             </div>
 
             {/* Summary Section */}
-            <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-3">
+            <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
               <div className="flex items-start gap-3">
-                <CheckCircle className="h-6 w-6 text-blue-600 flex-shrink-0 mt-1" />
+                <CheckCircle className="h-4 w-4 text-blue-600 flex-shrink-0 mt-1" />
                 <div className="flex-1">
-                  <h4 className="text-lg font-semibold text-gray-900 mb-3">Key Insights</h4>
+                  <h4 className="text-sm font-semibold text-gray-900 mb-2">Key Insights</h4>
                   <ul className="space-y-2">
                     {(data.insights ?? []).map((insight, index) => (
                       <li key={index} className="flex items-start gap-2">
@@ -1430,26 +1432,26 @@ export function PeriodComparisonModal({
 
           {/* Footer Actions */}
           <div className="border-t border-gray-200 px-3 py-2 bg-gray-50 flex items-center justify-end gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={onExport}
-              className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 font-medium"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               Export Comparison
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={onReset}
-              className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 font-medium"
             >
-              <RefreshCw className="h-4 w-4" />
+              <RefreshCw />
               Reset
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 font-medium"
             >
               Close
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -1525,7 +1527,7 @@ export function QuickAnalysisModal({
 
     return (
       <div
-        className={`${colors[rank - 1] || 'bg-gray-500'} text-white rounded-full h-8 w-8 flex items-center justify-center font-bold text-sm`}
+        className={`${colors[rank - 1] || 'bg-gray-500'} text-white rounded-full h-8 w-8 flex items-center justify-center font-semibold text-sm`}
       >
         {rank}
       </div>
@@ -1534,52 +1536,52 @@ export function QuickAnalysisModal({
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">
-      <div className="absolute inset-0 bg-black bg-opacity-50" onClick={onClose} />
+      <div className="absolute inset-0 bg-gray-950/40" onClick={onClose} />
 
       <div className="absolute inset-4 flex items-center justify-center">
-        <div className="relative bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-full overflow-hidden flex flex-col">
+        <div className="relative bg-white rounded-lg w-full max-w-3xl max-h-full overflow-hidden flex flex-col">
           {/* Header */}
-          <div className="bg-gradient-to-r from-green-600 to-green-700 px-3 py-2 flex items-center justify-between">
+          <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
             <div className="flex items-center gap-3">
-              <Award className="h-6 w-6 text-white" />
-              <h2 className="text-xl font-semibold text-white">Quick Analysis</h2>
+              <Award className="h-4 w-4 text-gray-900" />
+              <h2 className="text-base font-semibold text-gray-900">Quick Analysis</h2>
             </div>
             <button
               onClick={onClose}
-              className="text-white hover:bg-green-800 p-2 rounded-lg transition-colors"
+              className="text-gray-900 hover:bg-green-800 p-2 rounded-lg transition-colors"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
           </div>
 
           {/* Content */}
           <div className="flex-1 overflow-y-auto p-3">
             {/* Current Period Summary */}
-            <div className="mb-3">
+            <div className="mb-2">
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-lg font-semibold text-gray-900">Current Period Summary</h3>
-                <span className="text-sm text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
+                <h3 className="text-sm font-semibold text-gray-900">Current Period Summary</h3>
+                <span className="text-xs text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded">
                   {data.period}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                <div className="bg-gradient-to-br from-red-50 to-red-100 border border-red-200 rounded-lg p-3">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center gap-2 mb-2">
-                    <Clock className="h-5 w-5 text-red-600" />
-                    <span className="text-sm text-red-700">Total Downtime</span>
+                    <Clock className="h-4 w-4 text-gray-400" />
+                    <span className="text-sm text-gray-600">Total Downtime</span>
                   </div>
-                  <p className="text-2xl font-bold text-red-900">
+                  <p className="text-xl font-semibold text-gray-900">
                     {Number(data.summary.totalDowntime ?? 0).toFixed(1)} hrs
                   </p>
                 </div>
 
-                <div className="bg-gradient-to-br from-orange-50 to-orange-100 border border-orange-200 rounded-lg p-3">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center gap-2 mb-2">
-                    <AlertTriangle className="h-5 w-5 text-orange-600" />
-                    <span className="text-sm text-orange-700">Total Events</span>
+                    <AlertTriangle className="h-4 w-4 text-gray-400" />
+                    <span className="text-sm text-gray-600">Total Events</span>
                   </div>
-                  <p className="text-2xl font-bold text-orange-900">
+                  <p className="text-xl font-semibold text-gray-900">
                     {data.summary.totalEvents}
                   </p>
                 </div>
@@ -1588,9 +1590,9 @@ export function QuickAnalysisModal({
             </div>
 
             {/* Top 5 Problem Equipment */}
-            <div className="mb-3">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Top 5 Problem Equipment</h3>
-              <div className="space-y-3">
+            <div className="mb-2">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Top 5 Problem Equipment</h3>
+              <div className="space-y-2">
                 {(data.topEquipment ?? []).map((equipment) => (
                   <div
                     key={equipment.rank}
@@ -1627,8 +1629,8 @@ export function QuickAnalysisModal({
             </div>
 
             {/* Top 3 Categories */}
-            <div className="mb-3">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Top 3 Categories</h3>
+            <div className="mb-2">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Top 3 Categories</h3>
               <div className="space-y-2">
                 {(data.topCategories ?? []).map((category, index) => (
                   <div key={index} className="bg-white border border-gray-200 rounded-lg p-3">
@@ -1640,7 +1642,7 @@ export function QuickAnalysisModal({
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-3 mb-2">
                       <div
-                        className="bg-gradient-to-r from-green-500 to-green-600 h-3 rounded-full transition-all"
+                        className="bg-green-600 h-3 rounded-full"
                         style={{ width: `${category.percentage}%` }}
                       />
                     </div>
@@ -1656,12 +1658,12 @@ export function QuickAnalysisModal({
             {/* Key Recommendations */}
             <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
               <div className="flex items-start gap-3">
-                <AlertTriangle className="h-6 w-6 text-amber-600 flex-shrink-0 mt-1" />
+                <AlertTriangle className="h-4 w-4 text-amber-600 flex-shrink-0 mt-1" />
                 <div className="flex-1">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-3">
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">
                     Key Recommendations
                   </h3>
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {(data.recommendations ?? []).map((recommendation, index) => (
                       <div key={index} className="flex items-start gap-2">
                         <div className="flex-shrink-0 mt-1">
@@ -1678,26 +1680,25 @@ export function QuickAnalysisModal({
 
           {/* Footer Actions */}
           <div className="border-t border-gray-200 px-3 py-2 bg-gray-50 flex items-center justify-end gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={onExport}
-              className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 font-medium"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               Export
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={onViewFullAnalysis}
-              className="flex items-center gap-2 px-4 py-2 text-white bg-green-600 rounded-lg hover:bg-green-700 font-medium"
             >
-              <FileText className="h-4 w-4" />
+              <FileText />
               View Full Analysis
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 font-medium"
             >
               Close
-            </button>
+            </Button>
           </div>
         </div>
       </div>

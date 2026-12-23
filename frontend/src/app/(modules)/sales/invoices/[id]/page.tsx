@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -72,11 +73,11 @@ export default function InvoiceDetailPage() {
     const money = (n?: number) => `₹${(n ?? 0).toLocaleString()}`;
 
     if (loading) {
-        return <div className="w-full px-4 py-6 text-gray-600">Loading invoice…</div>;
+        return <div className="w-full px-3 py-3 text-gray-600">Loading invoice…</div>;
     }
     if (error || !invoice) {
         return (
-            <div className="w-full px-4 py-6">
+            <div className="w-full px-3 py-3">
                 <Button variant="ghost" onClick={() => router.back()} className="mb-3">
                     <ArrowLeft className="mr-2 h-4 w-4" /> Back
                 </Button>
@@ -93,9 +94,9 @@ export default function InvoiceDetailPage() {
     const voidable = invoice.status !== InvoiceStatus.VOID && invoice.status !== InvoiceStatus.CANCELLED && amountPaid <= 0;
 
     return (
-        <div className="w-full px-4 py-2">
+        <div className="p-3">
             {/* Header */}
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between mb-2">
                 <div>
                     <Button
                         variant="ghost"
@@ -106,7 +107,7 @@ export default function InvoiceDetailPage() {
                         Back
                     </Button>
                     <div className="flex items-center gap-3">
-                        <h1 className="text-3xl font-bold">Invoice {invoice.invoiceNumber}</h1>
+                        <h1 className="text-xl font-semibold">Invoice {invoice.invoiceNumber}</h1>
                         <Badge className={isPaid ? 'bg-green-600' : 'bg-orange-600'}>
                             {invoice.status}
                         </Badge>
@@ -132,11 +133,11 @@ export default function InvoiceDetailPage() {
                 </div>
             </div>
 
-            {notice && <p className="mb-3 rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">{notice}</p>}
-            {actionError && <p className="mb-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</p>}
+            {notice && <p className="mb-2 rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">{notice}</p>}
+            {actionError && <p className="mb-2 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</p>}
 
             {/* Invoice Content */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
                 {/* Main Invoice */}
                 <div className="lg:col-span-2">
                     <Card>
@@ -145,7 +146,7 @@ export default function InvoiceDetailPage() {
                         </CardHeader>
                         <CardContent>
                             {/* Customer Info */}
-                            <div className="mb-3 pb-6 border-b">
+                            <div className="mb-2 pb-3 border-b">
                                 <h3 className="font-semibold mb-2">Bill To:</h3>
                                 <p className="font-medium">{invoice.customerName}</p>
                                 {invoice.customerAddress && (
@@ -157,31 +158,31 @@ export default function InvoiceDetailPage() {
                             </div>
 
                             {/* Line Items */}
-                            <table className="w-full mb-3">
-                                <thead className="bg-gray-50">
+                            <DataGrid className="mb-3">
+                                <thead>
                                     <tr>
-                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Description</th>
-                                        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Qty</th>
-                                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Rate</th>
-                                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Amount</th>
+                                        <th>Description</th>
+                                        <th className="text-center">Qty</th>
+                                        <th className="text-right">Rate</th>
+                                        <th className="text-right">Amount</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y">
+                                <tbody>
                                     {lineItems.map((item, idx) => (
                                         <tr key={item.id ?? idx}>
-                                            <td className="px-4 py-3 text-sm">{item.productName || item.description}</td>
-                                            <td className="px-4 py-3 text-center text-sm">{item.quantity}</td>
-                                            <td className="px-4 py-3 text-right text-sm">{money(item.unitPrice)}</td>
-                                            <td className="px-4 py-3 text-right text-sm font-semibold">{money(item.lineTotal)}</td>
+                                            <td>{item.productName || item.description}</td>
+                                            <td className="text-center">{item.quantity}</td>
+                                            <td className="text-right">{money(item.unitPrice)}</td>
+                                            <td className="text-right font-semibold">{money(item.lineTotal)}</td>
                                         </tr>
                                     ))}
                                     {lineItems.length === 0 && (
                                         <tr>
-                                            <td colSpan={4} className="px-4 py-6 text-center text-sm text-gray-400">No line items</td>
+                                            <td colSpan={4} className="text-center text-gray-400">No line items</td>
                                         </tr>
                                     )}
                                 </tbody>
-                            </table>
+                            </DataGrid>
 
                             {/* Totals */}
                             <div className="flex justify-end">
@@ -194,9 +195,9 @@ export default function InvoiceDetailPage() {
                                         <span className="text-gray-600">Tax:</span>
                                         <span className="font-semibold">{money(invoice.totalTax)}</span>
                                     </div>
-                                    <div className="flex justify-between py-3 border-t-2 border-gray-300">
-                                        <span className="text-lg font-bold">Total:</span>
-                                        <span className="text-lg font-bold text-green-600">{money(invoice.totalAmount)}</span>
+                                    <div className="flex justify-between py-2 border-t-2 border-gray-300">
+                                        <span className="text-base font-semibold">Total:</span>
+                                        <span className="text-base font-semibold text-green-600">{money(invoice.totalAmount)}</span>
                                     </div>
                                 </div>
                             </div>
@@ -205,7 +206,7 @@ export default function InvoiceDetailPage() {
                 </div>
 
                 {/* Sidebar */}
-                <div className="space-y-3">
+                <div className="space-y-2">
                     {/* Payment Status */}
                     <Card>
                         <CardHeader>
@@ -269,7 +270,7 @@ export default function InvoiceDetailPage() {
                                 <CardTitle>Related Documents</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <div className="space-y-3 text-sm">
+                                <div className="space-y-2 text-sm">
                                     {invoice.poNumber && (
                                         <div className="flex justify-between items-center">
                                             <span className="text-gray-600">PO Number:</span>

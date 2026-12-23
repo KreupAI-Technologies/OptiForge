@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText, dateTimeText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -19,7 +20,6 @@ import {
   Filter,
   ArrowRight,
   Eye,
-  Bell,
 } from 'lucide-react';
 import { WorkflowService } from '@/services/workflow.service';
 import { lookup } from '@/lib/lookup';
@@ -219,125 +219,124 @@ export default function WorkflowDashboardPage() {
     .slice(0, 5);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Header */}
       <div className="bg-white border-b border-gray-200">
         <div className="w-full px-3 py-2">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Workflow Dashboard</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Workflow Dashboard</h1>
               <p className="mt-1 text-sm text-gray-500">
                 Real-time visibility into order processing and workflow status
               </p>
             </div>
-            <button
+            <Button
               onClick={handleRefresh}
               disabled={isLoading}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
             >
               <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
               Refresh
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       <div className="w-full px-3 py-2">
         {isLoading && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
             <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
             Loading order tracking…
           </div>
         )}
         {loadError && !isLoading && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertTriangle className="h-4 w-4" />
             {loadError}
           </div>
         )}
         {!isLoading && !loadError && orders.length === 0 && (
-          <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+          <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
             No orders found.
           </div>
         )}
         {/* Metrics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2 mb-3">
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2 mb-2">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-500">Total Orders</p>
-                <p className="text-2xl font-bold text-gray-900">{metrics.totalOrders}</p>
+                <p className="text-xl font-semibold text-gray-900">{metrics.totalOrders}</p>
               </div>
-              <div className="p-2 bg-blue-100 rounded-lg">
-                <Activity className="h-5 w-5 text-blue-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <Activity className="h-4 w-4" />
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-500">In Production</p>
-                <p className="text-2xl font-bold text-orange-600">{metrics.inProduction}</p>
+                <p className="text-xl font-semibold text-orange-600">{metrics.inProduction}</p>
               </div>
-              <div className="p-2 bg-orange-100 rounded-lg">
-                <Factory className="h-5 w-5 text-orange-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <Factory className="h-4 w-4" />
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-500">Pending QC</p>
-                <p className="text-2xl font-bold text-yellow-600">{metrics.pendingQC}</p>
+                <p className="text-xl font-semibold text-yellow-600">{metrics.pendingQC}</p>
               </div>
-              <div className="p-2 bg-yellow-100 rounded-lg">
-                <ClipboardCheck className="h-5 w-5 text-yellow-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <ClipboardCheck className="h-4 w-4" />
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-500">Ready to Ship</p>
-                <p className="text-2xl font-bold text-teal-600">{metrics.readyToShip}</p>
+                <p className="text-xl font-semibold text-teal-600">{metrics.readyToShip}</p>
               </div>
-              <div className="p-2 bg-teal-100 rounded-lg">
-                <Package className="h-5 w-5 text-teal-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <Package className="h-4 w-4" />
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-500">Overdue</p>
-                <p className="text-2xl font-bold text-red-600">{metrics.overdue}</p>
+                <p className="text-xl font-semibold text-red-600">{metrics.overdue}</p>
               </div>
-              <div className="p-2 bg-red-100 rounded-lg">
-                <AlertTriangle className="h-5 w-5 text-red-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <AlertTriangle className="h-4 w-4" />
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-500">Completed Today</p>
-                <p className="text-2xl font-bold text-green-600">{metrics.completedToday}</p>
+                <p className="text-xl font-semibold text-green-600">{metrics.completedToday}</p>
               </div>
-              <div className="p-2 bg-green-100 rounded-lg">
-                <CheckCircle className="h-5 w-5 text-green-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <CheckCircle className="h-4 w-4" />
               </div>
             </div>
           </div>
         </div>
 
         {/* Workflow Pipeline Visualization */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">Workflow Pipeline</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Workflow Pipeline</h2>
           <div className="flex items-center justify-between overflow-x-auto pb-2">
             {[
               'order_confirmed',
@@ -354,14 +353,14 @@ export default function WorkflowDashboardPage() {
               return (
                 <React.Fragment key={stage.status}>
                   <div className="flex flex-col items-center min-w-[100px]">
-                    <div className={`p-3 rounded-full ${config.bgColor} mb-2`}>
-                      <Icon className={`h-6 w-6 ${config.color}`} />
+                    <div className="flex-shrink-0 text-gray-400">
+                      <Icon className="h-4 w-4" />
                     </div>
                     <p className="text-sm font-medium text-gray-900">{stage.count}</p>
                     <p className="text-xs text-gray-500 text-center">{config.label}</p>
                   </div>
                   {index < arr.length - 1 && (
-                    <ArrowRight className="h-5 w-5 text-gray-300 mx-2 flex-shrink-0" />
+                    <ArrowRight className="h-4 w-4 text-gray-300 mx-2 flex-shrink-0" />
                   )}
                 </React.Fragment>
               );
@@ -370,25 +369,25 @@ export default function WorkflowDashboardPage() {
         </div>
 
         {/* Orders List */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-          <div className="p-4 border-b border-gray-200">
+        <div className="bg-white rounded-lg border border-gray-200">
+          <div className="p-3 border-b border-gray-200">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-gray-900">Active Orders</h2>
+              <h2 className="text-base font-semibold text-gray-900">Active Orders</h2>
               <div className="flex items-center gap-3">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
                     type="text"
                     placeholder="Search orders..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 pl-8 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Status</option>
                   {Object.entries(statusConfig).map(([key, config]) => (
@@ -406,18 +405,18 @@ export default function WorkflowDashboardPage() {
               return (
                 <div
                   key={order.id}
-                  className="p-4 hover:bg-gray-50 cursor-pointer"
+                  className="p-3 hover:bg-gray-50 cursor-pointer"
                   onClick={() => router.push(`/workflow/orders/${order.id}`)}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className={`p-2 rounded-lg ${config.bgColor}`}>
-                        <Icon className={`h-5 w-5 ${config.color}`} />
+                      <div className="flex-shrink-0 text-gray-400">
+                        <Icon className="h-4 w-4" />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
                           <p className="font-medium text-gray-900">{order.orderNumber}</p>
-                          <span className={`px-2 py-0.5 text-xs rounded-full ${config.bgColor} ${config.color}`}>
+                          <span className={`px-1.5 py-0.5 text-xs rounded ${config.bgColor} ${config.color}`}>
                             {config.label}
                           </span>
                         </div>
@@ -476,8 +475,8 @@ export default function WorkflowDashboardPage() {
             })}
 
             {filteredOrders.length === 0 && (
-              <div className="p-8 text-center">
-                <Package className="h-12 w-12 text-gray-300 mb-3" />
+              <div className="p-3 text-center">
+                <Package className="h-5 w-5 text-gray-300 mb-3" />
                 <p className="text-gray-500">No orders found</p>
               </div>
             )}
@@ -485,17 +484,16 @@ export default function WorkflowDashboardPage() {
         </div>
 
         {/* Recent Notifications */}
-        <div className="mt-6 bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-            <Bell className="h-5 w-5 text-gray-400" />
+        <div className="mt-3 bg-white rounded-lg border border-gray-200 p-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Recent Workflow Events
           </h2>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {recentEvents.length === 0 && <p className="text-sm text-gray-500">No events recorded yet.</p>}
             {recentEvents.map((event, index) => (
               <div key={index} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
-                <div className="mt-0.5 p-1 rounded-full bg-blue-100">
-                  <Activity className="h-3 w-3 text-blue-600" />
+                <div className="flex-shrink-0 text-gray-400">
+                  <Activity className="h-4 w-4" />
                 </div>
                 <div className="flex-1">
                   <p className="text-sm text-gray-900">{event.message}</p>

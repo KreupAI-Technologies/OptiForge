@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Download, AlertTriangle, Calendar, Package, DollarSign, TrendingUp, Clock } from 'lucide-react';
@@ -193,50 +194,52 @@ export default function MRPShortagePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading material shortages…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertTriangle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && shortages.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No material shortages found.
         </div>
       )}
       {/* Inline Header */}
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Material Shortages</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Material Shortages</h1>
             <p className="text-sm text-gray-500 mt-1">MRP - Critical material shortage analysis</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="destructive"
             onClick={() => {
               const criticalShortage = shortages.find(s => s.criticalityLevel === 'critical');
               if (criticalShortage) handleResolve(criticalShortage);
             }}
-            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors flex items-center gap-2"
           >
-            <AlertTriangle className="w-4 h-4" />
+            <AlertTriangle />
             <span>Resolve Critical</span>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={() =>
               exportToCsv(
                 'material-shortages',
@@ -245,73 +248,72 @@ export default function MRPShortagePage() {
                 ),
               )
             }
-            className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             <span>Export</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-xl p-3 border border-red-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">Total Shortages</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{totalShortages}</p>
+              <p className="text-sm font-medium text-gray-600">Total Shortages</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalShortages}</p>
             </div>
-            <div className="p-3 bg-red-200 rounded-lg">
-              <AlertTriangle className="w-6 h-6 text-red-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <AlertTriangle className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Critical Items</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{criticalShortages}</p>
+              <p className="text-sm font-medium text-gray-600">Critical Items</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{criticalShortages}</p>
             </div>
-            <div className="p-3 bg-orange-200 rounded-lg">
-              <Package className="w-6 h-6 text-orange-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Package className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Impact Value</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">₹{(totalImpactValue / 100000).toFixed(1)}L</p>
+              <p className="text-sm font-medium text-gray-600">Impact Value</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalImpactValue / 100000).toFixed(1)}L</p>
             </div>
-            <div className="p-3 bg-purple-200 rounded-lg">
-              <DollarSign className="w-6 h-6 text-purple-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <DollarSign className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Affected Work Orders</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{affectedWorkOrders}</p>
+              <p className="text-sm font-medium text-gray-600">Affected Work Orders</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{affectedWorkOrders}</p>
             </div>
-            <div className="p-3 bg-blue-200 rounded-lg">
-              <TrendingUp className="w-6 h-6 text-blue-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <TrendingUp className="h-4 w-4" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-2">
-          <AlertTriangle className="w-5 h-5 text-gray-400" />
+          <AlertTriangle className="w-4 h-4 text-gray-400" />
           <select
             value={filterCriticality}
             onChange={(e) => setFilterCriticality(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Criticality Levels</option>
             <option value="critical">Critical</option>
@@ -322,7 +324,7 @@ export default function MRPShortagePage() {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="pending-resolution">Pending Resolution</option>
@@ -336,18 +338,18 @@ export default function MRPShortagePage() {
       {/* Shortages List */}
       <div className="space-y-2">
         {filteredShortages.map((shortage) => (
-          <div key={shortage.id} className={`bg-white rounded-xl border-2 p-3 ${getCriticalityColor(shortage.criticalityLevel)}`}>
+          <div key={shortage.id} className={`bg-white rounded-lg border-2 p-3 ${getCriticalityColor(shortage.criticalityLevel)}`}>
             <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-2">
               {/* Left Section - Material Info */}
               <div className="flex-1">
                 <div className="flex items-start gap-3">
-                  <div className="p-2 bg-white rounded-lg">
-                    <AlertTriangle className="w-6 h-6 text-red-600" />
+                  <div className="flex-shrink-0 text-gray-400">
+                    <AlertTriangle className="h-4 w-4" />
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <h3 className="text-lg font-bold text-gray-900">{shortage.materialCode}</h3>
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${getCriticalityColor(shortage.criticalityLevel)}`}>
+                      <h3 className="text-sm font-semibold text-gray-900">{shortage.materialCode}</h3>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getCriticalityColor(shortage.criticalityLevel)}`}>
                         {shortage.criticalityLevel}
                       </span>
                     </div>
@@ -375,41 +377,41 @@ export default function MRPShortagePage() {
               </div>
 
               {/* Right Section - Timeline & Impact */}
-              <div className="lg:w-80 space-y-3">
+              <div className="lg:w-80 space-y-2">
                 <div className="flex items-center justify-between p-3 bg-white rounded-lg">
                   <div className="flex items-center gap-2">
                     <Clock className="w-4 h-4 text-gray-400" />
                     <span className="text-sm text-gray-600">Required in</span>
                   </div>
-                  <span className="text-sm font-bold text-gray-900">{shortage.daysUntilRequired} days</span>
+                  <span className="text-sm font-semibold text-gray-900">{shortage.daysUntilRequired} days</span>
                 </div>
                 <div className="flex items-center justify-between p-3 bg-white rounded-lg">
                   <div className="flex items-center gap-2">
                     <Calendar className="w-4 h-4 text-gray-400" />
                     <span className="text-sm text-gray-600">Required Date</span>
                   </div>
-                  <span className="text-sm font-bold text-gray-900">{shortage.requiredDate}</span>
+                  <span className="text-sm font-semibold text-gray-900">{shortage.requiredDate}</span>
                 </div>
                 <div className="flex items-center justify-between p-3 bg-white rounded-lg">
                   <div className="flex items-center gap-2">
                     <Package className="w-4 h-4 text-gray-400" />
                     <span className="text-sm text-gray-600">Affected WOs</span>
                   </div>
-                  <span className="text-sm font-bold text-gray-900">{shortage.affectedWOCount}</span>
+                  <span className="text-sm font-semibold text-gray-900">{shortage.affectedWOCount}</span>
                 </div>
                 <div className="flex items-center justify-between p-3 bg-white rounded-lg">
                   <div className="flex items-center gap-2">
                     <DollarSign className="w-4 h-4 text-gray-400" />
                     <span className="text-sm text-gray-600">Impact Value</span>
                   </div>
-                  <span className="text-sm font-bold text-gray-900">₹{(shortage.estimatedImpactValue ?? 0).toLocaleString()}</span>
+                  <span className="text-sm font-semibold text-gray-900">₹{(shortage.estimatedImpactValue ?? 0).toLocaleString()}</span>
                 </div>
               </div>
             </div>
 
             {/* Bottom Section - Action & Status */}
-            <div className="mt-4 pt-4 border-t border-gray-200">
-              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-3">
+            <div className="mt-3 pt-3 border-t border-gray-200">
+              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-2">
                 <div className="flex-1">
                   <p className="text-sm text-gray-600 mb-1">Suggested Action</p>
                   <p className="text-sm font-medium text-gray-900">{shortage.suggestedAction}</p>
@@ -426,29 +428,27 @@ export default function MRPShortagePage() {
 
               {/* Action Buttons */}
               <div className="flex flex-wrap gap-2">
-                <button
+                <Button
                   onClick={() => handleResolve(shortage)}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium flex items-center gap-2"
                 >
-                  <AlertTriangle className="w-4 h-4" />
+                  <AlertTriangle />
                   Resolve
-                </button>
+                </Button>
                 {shortage.criticalityLevel === 'critical' && (
-                  <button
+                  <Button
                     onClick={() => handleEmergencyPO(shortage)}
-                    className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors text-sm font-medium flex items-center gap-2"
                   >
-                    <Package className="w-4 h-4" />
+                    <Package />
                     Emergency PO
-                  </button>
+                  </Button>
                 )}
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => handleViewImpact(shortage)}
-                  className="px-4 py-2 bg-gray-100 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-200 transition-colors text-sm font-medium flex items-center gap-2"
                 >
-                  <TrendingUp className="w-4 h-4" />
+                  <TrendingUp />
                   View Impact
-                </button>
+                </Button>
               </div>
             </div>
           </div>

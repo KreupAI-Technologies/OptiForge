@@ -73,7 +73,7 @@ const TouchButton = React.forwardRef<HTMLButtonElement, TouchButtonProps>(
       >
         {loading ? (
           <>
-            <Loader2 className="w-5 h-5 animate-spin" />
+            <Loader2 className="w-4 h-4 animate-spin" />
             <span>Loading...</span>
           </>
         ) : (

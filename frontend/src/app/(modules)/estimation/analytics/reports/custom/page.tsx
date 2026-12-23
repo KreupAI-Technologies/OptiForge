@@ -1,8 +1,9 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, FileText, Download, Plus, X, Calendar, Filter } from 'lucide-react'
+import { ArrowLeft, Download, Plus, X } from 'lucide-react';
 import {
   estimationCategoryService,
   EstimationCategory,
@@ -181,7 +182,7 @@ export default function CustomReportPage() {
   }, {} as Record<string, typeof availableMetrics>)
 
   return (
-    <div className="w-full h-full flex flex-col bg-gray-50">
+    <div className="w-full h-full flex flex-col">
       <div className="flex-none bg-white border-b border-gray-200 px-3 py-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -189,43 +190,41 @@ export default function CustomReportPage() {
               onClick={handleBack}
               className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-4 h-4" />
               Back
             </button>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Generate Custom Report</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Generate Custom Report</h1>
               <p className="text-sm text-gray-500 mt-1">Select metrics, filters, and parameters for your custom report</p>
             </div>
           </div>
-          <button
+          <Button
             onClick={handleGenerate}
             disabled={generating}
-            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-60"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             {generating ? 'Generating…' : 'Generate Report'}
-          </button>
+          </Button>
         </div>
       </div>
 
       <div className="flex-1 overflow-auto p-3">
         {loadError && (
-          <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             {loadError}
           </div>
         )}
         {generateError && (
-          <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <div className="mb-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
             {generateError}
           </div>
         )}
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-2">
           {/* Left Column - Configuration */}
           <div className="col-span-2 space-y-3">
             {/* Basic Information */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <FileText className="w-5 h-5 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Report Information
               </h2>
 
@@ -239,7 +238,7 @@ export default function CustomReportPage() {
                     value={reportName}
                     onChange={(e) => setReportName(e.target.value)}
                     placeholder="e.g., Q4 2025 Performance Analysis"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -252,7 +251,7 @@ export default function CustomReportPage() {
                     onChange={(e) => setReportDescription(e.target.value)}
                     rows={2}
                     placeholder="Brief description of what this report covers"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -260,8 +259,7 @@ export default function CustomReportPage() {
 
             {/* Date Range */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-green-600" />
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Date Range
               </h2>
 
@@ -273,7 +271,7 @@ export default function CustomReportPage() {
                   <select
                     value={dateRange}
                     onChange={(e) => setDateRange(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="last-7-days">Last 7 Days</option>
                     <option value="last-30-days">Last 30 Days</option>
@@ -297,7 +295,7 @@ export default function CustomReportPage() {
                         type="date"
                         value={customStartDate}
                         onChange={(e) => setCustomStartDate(e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -308,7 +306,7 @@ export default function CustomReportPage() {
                         type="date"
                         value={customEndDate}
                         onChange={(e) => setCustomEndDate(e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -318,7 +316,7 @@ export default function CustomReportPage() {
 
             {/* Metrics Selection */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">
+              <h2 className="text-base font-semibold text-gray-900 mb-2">
                 Select Metrics <span className="text-red-500">*</span>
               </h2>
 
@@ -340,7 +338,7 @@ export default function CustomReportPage() {
                             type="checkbox"
                             checked={selectedMetrics.includes(metric.id)}
                             onChange={() => toggleMetric(metric.id)}
-                            className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                            className="w-4 h-4 text-blue-600 border-gray-300 rounded"
                           />
                           <span className="text-sm text-gray-900">{metric.name}</span>
                         </label>
@@ -353,8 +351,7 @@ export default function CustomReportPage() {
 
             {/* Filters */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <Filter className="w-5 h-5 text-purple-600" />
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Apply Filters
               </h2>
 
@@ -372,7 +369,7 @@ export default function CustomReportPage() {
                       type="checkbox"
                       checked={selectedFilters.includes(filter.id)}
                       onChange={() => toggleFilter(filter.id)}
-                      className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-2 focus:ring-purple-500 mt-0.5"
+                      className="w-4 h-4 text-purple-600 border-gray-300 rounded mt-0.5"
                     />
                     <div className="flex-1">
                       <span className="text-sm font-medium text-gray-900">{filter.name}</span>
@@ -387,7 +384,7 @@ export default function CustomReportPage() {
 
             {/* Group By */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">
+              <h2 className="text-base font-semibold text-gray-900 mb-2">
                 Group Results By
               </h2>
 
@@ -412,7 +409,7 @@ export default function CustomReportPage() {
           {/* Right Column - Preview & Options */}
           <div className="space-y-3">
             <div className="bg-white rounded-lg border border-gray-200 p-3 sticky top-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Output Options</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Output Options</h3>
 
               <div className="space-y-2">
                 <div>
@@ -422,7 +419,7 @@ export default function CustomReportPage() {
                   <select
                     value={outputFormat}
                     onChange={(e) => setOutputFormat(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="pdf">PDF</option>
                     <option value="excel">Excel</option>
@@ -437,7 +434,7 @@ export default function CustomReportPage() {
                       type="checkbox"
                       checked={includeCharts}
                       onChange={(e) => setIncludeCharts(e.target.checked)}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                      className="w-4 h-4 text-blue-600 border-gray-300 rounded"
                     />
                     <span className="text-sm text-gray-700">Include Charts & Visualizations</span>
                   </label>
@@ -446,15 +443,15 @@ export default function CustomReportPage() {
                       type="checkbox"
                       checked={includeRawData}
                       onChange={(e) => setIncludeRawData(e.target.checked)}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                      className="w-4 h-4 text-blue-600 border-gray-300 rounded"
                     />
                     <span className="text-sm text-gray-700">Include Raw Data Tables</span>
                   </label>
                 </div>
               </div>
 
-              <div className="mt-6 pt-6 border-t border-gray-200">
-                <h4 className="text-sm font-semibold text-gray-900 mb-3">Report Summary</h4>
+              <div className="mt-3 pt-3 border-t border-gray-200">
+                <h4 className="text-sm font-semibold text-gray-900 mb-2">Report Summary</h4>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-gray-600">Metrics Selected:</span>
@@ -476,8 +473,8 @@ export default function CustomReportPage() {
               </div>
 
               {selectedMetrics.length > 0 && (
-                <div className="mt-6 pt-6 border-t border-gray-200">
-                  <h4 className="text-sm font-semibold text-gray-900 mb-3">Selected Metrics</h4>
+                <div className="mt-3 pt-3 border-t border-gray-200">
+                  <h4 className="text-sm font-semibold text-gray-900 mb-2">Selected Metrics</h4>
                   <div className="space-y-1">
                     {selectedMetrics.map((metricId) => {
                       const metric = availableMetrics.find(m => m.id === metricId)
@@ -496,21 +493,20 @@ export default function CustomReportPage() {
         </div>
 
         {/* Action Buttons */}
-        <div className="flex justify-end gap-3 mt-6 pb-6">
-          <button
+        <div className="flex justify-end gap-3 mt-3 pb-3">
+          <Button
+            variant="outline"
             onClick={handleBack}
-            className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleGenerate}
             disabled={generating}
-            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-60"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             {generating ? 'Generating…' : 'Generate Report'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

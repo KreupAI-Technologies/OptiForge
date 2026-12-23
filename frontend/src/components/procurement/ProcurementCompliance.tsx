@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect, useCallback } from 'react';
 import { procurementPagesService } from '@/services/procurement-pages.service';
@@ -322,111 +324,112 @@ const ProcurementCompliance: React.FC<ProcurementComplianceProps> = () => {
   const handleTrainingCompliance = () => setModal({ type: 'training' });
 
   return (
-    <div className="p-6">
-      <div className="mb-3 bg-gradient-to-r from-green-600 to-blue-600 text-white p-3 rounded-lg shadow-lg">
+    <div className="p-3">
+      <div className="mb-2 p-3 rounded-lg bg-white border border-gray-200 text-gray-900">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <Shield className="h-8 w-8" />
+            <Shield className="h-5 w-5" />
             <div>
-              <h2 className="text-2xl font-bold">Procurement Compliance Management</h2>
-              <p className="text-blue-100">Ensure regulatory compliance and policy adherence</p>
+              <h2 className="text-base font-semibold">Procurement Compliance Management</h2>
+              <p className="text-gray-600">Ensure regulatory compliance and policy adherence</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <button
+            <Button
+              variant="ghost"
               onClick={handleRunAudit}
               disabled={recordsBusy}
-              className="flex items-center space-x-2 px-4 py-2 bg-white text-green-600 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               title="Create compliance record"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               <span>New Record</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
               onClick={handleViewViolations}
-              className="flex items-center space-x-2 px-4 py-2 bg-white text-red-600 rounded-lg hover:bg-gray-100 transition-colors"
+              className="text-red-700"
               title="View compliance violations"
             >
-              <AlertTriangle className="h-4 w-4" />
+              <AlertTriangle />
               <span>Violations</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
               onClick={handleGenerateReport}
-              className="flex items-center space-x-2 px-4 py-2 bg-white text-blue-600 rounded-lg hover:bg-gray-100 transition-colors"
               title="Generate compliance report (CSV)"
             >
-              <FileText className="h-4 w-4" />
+              <FileText />
               <span>Report</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
               onClick={handleSetPolicies}
-              className="flex items-center space-x-2 px-4 py-2 bg-white text-purple-600 rounded-lg hover:bg-gray-100 transition-colors"
               title="Add a compliance policy record"
             >
-              <Lock className="h-4 w-4" />
+              <Lock />
               <span>Policies</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
               onClick={handleMonitorCompliance}
-              className="flex items-center space-x-2 px-4 py-2 bg-white text-teal-600 rounded-lg hover:bg-gray-100 transition-colors"
               title="Real-time compliance monitoring"
             >
-              <Activity className="h-4 w-4" />
+              <Activity />
               <span>Monitor</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
               onClick={handleTrainingCompliance}
-              className="flex items-center space-x-2 px-4 py-2 bg-white text-emerald-600 rounded-lg hover:bg-gray-100 transition-colors"
               title="Compliance training"
             >
-              <Users className="h-4 w-4" />
+              <Users />
               <span>Training</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
               onClick={handleExport}
-              className="flex items-center space-x-2 px-4 py-2 bg-white text-gray-700 rounded-lg hover:bg-gray-100 transition-colors"
               title="Export compliance data (CSV)"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               <span>Export</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
               onClick={handleRefresh}
               disabled={recordsBusy}
-              className="flex items-center space-x-2 px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               title="Refresh compliance records"
             >
-              <RefreshCw className="h-4 w-4" />
-            </button>
-            <button
+              <RefreshCw />
+            </Button>
+            <Button
+              variant="ghost"
               onClick={handleSettings}
-              className="flex items-center space-x-2 px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors"
               title="Compliance settings"
             >
-              <Settings className="h-4 w-4" />
-            </button>
+              <Settings />
+            </Button>
           </div>
         </div>
       </div>
 
       {/* What needs attention, from compliance records and violations */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
         {[
           { label: 'Records past due', value: complianceMetrics.records?.overdue ?? 0, note: `${complianceMetrics.records?.open ?? 0} open records`, tone: 'text-red-600' },
           { label: 'Due in 30 days', value: complianceMetrics.records?.dueIn30 ?? 0, note: complianceMetrics.records?.nextDue ? `next: ${complianceMetrics.records.nextDue.requirement} in ${complianceMetrics.records.nextDue.daysLeft} d` : 'nothing scheduled', tone: 'text-amber-600' },
           { label: 'Open violations', value: complianceMetrics.openViolations, note: `${complianceMetrics.criticalViolations} high or critical`, tone: 'text-orange-600' },
           { label: 'Vendor details complete', value: scoreText, note: `${complianceMetrics.totalVendors} vendors checked`, tone: 'text-green-600' },
         ].map((c) => (
-          <div key={c.label} className="bg-white rounded-lg shadow p-3">
+          <div key={c.label} className="bg-white rounded-lg p-3">
             <div className="text-sm text-gray-600">{c.label}</div>
-            <div className={`text-2xl font-bold ${c.tone}`}>{c.value}</div>
+            <div className={`text-xl font-semibold ${c.tone}`}>{c.value}</div>
             <div className="text-xs text-gray-500">{c.note}</div>
           </div>
         ))}
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex gap-1 mb-3 border-b">
+      <div className="flex gap-1 mb-2 border-b">
         {['overview', 'requirements', 'audits', 'policies'].map((tab) => (
           <button
             key={tab}
@@ -444,68 +447,68 @@ const ProcurementCompliance: React.FC<ProcurementComplianceProps> = () => {
 
       {/* Overview Content */}
       {activeTab === 'overview' && (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {/* Compliance Score Cards */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-            <div className="bg-white rounded-lg shadow p-3">
+            <div className="bg-white rounded-lg p-3">
               <div className="flex items-center justify-between mb-2">
-                <Shield className="h-8 w-8 text-green-500" />
+                <Shield className="h-5 w-5 text-green-500" />
               </div>
-              <p className="text-2xl font-bold">{scoreText}</p>
+              <p className="text-xl font-semibold">{scoreText}</p>
               <p className="text-sm text-gray-600">Vendor checks met</p>
             </div>
 
-            <div className="bg-white rounded-lg shadow p-3">
+            <div className="bg-white rounded-lg p-3">
               <div className="flex items-center justify-between mb-2">
-                <CheckCircle className="h-8 w-8 text-blue-500" />
+                <CheckCircle className="h-5 w-5 text-blue-500" />
                 <span className="text-sm text-blue-600">{complianceMetrics.compliant}/{complianceMetrics.totalRequirements}</span>
               </div>
-              <p className="text-2xl font-bold">{complianceMetrics.compliant}</p>
+              <p className="text-xl font-semibold">{complianceMetrics.compliant}</p>
               <p className="text-sm text-gray-600">Compliant Items</p>
             </div>
 
-            <div className="bg-white rounded-lg shadow p-3">
+            <div className="bg-white rounded-lg p-3">
               <div className="flex items-center justify-between mb-2">
-                <AlertTriangle className="h-8 w-8 text-yellow-500" />
+                <AlertTriangle className="h-5 w-5 text-yellow-500" />
                 <span className="text-sm text-yellow-600">Action needed</span>
               </div>
-              <p className="text-2xl font-bold">{complianceMetrics.nonCompliant}</p>
+              <p className="text-xl font-semibold">{complianceMetrics.nonCompliant}</p>
               <p className="text-sm text-gray-600">Non-Compliant</p>
             </div>
 
-            <div className="bg-white rounded-lg shadow p-3">
+            <div className="bg-white rounded-lg p-3">
               <div className="flex items-center justify-between mb-2">
-                <Award className="h-8 w-8 text-purple-500" />
+                <Award className="h-5 w-5 text-purple-500" />
                 <span className="text-sm text-purple-600">{complianceMetrics.pending} partly met</span>
               </div>
-              <p className="text-2xl font-bold">{complianceMetrics.openViolations}</p>
+              <p className="text-xl font-semibold">{complianceMetrics.openViolations}</p>
               <p className="text-sm text-gray-600">Open Violations</p>
             </div>
           </div>
 
           {/* Compliance Requirements Table */}
-          <div className="bg-white rounded-lg shadow p-3">
-            <h3 className="text-lg font-semibold mb-2">Compliance Requirements Status</h3>
+          <div className="bg-white rounded-lg p-3">
+            <h3 className="text-sm font-semibold mb-2">Compliance Requirements Status</h3>
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <DataGrid emptyText={null}>
                 <thead>
-                  <tr className="border-b">
-                    <th className="text-left py-2">Requirement</th>
-                    <th className="text-left py-2">Category</th>
-                    <th className="text-left py-2">Status</th>
-                    <th className="text-left py-2">Score</th>
-                    <th className="text-left py-2">Next Review</th>
-                    <th className="text-left py-2">Owner</th>
-                    <th className="text-left py-2">Actions</th>
+                  <tr>
+                    <th>Requirement</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Score</th>
+                    <th>Next Review</th>
+                    <th>Owner</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {complianceRequirements.map((req) => (
-                    <tr key={req.id} className="border-b hover:bg-gray-50">
-                      <td className="py-2">{req.requirement}</td>
-                      <td className="py-2">{req.category}</td>
-                      <td className="py-2">
-                        <span className={`px-2 py-1 rounded-full text-xs ${
+                    <tr key={req.id}>
+                      <td>{req.requirement}</td>
+                      <td>{req.category}</td>
+                      <td>
+                        <span className={`px-1.5 py-0.5 rounded text-xs ${
                           req.status === 'compliant' ? 'bg-green-100 text-green-800' :
                           req.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
                           'bg-red-100 text-red-800'
@@ -513,30 +516,31 @@ const ProcurementCompliance: React.FC<ProcurementComplianceProps> = () => {
                           {(req.status ?? '').toUpperCase()}
                         </span>
                       </td>
-                      <td className="py-2">{req.score}%</td>
-                      <td className="py-2">{req.nextReview}</td>
-                      <td className="py-2">{req.owner}</td>
-                      <td className="py-2">
-                        <button
+                      <td>{req.score}%</td>
+                      <td>{req.nextReview}</td>
+                      <td>{req.owner}</td>
+                      <td>
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => handleViewRequirement(req)}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm transition-colors"
                           title="View requirement detail"
                         >
-                          <Eye className="h-4 w-4 text-gray-600" />
+                          <Eye />
                           <span className="text-gray-700">View</span>
-                        </button>
+                        </Button>
                       </td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
 
           {/* Compliance Records (live from domain backend) */}
-          <div className="bg-white rounded-lg shadow p-3">
+          <div className="bg-white rounded-lg p-3">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-semibold">
+              <h3 className="text-sm font-semibold">
                 Compliance Records ({complianceRecords.length})
               </h3>
               {recordsBusy && <span className="text-sm text-gray-500">Loading…</span>}
@@ -547,34 +551,34 @@ const ProcurementCompliance: React.FC<ProcurementComplianceProps> = () => {
               </div>
             )}
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <DataGrid>
                 <thead>
-                  <tr className="border-b">
-                    <th className="text-left py-2">Requirement</th>
-                    <th className="text-left py-2">Status</th>
-                    <th className="text-left py-2">Due Date</th>
-                    <th className="text-left py-2">Completed</th>
+                  <tr>
+                    <th>Requirement</th>
+                    <th>Status</th>
+                    <th>Due Date</th>
+                    <th>Completed</th>
                   </tr>
                 </thead>
                 <tbody>
                   {complianceRecords.length === 0 && !recordsBusy ? (
                     <tr>
-                      <td colSpan={4} className="py-3 text-sm text-gray-500">
+                      <td colSpan={4} className="text-gray-500">
                         No compliance records yet. Use “New Record” to add one.
                       </td>
                     </tr>
                   ) : (
                     complianceRecords.map((rec) => (
-                      <tr key={rec.id} className="border-b hover:bg-gray-50">
-                        <td className="py-2">{rec.requirement}</td>
-                        <td className="py-2">{rec.status}</td>
-                        <td className="py-2">{rec.dueDate ?? '—'}</td>
-                        <td className="py-2">{rec.completedDate ?? '—'}</td>
+                      <tr key={rec.id}>
+                        <td>{rec.requirement}</td>
+                        <td>{rec.status}</td>
+                        <td>{rec.dueDate ?? '—'}</td>
+                        <td>{rec.completedDate ?? '—'}</td>
                       </tr>
                     ))
                   )}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
         </div>
@@ -592,7 +596,7 @@ const ProcurementCompliance: React.FC<ProcurementComplianceProps> = () => {
     let title = '';
     let body: React.ReactNode = null;
     let footer: React.ReactNode = (
-      <button onClick={closeModal} className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">Close</button>
+      <Button variant="outline" onClick={closeModal}>Close</Button>
     );
 
     if (modal.type === 'violations') {
@@ -601,47 +605,47 @@ const ProcurementCompliance: React.FC<ProcurementComplianceProps> = () => {
         <p className="text-sm text-gray-500">No violations recorded.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <DataGrid emptyText={null}>
             <thead>
-              <tr className="border-b text-left text-gray-600">
-                <th className="py-2 pr-3">Date</th>
-                <th className="py-2 pr-3">Category</th>
-                <th className="py-2 pr-3">Severity</th>
-                <th className="py-2 pr-3">Description</th>
-                <th className="py-2 pr-3">Status</th>
-                <th className="py-2 pr-3">Due</th>
+              <tr className="text-gray-600">
+                <th className="pr-3">Date</th>
+                <th className="pr-3">Category</th>
+                <th className="pr-3">Severity</th>
+                <th className="pr-3">Description</th>
+                <th className="pr-3">Status</th>
+                <th className="pr-3">Due</th>
               </tr>
             </thead>
             <tbody>
               {violationsData.map((v) => (
-                <tr key={v.id} className="border-b hover:bg-gray-50">
-                  <td className="py-2 pr-3">{v.date}</td>
-                  <td className="py-2 pr-3">{v.category}</td>
-                  <td className="py-2 pr-3">{v.severity}</td>
-                  <td className="py-2 pr-3">{v.description}</td>
-                  <td className="py-2 pr-3">{v.status}</td>
-                  <td className="py-2 pr-3">{v.dueDate}</td>
+                <tr key={v.id}>
+                  <td className="pr-3">{v.date}</td>
+                  <td className="pr-3">{v.category}</td>
+                  <td className="pr-3">{v.severity}</td>
+                  <td className="pr-3">{v.description}</td>
+                  <td className="pr-3">{v.status}</td>
+                  <td className="pr-3">{v.dueDate}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       );
       footer = (
         <div className="flex gap-2">
           {violationsData.length > 0 && (
-            <button onClick={() => downloadCsv('compliance-violations.csv', violationsData as unknown as Array<Record<string, unknown>>)} className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 flex items-center gap-2">
-              <Download className="w-4 h-4" /> Export CSV
-            </button>
+            <Button variant="outline" onClick={() => downloadCsv('compliance-violations.csv', violationsData as unknown as Array<Record<string, unknown>>)}>
+              <Download /> Export CSV
+            </Button>
           )}
-          <button onClick={closeModal} className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">Close</button>
+          <Button variant="outline" onClick={closeModal}>Close</Button>
         </div>
       );
     } else if (modal.type === 'requirement') {
       const r = modal.req;
       title = `Requirement — ${r.requirement}`;
       body = (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2 text-sm">
           <div><span className="text-gray-500">Category:</span> <span className="font-medium">{r.category}</span></div>
           <div><span className="text-gray-500">Status:</span> <span className="font-medium">{r.status}</span></div>
           <div><span className="text-gray-500">Score:</span> <span className="font-medium">{r.score}%</span></div>
@@ -654,12 +658,12 @@ const ProcurementCompliance: React.FC<ProcurementComplianceProps> = () => {
     } else if (modal.type === 'monitor') {
       title = 'Real-Time Compliance Monitoring';
       body = (
-        <div className="space-y-3 text-sm">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <div className="bg-gray-50 rounded-lg p-3"><div className="text-gray-500">Vendor checks met</div><div className="text-2xl font-bold">{scoreText}</div></div>
-            <div className="bg-gray-50 rounded-lg p-3"><div className="text-gray-500">Compliant</div><div className="text-2xl font-bold">{complianceMetrics.compliant}</div></div>
-            <div className="bg-gray-50 rounded-lg p-3"><div className="text-gray-500">Non-Compliant</div><div className="text-2xl font-bold">{complianceMetrics.nonCompliant}</div></div>
-            <div className="bg-gray-50 rounded-lg p-3"><div className="text-gray-500">Pending</div><div className="text-2xl font-bold">{complianceMetrics.pending}</div></div>
+        <div className="space-y-2 text-sm">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+            <div className="bg-gray-50 rounded-lg p-3"><div className="text-gray-500">Vendor checks met</div><div className="text-xl font-semibold">{scoreText}</div></div>
+            <div className="bg-gray-50 rounded-lg p-3"><div className="text-gray-500">Compliant</div><div className="text-xl font-semibold">{complianceMetrics.compliant}</div></div>
+            <div className="bg-gray-50 rounded-lg p-3"><div className="text-gray-500">Non-Compliant</div><div className="text-xl font-semibold">{complianceMetrics.nonCompliant}</div></div>
+            <div className="bg-gray-50 rounded-lg p-3"><div className="text-gray-500">Pending</div><div className="text-xl font-semibold">{complianceMetrics.pending}</div></div>
           </div>
           <div>
             <div className="font-medium mb-1">Items needing attention</div>
@@ -679,7 +683,7 @@ const ProcurementCompliance: React.FC<ProcurementComplianceProps> = () => {
       title = 'Compliance Training';
       const owners = Array.from(new Set(complianceRequirements.map((r) => r.owner).filter(Boolean)));
       body = (
-        <div className="space-y-3 text-sm">
+        <div className="space-y-2 text-sm">
           <p className="text-gray-600">Training coverage derived from requirement owners.</p>
           {owners.length === 0 ? (
             <p className="text-gray-500">No owners assigned to requirements yet.</p>
@@ -719,16 +723,16 @@ const ProcurementCompliance: React.FC<ProcurementComplianceProps> = () => {
       );
       footer = (
         <div className="flex gap-2">
-          <button onClick={closeModal} className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">Cancel</button>
-          <button onClick={submitRecord} disabled={recordsBusy} className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700 disabled:opacity-50">
+          <Button variant="outline" onClick={closeModal}>Cancel</Button>
+          <Button onClick={submitRecord} disabled={recordsBusy}>
             {recordsBusy ? 'Saving…' : 'Add Record'}
-          </button>
+          </Button>
         </div>
       );
     } else if (modal.type === 'settings') {
       title = 'Compliance Settings';
       body = (
-        <div className="space-y-3 text-sm">
+        <div className="space-y-2 text-sm">
           <p className="text-gray-700">
             Vendor checks come from each vendor&apos;s master record (GSTIN, PAN, bank details, approval, ISO 9001). Add
             other obligations, such as insurance certificates or audits, as compliance records with a due date; past-due
@@ -763,23 +767,23 @@ const ProcurementCompliance: React.FC<ProcurementComplianceProps> = () => {
       );
       footer = (
         <div className="flex gap-2">
-          <button onClick={closeModal} className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">Cancel</button>
-          <button onClick={submitPolicy} disabled={recordsBusy} className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm hover:bg-purple-700 disabled:opacity-50">
+          <Button variant="outline" onClick={closeModal}>Cancel</Button>
+          <Button onClick={submitPolicy} disabled={recordsBusy}>
             {recordsBusy ? 'Saving…' : 'Add Policy'}
-          </button>
+          </Button>
         </div>
       );
     }
 
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={closeModal}>
-        <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-          <div className="flex items-center justify-between px-5 py-3 border-b">
-            <h3 className="text-lg font-semibold">{title}</h3>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={closeModal}>
+        <div className="bg-white rounded-lg w-full max-w-3xl max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+          <div className="flex items-center justify-between px-3 py-2 border-b">
+            <h3 className="text-sm font-semibold">{title}</h3>
             <button onClick={closeModal} className="text-gray-400 hover:text-gray-600 text-xl leading-none">×</button>
           </div>
-          <div className="px-5 py-4">{body}</div>
-          <div className="px-5 py-3 border-t flex justify-end">{footer}</div>
+          <div className="px-3 py-3">{body}</div>
+          <div className="px-3 py-2 border-t flex justify-end">{footer}</div>
         </div>
       </div>
     );

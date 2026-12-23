@@ -1,25 +1,24 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState } from 'react'
 import {
   TrendingUp,
   TrendingDown,
   Award,
-  Star,
   Truck,
   DollarSign,
   CheckCircle,
   Shield,
   Download,
   AlertTriangle,
-  ThumbsUp,
-  ThumbsDown,
   Activity,
   ArrowUp,
   ArrowDown,
   RefreshCw,
   Eye,
-} from 'lucide-react'
+} from 'lucide-react';
 import {
   LineChart,
   Line,
@@ -132,11 +131,11 @@ export default function VendorPerformancePage() {
   const spendChange = stats && stats.previousSpend ? Math.round(((stats.totalSpend - stats.previousSpend) / stats.previousSpend) * 1000) / 10 : null
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Vendor Performance Dashboard</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Vendor Performance Dashboard</h1>
           <p className="text-gray-500 mt-1">
             Evaluations, purchase orders, goods receipts and inspections this {PERIOD_LABEL[selectedPeriod]}, compared with the previous {PERIOD_LABEL[selectedPeriod]}
           </p>
@@ -145,7 +144,7 @@ export default function VendorPerformancePage() {
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All categories</option>
             {(data?.categories ?? []).map((c) => (
@@ -155,21 +154,21 @@ export default function VendorPerformancePage() {
           <select
             value={selectedPeriod}
             onChange={(e) => setSelectedPeriod(e.target.value as PerformancePeriod)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="month">This Month</option>
             <option value="quarter">This Quarter</option>
             <option value="year">This Year</option>
           </select>
-          <button
+          <Button
+            variant="outline"
             onClick={overview.retry}
             disabled={overview.loading}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2 disabled:opacity-60"
           >
             <RefreshCw className={`h-4 w-4 ${overview.loading ? 'animate-spin' : ''}`} />
             Refresh
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() =>
               exportToCsv(`vendor-performance-${selectedPeriod}-${new Date().toISOString().slice(0, 10)}`, vendorMetrics, [
                 { key: 'vendorCode', label: 'Vendor Code' },
@@ -194,11 +193,10 @@ export default function VendorPerformancePage() {
               ])
             }
             disabled={vendorMetrics.length === 0}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-60"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             Export Report
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -221,13 +219,12 @@ export default function VendorPerformancePage() {
       <ContractHealth />
 
       {selectedVendorForScorecard && (
-        <div className="bg-blue-50/50 p-4 rounded-2xl border border-blue-100 space-y-3">
+        <div className="bg-blue-50/50 p-3 rounded-lg border border-blue-100 space-y-2">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold text-blue-900 flex items-center gap-2">
-              <Star className="h-5 w-5 text-blue-600" />
+            <h3 className="text-sm font-semibold text-blue-900 flex items-center gap-2">
               Scorecard: {vendorMetrics.find((v) => v.vendorId === selectedVendorForScorecard)?.vendorName}
             </h3>
-            <button onClick={() => setSelectedVendorForScorecard(null)} className="text-xs text-blue-600 hover:underline font-bold">
+            <button onClick={() => setSelectedVendorForScorecard(null)} className="text-xs text-blue-600 hover:underline font-semibold">
               Close Scorecard
             </button>
           </div>
@@ -239,63 +236,63 @@ export default function VendorPerformancePage() {
       <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Award className="h-8 w-8 text-indigo-500" />
+            <Award className="h-5 w-5 text-indigo-500" />
             <Change value={stats?.avgScoreChange ?? null} />
           </div>
-          <p className="text-2xl font-bold text-gray-900">{scoreText(stats?.avgScore ?? null)}</p>
+          <p className="text-xl font-semibold text-gray-900">{scoreText(stats?.avgScore ?? null)}</p>
           <p className="text-sm text-gray-500 mt-1">Avg evaluation score ({stats?.evaluated ?? 0} vendors)</p>
         </div>
 
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Truck className="h-8 w-8 text-blue-500" />
+            <Truck className="h-5 w-5 text-blue-500" />
             <Change value={stats?.onTimeChange ?? null} />
           </div>
-          <p className="text-2xl font-bold text-gray-900">{pctText(stats?.onTimeRate ?? null)}</p>
+          <p className="text-xl font-semibold text-gray-900">{pctText(stats?.onTimeRate ?? null)}</p>
           <p className="text-sm text-gray-500 mt-1">On-time receipts ({stats?.timedReceipts ?? 0} with a due date)</p>
         </div>
 
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Shield className="h-8 w-8 text-green-500" />
+            <Shield className="h-5 w-5 text-green-500" />
             <Change value={stats?.acceptanceChange ?? null} />
           </div>
-          <p className="text-2xl font-bold text-gray-900">{pctText(stats?.acceptanceRate ?? null)}</p>
+          <p className="text-xl font-semibold text-gray-900">{pctText(stats?.acceptanceRate ?? null)}</p>
           <p className="text-sm text-gray-500 mt-1">Accepted value of receipts</p>
         </div>
 
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="h-8 w-8 text-purple-500" />
+            <DollarSign className="h-5 w-5 text-purple-500" />
             <Change value={spendChange} unit="%" />
           </div>
-          <p className="text-2xl font-bold text-gray-900">{money(stats?.totalSpend ?? 0)}</p>
+          <p className="text-xl font-semibold text-gray-900">{money(stats?.totalSpend ?? 0)}</p>
           <p className="text-sm text-gray-500 mt-1">Committed spend ({stats?.orders ?? 0} POs)</p>
         </div>
 
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <AlertTriangle className="h-8 w-8 text-red-500" />
+            <AlertTriangle className="h-5 w-5 text-red-500" />
           </div>
-          <p className="text-2xl font-bold text-red-600">{stats?.highRiskVendors ?? 0}</p>
+          <p className="text-xl font-semibold text-red-600">{stats?.highRiskVendors ?? 0}</p>
           <p className="text-sm text-gray-500 mt-1">High risk (score below 65)</p>
         </div>
 
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="h-8 w-8 text-green-500" />
+            <TrendingUp className="h-5 w-5 text-green-500" />
           </div>
-          <p className="text-2xl font-bold text-green-600">{stats?.improvingVendors ?? 0}</p>
+          <p className="text-xl font-semibold text-green-600">{stats?.improvingVendors ?? 0}</p>
           <p className="text-sm text-gray-500 mt-1">Improving · {stats?.decliningVendors ?? 0} declining</p>
         </div>
       </div>
 
       {/* Evaluation trend */}
       <div className="bg-white rounded-lg border border-gray-200 p-3">
-        <h3 className="text-lg font-semibold text-gray-900">Evaluation Scores by Month</h3>
+        <h3 className="text-sm font-semibold text-gray-900">Evaluation Scores by Month</h3>
         <p className="text-xs text-gray-500 mb-2">Average sub-scores of the evaluations made each month (last 6 months)</p>
         {(data?.trend ?? []).every((m) => m.evaluations === 0) ? (
-          <p className="text-sm text-gray-500 py-10 text-center">No evaluations in the last 6 months.</p>
+          <p className="text-sm text-gray-500 py-6 text-center">No evaluations in the last 6 months.</p>
         ) : (
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={data?.trend ?? []}>
@@ -313,12 +310,12 @@ export default function VendorPerformancePage() {
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h3 className="text-lg font-semibold text-gray-900">Category Performance</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Category Performance</h3>
           <p className="text-xs text-gray-500 mb-2">Average latest evaluation score per vendor category</p>
           {(data?.categoryPerformance ?? []).length === 0 ? (
-            <p className="text-sm text-gray-500 py-10 text-center">No evaluated vendors.</p>
+            <p className="text-sm text-gray-500 py-6 text-center">No evaluated vendors.</p>
           ) : (
             <ResponsiveContainer width="100%" height={250}>
               <BarChart data={data?.categoryPerformance ?? []} layout="vertical">
@@ -337,10 +334,10 @@ export default function VendorPerformancePage() {
         </div>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h3 className="text-lg font-semibold text-gray-900">Delivery Performance</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Delivery Performance</h3>
           <p className="text-xs text-gray-500 mb-2">Goods receipts this {PERIOD_LABEL[selectedPeriod]} against the PO delivery date</p>
           {deliveryTotal === 0 ? (
-            <p className="text-sm text-gray-500 py-10 text-center">No receipts against a PO with a delivery date.</p>
+            <p className="text-sm text-gray-500 py-6 text-center">No receipts against a PO with a delivery date.</p>
           ) : (
             <ResponsiveContainer width="100%" height={250}>
               <PieChart>
@@ -360,58 +357,58 @@ export default function VendorPerformancePage() {
       {/* Vendor table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="px-3 py-2 bg-gray-50 border-b">
-          <h3 className="text-lg font-semibold text-gray-900">Vendor Scorecard</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Vendor Scorecard</h3>
           {stats?.avgLeadTime != null && <p className="text-xs text-gray-500">Average lead time {stats.avgLeadTime} days (PO date to receipt)</p>}
         </div>
         <div className="overflow-x-auto">
-          <table className="min-w-full">
-            <thead className="bg-gray-50">
+          <DataGrid emptyText={null}>
+            <thead>
               <tr>
                 {['Vendor', 'Overall', 'Quality', 'Delivery', 'Price', 'Responsiveness', 'Compliance', 'On-time', 'Accepted', 'Spend', 'Risk', 'Trend', 'Actions'].map((h, i) => (
-                  <th key={h} className={`px-3 py-2 text-xs font-medium text-gray-500 uppercase tracking-wider ${i === 0 ? 'text-left' : 'text-center'}`}>
+                  <th key={h} className={`px-3 py-2 text-xs font-medium text-gray-500 uppercase ${i === 0 ? 'text-left' : 'text-center'}`}>
                     {h}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {vendorMetrics.map((vendor) => (
-                <tr key={vendor.vendorId} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
-                    <div className="text-sm font-medium text-gray-900">{vendor.vendorName}</div>
+                <tr key={vendor.vendorId}>
+                  <td>
+                    <div className="font-medium text-gray-900">{vendor.vendorName}</div>
                     <div className="text-xs text-gray-500">
                       {vendor.vendorCode} • {vendor.category}
                       {vendor.evaluatedAt ? ` • evaluated ${vendor.evaluatedAt}` : ' • not evaluated'}
                     </div>
                   </td>
-                  <td className="px-3 py-2 text-center">
+                  <td className="text-center">
                     <div className={`inline-flex items-center justify-center w-14 h-14 rounded-full ${getScoreBgColor(vendor.overallScore)}`}>
-                      <span className={`text-lg font-bold ${getScoreColor(vendor.overallScore)}`}>{scoreText(vendor.overallScore)}</span>
+                      <span className={`text-base font-semibold ${getScoreColor(vendor.overallScore)}`}>{scoreText(vendor.overallScore)}</span>
                     </div>
                   </td>
                   {[vendor.qualityScore, vendor.deliveryScore, vendor.priceScore, vendor.serviceScore, vendor.complianceScore].map((s, i) => (
-                    <td key={i} className="px-3 py-2 text-center">
-                      <span className={`text-sm font-medium ${getScoreColor(s)}`}>{scoreText(s)}</span>
+                    <td key={i} className="text-center">
+                      <span className={`font-medium ${getScoreColor(s)}`}>{scoreText(s)}</span>
                     </td>
                   ))}
-                  <td className="px-3 py-2 text-center text-sm">
+                  <td className="text-center">
                     {pctText(vendor.onTimeDeliveryRate)}
                     <div className="text-xs text-gray-500">{vendor.receipts} receipt(s)</div>
                   </td>
-                  <td className="px-3 py-2 text-center text-sm">
+                  <td className="text-center">
                     {pctText(vendor.acceptanceRate)}
                     {vendor.defectRate !== null && <div className="text-xs text-gray-500">{vendor.defectRate}% defects</div>}
                   </td>
-                  <td className="px-3 py-2 text-center text-sm">
+                  <td className="text-center">
                     {money(vendor.totalSpend)}
                     <div className="text-xs text-gray-500">{vendor.orderVolume} PO(s)</div>
                   </td>
-                  <td className="px-3 py-2 text-center">
-                    <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${getRiskColor(vendor.riskLevel)}`}>
+                  <td className="text-center">
+                    <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded border ${getRiskColor(vendor.riskLevel)}`}>
                       {vendor.riskLevel ?? 'unassessed'}
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-center">
+                  <td className="text-center">
                     {vendor.trend ? (
                       <div className="flex items-center justify-center gap-1">
                         {getTrendIcon(vendor.trend)}
@@ -421,7 +418,7 @@ export default function VendorPerformancePage() {
                       <span className="text-xs text-gray-400">—</span>
                     )}
                   </td>
-                  <td className="px-3 py-2 text-center">
+                  <td className="text-center">
                     <button
                       onClick={() => setSelectedVendorForScorecard(vendor.vendorId)}
                       className={`p-2 rounded-lg transition-colors ${selectedVendorForScorecard === vendor.vendorId ? 'bg-blue-600 text-white' : 'text-blue-600 hover:bg-blue-50'}`}
@@ -433,29 +430,28 @@ export default function VendorPerformancePage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-            <ThumbsUp className="h-5 w-5 text-green-500" />
+          <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Top Performers
           </h3>
           {topVendors.length === 0 && <p className="text-sm text-gray-500">No evaluated vendors.</p>}
-          <div className="space-y-3">
+          <div className="space-y-2">
             {topVendors.map((vendor, index) => (
               <div key={vendor.vendorId} className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center font-bold text-sm">{index + 1}</div>
+                  <div className="w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center font-semibold text-sm">{index + 1}</div>
                   <div>
                     <p className="font-medium text-gray-900">{vendor.vendorName}</p>
                     <p className="text-xs text-gray-500">{vendor.category}</p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-lg font-bold text-green-600">{vendor.overallScore}</p>
+                  <p className="text-base font-semibold text-green-600">{vendor.overallScore}</p>
                   <p className="text-xs text-gray-500">Score</p>
                 </div>
               </div>
@@ -464,23 +460,22 @@ export default function VendorPerformancePage() {
         </div>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-            <ThumbsDown className="h-5 w-5 text-red-500" />
+          <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Needs Improvement
           </h3>
           {bottomVendors.length === 0 && <p className="text-sm text-gray-500">No other evaluated vendors.</p>}
-          <div className="space-y-3">
+          <div className="space-y-2">
             {bottomVendors.map((vendor, index) => (
               <div key={vendor.vendorId} className="flex items-center justify-between p-3 bg-red-50 rounded-lg">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-red-600 text-white rounded-full flex items-center justify-center font-bold text-sm">{index + 1}</div>
+                  <div className="w-8 h-8 bg-red-600 text-white rounded-full flex items-center justify-center font-semibold text-sm">{index + 1}</div>
                   <div>
                     <p className="font-medium text-gray-900">{vendor.vendorName}</p>
                     <p className="text-xs text-gray-500">{vendor.category}</p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-lg font-bold text-red-600">{vendor.overallScore}</p>
+                  <p className="text-base font-semibold text-red-600">{vendor.overallScore}</p>
                   <p className="text-xs text-gray-500">Score</p>
                 </div>
               </div>
@@ -490,10 +485,10 @@ export default function VendorPerformancePage() {
       </div>
 
       <div className="bg-white rounded-lg border border-gray-200 p-3">
-        <h3 className="text-lg font-semibold text-gray-900">Incoming Inspections by Vendor</h3>
+        <h3 className="text-sm font-semibold text-gray-900">Incoming Inspections by Vendor</h3>
         <p className="text-xs text-gray-500 mb-2">Inspections with a pass or fail result this {PERIOD_LABEL[selectedPeriod]}</p>
         {(data?.inspectionResults ?? []).length === 0 ? (
-          <p className="text-sm text-gray-500 py-10 text-center flex items-center justify-center gap-2">
+          <p className="text-sm text-gray-500 py-6 text-center flex items-center justify-center gap-2">
             <CheckCircle className="h-4 w-4" /> No completed inspections in this period.
           </p>
         ) : (

@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 import React, { ReactNode } from 'react';
 import { Download, Maximize2, RefreshCw, MoreVertical } from 'lucide-react';
 import { ChartSkeleton } from './LoadingState';
@@ -49,11 +50,11 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({
   const hasActions = actions.length > 0 || showDownload || showRefresh || showFullscreen;
 
   return (
-    <div className={`bg-white rounded-lg shadow-sm border border-gray-200 ${className}`}>
+    <div className={`bg-white rounded-lg border border-gray-200 ${className}`}>
       {/* Header */}
       <div className="flex items-start justify-between p-3 border-b border-gray-200">
         <div className="flex-1">
-          <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+          <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
           {description && (
             <p className="mt-1 text-sm text-gray-600">{description}</p>
           )}
@@ -63,48 +64,52 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({
           <div className="flex items-center gap-2 ml-4">
             {/* Quick Actions */}
             {showRefresh && onRefresh && (
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={onRefresh}
                 disabled={loading}
-                className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 title="Refresh"
               >
                 <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-              </button>
+              </Button>
             )}
 
             {showDownload && onDownload && (
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={onDownload}
                 disabled={loading}
-                className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 title="Download"
               >
-                <Download className="w-4 h-4" />
-              </button>
+                <Download />
+              </Button>
             )}
 
             {showFullscreen && onFullscreen && (
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={onFullscreen}
                 disabled={loading}
-                className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 title="Fullscreen"
               >
-                <Maximize2 className="w-4 h-4" />
-              </button>
+                <Maximize2 />
+              </Button>
             )}
 
             {/* More Actions Menu */}
             {actions.length > 0 && (
               <div className="relative">
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => setShowMenu(!showMenu)}
-                  className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
                   title="More actions"
                 >
-                  <MoreVertical className="w-4 h-4" />
-                </button>
+                  <MoreVertical />
+                </Button>
 
                 {showMenu && (
                   <>
@@ -115,21 +120,22 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({
                     />
 
                     {/* Menu */}
-                    <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-20">
+                    <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-200 py-1 z-20">
                       {actions.map((action, index) => {
                         const Icon = action.icon;
                         return (
-                          <button
+                          <Button
+                            variant="ghost"
                             key={index}
                             onClick={() => {
                               action.onClick();
                               setShowMenu(false);
                             }}
-                            className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                            className="w-full"
                           >
                             {Icon && <Icon className="w-4 h-4" />}
                             {action.label}
-                          </button>
+                          </Button>
                         );
                       })}
                     </div>
@@ -142,25 +148,25 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({
       </div>
 
       {/* Content */}
-      <div className={`p-6 ${height}`}>
+      <div className={`p-3 ${height}`}>
         {loading ? (
           <ChartSkeleton height="h-full" />
         ) : error ? (
           <div className="flex items-center justify-center h-full">
             <div className="text-center">
-              <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-3">
-                <span className="text-2xl">⚠️</span>
+              <div className="w-12 h-12 rounded-full flex items-center justify-center mb-2 px-3 py-2 bg-white border border-gray-200">
+                <span className="text-xl">⚠️</span>
               </div>
-              <h4 className="text-lg font-semibold text-gray-900 mb-1">Error loading chart</h4>
+              <h4 className="text-sm font-semibold text-gray-900 mb-1">Error loading chart</h4>
               <p className="text-sm text-gray-600">{error}</p>
               {showRefresh && onRefresh && (
-                <button
+                <Button
                   onClick={onRefresh}
-                  className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
+                  className="mt-3"
                 >
-                  <RefreshCw className="w-4 h-4" />
+                  <RefreshCw />
                   Try Again
-                </button>
+                </Button>
               )}
             </div>
           </div>

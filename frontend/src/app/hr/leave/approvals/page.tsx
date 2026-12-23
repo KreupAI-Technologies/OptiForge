@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
-import { CheckCircle, XCircle, Search, Filter, X, Calendar, AlertCircle, User, FileText, Clock } from 'lucide-react';
+import { CheckCircle, XCircle, Search, Filter, X, Calendar, AlertCircle, User, Clock } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { LeaveTransaction } from '@/data/hr/leave-balances';
 import { LeaveService, isLeaveAwaitingDecision } from '@/services/leave.service';
@@ -19,7 +20,7 @@ const mapToTransaction = (a: any): LeaveTransaction => ({
   employeeName: a.employeeName ?? a.employee?.fullName ?? '',
   leaveTypeCode: a.leaveTypeCode ?? a.leaveType?.code ?? '',
   leaveTypeName: a.leaveTypeName ?? a.leaveType?.name ?? '',
-  leaveTypeIcon: '📅',
+  leaveTypeIcon: '',
   fromDate: toDateStr(a.startDate ?? a.fromDate),
   toDate: toDateStr(a.endDate ?? a.toDate),
   days: Number(a.totalDays ?? a.days ?? 0),
@@ -118,7 +119,7 @@ export default function LeaveApprovalsPage() {
               setSelectedApplications(new Set());
             }
           }}
-          className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+          className="w-4 h-4 text-blue-600 rounded"
         />
       ),
       accessor: 'id',
@@ -137,7 +138,7 @@ export default function LeaveApprovalsPage() {
             setSelectedApplications(newSet);
           }}
           onClick={(e) => e.stopPropagation()}
-          className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+          className="w-4 h-4 text-blue-600 rounded"
         />
       )
     },
@@ -148,7 +149,7 @@ export default function LeaveApprovalsPage() {
       sortable: false,
       render: (value) => isUrgent(value) ? (
         <div className="flex items-center justify-center">
-          <AlertCircle className="w-5 h-5 text-red-500" />
+          <AlertCircle className="w-4 h-4 text-red-500" />
         </div>
       ) : null
     },
@@ -159,8 +160,8 @@ export default function LeaveApprovalsPage() {
       sortable: true,
       render: (value, row) => (
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
-            <User className="w-5 h-5 text-blue-600" />
+          <div className="flex-shrink-0 text-gray-400">
+            <User className="h-4 w-4" />
           </div>
           <div>
             <div className="font-medium text-gray-900">{value}</div>
@@ -270,18 +271,19 @@ export default function LeaveApprovalsPage() {
           >
             View Details
           </button>
-          <button
-            className="inline-flex items-center gap-1 px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-medium transition-colors"
+          <Button
+            size="sm"
             onClick={(e) => {
               e.stopPropagation();
               handleApprove(row.id);
             }}
           >
-            <CheckCircle className="w-4 h-4" />
+            <CheckCircle />
             Approve
-          </button>
-          <button
-            className="inline-flex items-center gap-1 px-3 py-1.5 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm font-medium transition-colors"
+          </Button>
+          <Button
+            variant="destructive"
+            size="sm"
             onClick={(e) => {
               e.stopPropagation();
               setSelectedApplication(row);
@@ -289,9 +291,9 @@ export default function LeaveApprovalsPage() {
               setShowApprovalModal(true);
             }}
           >
-            <XCircle className="w-4 h-4" />
+            <XCircle />
             Reject
-          </button>
+          </Button>
         </div>
       )
     }
@@ -344,12 +346,12 @@ export default function LeaveApprovalsPage() {
   };
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <CheckCircle className="w-7 h-7 text-green-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
+            <CheckCircle className="w-4 h-4 text-green-600" />
             Leave Approvals
           </h1>
           <p className="text-gray-600 mt-1">Review and approve pending leave applications from your team</p>
@@ -357,25 +359,24 @@ export default function LeaveApprovalsPage() {
         {selectedApplications.size > 0 && (
           <div className="flex items-center gap-3">
             <span className="text-sm text-gray-600">{selectedApplications.size} selected</span>
-            <button
+            <Button
               onClick={handleBulkApprove}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
             >
-              <CheckCircle className="w-4 h-4" />
+              <CheckCircle />
               Approve Selected
-            </button>
+            </Button>
           </div>
         )}
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading pending applications…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="w-4 h-4" />
           {loadError}
         </div>
@@ -383,42 +384,42 @@ export default function LeaveApprovalsPage() {
 
       {/* Summary Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg border border-yellow-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <div className="text-sm text-yellow-700 font-medium">Pending Approval</div>
-            <Clock className="w-5 h-5 text-yellow-600" />
+            <div className="text-sm text-gray-600 font-medium">Pending Approval</div>
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-3xl font-bold text-yellow-900">{pendingCount}</div>
-          <div className="text-xs text-yellow-600 mt-1">applications</div>
+          <div className="text-xl font-semibold text-gray-900">{pendingCount}</div>
+          <div className="text-xs text-gray-600 mt-1">applications</div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg border border-red-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <div className="text-sm text-red-700 font-medium">Urgent</div>
-            <AlertCircle className="w-5 h-5 text-red-600" />
+            <div className="text-sm text-gray-600 font-medium">Urgent</div>
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-3xl font-bold text-red-900">{urgentCount}</div>
-          <div className="text-xs text-red-600 mt-1">starting ≤ 2 days</div>
+          <div className="text-xl font-semibold text-gray-900">{urgentCount}</div>
+          <div className="text-xs text-gray-600 mt-1">starting ≤ 2 days</div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border border-blue-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <div className="text-sm text-blue-700 font-medium">Total Days</div>
-            <Calendar className="w-5 h-5 text-blue-600" />
+            <div className="text-sm text-gray-600 font-medium">Total Days</div>
+            <Calendar className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-3xl font-bold text-blue-900">{totalDays}</div>
-          <div className="text-xs text-blue-600 mt-1">if all approved</div>
+          <div className="text-xl font-semibold text-gray-900">{totalDays}</div>
+          <div className="text-xs text-gray-600 mt-1">if all approved</div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg border border-purple-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <div className="text-sm text-purple-700 font-medium">Team Members</div>
-            <User className="w-5 h-5 text-purple-600" />
+            <div className="text-sm text-gray-600 font-medium">Team Members</div>
+            <User className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-3xl font-bold text-purple-900">
+          <div className="text-xl font-semibold text-gray-900">
             {new Set(applications.map(a => a.employeeId)).size}
           </div>
-          <div className="text-xs text-purple-600 mt-1">requesting</div>
+          <div className="text-xs text-gray-600 mt-1">requesting</div>
         </div>
       </div>
 
@@ -426,13 +427,13 @@ export default function LeaveApprovalsPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-center gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search by employee name, application ID, or reason..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <button
@@ -444,7 +445,7 @@ export default function LeaveApprovalsPage() {
             <Filter className="w-4 h-4" />
             <span>Filters</span>
             {activeFilterCount > 0 && (
-              <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-blue-600 rounded-full">
+              <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-semibold text-white bg-blue-600 rounded-full">
                 {activeFilterCount}
               </span>
             )}
@@ -462,7 +463,7 @@ export default function LeaveApprovalsPage() {
 
         {/* Filter Panel */}
         {showFilters && (
-          <div className="mt-4 pt-4 border-t border-gray-200">
+          <div className="mt-3 pt-3 border-t border-gray-200">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Leave Type
@@ -470,7 +471,7 @@ export default function LeaveApprovalsPage() {
               <select
                 value={filterLeaveType}
                 onChange={(e) => setFilterLeaveType(e.target.value)}
-                className="w-full md:w-64 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full md:w-64 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Leave Types</option>
                 {leaveTypes.map(type => (
@@ -502,11 +503,10 @@ export default function LeaveApprovalsPage() {
 
       {/* Approval Modal */}
       {showApprovalModal && selectedApplication && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
           <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-gray-200 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                <FileText className="w-6 h-6 text-blue-600" />
+            <div className="p-3 border-b border-gray-200 flex items-center justify-between">
+              <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
                 {approvalAction === 'approve' ? 'Approve Leave Application' : 'Reject Leave Application'}
               </h2>
               <button
@@ -516,16 +516,16 @@ export default function LeaveApprovalsPage() {
                 }}
                 className="text-gray-400 hover:text-gray-600"
               >
-                <X className="w-6 h-6" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-6 space-y-3">
+            <div className="p-3 space-y-3">
               {/* Employee Info */}
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-12 h-12 rounded-full bg-blue-200 flex items-center justify-center">
-                    <User className="w-6 h-6 text-blue-700" />
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="flex-shrink-0 text-gray-400">
+                    <User className="h-4 w-4" />
                   </div>
                   <div>
                     <div className="font-semibold text-blue-900">{selectedApplication.employeeName}</div>
@@ -539,13 +539,13 @@ export default function LeaveApprovalsPage() {
                 <div>
                   <div className="text-xs text-gray-500 mb-1">Leave Type</div>
                   <div className="flex items-center gap-2">
-                    <span className="text-2xl">{selectedApplication.leaveTypeIcon}</span>
+                    <span className="text-xl">{selectedApplication.leaveTypeIcon}</span>
                     <span className="font-medium">{selectedApplication.leaveTypeName}</span>
                   </div>
                 </div>
                 <div>
                   <div className="text-xs text-gray-500 mb-1">Duration</div>
-                  <div className="font-semibold text-lg">{selectedApplication.days} day{selectedApplication.days !== 1 ? 's' : ''}</div>
+                  <div className="font-semibold text-base">{selectedApplication.days} day{selectedApplication.days !== 1 ? 's' : ''}</div>
                 </div>
                 <div>
                   <div className="text-xs text-gray-500 mb-1">From</div>
@@ -591,7 +591,7 @@ export default function LeaveApprovalsPage() {
                     value={rejectionReason}
                     onChange={(e) => setRejectionReason(e.target.value)}
                     rows={4}
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="Please provide a clear reason for rejection..."
                     required
                   />
@@ -604,7 +604,7 @@ export default function LeaveApprovalsPage() {
               {/* Urgent Warning */}
               {isUrgent(selectedApplication.fromDate) && (
                 <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start gap-2">
-                  <AlertCircle className="w-5 h-5 text-red-600 mt-0.5" />
+                  <AlertCircle className="w-4 h-4 text-red-600 mt-0.5" />
                   <div className="text-sm text-red-800">
                     <strong>Urgent:</strong> This leave starts within the next 2 days. Please process promptly.
                   </div>
@@ -612,29 +612,29 @@ export default function LeaveApprovalsPage() {
               )}
             </div>
 
-            <div className="p-6 border-t border-gray-200 flex items-center justify-end gap-3">
-              <button
+            <div className="p-3 border-t border-gray-200 flex items-center justify-end gap-3">
+              <Button
+                variant="outline"
                 onClick={() => {
                   setShowApprovalModal(false);
                   setRejectionReason('');
                 }}
-                className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
               >
                 Cancel
-              </button>
+              </Button>
               {approvalAction === 'approve' ? (
-                <button
+                <Button
                   onClick={() => {
                     handleApprove(selectedApplication.id);
                     setShowApprovalModal(false);
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
                 >
-                  <CheckCircle className="w-4 h-4" />
+                  <CheckCircle />
                   Approve Leave
-                </button>
+                </Button>
               ) : (
-                <button
+                <Button
+                  variant="destructive"
                   onClick={() => {
                     if (!rejectionReason.trim()) {
                       alert('Please provide a rejection reason');
@@ -644,11 +644,10 @@ export default function LeaveApprovalsPage() {
                     setShowApprovalModal(false);
                     setRejectionReason('');
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
                 >
-                  <XCircle className="w-4 h-4" />
+                  <XCircle />
                   Reject Leave
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -658,7 +657,7 @@ export default function LeaveApprovalsPage() {
       {/* Information Panel */}
       <div className="bg-green-50 border border-green-200 rounded-lg p-3">
         <h3 className="font-semibold text-green-900 mb-2 flex items-center gap-2">
-          <AlertCircle className="w-5 h-5" />
+          <AlertCircle className="w-4 h-4" />
           Approval Guidelines
         </h3>
         <ul className="text-sm text-green-800 space-y-1 ml-7">

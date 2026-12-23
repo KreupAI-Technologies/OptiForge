@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { MessageSquare, Search, Clock, CheckCircle, AlertCircle, Eye } from 'lucide-react';
@@ -146,85 +147,84 @@ export default function Page() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <MessageSquare className="h-6 w-6 text-orange-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
           Grievance Redressal System
         </h1>
         <p className="text-sm text-gray-600 mt-1">Employee grievance tracking and resolution management</p>
       </div>
 
       {loading && (
-        <div className="mb-3 text-sm text-gray-500">Loading grievances…</div>
+        <div className="mb-2 text-sm text-gray-500">Loading grievances…</div>
       )}
       {error && (
-        <div className="mb-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+        <div className="mb-2 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
           {error} — showing sample data.
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow-sm border border-blue-200 p-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-blue-600 uppercase tracking-wide">Total Grievances</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">{stats.total}</p>
+              <p className="text-xs font-semibold text-gray-600">Total Grievances</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
             </div>
-            <MessageSquare className="h-10 w-10 text-blue-600 opacity-60" />
+            <MessageSquare className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg shadow-sm border border-yellow-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-yellow-600 uppercase tracking-wide">Pending</p>
-              <p className="text-3xl font-bold text-yellow-900 mt-1">{stats.pending}</p>
+              <p className="text-xs font-semibold text-gray-600">Pending</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.pending}</p>
             </div>
-            <Clock className="h-10 w-10 text-yellow-600 opacity-60" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg shadow-sm border border-green-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-green-600 uppercase tracking-wide">Resolved</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">{stats.resolved}</p>
+              <p className="text-xs font-semibold text-gray-600">Resolved</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.resolved}</p>
             </div>
-            <CheckCircle className="h-10 w-10 text-green-600 opacity-60" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg shadow-sm border border-red-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-red-600 uppercase tracking-wide">Urgent</p>
-              <p className="text-3xl font-bold text-red-900 mt-1">{stats.urgent}</p>
+              <p className="text-xs font-semibold text-gray-600">Urgent</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.urgent}</p>
             </div>
-            <AlertCircle className="h-10 w-10 text-red-600 opacity-60" />
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div className="relative">
             <label className="block text-sm font-medium text-gray-700 mb-1">Search</label>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search grievance..."
-                className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Categories</option>
               <option value="discrimination">Discrimination</option>
               <option value="harassment">Harassment</option>
@@ -238,7 +238,7 @@ export default function Page() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-            <select value={selectedPriority} onChange={(e) => setSelectedPriority(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+            <select value={selectedPriority} onChange={(e) => setSelectedPriority(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Priority</option>
               <option value="low">Low</option>
               <option value="medium">Medium</option>
@@ -249,7 +249,7 @@ export default function Page() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Status</option>
               <option value="filed">Filed</option>
               <option value="under_review">Under Review</option>
@@ -264,12 +264,12 @@ export default function Page() {
 
       <div className="space-y-2">
         {filteredGrievances.map((grievance) => (
-          <div key={grievance.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={grievance.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-lg font-bold text-gray-900">{grievance.grievanceNumber}</h3>
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full border-2 ${categoryColors[grievance.category]}`}>
+                  <h3 className="text-sm font-semibold text-gray-900">{grievance.grievanceNumber}</h3>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded border-2 ${categoryColors[grievance.category]}`}>
                     {(grievance.category ?? '').replace(/([A-Z])/g, ' $1').toUpperCase()}
                   </span>
                   <span className={`px-2 py-1 text-xs font-medium rounded ${priorityColors[grievance.priority]}`}>
@@ -291,42 +291,42 @@ export default function Page() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
               <div className="bg-gray-50 rounded-lg p-3">
-                <p className="text-xs text-gray-600 uppercase font-medium mb-1">Filed Date</p>
-                <p className="text-sm font-bold text-gray-900">
+                <p className="text-xs text-gray-600 font-medium mb-1">Filed Date</p>
+                <p className="text-sm font-semibold text-gray-900">
                   {dateText(grievance.filedDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
               {grievance.targetResolutionDate && (
                 <div className="bg-gray-50 rounded-lg p-3">
-                  <p className="text-xs text-gray-600 uppercase font-medium mb-1">Target Resolution</p>
-                  <p className="text-sm font-bold text-gray-900">
+                  <p className="text-xs text-gray-600 font-medium mb-1">Target Resolution</p>
+                  <p className="text-sm font-semibold text-gray-900">
                     {dateText(grievance.targetResolutionDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
               )}
               {grievance.assignedTo && (
                 <div className="bg-gray-50 rounded-lg p-3">
-                  <p className="text-xs text-gray-600 uppercase font-medium mb-1">Assigned To</p>
-                  <p className="text-sm font-bold text-gray-900">{grievance.assignedTo}</p>
+                  <p className="text-xs text-gray-600 font-medium mb-1">Assigned To</p>
+                  <p className="text-sm font-semibold text-gray-900">{grievance.assignedTo}</p>
                 </div>
               )}
             </div>
 
             <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 mb-2">
-              <p className="text-xs text-orange-600 uppercase font-medium mb-1">Grievance Description</p>
+              <p className="text-xs text-orange-600 font-medium mb-1">Grievance Description</p>
               <p className="text-sm text-orange-900">{grievance.description}</p>
             </div>
 
             {grievance.witnesses && (grievance.witnesses ?? []).length > 0 && (
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2">
-                <p className="text-xs text-blue-600 uppercase font-medium mb-1">Witnesses</p>
+                <p className="text-xs text-blue-600 font-medium mb-1">Witnesses</p>
                 <p className="text-sm text-blue-900">{(grievance.witnesses ?? []).join(', ')}</p>
               </div>
             )}
 
             {grievance.resolutionDetails && (
               <div className="bg-green-50 border border-green-200 rounded-lg p-3 mb-2">
-                <p className="text-xs text-green-600 uppercase font-medium mb-1">Resolution Details</p>
+                <p className="text-xs text-green-600 font-medium mb-1">Resolution Details</p>
                 <p className="text-sm text-green-900">{grievance.resolutionDetails}</p>
                 {grievance.actualResolutionDate && (
                   <p className="text-xs text-green-700 mt-2">
@@ -349,33 +349,31 @@ export default function Page() {
 
             {grievance.remarks && (
               <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-2">
-                <p className="text-xs text-yellow-600 uppercase font-medium mb-1">Remarks</p>
+                <p className="text-xs text-yellow-600 font-medium mb-1">Remarks</p>
                 <p className="text-sm text-yellow-900">{grievance.remarks}</p>
               </div>
             )}
 
             <div className="flex items-center gap-2">
-              <button onClick={() => setDetailGrievance(grievance)} className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 text-sm font-medium flex items-center gap-2">
-                <Eye className="h-4 w-4" />
+              <Button onClick={() => setDetailGrievance(grievance)}>
+                <Eye />
                 View Full Details
-              </button>
+              </Button>
               {(grievance.status === 'filed' || grievance.status === 'under_review') && (
-                <button
+                <Button
                   onClick={() => handleGrievanceStatus(grievance.id, 'investigating')}
                   disabled={updatingId === grievance.id}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium disabled:opacity-50"
                 >
                   {updatingId === grievance.id ? 'Starting...' : 'Start Investigation'}
-                </button>
+                </Button>
               )}
               {grievance.status === 'investigating' && (
-                <button
+                <Button
                   onClick={() => handleGrievanceStatus(grievance.id, 'resolved')}
                   disabled={updatingId === grievance.id}
-                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-medium disabled:opacity-50"
                 >
                   {updatingId === grievance.id ? 'Updating...' : 'Mark as Resolved'}
-                </button>
+                </Button>
               )}
               <div className="flex items-center gap-2 ml-auto">
                 <span className={`text-xs ${grievance.evidenceProvided ? 'text-green-600' : 'text-gray-500'}`}>
@@ -388,13 +386,13 @@ export default function Page() {
       </div>
 
       {detailGrievance && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-lg font-bold text-gray-900">Grievance Details — {detailGrievance.grievanceNumber}</h2>
-              <button onClick={() => setDetailGrievance(null)} className="text-gray-500 hover:text-gray-700 text-xl font-bold">&times;</button>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto p-3">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-base font-semibold text-gray-900">Grievance Details — {detailGrievance.grievanceNumber}</h2>
+              <button onClick={() => setDetailGrievance(null)} className="text-gray-500 hover:text-gray-700 text-xl font-semibold">&times;</button>
             </div>
-            <div className="grid grid-cols-2 gap-3 text-sm mb-3">
+            <div className="grid grid-cols-2 gap-2 text-sm mb-2">
               <div><span className="text-gray-500">Employee:</span> <span className="font-medium text-gray-900">{detailGrievance.employeeName}</span></div>
               <div><span className="text-gray-500">Department:</span> <span className="font-medium text-gray-900">{detailGrievance.department}</span></div>
               <div><span className="text-gray-500">Category:</span> <span className="font-medium text-gray-900">{detailGrievance.category}</span></div>
@@ -408,36 +406,36 @@ export default function Page() {
               <div><span className="text-gray-500">Anonymous:</span> <span className="font-medium text-gray-900">{detailGrievance.isAnonymous ? 'Yes' : 'No'}</span></div>
               <div><span className="text-gray-500">Evidence Provided:</span> <span className="font-medium text-gray-900">{detailGrievance.evidenceProvided ? 'Yes' : 'No'}</span></div>
             </div>
-            <div className="bg-orange-50 rounded-lg p-3 border border-orange-200 mb-3">
-              <p className="text-xs text-orange-600 uppercase font-medium mb-1">Description</p>
+            <div className="bg-orange-50 rounded-lg p-3 border border-orange-200 mb-2">
+              <p className="text-xs text-orange-600 font-medium mb-1">Description</p>
               <p className="text-sm text-orange-900">{detailGrievance.description}</p>
             </div>
             {detailGrievance.witnesses && (detailGrievance.witnesses ?? []).length > 0 && (
-              <div className="bg-blue-50 rounded-lg p-3 border border-blue-200 mb-3">
-                <p className="text-xs text-blue-600 uppercase font-medium mb-1">Witnesses</p>
+              <div className="bg-blue-50 rounded-lg p-3 border border-blue-200 mb-2">
+                <p className="text-xs text-blue-600 font-medium mb-1">Witnesses</p>
                 <p className="text-sm text-blue-900">{(detailGrievance.witnesses ?? []).join(', ')}</p>
               </div>
             )}
             {detailGrievance.resolutionDetails && (
-              <div className="bg-green-50 rounded-lg p-3 border border-green-200 mb-3">
-                <p className="text-xs text-green-600 uppercase font-medium mb-1">Resolution Details</p>
+              <div className="bg-green-50 rounded-lg p-3 border border-green-200 mb-2">
+                <p className="text-xs text-green-600 font-medium mb-1">Resolution Details</p>
                 <p className="text-sm text-green-900">{detailGrievance.resolutionDetails}</p>
               </div>
             )}
             {detailGrievance.employeeSatisfaction && (
-              <div className="bg-gray-50 rounded-lg p-3 border border-gray-200 mb-3">
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Employee Satisfaction</p>
-                <p className="text-sm font-bold text-gray-900">{(detailGrievance.employeeSatisfaction ?? '').toUpperCase()}</p>
+              <div className="bg-gray-50 rounded-lg p-3 border border-gray-200 mb-2">
+                <p className="text-xs text-gray-500 font-medium mb-1">Employee Satisfaction</p>
+                <p className="text-sm font-semibold text-gray-900">{(detailGrievance.employeeSatisfaction ?? '').toUpperCase()}</p>
               </div>
             )}
             {detailGrievance.remarks && (
-              <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200 mb-3">
-                <p className="text-xs text-yellow-600 uppercase font-medium mb-1">Remarks</p>
+              <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200 mb-2">
+                <p className="text-xs text-yellow-600 font-medium mb-1">Remarks</p>
                 <p className="text-sm text-yellow-900">{detailGrievance.remarks}</p>
               </div>
             )}
-            <div className="flex justify-end mt-4">
-              <button onClick={() => setDetailGrievance(null)} className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm font-medium">Close</button>
+            <div className="flex justify-end mt-3">
+              <Button variant="outline" onClick={() => setDetailGrievance(null)}>Close</Button>
             </div>
           </div>
         </div>

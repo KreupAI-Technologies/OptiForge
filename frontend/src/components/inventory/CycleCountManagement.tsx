@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import { inventoryService, type CycleCountSummary } from '@/services/InventoryService';
 import { LiveTabShell, StatCard, useLoader } from '@/components/ui/LiveTabShell';
 
@@ -21,39 +22,39 @@ export default function CycleCountManagement() {
       emptyText="No cycle counts yet."
       onRetry={retry}
     >
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         <StatCard label="Scheduled" value={rows.filter((r) => r.status === 'scheduled').length} />
         <StatCard label="In progress" value={rows.filter((r) => r.status === 'in-progress').length} tone="text-blue-600" />
         <StatCard label="Finished" value={done.length} tone="text-green-600" />
         <StatCard label="Average accuracy" value={done.length ? `${accuracy}%` : '—'} tone="text-purple-600" />
       </div>
-      <div className="overflow-x-auto rounded-lg bg-white shadow-sm">
-        <table className="min-w-full text-sm">
-          <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
+      <div className="overflow-x-auto rounded-lg bg-white">
+        <DataGrid>
+          <thead className="text-gray-500">
             <tr>
-              <th className="px-3 py-2">Count</th>
-              <th className="px-3 py-2">Warehouse</th>
-              <th className="px-3 py-2">Type</th>
-              <th className="px-3 py-2">Scheduled</th>
-              <th className="px-3 py-2 text-right">Counted</th>
-              <th className="px-3 py-2 text-right">Variances</th>
-              <th className="px-3 py-2">Status</th>
+              <th>Count</th>
+              <th>Warehouse</th>
+              <th>Type</th>
+              <th>Scheduled</th>
+              <th className="text-right">Counted</th>
+              <th className="text-right">Variances</th>
+              <th>Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody>
             {rows.map((r) => (
               <tr key={r.id}>
-                <td className="px-3 py-2 font-medium">{r.countNumber}</td>
-                <td className="px-3 py-2">{r.warehouse}{r.zone ? ` · ${r.zone}` : ''}</td>
-                <td className="px-3 py-2">{r.countType}</td>
-                <td className="px-3 py-2">{r.scheduledDate?.slice(0, 10) || '—'}</td>
-                <td className="px-3 py-2 text-right">{r.itemsCounted}/{r.itemsToCount}</td>
+                <td className="font-medium">{r.countNumber}</td>
+                <td>{r.warehouse}{r.zone ? ` · ${r.zone}` : ''}</td>
+                <td>{r.countType}</td>
+                <td>{r.scheduledDate?.slice(0, 10) || '—'}</td>
+                <td className="text-right">{r.itemsCounted}/{r.itemsToCount}</td>
                 <td className={`px-3 py-2 text-right ${r.variancesFound ? 'text-red-600' : ''}`}>{r.variancesFound}</td>
-                <td className="px-3 py-2 capitalize">{(r.status ?? '').replace('-', ' ')}</td>
+                <td className="capitalize">{(r.status ?? '').replace('-', ' ')}</td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
     </LiveTabShell>
   );

@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   Box, Plus, Search, Edit2, Trash2, CheckCircle2,
@@ -182,7 +184,7 @@ export default function CabinetTypeMaster() {
     const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
-      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
         <Icon className="h-3 w-3" />
         {status}
       </span>
@@ -199,14 +201,14 @@ export default function CabinetTypeMaster() {
   }, [cabinetTypes, searchTerm, filterCategory]);
 
   return (
-    <div className="p-6 ">
-      <div className="mb-3">
-        <h2 className="text-2xl font-bold mb-2">Cabinet Type Master</h2>
+    <div className="p-3">
+      <div className="mb-2">
+        <h2 className="text-base font-semibold mb-2">Cabinet Type Master</h2>
         <p className="text-gray-600">Manage kitchen cabinet product categories and specifications</p>
       </div>
 
-      <div className="bg-white rounded-lg shadow">
-        <div className="p-4 border-b border-gray-200">
+      <div className="bg-white rounded-lg">
+        <div className="p-3 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between">
             <div className="flex flex-1 gap-2">
               <div className="relative flex-1 max-w-md">
@@ -216,13 +218,13 @@ export default function CabinetTypeMaster() {
                   placeholder="Search cabinet types..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <select
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Categories</option>
                 <option value="Base Cabinet">Base Cabinet</option>
@@ -232,64 +234,63 @@ export default function CabinetTypeMaster() {
                 <option value="Specialty">Specialty</option>
               </select>
             </div>
-            <button
+            <Button
               onClick={() => {
                 setSelectedCabinet(null);
                 setIsModalOpen(true);
               }}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Add Cabinet Type
-            </button>
+            </Button>
           </div>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Cabinet Type
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Category
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Dimensions
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Configuration
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Base Price
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Status
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredCabinets.map((cabinet) => (
-                <tr key={cabinet.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={cabinet.id}>
+                  <td>
                     <div>
-                      <div className="text-sm font-medium text-gray-900">{cabinet.name}</div>
+                      <div className="font-medium text-gray-900">{cabinet.name}</div>
                       <div className="text-xs text-gray-500">{cabinet.code}</div>
                       <div className="text-xs text-gray-400">{cabinet.subcategory}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="flex items-center gap-1 text-sm">
+                  <td>
+                    <div className="flex items-center gap-1">
                       <Box className="h-4 w-4 text-gray-400" />
                       <span>{cabinet.category}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm">
+                  <td>
+                    <div>
                       <div className="flex items-center gap-1">
                         <Ruler className="h-3 w-3 text-gray-400" />
                         <span>W: {(cabinet.dimensions.width ?? []).join('/')}</span>
@@ -299,7 +300,7 @@ export default function CabinetTypeMaster() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="text-xs space-y-1">
                       {cabinet.configuration.doors > 0 && (
                         <div>{cabinet.configuration.doors} Door(s)</div>
@@ -312,16 +313,16 @@ export default function CabinetTypeMaster() {
                       )}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="flex items-center gap-1 text-sm font-medium text-green-600">
+                  <td>
+                    <div className="flex items-center gap-1 font-medium text-green-600">
                       <DollarSign className="h-3 w-3" />
                       ₹{(cabinet.basePrice ?? 0).toLocaleString()}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     {getStatusBadge(cabinet.status)}
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleEdit(cabinet)}
@@ -340,15 +341,15 @@ export default function CabinetTypeMaster() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden">
-            <div className="p-4 border-b border-gray-200 flex justify-between items-center">
-              <h3 className="text-lg font-semibold">
+            <div className="p-3 border-b border-gray-200 flex justify-between items-center">
+              <h3 className="text-sm font-semibold">
                 {selectedCabinet ? 'Edit Cabinet Type' : 'Add New Cabinet Type'}
               </h3>
               <button onClick={() => setIsModalOpen(false)} className="text-gray-500 hover:text-gray-700">
@@ -356,7 +357,7 @@ export default function CabinetTypeMaster() {
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
+            <div className="p-3 overflow-y-auto max-h-[calc(90vh-140px)]">
               <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-2">
                   <div>
@@ -367,7 +368,7 @@ export default function CabinetTypeMaster() {
                       type="text"
                       ref={codeRef}
                       defaultValue={selectedCabinet?.code}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="CAB-XXX-XXX"
                     />
                   </div>
@@ -379,7 +380,7 @@ export default function CabinetTypeMaster() {
                       type="text"
                       ref={nameRef}
                       defaultValue={selectedCabinet?.name}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Cabinet type name"
                     />
                   </div>
@@ -393,7 +394,7 @@ export default function CabinetTypeMaster() {
                     <select
                       ref={categoryRef}
                       defaultValue={selectedCabinet?.category || 'Base Cabinet'}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="Base Cabinet">Base Cabinet</option>
                       <option value="Wall Cabinet">Wall Cabinet</option>
@@ -410,7 +411,7 @@ export default function CabinetTypeMaster() {
                       type="text"
                       ref={subcategoryRef}
                       defaultValue={selectedCabinet?.subcategory}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="e.g., Drawer Unit, Storage Unit"
                     />
                   </div>
@@ -425,7 +426,7 @@ export default function CabinetTypeMaster() {
                       type="number"
                       ref={depthRef}
                       defaultValue={selectedCabinet?.dimensions.depth}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div>
@@ -436,7 +437,7 @@ export default function CabinetTypeMaster() {
                       type="number"
                       ref={heightRef}
                       defaultValue={selectedCabinet?.dimensions.height}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div>
@@ -447,7 +448,7 @@ export default function CabinetTypeMaster() {
                       type="number"
                       ref={basePriceRef}
                       defaultValue={selectedCabinet?.basePrice}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -461,7 +462,7 @@ export default function CabinetTypeMaster() {
                       type="number"
                       ref={doorsRef}
                       defaultValue={selectedCabinet?.configuration.doors}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       min="0"
                     />
                   </div>
@@ -473,7 +474,7 @@ export default function CabinetTypeMaster() {
                       type="number"
                       ref={drawersRef}
                       defaultValue={selectedCabinet?.configuration.drawers}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       min="0"
                     />
                   </div>
@@ -485,7 +486,7 @@ export default function CabinetTypeMaster() {
                       type="number"
                       ref={shelvesRef}
                       defaultValue={selectedCabinet?.configuration.shelves}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       min="0"
                     />
                   </div>
@@ -498,7 +499,7 @@ export default function CabinetTypeMaster() {
                   <select
                     ref={statusRef}
                     defaultValue={selectedCabinet?.status || 'Active'}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="Active">Active</option>
                     <option value="Inactive">Inactive</option>
@@ -508,16 +509,16 @@ export default function CabinetTypeMaster() {
               </div>
             </div>
 
-            <div className="p-4 border-t border-gray-200 flex justify-end gap-2">
-              <button
+            <div className="p-3 border-t border-gray-200 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button onClick={handleSave} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+              </Button>
+              <Button onClick={handleSave}>
                 Save Cabinet Type
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ui/button';
 import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
@@ -138,9 +139,9 @@ export default function EditReturnPage({ params: paramsPromise }: { params: Prom
 
   if (loading) {
     return (
-      <div className="p-6 space-y-3">
+      <div className="p-3 space-y-2">
         <div className="h-8 w-64 bg-gray-200 rounded animate-pulse" />
-        <div className="bg-white p-6 rounded-lg border border-gray-200 space-y-4">
+        <div className="bg-white p-3 rounded-lg border border-gray-200 space-y-2">
           {[...Array(5)].map((_, i) => (
             <div key={i} className="h-10 bg-gray-100 rounded animate-pulse" />
           ))}
@@ -151,18 +152,19 @@ export default function EditReturnPage({ params: paramsPromise }: { params: Prom
 
   if (error || !ret) {
     return (
-      <div className="p-6">
-        <div className="bg-red-50 border border-red-200 rounded-lg p-6 flex items-start gap-3">
-          <AlertCircle className="w-6 h-6 text-red-600 mt-0.5" />
+      <div className="p-3">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start gap-3">
+          <AlertCircle className="w-4 h-4 text-red-600 mt-0.5" />
           <div>
-            <h2 className="text-lg font-semibold text-red-900">Unable to load return record</h2>
+            <h2 className="text-base font-semibold text-red-900">Unable to load return record</h2>
             <p className="text-sm text-red-700 mt-1">{error || 'Return record not found.'}</p>
-            <button
+            <Button
+              variant="outline"
               onClick={() => router.push('/after-sales-service/parts/returns')}
-              className="mt-3 px-4 py-2 border border-red-300 rounded-md text-sm font-medium text-red-700 hover:bg-red-100"
+              className="text-red-700 mt-3"
             >
               Back to Returns
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -170,45 +172,44 @@ export default function EditReturnPage({ params: paramsPromise }: { params: Prom
   }
 
   return (
-    <div className="p-6 space-y-3">
-      <form onSubmit={handleSubmit} className="space-y-3">
+    <div className="p-3 space-y-2">
+      <form onSubmit={handleSubmit} className="space-y-2">
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-3">
-              <RotateCcw className="w-6 h-6 text-blue-600" />
-              <h1 className="text-2xl font-bold text-gray-900">{isNew ? 'Record Return' : 'Edit Return'}</h1>
+              <RotateCcw className="w-4 h-4 text-blue-600" />
+              <h1 className="text-xl font-semibold text-gray-900">{isNew ? 'Record Return' : 'Edit Return'}</h1>
             </div>
             <p className="text-sm text-gray-500 mt-1">{isNew ? 'The return number is given when you save' : ret.returnId ?? ret.id}</p>
           </div>
           <div className="flex items-center gap-2">
-            <button
+            <Button
+              variant="outline"
               type="button"
               onClick={() => router.back()}
-              className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
             >
-              <X className="w-4 h-4" />
+              <X />
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
             >
-              <Save className="w-4 h-4" />
+              <Save />
               {saving ? 'Saving...' : isNew ? 'Record Return' : 'Save Changes'}
-            </button>
+            </Button>
           </div>
         </div>
 
         {saveError && (
           <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start gap-2">
-            <AlertCircle className="w-5 h-5 text-red-600 mt-0.5" />
+            <AlertCircle className="w-4 h-4 text-red-600 mt-0.5" />
             <span className="text-sm text-red-700">{saveError}</span>
           </div>
         )}
 
         <div className="bg-white p-3 rounded-lg border border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">Return Details</h2>
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Return Details</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {isNew && (
               <>
@@ -219,7 +220,7 @@ export default function EditReturnPage({ params: paramsPromise }: { params: Prom
                     value={partName}
                     onChange={(e) => setPartName(e.target.value)}
                     required
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -230,7 +231,7 @@ export default function EditReturnPage({ params: paramsPromise }: { params: Prom
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
                     required
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -242,7 +243,7 @@ export default function EditReturnPage({ params: paramsPromise }: { params: Prom
                     value={unitCost}
                     onChange={(e) => setUnitCost(e.target.value)}
                     required
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </>
@@ -253,7 +254,7 @@ export default function EditReturnPage({ params: paramsPromise }: { params: Prom
                 type="text"
                 value={returnedBy}
                 onChange={(e) => setReturnedBy(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -262,7 +263,7 @@ export default function EditReturnPage({ params: paramsPromise }: { params: Prom
                 type="text"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -270,7 +271,7 @@ export default function EditReturnPage({ params: paramsPromise }: { params: Prom
               <select
                 value={returnReason}
                 onChange={(e) => setReturnReason(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select</option>
                 {REASONS.map((o) => (
@@ -283,7 +284,7 @@ export default function EditReturnPage({ params: paramsPromise }: { params: Prom
               <select
                 value={returnType}
                 onChange={(e) => setReturnType(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select</option>
                 {TYPES.map((o) => (
@@ -297,7 +298,7 @@ export default function EditReturnPage({ params: paramsPromise }: { params: Prom
                 type="text"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -305,7 +306,7 @@ export default function EditReturnPage({ params: paramsPromise }: { params: Prom
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select</option>
                 {STATUSES.map((o) => (
@@ -318,7 +319,7 @@ export default function EditReturnPage({ params: paramsPromise }: { params: Prom
               <select
                 value={qualityStatus}
                 onChange={(e) => setQualityStatus(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select</option>
                 {QUALITY.map((o) => (
@@ -333,7 +334,7 @@ export default function EditReturnPage({ params: paramsPromise }: { params: Prom
                 value={refundAmount}
                 onChange={(e) => setRefundAmount(e.target.value)}
                 min="0"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -343,7 +344,7 @@ export default function EditReturnPage({ params: paramsPromise }: { params: Prom
                 value={restockingFee}
                 onChange={(e) => setRestockingFee(e.target.value)}
                 min="0"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -352,7 +353,7 @@ export default function EditReturnPage({ params: paramsPromise }: { params: Prom
                 type="text"
                 value={creditNoteNumber}
                 onChange={(e) => setCreditNoteNumber(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div className="flex items-center md:col-span-2 mt-1">
@@ -361,7 +362,7 @@ export default function EditReturnPage({ params: paramsPromise }: { params: Prom
                   type="checkbox"
                   checked={creditNoteIssued}
                   onChange={(e) => setCreditNoteIssued(e.target.checked)}
-                  className="rounded text-blue-600 focus:ring-2 focus:ring-blue-500"
+                  className="rounded text-blue-600"
                 />
                 <span className="text-sm font-medium text-gray-700">Credit note issued</span>
               </label>
@@ -372,7 +373,7 @@ export default function EditReturnPage({ params: paramsPromise }: { params: Prom
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 rows={3}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>

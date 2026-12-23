@@ -51,7 +51,7 @@ export default function PerformanceReview() {
     load();
   }, [load]);
   return (
-    <div className="bg-gray-900 rounded-lg p-4 space-y-3">
+    <div className="bg-gray-900 rounded-lg p-3 space-y-2">
       {error && <p className="text-sm text-red-300">{error}</p>}
       <ReviewsPanel reviews={reviews} cycles={cycles} stage="all" title="Performance Reviews" onChanged={load} />
     </div>

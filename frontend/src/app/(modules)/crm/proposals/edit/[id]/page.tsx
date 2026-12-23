@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -117,15 +118,15 @@ export default function ProposalEditPage() {
 
   if (isLoading) {
     return (
-      <div className="p-8 text-center text-sm text-blue-700">Loading proposal…</div>
+      <div className="p-3 text-center text-sm text-blue-700">Loading proposal…</div>
     );
   }
 
   if (!existingProposal) {
     return (
-      <div className="p-8">
+      <div className="p-3">
         <div className="text-center">
-          <h2 className="text-2xl font-semibold text-gray-900 mb-2">Proposal Not Found</h2>
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Proposal Not Found</h2>
           <p className="text-gray-600 mb-2">
             {loadError ? loadError : "The proposal you're trying to edit doesn't exist."}
           </p>
@@ -215,9 +216,9 @@ export default function ProposalEditPage() {
   };
 
   return (
-    <div className="p-8">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={() => router.back()}
           className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-2"
@@ -228,19 +229,19 @@ export default function ProposalEditPage() {
 
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Edit Proposal</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Edit Proposal</h1>
             <p className="text-gray-600 mt-1">{existingProposal.proposalNumber ?? proposalId}</p>
           </div>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-3">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <form onSubmit={handleSubmit} className="space-y-2">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
           {/* Main Form */}
-          <div className="lg:col-span-2 space-y-3">
+          <div className="lg:col-span-2 space-y-2">
             {/* Basic Information */}
-            <div className="bg-white rounded-xl border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">Basic Information</h2>
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Basic Information</h2>
 
               <div className="space-y-2">
                 {/* Proposal Title */}
@@ -253,7 +254,7 @@ export default function ProposalEditPage() {
                     id="title"
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                    className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                    className={`w-full px-4 py-2 border rounded-lg ${
                       errors.title ? 'border-red-500' : 'border-gray-300'
                     }`}
                     placeholder="Enter proposal title"
@@ -273,7 +274,7 @@ export default function ProposalEditPage() {
                       id="customerCompany"
                       value={formData.customerCompany}
                       onChange={(e) => setFormData({ ...formData, customerCompany: e.target.value })}
-                      className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                      className={`w-full px-4 py-2 border rounded-lg ${
                         errors.customerCompany ? 'border-red-500' : 'border-gray-300'
                       }`}
                       disabled={customersLoading}
@@ -302,7 +303,7 @@ export default function ProposalEditPage() {
                       id="contactPerson"
                       value={formData.contactPerson}
                       onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })}
-                      className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                      className={`w-full px-4 py-2 border rounded-lg ${
                         errors.contactPerson ? 'border-red-500' : 'border-gray-300'
                       }`}
                       placeholder="Enter contact person"
@@ -323,7 +324,7 @@ export default function ProposalEditPage() {
                       id="status"
                       value={formData.status}
                       onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="draft">Draft</option>
                       <option value="sent">Sent</option>
@@ -345,7 +346,7 @@ export default function ProposalEditPage() {
                       id="validUntil"
                       value={formData.validUntil}
                       onChange={(e) => setFormData({ ...formData, validUntil: e.target.value })}
-                      className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                      className={`w-full px-4 py-2 border rounded-lg ${
                         errors.validUntil ? 'border-red-500' : 'border-gray-300'
                       }`}
                     />
@@ -366,7 +367,7 @@ export default function ProposalEditPage() {
                       max="100"
                       value={formData.probability}
                       onChange={(e) => setFormData({ ...formData, probability: parseInt(e.target.value) || 0 })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -383,7 +384,7 @@ export default function ProposalEditPage() {
                       min="0"
                       value={formData.totalValue}
                       onChange={(e) => setFormData({ ...formData, totalValue: parseFloat(e.target.value) || 0 })}
-                      className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                      className={`w-full px-4 py-2 border rounded-lg ${
                         errors.totalValue ? 'border-red-500' : 'border-gray-300'
                       }`}
                       placeholder="0"
@@ -402,7 +403,7 @@ export default function ProposalEditPage() {
                       id="assignedTo"
                       value={formData.assignedTo}
                       onChange={(e) => setFormData({ ...formData, assignedTo: e.target.value })}
-                      className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                      className={`w-full px-4 py-2 border rounded-lg ${
                         errors.assignedTo ? 'border-red-500' : 'border-gray-300'
                       }`}
                       disabled={employeesLoading}
@@ -432,7 +433,7 @@ export default function ProposalEditPage() {
                     value={formData.notes}
                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                     rows={4}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="Enter internal notes"
                   />
                 </div>
@@ -440,17 +441,17 @@ export default function ProposalEditPage() {
             </div>
 
             {/* Tags */}
-            <div className="bg-white rounded-xl border border-gray-200 p-3">
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-center justify-between mb-2">
-                <h2 className="text-lg font-semibold text-gray-900">Tags</h2>
-                <button
+                <h2 className="text-base font-semibold text-gray-900">Tags</h2>
+                <Button
+                  size="sm"
                   type="button"
                   onClick={addTag}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus />
                   Add Tag
-                </button>
+                </Button>
               </div>
 
               <div className="space-y-3">
@@ -460,17 +461,19 @@ export default function ProposalEditPage() {
                       type="text"
                       value={tag}
                       onChange={(e) => updateTag(index, e.target.value)}
-                      className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                       placeholder="Enter tag"
                     />
                     {tags.length > 1 && (
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         type="button"
                         onClick={() => removeTag(index)}
-                        className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                        className="text-red-700"
                       >
-                        <Trash2 className="w-5 h-5" />
-                      </button>
+                        <Trash2 />
+                      </Button>
                     )}
                   </div>
                 ))}
@@ -479,10 +482,10 @@ export default function ProposalEditPage() {
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Proposal Summary */}
-            <div className="bg-white rounded-xl border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">Proposal Summary</h2>
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Proposal Summary</h2>
 
               <div className="space-y-2">
                 <div>
@@ -512,36 +515,37 @@ export default function ProposalEditPage() {
                   <p className="text-sm font-medium text-gray-900">{existingProposal.attachments ?? 0} files</p>
                 </div>
 
-                <div className="pt-4 border-t border-gray-200">
+                <div className="pt-3 border-t border-gray-200">
                   <p className="text-sm text-gray-500 mb-1">Current Total Value</p>
-                  <p className="text-2xl font-bold text-green-600">${(formData.totalValue ?? 0).toLocaleString()}</p>
+                  <p className="text-xl font-semibold text-green-600">${(formData.totalValue ?? 0).toLocaleString()}</p>
                 </div>
               </div>
             </div>
 
             {/* Action Buttons */}
-            <div className="bg-white rounded-xl border border-gray-200 p-3">
-              <div className="space-y-3">
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <div className="space-y-2">
                 {submitError && (
                   <p className="text-sm text-red-600">{submitError}</p>
                 )}
-                <button
+                <Button
                   type="submit"
                   disabled={saving}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-60"
+                  className="w-full"
                 >
-                  <Save className="w-5 h-5" />
+                  <Save />
                   <span>{saving ? 'Saving…' : 'Save Changes'}</span>
-                </button>
+                </Button>
 
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={handleCancel}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium"
+                  className="w-full"
                 >
-                  <X className="w-5 h-5" />
+                  <X />
                   <span>Cancel</span>
-                </button>
+                </Button>
               </div>
             </div>
           </div>

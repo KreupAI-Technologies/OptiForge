@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Download, RefreshCw, Share2 } from 'lucide-react';
@@ -55,40 +57,39 @@ export default function ManufacturingWorkflowReportPage() {
   const maxEnd = Math.max(1, ...(data?.stages ?? []).map((x) => (x.offset ?? 0) + (x.duration ?? 0)));
 
   return (
-    <div className="space-y-3 p-6">
+    <div className="p-3 space-y-2">
       <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
         <div className="flex items-center gap-3">
-          <button type="button" onClick={() => router.back()} className="rounded-lg p-2 hover:bg-gray-100" aria-label="Back">
-            <ArrowLeft className="h-5 w-5" />
-          </button>
+          <Button variant="ghost" size="icon" type="button" onClick={() => router.back()} aria-label="Back">
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Workflow Report</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Workflow Report</h1>
             <p className="text-sm text-gray-500">Project schedule by phase: timing against baseline, hold-ups, throughput and load.</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <select value={months} onChange={(e) => setMonths(Number(e.target.value))} className="rounded-lg border border-gray-300 px-3 py-2 text-sm">
+          <select value={months} onChange={(e) => setMonths(Number(e.target.value))} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value={3}>Last 3 months</option>
             <option value={6}>Last 6 months</option>
             <option value={12}>Last 12 months</option>
           </select>
-          <button type="button" onClick={retry} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm hover:bg-gray-50">
-            <RefreshCw className="h-4 w-4" /> Refresh
-          </button>
-          <button type="button" onClick={share} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm hover:bg-gray-50">
-            <Share2 className="h-4 w-4" /> Share
-          </button>
-          <button
+          <Button variant="outline" type="button" onClick={retry}>
+            <RefreshCw /> Refresh
+          </Button>
+          <Button variant="outline" type="button" onClick={share}>
+            <Share2 /> Share
+          </Button>
+          <Button
             type="button"
             disabled={!data?.stages.length}
             onClick={() => exportToCsv('workflow-report', (data?.stages ?? []).map((x) => ({
               phase: x.stage, tasks: x.tasks, done: x.done, overdue: x.overdue, blocked: x.blocked, progress: x.progress,
               plannedDays: x.planned ?? '', actualDays: x.actual ?? '', varianceDays: x.variance ?? '', delayDays: x.delayDays,
             })))}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
           >
-            <Download className="h-4 w-4" /> Export
-          </button>
+            <Download /> Export
+          </Button>
         </div>
       </div>
       {shareNote && <p className="rounded bg-blue-50 p-2 text-sm text-blue-700">{shareNote}</p>}
@@ -105,8 +106,8 @@ export default function ManufacturingWorkflowReportPage() {
         onRetry={retry}
       >
         {data && s && (
-          <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
+          <div className="space-y-2">
+            <div className="grid grid-cols-2 gap-2 md:grid-cols-6">
               <StatCard label="Tasks" value={s.tasks} />
               <StatCard label="Done" value={s.done} tone="text-green-600" />
               <StatCard label="Overdue" value={s.overdue} tone={s.overdue ? 'text-red-600' : 'text-gray-900'} />
@@ -118,9 +119,9 @@ export default function ManufacturingWorkflowReportPage() {
               <p className="rounded bg-amber-50 p-2 text-sm text-amber-800">No baseline saved yet, so planned days are the current dates. Save a baseline on the schedule to track slippage.</p>
             )}
 
-            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-              <div className="rounded-lg border bg-white p-4">
-                <h3 className="mb-3 font-semibold">Average task days by phase: planned vs actual</h3>
+            <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
+              <div className="rounded-lg border bg-white p-3">
+                <h3 className="mb-2 font-semibold">Average task days by phase: planned vs actual</h3>
                 <div className="h-72">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={data.stages}>
@@ -135,8 +136,8 @@ export default function ManufacturingWorkflowReportPage() {
                   </ResponsiveContainer>
                 </div>
               </div>
-              <div className="rounded-lg border bg-white p-4">
-                <h3 className="mb-3 font-semibold">Tasks completed vs due by month</h3>
+              <div className="rounded-lg border bg-white p-3">
+                <h3 className="mb-2 font-semibold">Tasks completed vs due by month</h3>
                 <div className="h-72">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={data.throughput}>
@@ -155,18 +156,18 @@ export default function ManufacturingWorkflowReportPage() {
 
             <div className="overflow-x-auto rounded-lg border bg-white">
               <h3 className="border-b p-3 font-semibold">Phases (select one for its tasks)</h3>
-              <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-left text-xs text-gray-500">
+              <DataGrid emptyText={null}>
+                <thead className="text-gray-500">
                   <tr>
-                    <th className="p-2">Phase</th><th className="text-right">Tasks</th><th className="text-right">Done</th><th className="text-right">Progress</th>
+                    <th>Phase</th><th className="text-right">Tasks</th><th className="text-right">Done</th><th className="text-right">Progress</th>
                     <th className="text-right">Planned d</th><th className="text-right">Actual d</th><th className="text-right">Variance</th>
-                    <th className="text-right">Overdue</th><th className="text-right">Blocked</th><th className="p-2">Span</th>
+                    <th className="text-right">Overdue</th><th className="text-right">Blocked</th><th>Span</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(data.stages ?? []).map((x) => (
-                    <tr key={x.stage} onClick={() => setStage(x)} className="cursor-pointer border-t hover:bg-blue-50">
-                      <td className="p-2 font-medium">{x.stage}</td>
+                    <tr key={x.stage} onClick={() => setStage(x)} className="cursor-pointer border-t">
+                      <td className="font-medium">{x.stage}</td>
                       <td className="text-right">{x.tasks}</td>
                       <td className="text-right">{x.done}</td>
                       <td className="text-right">{x.progress}%</td>
@@ -175,7 +176,7 @@ export default function ManufacturingWorkflowReportPage() {
                       <td className={`text-right ${x.variance !== null && x.variance > 0 ? 'text-red-600' : ''}`}>{x.variance === null ? '—' : `${x.variance > 0 ? '+' : ''}${x.variance}`}</td>
                       <td className="text-right">{x.overdue}</td>
                       <td className="text-right">{x.blocked}</td>
-                      <td className="p-2">
+                      <td>
                         <div className="relative h-3 w-40 rounded bg-gray-100">
                           {x.offset !== null && x.duration !== null && (
                             <div
@@ -189,14 +190,14 @@ export default function ManufacturingWorkflowReportPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-              <div className="rounded-lg border bg-white p-4">
-                <h3 className="mb-3 font-semibold">Bottlenecks</h3>
+            <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
+              <div className="rounded-lg border bg-white p-3">
+                <h3 className="mb-2 font-semibold">Bottlenecks</h3>
                 {(data.bottlenecks ?? []).length === 0 && <p className="text-sm text-gray-500">No phase is late or blocked.</p>}
-                <div className="space-y-3">
+                <div className="space-y-2">
                   {(data.bottlenecks ?? []).map((b) => (
                     <div key={b.stage} className="rounded border p-3">
                       <div className="flex items-center justify-between">
@@ -213,16 +214,16 @@ export default function ManufacturingWorkflowReportPage() {
                   ))}
                 </div>
               </div>
-              <div className="rounded-lg border bg-white p-4">
-                <h3 className="mb-3 font-semibold">Load by assignee</h3>
-                <table className="w-full text-sm">
-                  <thead className="text-left text-xs text-gray-500">
-                    <tr><th className="py-1">Assignee</th><th className="text-right">Open</th><th className="text-right">Overdue</th><th className="text-right">Done</th><th className="text-right">On plan</th></tr>
+              <div className="rounded-lg border bg-white p-3">
+                <h3 className="mb-2 font-semibold">Load by assignee</h3>
+                <DataGrid emptyText={null}>
+                  <thead className="text-gray-500">
+                    <tr><th>Assignee</th><th className="text-right">Open</th><th className="text-right">Overdue</th><th className="text-right">Done</th><th className="text-right">On plan</th></tr>
                   </thead>
                   <tbody>
                     {(data.assignees ?? []).map((a) => (
                       <tr key={a.assignee} className="border-t">
-                        <td className="py-1.5">{a.assignee}</td>
+                        <td>{a.assignee}</td>
                         <td className="text-right">{a.open}</td>
                         <td className={`text-right ${a.overdue ? 'text-red-600' : ''}`}>{a.overdue}</td>
                         <td className="text-right">{a.done}</td>
@@ -230,7 +231,7 @@ export default function ManufacturingWorkflowReportPage() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             </div>
           </div>
@@ -239,14 +240,14 @@ export default function ManufacturingWorkflowReportPage() {
 
       <ModalWrapper isOpen={!!stage} onClose={() => setStage(null)} title={stage ? `${stage.stage}: ${stage.tasks} tasks` : ''} size="lg">
         {stage && (
-          <table className="w-full text-sm">
-            <thead className="text-left text-xs text-gray-500">
-              <tr><th className="py-1">Task</th><th>Status</th><th>Assignee</th><th>Due</th><th className="text-right">Delay</th></tr>
+          <DataGrid emptyText={null}>
+            <thead className="text-gray-500">
+              <tr><th>Task</th><th>Status</th><th>Assignee</th><th>Due</th><th className="text-right">Delay</th></tr>
             </thead>
             <tbody>
               {(stage.items ?? []).map((i) => (
                 <tr key={i.id} className="border-t">
-                  <td className="py-1.5">{i.name}</td>
+                  <td>{i.name}</td>
                   <td>{i.status}</td>
                   <td>{i.assignee ?? '—'}</td>
                   <td>{i.due ?? '—'}</td>
@@ -254,7 +255,7 @@ export default function ManufacturingWorkflowReportPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         )}
       </ModalWrapper>
     </div>

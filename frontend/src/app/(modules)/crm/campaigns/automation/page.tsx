@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -169,58 +170,57 @@ export default function CampaignAutomationPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading automations…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
-      <div className="mb-8">
-        <div className="flex justify-end mb-3">
-          <button
+      <div className="mb-3">
+        <div className="flex justify-end mb-2">
+          <Button
             onClick={handleCreateAutomation}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             Create Automation
-          </button>
+          </Button>
         </div>
 
         {/* Statistics */}
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-8">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
-            <Workflow className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.totalAutomations}</div>
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
+            <Workflow className="w-5 h-5 opacity-80 mb-2" />
+            <div className="text-xl font-semibold mb-1">{stats.totalAutomations}</div>
             <div className="text-blue-100">Total Workflows</div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
-            <Play className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.active}</div>
+          <div className="bg-green-600 rounded-lg p-3 text-white">
+            <Play className="w-5 h-5 opacity-80 mb-2" />
+            <div className="text-xl font-semibold mb-1">{stats.active}</div>
             <div className="text-green-100">Active</div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
-            <Users className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{(stats.activeContacts ?? 0).toLocaleString()}</div>
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
+            <Users className="w-5 h-5 opacity-80 mb-2" />
+            <div className="text-xl font-semibold mb-1">{(stats.activeContacts ?? 0).toLocaleString()}</div>
             <div className="text-purple-100">In Progress</div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
-            <CheckCircle className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{((Number(stats.completedContacts) || 0) / 1000).toFixed(1)}K</div>
+          <div className="bg-orange-600 rounded-lg p-3 text-white">
+            <CheckCircle className="w-5 h-5 opacity-80 mb-2" />
+            <div className="text-xl font-semibold mb-1">{((Number(stats.completedContacts) || 0) / 1000).toFixed(1)}K</div>
             <div className="text-orange-100">Completed</div>
           </div>
 
-          <div className="bg-gradient-to-br from-teal-500 to-teal-600 rounded-lg p-3 text-white">
-            <Target className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{Number(stats.avgConversionRate ?? 0).toFixed(1)}%</div>
+          <div className="bg-green-600 rounded-lg p-3 text-white">
+            <Target className="w-5 h-5 opacity-80 mb-2" />
+            <div className="text-xl font-semibold mb-1">{Number(stats.avgConversionRate ?? 0).toFixed(1)}%</div>
             <div className="text-teal-100">Avg Conversion</div>
           </div>
         </div>
@@ -230,13 +230,13 @@ export default function CampaignAutomationPage() {
           <div className="flex gap-2">
             <div className="flex-1">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
                   type="text"
                   placeholder="Search automations..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -244,7 +244,7 @@ export default function CampaignAutomationPage() {
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value as any)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="active">Active</option>
@@ -255,7 +255,7 @@ export default function CampaignAutomationPage() {
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value as any)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Triggers</option>
               <option value="form_submit">Form Submit</option>
@@ -272,12 +272,12 @@ export default function CampaignAutomationPage() {
       {/* Automations List */}
       <div className="space-y-2">
         {filteredAutomations.map((automation) => (
-          <div key={automation.id} className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow">
+          <div key={automation.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex justify-between items-start mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-xl font-semibold text-gray-900">{automation.name}</h3>
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(automation.status)}`}>
+                  <h3 className="text-sm font-semibold text-gray-900">{automation.name}</h3>
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(automation.status)}`}>
                     {automation.status}
                   </span>
                   <span className={`px-2 py-1 rounded text-xs font-medium ${getTriggerTypeColor(automation.triggerType)}`}>
@@ -285,7 +285,7 @@ export default function CampaignAutomationPage() {
                   </span>
                 </div>
 
-                <p className="text-gray-600 text-sm mb-3">{automation.description}</p>
+                <p className="text-gray-600 text-sm mb-2">{automation.description}</p>
 
                 <div className="flex items-center gap-3 text-sm mb-2">
                   <div className="flex items-center gap-1">
@@ -306,27 +306,27 @@ export default function CampaignAutomationPage() {
                 <div className="grid grid-cols-5 gap-2 mb-2">
                   <div className="bg-purple-50 rounded-lg p-3">
                     <div className="text-xs text-purple-600 mb-1">In Progress</div>
-                    <div className="text-lg font-bold text-purple-900">{(automation.activeContacts ?? 0).toLocaleString()}</div>
+                    <div className="text-base font-semibold text-purple-900">{(automation.activeContacts ?? 0).toLocaleString()}</div>
                   </div>
 
                   <div className="bg-green-50 rounded-lg p-3">
                     <div className="text-xs text-green-600 mb-1">Completed</div>
-                    <div className="text-lg font-bold text-green-900">{(automation.completedContacts ?? 0).toLocaleString()}</div>
+                    <div className="text-base font-semibold text-green-900">{(automation.completedContacts ?? 0).toLocaleString()}</div>
                   </div>
 
                   <div className="bg-orange-50 rounded-lg p-3">
                     <div className="text-xs text-orange-600 mb-1">Conversion Rate</div>
-                    <div className="text-lg font-bold text-orange-900">{Number(automation.conversionRate ?? 0).toFixed(1)}%</div>
+                    <div className="text-base font-semibold text-orange-900">{Number(automation.conversionRate ?? 0).toFixed(1)}%</div>
                   </div>
 
                   <div className="bg-blue-50 rounded-lg p-3">
                     <div className="text-xs text-blue-600 mb-1">Avg Time</div>
-                    <div className="text-lg font-bold text-blue-900">{automation.avgCompletionTime}</div>
+                    <div className="text-base font-semibold text-blue-900">{automation.avgCompletionTime}</div>
                   </div>
 
                   <div className="bg-teal-50 rounded-lg p-3">
                     <div className="text-xs text-teal-600 mb-1">Last Triggered</div>
-                    <div className="text-sm font-bold text-teal-900">
+                    <div className="text-sm font-semibold text-teal-900">
                       {automation.lastTriggered ? dateText(automation.lastTriggered) : 'Never'}
                     </div>
                   </div>
@@ -338,52 +338,52 @@ export default function CampaignAutomationPage() {
               </div>
 
               <div className="flex gap-2 ml-4">
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => handleViewAutomation(automation)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                 >
-                  <Eye className="w-4 h-4" />
+                  <Eye />
                   <span>View</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={() => handleEditAutomation(automation)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                 >
-                  <Edit className="w-4 h-4" />
+                  <Edit />
                   <span>Edit</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={() => handleCopyAutomation(automation)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                 >
-                  <Copy className="w-4 h-4" />
+                  <Copy />
                   <span>Copy</span>
-                </button>
+                </Button>
                 {automation.status === 'active' && (
-                  <button
+                  <Button
+                    variant="outline"
                     onClick={() => handlePauseAutomation(automation)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 border border-yellow-300 rounded-lg hover:bg-yellow-50 text-sm"
                   >
-                    <Pause className="w-4 h-4 text-yellow-600" />
+                    <Pause />
                     <span className="text-yellow-600">Pause</span>
-                  </button>
+                  </Button>
                 )}
                 {automation.status === 'paused' && (
-                  <button
+                  <Button
+                    variant="outline"
                     onClick={() => handlePlayAutomation(automation)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 border border-green-300 rounded-lg hover:bg-green-50 text-sm"
                   >
-                    <Play className="w-4 h-4 text-green-600" />
+                    <Play />
                     <span className="text-green-600">Play</span>
-                  </button>
+                  </Button>
                 )}
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => handleDeleteClick(automation)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm"
                 >
-                  <Trash2 className="w-4 h-4 text-red-600" />
+                  <Trash2 />
                   <span className="text-red-600">Delete</span>
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -391,9 +391,9 @@ export default function CampaignAutomationPage() {
       </div>
 
       {filteredAutomations.length === 0 && (
-        <div className="text-center py-12">
-          <Workflow className="w-16 h-16 text-gray-400 mb-2" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No automations found</h3>
+        <div className="text-center py-6">
+          <Workflow className="w-5 h-5 text-gray-400 mb-2" />
+          <h3 className="text-sm font-medium text-gray-900 mb-2">No automations found</h3>
           <p className="text-gray-600">Try adjusting your search or filters</p>
         </div>
       )}

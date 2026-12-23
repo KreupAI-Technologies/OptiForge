@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -249,20 +251,20 @@ function CreateInvoiceModal({
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-lg w-full max-w-4xl mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="p-4 border-b flex justify-between items-center">
-          <h2 className="text-xl font-semibold">Record Supplier Invoice</h2>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Close">
-            <X className="h-5 w-5" />
-          </button>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg w-full max-w-4xl mx-3 max-h-[90vh] overflow-y-auto">
+        <div className="p-3 border-b flex justify-between items-center">
+          <h2 className="text-base font-semibold">Record Supplier Invoice</h2>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
+            <X />
+          </Button>
         </div>
-        <div className="p-4 space-y-3">
+        <div className="p-3 space-y-3">
           {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <label className="text-sm">
               <span className="block text-gray-600 mb-1">Purchase order</span>
-              <select value={poId} onChange={(e) => selectPo(e.target.value)} className="w-full border rounded-lg px-3 py-2">
+              <select value={poId} onChange={(e) => selectPo(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 <option value="">Select a purchase order</option>
                 {pos.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -273,47 +275,47 @@ function CreateInvoiceModal({
             </label>
             <label className="text-sm">
               <span className="block text-gray-600 mb-1">Supplier invoice number</span>
-              <input value={vendorInvoiceNumber} onChange={(e) => setVendorInvoiceNumber(e.target.value)} className="w-full border rounded-lg px-3 py-2" />
+              <input value={vendorInvoiceNumber} onChange={(e) => setVendorInvoiceNumber(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </label>
             <label className="text-sm">
               <span className="block text-gray-600 mb-1">Invoice date</span>
-              <input type="date" value={invoiceDate} onChange={(e) => setInvoiceDate(e.target.value)} className="w-full border rounded-lg px-3 py-2" />
+              <input type="date" value={invoiceDate} onChange={(e) => setInvoiceDate(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </label>
             <label className="text-sm">
               <span className="block text-gray-600 mb-1">Due date</span>
-              <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="w-full border rounded-lg px-3 py-2" />
+              <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </label>
           </div>
           {lines.length > 0 && (
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50">
+            <table className="of-table">
+              <thead>
                 <tr>
-                  <th className="p-2"></th>
-                  <th className="p-2 text-left">Item</th>
-                  <th className="p-2 text-right">Ordered</th>
-                  <th className="p-2 text-right">Received</th>
-                  <th className="p-2 text-right">Billed qty</th>
-                  <th className="p-2 text-right">Unit price</th>
-                  <th className="p-2 text-right">Tax %</th>
+                  <th></th>
+                  <th>Item</th>
+                  <th className="text-right">Ordered</th>
+                  <th className="text-right">Received</th>
+                  <th className="text-right">Billed qty</th>
+                  <th className="text-right">Unit price</th>
+                  <th className="text-right">Tax %</th>
                 </tr>
               </thead>
               <tbody>
                 {lines.map((l, idx) => (
-                  <tr key={l.poItemId ?? idx} className="border-b">
-                    <td className="p-2">
+                  <tr key={l.poItemId ?? idx}>
+                    <td>
                       <input type="checkbox" checked={l.include} onChange={(e) => setLine(idx, { include: e.target.checked })} />
                     </td>
-                    <td className="p-2">{l.itemCode} {l.itemName}</td>
-                    <td className="p-2 text-right">{l.orderedQty}</td>
-                    <td className="p-2 text-right">{l.receivedQty}</td>
-                    <td className="p-2 text-right">
-                      <input type="number" min={0} value={l.invoicedQuantity} onChange={(e) => setLine(idx, { invoicedQuantity: num(e.target.value) })} className="w-24 border rounded px-2 py-1 text-right" />
+                    <td>{l.itemCode} {l.itemName}</td>
+                    <td className="text-right">{l.orderedQty}</td>
+                    <td className="text-right">{l.receivedQty}</td>
+                    <td className="text-right">
+                      <input type="number" min={0} value={l.invoicedQuantity} onChange={(e) => setLine(idx, { invoicedQuantity: num(e.target.value) })} className="h-8 w-24 text-right rounded border border-gray-300 px-2 text-sm" />
                     </td>
-                    <td className="p-2 text-right">
-                      <input type="number" min={0} value={l.unitPrice} onChange={(e) => setLine(idx, { unitPrice: num(e.target.value) })} className="w-28 border rounded px-2 py-1 text-right" />
+                    <td className="text-right">
+                      <input type="number" min={0} value={l.unitPrice} onChange={(e) => setLine(idx, { unitPrice: num(e.target.value) })} className="h-8 w-28 text-right rounded border border-gray-300 px-2 text-sm" />
                     </td>
-                    <td className="p-2 text-right">
-                      <input type="number" min={0} max={100} value={l.taxRate ?? ''} onChange={(e) => setLine(idx, { taxRate: e.target.value === '' ? undefined : num(e.target.value) })} className="w-20 border rounded px-2 py-1 text-right" />
+                    <td className="text-right">
+                      <input type="number" min={0} max={100} value={l.taxRate ?? ''} onChange={(e) => setLine(idx, { taxRate: e.target.value === '' ? undefined : num(e.target.value) })} className="h-8 w-20 text-right rounded border border-gray-300 px-2 text-sm" />
                     </td>
                   </tr>
                 ))}
@@ -322,7 +324,7 @@ function CreateInvoiceModal({
           )}
           <label className="block text-sm">
             <span className="block text-gray-600 mb-1">Notes</span>
-            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className="w-full border rounded-lg px-3 py-2" />
+            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
           </label>
           <label className="block text-sm">
             <span className="block text-gray-600 mb-1">Invoice document {withUpload ? '' : '(optional)'}</span>
@@ -333,13 +335,13 @@ function CreateInvoiceModal({
             Submit for matching and approval now
           </label>
         </div>
-        <div className="p-4 border-t flex justify-between items-center">
+        <div className="p-3 border-t flex justify-between items-center">
           <span className="text-sm text-gray-600">Estimated total: {money(estimate)}</span>
           <div className="flex gap-2">
-            <button onClick={onClose} className="px-4 py-2 border rounded-lg hover:bg-gray-50">Cancel</button>
-            <button onClick={save} disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+            <Button variant="outline" onClick={onClose}>Cancel</Button>
+            <Button onClick={save} disabled={saving}>
               {saving ? 'Saving...' : 'Save Invoice'}
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -495,36 +497,36 @@ export default function InvoiceManagement() {
   const getMatchingStatusIcon = (status: string) => {
     switch (status) {
       case 'matched':
-        return <CheckCircle className="h-5 w-5 text-green-600" />
+        return <CheckCircle className="h-4 w-4 text-green-600" />
       case 'partial':
-        return <AlertCircle className="h-5 w-5 text-amber-600" />
+        return <AlertCircle className="h-4 w-4 text-amber-600" />
       case 'unmatched':
-        return <XCircle className="h-5 w-5 text-red-600" />
+        return <XCircle className="h-4 w-4 text-red-600" />
       default:
-        return <Clock className="h-5 w-5 text-gray-600" />
+        return <Clock className="h-4 w-4 text-gray-600" />
     }
   }
 
   const canRematch = (inv: InvoiceView) => (inv.rawStatus ?? '').toLowerCase() === 'draft' || (inv.rawStatus ?? '').toLowerCase() === 'rejected' || AWAITING.includes((inv.rawStatus ?? '').toLowerCase())
 
   const renderMatchingModal = (inv: InvoiceView) => (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-lg w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b sticky top-0 bg-white z-10">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg w-full mx-3 max-h-[90vh] overflow-y-auto">
+        <div className="p-3 border-b sticky top-0 bg-white z-10">
           <div className="flex justify-between items-center">
-            <h2 className="text-xl font-semibold">Three-Way Matching - {inv.number}</h2>
-            <button onClick={() => setShowMatchingModal(false)} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Close">
-              <X className="h-5 w-5" />
-            </button>
+            <h2 className="text-base font-semibold">Three-Way Matching - {inv.number}</h2>
+            <Button variant="ghost" size="icon" onClick={() => setShowMatchingModal(false)} aria-label="Close">
+              <X />
+            </Button>
           </div>
         </div>
 
-        <div className="p-6">
-          {actionError && <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>}
-          <div className="grid grid-cols-3 gap-3 mb-3">
+        <div className="p-3">
+          {actionError && <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>}
+          <div className="grid grid-cols-3 gap-2 mb-2">
             <div className="bg-blue-50 rounded-lg p-3">
-              <div className="flex items-center gap-3 mb-3">
-                <ShoppingCart className="h-6 w-6 text-blue-600" />
+              <div className="flex items-center gap-3 mb-2">
+                <ShoppingCart className="h-4 w-4 text-blue-600" />
                 <h3 className="font-semibold">Purchase Order</h3>
               </div>
               <div className="space-y-2 text-sm">
@@ -534,8 +536,8 @@ export default function InvoiceManagement() {
             </div>
 
             <div className="bg-green-50 rounded-lg p-3">
-              <div className="flex items-center gap-3 mb-3">
-                <Package className="h-6 w-6 text-green-600" />
+              <div className="flex items-center gap-3 mb-2">
+                <Package className="h-4 w-4 text-green-600" />
                 <h3 className="font-semibold">Goods Receipt</h3>
               </div>
               <div className="space-y-2 text-sm">
@@ -546,8 +548,8 @@ export default function InvoiceManagement() {
             </div>
 
             <div className="bg-purple-50 rounded-lg p-3">
-              <div className="flex items-center gap-3 mb-3">
-                <FileText className="h-6 w-6 text-purple-600" />
+              <div className="flex items-center gap-3 mb-2">
+                <FileText className="h-4 w-4 text-purple-600" />
                 <h3 className="font-semibold">Invoice</h3>
               </div>
               <div className="space-y-2 text-sm">
@@ -558,36 +560,36 @@ export default function InvoiceManagement() {
             </div>
           </div>
 
-          <div className="mb-3">
+          <div className="mb-2">
             <h3 className="font-semibold mb-2 flex items-center gap-2">
-              <FileCheck className="h-5 w-5 text-gray-600" />
+              <FileCheck className="h-4 w-4 text-gray-600" />
               Line Item Comparison ({inv.rawMatching || 'not matched yet'})
             </h3>
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <DataGrid search={false} emptyText={null}>
                 <thead>
-                  <tr className="bg-gray-50 border-b">
-                    <th className="text-left py-2 px-4 text-sm text-gray-600">Item</th>
-                    <th className="text-center py-2 px-4 text-sm text-gray-600">PO Qty</th>
-                    <th className="text-center py-2 px-4 text-sm text-gray-600">PO Price</th>
-                    <th className="text-center py-2 px-4 text-sm text-gray-600">Accepted Qty</th>
-                    <th className="text-center py-2 px-4 text-sm text-gray-600">Invoiced Qty</th>
-                    <th className="text-center py-2 px-4 text-sm text-gray-600">Invoice Price</th>
-                    <th className="text-center py-2 px-4 text-sm text-gray-600">Match</th>
+                  <tr className="bg-gray-50">
+                    <th>Item</th>
+                    <th className="text-center">PO Qty</th>
+                    <th className="text-center">PO Price</th>
+                    <th className="text-center">Accepted Qty</th>
+                    <th className="text-center">Invoiced Qty</th>
+                    <th className="text-center">Invoice Price</th>
+                    <th className="text-center">Match</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(inv.items ?? []).map((item, idx) => (
-                    <tr key={idx} className="border-b hover:bg-gray-50">
-                      <td className="py-3 px-4 font-medium">{item.name}</td>
-                      <td className="text-center py-3 px-4">{item.poQty}</td>
-                      <td className="text-center py-3 px-4">{money(item.poPrice)}</td>
+                    <tr key={idx}>
+                      <td className="font-medium">{item.name}</td>
+                      <td className="text-center">{item.poQty}</td>
+                      <td className="text-center">{money(item.poPrice)}</td>
                       <td className={`text-center py-3 px-4 ${item.grnQty < item.qty ? 'text-red-600 font-medium' : ''}`}>{item.grnQty}</td>
-                      <td className="text-center py-3 px-4">{item.qty}</td>
+                      <td className="text-center">{item.qty}</td>
                       <td className={`text-center py-3 px-4 ${item.poPrice && item.price > item.poPrice ? 'text-red-600 font-medium' : ''}`}>{money(item.price)}</td>
-                      <td className="text-center py-3 px-4 text-sm">
+                      <td className="text-center">
                         {item.lineStatus === 'Matched' ? (
-                          <CheckCircle className="h-5 w-5 text-green-600 inline" />
+                          <CheckCircle className="h-4 w-4 text-green-600 inline" />
                         ) : (
                           <span className="inline-flex items-center gap-1 text-amber-700"><AlertTriangle className="h-4 w-4" />{item.lineStatus}</span>
                         )}
@@ -595,21 +597,21 @@ export default function InvoiceManagement() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
 
           {(inv.discrepancies ?? []).length > 0 && (
-            <div className="mb-3">
+            <div className="mb-2">
               <h3 className="font-semibold mb-2 flex items-center gap-2">
-                <AlertTriangle className="h-5 w-5 text-amber-600" />
+                <AlertTriangle className="h-4 w-4 text-amber-600" />
                 Discrepancies Found
               </h3>
               <div className="bg-amber-50 rounded-lg p-3">
                 <ul className="space-y-2">
                   {(inv.discrepancies ?? []).map((disc, idx) => (
                     <li key={idx} className="flex items-start gap-2">
-                      <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5" />
+                      <AlertCircle className="h-4 w-4 text-amber-600 mt-0.5" />
                       <span className="text-sm">{disc}</span>
                     </li>
                   ))}
@@ -618,54 +620,53 @@ export default function InvoiceManagement() {
             </div>
           )}
 
-          <div className="flex justify-between items-center pt-4 border-t">
+          <div className="flex justify-between items-center pt-3 border-t">
             <div className="flex gap-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => rematch(inv)}
                 disabled={busy || !canRematch(inv)}
-                className="px-4 py-2 border rounded-lg hover:bg-gray-50 flex items-center gap-2 disabled:opacity-50"
               >
-                <RefreshCw className="h-4 w-4" />
+                <RefreshCw />
                 Re-match
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => router.push(`/procurement/purchase-orders/view/${inv.purchaseOrderId}`)}
                 disabled={!inv.purchaseOrderId}
-                className="px-4 py-2 border rounded-lg hover:bg-gray-50 flex items-center gap-2 disabled:opacity-50"
               >
-                <Eye className="h-4 w-4" />
+                <Eye />
                 View Purchase Order
-              </button>
+              </Button>
             </div>
             {inv.status === 'pending' && (
               <div className="flex gap-3">
                 {inv.matched ? (
-                  <button onClick={() => approve(inv)} disabled={busy} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2 disabled:opacity-50">
-                    <Check className="h-4 w-4" />
+                  <Button onClick={() => approve(inv)} disabled={busy}>
+                    <Check />
                     Approve Invoice
-                  </button>
+                  </Button>
                 ) : (
                   <>
-                    <button onClick={() => approve(inv)} disabled={busy} className="px-4 py-2 border border-green-600 text-green-700 rounded-lg hover:bg-green-50 flex items-center gap-2 disabled:opacity-50">
-                      <Check className="h-4 w-4" />
+                    <Button variant="outline" onClick={() => approve(inv)} disabled={busy}>
+                      <Check />
                       Approve with Override
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       onClick={() => reject(inv, 'Clarification requested: ', 'What should the supplier clarify?')}
                       disabled={busy}
-                      className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 flex items-center gap-2 disabled:opacity-50"
                     >
-                      <AlertCircle className="h-4 w-4" />
+                      <AlertCircle />
                       Request Clarification
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="destructive"
                       onClick={() => reject(inv, 'Disputed: ', 'Why is this invoice disputed?')}
                       disabled={busy}
-                      className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 flex items-center gap-2 disabled:opacity-50"
                     >
-                      <X className="h-4 w-4" />
+                      <X />
                       Dispute Invoice
-                    </button>
+                    </Button>
                   </>
                 )}
               </div>
@@ -677,53 +678,53 @@ export default function InvoiceManagement() {
   )
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3">
-      <div className="bg-white rounded-lg shadow-sm p-3 mb-3">
-        <div className="flex justify-between items-center mb-3">
+    <div className="p-3">
+      <div className="bg-white rounded-lg p-3 mb-2">
+        <div className="flex justify-between items-center mb-2">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Invoice Management</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Invoice Management</h1>
             <p className="text-gray-600 mt-1">Three-way matching and invoice processing</p>
           </div>
           <div className="flex gap-3">
-            <button onClick={() => setCreateMode('upload')} className="px-4 py-2 border rounded-lg hover:bg-gray-50 flex items-center gap-2">
-              <Upload className="h-4 w-4" />
+            <Button variant="outline" onClick={() => setCreateMode('upload')}>
+              <Upload />
               Upload Invoice
-            </button>
-            <button onClick={() => setCreateMode('create')} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
-              <Plus className="h-4 w-4" />
+            </Button>
+            <Button onClick={() => setCreateMode('create')}>
+              <Plus />
               Create Invoice
-            </button>
+            </Button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
           <div className="bg-gray-50 rounded-lg p-3">
-            <div className="flex items-center justify-between mb-3">
-              <FileText className="h-8 w-8 text-blue-600" />
-              <span className="text-2xl font-bold text-gray-900">{stats.total}</span>
+            <div className="flex items-center justify-between mb-2">
+              <FileText className="h-5 w-5 text-blue-600" />
+              <span className="text-xl font-semibold text-gray-900">{stats.total}</span>
             </div>
             <div className="text-sm text-gray-600">Total Invoices</div>
           </div>
-          <div className="bg-amber-50 rounded-lg p-3">
-            <div className="flex items-center justify-between mb-3">
-              <Clock className="h-8 w-8 text-amber-600" />
-              <span className="text-2xl font-bold text-gray-900">{stats.pending}</span>
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <div className="flex items-center justify-between mb-2">
+              <Clock className="h-4 w-4 text-gray-400" />
+              <span className="text-xl font-semibold text-gray-900">{stats.pending}</span>
             </div>
             <div className="text-sm text-gray-600">Pending Approval</div>
-            <div className="text-xs text-amber-600 mt-1">Requires action</div>
+            <div className="text-xs text-gray-600 mt-1">Requires action</div>
           </div>
-          <div className="bg-green-50 rounded-lg p-3">
-            <div className="flex items-center justify-between mb-3">
-              <DollarSign className="h-8 w-8 text-green-600" />
-              <span className="text-2xl font-bold text-gray-900">{money(stats.totalAmount)}</span>
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <div className="flex items-center justify-between mb-2">
+              <DollarSign className="h-4 w-4 text-gray-400" />
+              <span className="text-xl font-semibold text-gray-900">{money(stats.totalAmount)}</span>
             </div>
             <div className="text-sm text-gray-600">Total Amount</div>
             <div className="text-xs text-gray-500 mt-1">Outstanding on posted invoices: {money(stats.outstanding)}</div>
           </div>
-          <div className="bg-purple-50 rounded-lg p-3">
-            <div className="flex items-center justify-between mb-3">
-              <Link className="h-8 w-8 text-purple-600" />
-              <span className="text-2xl font-bold text-gray-900">{stats.matchingRate}%</span>
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <div className="flex items-center justify-between mb-2">
+              <Link className="h-4 w-4 text-gray-400" />
+              <span className="text-xl font-semibold text-gray-900">{stats.matchingRate}%</span>
             </div>
             <div className="text-sm text-gray-600">Matching Rate</div>
             <div className="text-xs text-gray-500 mt-1">2/3-way matched</div>
@@ -732,11 +733,11 @@ export default function InvoiceManagement() {
       </div>
 
       {actionError && !showMatchingModal && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
       )}
-      {notice && <div className="mb-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{notice}</div>}
+      {notice && <div className="mb-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{notice}</div>}
 
-      <div className="bg-white rounded-lg shadow-sm mb-3">
+      <div className="bg-white rounded-lg mb-2">
         <div className="border-b">
           <div className="flex items-center justify-between p-3">
             <div className="flex gap-2">
@@ -754,29 +755,29 @@ export default function InvoiceManagement() {
             </div>
             <div className="flex gap-3">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search invoices..."
-                  className="pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 w-64"
+                  className="h-8 pl-8 w-64 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
-              <button onClick={() => setShowFilters((v) => !v)} className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50">
-                <Filter className="h-4 w-4 text-gray-600" />
+              <Button variant="outline" onClick={() => setShowFilters((v) => !v)}>
+                <Filter />
                 <span className="text-gray-700">Filter</span>
-              </button>
-              <button onClick={downloadList} className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50">
-                <Download className="h-4 w-4 text-gray-600" />
+              </Button>
+              <Button variant="outline" onClick={downloadList}>
+                <Download />
                 <span className="text-gray-700">Download</span>
-              </button>
+              </Button>
             </div>
           </div>
           {showFilters && (
             <div className="px-3 pb-3 flex items-center gap-2 text-sm">
               <span className="text-gray-600">Matching:</span>
-              <select value={matchFilter} onChange={(e) => setMatchFilter(e.target.value as typeof matchFilter)} className="border rounded-lg px-2 py-1">
+              <select value={matchFilter} onChange={(e) => setMatchFilter(e.target.value as typeof matchFilter)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                 <option value="all">All</option>
                 <option value="matched">Matched</option>
                 <option value="partial">Variance</option>
@@ -786,19 +787,19 @@ export default function InvoiceManagement() {
           )}
         </div>
 
-        <div className="p-6">
-          {loading && <div className="text-center text-gray-500 py-8">Loading invoices...</div>}
-          {error && !loading && <div className="text-center text-red-600 py-8">{error}</div>}
-          {!loading && !error && visible.length === 0 && <div className="text-center text-gray-500 py-8">No invoices found.</div>}
+        <div className="p-3">
+          {loading && <div className="text-center text-gray-500 py-6">Loading invoices...</div>}
+          {error && !loading && <div className="text-center text-red-600 py-6">{error}</div>}
+          {!loading && !error && visible.length === 0 && <div className="text-center text-gray-500 py-6">No invoices found.</div>}
           <div className="space-y-2">
             {visible.map((invoice) => (
-              <div key={invoice.uuid} className="border rounded-lg hover:shadow-md transition-shadow">
-                <div className="p-4 cursor-pointer" onClick={() => setExpandedInvoice(expandedInvoice === invoice.uuid ? null : invoice.uuid)}>
+              <div key={invoice.uuid} className="border rounded-lg">
+                <div className="p-3 cursor-pointer" onClick={() => setExpandedInvoice(expandedInvoice === invoice.uuid ? null : invoice.uuid)}>
                   <div className="flex items-center justify-between">
                     <div>
                       <div className="flex items-center gap-3">
                         <h3 className="font-semibold text-gray-900">{invoice.number}</h3>
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(invoice.status)}`}>{invoice.rawStatus}</span>
+                        <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(invoice.status)}`}>{invoice.rawStatus}</span>
                       </div>
                       <div className="flex items-center gap-2 mt-2 text-sm text-gray-600">
                         <span>{invoice.vendor}</span>
@@ -823,16 +824,16 @@ export default function InvoiceManagement() {
                         {getMatchingStatusIcon(invoice.matchingStatus)}
                         <span className="text-sm capitalize">{invoice.matchingStatus}</span>
                       </div>
-                      <ChevronDown className={`h-5 w-5 text-gray-400 transition-transform ${expandedInvoice === invoice.uuid ? 'rotate-180' : ''}`} />
+                      <ChevronDown className={`h-5 w-5 text-gray-400 ${expandedInvoice === invoice.uuid ? 'rotate-180' : ''}`} />
                     </div>
                   </div>
                 </div>
 
                 {expandedInvoice === invoice.uuid && (
                   <div className="border-t p-3 bg-gray-50">
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                       <div>
-                        <h4 className="font-medium text-gray-900 mb-3">Invoice Items</h4>
+                        <h4 className="font-medium text-gray-900 mb-2">Invoice Items</h4>
                         <div className="space-y-2">
                           {(invoice.items ?? []).map((item, idx) => (
                             <div key={idx} className="flex justify-between text-sm">
@@ -845,7 +846,7 @@ export default function InvoiceManagement() {
                         </div>
                       </div>
                       <div>
-                        <h4 className="font-medium text-gray-900 mb-3">Matching Results</h4>
+                        <h4 className="font-medium text-gray-900 mb-2">Matching Results</h4>
                         {invoice.rejectionReason && invoice.status === 'rejected' && (
                           <div className="mb-2 text-sm text-red-700">Rejected: {invoice.rejectionReason}</div>
                         )}
@@ -868,60 +869,62 @@ export default function InvoiceManagement() {
                         )}
                       </div>
                     </div>
-                    <div className="flex justify-end flex-wrap gap-3 mt-4">
-                      <button
+                    <div className="flex justify-end flex-wrap gap-3 mt-3">
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={(e) => {
                           e.stopPropagation()
                           setActionError(null)
                           setSelectedId(invoice.uuid)
                           setShowMatchingModal(true)
                         }}
-                        className="px-3 py-1.5 border rounded-lg hover:bg-white text-sm flex items-center gap-2"
                       >
-                        <Link className="h-4 w-4" />
+                        <Link />
                         View Matching
-                      </button>
-                      <button onClick={() => router.push(`/procurement/bills/${invoice.uuid}`)} className="px-3 py-1.5 border rounded-lg hover:bg-white text-sm flex items-center gap-2">
-                        <Eye className="h-4 w-4" />
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => router.push(`/procurement/bills/${invoice.uuid}`)}>
+                        <Eye />
                         View Invoice
-                      </button>
-                      <button onClick={() => downloadLines(invoice)} className="px-3 py-1.5 border rounded-lg hover:bg-white text-sm flex items-center gap-2">
-                        <Download className="h-4 w-4" />
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => downloadLines(invoice)}>
+                        <Download />
                         Download
-                      </button>
+                      </Button>
                       {(invoice.status === 'draft' || invoice.status === 'rejected') && invoice.rawStatus !== 'Cancelled' && (
-                        <button onClick={() => submit(invoice)} disabled={busy} className="px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm flex items-center gap-2 disabled:opacity-50">
-                          <Send className="h-4 w-4" />
+                        <Button size="sm" onClick={() => submit(invoice)} disabled={busy}>
+                          <Send />
                           {invoice.status === 'draft' ? 'Submit for Matching' : 'Resubmit'}
-                        </button>
+                        </Button>
                       )}
                       {invoice.status === 'draft' && (
-                        <button onClick={() => removeDraft(invoice)} disabled={busy} className="px-3 py-1.5 border border-red-300 text-red-700 rounded-lg hover:bg-red-50 text-sm flex items-center gap-2 disabled:opacity-50">
-                          <Trash2 className="h-4 w-4" />
+                        <Button variant="outline" size="sm" onClick={() => removeDraft(invoice)} disabled={busy} className="text-red-700">
+                          <Trash2 />
                           Delete Draft
-                        </button>
+                        </Button>
                       )}
                       {invoice.status === 'pending' && (
                         <>
-                          <button onClick={() => approve(invoice)} disabled={busy} className="px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm flex items-center gap-2 disabled:opacity-50">
-                            <Check className="h-4 w-4" />
+                          <Button size="sm" onClick={() => approve(invoice)} disabled={busy}>
+                            <Check />
                             Approve
-                          </button>
-                          <button
+                          </Button>
+                          <Button
+                            variant="destructive"
+                            size="sm"
                             onClick={() => reject(invoice, '', 'Reason for rejecting this invoice?')}
                             disabled={busy}
-                            className="px-3 py-1.5 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm flex items-center gap-2 disabled:opacity-50"
                           >
-                            <X className="h-4 w-4" />
+                            <X />
                             Reject
-                          </button>
+                          </Button>
                         </>
                       )}
                       {invoice.rawStatus === 'Approved' && !invoice.isPosted && (
-                        <button onClick={() => postToAccounting(invoice)} disabled={busy} className="px-3 py-1.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-sm flex items-center gap-2 disabled:opacity-50">
-                          <BookOpen className="h-4 w-4" />
+                        <Button size="sm" onClick={() => postToAccounting(invoice)} disabled={busy}>
+                          <BookOpen />
                           Post to Accounting
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </div>

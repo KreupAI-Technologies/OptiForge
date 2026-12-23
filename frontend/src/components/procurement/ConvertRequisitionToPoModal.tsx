@@ -1,7 +1,8 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react'
-import { Loader2, ShoppingBag, X } from 'lucide-react'
+import { Loader2, X } from 'lucide-react';
 import apiClient from '@/lib/api-client'
 import {
   apiErrorMessage,
@@ -87,18 +88,17 @@ export default function ConvertRequisitionToPoModal({ requisitionId, prNumber, o
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <form onSubmit={submit} className="w-full max-w-lg rounded-lg bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b px-4 py-3">
-          <h2 className="flex items-center gap-2 text-lg font-semibold text-gray-900">
-            <ShoppingBag className="h-5 w-5 text-blue-600" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+      <form onSubmit={submit} className="w-full max-w-lg rounded-lg bg-white">
+        <div className="flex items-center justify-between border-b px-3 py-2">
+          <h2 className="flex items-center gap-2 text-base font-semibold text-gray-900">
             Create PO{prNumber ? ` from ${prNumber}` : ''}
           </h2>
           <button type="button" onClick={onClose} className="text-gray-500 hover:text-gray-700" aria-label="Close">
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="space-y-3 px-4 py-3">
+        <div className="space-y-3 px-3 py-2">
           {error && <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
           <label className="block text-sm">
             <span className="mb-1 block font-medium text-gray-700">Vendor *</span>
@@ -111,7 +111,7 @@ export default function ConvertRequisitionToPoModal({ requisitionId, prNumber, o
                 value={vendorId}
                 onChange={(e) => setVendorId(e.target.value)}
                 required
-                className="w-full rounded-lg border border-gray-300 px-3 py-2"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select a vendor</option>
                 {vendors.map((v) => (
@@ -132,7 +132,7 @@ export default function ConvertRequisitionToPoModal({ requisitionId, prNumber, o
               value={deliveryAddress}
               onChange={(e) => setDeliveryAddress(e.target.value)}
               placeholder="Main warehouse"
-              className="w-full rounded-lg border border-gray-300 px-3 py-2"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </label>
           <div className="grid grid-cols-2 gap-3">
@@ -142,7 +142,7 @@ export default function ConvertRequisitionToPoModal({ requisitionId, prNumber, o
                 type="date"
                 value={deliveryDate}
                 onChange={(e) => setDeliveryDate(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </label>
             <label className="block text-sm">
@@ -153,7 +153,7 @@ export default function ConvertRequisitionToPoModal({ requisitionId, prNumber, o
                 step="0.01"
                 value={taxRate}
                 onChange={(e) => setTaxRate(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </label>
           </div>
@@ -163,25 +163,24 @@ export default function ConvertRequisitionToPoModal({ requisitionId, prNumber, o
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={2}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </label>
           <p className="text-xs text-gray-500">
             The PO is created as a draft with the requisition&apos;s lines and estimated prices. Review it, then submit it for approval.
           </p>
         </div>
-        <div className="flex justify-end gap-2 border-t px-4 py-3">
-          <button type="button" onClick={onClose} className="rounded-lg border border-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-50">
+        <div className="flex justify-end gap-2 border-t px-3 py-2">
+          <Button variant="outline" type="button" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
             disabled={saving || loadingVendors}
-            className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
           >
             {saving && <Loader2 className="h-4 w-4 animate-spin" />}
             Create draft PO
-          </button>
+          </Button>
         </div>
       </form>
     </div>

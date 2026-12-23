@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useMemo, useState } from 'react';
 import { AlertTriangle, CalendarClock, CheckCircle2, HeartPulse, ShieldCheck } from 'lucide-react';
 
@@ -85,7 +86,7 @@ export function ErgonomicAlerts({
         ].map((t) => (
           <div key={t.label} className="rounded-lg border border-gray-200 dark:border-gray-700 p-3 bg-white dark:bg-gray-800">
             <t.icon className="w-4 h-4 text-gray-500" />
-            <p className="text-2xl font-bold text-gray-900 dark:text-white">{t.value}</p>
+            <p className="text-xl font-semibold text-gray-900 dark:text-white">{t.value}</p>
             <p className="text-xs text-gray-500">{t.label}</p>
           </div>
         ))}
@@ -94,7 +95,7 @@ export function ErgonomicAlerts({
       {(summary.byCategory ?? []).length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {(summary.byCategory ?? []).map((c) => (
-            <span key={c.category} className="px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-xs capitalize">
+            <span key={c.category} className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-700 text-xs capitalize">
               {c.category}: {c.count}
             </span>
           ))}
@@ -129,16 +130,16 @@ export function ErgonomicAlerts({
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {a.status === 'active' && (
-                  <button type="button" disabled={busy} onClick={() => onAcknowledge?.(a)} className="px-2 py-1 text-xs rounded border bg-white dark:bg-gray-800 disabled:opacity-50">
+                  <Button variant="outline" size="sm" type="button" disabled={busy} onClick={() => onAcknowledge?.(a)}>
                     Acknowledge
-                  </button>
+                  </Button>
                 )}
-                <button type="button" disabled={busy} onClick={() => setFollowUp({ id: a.id, date: new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10) })} className="px-2 py-1 text-xs rounded border bg-white dark:bg-gray-800 disabled:opacity-50">
+                <Button variant="outline" size="sm" type="button" disabled={busy} onClick={() => setFollowUp({ id: a.id, date: new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10) })}>
                   Follow-up
-                </button>
-                <button type="button" disabled={busy} onClick={() => setResolving({ id: a.id, text: actions[0]?.action ?? '' })} className="px-2 py-1 text-xs rounded border bg-white dark:bg-gray-800 disabled:opacity-50">
+                </Button>
+                <Button variant="outline" size="sm" type="button" disabled={busy} onClick={() => setResolving({ id: a.id, text: actions[0]?.action ?? '' })}>
                   Resolve
-                </button>
+                </Button>
               </div>
             </div>
             {a.description && <p className="mt-1 text-sm text-gray-700 dark:text-gray-200">{a.description}</p>}
@@ -181,21 +182,21 @@ export function ErgonomicAlerts({
 
             {followUp?.id === a.id && (
               <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-                <input type="date" value={(followUp?.date ?? '')} onChange={(e) => setFollowUp({ id: a.id, date: e.target.value })} className="border rounded px-2 py-1" />
-                <button
+                <input type="date" value={(followUp?.date ?? '')} onChange={(e) => setFollowUp({ id: a.id, date: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
+                <Button
+                  size="sm"
                   type="button"
                   disabled={!(followUp?.date ?? '') || busy}
                   onClick={() => {
                     onScheduleFollowUp?.(a, (followUp?.date ?? ''));
                     setFollowUp(null);
                   }}
-                  className="px-2 py-1 rounded bg-blue-600 text-white disabled:opacity-50"
                 >
                   Save follow-up
-                </button>
-                <button type="button" onClick={() => setFollowUp(null)} className="px-2 py-1 rounded border">
+                </Button>
+                <Button variant="outline" size="sm" type="button" onClick={() => setFollowUp(null)}>
                   Cancel
-                </button>
+                </Button>
               </div>
             )}
             {resolving?.id === a.id && (
@@ -204,22 +205,22 @@ export function ErgonomicAlerts({
                   value={(resolving?.text ?? '')}
                   onChange={(e) => setResolving({ id: a.id, text: e.target.value })}
                   placeholder="What was done"
-                  className="border rounded px-2 py-1 flex-1 min-w-[200px]"
+                  className="h-8 flex-1 min-w-[200px] rounded border border-gray-300 px-2 text-sm"
                 />
-                <button
+                <Button
+                  size="sm"
                   type="button"
                   disabled={!(resolving?.text ?? '').trim() || busy}
                   onClick={() => {
                     onResolve?.(a, (resolving?.text ?? '').trim());
                     setResolving(null);
                   }}
-                  className="px-2 py-1 rounded bg-green-600 text-white disabled:opacity-50"
                 >
                   Resolve
-                </button>
-                <button type="button" onClick={() => setResolving(null)} className="px-2 py-1 rounded border">
+                </Button>
+                <Button variant="outline" size="sm" type="button" onClick={() => setResolving(null)}>
                   Cancel
-                </button>
+                </Button>
               </div>
             )}
           </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -337,12 +338,12 @@ const SupplierCollaboration: React.FC = () => {
 
   const projectCard = (project: CollabProject) => (
     <div key={project.id} className="border rounded-lg p-3">
-      <div className="flex justify-between items-start mb-3">
+      <div className="flex justify-between items-start mb-2">
         <div>
           <h4 className="font-semibold">{project.title}</h4>
           <p className="text-sm text-gray-600">{project.supplierName} · {project.projectNumber}</p>
         </div>
-        <span className={`px-2 py-1 rounded-full text-xs ${
+        <span className={`px-1.5 py-0.5 rounded text-xs ${
           project.priority === 'high' ? 'bg-red-100 text-red-800' :
           project.priority === 'medium' ? 'bg-yellow-100 text-yellow-800' :
           'bg-green-100 text-green-800'
@@ -350,8 +351,8 @@ const SupplierCollaboration: React.FC = () => {
           {(project.priority ?? '').toUpperCase()}
         </span>
       </div>
-      {project.description && <p className="text-sm text-gray-600 mb-3">{project.description}</p>}
-      <div className="mb-3">
+      {project.description && <p className="text-sm text-gray-600 mb-2">{project.description}</p>}
+      <div className="mb-2">
         <div className="flex justify-between text-sm mb-1">
           <span>{STATUS_LABEL[project.status]}</span>
           <span>{project.progress}%</span>
@@ -360,7 +361,7 @@ const SupplierCollaboration: React.FC = () => {
           <div className="bg-blue-500 h-2 rounded-full" style={{ width: `${project.progress}%` }} />
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-2 text-sm mb-3">
+      <div className="grid grid-cols-2 gap-2 text-sm mb-2">
         <div><span className="text-gray-600">Start:</span> <span className="ml-1">{project.startDate ?? '—'}</span></div>
         <div><span className="text-gray-600">End:</span> <span className="ml-1">{project.endDate ?? '—'}</span></div>
         <div><span className="text-gray-600">Target savings:</span> <span className="ml-1 font-semibold">{money(project.targetSavings)}</span></div>
@@ -370,50 +371,50 @@ const SupplierCollaboration: React.FC = () => {
         <button onClick={() => showProject(project)} className="flex-1 bg-blue-500 text-white py-2 rounded hover:bg-blue-600 text-sm">
           View Details
         </button>
-        <button
+        <Button
+          variant="outline"
           onClick={() => openFor(suppliers.find((s) => s.id === project.supplierId) ?? null, setIsMessageSuppliersModalOpen)}
-          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded hover:bg-gray-50"
         >
-          <MessageCircle className="h-4 w-4 text-gray-600" />
+          <MessageCircle />
           <span className="text-gray-700">Message</span>
-        </button>
+        </Button>
       </div>
     </div>
   );
 
   const renderDashboard = () => (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-        <div className="bg-white rounded-lg shadow p-3">
-          <Users className="h-8 w-8 text-blue-500 mb-2" />
-          <p className="text-2xl font-bold">{suppliers.filter((s) => s.status === 'active').length}</p>
+        <div className="bg-white rounded-lg p-3">
+          <Users className="h-5 w-5 text-blue-500 mb-2" />
+          <p className="text-xl font-semibold">{suppliers.filter((s) => s.status === 'active').length}</p>
           <p className="text-sm text-gray-600">Active Partners</p>
         </div>
-        <div className="bg-white rounded-lg shadow p-3">
+        <div className="bg-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <Briefcase className="h-8 w-8 text-green-500" />
+            <Briefcase className="h-5 w-5 text-green-500" />
             <span className="text-sm text-blue-600">{activeProjects.length} active</span>
           </div>
-          <p className="text-2xl font-bold">{projects.length}</p>
+          <p className="text-xl font-semibold">{projects.length}</p>
           <p className="text-sm text-gray-600">Joint Projects</p>
         </div>
-        <div className="bg-white rounded-lg shadow p-3">
+        <div className="bg-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <MessageCircle className="h-8 w-8 text-purple-500" />
+            <MessageCircle className="h-5 w-5 text-purple-500" />
             <span className="text-sm text-orange-600">{unread} unread</span>
           </div>
-          <p className="text-2xl font-bold">{messages.length}</p>
+          <p className="text-xl font-semibold">{messages.length}</p>
           <p className="text-sm text-gray-600">Supplier Messages</p>
         </div>
-        <div className="bg-white rounded-lg shadow p-3">
-          <Target className="h-8 w-8 text-orange-500 mb-2" />
-          <p className="text-2xl font-bold">{money(collaborationValue)}</p>
+        <div className="bg-white rounded-lg p-3">
+          <Target className="h-5 w-5 text-orange-500 mb-2" />
+          <p className="text-xl font-semibold">{money(collaborationValue)}</p>
           <p className="text-sm text-gray-600">Project Savings (target / realised)</p>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow p-3">
-        <h3 className="text-lg font-semibold mb-2">Recent Activity</h3>
+      <div className="bg-white rounded-lg p-3">
+        <h3 className="text-sm font-semibold mb-2">Recent Activity</h3>
         {activity.length === 0 ? (
           <p className="text-sm text-gray-500">No collaboration activity yet.</p>
         ) : (
@@ -433,12 +434,12 @@ const SupplierCollaboration: React.FC = () => {
         )}
       </div>
 
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="flex justify-between items-center mb-2">
-          <h3 className="text-lg font-semibold">Active Collaboration Projects</h3>
-          <button onClick={() => newProject()} className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 flex items-center gap-2">
-            <Plus className="h-4 w-4" /> New Project
-          </button>
+          <h3 className="text-sm font-semibold">Active Collaboration Projects</h3>
+          <Button onClick={() => newProject()}>
+            <Plus /> New Project
+          </Button>
         </div>
         {activeProjects.length === 0 ? (
           <p className="text-sm text-gray-500">No active projects. Start one with “New Project”.</p>
@@ -459,14 +460,14 @@ const SupplierCollaboration: React.FC = () => {
 
   const renderSuppliers = () => (
     <div className="space-y-3">
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-2">
             <div className="flex items-center border rounded-lg px-3 py-2">
               <Search className="h-4 w-4 text-gray-400 mr-2" />
               <input type="text" value={supplierSearch} onChange={(e) => setSupplierSearch(e.target.value)} placeholder="Search suppliers..." className="outline-none" />
             </div>
-            <select value={supplierStatus} onChange={(e) => setSupplierStatus(e.target.value)} className="px-3 py-2 border rounded-lg">
+            <select value={supplierStatus} onChange={(e) => setSupplierStatus(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
               <option value="all">All statuses</option>
               <option value="active">Active</option>
               <option value="pending">On hold</option>
@@ -474,24 +475,24 @@ const SupplierCollaboration: React.FC = () => {
               <option value="suspended">Blacklisted</option>
             </select>
           </div>
-          <Link href="/procurement/supplier-onboarding" className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">
+          <Link href="/procurement/supplier-onboarding" className={buttonVariants()}>
             Invite Supplier
           </Link>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-2">
         {visibleSuppliers.length === 0 && <p className="text-sm text-gray-500">No suppliers match.</p>}
         {visibleSuppliers.map((supplier) => {
           const c = perSupplier.get(supplier.id) ?? { messages: 0, documents: 0, projects: 0 };
           return (
-            <div key={supplier.id} className="bg-white rounded-lg shadow p-3">
+            <div key={supplier.id} className="bg-white rounded-lg p-3">
               <div className="flex justify-between items-start mb-2">
                 <div>
                   <h4 className="font-semibold">{supplier.name}</h4>
                   <p className="text-sm text-gray-600">{supplier.contact?.name || 'No contact'} · {supplier.contact?.email || ''}</p>
                 </div>
-                <span className="px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-800 capitalize">{supplier.status}</span>
+                <span className="px-1.5 py-0.5 rounded text-xs bg-gray-100 text-gray-800 capitalize">{supplier.status}</span>
               </div>
               <div className="grid grid-cols-2 gap-2 mb-2 text-sm">
                 <div><p className="text-gray-600">Projects</p><p className="font-semibold">{c.projects}</p></div>
@@ -506,11 +507,11 @@ const SupplierCollaboration: React.FC = () => {
                 <button onClick={() => newProject(supplier.id)} className="flex-1 bg-blue-500 text-white py-2 rounded hover:bg-blue-600 text-sm">
                   Collaborate
                 </button>
-                <button onClick={() => openFor(supplier, setIsMessageSuppliersModalOpen)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded hover:bg-gray-50">
-                  <MessageCircle className="h-4 w-4 text-gray-600" /><span className="text-gray-700">Message</span>
-                </button>
-                <Link href={`/procurement/vendors/${supplier.id}`} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded hover:bg-gray-50">
-                  <ExternalLink className="h-4 w-4 text-gray-600" /><span className="text-gray-700">Vendor</span>
+                <Button variant="outline" onClick={() => openFor(supplier, setIsMessageSuppliersModalOpen)}>
+                  <MessageCircle /><span className="text-gray-700">Message</span>
+                </Button>
+                <Link href={`/procurement/vendors/${supplier.id}`} className={buttonVariants({ variant: 'outline' })}>
+                  <ExternalLink /><span className="text-gray-700">Vendor</span>
                 </Link>
               </div>
             </div>
@@ -519,8 +520,8 @@ const SupplierCollaboration: React.FC = () => {
       </div>
 
       {suppliers.length > 0 && (
-        <div className="bg-white rounded-lg shadow p-3">
-          <h3 className="text-lg font-semibold mb-2">Collaboration by Supplier</h3>
+        <div className="bg-white rounded-lg p-3">
+          <h3 className="text-sm font-semibold mb-2">Collaboration by Supplier</h3>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={suppliers.slice(0, 12).map((s) => ({ name: (s.name ?? '').split(' ')[0], ...(perSupplier.get(s.id) ?? { messages: 0, documents: 0, projects: 0 }) }))}>
               <CartesianGrid strokeDasharray="3 3" />
@@ -547,27 +548,27 @@ const SupplierCollaboration: React.FC = () => {
 
   const renderCommunication = () => (
     <div className="space-y-3">
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="flex justify-between items-center">
-          <h3 className="text-lg font-semibold">Communication Center</h3>
+          <h3 className="text-sm font-semibold">Communication Center</h3>
           <div className="flex gap-2">
-            <button onClick={() => openFor(null, setIsMessageSuppliersModalOpen)} className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 flex items-center gap-2">
-              <Plus className="h-4 w-4" /> New Discussion
-            </button>
-            <Link href="/procurement/notifications" className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50">
-              <Bell className="h-4 w-4 text-gray-600" /><span className="text-gray-700">Notifications</span>
+            <Button onClick={() => openFor(null, setIsMessageSuppliersModalOpen)}>
+              <Plus /> New Discussion
+            </Button>
+            <Link href="/procurement/notifications" className={buttonVariants({ variant: 'outline' })}>
+              <Bell /><span className="text-gray-700">Notifications</span>
             </Link>
           </div>
         </div>
       </div>
-      <div className="bg-white rounded-lg shadow">
-        <div className="p-4 border-b flex items-center gap-2">
+      <div className="bg-white rounded-lg">
+        <div className="p-3 border-b flex items-center gap-2">
           <div className="flex items-center border rounded-lg px-3 py-2 flex-1">
             <Search className="h-4 w-4 text-gray-400 mr-2" />
             <input type="text" value={threadSearch} onChange={(e) => setThreadSearch(e.target.value)} placeholder="Search discussions..." className="outline-none flex-1" />
           </div>
-          <select value={threadSupplier} onChange={(e) => setThreadSupplier(e.target.value)} className="px-3 py-2 border rounded-lg">{supplierOptions}</select>
-          <select value={threadPriority} onChange={(e) => setThreadPriority(e.target.value)} className="px-3 py-2 border rounded-lg">
+          <select value={threadSupplier} onChange={(e) => setThreadSupplier(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">{supplierOptions}</select>
+          <select value={threadPriority} onChange={(e) => setThreadPriority(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="all">All Priorities</option>
             <option value="high">High</option>
             <option value="medium">Medium</option>
@@ -575,29 +576,29 @@ const SupplierCollaboration: React.FC = () => {
           </select>
         </div>
         <div className="divide-y">
-          {threads.length === 0 && <p className="p-4 text-sm text-gray-500">No messages.</p>}
+          {threads.length === 0 && <p className="p-3 text-sm text-gray-500">No messages.</p>}
           {threads.map((m) => (
-            <div key={m.id} className="p-4 hover:bg-gray-50 flex justify-between items-start">
+            <div key={m.id} className="p-3 hover:bg-gray-50 flex justify-between items-start">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
                   <h4 className="font-semibold">{m.subject}</h4>
-                  {m.status === 'unread' && <span className="bg-blue-500 text-white text-xs px-2 py-1 rounded-full">new</span>}
-                  <span className="px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-800 uppercase">{m.priority}</span>
+                  {m.status === 'unread' && <span className="bg-blue-500 text-white text-xs px-1.5 py-0.5 rounded">new</span>}
+                  <span className="px-1.5 py-0.5 rounded text-xs bg-gray-100 text-gray-800 capitalize">{m.priority}</span>
                 </div>
                 <p className="text-sm text-gray-600 mb-1">{m.supplierName} · {m.type}</p>
                 <p className="text-sm line-clamp-2">{m.message}</p>
                 <p className="text-xs text-gray-500 mt-1">{String(m.createdAt).slice(0, 16).replace('T', ' ')}</p>
               </div>
               <div className="flex gap-2">
-                <button onClick={() => setViewMessage(m)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                  <Eye className="h-4 w-4 text-gray-600" /><span className="text-gray-700">View</span>
-                </button>
-                <button
+                <Button variant="outline" onClick={() => setViewMessage(m)}>
+                  <Eye /><span className="text-gray-700">View</span>
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={() => openFor(suppliers.find((s) => s.id === m.supplierId) ?? null, setIsMessageSuppliersModalOpen)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                 >
-                  <MessageCircle className="h-4 w-4 text-gray-600" /><span className="text-gray-700">Reply</span>
-                </button>
+                  <MessageCircle /><span className="text-gray-700">Reply</span>
+                </Button>
               </div>
             </div>
           ))}
@@ -608,47 +609,46 @@ const SupplierCollaboration: React.FC = () => {
 
   const renderDocuments = () => (
     <div className="space-y-3">
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="flex justify-between items-center">
-          <h3 className="text-lg font-semibold">Shared Documents</h3>
+          <h3 className="text-sm font-semibold">Shared Documents</h3>
           <div className="flex gap-2">
-            <button
+            <Button
               onClick={() => {
                 setModalError(null);
                 setDocForm({ open: true, supplierId: docSupplier !== 'all' ? docSupplier : '', documentType: '', fileName: '', fileUrl: '', expiryDate: '' });
               }}
-              className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 flex items-center gap-2"
             >
-              <Upload className="h-4 w-4" /> Add Document
-            </button>
-            <button
+              <Upload /> Add Document
+            </Button>
+            <Button
+              variant="outline"
               onClick={() =>
                 exportToCsv('supplier-documents.csv', docs.map((d) => ({ supplier: d.supplierName, type: d.documentType, file: d.fileName, link: d.fileUrl ?? '', expiry: d.expiryDate ?? '', status: d.status })))
               }
-              className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50"
             >
-              <Download className="h-4 w-4 text-gray-600" /><span className="text-gray-700">Export</span>
-            </button>
+              <Download /><span className="text-gray-700">Export</span>
+            </Button>
           </div>
         </div>
       </div>
-      <div className="bg-white rounded-lg shadow p-3 flex items-center gap-2">
+      <div className="bg-white rounded-lg p-3 flex items-center gap-2">
         <div className="flex items-center border rounded-lg px-3 py-2 flex-1">
           <Search className="h-4 w-4 text-gray-400 mr-2" />
           <input type="text" value={docSearch} onChange={(e) => setDocSearch(e.target.value)} placeholder="Search documents..." className="outline-none flex-1" />
         </div>
-        <select value={docSupplier} onChange={(e) => setDocSupplier(e.target.value)} className="px-3 py-2 border rounded-lg">{supplierOptions}</select>
-        <select value={docType} onChange={(e) => setDocType(e.target.value)} className="px-3 py-2 border rounded-lg">
+        <select value={docSupplier} onChange={(e) => setDocSupplier(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">{supplierOptions}</select>
+        <select value={docType} onChange={(e) => setDocType(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="all">All Types</option>
           {Array.from(new Set(documents.map((d) => d.documentType))).map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
       </div>
-      <div className="bg-white rounded-lg shadow divide-y">
-        {docs.length === 0 && <p className="p-4 text-sm text-gray-500">No documents.</p>}
+      <div className="bg-white rounded-lg divide-y">
+        {docs.length === 0 && <p className="p-3 text-sm text-gray-500">No documents.</p>}
         {docs.map((doc) => (
-          <div key={doc.id} className="p-4 hover:bg-gray-50 flex justify-between items-start">
+          <div key={doc.id} className="p-3 hover:bg-gray-50 flex justify-between items-start">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center"><FileText className="h-5 w-5 text-blue-600" /></div>
+              <div className="flex-shrink-0 text-gray-400"><FileText className="h-4 w-4" /></div>
               <div>
                 <h4 className="font-semibold">{doc.fileName}</h4>
                 <p className="text-sm text-gray-600 mb-1">{doc.supplierName}</p>
@@ -660,15 +660,15 @@ const SupplierCollaboration: React.FC = () => {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <span className="px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-800 uppercase">{doc.status}</span>
+              <span className="px-1.5 py-0.5 rounded text-xs bg-gray-100 text-gray-800 capitalize">{doc.status}</span>
               {doc.fileUrl && (
-                <a href={doc.fileUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                  <Eye className="h-4 w-4 text-gray-600" /><span className="text-gray-700">Open</span>
+                <a href={doc.fileUrl} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'outline' })}>
+                  <Eye /><span className="text-gray-700">Open</span>
                 </a>
               )}
-              <button onClick={() => shareDocument(doc)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                <Share2 className="h-4 w-4 text-gray-600" /><span className="text-gray-700">Share</span>
-              </button>
+              <Button variant="outline" onClick={() => shareDocument(doc)}>
+                <Share2 /><span className="text-gray-700">Share</span>
+              </Button>
             </div>
           </div>
         ))}
@@ -679,38 +679,38 @@ const SupplierCollaboration: React.FC = () => {
   const inputCls = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm';
 
   return (
-    <div className="p-6">
-      <div className="mb-3 flex items-center justify-between">
+    <div className="p-3">
+      <div className="mb-2 flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold mb-2">Supplier Collaboration Portal</h2>
+          <h2 className="text-base font-semibold mb-2">Supplier Collaboration Portal</h2>
           <p className="text-gray-600">Joint projects, messages and shared documents with your suppliers</p>
         </div>
         <div className="flex items-center gap-3">
-          <button onClick={() => setIsShareForecastModalOpen(true)} className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
-            <Share2 className="w-4 h-4" /> Share Forecast
-          </button>
-          <button onClick={() => setIsRequestQuotesModalOpen(true)} className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
-            <DollarSign className="w-4 h-4" /> Request Quotes
-          </button>
-          <button onClick={() => setIsCollaborateDesignModalOpen(true)} className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
-            <Users className="w-4 h-4" /> Collaborate
-          </button>
-          <button onClick={() => setIsMessageSuppliersModalOpen(true)} className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
-            <MessageCircle className="w-4 h-4" /> Message
-          </button>
+          <Button variant="outline" onClick={() => setIsShareForecastModalOpen(true)}>
+            <Share2 /> Share Forecast
+          </Button>
+          <Button variant="outline" onClick={() => setIsRequestQuotesModalOpen(true)}>
+            <DollarSign /> Request Quotes
+          </Button>
+          <Button variant="outline" onClick={() => setIsCollaborateDesignModalOpen(true)}>
+            <Users /> Collaborate
+          </Button>
+          <Button onClick={() => setIsMessageSuppliersModalOpen(true)}>
+            <MessageCircle /> Message
+          </Button>
         </div>
       </div>
 
-      {error && <div className="mb-3 text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">{error}</div>}
-      {notice && <div className="mb-3 text-sm text-green-700 bg-green-50 border border-green-200 rounded px-3 py-2">{notice}</div>}
+      {error && <div className="mb-2 text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">{error}</div>}
+      {notice && <div className="mb-2 text-sm text-green-700 bg-green-50 border border-green-200 rounded px-3 py-2">{notice}</div>}
       {selectedSupplier && (
-        <div className="mb-3 text-sm text-gray-700">
+        <div className="mb-2 text-sm text-gray-700">
           Working with <span className="font-semibold">{selectedSupplier.name}</span>{' '}
           <button onClick={() => setSelectedSupplier(null)} className="text-blue-600 hover:underline">clear</button>
         </div>
       )}
 
-      <div className="flex gap-1 mb-3 border-b">
+      <div className="flex gap-1 mb-2 border-b">
         {['dashboard', 'suppliers', 'communication', 'documents'].map((tab) => (
           <button
             key={tab}
@@ -729,9 +729,9 @@ const SupplierCollaboration: React.FC = () => {
 
       {/* New project */}
       {projectForm.open && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setProjectForm((f) => ({ ...f, open: false }))}>
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-xl p-5 space-y-3" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-lg font-semibold">New Collaboration Project</h3>
+        <div className="fixed inset-0 bg-gray-950/40 z-50 flex items-center justify-center p-3" onClick={() => setProjectForm((f) => ({ ...f, open: false }))}>
+          <div className="bg-white rounded-lg w-full max-w-xl p-3 space-y-3" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-sm font-semibold">New Collaboration Project</h3>
             {modalError && <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">{modalError}</div>}
             <input className={inputCls} placeholder="Title *" value={projectForm.title} onChange={(e) => setProjectForm({ ...projectForm, title: e.target.value })} />
             <select className={inputCls} value={projectForm.supplierId} onChange={(e) => setProjectForm({ ...projectForm, supplierId: e.target.value })}>
@@ -751,8 +751,8 @@ const SupplierCollaboration: React.FC = () => {
             </div>
             <input className={inputCls} placeholder="Team (comma separated)" value={projectForm.team} onChange={(e) => setProjectForm({ ...projectForm, team: e.target.value })} />
             <div className="flex justify-end gap-2">
-              <button onClick={() => setProjectForm((f) => ({ ...f, open: false }))} className="px-4 py-2 border rounded-lg">Cancel</button>
-              <button onClick={() => createProject()} disabled={busy} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">{busy ? 'Creating…' : 'Create Project'}</button>
+              <Button variant="outline" onClick={() => setProjectForm((f) => ({ ...f, open: false }))}>Cancel</Button>
+              <Button onClick={() => createProject()} disabled={busy}>{busy ? 'Creating…' : 'Create Project'}</Button>
             </div>
           </div>
         </div>
@@ -760,9 +760,9 @@ const SupplierCollaboration: React.FC = () => {
 
       {/* Project details */}
       {openProject && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setOpenProject(null)}>
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl p-5 space-y-3 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-lg font-semibold">{openProject.projectNumber} — {openProject.title}</h3>
+        <div className="fixed inset-0 bg-gray-950/40 z-50 flex items-center justify-center p-3" onClick={() => setOpenProject(null)}>
+          <div className="bg-white rounded-lg w-full max-w-2xl p-3 space-y-3 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-sm font-semibold">{openProject.projectNumber} — {openProject.title}</h3>
             {modalError && <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">{modalError}</div>}
             <div className="grid grid-cols-2 gap-2 text-sm">
               <div><span className="text-gray-500">Supplier:</span> {openProject.supplierName}</div>
@@ -778,13 +778,13 @@ const SupplierCollaboration: React.FC = () => {
                 <label className="text-sm text-gray-600">Progress %
                   <input type="number" min={0} max={100} className={inputCls} value={projectProgress} onChange={(e) => setProjectProgress(e.target.value)} />
                 </label>
-                <button
+                <Button
+                  variant="outline"
                   disabled={busy || projectProgress === ''}
                   onClick={() => projectAction(() => supplierCollaborationProjectService.update(openProject.id, { progress: Number(projectProgress) }))}
-                  className="px-3 py-2 border rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50"
                 >
                   Save Progress
-                </button>
+                </Button>
                 <label className="text-sm text-gray-600">Realised savings (on completion)
                   <input type="number" min={0} className={inputCls} value={projectSavings} onChange={(e) => setProjectSavings(e.target.value)} />
                 </label>
@@ -801,7 +801,7 @@ const SupplierCollaboration: React.FC = () => {
               </ul>
             )}
             <div className="flex flex-wrap justify-end gap-2">
-              <button onClick={() => setOpenProject(null)} className="px-4 py-2 border rounded-lg">Close</button>
+              <Button variant="outline" onClick={() => setOpenProject(null)}>Close</Button>
               {COLLAB_PROJECT_NEXT[openProject.status].map((st) => (
                 <button
                   key={st}
@@ -827,9 +827,9 @@ const SupplierCollaboration: React.FC = () => {
 
       {/* Document */}
       {docForm.open && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setDocForm((f) => ({ ...f, open: false }))}>
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-lg p-5 space-y-3" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-lg font-semibold">Add Shared Document</h3>
+        <div className="fixed inset-0 bg-gray-950/40 z-50 flex items-center justify-center p-3" onClick={() => setDocForm((f) => ({ ...f, open: false }))}>
+          <div className="bg-white rounded-lg w-full max-w-lg p-3 space-y-3" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-sm font-semibold">Add Shared Document</h3>
             {modalError && <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">{modalError}</div>}
             <select className={inputCls} value={docForm.supplierId} onChange={(e) => setDocForm({ ...docForm, supplierId: e.target.value })}>
               <option value="">Supplier *</option>
@@ -840,8 +840,8 @@ const SupplierCollaboration: React.FC = () => {
             <input className={inputCls} placeholder="Link to the file" value={docForm.fileUrl} onChange={(e) => setDocForm({ ...docForm, fileUrl: e.target.value })} />
             <label className="block text-sm text-gray-600">Expiry date<input type="date" className={inputCls} value={docForm.expiryDate} onChange={(e) => setDocForm({ ...docForm, expiryDate: e.target.value })} /></label>
             <div className="flex justify-end gap-2">
-              <button onClick={() => setDocForm((f) => ({ ...f, open: false }))} className="px-4 py-2 border rounded-lg">Cancel</button>
-              <button onClick={saveDocument} disabled={busy} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">{busy ? 'Saving…' : 'Save'}</button>
+              <Button variant="outline" onClick={() => setDocForm((f) => ({ ...f, open: false }))}>Cancel</Button>
+              <Button onClick={saveDocument} disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button>
             </div>
           </div>
         </div>
@@ -849,12 +849,12 @@ const SupplierCollaboration: React.FC = () => {
 
       {/* Message */}
       {viewMessage && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setViewMessage(null)}>
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-lg p-5 space-y-3" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-lg font-semibold">{viewMessage.subject}</h3>
+        <div className="fixed inset-0 bg-gray-950/40 z-50 flex items-center justify-center p-3" onClick={() => setViewMessage(null)}>
+          <div className="bg-white rounded-lg w-full max-w-lg p-3 space-y-2" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-sm font-semibold">{viewMessage.subject}</h3>
             <p className="text-sm text-gray-600">{viewMessage.supplierName} · {viewMessage.type} · {String(viewMessage.createdAt).slice(0, 16).replace('T', ' ')}</p>
             <p className="text-sm whitespace-pre-line">{viewMessage.message}</p>
-            <div className="flex justify-end"><button onClick={() => setViewMessage(null)} className="px-4 py-2 border rounded-lg">Close</button></div>
+            <div className="flex justify-end"><Button variant="outline" onClick={() => setViewMessage(null)}>Close</Button></div>
           </div>
         </div>
       )}

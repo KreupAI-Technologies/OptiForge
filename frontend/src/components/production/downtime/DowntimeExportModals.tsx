@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react'
 import { ProductionOrphanService } from '@/services/production/production-orphan.service'
 import {
@@ -290,25 +291,25 @@ export function ExportDowntimeDataModal({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="bg-gradient-to-r from-green-600 to-green-700 text-white p-3 rounded-t-lg sticky top-0 z-10">
+        <div className="p-3 rounded-t-lg sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <Download className="w-6 h-6" />
-              <h2 className="text-xl font-semibold">Export Downtime Data</h2>
+              <Download className="w-4 h-4" />
+              <h2 className="text-base font-semibold">Export Downtime Data</h2>
             </div>
             <button
               onClick={onClose}
-              className="text-white hover:text-gray-200 transition-colors"
+              className="text-gray-900 hover:text-gray-600 transition-colors"
             >
-              <X className="w-6 h-6" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Export Type */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-3">
@@ -317,13 +318,13 @@ export function ExportDowntimeDataModal({
             <div className="grid grid-cols-3 gap-2">
               <button
                 onClick={() => setExportType('events')}
-                className={`p-4 border-2 rounded-lg text-left transition-all ${
+                className={`p-4 border-2 rounded-lg text-left ${
                   exportType === 'events'
                     ? 'border-green-600 bg-green-50'
                     : 'border-gray-200 hover:border-green-300'
                 }`}
               >
-                <FileText className="w-6 h-6 text-green-600 mb-2" />
+                <FileText className="w-4 h-4 text-green-600 mb-2" />
                 <div className="font-medium text-gray-900">Events List</div>
                 <div className="text-xs text-gray-500 mt-1">
                   Detailed event data
@@ -332,13 +333,13 @@ export function ExportDowntimeDataModal({
 
               <button
                 onClick={() => setExportType('summary')}
-                className={`p-4 border-2 rounded-lg text-left transition-all ${
+                className={`p-4 border-2 rounded-lg text-left ${
                   exportType === 'summary'
                     ? 'border-green-600 bg-green-50'
                     : 'border-gray-200 hover:border-green-300'
                 }`}
               >
-                <BarChart3 className="w-6 h-6 text-green-600 mb-2" />
+                <BarChart3 className="w-4 h-4 text-green-600 mb-2" />
                 <div className="font-medium text-gray-900">Summary Report</div>
                 <div className="text-xs text-gray-500 mt-1">
                   Aggregated statistics
@@ -347,13 +348,13 @@ export function ExportDowntimeDataModal({
 
               <button
                 onClick={() => setExportType('analysis')}
-                className={`p-4 border-2 rounded-lg text-left transition-all ${
+                className={`p-4 border-2 rounded-lg text-left ${
                   exportType === 'analysis'
                     ? 'border-green-600 bg-green-50'
                     : 'border-gray-200 hover:border-green-300'
                 }`}
               >
-                <TrendingUp className="w-6 h-6 text-green-600 mb-2" />
+                <TrendingUp className="w-4 h-4 text-green-600 mb-2" />
                 <div className="font-medium text-gray-900">Analysis Report</div>
                 <div className="text-xs text-gray-500 mt-1">
                   Trends and charts
@@ -378,7 +379,7 @@ export function ExportDowntimeDataModal({
                     setDateRange((prev) => ({ ...prev, start: e.target.value }))
                     setErrors((prev) => ({ ...prev, dateRange: '' }))
                   }}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -390,38 +391,42 @@ export function ExportDowntimeDataModal({
                     setDateRange((prev) => ({ ...prev, end: e.target.value }))
                     setErrors((prev) => ({ ...prev, dateRange: '' }))
                   }}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
             {errors.dateRange && (
-              <p className="text-sm text-red-600 mb-3">{errors.dateRange}</p>
+              <p className="text-sm text-red-600 mb-2">{errors.dateRange}</p>
             )}
             <div className="flex flex-wrap gap-2">
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => handleQuickDateRange('last7')}
-                className="px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors"
               >
                 Last 7 Days
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => handleQuickDateRange('last30')}
-                className="px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors"
               >
                 Last 30 Days
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => handleQuickDateRange('lastQuarter')}
-                className="px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors"
               >
                 Last Quarter
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => handleQuickDateRange('lastYear')}
-                className="px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors"
               >
                 Last Year
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -464,7 +469,7 @@ export function ExportDowntimeDataModal({
                               )
                             }
                           }}
-                          className="w-4 h-4 text-green-600 rounded focus:ring-green-500"
+                          className="w-4 h-4 text-green-600 rounded"
                         />
                         <span className="text-sm text-gray-700">{equipment}</span>
                       </label>
@@ -492,7 +497,7 @@ export function ExportDowntimeDataModal({
                               )
                             }
                           }}
-                          className="w-4 h-4 text-green-600 rounded focus:ring-green-500"
+                          className="w-4 h-4 text-green-600 rounded"
                         />
                         <span className="text-sm text-gray-700">{category}</span>
                       </label>
@@ -520,7 +525,7 @@ export function ExportDowntimeDataModal({
                               )
                             }
                           }}
-                          className="w-4 h-4 text-green-600 rounded focus:ring-green-500"
+                          className="w-4 h-4 text-green-600 rounded"
                         />
                         <span className="text-sm text-gray-700">{severity}</span>
                       </label>
@@ -548,7 +553,7 @@ export function ExportDowntimeDataModal({
                               )
                             }
                           }}
-                          className="w-4 h-4 text-green-600 rounded focus:ring-green-500"
+                          className="w-4 h-4 text-green-600 rounded"
                         />
                         <span className="text-sm text-gray-700">{status}</span>
                       </label>
@@ -567,39 +572,39 @@ export function ExportDowntimeDataModal({
             <div className="grid grid-cols-3 gap-2">
               <button
                 onClick={() => setFormat('excel')}
-                className={`p-4 border-2 rounded-lg text-center transition-all ${
+                className={`p-4 border-2 rounded-lg text-center ${
                   format === 'excel'
                     ? 'border-green-600 bg-green-50'
                     : 'border-gray-200 hover:border-green-300'
                 }`}
               >
-                <FileSpreadsheet className="w-8 h-8 text-green-600 mb-2" />
+                <FileSpreadsheet className="w-5 h-5 text-green-600 mb-2" />
                 <div className="font-medium text-gray-900">Excel</div>
                 <div className="text-xs text-gray-500">.xlsx</div>
               </button>
 
               <button
                 onClick={() => setFormat('pdf')}
-                className={`p-4 border-2 rounded-lg text-center transition-all ${
+                className={`p-4 border-2 rounded-lg text-center ${
                   format === 'pdf'
                     ? 'border-green-600 bg-green-50'
                     : 'border-gray-200 hover:border-green-300'
                 }`}
               >
-                <FileText className="w-8 h-8 text-green-600 mb-2" />
+                <FileText className="w-5 h-5 text-green-600 mb-2" />
                 <div className="font-medium text-gray-900">PDF</div>
                 <div className="text-xs text-gray-500">.pdf</div>
               </button>
 
               <button
                 onClick={() => setFormat('csv')}
-                className={`p-4 border-2 rounded-lg text-center transition-all ${
+                className={`p-4 border-2 rounded-lg text-center ${
                   format === 'csv'
                     ? 'border-green-600 bg-green-50'
                     : 'border-gray-200 hover:border-green-300'
                 }`}
               >
-                <Database className="w-8 h-8 text-green-600 mb-2" />
+                <Database className="w-5 h-5 text-green-600 mb-2" />
                 <div className="font-medium text-gray-900">CSV</div>
                 <div className="text-xs text-gray-500">.csv</div>
               </button>
@@ -626,7 +631,7 @@ export function ExportDowntimeDataModal({
                         }
                         setErrors((prev) => ({ ...prev, includeFields: '' }))
                       }}
-                      className="w-4 h-4 text-green-600 rounded focus:ring-green-500"
+                      className="w-4 h-4 text-green-600 rounded"
                     />
                     <span className="text-sm text-gray-700">{field}</span>
                   </label>
@@ -658,7 +663,7 @@ export function ExportDowntimeDataModal({
                         }
                         setErrors((prev) => ({ ...prev, summaryOptions: '' }))
                       }}
-                      className="w-4 h-4 text-green-600 rounded focus:ring-green-500"
+                      className="w-4 h-4 text-green-600 rounded"
                     />
                     <span className="text-sm text-gray-700">{option}</span>
                   </label>
@@ -673,7 +678,7 @@ export function ExportDowntimeDataModal({
           {/* Preview Section */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <div className="flex items-start space-x-3">
-              <Info className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+              <Info className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
               <div className="flex-1">
                 <h4 className="text-sm font-medium text-blue-900 mb-2">
                   Export Preview
@@ -722,7 +727,7 @@ export function ExportDowntimeDataModal({
         {/* Footer Actions */}
         <div className="border-t border-gray-200 p-3 bg-gray-50 rounded-b-lg">
           {notice && (
-            <div className="mb-3 flex items-start space-x-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-800">
+            <div className="mb-2 flex items-start space-x-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-800">
               <Info className="w-4 h-4 mt-0.5 flex-shrink-0" />
               <span>{notice}</span>
             </div>
@@ -735,18 +740,17 @@ export function ExportDowntimeDataModal({
               Cancel
             </button>
             <div className="flex space-x-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={handleScheduleExport}
                 disabled={isGenerating}
-                className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <Clock className="w-4 h-4 inline mr-2" />
+                <Clock />
                 Schedule Export
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleExport}
                 disabled={isGenerating}
-                className="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
               >
                 {isGenerating ? (
                   <>
@@ -759,7 +763,7 @@ export function ExportDowntimeDataModal({
                     <span>Generate & Download</span>
                   </>
                 )}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -926,52 +930,53 @@ export function ExportRCAReportModal({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="bg-gradient-to-r from-purple-600 to-purple-700 text-white p-3 rounded-t-lg sticky top-0 z-10">
+        <div className="p-3 rounded-t-lg sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <FileCheck className="w-6 h-6" />
-              <h2 className="text-xl font-semibold">Export RCA Report</h2>
+              <FileCheck className="w-4 h-4" />
+              <h2 className="text-base font-semibold">Export RCA Report</h2>
             </div>
             <button
               onClick={onClose}
-              className="text-white hover:text-gray-200 transition-colors"
+              className="text-gray-900 hover:text-gray-600 transition-colors"
             >
-              <X className="w-6 h-6" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* RCA Investigations Selection */}
           <div>
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between mb-2">
               <label className="block text-sm font-medium text-gray-700">
                 Select RCA Investigations
               </label>
               <div className="flex space-x-2">
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={handleSelectAll}
-                  className="px-3 py-1 text-sm bg-purple-100 hover:bg-purple-200 text-purple-700 rounded-lg transition-colors"
                 >
                   {selectedRCAs.length === filteredRCAs.length
                     ? 'Clear All'
                     : 'Select All'}
-                </button>
+                </Button>
               </div>
             </div>
 
             {/* Search */}
             <div className="relative mb-3">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
                 type="text"
                 placeholder="Search by RCA number, equipment, or issue..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -994,13 +999,13 @@ export function ExportRCAReportModal({
                         setSelectedRCAs(selectedRCAs.filter((id) => id !== rca.id))
                       }
                     }}
-                    className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500 mt-1"
+                    className="w-4 h-4 text-purple-600 rounded mt-1"
                   />
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
                       <span className="font-medium text-gray-900">{rca.id}</span>
                       <span
-                        className={`px-2 py-1 text-xs rounded-full ${
+                        className={`px-1.5 py-0.5 text-xs rounded ${
                           rca.status === 'Completed'
                             ? 'bg-green-100 text-green-800'
                             : 'bg-yellow-100 text-yellow-800'
@@ -1041,7 +1046,7 @@ export function ExportRCAReportModal({
                         )
                       }
                     }}
-                    className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500 mt-1"
+                    className="w-4 h-4 text-purple-600 rounded mt-1"
                   />
                   <div className="flex-1">
                     <div className="font-medium text-gray-900 text-sm">
@@ -1062,39 +1067,39 @@ export function ExportRCAReportModal({
             <div className="grid grid-cols-3 gap-2">
               <button
                 onClick={() => setFormat('pdf')}
-                className={`p-4 border-2 rounded-lg text-center transition-all ${
+                className={`p-4 border-2 rounded-lg text-center ${
                   format === 'pdf'
                     ? 'border-purple-600 bg-purple-50'
                     : 'border-gray-200 hover:border-purple-300'
                 }`}
               >
-                <FileText className="w-8 h-8 text-purple-600 mb-2" />
+                <FileText className="w-5 h-5 text-purple-600 mb-2" />
                 <div className="font-medium text-gray-900">PDF Report</div>
                 <div className="text-xs text-gray-500">Formatted with charts</div>
               </button>
 
               <button
                 onClick={() => setFormat('word')}
-                className={`p-4 border-2 rounded-lg text-center transition-all ${
+                className={`p-4 border-2 rounded-lg text-center ${
                   format === 'word'
                     ? 'border-purple-600 bg-purple-50'
                     : 'border-gray-200 hover:border-purple-300'
                 }`}
               >
-                <FileText className="w-8 h-8 text-purple-600 mb-2" />
+                <FileText className="w-5 h-5 text-purple-600 mb-2" />
                 <div className="font-medium text-gray-900">Word Document</div>
                 <div className="text-xs text-gray-500">.docx, editable</div>
               </button>
 
               <button
                 onClick={() => setFormat('excel')}
-                className={`p-4 border-2 rounded-lg text-center transition-all ${
+                className={`p-4 border-2 rounded-lg text-center ${
                   format === 'excel'
                     ? 'border-purple-600 bg-purple-50'
                     : 'border-gray-200 hover:border-purple-300'
                 }`}
               >
-                <FileSpreadsheet className="w-8 h-8 text-purple-600 mb-2" />
+                <FileSpreadsheet className="w-5 h-5 text-purple-600 mb-2" />
                 <div className="font-medium text-gray-900">Excel Workbook</div>
                 <div className="text-xs text-gray-500">.xlsx, data and charts</div>
               </button>
@@ -1110,7 +1115,7 @@ export function ExportRCAReportModal({
               <select
                 value={template}
                 onChange={(e) => setTemplate(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {templates.map((t) => (
                   <option key={t} value={t}>
@@ -1132,7 +1137,7 @@ export function ExportRCAReportModal({
                   type="checkbox"
                   checked={includeAttachments}
                   onChange={(e) => setIncludeAttachments(e.target.checked)}
-                  className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500"
+                  className="w-4 h-4 text-purple-600 rounded"
                 />
                 <span className="text-sm text-gray-700">Include attachments</span>
               </label>
@@ -1142,7 +1147,7 @@ export function ExportRCAReportModal({
                     type="checkbox"
                     checked={combineFiles}
                     onChange={(e) => setCombineFiles(e.target.checked)}
-                    className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500"
+                    className="w-4 h-4 text-purple-600 rounded"
                   />
                   <span className="text-sm text-gray-700">
                     Combine into single file
@@ -1155,7 +1160,7 @@ export function ExportRCAReportModal({
           {/* Preview Section */}
           <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
             <div className="flex items-start space-x-3">
-              <Info className="w-5 h-5 text-purple-600 mt-0.5 flex-shrink-0" />
+              <Info className="w-4 h-4 text-purple-600 mt-0.5 flex-shrink-0" />
               <div className="flex-1">
                 <h4 className="text-sm font-medium text-purple-900 mb-2">
                   Report Preview
@@ -1188,7 +1193,7 @@ export function ExportRCAReportModal({
         {/* Footer Actions */}
         <div className="border-t border-gray-200 p-3 bg-gray-50 rounded-b-lg">
           {notice && (
-            <div className="mb-3 flex items-start space-x-2 rounded-lg border border-purple-200 bg-purple-50 px-3 py-2 text-sm text-purple-800">
+            <div className="mb-2 flex items-start space-x-2 rounded-lg border border-purple-200 bg-purple-50 px-3 py-2 text-sm text-purple-800">
               <Info className="w-4 h-4 mt-0.5 flex-shrink-0" />
               <span>{notice}</span>
             </div>
@@ -1201,17 +1206,16 @@ export function ExportRCAReportModal({
               Cancel
             </button>
             <div className="flex space-x-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={handlePreview}
                 disabled={isGenerating || selectedRCAs.length === 0}
-                className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Preview
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleExport}
                 disabled={isGenerating || selectedRCAs.length === 0}
-                className="px-6 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
               >
                 {isGenerating ? (
                   <>
@@ -1224,7 +1228,7 @@ export function ExportRCAReportModal({
                     <span>Generate Report</span>
                   </>
                 )}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1401,25 +1405,25 @@ export function ExportAnalysisReportModal({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-3 rounded-t-lg sticky top-0 z-10">
+        <div className="p-3 rounded-t-lg sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <TrendingUp className="w-6 h-6" />
-              <h2 className="text-xl font-semibold">Export Analysis Report</h2>
+              <TrendingUp className="w-4 h-4" />
+              <h2 className="text-base font-semibold">Export Analysis Report</h2>
             </div>
             <button
               onClick={onClose}
-              className="text-white hover:text-gray-200 transition-colors"
+              className="text-gray-900 hover:text-gray-600 transition-colors"
             >
-              <X className="w-6 h-6" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Report Period */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-3">
@@ -1436,7 +1440,7 @@ export function ExportAnalysisReportModal({
                     setPeriod((prev) => ({ ...prev, start: e.target.value }))
                     setErrors((prev) => ({ ...prev, period: '' }))
                   }}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -1448,7 +1452,7 @@ export function ExportAnalysisReportModal({
                     setPeriod((prev) => ({ ...prev, end: e.target.value }))
                     setErrors((prev) => ({ ...prev, period: '' }))
                   }}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -1457,13 +1461,13 @@ export function ExportAnalysisReportModal({
             )}
 
             {/* Comparison Period */}
-            <div className="mt-4">
+            <div className="mt-3">
               <label className="flex items-center space-x-2">
                 <input
                   type="checkbox"
                   checked={enableComparison}
                   onChange={(e) => setEnableComparison(e.target.checked)}
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 rounded"
                 />
                 <span className="text-sm text-gray-700">
                   Enable comparison period
@@ -1486,7 +1490,7 @@ export function ExportAnalysisReportModal({
                         }))
                         setErrors((prev) => ({ ...prev, comparisonPeriod: '' }))
                       }}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div>
@@ -1503,7 +1507,7 @@ export function ExportAnalysisReportModal({
                         }))
                         setErrors((prev) => ({ ...prev, comparisonPeriod: '' }))
                       }}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -1522,7 +1526,7 @@ export function ExportAnalysisReportModal({
             <div className="grid grid-cols-3 gap-2">
               <button
                 onClick={() => setReportType('executive')}
-                className={`p-4 border-2 rounded-lg text-left transition-all ${
+                className={`p-4 border-2 rounded-lg text-left ${
                   reportType === 'executive'
                     ? 'border-blue-600 bg-blue-50'
                     : 'border-gray-200 hover:border-blue-300'
@@ -1536,7 +1540,7 @@ export function ExportAnalysisReportModal({
 
               <button
                 onClick={() => setReportType('detailed')}
-                className={`p-4 border-2 rounded-lg text-left transition-all ${
+                className={`p-4 border-2 rounded-lg text-left ${
                   reportType === 'detailed'
                     ? 'border-blue-600 bg-blue-50'
                     : 'border-gray-200 hover:border-blue-300'
@@ -1550,7 +1554,7 @@ export function ExportAnalysisReportModal({
 
               <button
                 onClick={() => setReportType('technical')}
-                className={`p-4 border-2 rounded-lg text-left transition-all ${
+                className={`p-4 border-2 rounded-lg text-left ${
                   reportType === 'technical'
                     ? 'border-blue-600 bg-blue-50'
                     : 'border-gray-200 hover:border-blue-300'
@@ -1587,7 +1591,7 @@ export function ExportAnalysisReportModal({
                           }
                           setErrors((prev) => ({ ...prev, sections: '' }))
                         }}
-                        className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                        className="w-4 h-4 text-blue-600 rounded"
                       />
                       <div className="flex-1">
                         <div className="font-medium text-gray-900 text-sm">
@@ -1644,23 +1648,23 @@ export function ExportAnalysisReportModal({
                         )
                       }
                     }}
-                    className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500 mt-1"
+                    className="w-4 h-4 text-blue-600 rounded mt-1"
                   />
                   <div className="flex items-start space-x-2 flex-1">
                     {chart.name === 'Bar Charts' && (
-                      <BarChart3 className="w-5 h-5 text-blue-600 mt-0.5" />
+                      <BarChart3 className="w-4 h-4 text-blue-600 mt-0.5" />
                     )}
                     {chart.name === 'Pie Charts' && (
-                      <PieChart className="w-5 h-5 text-blue-600 mt-0.5" />
+                      <PieChart className="w-4 h-4 text-blue-600 mt-0.5" />
                     )}
                     {chart.name === 'Line Charts' && (
-                      <TrendingUp className="w-5 h-5 text-blue-600 mt-0.5" />
+                      <TrendingUp className="w-4 h-4 text-blue-600 mt-0.5" />
                     )}
                     {chart.name === 'Scatter Plots' && (
-                      <BarChart3 className="w-5 h-5 text-blue-600 mt-0.5" />
+                      <BarChart3 className="w-4 h-4 text-blue-600 mt-0.5" />
                     )}
                     {chart.name === 'Heat Maps' && (
-                      <Settings className="w-5 h-5 text-blue-600 mt-0.5" />
+                      <Settings className="w-4 h-4 text-blue-600 mt-0.5" />
                     )}
                     <div>
                       <div className="font-medium text-gray-900 text-sm">
@@ -1684,39 +1688,39 @@ export function ExportAnalysisReportModal({
             <div className="grid grid-cols-3 gap-2">
               <button
                 onClick={() => setFormat('pdf')}
-                className={`p-4 border-2 rounded-lg text-center transition-all ${
+                className={`p-4 border-2 rounded-lg text-center ${
                   format === 'pdf'
                     ? 'border-blue-600 bg-blue-50'
                     : 'border-gray-200 hover:border-blue-300'
                 }`}
               >
-                <FileText className="w-8 h-8 text-blue-600 mb-2" />
+                <FileText className="w-5 h-5 text-blue-600 mb-2" />
                 <div className="font-medium text-gray-900">PDF</div>
                 <div className="text-xs text-gray-500">With charts, printable</div>
               </button>
 
               <button
                 onClick={() => setFormat('excel')}
-                className={`p-4 border-2 rounded-lg text-center transition-all ${
+                className={`p-4 border-2 rounded-lg text-center ${
                   format === 'excel'
                     ? 'border-blue-600 bg-blue-50'
                     : 'border-gray-200 hover:border-blue-300'
                 }`}
               >
-                <FileSpreadsheet className="w-8 h-8 text-blue-600 mb-2" />
+                <FileSpreadsheet className="w-5 h-5 text-blue-600 mb-2" />
                 <div className="font-medium text-gray-900">Excel</div>
                 <div className="text-xs text-gray-500">Raw data and pivots</div>
               </button>
 
               <button
                 onClick={() => setFormat('powerpoint')}
-                className={`p-4 border-2 rounded-lg text-center transition-all ${
+                className={`p-4 border-2 rounded-lg text-center ${
                   format === 'powerpoint'
                     ? 'border-blue-600 bg-blue-50'
                     : 'border-gray-200 hover:border-blue-300'
                 }`}
               >
-                <Presentation className="w-8 h-8 text-blue-600 mb-2" />
+                <Presentation className="w-5 h-5 text-blue-600 mb-2" />
                 <div className="font-medium text-gray-900">PowerPoint</div>
                 <div className="text-xs text-gray-500">Presentation slides</div>
               </button>
@@ -1739,7 +1743,7 @@ export function ExportAnalysisReportModal({
                       includeRawData: e.target.checked,
                     }))
                   }
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 rounded"
                 />
                 <span className="text-sm text-gray-700">
                   Include raw data appendix
@@ -1755,7 +1759,7 @@ export function ExportAnalysisReportModal({
                       includePhotos: e.target.checked,
                     }))
                   }
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 rounded"
                 />
                 <span className="text-sm text-gray-700">Include equipment photos</span>
               </label>
@@ -1769,7 +1773,7 @@ export function ExportAnalysisReportModal({
                       includeRCASummaries: e.target.checked,
                     }))
                   }
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 rounded"
                 />
                 <span className="text-sm text-gray-700">Include RCA summaries</span>
               </label>
@@ -1783,7 +1787,7 @@ export function ExportAnalysisReportModal({
                       generateExecutiveSummary: e.target.checked,
                     }))
                   }
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 rounded"
                 />
                 <span className="text-sm text-gray-700">
                   Generate executive summary page
@@ -1795,12 +1799,12 @@ export function ExportAnalysisReportModal({
           {/* Preview Section */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <div className="flex items-start space-x-3">
-              <Info className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+              <Info className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
               <div className="flex-1">
                 <h4 className="text-sm font-medium text-blue-900 mb-2">
                   Report Configuration Preview
                 </h4>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2">
                   <div className="space-y-1 text-sm text-blue-800">
                     <div>
                       <span className="font-medium">Report Type:</span>{' '}
@@ -1854,7 +1858,7 @@ export function ExportAnalysisReportModal({
         {/* Footer Actions */}
         <div className="border-t border-gray-200 p-3 bg-gray-50 rounded-b-lg">
           {notice && (
-            <div className="mb-3 flex items-start space-x-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-800">
+            <div className="mb-2 flex items-start space-x-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-800">
               <Info className="w-4 h-4 mt-0.5 flex-shrink-0" />
               <span>{notice}</span>
             </div>
@@ -1867,26 +1871,25 @@ export function ExportAnalysisReportModal({
               Cancel
             </button>
             <div className="flex space-x-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={handleSaveConfiguration}
                 disabled={isGenerating}
-                className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <Settings className="w-4 h-4 inline mr-2" />
+                <Settings />
                 Save Configuration
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={handleScheduleRecurring}
                 disabled={isGenerating}
-                className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <Clock className="w-4 h-4 inline mr-2" />
+                <Clock />
                 Schedule Recurring
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleExport}
                 disabled={isGenerating}
-                className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
               >
                 {isGenerating ? (
                   <>
@@ -1899,7 +1902,7 @@ export function ExportAnalysisReportModal({
                     <span>Generate Report</span>
                   </>
                 )}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

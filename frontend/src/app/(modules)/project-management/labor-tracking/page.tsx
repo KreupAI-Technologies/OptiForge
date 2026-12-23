@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle, CheckCircle, Clock, DollarSign, Download, Edit, Eye, FileText, Plus, Trash2, TrendingUp, Upload,
@@ -47,7 +49,6 @@ const statusCls: Record<string, string> = {
   approved: 'bg-green-100 text-green-800',
   rejected: 'bg-red-100 text-red-800',
 };
-const PAGE_SIZE = 15;
 
 export default function LaborTrackingPage() {
   const [entries, setEntries] = useState<LaborEntry[]>([]);
@@ -62,7 +63,6 @@ export default function LaborTrackingPage() {
   const [filterStatus, setFilterStatus] = useState('all');
   const [filterFrom, setFilterFrom] = useState('');
   const [filterTo, setFilterTo] = useState('');
-  const [page, setPage] = useState(1);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<LaborEntry | null>(null);
@@ -107,11 +107,7 @@ export default function LaborTrackingPage() {
       (!filterTo || e.date <= filterTo));
   }, [entries, search, filterProject, filterCategory, filterStatus, filterFrom, filterTo]);
 
-  useEffect(() => setPage(1), [search, filterProject, filterCategory, filterStatus, filterFrom, filterTo]);
-
   const stats = laborStats(filtered);
-  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const shown = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const projectOptions = useMemo(() => {
     const map = new Map(projects.map((p) => [p.id, p.projectCode ? `${p.projectCode} - ${p.name}` : p.name]));
     entries.forEach((e) => { if (e.projectId && !map.has(e.projectId)) map.set(e.projectId, e.projectName || e.projectId); });
@@ -225,45 +221,45 @@ export default function LaborTrackingPage() {
   ]);
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Labor & Manhours Tracking</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Labor & Manhours Tracking</h1>
           <p className="text-gray-600 mt-1">Daily crew hours per project, with cost and approval</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => { setImportOpen(true); setImportError(null); }} className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
-            <Upload className="h-4 w-4" /> Bulk Upload
-          </button>
-          <button onClick={exportRows} disabled={!filtered.length} className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 disabled:opacity-50">
-            <Download className="h-4 w-4" /> Export
-          </button>
-          <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-            <Plus className="h-4 w-4" /> Add Entry
-          </button>
+          <Button onClick={() => { setImportOpen(true); setImportError(null); }}>
+            <Upload /> Bulk Upload
+          </Button>
+          <Button onClick={exportRows} disabled={!filtered.length}>
+            <Download /> Export
+          </Button>
+          <Button onClick={openAdd}>
+            <Plus /> Add Entry
+          </Button>
         </div>
       </div>
 
       {notice && (
-        <div className={`flex justify-between items-start rounded-lg border px-4 py-2 text-sm ${notice.kind === 'ok' ? 'border-green-200 bg-green-50 text-green-800' : 'border-red-200 bg-red-50 text-red-700'}`}>
+        <div className={`flex justify-between items-start rounded-lg border px-3 py-2 text-sm ${notice.kind === 'ok' ? 'border-green-200 bg-green-50 text-green-800' : 'border-red-200 bg-red-50 text-red-700'}`}>
           <span className="whitespace-pre-line">{notice.text}</span>
           <button onClick={() => setNotice(null)} aria-label="Dismiss"><X className="h-4 w-4" /></button>
         </div>
       )}
-      {loadError && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{loadError}</div>}
+      {loadError && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>}
 
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2">
-        <Stat label="Entries" value={String(stats.entries)} icon={<FileText className="h-7 w-7 text-blue-600" />} />
-        <Stat label="Worker-days" value={String(stats.workerDays)} icon={<Users className="h-7 w-7 text-green-600" />} />
-        <Stat label="Manhours" value={`${stats.manhours}h`} icon={<Clock className="h-7 w-7 text-purple-600" />} />
-        <Stat label="Overtime" value={`${stats.overtimeHours}h`} icon={<AlertTriangle className="h-7 w-7 text-orange-600" />} />
-        <Stat label="Cost" value={inr(stats.cost)} icon={<DollarSign className="h-7 w-7 text-cyan-600" />} />
+        <Stat label="Entries" value={String(stats.entries)} icon={<FileText className="h-4 w-4 text-blue-600" />} />
+        <Stat label="Worker-days" value={String(stats.workerDays)} icon={<Users className="h-4 w-4 text-green-600" />} />
+        <Stat label="Manhours" value={`${stats.manhours}h`} icon={<Clock className="h-4 w-4 text-purple-600" />} />
+        <Stat label="Overtime" value={`${stats.overtimeHours}h`} icon={<AlertTriangle className="h-4 w-4 text-orange-600" />} />
+        <Stat label="Cost" value={inr(stats.cost)} icon={<DollarSign className="h-4 w-4 text-cyan-600" />} />
         <Stat
           label="Efficiency (plan / actual)"
           value={stats.efficiency === null ? '—' : `${stats.efficiency}%`}
-          icon={<TrendingUp className="h-7 w-7 text-indigo-600" />}
+          icon={<TrendingUp className="h-4 w-4 text-indigo-600" />}
         />
-        <Stat label="Pending approval" value={String(stats.pending)} icon={<CheckCircle className="h-7 w-7 text-yellow-600" />} />
+        <Stat label="Pending approval" value={String(stats.pending)} icon={<CheckCircle className="h-4 w-4 text-yellow-600" />} />
       </div>
 
       <div className="bg-white p-3 rounded-lg border border-gray-200 grid grid-cols-1 md:grid-cols-6 gap-2">
@@ -287,42 +283,42 @@ export default function LaborTrackingPage() {
       </div>
 
       <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500">
+        <DataGrid search={false}>
+          <thead className="text-gray-500">
             <tr>
-              <th className="px-3 py-2 text-left">Date / Project</th>
-              <th className="px-3 py-2 text-left">Work package</th>
-              <th className="px-3 py-2 text-left">Crew</th>
-              <th className="px-3 py-2 text-right">Manhours</th>
-              <th className="px-3 py-2 text-right">Cost</th>
-              <th className="px-3 py-2 text-right">Efficiency</th>
-              <th className="px-3 py-2 text-left">Status</th>
-              <th className="px-3 py-2 text-center">Actions</th>
+              <th>Date / Project</th>
+              <th>Work package</th>
+              <th>Crew</th>
+              <th className="text-right">Manhours</th>
+              <th className="text-right">Cost</th>
+              <th className="text-right">Efficiency</th>
+              <th>Status</th>
+              <th className="text-center">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
-            {loading && <tr><td colSpan={8} className="px-3 py-6 text-center text-gray-500">Loading…</td></tr>}
-            {!loading && shown.length === 0 && (
-              <tr><td colSpan={8} className="px-3 py-6 text-center text-gray-500">No labour entries match these filters.</td></tr>
+          <tbody>
+            {loading && <tr><td colSpan={8} className="text-center text-gray-500">Loading…</td></tr>}
+            {!loading && filtered.length === 0 && (
+              <tr><td colSpan={8} className="text-center text-gray-500">No labour entries match these filters.</td></tr>
             )}
-            {shown.map((e) => (
-              <tr key={e.id} className="hover:bg-gray-50">
-                <td className="px-3 py-2">
+            {filtered.map((e) => (
+              <tr key={e.id}>
+                <td>
                   <div className="font-medium text-gray-900">{e.date}</div>
                   <div className="text-xs text-gray-500">{e.projectName}</div>
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   <div className="text-gray-900">{e.workPackage}</div>
                   <div className="text-xs text-gray-500">{e.workDescription}</div>
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   <div className="text-gray-900">{e.workersDeployed} × {e.laborCategory}</div>
                   <div className="text-xs text-gray-500">
                     {e.shift} shift · {e.hoursWorked}h{e.overtimeHours > 0 ? ` + ${e.overtimeHours}h OT` : ''}
                     {e.supervisor ? ` · ${e.supervisor}` : ''}
                   </div>
                 </td>
-                <td className="px-3 py-2 text-right">
+                <td className="text-right">
                   <div className="font-medium text-gray-900">{e.totalManhours}h</div>
                   {e.plannedManhours > 0 && (
                     <div className={`text-xs ${e.variance > 0 ? 'text-red-600' : 'text-green-600'}`}>
@@ -330,15 +326,15 @@ export default function LaborTrackingPage() {
                     </div>
                   )}
                 </td>
-                <td className="px-3 py-2 text-right">
+                <td className="text-right">
                   <div className="font-medium text-gray-900">{inr(e.totalCost)}</div>
                   {e.hourlyRate > 0 && <div className="text-xs text-gray-500">@{inr(e.hourlyRate)}/h</div>}
                 </td>
-                <td className="px-3 py-2 text-right">{e.plannedManhours > 0 ? `${e.efficiency}%` : '—'}</td>
-                <td className="px-3 py-2">
-                  <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium capitalize ${statusCls[e.status]}`}>{e.status}</span>
+                <td className="text-right">{e.plannedManhours > 0 ? `${e.efficiency}%` : '—'}</td>
+                <td>
+                  <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium capitalize ${statusCls[e.status]}`}>{e.status}</span>
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   <div className="flex justify-center gap-1">
                     <IconBtn title="View" onClick={() => setViewing(e)}><Eye className="h-4 w-4 text-gray-600" /></IconBtn>
                     {e.status !== 'approved' && (
@@ -364,17 +360,7 @@ export default function LaborTrackingPage() {
               </tr>
             ))}
           </tbody>
-        </table>
-        {pages > 1 && (
-          <div className="flex justify-between items-center px-3 py-2 border-t border-gray-200 text-sm text-gray-600">
-            <span>{filtered.length} entries</span>
-            <div className="flex gap-2">
-              <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="px-3 py-1 border rounded disabled:opacity-40">Previous</button>
-              <span className="px-2 py-1">Page {page} of {pages}</span>
-              <button disabled={page >= pages} onClick={() => setPage(page + 1)} className="px-3 py-1 border rounded disabled:opacity-40">Next</button>
-            </div>
-          </div>
-        )}
+        </DataGrid>
       </div>
 
       {formOpen && (
@@ -429,7 +415,7 @@ export default function LaborTrackingPage() {
 
       {viewing && (
         <Dialog title={`${viewing.date} · ${viewing.projectName}`} onClose={() => setViewing(null)}>
-          <dl className="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
+          <dl className="grid grid-cols-2 md:grid-cols-3 gap-2 text-sm">
             {[
               ['Work package', viewing.workPackage],
               ['Category', viewing.laborCategory],
@@ -507,7 +493,7 @@ function Stat({ label, value, icon }: { label: string; value: string; icon: Reac
     <div className="bg-white p-3 rounded-lg border border-gray-200 flex items-center justify-between">
       <div>
         <p className="text-xs text-gray-600">{label}</p>
-        <p className="text-xl font-bold text-gray-900">{value}</p>
+        <p className="text-xl font-semibold text-gray-900">{value}</p>
       </div>
       {icon}
     </div>
@@ -516,9 +502,9 @@ function Stat({ label, value, icon }: { label: string; value: string; icon: Reac
 
 function IconBtn({ title, onClick, children }: { title: string; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button title={title} aria-label={title} onClick={onClick} className="p-1.5 rounded hover:bg-gray-100">
+    <Button variant="ghost" title={title} aria-label={title} onClick={onClick}>
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -533,13 +519,13 @@ function Field({ label, wide, children }: { label: string; wide?: boolean; child
 
 function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-3 z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="flex justify-between items-center px-4 py-3 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
-          <button onClick={onClose} aria-label="Close" className="p-1 rounded hover:bg-gray-100"><X className="h-5 w-5" /></button>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="flex justify-between items-center px-3 py-2 border-b border-gray-200">
+          <h2 className="text-base font-semibold text-gray-900">{title}</h2>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close"><X /></Button>
         </div>
-        <div className="p-4 space-y-3">{children}</div>
+        <div className="p-3 space-y-2">{children}</div>
       </div>
     </div>
   );
@@ -550,7 +536,7 @@ function DialogActions({ onCancel, onConfirm, confirm, busy, disabled, danger }:
 }) {
   return (
     <div className="flex justify-end gap-2 pt-2">
-      <button onClick={onCancel} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+      <Button variant="outline" onClick={onCancel}>Cancel</Button>
       <button
         onClick={onConfirm}
         disabled={busy || disabled}

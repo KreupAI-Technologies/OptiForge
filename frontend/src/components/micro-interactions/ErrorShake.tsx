@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, {
   useState,
   useEffect,
@@ -463,32 +464,29 @@ export function ErrorBoundaryShake({
       shake={shake}
       variant="shake"
       intensity={4}
-      className={`
-        p-3 rounded-lg border border-red-200 bg-red-50
-        dark:border-red-800 dark:bg-red-950
-        ${className}
+      className={`p-3 rounded-lg border border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950 ${className}
       `}
     >
       {children || (
         <div className="flex flex-col items-center text-center">
-          <div className="w-12 h-12 bg-red-100 dark:bg-red-900 rounded-full flex items-center justify-center mb-3">
+          <div className="w-12 h-12 bg-red-100 dark:bg-red-900 rounded-full flex items-center justify-center mb-2">
             <svg className="w-6 h-6 text-red-600 dark:text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
           </div>
-          <h3 className="text-lg font-semibold text-red-800 dark:text-red-200 mb-1">
+          <h3 className="text-sm font-semibold text-red-800 dark:text-red-200 mb-1">
             Something went wrong
           </h3>
           <p className="text-sm text-red-600 dark:text-red-400 mb-2">
             {errorMessage}
           </p>
           {onReset && (
-            <button
+            <Button
+              variant="destructive"
               onClick={onReset}
-              className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
             >
               Try Again
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -579,10 +577,7 @@ export function ValidationErrorList({
       shake={shouldShake}
       variant="shake"
       intensity={3}
-      className={`
-        p-3 rounded-lg border border-red-200 bg-red-50
-        dark:border-red-800 dark:bg-red-950
-        ${className}
+      className={`p-3 rounded-lg border border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950 ${className}
       `}
     >
       <div className="flex items-start justify-between">
@@ -678,32 +673,31 @@ export function ToastError({
 
   return (
     <div
-      className={`
-        fixed ${positionClasses[position]} z-50
+      className={`fixed ${positionClasses[position]} z-50
         transition-all duration-${TRANSITION_DURATIONS.normal}
         ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'}
         ${className}
       `}
     >
       <ErrorShake shake={show} variant="shake" intensity={3} duration={300}>
-        <div className="flex items-center gap-3 px-4 py-3 bg-red-600 text-white rounded-lg shadow-lg">
+        <div className="flex items-center gap-3 px-3 py-2 bg-red-600 text-white rounded-lg">
           <svg className="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <span className="text-sm font-medium">{message}</span>
           {onDismiss && (
-            <button
+            <Button
+              variant="ghost"
               onClick={() => {
                 setVisible(false);
                 setTimeout(onDismiss, TRANSITION_DURATIONS.normal);
               }}
-              className="p-1 hover:bg-red-700 rounded transition-colors"
               aria-label="Dismiss"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
-            </button>
+            </Button>
           )}
         </div>
       </ErrorShake>

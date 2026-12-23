@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, Download, Edit, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { Shell } from '@/components/sales/DialogShell';
@@ -164,15 +166,16 @@ export default function InvestmentsPage() {
   };
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="p-3 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Investments</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Investments</h1>
           <p className="text-sm text-gray-600">Deposits, bonds and funds the company holds</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={load} className="flex items-center gap-2 px-3 py-2 border rounded-lg text-sm hover:bg-gray-50"><RefreshCw className="h-4 w-4" />Refresh</button>
-          <button
+          <Button variant="outline" onClick={load}><RefreshCw />Refresh</Button>
+          <Button
+            variant="outline"
             onClick={() =>
               exportToCsv(`investments-${today}.csv`, shown.map((r) => ({
                 name: r.name,
@@ -186,61 +189,60 @@ export default function InvestmentsPage() {
                 status: r.status,
               })))
             }
-            className="flex items-center gap-2 px-3 py-2 border rounded-lg text-sm hover:bg-gray-50"
           >
-            <Download className="h-4 w-4" />Export
-          </button>
-          <button onClick={() => { setFormError(null); setEditing({ id: null, form: empty }); }} className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700"><Plus className="h-4 w-4" />Add Investment</button>
+            <Download />Export
+          </Button>
+          <Button onClick={() => { setFormError(null); setEditing({ id: null, form: empty }); }}><Plus />Add Investment</Button>
         </div>
       </div>
 
       {error && <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700"><AlertCircle className="h-4 w-4" />{error}</div>}
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {[
           ['Principal (active)', money(totals.principal)],
           ['Current value (active)', money(totals.value)],
           ['Unrealised gain / loss', money(totals.gain)],
           ['Maturing in 90 days', String(totals.maturing)],
         ].map(([k, v]) => (
-          <div key={k} className="bg-white border rounded-lg p-3"><div className="text-xs text-gray-500">{k}</div><div className="text-lg font-semibold">{v}</div></div>
+          <div key={k} className="bg-white border rounded-lg p-3"><div className="text-xs text-gray-500">{k}</div><div className="text-base font-semibold">{v}</div></div>
         ))}
       </div>
 
-      <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="px-3 py-2 border rounded-lg text-sm">
+      <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
         <option value="all">All</option>
         {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
       </select>
 
       <div className="bg-white border rounded-lg overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-gray-600 text-left">
-            <tr><th className="px-3 py-2">Investment</th><th className="px-3 py-2 text-right">Principal</th><th className="px-3 py-2 text-right">Current value</th><th className="px-3 py-2 text-right">Rate</th><th className="px-3 py-2">Maturity</th><th className="px-3 py-2">Status</th><th className="px-3 py-2"></th></tr>
+        <DataGrid>
+          <thead className="text-gray-600">
+            <tr><th>Investment</th><th className="text-right">Principal</th><th className="text-right">Current value</th><th className="text-right">Rate</th><th>Maturity</th><th>Status</th><th></th></tr>
           </thead>
           <tbody>
-            {loading && <tr><td colSpan={7} className="px-3 py-6 text-center text-gray-500">Loading…</td></tr>}
-            {!loading && shown.length === 0 && <tr><td colSpan={7} className="px-3 py-6 text-center text-gray-500">No investments</td></tr>}
+            {loading && <tr><td colSpan={7} className="text-center text-gray-500">Loading…</td></tr>}
+            {!loading && shown.length === 0 && <tr><td colSpan={7} className="text-center text-gray-500">No investments</td></tr>}
             {shown.map((r) => {
               const due = r.status === 'active' && r.maturityDate && isoDay(r.maturityDate) <= today;
               return (
                 <tr key={r.id} className="border-t">
-                  <td className="px-3 py-2"><div className="font-medium">{r.name}</div><div className="text-xs text-gray-500">{[r.investmentType, r.institution].filter(Boolean).join(' · ')}</div></td>
-                  <td className="px-3 py-2 text-right">{money(r.principalAmount)}</td>
-                  <td className="px-3 py-2 text-right">{money(r.currentValue)}</td>
-                  <td className="px-3 py-2 text-right">{Number(r.interestRate).toFixed(2)}%</td>
+                  <td><div className="font-medium">{r.name}</div><div className="text-xs text-gray-500">{[r.investmentType, r.institution].filter(Boolean).join(' · ')}</div></td>
+                  <td className="text-right">{money(r.principalAmount)}</td>
+                  <td className="text-right">{money(r.currentValue)}</td>
+                  <td className="text-right">{Number(r.interestRate).toFixed(2)}%</td>
                   <td className={`px-3 py-2 ${due ? 'text-red-700 font-medium' : ''}`}>{isoDay(r.maturityDate) || '—'}{due ? ' (due)' : ''}</td>
-                  <td className="px-3 py-2 capitalize">{r.status}</td>
-                  <td className="px-3 py-2">
+                  <td className="capitalize">{r.status}</td>
+                  <td>
                     <div className="flex justify-end gap-1">
-                      <button onClick={() => edit(r)} title="Edit" className="p-1.5 rounded hover:bg-gray-100"><Edit className="h-4 w-4" /></button>
-                      <button onClick={() => remove(r)} title="Delete" className="p-1.5 rounded hover:bg-red-50 text-red-600"><Trash2 className="h-4 w-4" /></button>
+                      <Button variant="ghost" size="icon" onClick={() => edit(r)} title="Edit" className="h-7 w-7"><Edit /></Button>
+                      <Button variant="ghost" size="icon" onClick={() => remove(r)} title="Delete" className="text-red-700 h-7 w-7"><Trash2 /></Button>
                     </div>
                   </td>
                 </tr>
               );
             })}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       {editing && (

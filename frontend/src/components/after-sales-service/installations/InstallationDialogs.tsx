@@ -286,10 +286,10 @@ export function InstallationActionDialog({
           {!(inst.stepsDone.includes('functional_test') && inst.stepsDone.includes('safety_test')) && (
             <p className="text-sm text-amber-700">Record the functional and safety tests under “Update progress” first.</p>
           )}
-          <table className="w-full text-sm">
+          <table className="of-table">
             <thead>
-              <tr className="text-left text-gray-500">
-                <th className="py-1">Equipment</th>
+              <tr className="text-gray-500">
+                <th>Equipment</th>
                 <th>Qty</th>
                 <th>Serial number</th>
               </tr>
@@ -297,7 +297,7 @@ export function InstallationActionDialog({
             <tbody>
               {(inst.equipmentItems ?? []).map((it, idx) => (
                 <tr key={idx} className="border-t">
-                  <td className="py-1">{it.productName}</td>
+                  <td>{it.productName}</td>
                   <td>{it.quantity}</td>
                   <td>
                     <input

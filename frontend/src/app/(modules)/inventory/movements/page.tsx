@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useMemo } from 'react'
 import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import { inventoryService } from '@/services/InventoryService'
@@ -80,8 +82,6 @@ const InventoryMovementsPage = () => {
   }, [])
   const [movementTypeFilter, setMovementTypeFilter] = useState('all')
   const [locationFilter, setLocationFilter] = useState('all')
-  const [currentPage, setCurrentPage] = useState(1)
-  const itemsPerPage = 10
 
   // Modal states
   const [isReceiveOpen, setIsReceiveOpen] = useState(false)
@@ -160,28 +160,28 @@ const InventoryMovementsPage = () => {
         value: (movements.length ?? 0).toLocaleString(),
         change: '',
         trend: 'up',
-        gradient: 'from-blue-500 to-blue-600'
+        gradient: 'bg-primary-600'
       },
       {
         title: 'Inbound',
         value: count('inbound').toLocaleString(),
         change: '',
         trend: 'up',
-        gradient: 'from-green-500 to-green-600'
+        gradient: 'bg-green-600'
       },
       {
         title: 'Outbound',
         value: count('outbound').toLocaleString(),
         change: '',
         trend: 'up',
-        gradient: 'from-purple-500 to-purple-600'
+        gradient: 'bg-primary-600'
       },
       {
         title: 'Adjusted',
         value: count('adjustment').toLocaleString(),
         change: '',
         trend: 'down',
-        gradient: 'from-orange-500 to-orange-600'
+        gradient: 'bg-orange-600'
       }
     ]
   }, [movements])
@@ -234,10 +234,6 @@ const InventoryMovementsPage = () => {
     return matchesSearch && matchesType && matchesLocation
   })
 
-  const totalPages = Math.ceil(filteredMovements.length / itemsPerPage)
-  const startIndex = (currentPage - 1) * itemsPerPage
-  const endIndex = startIndex + itemsPerPage
-  const currentMovements = filteredMovements.slice(startIndex, endIndex)
 
   const handleExport = () => {
     exportToCsv('inventory-movements', filteredMovements)
@@ -447,70 +443,47 @@ const InventoryMovementsPage = () => {
 
   return (
     <div className="w-full min-h-screen px-3 py-2">
-      <div className="max-w-[1600px] space-y-3">
+      <div className="max-w-[1600px] space-y-2">
         {loadError && (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             {loadError}
           </div>
         )}
         {actionError && (
-          <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+          <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <span>{actionError}</span>
             <button onClick={() => setActionError(null)} className="text-red-500 hover:text-red-700">×</button>
           </div>
         )}
         {actionSuccess && (
-          <div className="flex items-center justify-between rounded-lg border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-700">
+          <div className="flex items-center justify-between rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
             <span>{actionSuccess}</span>
             <button onClick={() => setActionSuccess(null)} className="text-green-500 hover:text-green-700">×</button>
           </div>
         )}
         {isSubmitting && (
-          <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+          <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
             Saving movement…
           </div>
         )}
         {isLoading && (
-          <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+          <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
             Loading movements…
           </div>
         )}
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
           {stats.map((stat, index) => {
-            const gradientMap: { [key: string]: string } = {
-              'from-blue-500 to-blue-600': 'from-blue-50 to-blue-100',
-              'from-green-500 to-green-600': 'from-green-50 to-green-100',
-              'from-purple-500 to-purple-600': 'from-purple-50 to-purple-100',
-              'from-orange-500 to-orange-600': 'from-orange-50 to-orange-100'
-            }
-            const borderMap: { [key: string]: string } = {
-              'from-blue-500 to-blue-600': 'border-blue-200',
-              'from-green-500 to-green-600': 'border-green-200',
-              'from-purple-500 to-purple-600': 'border-purple-200',
-              'from-orange-500 to-orange-600': 'border-orange-200'
-            }
-            const textMap: { [key: string]: { title: string; value: string } } = {
-              'from-blue-500 to-blue-600': { title: 'text-blue-600', value: 'text-blue-900' },
-              'from-green-500 to-green-600': { title: 'text-green-600', value: 'text-green-900' },
-              'from-purple-500 to-purple-600': { title: 'text-purple-600', value: 'text-purple-900' },
-              'from-orange-500 to-orange-600': { title: 'text-orange-600', value: 'text-orange-900' }
-            }
-            const Icon = stat.trend === 'up' ? TrendingUp : TrendingDown
-            const iconColor = gradientMap[stat.gradient].includes('blue') ? 'text-blue-600' :
-              gradientMap[stat.gradient].includes('green') ? 'text-green-600' :
-                gradientMap[stat.gradient].includes('purple') ? 'text-purple-600' : 'text-orange-600'
             return (
               <div
                 key={index}
-                className={`bg-gradient-to-br ${gradientMap[stat.gradient]} rounded-lg p-3 border ${borderMap[stat.gradient]}`}
+                className="rounded-lg border border-gray-200 bg-white p-3"
               >
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className={`text-sm font-medium ${textMap[stat.gradient].title}`}>{stat.title}</p>
-                    <p className={`text-2xl font-bold mt-1 ${textMap[stat.gradient].value}`}>{stat.value}</p>
+                    <p className="text-xs text-gray-600">{stat.title}</p>
+                    <p className="mt-0.5 text-xl font-semibold tabular-nums text-gray-900">{stat.value}</p>
                   </div>
-                  <Icon className={`h-8 w-8 ${iconColor}`} />
                 </div>
               </div>
             )
@@ -519,65 +492,61 @@ const InventoryMovementsPage = () => {
 
         <div className="flex justify-between items-center">
           <div className="flex gap-3">
-            <button
+            <Button
               onClick={handleReceiveStock}
               disabled={isSubmitting}
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Package className="w-4 h-4" />
+              <Package />
               Receive Stock
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleIssueStock}
               disabled={isSubmitting}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Send className="w-4 h-4" />
+              <Send />
               Issue Stock
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleRecordReturn}
               disabled={isSubmitting}
-              className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw />
               Record Return
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleViewHistory}
-              className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
             >
-              <History className="w-4 h-4" />
+              <History />
               View History
-            </button>
+            </Button>
           </div>
-          <button
+          <Button
+            variant="outline"
             onClick={handleExport}
-            className="flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             Export Report
-          </button>
+          </Button>
         </div>
 
         {/* Filters and Search */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex flex-col lg:flex-row gap-2">
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
               <input
                 type="text"
                 placeholder="Search by movement ID, item code, or item name..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div className="flex gap-2">
               <select
                 value={movementTypeFilter}
                 onChange={(e) => setMovementTypeFilter(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Movement Types</option>
                 <option value="inbound">Inbound</option>
@@ -588,7 +557,7 @@ const InventoryMovementsPage = () => {
               <select
                 value={locationFilter}
                 onChange={(e) => setLocationFilter(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Locations</option>
                 <WarehouseOptions valueKey="name" />
@@ -598,119 +567,123 @@ const InventoryMovementsPage = () => {
         </div>
 
         {/* Table */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-24rem)]">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
+            <DataGrid search={false}>
+              <thead>
                 <tr>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  <th>
                     Movement ID
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  <th>
                     Item Code
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  <th>
                     Item Name
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  <th>
                     Movement Type
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  <th>
                     Quantity
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  <th>
                     From Location
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  <th>
                     To Location
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  <th>
                     Date
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  <th>
                     Reference Doc
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  <th>
                     Status
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  <th>
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
-                {currentMovements.map((movement) => (
+              <tbody>
+                {filteredMovements.map((movement) => (
                   <tr
                     key={movement.id}
-                    className="hover:bg-gray-50 transition-colors cursor-pointer"
+                    className="cursor-pointer"
                     onClick={() => handleViewMovement(movement)}
                   >
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm font-medium text-gray-900">{movement.movementId}</div>
+                    <td>
+                      <div className="font-medium text-gray-900">{movement.movementId}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{movement.itemCode}</div>
+                    <td>
+                      <div className="text-gray-900">{movement.itemCode}</div>
                     </td>
-                    <td className="px-3 py-2">
-                      <div className="text-sm text-gray-900">{movement.itemName}</div>
+                    <td>
+                      <div className="text-gray-900">{movement.itemName}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${getMovementTypeColor(movement.movementType)}`}>
+                    <td>
+                      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${getMovementTypeColor(movement.movementType)}`}>
                         {getMovementTypeIcon(movement.movementType)}
                         {(movement.movementType ?? '').charAt(0).toUpperCase() + (movement.movementType ?? '').slice(1)}
                       </span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900 font-medium">
+                    <td>
+                      <div className="text-gray-900 font-medium">
                         {movement.movementType === 'inbound' ? '+' : movement.movementType === 'outbound' ? '-' : ''}{movement.quantity} {movement.unitOfMeasure}
                       </div>
                     </td>
-                    <td className="px-3 py-2">
-                      <div className="text-sm text-gray-600">{movement.fromLocation}</div>
+                    <td>
+                      <div className="text-gray-600">{movement.fromLocation}</div>
                     </td>
-                    <td className="px-3 py-2">
-                      <div className="text-sm text-gray-600">{movement.toLocation}</div>
+                    <td>
+                      <div className="text-gray-600">{movement.toLocation}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-600">{movement.date}</div>
+                    <td>
+                      <div className="text-gray-600">{movement.date}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{movement.referenceDoc}</div>
+                    <td>
+                      <div className="text-gray-900">{movement.referenceDoc}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium ${getStatusColor(movement.status)}`}>
+                    <td>
+                      <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(movement.status)}`}>
                         {(movement.status ?? '').charAt(0).toUpperCase() + (movement.status ?? '').slice(1)}
                       </span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
+                    <td>
                       <div className="flex items-center gap-2">
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={(e) => {
                             e.stopPropagation()
                             handleViewMovement(movement)
                           }}
-                          className="p-1 text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                          className="h-7 w-7"
                           title="View Details"
                         >
-                          <Eye className="w-4 h-4" />
-                        </button>
-                        <button
+                          <Eye />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={(e) => {
                             e.stopPropagation()
                             handleEditMovement(movement)
                           }}
-                          className="p-1 text-gray-600 hover:bg-gray-50 rounded transition-colors"
+                          className="h-7 w-7"
                           title="Edit Movement"
                         >
-                          <Edit className="w-4 h-4" />
-                        </button>
+                          <Edit />
+                        </Button>
                       </div>
                     </td>
                   </tr>
                 ))}
-                {!isLoading && currentMovements.length === 0 && (
+                {!isLoading && filteredMovements.length === 0 && (
                   <tr>
-                    <td colSpan={11} className="px-3 py-8">
+                    <td colSpan={11}>
                       <EmptyState
                         icon={ArrowRightLeft}
                         title="No stock movements found"
@@ -724,47 +697,10 @@ const InventoryMovementsPage = () => {
                   </tr>
                 )}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
 
           {/* Pagination */}
-          <div className="bg-gray-50 px-3 py-2 border-t border-gray-200">
-            <div className="flex items-center justify-between">
-              <div className="text-sm text-gray-600">
-                Showing {startIndex + 1} to {Math.min(endIndex, filteredMovements.length)} of {filteredMovements.length} movements
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                  disabled={currentPage === 1}
-                  className="p-2 rounded-lg border border-gray-300 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <div className="flex gap-1">
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                    <button
-                      key={page}
-                      onClick={() => setCurrentPage(page)}
-                      className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${currentPage === page
-                          ? 'bg-blue-600 text-white'
-                          : 'text-gray-600 hover:bg-gray-100'
-                        }`}
-                    >
-                      {page}
-                    </button>
-                  ))}
-                </div>
-                <button
-                  onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                  disabled={currentPage === totalPages}
-                  className="p-2 rounded-lg border border-gray-300 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -802,11 +738,11 @@ const InventoryMovementsPage = () => {
 
       {/* Edit Remarks Modal */}
       {editMovement && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md bg-white rounded-lg shadow-xl">
-            <div className="flex items-center justify-between border-b border-gray-200 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-md bg-white rounded-lg">
+            <div className="flex items-center justify-between border-b border-gray-200 p-3">
               <div>
-                <h3 className="text-lg font-semibold text-gray-900">Edit Movement Remarks</h3>
+                <h3 className="text-sm font-semibold text-gray-900">Edit Movement Remarks</h3>
                 <p className="text-sm text-gray-500">{editMovement.movementId}</p>
               </div>
               <button
@@ -822,7 +758,7 @@ const InventoryMovementsPage = () => {
                 e.preventDefault()
                 handleEditRemarksSubmit()
               }}
-              className="space-y-4 p-4"
+              className="space-y-3 p-3"
             >
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Remarks</label>
@@ -832,25 +768,24 @@ const InventoryMovementsPage = () => {
                   autoFocus
                   rows={4}
                   placeholder="Update remarks for this movement…"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div className="flex justify-end gap-2">
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={() => setEditMovement(null)}
                   disabled={isSubmitting}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 disabled:opacity-50"
                 >
                   {isSubmitting ? 'Saving…' : 'Save Changes'}
-                </button>
+                </Button>
               </div>
             </form>
           </div>

@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, Filter, Edit, Trash2, Eye, Tag, Star, DollarSign, Package, Download, Upload, Grid, List, Building2 } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
@@ -194,53 +196,51 @@ export default function BrandMaster() {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-3">
       {viewingRecord && (
         <RecordDetailsDialog title={String(viewingRecord.brandName ?? 'Brand')} record={viewingRecord} onClose={() => setViewingRecord(null)} />
       )}
       <div className="mb-3">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <Tag className="w-8 h-8 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
               Brand Master
             </h1>
             <p className="text-gray-600">Manage brand information and specifications</p>
           </div>
           <div className="flex gap-2">
-            <button onClick={handleImport} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Upload className="w-4 h-4" />
+            <Button variant="outline" onClick={handleImport}>
+              <Upload />
               Import
-            </button>
-            <button onClick={() => exportReport('Brands', filteredBrands)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Download className="w-4 h-4" />
+            </Button>
+            <Button variant="outline" onClick={() => exportReport('Brands', filteredBrands)}>
+              <Download />
               Export
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleAddBrand}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               Add Brand
-            </button>
+            </Button>
           </div>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-2 mb-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search brands..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <select
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
             {brandCategories.map(category => (
@@ -250,7 +250,7 @@ export default function BrandMaster() {
           <select
             value={filterQuality}
             onChange={(e) => setFilterQuality(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Quality</option>
             {qualityRatings.map(quality => (
@@ -260,7 +260,7 @@ export default function BrandMaster() {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
@@ -285,35 +285,35 @@ export default function BrandMaster() {
       </div>
 
       {viewMode === 'list' ? (
-        <div className="bg-white rounded-lg shadow overflow-hidden">
+        <div className="bg-white rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+            <DataGrid search={false}>
+              <thead>
                 <tr>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Brand</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quality</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price Range</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sales Info</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                  <th>Brand</th>
+                  <th>Category</th>
+                  <th>Quality</th>
+                  <th>Price Range</th>
+                  <th>Sales Info</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody>
                 {filteredBrands.map((brand) => (
-                  <tr key={brand.id} className="hover:bg-gray-50">
-                    <td className="px-3 py-2 whitespace-nowrap">
+                  <tr key={brand.id}>
+                    <td>
                       <div>
-                        <div className="text-sm font-medium text-gray-900">{brand.brandName}</div>
-                        <div className="text-sm text-gray-500">{brand.brandCode}</div>
-                        <div className="text-sm text-gray-500">{brand.manufacturer}</div>
-                        <div className="text-sm text-gray-500">{brand.origin}</div>
+                        <div className="font-medium text-gray-900">{brand.brandName}</div>
+                        <div className="text-gray-500">{brand.brandCode}</div>
+                        <div className="text-gray-500">{brand.manufacturer}</div>
+                        <div className="text-gray-500">{brand.origin}</div>
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <span className="text-sm text-gray-900">{brand.category}</span>
+                    <td>
+                      <span className="text-gray-900">{brand.category}</span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
+                    <td>
                       <div className="space-y-1">
                         <span className={getQualityBadge(brand.qualityRating)}>
                           {brand.qualityRating}
@@ -323,59 +323,61 @@ export default function BrandMaster() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">
+                    <td>
+                      <div className="text-gray-900">
                         {brand.priceRange.max ? `$${brand.priceRange.min} - $${brand.priceRange.max}` : '—'}
                       </div>
                       <span className={getSegmentBadge(brand.marketSegment)}>
                         {brand.marketSegment}
                       </span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">${(brand.salesInfo.totalSales ?? 0).toLocaleString()}</div>
-                      <div className="text-sm text-gray-500">{brand.salesInfo.itemCount} items</div>
-                      <div className="text-sm text-gray-500">Avg: ${brand.salesInfo.averagePrice}</div>
+                    <td>
+                      <div className="text-gray-900">${(brand.salesInfo.totalSales ?? 0).toLocaleString()}</div>
+                      <div className="text-gray-500">{brand.salesInfo.itemCount} items</div>
+                      <div className="text-gray-500">Avg: ${brand.salesInfo.averagePrice}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
+                    <td>
                       <span className={getStatusBadge(brand.status)}>
                         {brand.status}
                       </span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm font-medium">
+                    <td className="font-medium">
                       <div className="flex items-center gap-2">
-                        <button
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => handleEditBrand(brand)}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                         >
-                          <Edit className="w-4 h-4 text-gray-600" />
+                          <Edit />
                           <span className="text-gray-700">Edit</span>
-                        </button>
-                        <button onClick={() => setViewingRecord(brand as unknown as Record<string, unknown>)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                          <Eye className="w-4 h-4 text-gray-600" />
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => setViewingRecord(brand as unknown as Record<string, unknown>)}>
+                          <Eye />
                           <span className="text-gray-700">View</span>
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => handleDeleteBrand(brand.id)}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm"
                         >
-                          <Trash2 className="w-4 h-4 text-red-600" />
+                          <Trash2 />
                           <span className="text-red-600">Delete</span>
-                        </button>
+                        </Button>
                       </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
           {filteredBrands.map((brand) => (
-            <div key={brand.id} className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow p-3">
+            <div key={brand.id} className="bg-white rounded-lg p-3">
               <div className="flex justify-between items-start mb-2">
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900">{brand.brandName}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{brand.brandName}</h3>
                   <p className="text-sm text-gray-500">{brand.brandCode}</p>
                   <p className="text-sm text-gray-500">{brand.manufacturer}</p>
                 </div>
@@ -496,10 +498,10 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
   ];
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden">
         <div className="px-3 py-2 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">
             {brand ? 'Edit Brand' : 'Add New Brand'}
           </h2>
         </div>
@@ -535,7 +537,7 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
                     type="text"
                     value={formData.brandCode}
                     onChange={(e) => setFormData({ ...formData, brandCode: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -545,7 +547,7 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
                     type="text"
                     value={formData.brandName}
                     onChange={(e) => setFormData({ ...formData, brandName: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -554,7 +556,7 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
                   <select
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select Category</option>
                     {brandCategories.map(category => (
@@ -567,7 +569,7 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
@@ -580,7 +582,7 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     rows={3}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -594,7 +596,7 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
                     type="text"
                     value={formData.manufacturer}
                     onChange={(e) => setFormData({ ...formData, manufacturer: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -602,7 +604,7 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
                   <select
                     value={formData.origin}
                     onChange={(e) => setFormData({ ...formData, origin: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select Origin</option>
                     {origins.map(origin => (
@@ -616,7 +618,7 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
                     type="url"
                     value={formData.website}
                     onChange={(e) => setFormData({ ...formData, website: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -624,7 +626,7 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
                   <select
                     value={formData.qualityRating}
                     onChange={(e) => setFormData({ ...formData, qualityRating: e.target.value as any })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {qualityRatings.map(rating => (
                       <option key={rating} value={rating}>{rating}</option>
@@ -639,12 +641,12 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
                       placeholder="Period"
                       value={formData.warranty.period}
                       onChange={(e) => setFormData({ ...formData, warranty: { ...formData.warranty, period: Number(e.target.value) } })}
-                      className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="h-8 rounded border border-gray-300 px-2 text-sm"
                     />
                     <select
                       value={formData.warranty.unit}
                       onChange={(e) => setFormData({ ...formData, warranty: { ...formData.warranty, unit: e.target.value as any } })}
-                      className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="h-8 rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="months">Months</option>
                       <option value="years">Years</option>
@@ -654,7 +656,7 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
                       placeholder="Terms"
                       value={formData.warranty.terms}
                       onChange={(e) => setFormData({ ...formData, warranty: { ...formData.warranty, terms: e.target.value } })}
-                      className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="h-8 rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -669,7 +671,7 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
                     type="number"
                     value={formData.priceRange.min}
                     onChange={(e) => setFormData({ ...formData, priceRange: { ...formData.priceRange, min: Number(e.target.value) } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -678,7 +680,7 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
                     type="number"
                     value={formData.priceRange.max}
                     onChange={(e) => setFormData({ ...formData, priceRange: { ...formData.priceRange, max: Number(e.target.value) } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -686,7 +688,7 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
                   <select
                     value={formData.priceRange.currency}
                     onChange={(e) => setFormData({ ...formData, priceRange: { ...formData.priceRange, currency: e.target.value } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="USD">USD</option>
                     <option value="EUR">EUR</option>
@@ -699,7 +701,7 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
                   <select
                     value={formData.marketSegment}
                     onChange={(e) => setFormData({ ...formData, marketSegment: e.target.value as any })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {marketSegments.map(segment => (
                       <option key={segment} value={segment}>{segment}</option>
@@ -717,7 +719,7 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
                     type="text"
                     value={formData.contactInfo.salesRep}
                     onChange={(e) => setFormData({ ...formData, contactInfo: { ...formData.contactInfo, salesRep: e.target.value } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -726,7 +728,7 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
                     type="tel"
                     value={formData.contactInfo.phone}
                     onChange={(e) => setFormData({ ...formData, contactInfo: { ...formData.contactInfo, phone: e.target.value } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -735,7 +737,7 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
                     type="email"
                     value={formData.contactInfo.email}
                     onChange={(e) => setFormData({ ...formData, contactInfo: { ...formData.contactInfo, email: e.target.value } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -744,7 +746,7 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
                     type="number"
                     value={formData.salesInfo.popularityRank}
                     onChange={(e) => setFormData({ ...formData, salesInfo: { ...formData.salesInfo, popularityRank: Number(e.target.value) } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -753,18 +755,17 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
         </form>
 
         <div className="px-3 py-2 border-t border-gray-200 flex justify-end gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             {brand ? 'Update Brand' : 'Create Brand'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

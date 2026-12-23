@@ -94,15 +94,10 @@ export const TouchButton = forwardRef<HTMLButtonElement, TouchButtonProps>(({
       onMouseUp={handleTouchEnd}
       onMouseLeave={handleTouchEnd}
       disabled={disabled || loading}
-      className={`
-        relative inline-flex items-center justify-center gap-2 font-medium
-        transition-all duration-150 select-none
-        focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
-        disabled:cursor-not-allowed disabled:opacity-60
-        ${variantClasses}
+      className={`relative inline-flex items-center justify-center gap-2 font-medium select-none disabled:cursor-not-allowed disabled:opacity-60 ${variantClasses}
         ${config.padding} ${config.fontSize}
         ${fullWidth ? 'w-full' : ''}
-        ${rounded ? 'rounded-full' : 'rounded-xl'}
+        ${rounded ? 'rounded-full' : 'rounded-lg'}
         ${touchScale && isPressed ? 'scale-95' : 'scale-100'}
         ${className}
       `}
@@ -176,12 +171,7 @@ export const TouchIconButton = forwardRef<HTMLButtonElement, TouchIconButtonProp
       disabled={disabled || loading}
       aria-label={label}
       title={label}
-      className={`
-        relative inline-flex items-center justify-center
-        transition-all duration-150 rounded-xl
-        focus:outline-none focus:ring-2 focus:ring-blue-500
-        active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed
-        ${variantConfig[variant]}
+      className={`relative inline-flex items-center justify-center rounded-lg disabled:opacity-60 disabled:cursor-not-allowed ${variantConfig[variant]}
         ${className}
       `}
       style={{ minHeight: config.height, minWidth: config.height }}
@@ -194,7 +184,7 @@ export const TouchIconButton = forwardRef<HTMLButtonElement, TouchIconButtonProp
       )}
 
       {badge !== undefined && (
-        <span className={`absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-xs font-bold text-white rounded-full ${badgeColors[badgeColor]}`}>
+        <span className={`absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1.5 flex items-center justify-center text-xs font-semibold text-white rounded ${badgeColors[badgeColor]}`}>
           {badge}
         </span>
       )}
@@ -246,15 +236,8 @@ export const FAB = forwardRef<HTMLButtonElement, FABProps>(({
       ref={ref}
       onClick={handleClick}
       aria-label={label}
-      className={`
-        fixed z-40 ${positionClasses[position]}
-        ${extended ? 'px-6 h-14 rounded-full' : `${sizeClasses[size]} rounded-full`}
-        bg-blue-600 text-white shadow-lg
-        hover:bg-blue-700 active:bg-blue-800 active:scale-95
-        transition-all duration-150
-        flex items-center justify-center gap-2
-        focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
-        ${className}
+      className={`fixed z-40 ${positionClasses[position]}
+        ${extended ? 'px-6 h-14 rounded-full' : `${sizeClasses[size]} rounded-full`} bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 flex items-center justify-center gap-2 ${className}
       `}
       {...props}
     >
@@ -282,11 +265,7 @@ export const TouchLink = forwardRef<HTMLAnchorElement, TouchLinkProps>(({
   return (
     <a
       ref={ref}
-      className={`
-        flex items-center gap-3 px-4 py-3 rounded-xl
-        transition-colors duration-150
-        active:bg-gray-100 dark:active:bg-gray-800
-        ${active
+      className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors duration-150 active:bg-gray-100 dark:active:bg-gray-800 ${active
           ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 font-medium'
           : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'
         }
@@ -329,11 +308,7 @@ export function TouchListItem({
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`
-        w-full flex items-center gap-2 px-4 py-3
-        transition-colors duration-150
-        disabled:opacity-50 disabled:cursor-not-allowed
-        ${active
+      className={`w-full flex items-center gap-2 px-4 py-3 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed ${active
           ? 'bg-blue-50 dark:bg-blue-900/20'
           : 'hover:bg-gray-50 dark:hover:bg-gray-800 active:bg-gray-100 dark:active:bg-gray-700'
         }

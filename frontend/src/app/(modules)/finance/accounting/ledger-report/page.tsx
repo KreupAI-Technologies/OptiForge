@@ -2,12 +2,28 @@
 
 export const dynamic = 'force-dynamic';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
-  Calendar, Download, Printer, Search, Filter, FileText, BarChart3,
-  ArrowUpCircle, ArrowDownCircle, Eye, TrendingUp, DollarSign,
-  ChevronLeft, ChevronRight, RefreshCw, Info, Hash, BookOpen, CheckCircle
+  Calendar,
+  Download,
+  Printer,
+  Search,
+  Filter,
+  BarChart3,
+  ArrowUpCircle,
+  ArrowDownCircle,
+  Eye,
+  TrendingUp,
+  DollarSign,
+  ChevronLeft,
+  ChevronRight,
+  RefreshCw,
+  Info,
+  Hash,
+  CheckCircle,
 } from 'lucide-react';
 import { exportToCsv, printCurrentView } from '@/lib/export';
 import { FinanceService } from '@/services/finance.service';
@@ -91,10 +107,8 @@ export default function LedgerReportPage() {
   const [monthBreakdown, setMonthBreakdown] = useState<MonthBreakdown[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [currentPage, setCurrentPage] = useState(1);
   const [showMonthBreakdown, setShowMonthBreakdown] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
-  const itemsPerPage = 15;
 
   // Load chart of accounts for the dropdown
   useEffect(() => {
@@ -235,9 +249,6 @@ export default function LedgerReportPage() {
   });
 
   // Pagination
-  const totalPages = Math.ceil(filteredTransactions.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedTransactions = filteredTransactions.slice(startIndex, startIndex + itemsPerPage);
 
   // Calculate totals
   const totalDebit = filteredTransactions.reduce((sum, t) => sum + (Number(t.debitAmount) || 0), 0);
@@ -266,31 +277,30 @@ export default function LedgerReportPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
+    <div className="p-3">
       {/* Header */}
       <div className="mb-3">
         <div className="flex items-start justify-between mb-2">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 flex items-center space-x-3">
-              <BookOpen className="h-8 w-8 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-3">
               <span>Ledger Report</span>
             </h1>
             <p className="text-gray-600 mt-1">Account-wise transaction details with running balance</p>
           </div>
           <div className="flex items-center space-x-2">
-            <button
+            <Button
+              variant="outline"
               onClick={handlePrint}
-              className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <Printer className="h-4 w-4" />
+              <Printer />
               <span>Print</span>
-            </button>
+            </Button>
             <div className="relative group">
-              <button onClick={() => handleExport('excel')} className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-                <Download className="h-4 w-4" />
+              <Button variant="outline" onClick={() => handleExport('excel')}>
+                <Download />
                 <span>Export</span>
-              </button>
-              <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10">
+              </Button>
+              <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible z-10">
                 <button
                   onClick={() => handleExport('excel')}
                   className="w-full px-4 py-2 text-left hover:bg-gray-50 rounded-t-lg"
@@ -309,16 +319,16 @@ export default function LedgerReportPage() {
         </div>
 
         {/* Account Selection & Info */}
-        <div className="bg-gradient-to-br from-blue-50 to-purple-100 border border-blue-200 rounded-lg p-3 mb-3">
+        <div className="bg-white border border-blue-200 rounded-lg p-3 mb-3">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Select Account</label>
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <select
                   value={selectedAccount}
                   onChange={(e) => setSelectedAccount(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg font-semibold"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   {accounts.length === 0 && <option value="">No accounts</option>}
                   {accounts.map((acc) => (
@@ -331,7 +341,7 @@ export default function LedgerReportPage() {
             </div>
 
             <div className="bg-white rounded-lg p-3 border border-blue-200">
-              <h3 className="text-sm font-medium text-gray-700 mb-3">Account Information</h3>
+              <h3 className="text-sm font-medium text-gray-700 mb-2">Account Information</h3>
               <div className="space-y-2">
                 <div className="flex justify-between">
                   <span className="text-sm text-gray-600">Account Code:</span>
@@ -347,7 +357,7 @@ export default function LedgerReportPage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm text-gray-600">Opening Balance:</span>
-                  <span className={`text-sm font-bold ${account.openingBalanceType === 'Dr' ? 'text-orange-700' : 'text-green-700'}`}>
+                  <span className={`text-sm font-semibold ${account.openingBalanceType === 'Dr' ? 'text-orange-700' : 'text-green-700'}`}>
                     ₹{(account.openingBalance ?? 0).toLocaleString()} {account.openingBalanceType}
                   </span>
                 </div>
@@ -357,46 +367,46 @@ export default function LedgerReportPage() {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">Opening Balance</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">₹{((Number(account.openingBalance) || 0) / 1000).toFixed(0)}K</p>
-                <p className="text-xs text-purple-600 mt-1">{account.openingBalanceType}</p>
+                <p className="text-sm font-medium text-gray-600">Opening Balance</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(account.openingBalance) || 0) / 1000).toFixed(0)}K</p>
+                <p className="text-xs text-gray-600 mt-1">{account.openingBalanceType}</p>
               </div>
-              <TrendingUp className="h-8 w-8 text-purple-600" />
+              <TrendingUp className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-orange-600">Total Debits</p>
-                <p className="text-2xl font-bold text-orange-900 mt-1">₹{(totalDebit / 1000).toFixed(0)}K</p>
+                <p className="text-sm font-medium text-gray-600">Total Debits</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalDebit / 1000).toFixed(0)}K</p>
               </div>
-              <ArrowUpCircle className="h-8 w-8 text-orange-600" />
+              <ArrowUpCircle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Total Credits</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">₹{(totalCredit / 1000).toFixed(0)}K</p>
+                <p className="text-sm font-medium text-gray-600">Total Credits</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalCredit / 1000).toFixed(0)}K</p>
               </div>
-              <ArrowDownCircle className="h-8 w-8 text-green-600" />
+              <ArrowDownCircle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Closing Balance</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">₹{(closingBalance / 1000).toFixed(0)}K</p>
-                <p className="text-xs text-blue-600 mt-1">Dr</p>
+                <p className="text-sm font-medium text-gray-600">Closing Balance</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">₹{(closingBalance / 1000).toFixed(0)}K</p>
+                <p className="text-xs text-gray-600 mt-1">Dr</p>
               </div>
-              <DollarSign className="h-8 w-8 text-blue-600" />
+              <DollarSign className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
@@ -405,19 +415,19 @@ export default function LedgerReportPage() {
       {/* Filters */}
       <div className="bg-white border border-gray-200 rounded-lg p-3 mb-3">
         <div className="flex items-center space-x-2 mb-2">
-          <Filter className="h-5 w-5 text-gray-600" />
-          <h2 className="text-lg font-semibold text-gray-900">Filters & Options</h2>
+          <Filter className="h-4 w-4 text-gray-600" />
+          <h2 className="text-base font-semibold text-gray-900">Filters & Options</h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Date From</label>
             <div className="relative">
-              <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="date"
                 value={dateFrom}
                 onChange={(e) => setDateFrom(e.target.value)}
-                className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -425,12 +435,12 @@ export default function LedgerReportPage() {
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Date To</label>
             <div className="relative">
-              <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="date"
                 value={dateTo}
                 onChange={(e) => setDateTo(e.target.value)}
-                className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -440,7 +450,7 @@ export default function LedgerReportPage() {
             <select
               value={transactionTypeFilter}
               onChange={(e) => setTransactionTypeFilter(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
               <option value="Manual">Manual</option>
@@ -466,14 +476,13 @@ export default function LedgerReportPage() {
           </div>
         </div>
 
-        <div className="flex items-center space-x-2 mt-4">
-          <button
+        <div className="flex items-center space-x-2 mt-3">
+          <Button
             onClick={() => setRefreshKey((k) => k + 1)}
-            className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
-            <RefreshCw className="h-4 w-4" />
+            <RefreshCw />
             <span>Refresh Data</span>
-          </button>
+          </Button>
           {loading && <span className="text-sm text-gray-500">Loading…</span>}
           {error && <span className="text-sm text-red-600">{error}</span>}
         </div>
@@ -481,50 +490,49 @@ export default function LedgerReportPage() {
 
       {/* Month Breakdown */}
       {showMonthBreakdown && (
-        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden mb-2">
           <div className="bg-gray-50 border-b border-gray-200 px-3 py-2">
-            <h2 className="text-lg font-semibold text-gray-900 flex items-center">
-              <BarChart3 className="h-5 w-5 mr-2 text-blue-600" />
+            <h2 className="text-base font-semibold text-gray-900 flex items-center">
               Month-wise Breakdown
             </h2>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
+            <DataGrid emptyText={null}>
+              <thead>
                 <tr>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Month</th>
-                  <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Opening Balance</th>
-                  <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Total Debit</th>
-                  <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Total Credit</th>
-                  <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Closing Balance</th>
-                  <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase">Transactions</th>
+                  <th>Month</th>
+                  <th className="text-right">Opening Balance</th>
+                  <th className="text-right">Total Debit</th>
+                  <th className="text-right">Total Credit</th>
+                  <th className="text-right">Closing Balance</th>
+                  <th className="text-center">Transactions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody>
                 {monthBreakdown.map((month) => (
-                  <tr key={month.month} className="hover:bg-gray-50">
-                    <td className="px-3 py-2 font-semibold text-gray-900">{month.month}</td>
-                    <td className="px-3 py-2 text-right font-semibold text-gray-700">
+                  <tr key={month.month}>
+                    <td className="font-semibold text-gray-900">{month.month}</td>
+                    <td className="text-right font-semibold text-gray-700">
                       ₹{(month.openingBalance ?? 0).toLocaleString()}
                     </td>
-                    <td className="px-3 py-2 text-right font-semibold text-orange-700">
+                    <td className="text-right font-semibold text-orange-700">
                       ₹{(month.totalDebit ?? 0).toLocaleString()}
                     </td>
-                    <td className="px-3 py-2 text-right font-semibold text-green-700">
+                    <td className="text-right font-semibold text-green-700">
                       ₹{(month.totalCredit ?? 0).toLocaleString()}
                     </td>
-                    <td className="px-3 py-2 text-right font-bold text-blue-700">
+                    <td className="text-right font-semibold text-blue-700">
                       ₹{(month.closingBalance ?? 0).toLocaleString()} {month.balanceType}
                     </td>
-                    <td className="px-3 py-2 text-center">
-                      <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-semibold">
+                    <td className="text-center">
+                      <span className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-semibold">
                         {month.transactionCount}
                       </span>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
       )}
@@ -532,59 +540,58 @@ export default function LedgerReportPage() {
       {/* Transactions Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="bg-gray-50 border-b border-gray-200 px-3 py-2">
-          <h2 className="text-lg font-semibold text-gray-900 flex items-center">
-            <FileText className="h-5 w-5 mr-2 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 flex items-center">
             Transaction Details
           </h2>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b-2 border-gray-300">
+          <DataGrid>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Entry No.</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
-                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Debit (₹)</th>
-                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Credit (₹)</th>
-                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Balance (₹)</th>
-                <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th>Date</th>
+                <th>Entry No.</th>
+                <th>Description</th>
+                <th>Type</th>
+                <th className="text-right">Debit (₹)</th>
+                <th className="text-right">Credit (₹)</th>
+                <th className="text-right">Balance (₹)</th>
+                <th className="text-center">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {/* Opening Balance Row */}
               <tr className="bg-blue-50 font-semibold">
-                <td className="px-3 py-2" colSpan={4}>
+                <td colSpan={4}>
                   <div className="flex items-center space-x-2">
-                    <Info className="h-5 w-5 text-blue-600" />
-                    <span className="text-blue-900">Opening Balance</span>
+                    <Info className="h-4 w-4 text-blue-600" />
+                    <span className="text-gray-900">Opening Balance</span>
                   </div>
                 </td>
-                <td className="px-3 py-2 text-right text-gray-400">-</td>
-                <td className="px-3 py-2 text-right text-gray-400">-</td>
-                <td className="px-3 py-2 text-right">
-                  <span className={`font-bold ${account.openingBalanceType === 'Dr' ? 'text-orange-700' : 'text-green-700'}`}>
+                <td className="text-right text-gray-400">-</td>
+                <td className="text-right text-gray-400">-</td>
+                <td className="text-right">
+                  <span className={`font-semibold ${account.openingBalanceType === 'Dr' ? 'text-orange-700' : 'text-green-700'}`}>
                     ₹{(account.openingBalance ?? 0).toLocaleString()} {account.openingBalanceType}
                   </span>
                 </td>
-                <td className="px-3 py-2"></td>
+                <td></td>
               </tr>
 
               {/* Transaction Rows */}
-              {paginatedTransactions.map((transaction) => (
-                <tr key={transaction.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2 text-sm text-gray-900">{transaction.date}</td>
-                  <td className="px-3 py-2">
-                    <div className="font-mono text-sm font-semibold text-blue-600">{transaction.entryNumber}</div>
+              {filteredTransactions.map((transaction) => (
+                <tr key={transaction.id}>
+                  <td className="text-gray-900">{transaction.date}</td>
+                  <td>
+                    <div className="font-mono font-semibold text-blue-600">{transaction.entryNumber}</div>
                     <div className="text-xs text-gray-500">{transaction.referenceNumber}</div>
                   </td>
-                  <td className="px-3 py-2 text-sm text-gray-900">{transaction.description}</td>
-                  <td className="px-3 py-2">
+                  <td className="text-gray-900">{transaction.description}</td>
+                  <td>
                     <span className={`px-2 py-1 text-xs font-semibold rounded ${lookup(transactionTypeConfig, transaction.transactionType).color}`}>
                       {transaction.transactionType}
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-right">
+                  <td className="text-right">
                     {transaction.debitAmount > 0 ? (
                       <span className="font-semibold text-orange-700">
                         {(transaction.debitAmount ?? 0).toLocaleString()}
@@ -593,7 +600,7 @@ export default function LedgerReportPage() {
                       <span className="text-gray-400">-</span>
                     )}
                   </td>
-                  <td className="px-3 py-2 text-right">
+                  <td className="text-right">
                     {transaction.creditAmount > 0 ? (
                       <span className="font-semibold text-green-700">
                         {(transaction.creditAmount ?? 0).toLocaleString()}
@@ -602,85 +609,46 @@ export default function LedgerReportPage() {
                       <span className="text-gray-400">-</span>
                     )}
                   </td>
-                  <td className="px-3 py-2 text-right">
-                    <span className={`font-bold ${transaction.balanceType === 'Dr' ? 'text-orange-700' : 'text-green-700'}`}>
+                  <td className="text-right">
+                    <span className={`font-semibold ${transaction.balanceType === 'Dr' ? 'text-orange-700' : 'text-green-700'}`}>
                       {(transaction.balance ?? 0).toLocaleString()} {transaction.balanceType}
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-center">
-                    <button
+                  <td className="text-center">
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => router.push(`/finance/accounting/view/${transaction.entryNumber}`)}
-                      className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors"
-
+                      className="h-7 w-7"
                     >
-                      <Eye className="h-4 w-4" />
-                    </button>
+                      <Eye />
+                    </Button>
                   </td>
                 </tr>
               ))}
 
               {/* Closing Balance Row */}
-              <tr className="bg-blue-50 font-bold border-t-2 border-gray-300">
-                <td className="px-3 py-2" colSpan={4}>
+              <tr className="bg-blue-50 font-semibold border-t-2">
+                <td colSpan={4}>
                   <div className="flex items-center space-x-2">
-                    <CheckCircle className="h-5 w-5 text-blue-600" />
-                    <span className="text-blue-900">Closing Balance</span>
+                    <CheckCircle className="h-4 w-4 text-blue-600" />
+                    <span className="text-gray-900">Closing Balance</span>
                   </div>
                 </td>
-                <td className="px-3 py-2 text-right text-orange-700">₹{totalDebit.toLocaleString()}</td>
-                <td className="px-3 py-2 text-right text-green-700">₹{totalCredit.toLocaleString()}</td>
-                <td className="px-3 py-2 text-right">
-                  <span className="font-bold text-blue-900 text-lg">
+                <td className="text-right text-orange-700">₹{totalDebit.toLocaleString()}</td>
+                <td className="text-right text-green-700">₹{totalCredit.toLocaleString()}</td>
+                <td className="text-right">
+                  <span className="font-semibold text-gray-900 text-base">
                     ₹{closingBalance.toLocaleString()} Dr
                   </span>
                 </td>
-                <td className="px-3 py-2"></td>
+                <td></td>
               </tr>
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {/* Pagination */}
-        <div className="px-3 py-2 border-t border-gray-200 flex items-center justify-between">
-          <div className="text-sm text-gray-700">
-            Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredTransactions.length)} of{' '}
-            {filteredTransactions.length} transactions
-          </div>
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <div className="flex items-center space-x-1">
-              {Array.from({ length: totalPages }, (_, i) => i + 1)
-                .filter((page) => {
-                  return page === 1 || page === totalPages || (page >= currentPage - 1 && page <= currentPage + 1);
-                })
-                .map((page, index, array) => (
-                  <div key={page} className="flex items-center">
-                    {index > 0 && array[index - 1] !== page - 1 && <span className="px-2 text-gray-400">...</span>}
-                    <button
-                      onClick={() => setCurrentPage(page)}
-                      className={`px-3 py-1 rounded-lg ${currentPage === page ? 'bg-blue-600 text-white' : 'border border-gray-300 hover:bg-gray-50'
-                        }`}
-                    >
-                      {page}
-                    </button>
-                  </div>
-                ))}
-            </div>
-            <button
-              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-              disabled={currentPage === totalPages}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );

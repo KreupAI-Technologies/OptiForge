@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, ArrowLeft, Save } from 'lucide-react';
@@ -114,13 +115,13 @@ export default function PaymentEditPage({ params }: { params: Promise<{ id: stri
   const fields = form?.paymentMethod === 'Cheque' ? [...FIELDS, ...CHEQUE_FIELDS] : FIELDS;
 
   return (
-    <div className="p-6 w-full space-y-3">
+    <div className="p-3 space-y-3">
       <div className="flex items-center gap-2">
-        <button onClick={() => router.back()} aria-label="Back" className="p-2 hover:bg-gray-100 rounded-lg">
-          <ArrowLeft className="w-5 h-5 text-gray-600" />
-        </button>
+        <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Back">
+          <ArrowLeft />
+        </Button>
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Edit Payment</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Edit Payment</h1>
           <p className="text-gray-600 mt-1">
             {payment ? `${payment.paymentNumber} · ${payment.paymentType} · ${payment.partyName}` : error ? '' : 'Loading…'}
           </p>
@@ -128,20 +129,20 @@ export default function PaymentEditPage({ params }: { params: Promise<{ id: stri
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {error}
         </div>
       )}
       {posted && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
           This payment is posted to the ledger, so it can no longer be edited.
         </div>
       )}
 
       {form && !posted && (
-        <form onSubmit={save} className="bg-white rounded-lg border border-gray-200 p-4 space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <form onSubmit={save} className="bg-white rounded-lg border border-gray-200 p-3 space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             <div>
               <label htmlFor="paymentMethod" className="block text-sm font-medium text-gray-700 mb-1">Payment method</label>
               <select
@@ -181,14 +182,13 @@ export default function PaymentEditPage({ params }: { params: Promise<{ id: stri
             <label htmlFor="notes" className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
             <textarea id="notes" rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className={input} />
           </div>
-          <button
+          <Button
             type="submit"
             disabled={saving}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
           >
-            <Save className="w-4 h-4" />
+            <Save />
             {saving ? 'Saving…' : 'Save Changes'}
-          </button>
+          </Button>
         </form>
       )}
     </div>

@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText, percentOf, percentText } from '@/lib/date-text';
 import { useEffect, useState } from 'react';
 import { exportToCsv } from '@/lib/export';
@@ -105,19 +107,19 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate, template }: G
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <FileText className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Generate Report</h2>
+            <FileText className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Generate Report</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Report Name */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">Report Name *</label>
@@ -126,7 +128,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate, template }: G
               value={reportName}
               onChange={(e) => setReportName(e.target.value)}
               placeholder="Enter custom report name..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -136,7 +138,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate, template }: G
             <select
               value={selectedTemplate}
               onChange={(e) => setSelectedTemplate(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option>Executive Dashboard</option>
               <option>Financial Performance Report</option>
@@ -155,7 +157,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate, template }: G
             <select
               value={dateRange}
               onChange={(e) => setDateRange(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option>Current Month</option>
               <option>Current Quarter</option>
@@ -177,7 +179,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate, template }: G
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -186,7 +188,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate, template }: G
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -199,7 +201,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate, template }: G
               <select
                 value={outputFormat}
                 onChange={(e) => setOutputFormat(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option>PDF</option>
                 <option>Excel</option>
@@ -212,7 +214,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate, template }: G
               <select
                 value={projectScope}
                 onChange={(e) => setProjectScope(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option>All Projects</option>
                 <option>Active Projects Only</option>
@@ -227,7 +229,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate, template }: G
 
           {/* Report Options */}
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-            <h4 className="text-sm font-semibold text-gray-900 mb-3">Report Options</h4>
+            <h4 className="text-sm font-semibold text-gray-900 mb-2">Report Options</h4>
             <div className="space-y-2">
               <label className="flex items-center space-x-2">
                 <input
@@ -272,19 +274,18 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate, template }: G
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
             disabled={!reportName}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300"
           >
             Generate Report
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -340,19 +341,19 @@ export function ScheduleReportModal({ isOpen, onClose, onSchedule }: ScheduleRep
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-green-600 to-green-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Clock className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Schedule Report</h2>
+            <Clock className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Schedule Report</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Report Details */}
           <div className="grid grid-cols-2 gap-2">
             <div>
@@ -362,7 +363,7 @@ export function ScheduleReportModal({ isOpen, onClose, onSchedule }: ScheduleRep
                 value={reportName}
                 onChange={(e) => setReportName(e.target.value)}
                 placeholder="Monthly Executive Report"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -370,7 +371,7 @@ export function ScheduleReportModal({ isOpen, onClose, onSchedule }: ScheduleRep
               <select
                 value={template}
                 onChange={(e) => setTemplate(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option>Executive Dashboard</option>
                 <option>Financial Performance Report</option>
@@ -387,7 +388,7 @@ export function ScheduleReportModal({ isOpen, onClose, onSchedule }: ScheduleRep
             <select
               value={frequency}
               onChange={(e) => setFrequency(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option>Daily</option>
               <option>Weekly</option>
@@ -405,7 +406,7 @@ export function ScheduleReportModal({ isOpen, onClose, onSchedule }: ScheduleRep
                 <select
                   value={scheduleDay}
                   onChange={(e) => setScheduleDay(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   {Array.from({ length: 28 }, (_, i) => i + 1).map(day => (
                     <option key={day} value={day}>{day}</option>
@@ -417,7 +418,7 @@ export function ScheduleReportModal({ isOpen, onClose, onSchedule }: ScheduleRep
                 <select
                   value={scheduleDay}
                   onChange={(e) => setScheduleDay(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="monday">Monday</option>
                   <option value="tuesday">Tuesday</option>
@@ -435,7 +436,7 @@ export function ScheduleReportModal({ isOpen, onClose, onSchedule }: ScheduleRep
                 type="time"
                 value={scheduleTime}
                 onChange={(e) => setScheduleTime(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -443,7 +444,7 @@ export function ScheduleReportModal({ isOpen, onClose, onSchedule }: ScheduleRep
               <select
                 value={format}
                 onChange={(e) => setFormat(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option>PDF</option>
                 <option>Excel</option>
@@ -462,14 +463,13 @@ export function ScheduleReportModal({ isOpen, onClose, onSchedule }: ScheduleRep
                 onChange={(e) => setEmailRecipient(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && addRecipient()}
                 placeholder="Enter email address..."
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
               />
-              <button
+              <Button
                 onClick={addRecipient}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
               >
-                <Plus className="h-5 w-5" />
-              </button>
+                <Plus />
+              </Button>
             </div>
             <div className="space-y-2">
               {recipients.map((email, index) => (
@@ -513,19 +513,18 @@ export function ScheduleReportModal({ isOpen, onClose, onSchedule }: ScheduleRep
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
             disabled={!reportName || recipients.length === 0}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-300"
           >
             Schedule Report
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -591,19 +590,19 @@ export function CustomizeTemplateModal({ isOpen, onClose, template, onSave }: Cu
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-purple-600 to-purple-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Settings className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Customize Report Template</h2>
+            <Settings className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Customize Report Template</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Template Info */}
           <div className="grid grid-cols-2 gap-2">
             <div>
@@ -613,7 +612,7 @@ export function CustomizeTemplateModal({ isOpen, onClose, template, onSave }: Cu
                 value={templateName}
                 onChange={(e) => setTemplateName(e.target.value)}
                 placeholder="Custom Executive Dashboard"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -623,7 +622,7 @@ export function CustomizeTemplateModal({ isOpen, onClose, template, onSave }: Cu
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Brief description..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -677,7 +676,7 @@ export function CustomizeTemplateModal({ isOpen, onClose, template, onSave }: Cu
                 onChange={(e) => setHeaderText(e.target.value)}
                 placeholder="Company Name - Project Management"
                 rows={2}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -687,14 +686,14 @@ export function CustomizeTemplateModal({ isOpen, onClose, template, onSave }: Cu
                 onChange={(e) => setFooterText(e.target.value)}
                 placeholder="Confidential - For Internal Use Only"
                 rows={2}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
 
           {/* Additional Options */}
           <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
-            <h4 className="text-sm font-semibold text-gray-900 mb-3">Display Options</h4>
+            <h4 className="text-sm font-semibold text-gray-900 mb-2">Display Options</h4>
             <div className="space-y-2">
               <label className="flex items-center space-x-2">
                 <input
@@ -721,19 +720,18 @@ export function CustomizeTemplateModal({ isOpen, onClose, template, onSave }: Cu
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
             disabled={!templateName || selectedDataPoints.length === 0}
-            className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:bg-gray-300"
           >
             Save Template
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -788,51 +786,51 @@ export function ReportPreviewModal({ isOpen, onClose, report }: ReportPreviewMod
     );
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-orange-600 to-orange-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Eye className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Report Preview</h2>
+            <Eye className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Report Preview</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Report Header */}
-          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-3">
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">{report.reportName}</h1>
-            <div className="flex items-center space-x-4 text-sm text-gray-600">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <h1 className="text-xl font-semibold text-gray-900 mb-2">{report.reportName}</h1>
+            <div className="flex items-center space-x-3 text-sm text-gray-600">
               <span>Generated on {dateText(report.lastGenerated)}</span>
               <span>•</span>
               <span>By {report.generatedBy}</span>
               <span>•</span>
-              <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded">{report.reportType}</span>
+              <span className="px-2 py-1 bg-gray-100 text-gray-600 rounded">{report.reportType}</span>
             </div>
           </div>
 
           {loadError && <p className="text-sm text-red-600">{loadError}</p>}
           {/* Executive Summary from the live project list */}
           <div className="bg-white border border-gray-200 rounded-lg p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Executive Summary</h3>
-            <div className="grid grid-cols-4 gap-2 mb-3">
-              <div className="bg-blue-50 p-3 rounded-lg">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Executive Summary</h3>
+            <div className="grid grid-cols-4 gap-2 mb-2">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-sm text-gray-600 mb-1">Total Projects</p>
-                <p className="text-2xl font-bold text-blue-700">{rows.length}</p>
+                <p className="text-xl font-semibold text-gray-900">{rows.length}</p>
               </div>
-              <div className="bg-green-50 p-3 rounded-lg">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-sm text-gray-600 mb-1">On Track</p>
-                <p className="text-2xl font-bold text-green-700">{count('On Track')}</p>
+                <p className="text-xl font-semibold text-gray-900">{count('On Track')}</p>
               </div>
-              <div className="bg-yellow-50 p-3 rounded-lg">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-sm text-gray-600 mb-1">At Risk</p>
-                <p className="text-2xl font-bold text-yellow-700">{count('At Risk')}</p>
+                <p className="text-xl font-semibold text-gray-900">{count('At Risk')}</p>
               </div>
-              <div className="bg-red-50 p-3 rounded-lg">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-sm text-gray-600 mb-1">Behind</p>
-                <p className="text-2xl font-bold text-red-700">{count('Behind')}</p>
+                <p className="text-xl font-semibold text-gray-900">{count('Behind')}</p>
               </div>
             </div>
             <p className="text-sm text-gray-600 leading-relaxed">
@@ -843,7 +841,7 @@ export function ReportPreviewModal({ isOpen, onClose, report }: ReportPreviewMod
           </div>
 
           {/* Budget and status from the live project list */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2">
             <div className="bg-white border border-gray-200 rounded-lg p-3">
               <h4 className="text-sm font-semibold text-gray-900 mb-2">Budget vs Spent</h4>
               {rows.length === 0 && <p className="text-xs text-gray-500">No active projects.</p>}
@@ -893,19 +891,19 @@ export function ReportPreviewModal({ isOpen, onClose, report }: ReportPreviewMod
             <div className="bg-gray-50 px-3 py-2 border-b border-gray-200">
               <h4 className="text-sm font-semibold text-gray-900">Project Details</h4>
             </div>
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50">
+            <DataGrid>
+              <thead>
                 <tr>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Project</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Health</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Progress</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Budget</th>
+                  <th>Project</th>
+                  <th>Health</th>
+                  <th>Progress</th>
+                  <th>Budget</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody>
                 {rows.length === 0 && (
                   <tr>
-                    <td colSpan={4} className="px-3 py-3 text-gray-500">No active projects.</td>
+                    <td colSpan={4} className="text-gray-500">No active projects.</td>
                   </tr>
                 )}
                 {rows.map((p) => {
@@ -913,17 +911,17 @@ export function ReportPreviewModal({ isOpen, onClose, report }: ReportPreviewMod
                   const tone = h === 'On Track' ? 'bg-green-100 text-green-800' : h === 'At Risk' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800';
                   return (
                     <tr key={p.id}>
-                      <td className="px-3 py-2 text-gray-900">{p.projectCode ? `${p.projectCode} · ` : ''}{p.name}</td>
-                      <td className="px-3 py-2">
+                      <td className="text-gray-900">{p.projectCode ? `${p.projectCode} · ` : ''}{p.name}</td>
+                      <td>
                         <span className={`px-2 py-1 rounded text-xs ${tone}`}>{h}</span>
                       </td>
-                      <td className="px-3 py-2 text-gray-900">{Math.round(Number(p.progress) || 0)}%</td>
-                      <td className="px-3 py-2 text-gray-900">₹{(Number(p.budgetAllocated) || 0).toLocaleString('en-IN')}</td>
+                      <td className="text-gray-900">{Math.round(Number(p.progress) || 0)}%</td>
+                      <td className="text-gray-900">₹{(Number(p.budgetAllocated) || 0).toLocaleString('en-IN')}</td>
                     </tr>
                   );
                 })}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
 
           {/* Report Footer */}
@@ -935,16 +933,16 @@ export function ReportPreviewModal({ isOpen, onClose, report }: ReportPreviewMod
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
           >
             Close
-          </button>
-          <button onClick={downloadFull} disabled={rows.length === 0} className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center space-x-2 disabled:opacity-50">
-            <Download className="h-4 w-4" />
+          </Button>
+          <Button onClick={downloadFull} disabled={rows.length === 0}>
+            <Download />
             <span>Download Full Report</span>
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1001,19 +999,19 @@ export function ShareReportModal({ isOpen, onClose, report, onShare }: ShareRepo
   if (!isOpen || !report) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Share2 className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Share Report</h2>
+            <Share2 className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Share Report</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Report Info */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <h4 className="text-sm font-semibold text-gray-900">{report.reportName}</h4>
@@ -1025,7 +1023,7 @@ export function ShareReportModal({ isOpen, onClose, report, onShare }: ShareRepo
           {/* Share Method */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-3">Share Method</label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => setShareMethod('email')}
                 className={`p-4 rounded-lg border-2 text-center transition-colors ${
@@ -1034,7 +1032,7 @@ export function ShareReportModal({ isOpen, onClose, report, onShare }: ShareRepo
                     : 'border-gray-200 bg-white hover:bg-gray-50'
                 }`}
               >
-                <Mail className="h-6 w-6 mb-2 text-indigo-600" />
+                <Mail className="h-4 w-4 mb-2 text-indigo-600" />
                 <span className="text-sm font-medium">Email</span>
               </button>
               <button
@@ -1045,7 +1043,7 @@ export function ShareReportModal({ isOpen, onClose, report, onShare }: ShareRepo
                     : 'border-gray-200 bg-white hover:bg-gray-50'
                 }`}
               >
-                <Share2 className="h-6 w-6 mb-2 text-indigo-600" />
+                <Share2 className="h-4 w-4 mb-2 text-indigo-600" />
                 <span className="text-sm font-medium">Share Link</span>
               </button>
             </div>
@@ -1062,14 +1060,13 @@ export function ShareReportModal({ isOpen, onClose, report, onShare }: ShareRepo
                   onChange={(e) => setEmailRecipient(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && addRecipient()}
                   placeholder="Enter email address..."
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                  className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                 />
-                <button
+                <Button
                   onClick={addRecipient}
-                  className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
                 >
-                  <Plus className="h-5 w-5" />
-                </button>
+                  <Plus />
+                </Button>
               </div>
               <div className="space-y-2">
                 {recipients.map((email, index) => (
@@ -1095,7 +1092,7 @@ export function ShareReportModal({ isOpen, onClose, report, onShare }: ShareRepo
                 <select
                   value={expiryDays}
                   onChange={(e) => setExpiryDays(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="1">1 Day</option>
                   <option value="7">7 Days</option>
@@ -1120,7 +1117,7 @@ export function ShareReportModal({ isOpen, onClose, report, onShare }: ShareRepo
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter access password..."
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 )}
               </div>
@@ -1132,15 +1129,14 @@ export function ShareReportModal({ isOpen, onClose, report, onShare }: ShareRepo
                     type="text"
                     value={shareUrl}
                     readOnly
-                    className="flex-1 px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm"
+                    className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                   />
-                  <button
+                  <Button
                     onClick={() => navigator.clipboard?.writeText(shareUrl).then(() => setCopied(true)).catch(() => setCopied(false))}
-                    className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center space-x-2"
                   >
-                    <Copy className="h-4 w-4" />
+                    <Copy />
                     <span>{copied ? 'Copied' : 'Copy'}</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
             </>
@@ -1154,25 +1150,24 @@ export function ShareReportModal({ isOpen, onClose, report, onShare }: ShareRepo
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Add a message to share with the report..."
               rows={4}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
             disabled={shareMethod === 'email' && recipients.length === 0}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:bg-gray-300"
           >
             Share Report
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1233,19 +1228,19 @@ export function ExportMultipleReportsModal({ isOpen, onClose, reports, onExport 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-teal-600 to-teal-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Download className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Export Multiple Reports</h2>
+            <Download className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Export Multiple Reports</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Export Options */}
           <div className="grid grid-cols-2 gap-2">
             <div>
@@ -1253,7 +1248,7 @@ export function ExportMultipleReportsModal({ isOpen, onClose, reports, onExport 
               <select
                 value={exportFormat}
                 onChange={(e) => setExportFormat(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option>PDF</option>
                 <option>Excel</option>
@@ -1347,20 +1342,19 @@ export function ExportMultipleReportsModal({ isOpen, onClose, reports, onExport 
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
             disabled={selectedReports.length === 0}
-            className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 disabled:bg-gray-300 flex items-center space-x-2"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             <span>Export {selectedReports.length} Report(s)</span>
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1388,19 +1382,19 @@ export function ReportComparisonModal({ isOpen, onClose, reports }: ReportCompar
   const selectedReport2 = reports.find(r => r.id === report2);
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-yellow-600 to-yellow-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <BarChart3 className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Compare Reports</h2>
+            <BarChart3 className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Compare Reports</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Report Selection */}
           <div className="grid grid-cols-3 gap-2">
             <div>
@@ -1408,7 +1402,7 @@ export function ReportComparisonModal({ isOpen, onClose, reports }: ReportCompar
               <select
                 value={report1}
                 onChange={(e) => setReport1(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Report</option>
                 {reports.map(r => (
@@ -1421,7 +1415,7 @@ export function ReportComparisonModal({ isOpen, onClose, reports }: ReportCompar
               <select
                 value={report2}
                 onChange={(e) => setReport2(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Report</option>
                 {reports.map(r => (
@@ -1434,7 +1428,7 @@ export function ReportComparisonModal({ isOpen, onClose, reports }: ReportCompar
               <select
                 value={comparisonType}
                 onChange={(e) => setComparisonType(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="sidebyside">Side by Side</option>
                 <option value="overlay">Overlay</option>
@@ -1445,16 +1439,16 @@ export function ReportComparisonModal({ isOpen, onClose, reports }: ReportCompar
 
           {/* Comparison View */}
           {selectedReport1 && selectedReport2 && (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2">
               {/* Report 1 */}
-              <div className="bg-white border border-gray-200 rounded-lg p-5">
+              <div className="bg-white border border-gray-200 rounded-lg p-3">
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2">
                   <h4 className="text-sm font-semibold text-gray-900">{selectedReport1.reportName}</h4>
                   <p className="text-xs text-gray-600 mt-1">
                     {selectedReport1.reportType} • {dateText(selectedReport1.lastGenerated)}
                   </p>
                 </div>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">Projects:</span>
                     <span className="font-medium">{selectedReport1.projectCount}</span>
@@ -1475,14 +1469,14 @@ export function ReportComparisonModal({ isOpen, onClose, reports }: ReportCompar
               </div>
 
               {/* Report 2 */}
-              <div className="bg-white border border-gray-200 rounded-lg p-5">
+              <div className="bg-white border border-gray-200 rounded-lg p-3">
                 <div className="bg-green-50 border border-green-200 rounded-lg p-3 mb-2">
                   <h4 className="text-sm font-semibold text-gray-900">{selectedReport2.reportName}</h4>
                   <p className="text-xs text-gray-600 mt-1">
                     {selectedReport2.reportType} • {dateText(selectedReport2.lastGenerated)}
                   </p>
                 </div>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">Projects:</span>
                     <span className="font-medium">{selectedReport2.projectCount}</span>
@@ -1505,19 +1499,18 @@ export function ReportComparisonModal({ isOpen, onClose, reports }: ReportCompar
           )}
 
           {!selectedReport1 || !selectedReport2 ? (
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-8 text-center">
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-center">
               <p className="text-sm text-gray-600">Select two reports to compare their data and metrics.</p>
             </div>
           ) : null}
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end rounded-b-lg">
-          <button
+          <Button
             onClick={onClose}
-            className="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1580,19 +1573,19 @@ export function AdvancedFilterModal({ isOpen, onClose, onApplyFilters }: Advance
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-pink-600 to-pink-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Filter className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Advanced Filters</h2>
+            <Filter className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Advanced Filters</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Report Type */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-3">Report Type</label>
@@ -1639,7 +1632,7 @@ export function AdvancedFilterModal({ isOpen, onClose, onApplyFilters }: Advance
                   type="date"
                   value={dateFrom}
                   onChange={(e) => setDateFrom(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -1648,7 +1641,7 @@ export function AdvancedFilterModal({ isOpen, onClose, onApplyFilters }: Advance
                   type="date"
                   value={dateTo}
                   onChange={(e) => setDateTo(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -1662,7 +1655,7 @@ export function AdvancedFilterModal({ isOpen, onClose, onApplyFilters }: Advance
               value={generatedBy}
               onChange={(e) => setGeneratedBy(e.target.value)}
               placeholder="Enter name..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -1677,7 +1670,7 @@ export function AdvancedFilterModal({ isOpen, onClose, onApplyFilters }: Advance
                   value={minSize}
                   onChange={(e) => setMinSize(e.target.value)}
                   placeholder="0"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -1687,7 +1680,7 @@ export function AdvancedFilterModal({ isOpen, onClose, onApplyFilters }: Advance
                   value={maxSize}
                   onChange={(e) => setMaxSize(e.target.value)}
                   placeholder="100"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -1720,18 +1713,17 @@ export function AdvancedFilterModal({ isOpen, onClose, onApplyFilters }: Advance
             Reset Filters
           </button>
           <div className="flex space-x-3">
-            <button
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleApply}
-              className="px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700"
             >
               Apply Filters
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -1763,45 +1755,45 @@ export function ReportAnalyticsModal({ isOpen, onClose, reports }: ReportAnalyti
   }, {} as Record<string, number>);
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-cyan-600 to-cyan-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <TrendingUp className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Report Analytics</h2>
+            <TrendingUp className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Report Analytics</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Overview Stats */}
           <div className="grid grid-cols-4 gap-2">
-            <div className="bg-blue-50 p-5 rounded-lg">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Total Reports</p>
-              <p className="text-3xl font-bold text-blue-700">{totalReports}</p>
+              <p className="text-xl font-semibold text-gray-900">{totalReports}</p>
             </div>
-            <div className="bg-green-50 p-5 rounded-lg">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">This Month</p>
-              <p className="text-3xl font-bold text-green-700">
+              <p className="text-xl font-semibold text-gray-900">
                 {reports.filter(r => new Date(r.lastGenerated).getMonth() === new Date().getMonth()).length}
               </p>
             </div>
-            <div className="bg-purple-50 p-5 rounded-lg">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Templates</p>
-              <p className="text-3xl font-bold text-purple-700">8</p>
+              <p className="text-xl font-semibold text-gray-900">8</p>
             </div>
-            <div className="bg-orange-50 p-5 rounded-lg">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Scheduled</p>
-              <p className="text-3xl font-bold text-orange-700">5</p>
+              <p className="text-xl font-semibold text-gray-900">5</p>
             </div>
           </div>
 
           {/* By Type */}
-          <div className="bg-white border border-gray-200 rounded-lg p-5">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Reports by Type</h3>
-            <div className="space-y-3">
+          <div className="bg-white border border-gray-200 rounded-lg p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Reports by Type</h3>
+            <div className="space-y-2">
               {Object.entries(byType).map(([type, count]) => {
                 const percentage = (count / totalReports) * 100;
                 return (
@@ -1823,12 +1815,12 @@ export function ReportAnalyticsModal({ isOpen, onClose, reports }: ReportAnalyti
           </div>
 
           {/* By Format */}
-          <div className="bg-white border border-gray-200 rounded-lg p-5">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Reports by Format</h3>
+          <div className="bg-white border border-gray-200 rounded-lg p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Reports by Format</h3>
             <div className="grid grid-cols-4 gap-2">
               {Object.entries(byFormat).map(([format, count]) => (
                 <div key={format} className="text-center">
-                  <p className="text-2xl font-bold text-gray-900">{count}</p>
+                  <p className="text-xl font-semibold text-gray-900">{count}</p>
                   <p className="text-sm text-gray-600 mt-1">{format}</p>
                   <p className="text-xs text-gray-500 mt-1">
                     {percentText(count, totalReports, 0)}%
@@ -1839,8 +1831,8 @@ export function ReportAnalyticsModal({ isOpen, onClose, reports }: ReportAnalyti
           </div>
 
           {/* Top Generators */}
-          <div className="bg-white border border-gray-200 rounded-lg p-5">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Top Report Generators</h3>
+          <div className="bg-white border border-gray-200 rounded-lg p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Top Report Generators</h3>
             <div className="space-y-2">
               {reports.length === 0 && <p className="text-sm text-gray-500">No reports generated yet.</p>}
               {Object.entries(
@@ -1853,9 +1845,9 @@ export function ReportAnalyticsModal({ isOpen, onClose, reports }: ReportAnalyti
                 .sort((a, b) => b[1] - a[1])
                 .slice(0, 3)
                 .map(([name], index) => (
-                <div key={name} className="flex items-center justify-between bg-gray-50 px-4 py-3 rounded-lg">
+                <div key={name} className="flex items-center justify-between bg-gray-50 px-3 py-2 rounded-lg">
                   <div className="flex items-center space-x-3">
-                    <div className="w-8 h-8 bg-cyan-600 text-white rounded-full flex items-center justify-center text-sm font-bold">
+                    <div className="w-8 h-8 bg-cyan-600 text-white rounded-full flex items-center justify-center text-sm font-semibold">
                       {index + 1}
                     </div>
                     <span className="text-sm font-medium text-gray-900">{name}</span>
@@ -1870,12 +1862,11 @@ export function ReportAnalyticsModal({ isOpen, onClose, reports }: ReportAnalyti
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end rounded-b-lg">
-          <button
+          <Button
             onClick={onClose}
-            className="px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1909,19 +1900,19 @@ export function CreateTemplateModal({ isOpen, onClose, onSave }: CreateTemplateM
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-red-600 to-red-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Plus className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Create New Template</h2>
+            <Plus className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Create New Template</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">Template Name *</label>
             <input
@@ -1929,7 +1920,7 @@ export function CreateTemplateModal({ isOpen, onClose, onSave }: CreateTemplateM
               value={templateName}
               onChange={(e) => setTemplateName(e.target.value)}
               placeholder="My Custom Report Template"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -1938,7 +1929,7 @@ export function CreateTemplateModal({ isOpen, onClose, onSave }: CreateTemplateM
             <select
               value={reportType}
               onChange={(e) => setReportType(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option>Custom</option>
               <option>Executive</option>
@@ -1957,25 +1948,25 @@ export function CreateTemplateModal({ isOpen, onClose, onSave }: CreateTemplateM
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe what this template is for..."
               rows={4}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="destructive"
             onClick={handleSubmit}
             disabled={!templateName}
-            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:bg-gray-300"
           >
             Create Template
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -2002,19 +1993,19 @@ export function ReportHistoryModal({ isOpen, onClose, report }: ReportHistoryMod
     : [];
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-violet-600 to-violet-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Clock className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Report History</h2>
+            <Clock className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Report History</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Report Info */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <h4 className="text-sm font-semibold text-gray-900">{report.reportName}</h4>
@@ -2026,7 +2017,7 @@ export function ReportHistoryModal({ isOpen, onClose, report }: ReportHistoryMod
           {/* History Timeline */}
           <div className="space-y-2">
             <h3 className="text-sm font-semibold text-gray-900">Activity Timeline</h3>
-            <div className="relative border-l-2 border-violet-200 ml-3 pl-6 space-y-3">
+            <div className="relative border-l-2 border-violet-200 ml-3 pl-6 space-y-2">
               {historyEntries.length === 0 && (
                 <p className="text-sm text-gray-500">This report has not been generated yet.</p>
               )}
@@ -2047,12 +2038,11 @@ export function ReportHistoryModal({ isOpen, onClose, report }: ReportHistoryMod
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end rounded-b-lg">
-          <button
+          <Button
             onClick={onClose}
-            className="px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -2094,19 +2084,19 @@ export function NotificationSettingsModal({ isOpen, onClose, onSave }: Notificat
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-emerald-600 to-emerald-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Bell className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Notification Settings</h2>
+            <Bell className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Notification Settings</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Master Toggle */}
           <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3">
             <label className="flex items-center space-x-3">
@@ -2132,7 +2122,7 @@ export function NotificationSettingsModal({ isOpen, onClose, onSave }: Notificat
                 value={notificationEmail}
                 onChange={(e) => setNotificationEmail(e.target.value)}
                 placeholder="your.email@company.com"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           )}
@@ -2212,18 +2202,17 @@ export function NotificationSettingsModal({ isOpen, onClose, onSave }: Notificat
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
           >
             Save Settings
-          </button>
+          </Button>
         </div>
       </div>
     </div>

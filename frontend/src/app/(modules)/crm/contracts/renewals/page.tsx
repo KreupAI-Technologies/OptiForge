@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Shell } from '@/components/sales/DialogShell';
@@ -153,43 +154,43 @@ export default function ContractRenewalsPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
-      <div className="mb-8">
+    <div className="p-3">
+      <div className="mb-3">
         {/* Statistics */}
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-8">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
-            <RefreshCw className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.totalRenewals}</div>
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
+            <RefreshCw className="w-5 h-5 opacity-80 mb-2" />
+            <div className="text-xl font-semibold mb-1">{stats.totalRenewals}</div>
             <div className="text-blue-100 text-sm">Total Renewals</div>
           </div>
 
-          <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-lg p-3 text-white">
-            <AlertCircle className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.atRisk}</div>
+          <div className="bg-red-600 rounded-lg p-3 text-white">
+            <AlertCircle className="w-5 h-5 opacity-80 mb-2" />
+            <div className="text-xl font-semibold mb-1">{stats.atRisk}</div>
             <div className="text-red-100 text-sm">At Risk</div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
-            <CheckCircle className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.committed}</div>
+          <div className="bg-green-600 rounded-lg p-3 text-white">
+            <CheckCircle className="w-5 h-5 opacity-80 mb-2" />
+            <div className="text-xl font-semibold mb-1">{stats.committed}</div>
             <div className="text-green-100 text-sm">Committed</div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
-            <DollarSign className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</div>
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
+            <DollarSign className="w-5 h-5 opacity-80 mb-2" />
+            <div className="text-xl font-semibold mb-1">${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</div>
             <div className="text-purple-100 text-sm">Renewal Value</div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
-            <TrendingUp className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.avgProbability}%</div>
+          <div className="bg-orange-600 rounded-lg p-3 text-white">
+            <TrendingUp className="w-5 h-5 opacity-80 mb-2" />
+            <div className="text-xl font-semibold mb-1">{stats.avgProbability}%</div>
             <div className="text-orange-100 text-sm">Avg Probability</div>
           </div>
 
-          <div className="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-lg p-3 text-white">
-            <Calendar className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.expiring30Days}</div>
+          <div className="bg-amber-600 rounded-lg p-3 text-white">
+            <Calendar className="w-5 h-5 opacity-80 mb-2" />
+            <div className="text-xl font-semibold mb-1">{stats.expiring30Days}</div>
             <div className="text-yellow-100 text-sm">Expiring (30d)</div>
           </div>
         </div>
@@ -199,13 +200,13 @@ export default function ContractRenewalsPage() {
           <div className="flex gap-2 items-center">
             <div className="flex-1">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
                   type="text"
                   placeholder="Search renewals..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -213,7 +214,7 @@ export default function ContractRenewalsPage() {
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value as any)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="upcoming">Upcoming</option>
@@ -228,7 +229,7 @@ export default function ContractRenewalsPage() {
             <select
               value={timeframeFilter}
               onChange={(e) => setTimeframeFilter(e.target.value as any)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Timeframes</option>
               <option value="30_days">Next 30 Days</option>
@@ -247,7 +248,7 @@ export default function ContractRenewalsPage() {
           return (
             <div
               key={renewal.id}
-              className={`bg-white rounded-lg border p-3 hover:shadow-md transition-shadow ${
+              className={`bg-white rounded-lg border p-3 ${
                 isUrgent && renewal.status !== 'renewed' && renewal.status !== 'lost'
                   ? 'border-orange-300 bg-orange-50'
                   : 'border-gray-200'
@@ -256,8 +257,8 @@ export default function ContractRenewalsPage() {
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-xl font-semibold text-gray-900">{renewal.contractTitle}</h3>
-                    <span className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(renewal.status)}`}>
+                    <h3 className="text-sm font-semibold text-gray-900">{renewal.contractTitle}</h3>
+                    <span className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(renewal.status)}`}>
                       {getStatusIcon(renewal.status)}
                       {(renewal.status ?? '').replace('_', ' ')}
                     </span>
@@ -290,25 +291,24 @@ export default function ContractRenewalsPage() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <button
+                  <Button
                     type="button"
                     onClick={() => setContacting(renewal)}
-                    className="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm flex items-center gap-1"
                   >
-                    <Send className="w-4 h-4" />
+                    <Send />
                     Contact
-                  </button>
+                  </Button>
                 </div>
               </div>
 
               <div className="grid grid-cols-6 gap-2 mb-2">
                 {/* Days Until Expiry */}
-                <div className={`bg-gradient-to-br rounded-lg p-3 ${
+                <div className={`rounded-lg p-3 ${
                   renewal.daysUntilExpiry < 0
-                    ? 'from-gray-50 to-gray-100'
+                    ? 'bg-gray-50'
                     : renewal.daysUntilExpiry <= 30
-                    ? 'from-red-50 to-red-100'
-                    : 'from-orange-50 to-orange-100'
+                    ? 'bg-red-50'
+                    : 'bg-orange-50'
                 }`}>
                   <div className={`flex items-center gap-1 mb-1 ${
                     renewal.daysUntilExpiry < 0 ? 'text-gray-700' : renewal.daysUntilExpiry <= 30 ? 'text-red-700' : 'text-orange-700'
@@ -316,7 +316,7 @@ export default function ContractRenewalsPage() {
                     <Calendar className="w-4 h-4" />
                     <span className="text-xs font-medium">Expiry</span>
                   </div>
-                  <div className={`text-2xl font-bold ${
+                  <div className={`text-xl font-semibold ${
                     renewal.daysUntilExpiry < 0 ? 'text-gray-900' : renewal.daysUntilExpiry <= 30 ? 'text-red-900' : 'text-orange-900'
                   }`}>
                     {renewal.daysUntilExpiry < 0 ? 'Expired' : `${renewal.daysUntilExpiry}d`}
@@ -329,24 +329,24 @@ export default function ContractRenewalsPage() {
                 </div>
 
                 {/* Current Value */}
-                <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3">
-                  <div className="flex items-center gap-1 text-blue-700 mb-1">
-                    <DollarSign className="w-4 h-4" />
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <div className="flex items-center gap-1 text-gray-600 mb-1">
+                    <DollarSign className="h-4 w-4 text-gray-400" />
                     <span className="text-xs font-medium">Current</span>
                   </div>
-                  <div className="text-2xl font-bold text-blue-900">
+                  <div className="text-xl font-semibold text-gray-900">
                     ${((Number(renewal.currentValue) || 0) / 1000).toFixed(0)}K
                   </div>
-                  <div className="text-xs text-blue-700">Annual Value</div>
+                  <div className="text-xs text-gray-600">Annual Value</div>
                 </div>
 
                 {/* Proposed Value */}
-                <div className={`bg-gradient-to-br rounded-lg p-3 ${
+                <div className={`rounded-lg p-3 ${
                   renewal.valueChange > 0
-                    ? 'from-green-50 to-green-100'
+                    ? 'bg-green-50'
                     : renewal.valueChange < 0
-                    ? 'from-red-50 to-red-100'
-                    : 'from-gray-50 to-gray-100'
+                    ? 'bg-red-50'
+                    : 'bg-gray-50'
                 }`}>
                   <div className={`flex items-center gap-1 mb-1 ${
                     renewal.valueChange > 0 ? 'text-green-700' : renewal.valueChange < 0 ? 'text-red-700' : 'text-gray-700'
@@ -354,7 +354,7 @@ export default function ContractRenewalsPage() {
                     <DollarSign className="w-4 h-4" />
                     <span className="text-xs font-medium">Proposed</span>
                   </div>
-                  <div className={`text-2xl font-bold ${
+                  <div className={`text-xl font-semibold ${
                     renewal.valueChange > 0 ? 'text-green-900' : renewal.valueChange < 0 ? 'text-red-900' : 'text-gray-900'
                   }`}>
                     ${((Number(renewal.proposedValue) || 0) / 1000).toFixed(0)}K
@@ -368,38 +368,38 @@ export default function ContractRenewalsPage() {
                 </div>
 
                 {/* Renewal Probability */}
-                <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3">
-                  <div className="flex items-center gap-1 text-purple-700 mb-1">
-                    <TrendingUp className="w-4 h-4" />
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <div className="flex items-center gap-1 text-gray-600 mb-1">
+                    <TrendingUp className="h-4 w-4 text-gray-400" />
                     <span className="text-xs font-medium">Probability</span>
                   </div>
-                  <div className="text-2xl font-bold text-purple-900">{renewal.renewalProbability}%</div>
-                  <div className="w-full bg-purple-200 rounded-full h-1.5 mt-2">
+                  <div className="text-xl font-semibold text-gray-900">{renewal.renewalProbability}%</div>
+                  <div className="w-full bg-gray-100 rounded-full h-1.5 mt-2">
                     <div className="bg-purple-600 h-1.5 rounded-full" style={{ width: `${renewal.renewalProbability}%` }}></div>
                   </div>
                 </div>
 
                 {/* Contact Info */}
-                <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3">
+                <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-1 text-teal-700 mb-1">
                     <User className="w-4 h-4" />
                     <span className="text-xs font-medium">Contact</span>
                   </div>
                   <div className="text-sm font-medium text-teal-900 truncate">{(renewal.contactPerson ?? '').split(' - ')[0]}</div>
                   <div className="flex gap-2 mt-2">
-                    <a href={`mailto:${renewal.contactEmail}`} className="inline-flex items-center gap-1.5 px-2 py-1 text-teal-700 hover:text-teal-800 hover:bg-teal-50 rounded text-xs">
-                      <Mail className="w-4 h-4" />
+                    <a href={`mailto:${renewal.contactEmail}`} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+                      <Mail />
                       <span>Email</span>
                     </a>
-                    <a href={`tel:${renewal.contactPhone}`} className="inline-flex items-center gap-1.5 px-2 py-1 text-teal-700 hover:text-teal-800 hover:bg-teal-50 rounded text-xs">
-                      <Phone className="w-4 h-4" />
+                    <a href={`tel:${renewal.contactPhone}`} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+                      <Phone />
                       <span>Call</span>
                     </a>
                   </div>
                 </div>
 
                 {/* Assigned To */}
-                <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-3">
+                <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-1 text-gray-700 mb-1">
                     <User className="w-4 h-4" />
                     <span className="text-xs font-medium">Assigned</span>
@@ -412,7 +412,7 @@ export default function ContractRenewalsPage() {
               </div>
 
               {/* Activity Timeline */}
-              <div className="grid grid-cols-2 gap-2 mb-2 pb-4 border-b border-gray-100">
+              <div className="grid grid-cols-2 gap-2 mb-2 pb-3 border-b border-gray-100">
                 <div>
                   <div className="text-xs text-gray-600 mb-1">Last Contact</div>
                   <div className="text-sm font-medium text-gray-900">
@@ -469,9 +469,9 @@ export default function ContractRenewalsPage() {
       </div>
 
       {filteredRenewals.length === 0 && (
-        <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
-          <FileText className="w-16 h-16 text-gray-400 mb-2" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No renewals found</h3>
+        <div className="text-center py-6 bg-white rounded-lg border border-gray-200">
+          <FileText className="w-5 h-5 text-gray-400 mb-2" />
+          <h3 className="text-sm font-medium text-gray-900 mb-2">No renewals found</h3>
           <p className="text-gray-600">Try adjusting your search or filters</p>
         </div>
       )}
@@ -559,14 +559,14 @@ function ContactRenewalDialog({
     >
       <div className="flex flex-wrap gap-2 text-sm">
         {mailto ? (
-          <a href={mailto} className="px-3 py-1.5 rounded-lg border border-blue-300 text-blue-700 hover:bg-blue-50">
+          <a href={mailto} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
             Email {renewal.contactEmail}
           </a>
         ) : (
           <span className="text-gray-500">No email on file</span>
         )}
         {tel ? (
-          <a href={tel} className="px-3 py-1.5 rounded-lg border border-green-300 text-green-700 hover:bg-green-50">
+          <a href={tel} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
             Call {renewal.contactPhone}
           </a>
         ) : (
@@ -575,26 +575,26 @@ function ContactRenewalDialog({
       </div>
       <label className="block text-sm">
         <span className="block font-medium text-gray-700 mb-1">Channel</span>
-        <select className="w-full px-3 py-2 border border-gray-300 rounded-lg" value={channel} onChange={(e) => setChannel(e.target.value as 'email' | 'call')}>
+        <select className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={channel} onChange={(e) => setChannel(e.target.value as 'email' | 'call')}>
           <option value="email">Email</option>
           <option value="call">Call</option>
         </select>
       </label>
       <label className="block text-sm">
         <span className="block font-medium text-gray-700 mb-1">Subject</span>
-        <input className="w-full px-3 py-2 border border-gray-300 rounded-lg" value={subject} onChange={(e) => setSubject(e.target.value)} />
+        <input className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={subject} onChange={(e) => setSubject(e.target.value)} />
       </label>
       <label className="block text-sm">
         <span className="block font-medium text-gray-700 mb-1">Notes</span>
-        <textarea className="w-full px-3 py-2 border border-gray-300 rounded-lg" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
+        <textarea className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
       </label>
       <label className="block text-sm">
         <span className="block font-medium text-gray-700 mb-1">Outcome</span>
-        <input className="w-full px-3 py-2 border border-gray-300 rounded-lg" value={outcome} onChange={(e) => setOutcome(e.target.value)} />
+        <input className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={outcome} onChange={(e) => setOutcome(e.target.value)} />
       </label>
       <label className="block text-sm">
         <span className="block font-medium text-gray-700 mb-1">Next follow-up</span>
-        <input type="date" className="w-full px-3 py-2 border border-gray-300 rounded-lg" value={followUp} onChange={(e) => setFollowUp(e.target.value)} />
+        <input type="date" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={followUp} onChange={(e) => setFollowUp(e.target.value)} />
       </label>
     </Shell>
   );

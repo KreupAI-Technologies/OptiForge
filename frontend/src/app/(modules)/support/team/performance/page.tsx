@@ -1,5 +1,6 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
 import { useState, useEffect } from 'react'
 import { TrendingUp, TrendingDown, Star, Clock, CheckCircle, Users, BarChart3, Target, Award, Calendar, Filter, AlertCircle } from 'lucide-react'
 import { supportPagesService } from '@/services/support-pages.service'
@@ -147,18 +148,18 @@ export default function TeamPerformance() {
   }
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Team Performance</h1>
+          <h1 className="text-xl font-semibold">Team Performance</h1>
           <p className="text-gray-600 mt-1">Track team performance metrics and KPIs</p>
         </div>
         <div className="flex gap-2">
           <select
             value={selectedPeriod}
             onChange={(e) => setSelectedPeriod(e.target.value)}
-            className="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="week">This Week</option>
             <option value="month">This Month</option>
@@ -169,13 +170,13 @@ export default function TeamPerformance() {
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading team performance…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
@@ -183,79 +184,79 @@ export default function TeamPerformance() {
 
       {/* Overall Statistics */}
       <div className="grid grid-cols-5 gap-2">
-        <div className="bg-white rounded-lg shadow-sm border p-3">
+        <div className="bg-white rounded-lg border p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Resolved</p>
-              <p className="text-2xl font-bold mt-1">{overallStats.totalResolved}</p>
+              <p className="text-xl font-semibold mt-1">{overallStats.totalResolved}</p>
             </div>
-            <CheckCircle className="h-8 w-8 text-green-600" />
+            <CheckCircle className="h-5 w-5 text-green-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border p-3">
+        <div className="bg-white rounded-lg border p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg CSAT</p>
-              <p className="text-2xl font-bold mt-1">{overallStats.avgCSAT}</p>
+              <p className="text-xl font-semibold mt-1">{overallStats.avgCSAT}</p>
             </div>
-            <Star className="h-8 w-8 text-yellow-600" />
+            <Star className="h-5 w-5 text-yellow-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border p-3">
+        <div className="bg-white rounded-lg border p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg SLA</p>
-              <p className="text-2xl font-bold mt-1">{overallStats.avgSLA}%</p>
+              <p className="text-xl font-semibold mt-1">{overallStats.avgSLA}%</p>
             </div>
-            <Target className="h-8 w-8 text-blue-600" />
+            <Target className="h-5 w-5 text-blue-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border p-3">
+        <div className="bg-white rounded-lg border p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Productivity</p>
-              <p className="text-2xl font-bold mt-1">{overallStats.avgProductivity}</p>
+              <p className="text-xl font-semibold mt-1">{overallStats.avgProductivity}</p>
             </div>
-            <BarChart3 className="h-8 w-8 text-purple-600" />
+            <BarChart3 className="h-5 w-5 text-purple-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border p-3">
+        <div className="bg-white rounded-lg border p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Top Performer</p>
-              <p className="text-lg font-bold mt-1 truncate">{overallStats.topPerformer ? (overallStats.topPerformer.agentName ?? '').split(' ')[0] : '—'}</p>
+              <p className="text-base font-semibold mt-1 truncate">{overallStats.topPerformer ? (overallStats.topPerformer.agentName ?? '').split(' ')[0] : '—'}</p>
             </div>
-            <Award className="h-8 w-8 text-yellow-600" />
+            <Award className="h-5 w-5 text-yellow-600" />
           </div>
         </div>
       </div>
 
       {/* Team Comparison */}
-      <div className="bg-white rounded-lg shadow-sm border p-3">
-        <h2 className="text-xl font-semibold mb-2">Team Comparison</h2>
+      <div className="bg-white rounded-lg border p-3">
+        <h2 className="text-base font-semibold mb-2">Team Comparison</h2>
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b">
+          <DataGrid emptyText={null}>
+            <thead>
               <tr>
-                <th className="text-left p-3 font-medium text-gray-600">Rank</th>
-                <th className="text-left p-3 font-medium text-gray-600">Team</th>
-                <th className="text-left p-3 font-medium text-gray-600">Agents</th>
-                <th className="text-left p-3 font-medium text-gray-600">Total Resolved</th>
-                <th className="text-left p-3 font-medium text-gray-600">Avg Resolution</th>
-                <th className="text-left p-3 font-medium text-gray-600">Avg CSAT</th>
-                <th className="text-left p-3 font-medium text-gray-600">SLA Compliance</th>
+                <th>Rank</th>
+                <th>Team</th>
+                <th>Agents</th>
+                <th>Total Resolved</th>
+                <th>Avg Resolution</th>
+                <th>Avg CSAT</th>
+                <th>SLA Compliance</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody>
               {teamComparison.map((team) => (
-                <tr key={team.teamName} className="hover:bg-gray-50">
-                  <td className="p-3">
+                <tr key={team.teamName}>
+                  <td>
                     <div className="flex items-center gap-2">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold ${
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold ${
                         team.rank === 1 ? 'bg-yellow-100 text-yellow-700' :
                         team.rank === 2 ? 'bg-gray-100 text-gray-700' :
                         team.rank === 3 ? 'bg-orange-100 text-orange-700' :
@@ -265,21 +266,21 @@ export default function TeamPerformance() {
                       </div>
                     </div>
                   </td>
-                  <td className="p-3">
+                  <td>
                     <span className="font-medium">{team.teamName}</span>
                   </td>
-                  <td className="p-3">{team.agents}</td>
-                  <td className="p-3">
-                    <span className="font-bold">{team.totalResolved}</span>
+                  <td>{team.agents}</td>
+                  <td>
+                    <span className="font-semibold">{team.totalResolved}</span>
                   </td>
-                  <td className="p-3">{team.avgResolutionTime}</td>
-                  <td className="p-3">
+                  <td>{team.avgResolutionTime}</td>
+                  <td>
                     <div className="flex items-center gap-1">
                       <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
                       <span className="font-medium">{team.avgCSAT}</span>
                     </div>
                   </td>
-                  <td className="p-3">
+                  <td>
                     <span className={`font-medium ${team.slaCompliance >= 95 ? 'text-green-600' : 'text-yellow-600'}`}>
                       {team.slaCompliance}%
                     </span>
@@ -287,16 +288,16 @@ export default function TeamPerformance() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Filter */}
-      <div className="bg-white rounded-lg shadow-sm border p-3">
+      <div className="bg-white rounded-lg border p-3">
         <select
           value={selectedTeam}
           onChange={(e) => setSelectedTeam(e.target.value)}
-          className="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="All">All Teams</option>
           <option value="Infrastructure">Infrastructure</option>
@@ -311,11 +312,11 @@ export default function TeamPerformance() {
       {/* Individual Performance Cards */}
       <div className="grid grid-cols-2 gap-2">
         {filteredData.map((agent) => (
-          <div key={agent.agentId} className="bg-white rounded-lg shadow-sm border p-3">
+          <div key={agent.agentId} className="bg-white rounded-lg border p-3">
             {/* Agent Header */}
             <div className="flex items-start justify-between mb-2">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
+                <div className="w-12 h-12 rounded-full flex items-center justify-center font-semibold bg-primary-100 text-primary-800">
                   {agent.avatar}
                 </div>
                 <div>
@@ -324,7 +325,7 @@ export default function TeamPerformance() {
                 </div>
               </div>
               <div className="text-right">
-                <div className={`text-2xl font-bold ${getScoreColor(agent.metrics.productivityScore)}`}>
+                <div className={`text-xl font-semibold ${getScoreColor(agent.metrics.productivityScore)}`}>
                   {agent.metrics.productivityScore}
                 </div>
                 <div className="text-xs text-gray-600">Productivity Score</div>
@@ -332,11 +333,11 @@ export default function TeamPerformance() {
             </div>
 
             {/* Key Metrics */}
-            <div className="grid grid-cols-3 gap-3 mb-2 pb-4 border-b">
+            <div className="grid grid-cols-3 gap-2 mb-2 pb-3 border-b">
               <div>
                 <p className="text-xs text-gray-600">Resolved</p>
                 <div className="flex items-center gap-1">
-                  <p className="text-lg font-bold">{agent.metrics.ticketsResolved}</p>
+                  <p className="text-base font-semibold">{agent.metrics.ticketsResolved}</p>
                   {agent.trend === 'up' ? (
                     <TrendingUp className="h-4 w-4 text-green-600" />
                   ) : agent.trend === 'down' ? (
@@ -348,19 +349,19 @@ export default function TeamPerformance() {
                 <p className="text-xs text-gray-600">CSAT</p>
                 <div className="flex items-center gap-1">
                   <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
-                  <p className="text-lg font-bold">{agent.metrics.customerSatisfaction}</p>
+                  <p className="text-base font-semibold">{agent.metrics.customerSatisfaction}</p>
                 </div>
               </div>
               <div>
                 <p className="text-xs text-gray-600">SLA</p>
-                <p className={`text-lg font-bold ${agent.metrics.slaCompliance >= 95 ? 'text-green-600' : 'text-yellow-600'}`}>
+                <p className={`text-base font-semibold ${agent.metrics.slaCompliance >= 95 ? 'text-green-600' : 'text-yellow-600'}`}>
                   {agent.metrics.slaCompliance}%
                 </p>
               </div>
             </div>
 
             {/* Performance Metrics */}
-            <div className="grid grid-cols-2 gap-3 mb-2">
+            <div className="grid grid-cols-2 gap-2 mb-2">
               <div>
                 <p className="text-xs text-gray-600">Avg Resolution Time</p>
                 <p className="font-medium">{agent.metrics.avgResolutionTime}</p>
@@ -383,7 +384,7 @@ export default function TeamPerformance() {
 
             {/* Achievements */}
             {(agent.achievements ?? []).length > 0 && (
-              <div className="mb-3">
+              <div className="mb-2">
                 <p className="text-xs text-gray-600 mb-1 flex items-center gap-1">
                   <Award className="h-3 w-3" />
                   Achievements

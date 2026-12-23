@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { X, CheckCircle, Clock, AlertCircle, RefreshCw, FileText } from 'lucide-react';
@@ -104,57 +105,58 @@ export default function StatusCheckModal({
   const Icon = config.icon;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40">
+      <div className="bg-white rounded-lg max-w-2xl w-full mx-3 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between p-3 border-b border-gray-200">
-          <h2 className="text-xl font-bold text-gray-900">Return Status</h2>
+          <h2 className="text-base font-semibold text-gray-900">Return Status</h2>
           <button
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600"
           >
-            <X className="h-6 w-6" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="p-6">
+        <div className="p-3">
           {/* Return ID */}
           <div className="mb-2">
             <label className="text-sm text-gray-600">Return ID</label>
-            <p className="text-lg font-semibold text-gray-900">{returnId}</p>
+            <p className="text-base font-semibold text-gray-900">{returnId}</p>
           </div>
 
           {/* Current Status Badge */}
-          <div className={`flex items-center justify-between p-3 rounded-lg ${config.bgColor} mb-3`}>
+          <div className={`flex items-center justify-between p-3 rounded-lg ${config.bgColor} mb-2`}>
             <div className="flex items-center">
               <Icon className={`h-8 w-8 ${config.color} mr-4`} />
               <div>
-                <p className="text-2xl font-bold text-gray-900">{config.label}</p>
+                <p className="text-xl font-semibold text-gray-900">{config.label}</p>
                 <p className={`text-sm ${config.color} mt-1`}>{config.description}</p>
               </div>
             </div>
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={handleRefresh}
               disabled={isRefreshing}
-              className="p-2 text-gray-600 hover:text-gray-900 hover:bg-white rounded-lg transition-colors disabled:opacity-50"
               title="Refresh status"
             >
               <RefreshCw className={`h-6 w-6 ${isRefreshing ? 'animate-spin' : ''}`} />
-            </button>
+            </Button>
           </div>
 
           {/* Acknowledgement Number (if accepted) */}
           {acknowledgeNumber && (
-            <div className="mb-3 p-3 bg-green-50 border border-green-200 rounded-lg">
+            <div className="mb-2 p-3 bg-green-50 border border-green-200 rounded-lg">
               <label className="text-sm font-medium text-green-900">Acknowledgement Number</label>
-              <p className="text-lg font-mono font-bold text-green-700 mt-1">{acknowledgeNumber}</p>
+              <p className="text-base font-mono font-semibold text-green-700 mt-1">{acknowledgeNumber}</p>
             </div>
           )}
 
           {/* Message */}
           {message && (
-            <div className={`mb-3 p-3 rounded-lg border ${
+            <div className={`mb-2 p-3 rounded-lg border ${
               status === 'accepted'
                 ? 'bg-green-50 border-green-200'
                 : status === 'rejected'
@@ -176,8 +178,8 @@ export default function StatusCheckModal({
           {/* Status History */}
           {history.length > 0 && (
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Status History</h3>
-              <div className="space-y-3">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Status History</h3>
+              <div className="space-y-2">
                 {history.map((item, index) => (
                   <div
                     key={index}
@@ -209,7 +211,7 @@ export default function StatusCheckModal({
 
           {/* Status Timeline (visual representation) */}
           {history.length === 0 && (
-            <div className="mt-6">
+            <div className="mt-3">
               <h3 className="text-sm font-semibold text-gray-700 mb-2">Status Timeline</h3>
               <div className="relative">
                 {Object.entries(statusConfig).map(([key, conf], index) => {
@@ -242,7 +244,7 @@ export default function StatusCheckModal({
           )}
 
           {/* Help Text */}
-          <div className="mt-6 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+          <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
             <h4 className="text-sm font-semibold text-blue-900 mb-2">Status Information:</h4>
             <ul className="text-sm text-blue-800 space-y-1">
               <li>• <strong>Draft:</strong> Return is being prepared locally</li>
@@ -256,20 +258,19 @@ export default function StatusCheckModal({
 
         {/* Footer */}
         <div className="flex justify-end gap-3 p-3 border-t border-gray-200 bg-gray-50">
-          <button
+          <Button
+            variant="outline"
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 disabled:opacity-50 flex items-center gap-2"
           >
             <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
             Refresh Status
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={onClose}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>

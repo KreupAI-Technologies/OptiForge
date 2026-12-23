@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -60,10 +61,10 @@ export default function SalesPerformanceReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
-            <div className="flex justify-between items-center mb-3">
+        <div className="p-3">
+            <div className="flex justify-between items-center mb-2">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Sales Performance</h1>
+                    <h1 className="text-xl font-semibold mb-2">Sales Performance</h1>
                     <p className="text-gray-600">Revenue and order analysis - Click cards to drill down</p>
                 </div>
                 <Button variant="outline" onClick={() => exportReport('Sales Performance', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
@@ -72,7 +73,7 @@ export default function SalesPerformanceReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
                 <ClickableKPICard
                     title="Total Revenue"
                     value={`₹${((Number(data.totalRevenue) || 0) / 100000).toFixed(1)}L`}
@@ -96,58 +97,58 @@ export default function SalesPerformanceReport() {
                 />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <Card>
                     <CardHeader><CardTitle>Top Products by Revenue</CardTitle></CardHeader>
                     <CardContent className="p-0">
-                        <table className="w-full">
-                            <thead className="bg-gray-50">
+                        <DataGrid>
+                            <thead>
                                 <tr>
-                                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Product</th>
-                                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Units</th>
-                                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Revenue</th>
+                                    <th>Product</th>
+                                    <th className="text-right">Units</th>
+                                    <th className="text-right">Revenue</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y">
+                            <tbody>
                                 {(data.topProducts ?? []).map((prod) => (
                                     <ClickableTableRow
                                         key={prod.id}
                                         onClick={() => router.push(`/reports/sales/performance/product?id=${prod.id}`)}
                                     >
-                                        <td className="px-4 py-3 text-sm font-medium text-blue-600">{prod.name}</td>
-                                        <td className="px-4 py-3 text-sm text-right">{prod.units}</td>
-                                        <td className="px-4 py-3 text-sm text-right font-bold">₹{((Number(prod.revenue) || 0) / 1000).toFixed(0)}K</td>
+                                        <td className="font-medium text-blue-600">{prod.name}</td>
+                                        <td className="text-right">{prod.units}</td>
+                                        <td className="text-right font-semibold">₹{((Number(prod.revenue) || 0) / 1000).toFixed(0)}K</td>
                                     </ClickableTableRow>
                                 ))}
                             </tbody>
-                        </table>
+                        </DataGrid>
                     </CardContent>
                 </Card>
 
                 <Card>
                     <CardHeader><CardTitle>Top Salespeople</CardTitle></CardHeader>
                     <CardContent className="p-0">
-                        <table className="w-full">
-                            <thead className="bg-gray-50">
+                        <DataGrid>
+                            <thead>
                                 <tr>
-                                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Name</th>
-                                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Orders</th>
-                                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Revenue</th>
+                                    <th>Name</th>
+                                    <th className="text-right">Orders</th>
+                                    <th className="text-right">Revenue</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y">
+                            <tbody>
                                 {(data.topSalespeople ?? []).map((person) => (
                                     <ClickableTableRow
                                         key={person.id}
                                         onClick={() => router.push(`/reports/sales/performance/salesperson`)}
                                     >
-                                        <td className="px-4 py-3 text-sm font-medium text-blue-600">{person.name}</td>
-                                        <td className="px-4 py-3 text-sm text-right">{person.orders}</td>
-                                        <td className="px-4 py-3 text-sm text-right font-bold">₹{((Number(person.revenue) || 0) / 1000).toFixed(0)}K</td>
+                                        <td className="font-medium text-blue-600">{person.name}</td>
+                                        <td className="text-right">{person.orders}</td>
+                                        <td className="text-right font-semibold">₹{((Number(person.revenue) || 0) / 1000).toFixed(0)}K</td>
                                     </ClickableTableRow>
                                 ))}
                             </tbody>
-                        </table>
+                        </DataGrid>
                     </CardContent>
                 </Card>
             </div>

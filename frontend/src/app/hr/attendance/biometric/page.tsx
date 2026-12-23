@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useMemo, useEffect } from 'react';
 import { Fingerprint, Plus, Edit, Activity, MapPin, Wifi, WifiOff, RefreshCw, AlertTriangle, CheckCircle, Search, Filter } from 'lucide-react';
 import DataTable, { Column } from '@/components/DataTable';
@@ -223,10 +224,9 @@ export default function BiometricDevicesPage() {
   ];
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <Fingerprint className="h-8 w-8 text-blue-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Biometric Devices
         </h1>
         <p className="text-gray-600 mt-2">Manage and monitor biometric attendance devices</p>
@@ -234,59 +234,59 @@ export default function BiometricDevicesPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
         <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Devices</p>
-              <p className="text-2xl font-bold text-indigo-600">{stats.total}</p>
+              <p className="text-xl font-semibold text-indigo-600">{stats.total}</p>
             </div>
-            <Fingerprint className="h-10 w-10 text-indigo-400" />
+            <Fingerprint className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-green-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Online</p>
-              <p className="text-2xl font-bold text-green-600">{stats.online}</p>
+              <p className="text-xl font-semibold text-green-600">{stats.online}</p>
             </div>
-            <Wifi className="h-10 w-10 text-green-400" />
+            <Wifi className="h-5 w-5 text-green-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-red-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Offline</p>
-              <p className="text-2xl font-bold text-red-600">{stats.offline}</p>
+              <p className="text-xl font-semibold text-red-600">{stats.offline}</p>
             </div>
-            <WifiOff className="h-10 w-10 text-red-400" />
+            <WifiOff className="h-5 w-5 text-red-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-orange-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Issues</p>
-              <p className="text-2xl font-bold text-orange-600">{stats.error}</p>
+              <p className="text-xl font-semibold text-orange-600">{stats.error}</p>
             </div>
-            <AlertTriangle className="h-10 w-10 text-orange-400" />
+            <AlertTriangle className="h-5 w-5 text-orange-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Today's Punches</p>
-              <p className="text-2xl font-bold text-blue-600">{(stats.totalPunches ?? 0).toLocaleString()}</p>
+              <p className="text-xl font-semibold text-blue-600">{(stats.totalPunches ?? 0).toLocaleString()}</p>
             </div>
-            <Activity className="h-10 w-10 text-blue-400" />
+            <Activity className="h-5 w-5 text-blue-400" />
           </div>
         </div>
       </div>
 
       {/* Alerts */}
       {stats.offline > 0 && (
-        <div className="bg-red-50 border-l-4 border-red-500 rounded-lg p-3 mb-3">
+        <div className="bg-red-50 border-l-4 border-red-500 rounded-lg p-3 mb-2">
           <div className="flex items-center gap-3">
-            <WifiOff className="w-6 h-6 text-red-600" />
+            <WifiOff className="w-4 h-4 text-red-600" />
             <div>
               <h3 className="font-semibold text-red-900">Device Connectivity Issue</h3>
               <p className="text-sm text-red-700">{stats.offline} device{stats.offline > 1 ? 's are' : ' is'} offline. Check network connectivity immediately.</p>
@@ -295,9 +295,9 @@ export default function BiometricDevicesPage() {
         </div>
       )}
       {stats.error > 0 && (
-        <div className="bg-orange-50 border-l-4 border-orange-500 rounded-lg p-3 mb-3">
+        <div className="bg-orange-50 border-l-4 border-orange-500 rounded-lg p-3 mb-2">
           <div className="flex items-center gap-3">
-            <AlertTriangle className="w-6 h-6 text-orange-600" />
+            <AlertTriangle className="w-4 h-4 text-orange-600" />
             <div>
               <h3 className="font-semibold text-orange-900">Device Error Detected</h3>
               <p className="text-sm text-orange-700">{stats.error} device{stats.error > 1 ? 's require' : ' requires'} attention. Storage may be full or device needs maintenance.</p>
@@ -307,16 +307,16 @@ export default function BiometricDevicesPage() {
       )}
 
       {/* Action Bar */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder="Search by device name, ID, or location..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <button
@@ -328,31 +328,29 @@ export default function BiometricDevicesPage() {
             <Filter className="h-4 w-4" />
             Filters
           </button>
-          <button
+          <Button
             onClick={() => setReloadKey((k) => k + 1)}
             disabled={isLoading}
-            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
             Refresh status
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => { setSaveError(null); setShowAddModal(true); }}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             Add Device
-          </button>
+          </Button>
         </div>
 
         {showFilters && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-4 pt-4 border-t">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3 pt-3 border-t">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
               <select
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="online">Online</option>
@@ -369,33 +367,32 @@ export default function BiometricDevicesPage() {
 
       {/* Add Device Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-lg">
-            <div className="flex items-center justify-between px-6 py-4 border-b">
-              <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <Fingerprint className="h-5 w-5 text-blue-600" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="bg-white rounded-lg w-full max-w-lg">
+            <div className="flex items-center justify-between px-3 py-3 border-b">
+              <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
                 Add Biometric Device
               </h2>
               <button
                 onClick={() => setShowAddModal(false)}
-                className="text-gray-400 hover:text-gray-600 text-2xl leading-none"
+                className="text-gray-400 hover:text-gray-600 text-xl leading-none"
                 aria-label="Close"
               >
                 &times;
               </button>
             </div>
-            <form onSubmit={handleAddDevice} className="p-6 space-y-4">
+            <form onSubmit={handleAddDevice} className="p-3 space-y-3">
               {saveError && (
                 <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-2">{saveError}</div>
               )}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Device ID</label>
                   <input
                     type="text"
                     value={deviceForm.deviceId}
                     onChange={(e) => setDeviceForm({ ...deviceForm, deviceId: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -404,7 +401,7 @@ export default function BiometricDevicesPage() {
                     type="text"
                     value={deviceForm.name}
                     onChange={(e) => setDeviceForm({ ...deviceForm, name: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -413,7 +410,7 @@ export default function BiometricDevicesPage() {
                     type="text"
                     value={deviceForm.model}
                     onChange={(e) => setDeviceForm({ ...deviceForm, model: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -422,7 +419,7 @@ export default function BiometricDevicesPage() {
                     type="text"
                     value={deviceForm.location}
                     onChange={(e) => setDeviceForm({ ...deviceForm, location: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -431,7 +428,7 @@ export default function BiometricDevicesPage() {
                     type="text"
                     value={deviceForm.ipAddress}
                     onChange={(e) => setDeviceForm({ ...deviceForm, ipAddress: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -441,26 +438,25 @@ export default function BiometricDevicesPage() {
                     value={deviceForm.port}
                     onChange={(e) => setDeviceForm({ ...deviceForm, port: e.target.value })}
                     placeholder="4370"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
               <div className="flex justify-end gap-2 pt-2">
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   disabled={isSaving}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus />
                   {isSaving ? 'Saving...' : 'Add Device'}
-                </button>
+                </Button>
               </div>
             </form>
           </div>

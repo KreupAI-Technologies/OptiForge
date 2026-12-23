@@ -1,23 +1,12 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { inventoryService } from '@/services/InventoryService';
 import { stockTransferService } from '@/services/stock-transfer.service';
 import { ItemPicker, type PickedItem } from '@/components/inventory/StockPickers';
-import {
-  TruckIcon,
-  Plus,
-  Save,
-  Send,
-  Package,
-  MapPin,
-  Calendar,
-  User,
-  Hash,
-  Search,
-  AlertCircle
-} from 'lucide-react';
+import { Plus, Save, Send, Package, MapPin, Calendar, User, Hash, Search, AlertCircle } from 'lucide-react';
 
 interface TransferItem {
   id: number;
@@ -187,33 +176,31 @@ export default function CreateTransferPage() {
   const handleSubmit = () => save(true);
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <TruckIcon className="w-8 h-8 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Create Stock Transfer</span>
           </h1>
           <p className="text-gray-600 mt-1">Transfer inventory between warehouses</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button
+          <Button
+            variant="outline"
             onClick={handleSaveDraft}
             disabled={submitting}
-            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2"
           >
-            <Save className="w-4 h-4" />
+            <Save />
             <span>Save Draft</span>
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
             disabled={submitting}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2"
           >
-            <Send className="w-4 h-4" />
+            <Send />
             <span>Submit Transfer</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -225,20 +212,20 @@ export default function CreateTransferPage() {
       )}
 
       {/* Transfer Information */}
-      <div className="bg-white rounded-lg shadow p-3">
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">Transfer Information</h3>
+      <div className="bg-white rounded-lg p-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Transfer Information</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Transfer Date <span className="text-red-500">*</span>
             </label>
             <div className="relative">
-              <Calendar className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Calendar className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="date"
                 value={transferDate}
                 onChange={(e) => setTransferDate(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 required
               />
             </div>
@@ -251,7 +238,7 @@ export default function CreateTransferPage() {
             <select
               value={transferType}
               onChange={(e) => setTransferType(e.target.value as any)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               required
             >
               <option value="regular">Regular Transfer</option>
@@ -265,12 +252,12 @@ export default function CreateTransferPage() {
               Requested By <span className="text-red-500">*</span>
             </label>
             <div className="relative">
-              <User className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <User className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={requestedBy}
                 onChange={(e) => setRequestedBy(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 placeholder="Employee name"
                 required
               />
@@ -278,17 +265,17 @@ export default function CreateTransferPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               From Warehouse <span className="text-red-500">*</span>
             </label>
             <div className="relative">
-              <MapPin className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <MapPin className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <select
                 value={fromWarehouse}
                 onChange={(e) => setFromWarehouse(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 required
               >
                 <option value="">Select source warehouse</option>
@@ -304,11 +291,11 @@ export default function CreateTransferPage() {
               To Warehouse <span className="text-red-500">*</span>
             </label>
             <div className="relative">
-              <MapPin className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <MapPin className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <select
                 value={toWarehouse}
                 onChange={(e) => setToWarehouse(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 required
               >
                 <option value="">Select destination warehouse</option>
@@ -320,12 +307,12 @@ export default function CreateTransferPage() {
           </div>
         </div>
 
-        <div className="mt-6">
+        <div className="mt-3">
           <label className="block text-sm font-medium text-gray-700 mb-2">Notes</label>
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             rows={3}
             placeholder="Add any additional notes or instructions..."
           />
@@ -333,84 +320,83 @@ export default function CreateTransferPage() {
       </div>
 
       {/* Transfer Items */}
-      <div className="bg-white rounded-lg shadow">
+      <div className="bg-white rounded-lg">
         <div className="px-3 py-2 border-b border-gray-200 flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-gray-900">Transfer Items</h3>
-          <button
+          <h3 className="text-sm font-semibold text-gray-900">Transfer Items</h3>
+          <Button
             onClick={addTransferItem}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             <span>Add Item</span>
-          </button>
+          </Button>
         </div>
 
         {transferItems.length > 0 ? (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+            <table className="of-table">
+              <thead>
                 <tr>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th>
                     Item Code
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th>
                     Item Name
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th>
                     Available Qty
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th>
                     Transfer Qty
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th>
                     UOM
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th>
                     Batch Number
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th>
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody>
                 {transferItems.map((item) => (
                   <tr key={item.id}>
-                    <td className="px-3 py-2">
+                    <td>
                       <ItemPicker
                         className="w-56"
                         value={item.itemId ? { id: item.itemId, code: item.itemCode, name: item.itemName, uom: item.uom } : null}
                         onPick={(it) => pickItem(item.id, it)}
                       />
                     </td>
-                    <td className="px-3 py-2">
-                      <span className="text-sm text-gray-900">{item.itemName || '—'}</span>
+                    <td>
+                      <span className="text-gray-900">{item.itemName || '—'}</span>
                     </td>
-                    <td className="px-3 py-2">
-                      <span className="text-sm font-semibold text-gray-900">{item.availableQty}</span>
+                    <td>
+                      <span className="font-semibold text-gray-900">{item.availableQty}</span>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <input
                         type="number"
                         value={item.quantity || ''}
                         onChange={(e) => updateTransferItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
-                        className="w-24 px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                        className="h-8 w-24 rounded border border-gray-300 px-2 text-sm"
                         min="0"
                       />
                     </td>
-                    <td className="px-3 py-2">
-                      <span className="text-sm text-gray-700">{item.uom || '—'}</span>
+                    <td>
+                      <span className="text-gray-700">{item.uom || '—'}</span>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <input
                         type="text"
                         value={item.batchNumber}
                         onChange={(e) => updateTransferItem(item.id, 'batchNumber', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Batch #"
                       />
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <button
                         onClick={() => removeTransferItem(item.id)}
                         className="text-red-600 hover:text-red-800"
@@ -424,16 +410,15 @@ export default function CreateTransferPage() {
             </table>
           </div>
         ) : (
-          <div className="text-center py-12">
-            <Package className="w-12 h-12 text-gray-400 mb-2" />
+          <div className="text-center py-6">
+            <Package className="w-5 h-5 text-gray-400 mb-2" />
             <p className="text-gray-500 mb-2">No items added yet</p>
-            <button
+            <Button
               onClick={addTransferItem}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 inline-flex items-center space-x-2"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               <span>Add First Item</span>
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -442,7 +427,7 @@ export default function CreateTransferPage() {
       {transferItems.length > 0 && (
         <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
           <div className="flex items-start space-x-3">
-            <AlertCircle className="w-5 h-5 text-yellow-600 mt-0.5" />
+            <AlertCircle className="w-4 h-4 text-yellow-600 mt-0.5" />
             <div>
               <h4 className="font-semibold text-yellow-900">Transfer Checklist</h4>
               <ul className="text-sm text-yellow-700 mt-2 space-y-1 list-disc list-inside">

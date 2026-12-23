@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
@@ -12,19 +13,13 @@ import {
   Plus,
   Trash2,
   Copy,
-  Package,
-  Factory,
   Calendar,
   Users,
-  FileText,
   AlertCircle,
-  Settings,
-  Wrench,
   IndianRupee,
   Clock,
   ShoppingCart,
   User,
-  Box,
   Layers,
   Target,
   CheckCircle,
@@ -379,7 +374,7 @@ export default function EditWorkOrderPage() {
   if (loading) {
     return (
       <div className="w-full h-screen flex items-center justify-center bg-gray-50">
-        <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           Loading work order…
         </div>
       </div>
@@ -388,7 +383,7 @@ export default function EditWorkOrderPage() {
 
   if (notFound) {
     return (
-      <div className="w-full h-screen flex flex-col items-center justify-center bg-gray-50 px-4">
+      <div className="w-full h-screen flex flex-col items-center justify-center bg-gray-50 px-3">
         <EmptyState
           icon={AlertCircle}
           title="Work order not found"
@@ -404,41 +399,37 @@ export default function EditWorkOrderPage() {
   }
 
   return (
-    <div className="w-full h-screen flex flex-col bg-gray-50">
+    <div className="w-full h-screen flex flex-col">
       <div className="flex-1 overflow-y-auto">
         <div className="px-3 py-2">
           {error && (
-            <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+            <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
               {error}
             </div>
           )}
           {/* Header */}
-          <div className="mb-3">
+          <div className="mb-2">
             <button
               onClick={() => router.back()}
               className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2"
             >
-              <ArrowLeft className="h-5 w-5" />
+              <ArrowLeft className="h-4 w-4" />
               <span className="font-medium">Back to Work Order</span>
             </button>
 
-            <div className="flex items-center space-x-4">
-              <div className="h-12 w-12 bg-gradient-to-br from-orange-500 to-red-600 rounded-full flex items-center justify-center">
-                <Factory className="h-6 w-6 text-white" />
-              </div>
+            <div className="flex items-center space-x-3">
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Edit Work Order</h1>
+                <h1 className="text-xl font-semibold text-gray-900">Edit Work Order</h1>
                 <p className="text-sm text-gray-600">Update work order information and production details</p>
               </div>
             </div>
           </div>
 
           {/* Form */}
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Basic WO Details */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <Factory className="h-5 w-5 mr-2 text-orange-600" />
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
                 Work Order Details
               </h2>
 
@@ -451,7 +442,7 @@ export default function EditWorkOrderPage() {
                     type="text"
                     value={formData.woNumber}
                     disabled
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600"
+                    className="h-8 w-full bg-gray-100 text-gray-600 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -463,7 +454,7 @@ export default function EditWorkOrderPage() {
                     type="text"
                     value={formData.salesOrderRef}
                     onChange={(e) => updateFormData('salesOrderRef', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="Sales order reference"
                   />
                 </div>
@@ -474,7 +465,7 @@ export default function EditWorkOrderPage() {
                     type="text"
                     value={formData.customerName}
                     onChange={(e) => updateFormData('customerName', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="Customer name"
                   />
                 </div>
@@ -483,8 +474,7 @@ export default function EditWorkOrderPage() {
 
             {/* Product Selection */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <Package className="h-5 w-5 mr-2 text-orange-600" />
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
                 Product Selection
               </h2>
 
@@ -497,7 +487,7 @@ export default function EditWorkOrderPage() {
                     type="text"
                     value={formData.productCode}
                     disabled
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600"
+                    className="h-8 w-full bg-gray-100 text-gray-600 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -507,7 +497,7 @@ export default function EditWorkOrderPage() {
                     type="text"
                     value={formData.productDescription}
                     onChange={(e) => updateFormData('productDescription', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -517,7 +507,7 @@ export default function EditWorkOrderPage() {
                     type="text"
                     value={formData.drawingNumber}
                     disabled
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600"
+                    className="h-8 w-full bg-gray-100 text-gray-600 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -527,7 +517,7 @@ export default function EditWorkOrderPage() {
                     type="text"
                     value={formData.revision}
                     disabled
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600"
+                    className="h-8 w-full bg-gray-100 text-gray-600 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -539,7 +529,7 @@ export default function EditWorkOrderPage() {
                     type="number"
                     value={formData.quantity}
                     onChange={(e) => updateFormData('quantity', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="50"
                   />
                 </div>
@@ -549,7 +539,7 @@ export default function EditWorkOrderPage() {
                   <select
                     value={formData.uom}
                     onChange={(e) => updateFormData('uom', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {uomOptions.map(uom => (
                       <option key={uom} value={uom}>{uom}</option>
@@ -561,8 +551,7 @@ export default function EditWorkOrderPage() {
 
             {/* Dates & Priority */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <Calendar className="h-5 w-5 mr-2 text-orange-600" />
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
                 Dates & Priority
               </h2>
 
@@ -572,12 +561,12 @@ export default function EditWorkOrderPage() {
                     Due Date <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                     <input
                       type="date"
                       value={formData.dueDate}
                       onChange={(e) => updateFormData('dueDate', e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -589,7 +578,7 @@ export default function EditWorkOrderPage() {
                   <select
                     value={formData.priority}
                     onChange={(e) => updateFormData('priority', e.target.value as any)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="Low">Low</option>
                     <option value="Medium">Medium</option>
@@ -601,12 +590,12 @@ export default function EditWorkOrderPage() {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Planned Start Date</label>
                   <div className="relative">
-                    <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                     <input
                       type="date"
                       value={formData.plannedStartDate}
                       onChange={(e) => updateFormData('plannedStartDate', e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -614,12 +603,12 @@ export default function EditWorkOrderPage() {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Planned End Date</label>
                   <div className="relative">
-                    <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                     <input
                       type="date"
                       value={formData.plannedEndDate}
                       onChange={(e) => updateFormData('plannedEndDate', e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -628,8 +617,7 @@ export default function EditWorkOrderPage() {
 
             {/* Work Centers & Personnel */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <Settings className="h-5 w-5 mr-2 text-orange-600" />
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
                 Work Centers & Personnel
               </h2>
 
@@ -641,7 +629,7 @@ export default function EditWorkOrderPage() {
                   <select
                     value={formData.workCenter}
                     onChange={(e) => updateFormData('workCenter', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {workCenters.map(wc => (
                       <option key={wc} value={wc}>{wc}</option>
@@ -655,24 +643,23 @@ export default function EditWorkOrderPage() {
                     <select
                       value={selectedSecondaryWC}
                       onChange={(e) => setSelectedSecondaryWC(e.target.value)}
-                      className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select to add</option>
                       {workCenters.filter(wc => wc !== formData.workCenter && !formData.secondaryWorkCenters.includes(wc)).map(wc => (
                         <option key={wc} value={wc}>{wc}</option>
                       ))}
                     </select>
-                    <button
+                    <Button
                       onClick={addSecondaryWorkCenter}
-                      className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
                     >
-                      <Plus className="h-5 w-5" />
-                    </button>
+                      <Plus />
+                    </Button>
                   </div>
                   {(formData.secondaryWorkCenters ?? []).length > 0 && (
                     <div className="flex flex-wrap gap-2 mt-2">
                       {(formData.secondaryWorkCenters ?? []).map(wc => (
-                        <span key={wc} className="inline-flex items-center px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm">
+                        <span key={wc} className="inline-flex items-center px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs">
                           {wc}
                           <button
                             onClick={() => removeSecondaryWorkCenter(wc)}
@@ -691,7 +678,7 @@ export default function EditWorkOrderPage() {
                   <select
                     value={formData.shift}
                     onChange={(e) => updateFormData('shift', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {shifts.map(shift => (
                       <option key={shift} value={shift}>{shift}</option>
@@ -705,7 +692,7 @@ export default function EditWorkOrderPage() {
                     type="text"
                     value={formData.supervisor}
                     onChange={(e) => updateFormData('supervisor', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="Supervisor name"
                   />
                 </div>
@@ -716,7 +703,7 @@ export default function EditWorkOrderPage() {
                     type="text"
                     value={formData.foreman}
                     onChange={(e) => updateFormData('foreman', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="Foreman name"
                   />
                 </div>
@@ -727,7 +714,7 @@ export default function EditWorkOrderPage() {
                     type="text"
                     value={formData.bomRef}
                     disabled
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600"
+                    className="h-8 w-full bg-gray-100 text-gray-600 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -737,7 +724,7 @@ export default function EditWorkOrderPage() {
                     type="text"
                     value={formData.routingRef}
                     disabled
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600"
+                    className="h-8 w-full bg-gray-100 text-gray-600 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -746,24 +733,22 @@ export default function EditWorkOrderPage() {
             {/* Material Requirements */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-center justify-between mb-2">
-                <h2 className="text-lg font-bold text-gray-900 flex items-center">
-                  <Box className="h-5 w-5 mr-2 text-orange-600" />
+                <h2 className="text-base font-semibold text-gray-900 flex items-center">
                   Material Requirements
                 </h2>
-                <button
+                <Button
                   onClick={addMaterialRequirement}
-                  className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus />
                   <span>Add Material</span>
-                </button>
+                </Button>
               </div>
 
               {/* Material Shortage Alert */}
               {(formData.materialRequirements ?? []).some(m => m.stockStatus === 'shortage' || m.stockStatus === 'critical') && (
                 <div className="mb-2 bg-orange-50 border-l-4 border-orange-500 p-3">
                   <div className="flex">
-                    <AlertCircle className="h-5 w-5 text-orange-600" />
+                    <AlertCircle className="h-4 w-4 text-orange-600" />
                     <div className="ml-3">
                       <p className="text-sm font-medium text-orange-800">Material Shortage Alert</p>
                       <p className="text-xs text-orange-700 mt-1">
@@ -784,7 +769,7 @@ export default function EditWorkOrderPage() {
                           type="text"
                           value={material.itemCode}
                           onChange={(e) => updateMaterialRequirement(index, 'itemCode', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="ITEM-CODE"
                         />
                       </div>
@@ -795,7 +780,7 @@ export default function EditWorkOrderPage() {
                           type="text"
                           value={material.description}
                           onChange={(e) => updateMaterialRequirement(index, 'description', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Material description"
                         />
                       </div>
@@ -806,7 +791,7 @@ export default function EditWorkOrderPage() {
                           type="number"
                           value={material.requiredQty}
                           onChange={(e) => updateMaterialRequirement(index, 'requiredQty', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="1"
                         />
                       </div>
@@ -816,7 +801,7 @@ export default function EditWorkOrderPage() {
                         <select
                           value={material.uom}
                           onChange={(e) => updateMaterialRequirement(index, 'uom', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         >
                           {uomOptions.map(uom => (
                             <option key={uom} value={uom}>{uom}</option>
@@ -825,14 +810,16 @@ export default function EditWorkOrderPage() {
                       </div>
 
                       <div className="col-span-1 flex items-end">
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => removeMaterialRequirement(index)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                          className="text-red-700"
                          
                           disabled={(formData.materialRequirements ?? []).length === 1}
                         >
-                          <Trash2 className="h-5 w-5" />
-                        </button>
+                          <Trash2 />
+                        </Button>
                       </div>
 
                       <div className="col-span-12 grid grid-cols-3 gap-2 mt-2">
@@ -842,13 +829,13 @@ export default function EditWorkOrderPage() {
                             type="number"
                             value={material.stockAvailable}
                             onChange={(e) => updateMaterialRequirement(index, 'stockAvailable', parseInt(e.target.value))}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm"
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           />
                         </div>
 
                         <div>
                           <label className="block text-xs font-medium text-gray-700 mb-1">Stock Status</label>
-                          <span className={`inline-flex items-center px-3 py-2 rounded-full text-xs font-medium ${stockStatusColors[material.stockStatus]}`}>
+                          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${stockStatusColors[material.stockStatus]}`}>
                             {(material.stockStatus ?? '').toUpperCase()}
                           </span>
                         </div>
@@ -860,7 +847,7 @@ export default function EditWorkOrderPage() {
                               type="text"
                               value={material.substituteItem}
                               onChange={(e) => updateMaterialRequirement(index, 'substituteItem', e.target.value)}
-                              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm"
+                              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                               placeholder="Alternative item code"
                             />
                           </div>
@@ -875,17 +862,15 @@ export default function EditWorkOrderPage() {
             {/* Operations */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-center justify-between mb-2">
-                <h2 className="text-lg font-bold text-gray-900 flex items-center">
-                  <Wrench className="h-5 w-5 mr-2 text-orange-600" />
+                <h2 className="text-base font-semibold text-gray-900 flex items-center">
                   Operations / Routing
                 </h2>
-                <button
+                <Button
                   onClick={addOperation}
-                  className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus />
                   <span>Add Operation</span>
-                </button>
+                </Button>
               </div>
 
               <div className="space-y-2">
@@ -898,7 +883,7 @@ export default function EditWorkOrderPage() {
                           type="number"
                           value={operation.sequence}
                           onChange={(e) => updateOperation(index, 'sequence', parseInt(e.target.value))}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm font-bold text-center"
+                          className="h-8 w-full text-center rounded border border-gray-300 px-2 text-sm"
                         />
                       </div>
 
@@ -908,7 +893,7 @@ export default function EditWorkOrderPage() {
                           type="text"
                           value={operation.operationName}
                           onChange={(e) => updateOperation(index, 'operationName', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Operation name"
                         />
                       </div>
@@ -918,7 +903,7 @@ export default function EditWorkOrderPage() {
                         <select
                           value={operation.workCenter}
                           onChange={(e) => updateOperation(index, 'workCenter', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         >
                           {workCenters.map(wc => (
                             <option key={wc} value={wc}>{wc}</option>
@@ -936,7 +921,7 @@ export default function EditWorkOrderPage() {
                             const estimated = calculateEstimatedDuration(e.target.value, operation.runTime);
                             updateOperation(index, 'estimatedDuration', estimated);
                           }}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="30"
                         />
                       </div>
@@ -951,7 +936,7 @@ export default function EditWorkOrderPage() {
                             const estimated = calculateEstimatedDuration(operation.setupTime, e.target.value);
                             updateOperation(index, 'estimatedDuration', estimated);
                           }}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="240"
                         />
                       </div>
@@ -962,35 +947,39 @@ export default function EditWorkOrderPage() {
                           type="text"
                           value={operation.estimatedDuration}
                           disabled
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600 text-sm font-medium"
+                          className="h-8 w-full bg-gray-100 text-gray-600 rounded border border-gray-300 px-2 text-sm"
                         />
                       </div>
 
                       <div className="col-span-3 flex items-end space-x-2">
-                        <button
+                        <Button
+                          variant="ghost"
                           onClick={() => moveOperationUp(index)}
-                          className="flex-1 p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                          className="flex-1"
                          
                           disabled={index === 0}
                         >
                           ↑
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="ghost"
                           onClick={() => moveOperationDown(index)}
-                          className="flex-1 p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                          className="flex-1"
                          
                           disabled={index === (formData.operations ?? []).length - 1}
                         >
                           ↓
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => removeOperation(index)}
-                          className="flex-1 p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                          className="text-red-700 flex-1"
                          
                           disabled={(formData.operations ?? []).length === 1}
                         >
-                          <Trash2 className="h-5 w-5" />
-                        </button>
+                          <Trash2 />
+                        </Button>
                       </div>
                     </div>
                   </div>
@@ -1000,8 +989,7 @@ export default function EditWorkOrderPage() {
 
             {/* Cost Estimation */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <IndianRupee className="h-5 w-5 mr-2 text-orange-600" />
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
                 Cost Estimation
               </h2>
 
@@ -1009,12 +997,12 @@ export default function EditWorkOrderPage() {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Estimated Material Cost</label>
                   <div className="relative">
-                    <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                     <input
                       type="number"
                       value={formData.estimatedMaterialCost}
                       onChange={(e) => updateFormData('estimatedMaterialCost', e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                       placeholder="145000"
                     />
                   </div>
@@ -1023,12 +1011,12 @@ export default function EditWorkOrderPage() {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Estimated Labor Cost</label>
                   <div className="relative">
-                    <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                     <input
                       type="number"
                       value={formData.estimatedLaborCost}
                       onChange={(e) => updateFormData('estimatedLaborCost', e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                       placeholder="35000"
                     />
                   </div>
@@ -1037,22 +1025,22 @@ export default function EditWorkOrderPage() {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Estimated Overhead Cost</label>
                   <div className="relative">
-                    <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                     <input
                       type="number"
                       value={formData.estimatedOverheadCost}
                       onChange={(e) => updateFormData('estimatedOverheadCost', e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                       placeholder="22000"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="mt-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+              <div className="mt-3 rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex justify-between items-center">
-                  <span className="text-base font-bold text-gray-900">Total Estimated Cost:</span>
-                  <span className="text-2xl font-bold text-blue-900">
+                  <span className="text-base font-semibold text-gray-900">Total Estimated Cost:</span>
+                  <span className="text-xl font-semibold text-gray-900">
                     {formatCurrency(calculateTotalCost())}
                   </span>
                 </div>
@@ -1061,15 +1049,14 @@ export default function EditWorkOrderPage() {
 
             {/* Special Instructions */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <FileText className="h-5 w-5 mr-2 text-orange-600" />
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
                 Special Instructions
               </h2>
               <textarea
                 value={formData.specialInstructions}
                 onChange={(e) => updateFormData('specialInstructions', e.target.value)}
                 rows={4}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Enter any special instructions, quality requirements, or customer-specific requirements..."
               />
             </div>
@@ -1078,22 +1065,21 @@ export default function EditWorkOrderPage() {
       </div>
 
       {/* Fixed Footer */}
-      <div className="border-t border-gray-200 bg-white px-3 py-4 flex-shrink-0">
+      <div className="border-t border-gray-200 bg-white px-3 py-3 flex-shrink-0">
         <div className="flex items-center justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={() => router.back()}
-            className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
             disabled={saving}
-            className="flex items-center space-x-2 px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Save className="h-5 w-5" />
+            <Save />
             <span>{saving ? 'Saving…' : 'Save Changes'}</span>
-          </button>
+          </Button>
         </div>
       </div>
     </div>

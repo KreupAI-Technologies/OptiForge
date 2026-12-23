@@ -87,7 +87,7 @@ export const LoadingState: React.FC<LoadingStateProps> = ({
   }
 
   return (
-    <div className={`flex items-center justify-center py-12 ${className}`}>
+    <div className={`flex items-center justify-center py-6 ${className}`}>
       {renderLoader()}
     </div>
   );
@@ -95,7 +95,7 @@ export const LoadingState: React.FC<LoadingStateProps> = ({
 
 // Skeleton components for specific use cases
 export const TableSkeleton: React.FC<{ rows?: number }> = ({ rows = 5 }) => (
-  <div className="w-full space-y-3 animate-pulse">
+  <div className="w-full space-y-2 animate-pulse">
     {/* Header */}
     <div className="flex gap-2 border-b border-gray-200 pb-3">
       <div className="h-4 bg-gray-300 rounded w-1/6"></div>
@@ -118,7 +118,7 @@ export const TableSkeleton: React.FC<{ rows?: number }> = ({ rows = 5 }) => (
 );
 
 export const CardSkeleton: React.FC = () => (
-  <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 animate-pulse">
+  <div className="bg-white rounded-lg border border-gray-200 p-3 animate-pulse">
     <div className="flex items-start justify-between mb-2">
       <div className="space-y-2 flex-1">
         <div className="h-4 bg-gray-200 rounded w-1/3"></div>

@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf, percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
@@ -269,108 +271,105 @@ const ProcurementSavings: React.FC = () => {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="flex justify-between items-center">
           <div>
-            <h2 className="text-2xl font-bold mb-2">Procurement Savings Tracker</h2>
+            <h2 className="text-base font-semibold mb-2">Procurement Savings Tracker</h2>
             <p className="text-gray-600">Track and optimize procurement cost savings initiatives</p>
           </div>
           <div className="flex space-x-2">
-            <button
+            <Button
               onClick={handleCreateInitiative}
-              className="flex items-center space-x-2 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
               title="Create Initiative"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               <span>New Initiative</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleCalculateSavings}
               disabled={calculating}
-              className="flex items-center space-x-2 px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               title="Calculate Savings"
             >
-              <DollarSign className="h-4 w-4" />
+              <DollarSign />
               <span>{calculating ? 'Calculating…' : 'Calculate'}</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleExportReports}
-              className="flex items-center space-x-2 px-4 py-2 bg-white text-indigo-600 border border-indigo-600 rounded-lg hover:bg-indigo-50 transition-colors"
               title="Export Reports"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               <span>Export</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleRefresh}
-              className="flex items-center space-x-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
               title="Refresh Data"
             >
-              <RefreshCw className="h-4 w-4" />
+              <RefreshCw />
               <span>Refresh</span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-white rounded-lg shadow p-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="bg-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="h-8 w-8 text-green-500" />
+            <DollarSign className="h-5 w-5 text-green-500" />
             <span className="text-sm text-gray-500">{totalInitiatives} initiatives</span>
           </div>
-          <p className="text-2xl font-bold">{money(totalActualSavings)}</p>
+          <p className="text-xl font-semibold">{money(totalActualSavings)}</p>
           <p className="text-sm text-gray-600">Actual Savings</p>
         </div>
-        <div className="bg-white rounded-lg shadow p-3">
+        <div className="bg-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <Target className="h-8 w-8 text-blue-500" />
+            <Target className="h-5 w-5 text-blue-500" />
             <span className="text-sm text-gray-500">All initiatives</span>
           </div>
-          <p className="text-2xl font-bold">{money(totalTargetSavings)}</p>
+          <p className="text-xl font-semibold">{money(totalTargetSavings)}</p>
           <p className="text-sm text-gray-600">Target Savings</p>
         </div>
-        <div className="bg-white rounded-lg shadow p-3">
+        <div className="bg-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="h-8 w-8 text-purple-500" />
+            <TrendingUp className="h-5 w-5 text-purple-500" />
             <span className="text-sm text-gray-500">Rate</span>
           </div>
-          <p className="text-2xl font-bold">{achievementPct === null ? '—' : `${achievementPct}%`}</p>
+          <p className="text-xl font-semibold">{achievementPct === null ? '—' : `${achievementPct}%`}</p>
           <p className="text-sm text-gray-600">Achievement</p>
         </div>
-        <div className="bg-white rounded-lg shadow p-3">
+        <div className="bg-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <Zap className="h-8 w-8 text-orange-500" />
+            <Zap className="h-5 w-5 text-orange-500" />
             <span className="text-sm text-gray-500">Active</span>
           </div>
-          <p className="text-2xl font-bold">{savingsInitiatives.filter(i => i.status === 'active').length}</p>
+          <p className="text-xl font-semibold">{savingsInitiatives.filter(i => i.status === 'active').length}</p>
           <p className="text-sm text-gray-600">Initiatives</p>
         </div>
       </div>
 
       {/* Portfolio status */}
-      <div className="bg-white rounded-lg shadow p-3 mb-3">
-        <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-          <Activity className="w-5 h-5 text-green-600" />
+      <div className="bg-white rounded-lg p-3 mb-2">
+        <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
           Initiative Status
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div className="rounded-lg p-3 border-l-4 border-blue-500 bg-gray-50">
             <div className="text-sm font-medium text-gray-600">Active</div>
-            <div className="text-2xl font-bold text-gray-900">{active.length}</div>
+            <div className="text-xl font-semibold text-gray-900">{active.length}</div>
             <div className="text-xs text-gray-600 mt-1">{money(remaining(active))} still to save</div>
           </div>
           <div className="rounded-lg p-3 border-l-4 border-green-500 bg-gray-50">
             <div className="text-sm font-medium text-gray-600">Completed</div>
-            <div className="text-2xl font-bold text-gray-900">{completed.length}</div>
+            <div className="text-xl font-semibold text-gray-900">{completed.length}</div>
             <div className="text-xs text-gray-600 mt-1">{money(completed.reduce((n, i) => n + (Number(i.actualSavings) || 0), 0))} saved</div>
           </div>
           <div className="rounded-lg p-3 border-l-4 border-amber-500 bg-gray-50">
             <div className="text-sm font-medium text-gray-600">Past end date, still active</div>
-            <div className="text-2xl font-bold text-gray-900">{overdue.length}</div>
+            <div className="text-xl font-semibold text-gray-900">{overdue.length}</div>
             <div className="text-xs text-gray-600 mt-1">
               {overdue.length ? `${money(remaining(overdue))} of target not yet reached` : 'None overdue'}
             </div>
@@ -382,7 +381,7 @@ const ProcurementSavings: React.FC = () => {
           </div>
           <div className="rounded-lg p-3 border-l-4 border-purple-500 bg-gray-50">
             <div className="text-sm font-medium text-gray-600">Projected by cost tracking</div>
-            <div className="text-2xl font-bold text-gray-900">{money(projected)}</div>
+            <div className="text-xl font-semibold text-gray-900">{money(projected)}</div>
             <div className="text-xs text-gray-600 mt-1">Active initiatives, from the last Calculate run</div>
           </div>
         </div>
@@ -403,7 +402,7 @@ const ProcurementSavings: React.FC = () => {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex gap-1 mb-3 border-b">
+      <div className="flex gap-1 mb-2 border-b">
         {['overview', 'initiatives', 'tracking', 'analytics'].map((tab) => (
           <button
             key={tab}
@@ -421,81 +420,81 @@ const ProcurementSavings: React.FC = () => {
 
       {/* Initiatives Table */}
       {activeTab === 'initiatives' && (
-        <div className="bg-white rounded-lg shadow overflow-hidden">
+        <div className="bg-white rounded-lg overflow-hidden">
           <div className="px-3 py-2 border-b border-gray-200 flex justify-between items-center">
-            <h3 className="text-lg font-semibold text-gray-900">Savings Initiatives</h3>
+            <h3 className="text-sm font-semibold text-gray-900">Savings Initiatives</h3>
             <div className="flex space-x-2">
-              <button
+              <Button
+                variant="outline"
                 onClick={handleTrackInitiatives}
-                className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 text-sm transition-colors"
                 title="Track Initiatives"
               >
-                <Activity className="w-4 h-4 text-gray-600" />
+                <Activity />
                 <span className="text-gray-700">Track</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={handleManageBaselines}
-                className="inline-flex items-center gap-1.5 px-3 py-2 border border-blue-300 bg-blue-50 rounded-lg hover:bg-blue-100 text-sm transition-colors"
                 title="Manage Baselines"
               >
-                <FileText className="w-4 h-4 text-blue-600" />
+                <FileText />
                 <span className="text-blue-700">Baselines</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={handleComparePeriods}
-                className="inline-flex items-center gap-1.5 px-3 py-2 border border-green-300 bg-green-50 rounded-lg hover:bg-green-100 text-sm transition-colors"
                 title="Compare Periods"
               >
-                <BarChart3 className="w-4 h-4 text-green-600" />
+                <BarChart3 />
                 <span className="text-green-700">Compare</span>
-              </button>
+              </Button>
             </div>
           </div>
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+            <DataGrid emptyText={null}>
+              <thead>
                 <tr>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Initiative</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Target</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actual</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Achievement</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Progress</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Owner</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                  <th>Initiative</th>
+                  <th>Category</th>
+                  <th>Type</th>
+                  <th>Target</th>
+                  <th>Actual</th>
+                  <th>Achievement</th>
+                  <th>Progress</th>
+                  <th>Owner</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody>
                 {savingsInitiatives.map((initiative) => (
-                  <tr key={initiative.id} className="hover:bg-gray-50">
-                    <td className="px-3 py-2 whitespace-nowrap">
+                  <tr key={initiative.id}>
+                    <td>
                       <div>
-                        <div className="text-sm font-medium text-gray-900">{initiative.name}</div>
+                        <div className="font-medium text-gray-900">{initiative.name}</div>
                         <div className="text-xs text-gray-500">{initiative.id}</div>
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{initiative.category}</td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getSavingsTypeColor(initiative.type)}`}>
+                    <td className="text-gray-900">{initiative.category}</td>
+                    <td>
+                      <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded ${getSavingsTypeColor(initiative.type)}`}>
                         {(initiative.type ?? '').toUpperCase().replace(/-/g, ' ')}
                       </span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                    <td className="font-medium text-gray-900">
                       {money(initiative.targetSavings)}
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                    <td className="font-medium text-gray-900">
                       {money(initiative.actualSavings)}
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className={`text-sm font-medium ${
+                    <td>
+                      <div className={`font-medium ${
                         initiative.actualSavings >= initiative.targetSavings ? 'text-green-600' : 'text-orange-600'
                       }`}>
                         {initiative.targetSavings ? `${percentText(initiative.actualSavings, initiative.targetSavings, 0)}%` : '—'}
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
+                    <td>
                       <div className="flex items-center">
                         <div className="w-20 bg-gray-200 rounded-full h-2 mr-2">
                           <div
@@ -509,45 +508,48 @@ const ProcurementSavings: React.FC = () => {
                             style={{ width: `${initiative.progress}%` }}
                           ></div>
                         </div>
-                        <span className="text-sm text-gray-700">{initiative.progress}%</span>
+                        <span className="text-gray-700">{initiative.progress}%</span>
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{initiative.owner}</td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(initiative.status)}`}>
+                    <td className="text-gray-900">{initiative.owner}</td>
+                    <td>
+                      <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded ${getStatusColor(initiative.status)}`}>
                         {initiative.status}
                       </span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm">
+                    <td>
                       <div className="flex items-center gap-2">
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="sm"
                           onClick={() => handleEditInitiative(initiative)}
-                          className="inline-flex items-center px-2 py-1 border border-blue-200 text-blue-600 rounded-lg hover:bg-blue-50 text-xs"
                           title="Edit initiative"
                         >
-                          <Edit className="w-4 h-4" />
-                        </button>
-                        <button
+                          <Edit />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
                           onClick={() => handleDeleteInitiative(initiative)}
-                          className="inline-flex items-center px-2 py-1 border border-red-200 text-red-600 rounded-lg hover:bg-red-50 text-xs"
+                          className="text-red-700"
                           title="Delete initiative"
                         >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                          <Trash2 />
+                        </Button>
                       </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
       )}
 
       {/* Charts */}
       {(activeTab === 'overview' || activeTab === 'analytics') && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <div className="bg-white rounded-lg shadow p-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+          <div className="bg-white rounded-lg p-3">
             <h4 className="font-semibold mb-2">Monthly Savings Trend</h4>
             <ResponsiveContainer width="100%" height={300}>
               <ComposedChart data={monthlySavings}>
@@ -563,7 +565,7 @@ const ProcurementSavings: React.FC = () => {
             </ResponsiveContainer>
           </div>
 
-          <div className="bg-white rounded-lg shadow p-3">
+          <div className="bg-white rounded-lg p-3">
             <h4 className="font-semibold mb-2">Savings by Type</h4>
             <ResponsiveContainer width="100%" height={300}>
               <RePieChart>
@@ -589,7 +591,7 @@ const ProcurementSavings: React.FC = () => {
             </ResponsiveContainer>
           </div>
 
-          <div className="bg-white rounded-lg shadow p-3">
+          <div className="bg-white rounded-lg p-3">
             <h4 className="font-semibold mb-2">Savings by Category</h4>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={savingsByCategory}>
@@ -604,7 +606,7 @@ const ProcurementSavings: React.FC = () => {
             </ResponsiveContainer>
           </div>
 
-          <div className="bg-white rounded-lg shadow p-3">
+          <div className="bg-white rounded-lg p-3">
             <h4 className="font-semibold mb-2">Target Achievement by Category</h4>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={savingsByCategory} layout="vertical">
@@ -622,26 +624,26 @@ const ProcurementSavings: React.FC = () => {
 
       {/* Tracking Tab */}
       {activeTab === 'tracking' && (
-        <div className="space-y-3">
-          <div className="bg-white rounded-lg shadow p-3">
+        <div className="space-y-2">
+          <div className="bg-white rounded-lg p-3">
             <div className="flex justify-between items-center mb-2">
               <h4 className="font-semibold">Initiative Progress Tracking</h4>
-              <button
+              <Button
+                variant="outline"
                 onClick={handleAnalyzeTrends}
-                className="inline-flex items-center gap-1.5 px-3 py-2 border border-purple-300 bg-purple-50 rounded-lg hover:bg-purple-100 text-sm transition-colors"
               >
-                <TrendingUp className="w-4 h-4 text-purple-600" />
+                <TrendingUp />
                 <span className="text-purple-700">Analyze Trends</span>
-              </button>
+              </Button>
             </div>
             <div className="space-y-2">
               {savingsInitiatives.filter(i => i.status === 'active').map((initiative) => (
-                <div key={initiative.id} className="border-b pb-4 last:border-b-0">
+                <div key={initiative.id} className="border-b pb-3 last:border-b-0">
                   <div className="flex justify-between items-start mb-2">
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
                         <span className="font-medium">{initiative.name}</span>
-                        <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getSavingsTypeColor(initiative.type)}`}>
+                        <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded ${getSavingsTypeColor(initiative.type)}`}>
                           {(initiative.type ?? '').replace(/-/g, ' ').toUpperCase()}
                         </span>
                       </div>
@@ -679,21 +681,21 @@ const ProcurementSavings: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="bg-white rounded-lg shadow p-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div className="bg-white rounded-lg p-3">
               <h4 className="font-semibold mb-2">Completed Initiatives</h4>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {savingsInitiatives.filter(i => i.status === 'completed').map((init) => (
                   <div key={init.id} className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-lg">
                     <div className="flex items-center">
-                      <CheckCircle className="h-5 w-5 text-green-600 mr-3" />
+                      <CheckCircle className="h-4 w-4 text-green-600 mr-3" />
                       <div>
                         <p className="font-medium text-sm">{init.name}</p>
                         <p className="text-xs text-gray-600">{init.category}</p>
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-sm font-bold text-green-600">{money(init.actualSavings)}</p>
+                      <p className="text-sm font-semibold text-green-600">{money(init.actualSavings)}</p>
                       <p className="text-xs text-gray-500">{percentText(init.actualSavings, init.targetSavings, 0)}%</p>
                     </div>
                   </div>
@@ -701,33 +703,33 @@ const ProcurementSavings: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-white rounded-lg shadow p-3">
+            <div className="bg-white rounded-lg p-3">
               <h4 className="font-semibold mb-2">Performance Summary</h4>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
                   <div className="flex items-center">
-                    <Target className="h-5 w-5 text-blue-600 mr-2" />
+                    <Target className="h-4 w-4 text-blue-600 mr-2" />
                     <span className="text-sm font-medium">Target Met/Exceeded</span>
                   </div>
-                  <span className="text-sm font-bold text-blue-600">
+                  <span className="text-sm font-semibold text-blue-600">
                     {savingsInitiatives.filter(i => i.actualSavings >= i.targetSavings).length} / {totalInitiatives}
                   </span>
                 </div>
                 <div className="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
                   <div className="flex items-center">
-                    <Activity className="h-5 w-5 text-purple-600 mr-2" />
+                    <Activity className="h-4 w-4 text-purple-600 mr-2" />
                     <span className="text-sm font-medium">On Track (&gt;75%)</span>
                   </div>
-                  <span className="text-sm font-bold text-purple-600">
+                  <span className="text-sm font-semibold text-purple-600">
                     {savingsInitiatives.filter(i => i.progress >= 75 && i.status === 'active').length}
                   </span>
                 </div>
                 <div className="flex items-center justify-between p-3 bg-orange-50 rounded-lg">
                   <div className="flex items-center">
-                    <AlertCircle className="h-5 w-5 text-orange-600 mr-2" />
+                    <AlertCircle className="h-4 w-4 text-orange-600 mr-2" />
                     <span className="text-sm font-medium">Needs Attention (&lt;75%)</span>
                   </div>
-                  <span className="text-sm font-bold text-orange-600">
+                  <span className="text-sm font-semibold text-orange-600">
                     {savingsInitiatives.filter(i => i.progress < 75 && i.status === 'active').length}
                   </span>
                 </div>
@@ -739,18 +741,18 @@ const ProcurementSavings: React.FC = () => {
 
       {/* Overview Tab */}
       {activeTab === 'overview' && (
-        <div className="space-y-3 mt-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="bg-white rounded-lg shadow p-3">
+        <div className="space-y-2 mt-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+            <div className="bg-white rounded-lg p-3">
               <h4 className="font-semibold mb-2">Top Performers</h4>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {savingsInitiatives
                   .sort((a, b) => (b.actualSavings / b.targetSavings) - (a.actualSavings / a.targetSavings))
                   .slice(0, 3)
                   .map((init, idx) => (
                     <div key={init.id} className="flex items-center justify-between">
                       <div className="flex items-center">
-                        <span className="w-6 h-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-xs font-bold mr-2">
+                        <span className="w-6 h-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-xs font-semibold mr-2">
                           {idx + 1}
                         </span>
                         <div>
@@ -766,7 +768,7 @@ const ProcurementSavings: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-white rounded-lg shadow p-3">
+            <div className="bg-white rounded-lg p-3">
               <h4 className="font-semibold mb-2">Savings by Type</h4>
               <div className="space-y-2">
                 {savingsByType.slice(0, 3).map((type) => (
@@ -781,36 +783,39 @@ const ProcurementSavings: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-white rounded-lg shadow p-3">
+            <div className="bg-white rounded-lg p-3">
               <h4 className="font-semibold mb-2">Quick Actions</h4>
               <div className="space-y-2">
-                <button
+                <Button
+                  variant="outline"
                   onClick={handleCalculateSavings}
                   disabled={calculating}
-                  className="w-full flex items-center space-x-2 px-4 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full"
                 >
-                  <DollarSign className="h-4 w-4" />
+                  <DollarSign />
                   <span>{calculating ? 'Calculating…' : 'Calculate Savings'}</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={handleTrackInitiatives}
-                  className="w-full flex items-center space-x-2 px-4 py-2 bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition-colors"
+                  className="w-full"
                 >
-                  <Activity className="h-4 w-4" />
+                  <Activity />
                   <span>Track Progress</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={handleAnalyzeTrends}
-                  className="w-full flex items-center space-x-2 px-4 py-2 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors"
+                  className="w-full"
                 >
-                  <TrendingUp className="h-4 w-4" />
+                  <TrendingUp />
                   <span>Analyze Trends</span>
-                </button>
+                </Button>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow p-3">
+          <div className="bg-white rounded-lg p-3">
             <h4 className="font-semibold mb-2">Recently Updated Initiatives</h4>
             <div className="space-y-2">
               {savingsInitiatives.length === 0 && <p className="text-sm text-gray-500">No savings initiatives yet.</p>}
@@ -820,9 +825,9 @@ const ProcurementSavings: React.FC = () => {
                 .map((i) => (
                   <div key={i.id} className="flex items-start p-3 bg-gray-50 rounded-lg">
                     {i.status === 'completed' ? (
-                      <CheckCircle className="h-5 w-5 text-green-500 mr-3 mt-0.5" />
+                      <CheckCircle className="h-4 w-4 text-green-500 mr-3 mt-0.5" />
                     ) : (
-                      <Activity className="h-5 w-5 text-blue-500 mr-3 mt-0.5" />
+                      <Activity className="h-4 w-4 text-blue-500 mr-3 mt-0.5" />
                     )}
                     <div className="flex-1">
                       <p className="text-sm font-medium">{i.name}</p>

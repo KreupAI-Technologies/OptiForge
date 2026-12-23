@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
@@ -122,11 +123,11 @@ export default function SalesForecastPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
-      {error && (<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>)}
+    <div className="p-3">
+      {error && (<div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>)}
       {/* Period Selector */}
-      <div className="mb-3 bg-white rounded-lg border border-gray-200 p-3">
-        <div className="flex items-center space-x-4">
+      <div className="mb-2 bg-white rounded-lg border border-gray-200 p-3">
+        <div className="flex items-center space-x-3">
           <span className="text-sm font-medium text-gray-700">Forecast Period:</span>
           <div className="flex space-x-2">
             {['month', 'quarter', 'year'].map((period) => (
@@ -150,13 +151,13 @@ export default function SalesForecastPage() {
       </div>
 
       {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-green-600">Committed</p>
-            <CheckCircle className="h-5 w-5 text-green-600" />
+            <p className="text-sm font-medium text-gray-600">Committed</p>
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-green-900">
+          <p className="text-xl font-semibold text-gray-900">
             ${((Number(quarterlyStats.committed) || 0) / 1000).toFixed(0)}K
           </p>
           <div className="mt-2 flex items-center">
@@ -168,12 +169,12 @@ export default function SalesForecastPage() {
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-blue-600">Best Case</p>
-            <TrendingUp className="h-5 w-5 text-blue-600" />
+            <p className="text-sm font-medium text-gray-600">Best Case</p>
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-blue-900">
+          <p className="text-xl font-semibold text-gray-900">
             ${((Number(quarterlyStats.bestCase) || 0) / 1000).toFixed(0)}K
           </p>
           <div className="mt-2 flex items-center">
@@ -183,36 +184,36 @@ export default function SalesForecastPage() {
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-purple-600">Total Pipeline</p>
-            <Target className="h-5 w-5 text-purple-600" />
+            <p className="text-sm font-medium text-gray-600">Total Pipeline</p>
+            <Target className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-purple-900">
+          <p className="text-xl font-semibold text-gray-900">
             ${((Number(quarterlyStats.pipeline) || 0) / 1000).toFixed(0)}K
           </p>
-          <div className="mt-2 text-sm text-purple-700">
+          <div className="mt-2 text-sm text-gray-600">
             {(quarterlyStats.target ? (quarterlyStats.pipeline / quarterlyStats.target) * 100 : 0).toFixed(0)}% of target
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg p-3 border border-indigo-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-indigo-600">Target</p>
-            <Award className="h-5 w-5 text-indigo-600" />
+            <p className="text-sm font-medium text-gray-600">Target</p>
+            <Award className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-indigo-900">
+          <p className="text-xl font-semibold text-gray-900">
             ${((Number(quarterlyStats.target) || 0) / 1000).toFixed(0)}K
           </p>
-          <div className="mt-2 text-sm text-indigo-700">Q4 2025 Goal</div>
+          <div className="mt-2 text-sm text-gray-600">Q4 2025 Goal</div>
         </div>
 
-        <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-lg p-3 border border-emerald-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-emerald-600">Closed</p>
-            <DollarSign className="h-5 w-5 text-emerald-600" />
+            <p className="text-sm font-medium text-gray-600">Closed</p>
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-emerald-900">
+          <p className="text-xl font-semibold text-gray-900">
             ${((Number(quarterlyStats.closed) || 0) / 1000).toFixed(0)}K
           </p>
           <div className="mt-2 flex items-center">
@@ -224,13 +225,13 @@ export default function SalesForecastPage() {
       </div>
 
       {/* Forecast Confidence Indicator */}
-      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
-        <h2 className="text-lg font-bold text-gray-900 mb-2">Forecast Accuracy</h2>
-        <div className="grid grid-cols-3 gap-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <h2 className="text-base font-semibold text-gray-900 mb-2">Forecast Accuracy</h2>
+        <div className="grid grid-cols-3 gap-2">
           <div>
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-700">Committed (75%+ prob)</span>
-              <span className="text-sm font-bold text-green-700">
+              <span className="text-sm font-semibold text-green-700">
                 ${((Number(quarterlyStats.committed) || 0) / 1000).toFixed(0)}K
               </span>
             </div>
@@ -246,7 +247,7 @@ export default function SalesForecastPage() {
           <div>
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-700">Best Case (40%+ prob)</span>
-              <span className="text-sm font-bold text-blue-700">
+              <span className="text-sm font-semibold text-blue-700">
                 ${((Number(quarterlyStats.bestCase) || 0) / 1000).toFixed(0)}K
               </span>
             </div>
@@ -262,7 +263,7 @@ export default function SalesForecastPage() {
           <div>
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-700">Pipeline (All)</span>
-              <span className="text-sm font-bold text-purple-700">
+              <span className="text-sm font-semibold text-purple-700">
                 ${((Number(quarterlyStats.pipeline) || 0) / 1000).toFixed(0)}K
               </span>
             </div>
@@ -279,73 +280,73 @@ export default function SalesForecastPage() {
       </div>
 
       {/* Monthly Breakdown */}
-      <div className="bg-white rounded-lg border border-gray-200 mb-3 overflow-hidden">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-lg font-bold text-gray-900">Monthly Breakdown</h2>
+      <div className="bg-white rounded-lg border border-gray-200 mb-2 overflow-hidden">
+        <div className="p-3 border-b border-gray-200">
+          <h2 className="text-base font-semibold text-gray-900">Monthly Breakdown</h2>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50">
+          <DataGrid>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                <th>
                   Month
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                <th>
                   Target
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                <th>
                   Closed
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                <th>
                   Committed
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                <th>
                   Best Case
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                <th>
                   Pipeline
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                <th>
                   Opportunities
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                <th>
                   Attainment
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {forecastData.map((period, index) => {
                 const attainment = period.target ? ((period.committed + period.closed) / period.target) * 100 : 0;
                 return (
-                  <tr key={index} className="hover:bg-gray-50">
-                    <td className="px-3 py-2 font-semibold text-gray-900">{period.month}</td>
-                    <td className="px-3 py-2 text-gray-700">${((Number(period.target) || 0) / 1000).toFixed(0)}K</td>
-                    <td className="px-3 py-2">
+                  <tr key={index}>
+                    <td className="font-semibold text-gray-900">{period.month}</td>
+                    <td className="text-gray-700">${((Number(period.target) || 0) / 1000).toFixed(0)}K</td>
+                    <td>
                       <span className="font-semibold text-green-700">
                         ${((Number(period.closed) || 0) / 1000).toFixed(0)}K
                       </span>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <span className="font-semibold text-green-600">
                         ${((Number(period.committed) || 0) / 1000).toFixed(0)}K
                       </span>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <span className="font-semibold text-blue-600">
                         ${((Number(period.bestCase) || 0) / 1000).toFixed(0)}K
                       </span>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <span className="font-semibold text-purple-600">
                         ${((Number(period.pipeline) || 0) / 1000).toFixed(0)}K
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-center">
-                      <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-semibold">
+                    <td className="text-center">
+                      <span className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-semibold">
                         {period.opportunities}
                       </span>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="flex items-center space-x-2">
                         <div className="flex-1 bg-gray-200 rounded-full h-2 w-24">
                           <div
@@ -353,7 +354,7 @@ export default function SalesForecastPage() {
                             style={{ width: `${Math.min(attainment, 100)}%` }}
                           ></div>
                         </div>
-                        <span className={`text-sm font-bold ${getAttainmentColor(attainment)}`}>
+                        <span className={`font-semibold ${getAttainmentColor(attainment)}`}>
                           {attainment.toFixed(0)}%
                         </span>
                       </div>
@@ -362,90 +363,90 @@ export default function SalesForecastPage() {
                 );
               })}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Team Forecast */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-        <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+        <div className="p-3 border-b border-gray-200 flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-bold text-gray-900">Team Forecast</h2>
+            <h2 className="text-base font-semibold text-gray-900">Team Forecast</h2>
             <p className="text-sm text-gray-600 mt-1">Individual rep performance and projections</p>
           </div>
           <div className="text-right">
             <p className="text-sm text-gray-600">Team Avg Win Rate</p>
-            <p className="text-2xl font-bold text-blue-900">{Number(teamStats.avgWinRate ?? 0).toFixed(0)}%</p>
+            <p className="text-xl font-semibold text-blue-900">{Number(teamStats.avgWinRate ?? 0).toFixed(0)}%</p>
           </div>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50">
+          <DataGrid>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                <th>
                   Sales Rep
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                <th>
                   Quota
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                <th>
                   Committed
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                <th>
                   Best Case
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                <th>
                   Pipeline
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                <th>
                   Opportunities
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                <th>
                   Win Rate
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                <th>
                   Quota Attainment
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {teamForecast.map((member, index) => {
                 const attainment = member.quota ? (member.committed / member.quota) * 100 : 0;
                 return (
-                  <tr key={index} className="hover:bg-gray-50">
-                    <td className="px-3 py-2">
+                  <tr key={index}>
+                    <td>
                       <div className="flex items-center">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold mr-3">
+                        <div className="w-10 h-10 rounded-full flex items-center justify-center font-semibold mr-3 bg-primary-100 text-primary-800">
                           {(member.name ?? '').split(' ').map((n) => n[0]).join('')}
                         </div>
                         <span className="font-semibold text-gray-900">{member.name}</span>
                       </div>
                     </td>
-                    <td className="px-3 py-2 text-gray-700">${((Number(member.quota) || 0) / 1000).toFixed(0)}K</td>
-                    <td className="px-3 py-2">
+                    <td className="text-gray-700">${((Number(member.quota) || 0) / 1000).toFixed(0)}K</td>
+                    <td>
                       <span className="font-semibold text-green-600">
                         ${((Number(member.committed) || 0) / 1000).toFixed(0)}K
                       </span>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <span className="font-semibold text-blue-600">
                         ${((Number(member.bestCase) || 0) / 1000).toFixed(0)}K
                       </span>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <span className="font-semibold text-purple-600">
                         ${((Number(member.pipeline) || 0) / 1000).toFixed(0)}K
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-center">
-                      <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-semibold">
+                    <td className="text-center">
+                      <span className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-semibold">
                         {member.opportunities}
                       </span>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <span className="font-semibold text-gray-900">{member.winRate}%</span>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="flex items-center space-x-2">
                         <div className="flex-1 bg-gray-200 rounded-full h-2 w-24">
                           <div
@@ -453,7 +454,7 @@ export default function SalesForecastPage() {
                             style={{ width: `${Math.min(attainment, 100)}%` }}
                           ></div>
                         </div>
-                        <span className={`text-sm font-bold ${getAttainmentColor(attainment)}`}>
+                        <span className={`font-semibold ${getAttainmentColor(attainment)}`}>
                           {attainment.toFixed(0)}%
                         </span>
                         {attainment >= 100 ? (
@@ -467,7 +468,7 @@ export default function SalesForecastPage() {
                 );
               })}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
     </div>

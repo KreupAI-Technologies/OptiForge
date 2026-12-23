@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { procurementRFQService } from '@/services/procurement-rfq.service';
@@ -22,7 +24,6 @@ import {
   FileCheck,
   Building2,
   TrendingUp,
-  MessageSquare,
   Mail,
   Phone,
   Award,
@@ -390,7 +391,7 @@ export default function ViewRFQPage() {
   if (isLoading) {
     return (
       <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading RFQ…
         </div>
@@ -405,10 +406,10 @@ export default function ViewRFQPage() {
           onClick={() => router.push('/rfq')}
           className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" />
           <span className="font-medium">Back to RFQs</span>
         </button>
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
@@ -423,10 +424,10 @@ export default function ViewRFQPage() {
           onClick={() => router.push('/rfq')}
           className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" />
           <span className="font-medium">Back to RFQs</span>
         </button>
-        <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           RFQ not found.
         </div>
       </div>
@@ -434,36 +435,33 @@ export default function ViewRFQPage() {
   }
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={() => router.push('/rfq')}
           className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" />
           <span className="font-medium">Back to RFQs</span>
         </button>
 
         {/* RFQ Header Card */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <div className="flex items-start justify-between mb-3">
-            <div className="flex items-start space-x-4">
-              <div className="h-16 w-16 bg-gradient-to-br from-purple-500 to-blue-600 rounded-full flex items-center justify-center">
-                <FileCheck className="h-8 w-8 text-white" />
-              </div>
+          <div className="flex items-start justify-between mb-2">
+            <div className="flex items-start space-x-3">
               <div>
                 <div className="flex items-center space-x-3 mb-2">
-                  <h1 className="text-3xl font-bold text-gray-900">{rfq.rfqNumber}</h1>
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full border ${statusColors[rfq.status]}`}>
+                  <h1 className="text-xl font-semibold text-gray-900">{rfq.rfqNumber}</h1>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded border ${statusColors[rfq.status]}`}>
                     {(rfq.status ?? '').replace(/_/g, ' ').toUpperCase()}
                   </span>
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full ${categoryColors[rfq.category]}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${categoryColors[rfq.category]}`}>
                     {(rfq.category ?? '').replace(/_/g, ' ').toUpperCase()}
                   </span>
                 </div>
-                <p className="text-lg font-semibold text-gray-700 mb-2">{rfq.title}</p>
-                <div className="flex items-center space-x-4 text-sm text-gray-500">
+                <p className="text-base font-semibold text-gray-700 mb-2">{rfq.title}</p>
+                <div className="flex items-center space-x-3 text-sm text-gray-500">
                   <span className="flex items-center">
                     <Calendar className="h-4 w-4 mr-1" />
                     Issue Date: {rfq.issueDate}
@@ -481,88 +479,82 @@ export default function ViewRFQPage() {
 
             <div className="flex items-center space-x-2">
               {rfq.status === 'draft' && (
-                <button
+                <Button
                   onClick={() => router.push(`/rfq/edit/${rfqId}`)}
-                  className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                 >
-                  <Edit className="h-4 w-4" />
+                  <Edit />
                   <span>Edit</span>
-                </button>
+                </Button>
               )}
               {rfq.status === 'draft' && (
-                <button
+                <Button
                   onClick={handleIssue}
                   disabled={busy}
-                  className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
                 >
-                  <Send className="h-4 w-4" />
+                  <Send />
                   <span>Issue RFQ</span>
-                </button>
+                </Button>
               )}
               {rfq.status === 'quotes_received' && (
-                <button
+                <Button
                   onClick={() => router.push(`/procurement/rfq/${rfqId}/compare`)}
-                  className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
                 >
-                  <CheckCircle className="h-4 w-4" />
+                  <CheckCircle />
                   <span>Evaluate</span>
-                </button>
+                </Button>
               )}
               {(rfq.status === 'quotes_received' || rfq.status === 'evaluated') && (
-                <button
+                <Button
                   onClick={() => router.push(`/procurement/rfq/${rfqId}/compare`)}
-                  className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
                 >
-                  <Award className="h-4 w-4" />
+                  <Award />
                   <span>Award to Vendor</span>
-                </button>
+                </Button>
               )}
               {rfq.status === 'awarded' && !rfq.convertedToPOId && (
-                <button
+                <Button
                   onClick={handleCreatePO}
                   disabled={busy}
-                  className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
                 >
-                  <ShoppingBag className="h-4 w-4" />
+                  <ShoppingBag />
                   <span>Create PO</span>
-                </button>
+                </Button>
               )}
               {rfq.convertedToPOId && (
-                <button
+                <Button
                   onClick={() => router.push(`/procurement/purchase-orders/view/${rfq.convertedToPOId}`)}
-                  className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                 >
-                  <ShoppingBag className="h-4 w-4" />
+                  <ShoppingBag />
                   <span>View {rfq.convertedToPONumber}</span>
-                </button>
+                </Button>
               )}
               {rfq.status !== 'awarded' && rfq.status !== 'cancelled' && (
-                <button
+                <Button
+                  variant="outline"
                   onClick={handleCancelRFQ}
                   disabled={busy}
-                  className="flex items-center space-x-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors disabled:opacity-50"
                 >
-                  <Ban className="h-4 w-4" />
+                  <Ban />
                   <span>Cancel</span>
-                </button>
+                </Button>
               )}
             </div>
           </div>
 
           {actionError && (
-            <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+            <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
               <AlertCircle className="h-4 w-4" />
               {actionError}
             </div>
           )}
           {notice && (
-            <div className="mb-3 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-700">
+            <div className="mb-2 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
               <CheckCircle className="h-4 w-4" />
               {notice}
             </div>
           )}
           {rfq.awardedVendorName && (
-            <p className="mb-3 text-sm text-gray-700">
+            <p className="mb-2 text-sm text-gray-700">
               Awarded to <span className="font-semibold">{rfq.awardedVendorName}</span>
               {rfq.convertedToPONumber ? ` - purchase order ${rfq.convertedToPONumber}` : ''}
             </p>
@@ -570,52 +562,52 @@ export default function ViewRFQPage() {
 
           {/* Quick Stats */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center space-x-2 mb-2">
-                <Building2 className="h-5 w-5 text-blue-600" />
-                <p className="text-xs font-medium text-blue-600 uppercase">Vendors Invited</p>
+                <Building2 className="h-4 w-4 text-gray-400" />
+                <p className="text-xs font-medium text-gray-600">Vendors Invited</p>
               </div>
-              <p className="text-2xl font-bold text-blue-900">{rfq.vendorsInvited}</p>
-              <p className="text-xs text-blue-600 mt-1">Suppliers contacted</p>
+              <p className="text-xl font-semibold text-gray-900">{rfq.vendorsInvited}</p>
+              <p className="text-xs text-gray-600 mt-1">Suppliers contacted</p>
             </div>
 
-            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center space-x-2 mb-2">
-                <CheckCircle className="h-5 w-5 text-green-600" />
-                <p className="text-xs font-medium text-green-600 uppercase">Quotes Received</p>
+                <CheckCircle className="h-4 w-4 text-gray-400" />
+                <p className="text-xs font-medium text-gray-600">Quotes Received</p>
               </div>
-              <p className="text-2xl font-bold text-green-900">{rfq.quotesReceived}</p>
-              <p className="text-xs text-green-600 mt-1">Responses received</p>
+              <p className="text-xl font-semibold text-gray-900">{rfq.quotesReceived}</p>
+              <p className="text-xs text-gray-600 mt-1">Responses received</p>
             </div>
 
-            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center space-x-2 mb-2">
-                <DollarSign className="h-5 w-5 text-purple-600" />
-                <p className="text-xs font-medium text-purple-600 uppercase">Lowest Quote</p>
+                <DollarSign className="h-4 w-4 text-gray-400" />
+                <p className="text-xs font-medium text-gray-600">Lowest Quote</p>
               </div>
-              <p className="text-2xl font-bold text-purple-900">{formatCurrency(rfq.lowestQuote)}</p>
-              <p className="text-xs text-purple-600 mt-1">Best price received</p>
+              <p className="text-xl font-semibold text-gray-900">{formatCurrency(rfq.lowestQuote)}</p>
+              <p className="text-xs text-gray-600 mt-1">Best price received</p>
             </div>
 
-            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center space-x-2 mb-2">
-                <Clock className="h-5 w-5 text-orange-600" />
-                <p className="text-xs font-medium text-orange-600 uppercase">Closing Date</p>
+                <Clock className="h-4 w-4 text-gray-400" />
+                <p className="text-xs font-medium text-gray-600">Closing Date</p>
               </div>
-              <p className="text-2xl font-bold text-orange-900">{rfq.closingDate}</p>
-              <p className="text-xs text-orange-600 mt-1">{rfq.daysRemaining} days remaining</p>
+              <p className="text-xl font-semibold text-gray-900">{rfq.closingDate}</p>
+              <p className="text-xs text-gray-600 mt-1">{rfq.daysRemaining} days remaining</p>
             </div>
           </div>
 
           {/* Progress Tracker */}
-          <div className="mt-6 bg-gray-50 rounded-lg p-3 border border-gray-200">
-            <h3 className="text-sm font-semibold text-gray-700 mb-3">RFQ Process</h3>
+          <div className="mt-3 bg-gray-50 rounded-lg p-3 border border-gray-200">
+            <h3 className="text-sm font-semibold text-gray-700 mb-2">RFQ Process</h3>
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
                 <div className={`h-10 w-10 rounded-full flex items-center justify-center ${
                   rfq.status !== 'draft' ? 'bg-green-500' : 'bg-gray-300'
                 }`}>
-                  <FileText className="h-5 w-5 text-white" />
+                  <FileText className="h-4 w-4 text-white" />
                 </div>
                 <div>
                   <p className="text-xs font-semibold text-gray-700">Draft</p>
@@ -629,7 +621,7 @@ export default function ViewRFQPage() {
                   rfq.status === 'issued' || rfq.status === 'quotes_received' || rfq.status === 'evaluated' || rfq.status === 'awarded'
                     ? 'bg-blue-500' : 'bg-gray-300'
                 }`}>
-                  <Send className="h-5 w-5 text-white" />
+                  <Send className="h-4 w-4 text-white" />
                 </div>
                 <div>
                   <p className="text-xs font-semibold text-gray-700">Issued</p>
@@ -645,7 +637,7 @@ export default function ViewRFQPage() {
                   rfq.status === 'quotes_received' || rfq.status === 'evaluated' || rfq.status === 'awarded'
                     ? 'bg-yellow-500' : 'bg-gray-300'
                 }`}>
-                  <Package className="h-5 w-5 text-white" />
+                  <Package className="h-4 w-4 text-white" />
                 </div>
                 <div>
                   <p className="text-xs font-semibold text-gray-700">Quotes Received</p>
@@ -660,7 +652,7 @@ export default function ViewRFQPage() {
                 <div className={`h-10 w-10 rounded-full flex items-center justify-center ${
                   rfq.status === 'evaluated' || rfq.status === 'awarded' ? 'bg-purple-500' : 'bg-gray-300'
                 }`}>
-                  <BarChart3 className="h-5 w-5 text-white" />
+                  <BarChart3 className="h-4 w-4 text-white" />
                 </div>
                 <div>
                   <p className="text-xs font-semibold text-gray-700">Evaluated</p>
@@ -673,7 +665,7 @@ export default function ViewRFQPage() {
                 <div className={`h-10 w-10 rounded-full flex items-center justify-center ${
                   rfq.status === 'awarded' ? 'bg-green-500' : 'bg-gray-300'
                 }`}>
-                  <Award className="h-5 w-5 text-white" />
+                  <Award className="h-4 w-4 text-white" />
                 </div>
                 <div>
                   <p className="text-xs font-semibold text-gray-700">Awarded</p>
@@ -685,9 +677,9 @@ export default function ViewRFQPage() {
       </div>
 
       {/* Tabs */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="border-b border-gray-200 bg-white rounded-t-lg">
-          <nav className="flex space-x-8 px-6">
+          <nav className="flex space-x-3 px-3">
             {tabs.map((tab) => {
               const TabIcon = tab.icon;
               return (
@@ -700,7 +692,7 @@ export default function ViewRFQPage() {
                       : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                   }`}
                 >
-                  <TabIcon className="h-5 w-5" />
+                  <TabIcon className="h-4 w-4" />
                   <span>{tab.name}</span>
                 </button>
               );
@@ -713,40 +705,39 @@ export default function ViewRFQPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         {/* Overview Tab */}
         {activeTab === 'overview' && (
-          <div className="space-y-3">
-            <h2 className="text-2xl font-bold text-gray-900 mb-3">RFQ Overview</h2>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div className="space-y-2">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">RFQ Overview</h2>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
               {/* RFQ Details */}
               <div className="border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <FileText className="h-5 w-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   RFQ Details
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">RFQ Number</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">RFQ Number</p>
                     <p className="text-sm font-semibold text-gray-900">{rfq.rfqNumber}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Title</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Title</p>
                     <p className="text-sm text-gray-900">{rfq.title}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Category</p>
-                    <span className={`px-3 py-1 text-sm font-semibold rounded-full ${categoryColors[rfq.category]}`}>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Category</p>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${categoryColors[rfq.category]}`}>
                       {(rfq.category ?? '').replace(/_/g, ' ').toUpperCase()}
                     </span>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Issue Date</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Issue Date</p>
                     <p className="text-sm text-gray-900">{rfq.issueDate}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Closing Date</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Closing Date</p>
                     <p className="text-sm font-semibold text-orange-600">{rfq.closingDate}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Validity Period</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Validity Period</p>
                     <p className="text-sm text-gray-900">{rfq.validityPeriod} days</p>
                   </div>
                 </div>
@@ -754,13 +745,13 @@ export default function ViewRFQPage() {
 
               {/* Linked Documents */}
               <div className="border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <FileCheck className="h-5 w-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
+                  <FileCheck className="h-4 w-4 mr-2 text-blue-600" />
                   Linked Documents
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Linked Purchase Requisition</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Linked Purchase Requisition</p>
                     {rfq.linkedPR ? (
                       <button
                         onClick={() => router.push(`/procurement/requisitions/view/${rfq.linkedPR}`)}
@@ -773,15 +764,15 @@ export default function ViewRFQPage() {
                     )}
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Created By</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Created By</p>
                     <p className="text-sm text-gray-900">{rfq.createdBy}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Created At</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Created At</p>
                     <p className="text-sm text-gray-900">{rfq.createdAt}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Last Updated</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Last Updated</p>
                     <p className="text-sm text-gray-900">{rfq.updatedAt}</p>
                   </div>
                 </div>
@@ -789,59 +780,57 @@ export default function ViewRFQPage() {
 
               {/* Item Specifications */}
               <div className="md:col-span-2 border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <Package className="h-5 w-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Item Specifications ({(rfq.items ?? []).length})
                 </h3>
                 <div className="overflow-x-auto">
-                  <table className="w-full">
+                  <DataGrid>
                     <thead>
-                      <tr className="border-b border-gray-300 bg-gray-50">
-                        <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Item Code</th>
-                        <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Description</th>
-                        <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Specifications</th>
-                        <th className="px-4 py-3 text-right text-xs font-bold text-gray-700 uppercase">Quantity</th>
-                        <th className="px-4 py-3 text-right text-xs font-bold text-gray-700 uppercase">Target Price</th>
+                      <tr className="bg-gray-50">
+                        <th>Item Code</th>
+                        <th>Description</th>
+                        <th>Specifications</th>
+                        <th className="text-right">Quantity</th>
+                        <th className="text-right">Target Price</th>
                       </tr>
                     </thead>
                     <tbody>
                       {(rfq.items ?? []).map((item, index) => (
                         <tr key={item.id} className={`border-b border-gray-200 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
-                          <td className="px-4 py-3 text-sm font-medium text-blue-600">{item.itemCode}</td>
-                          <td className="px-4 py-3 text-sm text-gray-900 font-semibold">{item.description}</td>
-                          <td className="px-4 py-3 text-xs text-gray-600 max-w-xs">{item.specifications}</td>
-                          <td className="px-4 py-3 text-sm text-right font-semibold text-gray-900">
+                          <td className="font-medium text-blue-600">{item.itemCode}</td>
+                          <td className="text-gray-900 font-semibold">{item.description}</td>
+                          <td className="text-gray-600 max-w-xs">{item.specifications}</td>
+                          <td className="text-right font-semibold text-gray-900">
                             {item.quantity} {item.unit}
                           </td>
-                          <td className="px-4 py-3 text-sm text-right text-gray-900">{formatCurrency(item.targetPrice)}</td>
+                          <td className="text-right text-gray-900">{formatCurrency(item.targetPrice)}</td>
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </DataGrid>
                 </div>
               </div>
 
               {/* Commercial Terms */}
               <div className="border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <DollarSign className="h-5 w-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Commercial Terms
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Payment Terms</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Payment Terms</p>
                     <p className="text-sm text-gray-900">{rfq.commercialTerms.paymentTerms}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Delivery Terms</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Delivery Terms</p>
                     <p className="text-sm text-gray-900">{rfq.commercialTerms.deliveryTerms}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Incoterms</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Incoterms</p>
                     <p className="text-sm font-semibold text-gray-900">{rfq.commercialTerms.incoterms}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Inspection</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Inspection</p>
                     <p className="text-sm text-gray-900">{rfq.commercialTerms.inspectionRequirements}</p>
                   </div>
                 </div>
@@ -849,15 +838,14 @@ export default function ViewRFQPage() {
 
               {/* Evaluation Criteria */}
               <div className="border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <BarChart3 className="h-5 w-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Evaluation Criteria (Weighted)
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div>
                     <div className="flex items-center justify-between mb-1">
                       <p className="text-sm font-medium text-gray-700">Price</p>
-                      <p className="text-sm font-bold text-blue-600">{rfq.evaluationCriteria.price}%</p>
+                      <p className="text-sm font-semibold text-blue-600">{rfq.evaluationCriteria.price}%</p>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">
                       <div className="bg-blue-500 h-2 rounded-full" style={{ width: `${rfq.evaluationCriteria.price}%` }}></div>
@@ -866,7 +854,7 @@ export default function ViewRFQPage() {
                   <div>
                     <div className="flex items-center justify-between mb-1">
                       <p className="text-sm font-medium text-gray-700">Quality</p>
-                      <p className="text-sm font-bold text-green-600">{rfq.evaluationCriteria.quality}%</p>
+                      <p className="text-sm font-semibold text-green-600">{rfq.evaluationCriteria.quality}%</p>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">
                       <div className="bg-green-500 h-2 rounded-full" style={{ width: `${rfq.evaluationCriteria.quality}%` }}></div>
@@ -875,7 +863,7 @@ export default function ViewRFQPage() {
                   <div>
                     <div className="flex items-center justify-between mb-1">
                       <p className="text-sm font-medium text-gray-700">Delivery Time</p>
-                      <p className="text-sm font-bold text-orange-600">{rfq.evaluationCriteria.deliveryTime}%</p>
+                      <p className="text-sm font-semibold text-orange-600">{rfq.evaluationCriteria.deliveryTime}%</p>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">
                       <div className="bg-orange-500 h-2 rounded-full" style={{ width: `${rfq.evaluationCriteria.deliveryTime}%` }}></div>
@@ -884,7 +872,7 @@ export default function ViewRFQPage() {
                   <div>
                     <div className="flex items-center justify-between mb-1">
                       <p className="text-sm font-medium text-gray-700">Payment Terms</p>
-                      <p className="text-sm font-bold text-purple-600">{rfq.evaluationCriteria.paymentTerms}%</p>
+                      <p className="text-sm font-semibold text-purple-600">{rfq.evaluationCriteria.paymentTerms}%</p>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">
                       <div className="bg-purple-500 h-2 rounded-full" style={{ width: `${rfq.evaluationCriteria.paymentTerms}%` }}></div>
@@ -895,15 +883,14 @@ export default function ViewRFQPage() {
 
               {/* Vendors Invited */}
               <div className="md:col-span-2 border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <Building2 className="h-5 w-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Vendors Invited ({(rfq.vendors ?? []).length})
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                   {(rfq.vendors ?? []).map((vendor) => (
                     <div key={vendor.id} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
                       <div className="flex items-start justify-between mb-2">
-                        <h4 className="text-sm font-bold text-gray-900">{vendor.vendorName}</h4>
+                        <h4 className="text-sm font-semibold text-gray-900">{vendor.vendorName}</h4>
                         <span className={`px-2 py-1 text-xs font-semibold rounded ${vendorStatusColors[vendor.status]}`}>
                           {(vendor.status ?? '').toUpperCase()}
                         </span>
@@ -931,8 +918,7 @@ export default function ViewRFQPage() {
 
               {/* Terms & Conditions */}
               <div className="md:col-span-2 border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <FileText className="h-5 w-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Terms & Conditions
                 </h3>
                 <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
@@ -942,8 +928,7 @@ export default function ViewRFQPage() {
 
               {/* Notes to Vendors */}
               <div className="md:col-span-2 border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <MessageSquare className="h-5 w-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Notes to Vendors
                 </h3>
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
@@ -957,86 +942,87 @@ export default function ViewRFQPage() {
         {/* Vendor Quotes Tab */}
         {activeTab === 'quotes' && (
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xl font-bold text-gray-900">Vendor Quotes ({rfq.quotesReceived}/{rfq.vendorsInvited})</h3>
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-sm font-semibold text-gray-900">Vendor Quotes ({rfq.quotesReceived}/{rfq.vendorsInvited})</h3>
             </div>
 
             {(rfq.status === 'issued' || rfq.status === 'quotes_received' || rfq.status === 'evaluated') && (
-              <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 p-3">
+              <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 p-3">
                 <p className="mb-2 text-sm font-semibold text-gray-800">Record a vendor&apos;s quote</p>
                 <div className="flex flex-wrap gap-2">
                   {(rfq.vendors ?? []).map((vendor) => (
-                    <button
+                    <Button
+                      variant="outline"
+                      size="sm"
                       key={vendor.vendorId}
                       onClick={() => setQuoteVendor(vendor)}
-                      className="rounded-lg border border-blue-300 bg-white px-3 py-1.5 text-sm text-blue-700 hover:bg-blue-100"
                     >
                       {vendor.status === 'submitted' ? 'Revise' : 'Enter'} quote: {vendor.vendorName}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
             )}
 
-            <div className="space-y-3">
+            <div className="space-y-2">
               {(rfq.vendors ?? []).filter(v => v.status === 'submitted').map((vendor) => (
                 <div key={vendor.id} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
                   <div className="flex items-start justify-between mb-2">
                     <div>
-                      <h4 className="text-lg font-bold text-gray-900">{vendor.vendorName}</h4>
+                      <h4 className="text-sm font-semibold text-gray-900">{vendor.vendorName}</h4>
                       <p className="text-sm text-gray-600">{vendor.contactPerson} • {vendor.email} • {vendor.phone}</p>
                       <p className="text-xs text-gray-500 mt-1">Submitted: {vendor.submittedDate}</p>
                     </div>
                     <div className="text-right">
                       <p className="text-sm text-gray-600">Total Quote</p>
-                      <p className="text-2xl font-bold text-green-600">{formatCurrency(vendor.totalAmount)}</p>
+                      <p className="text-xl font-semibold text-green-600">{formatCurrency(vendor.totalAmount)}</p>
                     </div>
                   </div>
 
                   {/* Quote Items */}
                   <div className="mb-2">
-                    <h5 className="text-sm font-bold text-gray-900 mb-2">Line Items</h5>
+                    <h5 className="text-sm font-semibold text-gray-900 mb-2">Line Items</h5>
                     <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
+                      <DataGrid>
                         <thead>
-                          <tr className="border-b border-gray-300 bg-white">
-                            <th className="px-3 py-2 text-left text-xs font-bold text-gray-700">Item</th>
-                            <th className="px-3 py-2 text-right text-xs font-bold text-gray-700">Unit Price</th>
-                            <th className="px-3 py-2 text-right text-xs font-bold text-gray-700">Total</th>
-                            <th className="px-3 py-2 text-left text-xs font-bold text-gray-700">Delivery</th>
-                            <th className="px-3 py-2 text-left text-xs font-bold text-gray-700">Remarks</th>
+                          <tr>
+                            <th>Item</th>
+                            <th className="text-right">Unit Price</th>
+                            <th className="text-right">Total</th>
+                            <th>Delivery</th>
+                            <th>Remarks</th>
                           </tr>
                         </thead>
                         <tbody>
                           {(vendor.items ?? []).map((item, index) => {
                             const rfqItem = (rfq.items ?? []).find(i => i.id === item.itemId);
                             return (
-                              <tr key={index} className="border-b border-gray-200">
-                                <td className="px-3 py-2">{rfqItem?.itemCode} - {rfqItem?.description}</td>
-                                <td className="px-3 py-2 text-right font-semibold">{formatCurrency(item.unitPrice)}</td>
-                                <td className="px-3 py-2 text-right font-bold text-green-600">{formatCurrency(item.total)}</td>
-                                <td className="px-3 py-2 text-xs">{item.deliveryTime}</td>
-                                <td className="px-3 py-2 text-xs">{item.remarks}</td>
+                              <tr key={index}>
+                                <td>{rfqItem?.itemCode} - {rfqItem?.description}</td>
+                                <td className="text-right font-semibold">{formatCurrency(item.unitPrice)}</td>
+                                <td className="text-right font-semibold text-green-600">{formatCurrency(item.total)}</td>
+                                <td>{item.deliveryTime}</td>
+                                <td>{item.remarks}</td>
                               </tr>
                             );
                           })}
                         </tbody>
-                      </table>
+                      </DataGrid>
                     </div>
                   </div>
 
                   {/* Terms */}
                   <div className="grid grid-cols-3 gap-2 mb-2">
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Payment Terms</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Payment Terms</p>
                       <p className="text-sm text-gray-900">{vendor.paymentTerms}</p>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Delivery Terms</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Delivery Terms</p>
                       <p className="text-sm text-gray-900">{vendor.deliveryTerms}</p>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Validity</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Validity</p>
                       <p className="text-sm text-gray-900">{vendor.validity}</p>
                     </div>
                   </div>
@@ -1057,25 +1043,24 @@ export default function ViewRFQPage() {
         {/* Comparison Tab */}
         {activeTab === 'comparison' && (
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xl font-bold text-gray-900">Quote Comparison</h3>
-              <button
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-sm font-semibold text-gray-900">Quote Comparison</h3>
+              <Button
                 onClick={handleExportComparison}
-                className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
-                <Filter className="h-4 w-4" />
+                <Filter />
                 <span>Export Comparison</span>
-              </button>
+              </Button>
             </div>
 
             {/* Side-by-side Comparison */}
-            <div className="overflow-x-auto mb-8">
-              <table className="w-full">
+            <div className="overflow-x-auto mb-2">
+              <DataGrid>
                 <thead>
-                  <tr className="border-b-2 border-gray-300 bg-gray-50">
-                    <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase sticky left-0 bg-gray-50">Item</th>
+                  <tr className="border-b-2 bg-gray-50">
+                    <th className="sticky left-0">Item</th>
                     {(rfq.vendors ?? []).filter(v => v.status === 'submitted').map((vendor) => (
-                      <th key={vendor.id} className="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">
+                      <th key={vendor.id} className="text-center">
                         {vendor.vendorName}
                       </th>
                     ))}
@@ -1084,7 +1069,7 @@ export default function ViewRFQPage() {
                 <tbody>
                   {(rfq.items ?? []).map((item, index) => (
                     <tr key={item.id} className={`border-b border-gray-200 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
-                      <td className="px-4 py-3 text-sm font-semibold text-gray-900 sticky left-0 bg-inherit">
+                      <td className="font-semibold text-gray-900 sticky left-0 bg-inherit">
                         {item.itemCode}<br />
                         <span className="text-xs text-gray-600">{item.description}</span>
                       </td>
@@ -1097,7 +1082,7 @@ export default function ViewRFQPage() {
 
                         return (
                           <td key={vendor.id} className={`px-4 py-3 text-center ${isLowest ? 'bg-green-50' : ''}`}>
-                            <p className={`text-sm font-bold ${isLowest ? 'text-green-700' : 'text-gray-900'}`}>
+                            <p className={`font-semibold ${isLowest ? 'text-green-700' : 'text-gray-900'}`}>
                               {vendorItem ? formatCurrency(vendorItem.unitPrice) : 'N/A'}
                             </p>
                             <p className="text-xs text-gray-600">{vendorItem?.deliveryTime || '-'}</p>
@@ -1106,13 +1091,13 @@ export default function ViewRFQPage() {
                       })}
                     </tr>
                   ))}
-                  <tr className="border-t-2 border-gray-300 bg-gray-50 font-bold">
-                    <td className="px-4 py-4 text-sm text-gray-900 uppercase sticky left-0 bg-gray-50">Total</td>
+                  <tr className="border-t-2 bg-gray-50 font-semibold">
+                    <td className="text-gray-900 sticky left-0 bg-gray-50">Total</td>
                     {(rfq.vendors ?? []).filter(v => v.status === 'submitted').map((vendor) => {
                       const isLowest = vendor.totalAmount === getLowestQuoteVendor().totalAmount;
                       return (
                         <td key={vendor.id} className={`px-4 py-4 text-center ${isLowest ? 'bg-green-100' : ''}`}>
-                          <p className={`text-lg font-bold ${isLowest ? 'text-green-700' : 'text-gray-900'}`}>
+                          <p className={`text-base font-semibold ${isLowest ? 'text-green-700' : 'text-gray-900'}`}>
                             {formatCurrency(vendor.totalAmount)}
                           </p>
                           {isLowest && (
@@ -1123,45 +1108,44 @@ export default function ViewRFQPage() {
                     })}
                   </tr>
                   <tr className="bg-gray-50">
-                    <td className="px-4 py-3 text-sm font-semibold text-gray-900 sticky left-0 bg-gray-50">Evaluation Score</td>
+                    <td className="font-semibold text-gray-900 sticky left-0 bg-gray-50">Evaluation Score</td>
                     {(rfq.vendors ?? []).filter(v => v.status === 'submitted').map((vendor) => (
-                      <td key={vendor.id} className="px-4 py-3 text-center">
-                        <p className="text-lg font-bold text-blue-600">{calculateScore(vendor)}</p>
+                      <td key={vendor.id} className="text-center">
+                        <p className="text-base font-semibold text-blue-600">{calculateScore(vendor)}</p>
                         <p className="text-xs text-gray-600">out of 100</p>
                       </td>
                     ))}
                   </tr>
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
 
             {/* Winner Recommendation */}
             {getLowestQuoteVendor() && (
-            <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center space-x-3 mb-2">
-                <Award className="h-8 w-8 text-green-600" />
+                <Award className="h-4 w-4 text-gray-400" />
                 <div>
-                  <h4 className="text-lg font-bold text-gray-900">Recommended Vendor</h4>
+                  <h4 className="text-sm font-semibold text-gray-900">Recommended Vendor</h4>
                   <p className="text-sm text-gray-600">Based on evaluation criteria</p>
                 </div>
               </div>
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-2xl font-bold text-green-700">{getLowestQuoteVendor().vendorName}</p>
+                  <p className="text-xl font-semibold text-gray-900">{getLowestQuoteVendor().vendorName}</p>
                   <p className="text-sm text-gray-700 mt-1">
-                    Total Quote: <span className="font-bold">{formatCurrency(getLowestQuoteVendor().totalAmount)}</span> |
-                    Score: <span className="font-bold">{calculateScore(getLowestQuoteVendor())}/100</span>
+                    Total Quote: <span className="font-semibold">{formatCurrency(getLowestQuoteVendor().totalAmount)}</span> |
+                    Score: <span className="font-semibold">{calculateScore(getLowestQuoteVendor())}/100</span>
                   </p>
                 </div>
                 {(rfq.status === 'quotes_received' || rfq.status === 'evaluated') && (
-                  <button
+                  <Button
                     onClick={() => handleAward(getLowestQuoteVendor())}
                     disabled={busy}
-                    className="flex items-center space-x-2 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold disabled:opacity-50"
                   >
-                    <Award className="h-5 w-5" />
+                    <Award />
                     <span>Award Contract</span>
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -1268,54 +1252,54 @@ function RecordQuoteModal({
     setPrices((prev) => ({ ...prev, [id]: { ...prev[id], [field]: value } }));
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <form onSubmit={handleSubmit} className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-lg bg-white p-4 shadow-xl">
-        <h3 className="mb-1 text-lg font-bold text-gray-900">Quote from {vendor.vendorName}</h3>
-        <p className="mb-3 text-sm text-gray-600">Leave a price empty for items the vendor did not quote.</p>
-        <table className="mb-3 w-full text-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+      <form onSubmit={handleSubmit} className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-lg bg-white p-3">
+        <h3 className="mb-1 text-sm font-semibold text-gray-900">Quote from {vendor.vendorName}</h3>
+        <p className="mb-2 text-sm text-gray-600">Leave a price empty for items the vendor did not quote.</p>
+        <table className="of-table mb-3">
           <thead>
-            <tr className="border-b bg-gray-50 text-left text-xs uppercase text-gray-600">
-              <th className="px-2 py-2">Item</th>
-              <th className="px-2 py-2">Qty</th>
-              <th className="px-2 py-2">Unit price</th>
-              <th className="px-2 py-2">Lead time (days)</th>
-              <th className="px-2 py-2">Remarks</th>
+            <tr className="bg-gray-50 text-gray-600">
+              <th>Item</th>
+              <th>Qty</th>
+              <th>Unit price</th>
+              <th>Lead time (days)</th>
+              <th>Remarks</th>
             </tr>
           </thead>
           <tbody>
             {items.map((item) => (
-              <tr key={item.id} className="border-b">
-                <td className="px-2 py-2">
+              <tr key={item.id}>
+                <td>
                   <div className="font-medium">{item.itemCode}</div>
                   <div className="text-xs text-gray-500">{item.description}</div>
                 </td>
-                <td className="px-2 py-2">
+                <td>
                   {item.quantity} {item.unit}
                 </td>
-                <td className="px-2 py-2">
+                <td>
                   <input
                     type="number"
                     min="0"
                     step="0.01"
                     value={prices[item.id]?.unitPrice ?? ''}
                     onChange={(e) => set(item.id, 'unitPrice', e.target.value)}
-                    className="w-28 rounded border px-2 py-1"
+                    className="h-8 w-28 rounded border border-gray-300 px-2 text-sm"
                   />
                 </td>
-                <td className="px-2 py-2">
+                <td>
                   <input
                     type="number"
                     min="0"
                     value={prices[item.id]?.leadTimeDays ?? ''}
                     onChange={(e) => set(item.id, 'leadTimeDays', e.target.value)}
-                    className="w-20 rounded border px-2 py-1"
+                    className="h-8 w-20 rounded border border-gray-300 px-2 text-sm"
                   />
                 </td>
-                <td className="px-2 py-2">
+                <td>
                   <input
                     value={prices[item.id]?.remarks ?? ''}
                     onChange={(e) => set(item.id, 'remarks', e.target.value)}
-                    className="w-full rounded border px-2 py-1"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </td>
               </tr>
@@ -1325,33 +1309,33 @@ function RecordQuoteModal({
         <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-5">
           <label className="text-xs text-gray-600">
             Discount %
-            <input type="number" min="0" max="100" value={discount} onChange={(e) => setDiscount(e.target.value)} className="mt-1 w-full rounded border px-2 py-1 text-sm" />
+            <input type="number" min="0" max="100" value={discount} onChange={(e) => setDiscount(e.target.value)} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
           </label>
           <label className="text-xs text-gray-600">
             Tax amount
-            <input type="number" min="0" value={tax} onChange={(e) => setTax(e.target.value)} className="mt-1 w-full rounded border px-2 py-1 text-sm" />
+            <input type="number" min="0" value={tax} onChange={(e) => setTax(e.target.value)} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
           </label>
           <label className="text-xs text-gray-600">
             Shipping
-            <input type="number" min="0" value={shipping} onChange={(e) => setShipping(e.target.value)} className="mt-1 w-full rounded border px-2 py-1 text-sm" />
+            <input type="number" min="0" value={shipping} onChange={(e) => setShipping(e.target.value)} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
           </label>
           <label className="text-xs text-gray-600">
             Payment terms
-            <input value={paymentTerms} onChange={(e) => setPaymentTerms(e.target.value)} className="mt-1 w-full rounded border px-2 py-1 text-sm" />
+            <input value={paymentTerms} onChange={(e) => setPaymentTerms(e.target.value)} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
           </label>
           <label className="text-xs text-gray-600">
             Delivery terms
-            <input value={deliveryTerms} onChange={(e) => setDeliveryTerms(e.target.value)} className="mt-1 w-full rounded border px-2 py-1 text-sm" />
+            <input value={deliveryTerms} onChange={(e) => setDeliveryTerms(e.target.value)} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
           </label>
         </div>
         {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-lg border px-4 py-2 text-sm">
+          <Button variant="outline" type="button" onClick={onClose}>
             Close
-          </button>
-          <button type="submit" disabled={busy} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white disabled:opacity-50">
+          </Button>
+          <Button type="submit" disabled={busy}>
             Save quote
-          </button>
+          </Button>
         </div>
       </form>
     </div>

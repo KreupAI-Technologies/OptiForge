@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { FileText, Eye, Plus, X } from 'lucide-react'
@@ -13,7 +14,7 @@ import { Shell, inputCls, money, day } from '@/components/cpq/CpqUi'
 
 export default function CPQContractsGeneratePage() {
   return (
-    <Suspense fallback={<div className="p-4 text-sm text-gray-500">Loading…</div>}>
+    <Suspense fallback={<div className="p-3 text-sm text-gray-500">Loading…</div>}>
       <Generator />
     </Suspense>
   )
@@ -123,22 +124,22 @@ function Generator() {
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }))
 
   return (
-    <div className="w-full h-full px-4 py-2">
-      <div className="mb-3 flex justify-between items-center">
+    <div className="w-full h-full px-3 py-2">
+      <div className="mb-2 flex justify-between items-center">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Generate Contract</h2>
+          <h2 className="text-base font-semibold text-gray-900">Generate Contract</h2>
           <p className="text-sm text-gray-600 mt-1">Creates a draft contract; submit it for approval from the contract page</p>
         </div>
         <div className="flex items-center gap-3">
-          <button onClick={() => setPreview(true)} className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-            <Eye className="h-4 w-4" /> Preview
-          </button>
-          <button onClick={generate} disabled={busy} className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50">
-            <FileText className="h-4 w-4" /> {busy ? 'Creating…' : 'Create draft contract'}
-          </button>
+          <Button variant="outline" onClick={() => setPreview(true)}>
+            <Eye /> Preview
+          </Button>
+          <Button onClick={generate} disabled={busy}>
+            <FileText /> {busy ? 'Creating…' : 'Create draft contract'}
+          </Button>
         </div>
       </div>
-      {error && <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>}
+      {error && <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <div className="lg:col-span-2 space-y-3">
@@ -198,7 +199,7 @@ function Generator() {
             {signatories.map((s, i) => (
               <div key={i} className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-2">
                 {(['name', 'email', 'title', 'organization'] as const).map((k) => (
-                  <input key={k} placeholder={k} className="border rounded px-2 py-1 text-sm" value={s[k]} onChange={(e) => setSignatories((all) => all.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))} />
+                  <input key={k} placeholder={k} className="h-8 rounded border border-gray-300 px-2 text-sm" value={s[k]} onChange={(e) => setSignatories((all) => all.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))} />
                 ))}
                 <button aria-label="Remove signatory" className="text-red-600 justify-self-start" onClick={() => setSignatories((all) => all.filter((_, j) => j !== i))}><X className="h-4 w-4" /></button>
               </div>

@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -83,14 +85,12 @@ export default function AttendancePage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [departmentFilter, setDepartmentFilter] = useState<string>('all');
-  const [currentPage, setCurrentPage] = useState(1);
   const [stats, setStats] = useState({
     present: 0,
     onLeave: 0,
     absent: 0,
     avgWorkHours: 0
   });
-  const itemsPerPage = 10;
 
   // Load attendance data from service
   useEffect(() => {
@@ -137,11 +137,6 @@ export default function AttendancePage() {
     return matchesSearch && matchesStatus && matchesDepartment;
   });
 
-  const totalPages = Math.ceil(filteredAttendance.length / itemsPerPage);
-  const paginatedAttendance = filteredAttendance.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
 
   const getStatusBadge = (status: AttendanceRecord['status']) => {
     const statusConfig = {
@@ -155,7 +150,7 @@ export default function AttendancePage() {
 
     const config = lookup(statusConfig, status);
     return (
-      <span className={`px-2 py-1 rounded-full text-xs font-medium border ${config.color}`}>
+      <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${config.color}`}>
         {config.label}
       </span>
     );
@@ -172,28 +167,28 @@ export default function AttendancePage() {
       value: stats.present.toString(),
       change: 'Today',
       icon: CheckCircle,
-      gradient: 'from-green-500 to-emerald-600',
+      gradient: 'bg-green-600',
     },
     {
       title: 'On Leave',
       value: stats.onLeave.toString(),
       change: 'Planned leaves',
       icon: AlertCircle,
-      gradient: 'from-purple-500 to-pink-600',
+      gradient: 'bg-primary-600',
     },
     {
       title: 'Absent',
       value: stats.absent.toString(),
       change: 'Unplanned',
       icon: XCircle,
-      gradient: 'from-red-500 to-rose-600',
+      gradient: 'bg-red-600',
     },
     {
       title: 'Avg Work Hours',
       value: `${stats.avgWorkHours}h`,
       change: 'Average',
       icon: Clock,
-      gradient: 'from-blue-500 to-cyan-600',
+      gradient: 'bg-primary-600',
     },
   ];
 
@@ -205,7 +200,7 @@ export default function AttendancePage() {
     return (
       <div className="w-full min-h-screen px-3 py-2 flex items-center justify-center">
         <div className="flex flex-col items-center gap-2">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+          <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
           <p className="text-gray-600">Loading attendance records...</p>
         </div>
       </div>
@@ -217,63 +212,34 @@ export default function AttendancePage() {
     return (
       <div className="w-full min-h-screen px-3 py-2 flex items-center justify-center">
         <div className="flex flex-col items-center gap-2 text-center">
-          <div className="text-red-500 text-lg font-medium">{error}</div>
-          <button
+          <div className="text-red-500 text-base font-medium">{error}</div>
+          <Button
             onClick={() => window.location.reload()}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             Retry
-          </button>
+          </Button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="w-full min-h-screen px-3 py-2">
+    <div className="p-3">
       <div className="w-full">
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
           {statsCards.map((stat, index) => {
-            const gradientMap: { [key: string]: string } = {
-              'from-green-500 to-emerald-600': 'from-green-50 to-green-100',
-              'from-yellow-500 to-orange-600': 'from-yellow-50 to-yellow-100',
-              'from-purple-500 to-pink-600': 'from-purple-50 to-purple-100',
-              'from-red-500 to-rose-600': 'from-red-50 to-red-100',
-              'from-blue-500 to-cyan-600': 'from-blue-50 to-blue-100'
-            }
-            const borderMap: { [key: string]: string } = {
-              'from-green-500 to-emerald-600': 'border-green-200',
-              'from-yellow-500 to-orange-600': 'border-yellow-200',
-              'from-purple-500 to-pink-600': 'border-purple-200',
-              'from-red-500 to-rose-600': 'border-red-200',
-              'from-blue-500 to-cyan-600': 'border-blue-200'
-            }
-            const textMap: { [key: string]: { title: string; value: string } } = {
-              'from-green-500 to-emerald-600': { title: 'text-green-600', value: 'text-green-900' },
-              'from-yellow-500 to-orange-600': { title: 'text-yellow-600', value: 'text-yellow-900' },
-              'from-purple-500 to-pink-600': { title: 'text-purple-600', value: 'text-purple-900' },
-              'from-red-500 to-rose-600': { title: 'text-red-600', value: 'text-red-900' },
-              'from-blue-500 to-cyan-600': { title: 'text-blue-600', value: 'text-blue-900' }
-            }
-            const iconMap: { [key: string]: string } = {
-              'from-green-500 to-emerald-600': 'text-green-600',
-              'from-yellow-500 to-orange-600': 'text-yellow-600',
-              'from-purple-500 to-pink-600': 'text-purple-600',
-              'from-red-500 to-rose-600': 'text-red-600',
-              'from-blue-500 to-cyan-600': 'text-blue-600'
-            }
             return (
               <div
                 key={index}
-                className={`bg-gradient-to-br ${gradientMap[stat.gradient]} rounded-lg p-3 border ${borderMap[stat.gradient]}`}
+                className="rounded-lg border border-gray-200 bg-white p-3"
               >
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className={`text-sm font-medium ${textMap[stat.gradient].title}`}>{stat.title}</p>
-                    <p className={`text-2xl font-bold mt-1 ${textMap[stat.gradient].value}`}>{stat.value}</p>
+                    <p className="text-xs text-gray-600">{stat.title}</p>
+                    <p className="mt-0.5 text-xl font-semibold tabular-nums text-gray-900">{stat.value}</p>
                   </div>
-                  <stat.icon className={`h-8 w-8 ${iconMap[stat.gradient]}`} />
+                  <stat.icon className="h-4 w-4 text-gray-400" />
                 </div>
               </div>
             )
@@ -281,27 +247,27 @@ export default function AttendancePage() {
         </div>
 
         {/* Filters and Search */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3 mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
             <div className="md:col-span-2">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
                   type="text"
                   placeholder="Search by name, employee ID, or department..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
             <div>
               <div className="relative">
-                <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Filter className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white"
+                  className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Status</option>
                   <option value="present">Present</option>
@@ -315,11 +281,11 @@ export default function AttendancePage() {
             </div>
             <div>
               <div className="relative">
-                <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Filter className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <select
                   value={departmentFilter}
                   onChange={(e) => setDepartmentFilter(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white"
+                  className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
                 >
                   {departments.map(dept => (
                     <option key={dept} value={dept}>
@@ -330,97 +296,95 @@ export default function AttendancePage() {
               </div>
             </div>
           </div>
-          <div className="flex justify-end mt-4 space-x-2">
-            <button
+          <div className="flex justify-end mt-3 space-x-2">
+            <Button
               onClick={handleBiometricSync}
-              className="flex items-center px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-lg hover:from-blue-600 hover:to-indigo-700 transition-all disabled:opacity-50"
             >
-              <Fingerprint className="w-4 h-4 mr-2" />
+              <Fingerprint />
               Biometric Devices
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => exportToCsv('attendance', filteredAttendance as unknown as Record<string, unknown>[])}
-              className="flex items-center px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg hover:from-green-600 hover:to-emerald-700 transition-all"
             >
-              <Download className="w-4 h-4 mr-2" />
+              <Download />
               Export Report
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Attendance Table */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-24rem)]">
-            <table className="w-full">
-              <thead className="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200">
+            <DataGrid search={false} emptyText={null}>
+              <thead>
                 <tr>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Employee ID
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Name
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Department
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Date
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Check In
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Check Out
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Work Hours
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Status
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
-                {paginatedAttendance.map((record) => (
-                  <tr key={record.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <span className="text-sm font-medium text-gray-900">{record.employeeId}</span>
+              <tbody>
+                {filteredAttendance.map((record) => (
+                  <tr key={record.id}>
+                    <td>
+                      <span className="font-medium text-gray-900">{record.employeeId}</span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm font-medium text-gray-900">{record.employeeName}</div>
+                    <td>
+                      <div className="font-medium text-gray-900">{record.employeeName}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <span className="text-sm text-gray-600">{record.department}</span>
+                    <td>
+                      <span className="text-gray-600">{record.department}</span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <span className="text-sm text-gray-600">{record.date}</span>
+                    <td>
+                      <span className="text-gray-600">{record.date}</span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <span className="text-sm font-medium text-gray-900">{record.checkIn}</span>
+                    <td>
+                      <span className="font-medium text-gray-900">{record.checkIn}</span>
                       {record.lateBy > 0 && (
                         <span className="ml-1 text-xs text-red-600">({record.lateBy}m late)</span>
                       )}
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <span className="text-sm font-medium text-gray-900">
+                    <td>
+                      <span className="font-medium text-gray-900">
                         {record.checkOut || '-'}
                       </span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm">
+                    <td>
+                      <div>
                         <span className="font-medium text-gray-900">{record.workHours}h</span>
                         {record.overtimeHours > 0 && (
                           <span className="ml-1 text-xs text-blue-600">(+{record.overtimeHours}h OT)</span>
                         )}
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
+                    <td>
                       {getStatusBadge(record.status)}
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm">
+                    <td>
                       <Link href={`/hr/attendance/view/${record.id}`} className="text-blue-600 hover:text-blue-800 font-medium mr-3">
                         View
                       </Link>
@@ -431,45 +395,10 @@ export default function AttendancePage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
 
           {/* Pagination */}
-          <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-3 py-2 border-t border-gray-200">
-            <div className="flex items-center justify-between">
-              <div className="text-sm text-gray-600">
-                Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, filteredAttendance.length)} of {filteredAttendance.length} records
-              </div>
-              <div className="flex space-x-2">
-                <button
-                  onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                  disabled={currentPage === 1}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  Previous
-                </button>
-                {[...Array(totalPages)].map((_, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setCurrentPage(idx + 1)}
-                    className={`px-4 py-2 border rounded-lg text-sm font-medium transition-colors ${currentPage === idx + 1
-                      ? 'bg-gradient-to-r from-blue-500 to-cyan-600 text-white border-transparent'
-                      : 'border-gray-300 text-gray-700 bg-white hover:bg-gray-50'
-                      }`}
-                  >
-                    {idx + 1}
-                  </button>
-                ))}
-                <button
-                  onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                  disabled={currentPage === totalPages}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  Next
-                </button>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>

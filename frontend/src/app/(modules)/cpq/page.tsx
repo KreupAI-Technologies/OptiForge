@@ -1,5 +1,6 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
@@ -169,10 +170,10 @@ export default function CPQDashboardPage() {
 
   const getMetricColor = (color: string) => {
     const colors: any = {
-      blue: 'from-blue-50 to-blue-100 border-blue-200',
-      green: 'from-green-50 to-green-100 border-green-200',
-      purple: 'from-purple-50 to-purple-100 border-purple-200',
-      orange: 'from-orange-50 to-orange-100 border-orange-200'
+      blue: 'bg-primary-50 border-blue-200',
+      green: 'bg-green-50 border-green-200',
+      purple: 'bg-primary-50 border-purple-200',
+      orange: 'bg-orange-50 border-orange-200'
     }
     return colors[color] || colors.blue
   }
@@ -208,28 +209,28 @@ export default function CPQDashboardPage() {
   }
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Welcome Section */}
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Configure, Price, Quote</h1>
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Configure, Price, Quote</h1>
         <p className="text-sm text-gray-600 mt-1">Streamline your quote-to-order process with intelligent CPQ</p>
       </div>
 
       {/* Metrics Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
         {metrics.map((metric, index) => {
           const Icon = metric.icon
           return (
             <div
               key={index}
-              className={`bg-gradient-to-br ${getMetricColor(metric.color)} rounded-lg p-5 border`}
+              className={` ${getMetricColor(metric.color)} rounded-lg p-3 border`}
             >
               <div className="flex items-center justify-between">
                 <div>
                   <p className={`text-sm font-medium ${getMetricIconColor(metric.color)}`}>
                     {metric.label}
                   </p>
-                  <p className={`text-2xl font-bold ${getMetricIconColor(metric.color).replace('600', '900')} mt-1`}>
+                  <p className={`text-xl font-semibold ${getMetricIconColor(metric.color).replace('600', '900')} mt-1`}>
                     {metric.value}
                   </p>
                   <p className="text-xs text-gray-600 mt-2">{metric.note}</p>
@@ -242,8 +243,8 @@ export default function CPQDashboardPage() {
       </div>
 
       {/* Quick Actions */}
-      <div className="mb-3">
-        <h2 className="text-lg font-semibold text-gray-900 mb-2">Quick Actions</h2>
+      <div className="mb-2">
+        <h2 className="text-base font-semibold text-gray-900 mb-2">Quick Actions</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
           {quickActions.map((action, index) => {
             const Icon = action.icon
@@ -251,16 +252,16 @@ export default function CPQDashboardPage() {
               <button
                 key={index}
                 onClick={() => router.push(action.path)}
-                className="group bg-white border border-gray-200 rounded-lg p-5 hover:shadow-md transition-all text-left"
+                className="group bg-white border border-gray-200 rounded-lg p-5 text-left"
               >
-                <div className={`w-12 h-12 ${getActionColor(action.color)} rounded-lg flex items-center justify-center mb-3 transition-colors`}>
+                <div className={`w-12 h-12 ${getActionColor(action.color)} rounded-lg flex items-center justify-center mb-2 transition-colors`}>
                   <Icon className={`h-6 w-6 ${getActionIconColor(action.color)}`} />
                 </div>
                 <h3 className="text-sm font-semibold text-gray-900 mb-1">{action.title}</h3>
                 <p className="text-xs text-gray-600">{action.description}</p>
                 <div className="flex items-center mt-3 text-blue-600 text-xs font-medium">
                   <span>Get started</span>
-                  <ArrowRight className="h-3 w-3 ml-1 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="h-3 w-3 ml-1" />
                 </div>
               </button>
             )
@@ -269,12 +270,12 @@ export default function CPQDashboardPage() {
       </div>
 
       {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
         {/* Recent Quotes */}
-        <div className="lg:col-span-2 bg-white rounded-lg shadow-sm border border-gray-200">
+        <div className="lg:col-span-2 bg-white rounded-lg border border-gray-200">
           <div className="px-3 py-2 border-b border-gray-200 flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-semibold text-gray-900">Recent Quotes</h2>
+              <h2 className="text-base font-semibold text-gray-900">Recent Quotes</h2>
               <p className="text-sm text-gray-600 mt-1">Latest quote activity</p>
             </div>
             <button
@@ -285,103 +286,103 @@ export default function CPQDashboardPage() {
             </button>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
+            <DataGrid>
+              <thead>
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Quote ID</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Customer</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Value</th>
-                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Products</th>
-                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Status</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Created</th>
+                  <th>Quote ID</th>
+                  <th>Customer</th>
+                  <th className="text-right">Value</th>
+                  <th className="text-center">Products</th>
+                  <th className="text-center">Status</th>
+                  <th>Created</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody>
                 {isLoading && (
                   <tr>
-                    <td colSpan={6} className="px-4 py-6 text-center text-sm text-gray-500">
+                    <td colSpan={6} className="text-center text-gray-500">
                       Loading quotes...
                     </td>
                   </tr>
                 )}
                 {!isLoading && loadError && (
                   <tr>
-                    <td colSpan={6} className="px-4 py-6 text-center text-sm text-red-600">
+                    <td colSpan={6} className="text-center text-red-600">
                       {loadError}
                     </td>
                   </tr>
                 )}
                 {!isLoading && !loadError && recentQuotes.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="px-4 py-6 text-center text-sm text-gray-500">
+                    <td colSpan={6} className="text-center text-gray-500">
                       No recent quotes found
                     </td>
                   </tr>
                 )}
                 {!isLoading && !loadError && recentQuotes.map((quote) => (
-                  <tr key={quote.id} className="hover:bg-gray-50 transition-colors cursor-pointer">
-                    <td className="px-4 py-3">
-                      <span className="text-sm font-medium text-blue-600">{quote.id}</span>
+                  <tr key={quote.id} className="cursor-pointer">
+                    <td>
+                      <span className="font-medium text-blue-600">{quote.id}</span>
                     </td>
-                    <td className="px-4 py-3">
-                      <span className="text-sm text-gray-900">{quote.customer}</span>
+                    <td>
+                      <span className="text-gray-900">{quote.customer}</span>
                     </td>
-                    <td className="px-4 py-3 text-right">
-                      <span className="text-sm font-semibold text-gray-900">
+                    <td className="text-right">
+                      <span className="font-semibold text-gray-900">
                         ₹{((Number(quote.value) || 0) / 100000).toFixed(2)}L
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-center">
-                      <span className="text-sm text-gray-700">{quote.products}</span>
+                    <td className="text-center">
+                      <span className="text-gray-700">{quote.products}</span>
                     </td>
-                    <td className="px-4 py-3 text-center">
-                      <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${getStatusColor(quote.status)}`}>
+                    <td className="text-center">
+                      <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded border ${getStatusColor(quote.status)}`}>
                         {quote.status === 'approved' && 'Approved'}
                         {quote.status === 'pending-approval' && 'Pending Approval'}
                         {quote.status === 'sent' && 'Sent'}
                         {quote.status === 'draft' && 'Draft'}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
-                      <span className="text-sm text-gray-700">{quote.createdDate}</span>
+                    <td>
+                      <span className="text-gray-700">{quote.createdDate}</span>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
 
         {/* Sidebar - Performance Insights */}
-        <div className="space-y-3">
+        <div className="space-y-2">
           {/* Performance Card */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Performance Insights</h3>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Performance Insights</h3>
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Award className="h-5 w-5 text-purple-600" />
+                  <Award className="h-4 w-4 text-purple-600" />
                   <span className="text-sm text-gray-700">Top Product</span>
                 </div>
                 <span className="text-sm font-semibold text-gray-900">Premium Modular</span>
               </div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Target className="h-5 w-5 text-blue-600" />
+                  <Target className="h-4 w-4 text-blue-600" />
                   <span className="text-sm text-gray-700">Avg Discount</span>
                 </div>
                 <span className="text-sm font-semibold text-gray-900">8.5%</span>
               </div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Clock className="h-5 w-5 text-orange-600" />
+                  <Clock className="h-4 w-4 text-orange-600" />
                   <span className="text-sm text-gray-700">Avg Approval Time</span>
                 </div>
                 <span className="text-sm font-semibold text-gray-900">1.2 days</span>
               </div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <BarChart3 className="h-5 w-5 text-green-600" />
+                  <BarChart3 className="h-4 w-4 text-green-600" />
                   <span className="text-sm text-gray-700">Conversion Rate</span>
                 </div>
                 <span className="text-sm font-semibold text-gray-900">72%</span>
@@ -390,25 +391,25 @@ export default function CPQDashboardPage() {
           </div>
 
           {/* Alerts Card */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Alerts & Notifications</h3>
-            <div className="space-y-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Alerts & Notifications</h3>
+            <div className="space-y-2">
               <div className="flex items-start gap-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                <AlertCircle className="h-5 w-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+                <AlertCircle className="h-4 w-4 text-yellow-600 flex-shrink-0 mt-0.5" />
                 <div>
                   <p className="text-sm font-medium text-yellow-900">5 Quotes Pending Approval</p>
                   <p className="text-xs text-yellow-700 mt-1">Action required</p>
                 </div>
               </div>
               <div className="flex items-start gap-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                <Zap className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                <Zap className="h-4 w-4 text-blue-600 flex-shrink-0 mt-0.5" />
                 <div>
                   <p className="text-sm font-medium text-blue-900">New Pricing Rule Active</p>
                   <p className="text-xs text-blue-700 mt-1">Q4 Discount Policy</p>
                 </div>
               </div>
               <div className="flex items-start gap-3 p-3 bg-green-50 border border-green-200 rounded-lg">
-                <CheckCircle className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
+                <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0 mt-0.5" />
                 <div>
                   <p className="text-sm font-medium text-green-900">12 Quotes Won This Week</p>
                   <p className="text-xs text-green-700 mt-1">Great performance!</p>

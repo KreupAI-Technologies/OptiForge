@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
@@ -95,8 +97,6 @@ export default function ProfitabilityAnalysisPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [projectTypeFilter, setProjectTypeFilter] = useState('all');
   const [selectedPeriod, setSelectedPeriod] = useState('current-year');
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
 
   // Modal states
   const [showProfitabilityDetailsModal, setShowProfitabilityDetailsModal] = useState(false);
@@ -143,11 +143,6 @@ export default function ProfitabilityAnalysisPage() {
     return matchesSearch && matchesStatus && matchesType;
   });
 
-  const totalPages = Math.ceil(filteredProjects.length / itemsPerPage);
-  const paginatedProjects = filteredProjects.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
 
   const getMarginColor = (margin: number) => {
     if (margin >= 40) return 'text-green-600 bg-green-50';
@@ -255,47 +250,45 @@ export default function ProfitabilityAnalysisPage() {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-3">
       {/* Header */}
       <div className="mb-3">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Profitability Analysis</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Profitability Analysis</h1>
             <p className="text-gray-600 mt-1">Project-wise financial performance and margin analysis</p>
           </div>
           <div className="flex gap-3">
-            <button
+            <Button
               onClick={() => setShowMarginAnalysisModal(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
             >
-              <Target className="w-4 h-4" />
+              <Target />
               Margin Analysis
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="destructive"
               onClick={() => setShowRiskAssessmentModal(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
             >
-              <AlertTriangle className="w-4 h-4" />
+              <AlertTriangle />
               Risk Assessment
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => setShowComparisonModal(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
             >
-              <BarChart3 className="w-4 h-4" />
+              <BarChart3 />
               Compare Projects
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={() => setShowReportModal(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
             >
-              <FileText className="w-4 h-4" />
+              <FileText />
               Generate Report
-            </button>
+            </Button>
             <select
               value={selectedPeriod}
               onChange={(e) => setSelectedPeriod(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="current-month">Current Month</option>
               <option value="current-quarter">Current Quarter</option>
@@ -303,23 +296,22 @@ export default function ProfitabilityAnalysisPage() {
               <option value="last-year">Last Year</option>
               <option value="all-time">All Time</option>
             </select>
-            <button
+            <Button
               onClick={() => setShowExportModal(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700"
             >
-              <Download className="w-4 h-4" />
+              <Download />
               Export
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Overall Metrics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
-          <div className="bg-white p-3 rounded-lg shadow-sm border border-gray-200">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
+          <div className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Total Revenue</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">
+                <p className="text-xl font-semibold text-gray-900 mt-1">
                   ₹{((Number(metrics.totalRevenue) || 0) / 10000000).toFixed(2)}Cr
                 </p>
                 <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
@@ -327,82 +319,82 @@ export default function ProfitabilityAnalysisPage() {
                   From {metrics.totalProjects} projects
                 </p>
               </div>
-              <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                <DollarSign className="w-6 h-6 text-blue-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <DollarSign className="h-4 w-4" />
               </div>
             </div>
           </div>
 
-          <div className="bg-white p-3 rounded-lg shadow-sm border border-gray-200">
+          <div className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Total Profit</p>
-                <p className="text-2xl font-bold text-green-600 mt-1">
+                <p className="text-xl font-semibold text-green-600 mt-1">
                   ₹{((Number(metrics.totalProfit) || 0) / 10000000).toFixed(2)}Cr
                 </p>
                 <p className="text-xs text-gray-600 mt-1">
                   Cost: ₹{((Number(metrics.totalCost) || 0) / 10000000).toFixed(2)}Cr
                 </p>
               </div>
-              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                <TrendingUp className="w-6 h-6 text-green-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <TrendingUp className="h-4 w-4" />
               </div>
             </div>
           </div>
 
-          <div className="bg-white p-3 rounded-lg shadow-sm border border-gray-200">
+          <div className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Avg Gross Margin</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{Number(metrics.avgGrossMargin ?? 0).toFixed(1)}%</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{Number(metrics.avgGrossMargin ?? 0).toFixed(1)}%</p>
                 <p className="text-xs text-gray-600 mt-1">Net: {Number(metrics.avgNetMargin ?? 0).toFixed(1)}%</p>
               </div>
-              <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                <PieChart className="w-6 h-6 text-purple-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <PieChart className="h-4 w-4" />
               </div>
             </div>
           </div>
 
-          <div className="bg-white p-3 rounded-lg shadow-sm border border-gray-200">
+          <div className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Project Performance</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">
+                <p className="text-xl font-semibold text-gray-900 mt-1">
                   {metrics.profitableProjects}/{metrics.totalProjects}
                 </p>
                 <p className="text-xs text-green-600 mt-1">
                   {percentOf(metrics.profitableProjects, metrics.totalProjects)}% profitable
                 </p>
               </div>
-              <div className="w-12 h-12 bg-cyan-100 rounded-lg flex items-center justify-center">
-                <BarChart3 className="w-6 h-6 text-cyan-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <BarChart3 className="h-4 w-4" />
               </div>
             </div>
           </div>
         </div>
 
         {/* Best & Worst Performers */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-3">
-          <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-3 rounded-lg border border-green-200">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
+          <div className="bg-white p-3 rounded-lg border border-green-200">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-green-600 rounded-lg flex items-center justify-center">
-                <TrendingUp className="w-5 h-5 text-white" />
+              <div className="flex-shrink-0 text-gray-400">
+                <TrendingUp className="h-4 w-4" />
               </div>
               <div>
                 <p className="text-sm text-green-700 font-medium">Best Performing Project</p>
-                <p className="text-lg font-bold text-green-900">{metrics.bestPerformer}</p>
+                <p className="text-base font-semibold text-green-900">{metrics.bestPerformer}</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-gradient-to-r from-yellow-50 to-orange-50 p-3 rounded-lg border border-yellow-200">
+          <div className="bg-white p-3 rounded-lg border border-yellow-200">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-yellow-600 rounded-lg flex items-center justify-center">
-                <TrendingDown className="w-5 h-5 text-white" />
+              <div className="flex-shrink-0 text-gray-400">
+                <TrendingDown className="h-4 w-4" />
               </div>
               <div>
                 <p className="text-sm text-yellow-700 font-medium">Needs Attention</p>
-                <p className="text-lg font-bold text-yellow-900">{metrics.worstPerformer}</p>
+                <p className="text-base font-semibold text-yellow-900">{metrics.worstPerformer}</p>
               </div>
             </div>
           </div>
@@ -410,7 +402,7 @@ export default function ProfitabilityAnalysisPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white p-3 rounded-lg shadow-sm border border-gray-200 mb-3">
+      <div className="bg-white p-3 rounded-lg border border-gray-200 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1">
             <input
@@ -418,13 +410,13 @@ export default function ProfitabilityAnalysisPage() {
               placeholder="Search by project name, client, or ID..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="Planning">Planning</option>
@@ -436,7 +428,7 @@ export default function ProfitabilityAnalysisPage() {
           <select
             value={projectTypeFilter}
             onChange={(e) => setProjectTypeFilter(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Types</option>
             <option value="Commercial Kitchen">Commercial Kitchen</option>
@@ -447,183 +439,169 @@ export default function ProfitabilityAnalysisPage() {
       </div>
 
       {/* Projects Table */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Project Details
                 </th>
-                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="text-right">
                   Contract Value
                 </th>
-                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="text-right">
                   Actual Cost
                 </th>
-                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="text-right">
                   Gross Profit
                 </th>
-                <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="text-center">
                   Gross Margin
                 </th>
-                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="text-right">
                   Net Profit
                 </th>
-                <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="text-center">
                   Net Margin
                 </th>
-                <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="text-center">
                   Payment
                 </th>
-                <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="text-center">
                   Status
                 </th>
-                <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="text-center">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {paginatedProjects.map((project) => (
-                <tr key={project.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+            <tbody>
+              {filteredProjects.map((project) => (
+                <tr key={project.id}>
+                  <td>
                     <div>
-                      <div className="text-sm font-medium text-gray-900">{project.projectName}</div>
-                      <div className="text-sm text-gray-500">{project.clientName}</div>
+                      <div className="font-medium text-gray-900">{project.projectName}</div>
+                      <div className="text-gray-500">{project.clientName}</div>
                       <div className="text-xs text-gray-400 mt-1">
                         {project.projectId} • {project.projectType}
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <div className="text-sm font-medium text-gray-900">
+                  <td className="text-right">
+                    <div className="font-medium text-gray-900">
                       ₹{((Number(project.contractValue) || 0) / 100000).toFixed(2)}L
                     </div>
                     <div className="text-xs text-gray-500">
                       Budget: ₹{((Number(project.totalBudget) || 0) / 100000).toFixed(2)}L
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <div className="text-sm text-gray-900">
+                  <td className="text-right">
+                    <div className="text-gray-900">
                       ₹{((Number(project.actualCost) || 0) / 100000).toFixed(2)}L
                     </div>
                     <div className="text-xs text-gray-500">
                       + ₹{((Number(project.indirectCosts?.total) || 0) / 100000).toFixed(2)}L indirect
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <div className={`text-sm font-medium ${project.grossProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  <td className="text-right">
+                    <div className={`font-medium ${project.grossProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                       ₹{((Number(project.grossProfit) || 0) / 100000).toFixed(2)}L
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getMarginColor(project.grossMargin)}`}>
+                  <td className="text-center">
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getMarginColor(project.grossMargin)}`}>
                       {Number(project.grossMargin ?? 0).toFixed(1)}%
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <div className={`text-sm font-medium ${project.netProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  <td className="text-right">
+                    <div className={`font-medium ${project.netProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                       ₹{((Number(project.netProfit) || 0) / 100000).toFixed(2)}L
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getMarginColor(project.netMargin)}`}>
+                  <td className="text-center">
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getMarginColor(project.netMargin)}`}>
                       {Number(project.netMargin ?? 0).toFixed(1)}%
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getPaymentColor(project.paymentStatus)}`}>
+                  <td className="text-center">
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getPaymentColor(project.paymentStatus)}`}>
                       {project.paymentStatus}
                     </span>
                     <div className="text-xs text-gray-500 mt-1">
                       Outstanding: ₹{((Number(project.outstandingAmount) || 0) / 100000).toFixed(1)}L
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(project.status)}`}>
+                  <td className="text-center">
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(project.status)}`}>
                       {project.status}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center">
+                  <td className="text-center">
                     <div className="flex items-center justify-center gap-2">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleViewDetails(project)}
-                        className="text-blue-600 hover:text-blue-800 p-1 rounded hover:bg-blue-50"
+                        className="h-7 w-7"
                         title="View Details"
                       >
-                        <Eye className="w-5 h-5" />
-                      </button>
-                      <button
+                        <Eye />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleMarginAnalysis(project)}
-                        className="text-green-600 hover:text-green-800 p-1 rounded hover:bg-green-50"
+                        className="h-7 w-7"
                         title="Margin Analysis"
                       >
-                        <Target className="w-5 h-5" />
-                      </button>
-                      <button
+                        <Target />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleCostAnalysis(project)}
-                        className="text-purple-600 hover:text-purple-800 p-1 rounded hover:bg-purple-50"
+                        className="h-7 w-7"
                         title="Cost Analysis"
                       >
-                        <Calculator className="w-5 h-5" />
-                      </button>
-                      <button
+                        <Calculator />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleRevenueAnalysis(project)}
-                        className="text-orange-600 hover:text-orange-800 p-1 rounded hover:bg-orange-50"
+                        className="h-7 w-7"
                         title="Revenue Analysis"
                       >
-                        <DollarSign className="w-5 h-5" />
-                      </button>
-                      <button
+                        <DollarSign />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleRiskAssessment(project)}
-                        className="text-red-600 hover:text-red-800 p-1 rounded hover:bg-red-50"
+                        className="text-red-700 h-7 w-7"
                         title="Risk Assessment"
                       >
-                        <AlertTriangle className="w-5 h-5" />
-                      </button>
-                      <button
+                        <AlertTriangle />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handlePaymentAnalysis(project)}
-                        className="text-teal-600 hover:text-teal-800 p-1 rounded hover:bg-teal-50"
+                        className="h-7 w-7"
                         title="Payment Analysis"
                       >
-                        <DollarSign className="w-5 h-5" />
-                      </button>
+                        <DollarSign />
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="bg-gray-50 px-3 py-2 border-t border-gray-200">
-            <div className="flex items-center justify-between">
-              <div className="text-sm text-gray-600">
-                Showing {(currentPage - 1) * itemsPerPage + 1} to{' '}
-                {Math.min(currentPage * itemsPerPage, filteredProjects.length)} of {filteredProjects.length} projects
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setCurrentPage(currentPage - 1)}
-                  disabled={currentPage === 1}
-                  className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  Previous
-                </button>
-                <button
-                  onClick={() => setCurrentPage(currentPage + 1)}
-                  disabled={currentPage === totalPages}
-                  className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  Next
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Modals */}

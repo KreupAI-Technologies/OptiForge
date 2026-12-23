@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { ShoppingCart, Clock, CheckCircle, XCircle, AlertCircle, X, Eye, Package, User, Calendar as CalendarIcon } from 'lucide-react';
@@ -271,53 +272,53 @@ export default function Page() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Asset Requests</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Asset Requests</h1>
         <p className="text-sm text-gray-600 mt-1">Manage and track asset requests</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading requests…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-          <p className="text-sm font-medium text-blue-600">Total Requests</p>
-          <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Total Requests</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
         </div>
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
-          <p className="text-sm font-medium text-yellow-600">Pending</p>
-          <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.pending}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Pending</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.pending}</p>
         </div>
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-          <p className="text-sm font-medium text-blue-600">Approved</p>
-          <p className="text-2xl font-bold text-blue-900 mt-1">{stats.approved}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Approved</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.approved}</p>
         </div>
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-          <p className="text-sm font-medium text-green-600">Fulfilled</p>
-          <p className="text-2xl font-bold text-green-900 mt-1">{stats.fulfilled}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Fulfilled</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.fulfilled}</p>
         </div>
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
-          <p className="text-sm font-medium text-red-600">Rejected</p>
-          <p className="text-2xl font-bold text-red-900 mt-1">{stats.rejected}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Rejected</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.rejected}</p>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Status</option>
               <option value="pending">Pending</option>
               <option value="approved">Approved</option>
@@ -327,7 +328,7 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
-            <select value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Departments</option>
               <option value="Sales">Sales</option>
               <option value="IT">IT</option>
@@ -339,7 +340,7 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-            <select value={selectedPriority} onChange={(e) => setSelectedPriority(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedPriority} onChange={(e) => setSelectedPriority(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Priorities</option>
               <option value="low">Low</option>
               <option value="medium">Medium</option>
@@ -348,27 +349,27 @@ export default function Page() {
             </select>
           </div>
           <div className="flex items-end">
-            <button
+            <Button
               onClick={() => setShowCreateModal(true)}
-              className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm"
+              className="w-full"
             >
               New Request
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       <div className="space-y-2">
         {filteredRequests.map(request => (
-          <div key={request.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={request.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="h-12 w-12 bg-blue-50 rounded-lg flex items-center justify-center">
-                    <ShoppingCart className="h-6 w-6 text-blue-600" />
+                  <div className="flex-shrink-0 text-gray-400">
+                    <ShoppingCart className="h-4 w-4" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-gray-900">{request.assetType}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900">{request.assetType}</h3>
                     <p className="text-sm text-gray-600">{request.requestId} • {request.requestedBy} ({request.employeeCode})</p>
                   </div>
                 </div>
@@ -376,7 +377,7 @@ export default function Page() {
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${categoryColors[request.assetCategory]}`}>
                     {(request.assetCategory ?? '').charAt(0).toUpperCase() + (request.assetCategory ?? '').slice(1)}
                   </span>
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[request.status]}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[request.status]}`}>
                     {(request.status ?? '').charAt(0).toUpperCase() + (request.status ?? '').slice(1)}
                   </span>
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${priorityColors[request.priority]}`}>
@@ -385,30 +386,30 @@ export default function Page() {
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Estimated Cost</p>
-                <p className="text-2xl font-bold text-blue-600">₹{request.estimatedCost?.toLocaleString('en-IN')}</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Estimated Cost</p>
+                <p className="text-xl font-semibold text-blue-600">₹{request.estimatedCost?.toLocaleString('en-IN')}</p>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 py-4 border-y border-gray-200">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 py-3 border-y border-gray-200">
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Department</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Department</p>
                 <p className="text-sm font-semibold text-gray-900">{request.department}</p>
                 <p className="text-xs text-gray-600">{request.designation}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Quantity</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Quantity</p>
                 <p className="text-sm font-semibold text-gray-900">{request.quantity} {request.quantity > 1 ? 'units' : 'unit'}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Request Date</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Request Date</p>
                 <p className="text-sm font-semibold text-gray-900 flex items-center gap-1">
                   <Clock className="h-4 w-4 text-gray-500" />
                   {dateText(request.requestDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Required By</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Required By</p>
                 <p className="text-sm font-semibold text-gray-900">
                   {dateText(request.requiredBy, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
@@ -416,7 +417,7 @@ export default function Page() {
             </div>
 
             <div className="bg-gray-50 rounded-lg p-3 mb-2">
-              <p className="text-xs text-gray-500 uppercase font-medium mb-2">Business Justification</p>
+              <p className="text-xs text-gray-500 font-medium mb-2">Business Justification</p>
               <p className="text-sm text-gray-700">{request.businessJustification}</p>
             </div>
 
@@ -424,7 +425,7 @@ export default function Page() {
               <div className="bg-blue-50 rounded-lg p-3 mb-2 border border-blue-200">
                 <div className="flex items-center gap-2 mb-1">
                   <CheckCircle className="h-4 w-4 text-blue-600" />
-                  <p className="text-xs text-blue-700 uppercase font-medium">Approved</p>
+                  <p className="text-xs text-blue-700 font-medium">Approved</p>
                 </div>
                 <p className="text-sm text-blue-900">
                   Approved by {request.approvedBy} on {dateText(request.approvalDate!, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -436,14 +437,14 @@ export default function Page() {
               <div className="bg-green-50 rounded-lg p-3 mb-2 border border-green-200">
                 <div className="flex items-center gap-2 mb-1">
                   <CheckCircle className="h-4 w-4 text-green-600" />
-                  <p className="text-xs text-green-700 uppercase font-medium">Fulfilled</p>
+                  <p className="text-xs text-green-700 font-medium">Fulfilled</p>
                 </div>
                 <p className="text-sm text-green-900 mb-2">
                   Fulfilled on {dateText(request.fulfilledDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
                 {request.assignedAssets && (request.assignedAssets ?? []).length > 0 && (
                   <div>
-                    <p className="text-xs text-green-600 uppercase font-medium mb-1">Assigned Assets</p>
+                    <p className="text-xs text-green-600 font-medium mb-1">Assigned Assets</p>
                     <div className="flex flex-wrap gap-2">
                       {(request.assignedAssets ?? []).map((asset, idx) => (
                         <span key={idx} className="px-2 py-1 bg-white text-green-700 text-xs font-semibold rounded border border-green-300">
@@ -460,7 +461,7 @@ export default function Page() {
               <div className="bg-red-50 rounded-lg p-3 mb-2 border border-red-200">
                 <div className="flex items-center gap-2 mb-1">
                   <XCircle className="h-4 w-4 text-red-600" />
-                  <p className="text-xs text-red-700 uppercase font-medium">Rejected</p>
+                  <p className="text-xs text-red-700 font-medium">Rejected</p>
                 </div>
                 <p className="text-sm text-red-900">{request.rejectionReason}</p>
               </div>
@@ -470,45 +471,43 @@ export default function Page() {
               <div className="bg-red-50 rounded-lg p-3 mb-2 border border-red-200">
                 <div className="flex items-center gap-2">
                   <AlertCircle className="h-4 w-4 text-red-600" />
-                  <p className="text-xs text-red-700 uppercase font-medium">Urgent - Awaiting Approval</p>
+                  <p className="text-xs text-red-700 font-medium">Urgent - Awaiting Approval</p>
                 </div>
               </div>
             )}
 
             <div className="flex gap-2">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => handleViewDetails(request)}
-                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm"
               >
-                <Eye className="inline h-4 w-4 mr-1" />
+                <Eye />
                 View Details
-              </button>
+              </Button>
               {request.status === 'pending' && (
                 <>
-                  <button
+                  <Button
                     onClick={() => handleApprove(request)}
-                    className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium text-sm"
                   >
-                    <CheckCircle className="inline h-4 w-4 mr-1" />
+                    <CheckCircle />
                     Approve
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="destructive"
                     onClick={() => handleReject(request)}
-                    className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium text-sm"
                   >
-                    <XCircle className="inline h-4 w-4 mr-1" />
+                    <XCircle />
                     Reject
-                  </button>
+                  </Button>
                 </>
               )}
               {request.status === 'approved' && (
-                <button
+                <Button
                   onClick={() => handleFulfill(request)}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm"
                 >
-                  <Package className="inline h-4 w-4 mr-1" />
+                  <Package />
                   Mark as Fulfilled
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -517,36 +516,36 @@ export default function Page() {
 
       {/* View Details Modal */}
       {showDetailsModal && selectedRequest && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl z-10">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg z-10 bg-white border-b border-gray-200 text-gray-900">
               <div className="flex items-center gap-3">
-                <Eye className="h-6 w-6" />
-                <h2 className="text-xl font-bold">Asset Request Details</h2>
+                <Eye className="h-4 w-4" />
+                <h2 className="text-base font-semibold">Asset Request Details</h2>
               </div>
-              <button onClick={() => setShowDetailsModal(false)} className="text-white hover:bg-white/20 rounded-lg p-1">
-                <X className="h-5 w-5" />
+              <button onClick={() => setShowDetailsModal(false)} className="text-gray-900 hover:bg-gray-100 rounded-lg p-1">
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="p-6">
-              <div className="mb-3 flex items-start justify-between">
+            <div className="p-3">
+              <div className="mb-2 flex items-start justify-between">
                 <div>
-                  <h3 className="text-2xl font-bold text-gray-900 mb-2">{selectedRequest.assetType}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">{selectedRequest.assetType}</h3>
                   <p className="text-gray-600">Request ID: {selectedRequest.requestId}</p>
                 </div>
-                <span className={`px-4 py-2 text-sm font-semibold rounded-full ${statusColors[selectedRequest.status]}`}>
+                <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[selectedRequest.status]}`}>
                   {(selectedRequest.status ?? '').toUpperCase()}
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
-                <div className="bg-gray-50 rounded-lg p-5 border border-gray-200">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
+                <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
                   <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                    <User className="h-5 w-5 text-gray-600" />
+                    <User className="h-4 w-4 text-gray-600" />
                     Requestor Information
                   </h4>
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     <div>
                       <p className="text-xs text-gray-500">Name</p>
                       <p className="font-medium text-gray-900">{selectedRequest.requestedBy}</p>
@@ -566,35 +565,35 @@ export default function Page() {
                   </div>
                 </div>
 
-                <div className="bg-blue-50 rounded-lg p-5 border border-blue-200">
-                  <h4 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-                    <Package className="h-5 w-5 text-blue-600" />
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <h4 className="font-semibold text-gray-600 mb-2 flex items-center gap-2">
+                    <Package className="h-4 w-4 text-gray-400" />
                     Asset Information
                   </h4>
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     <div>
-                      <p className="text-xs text-blue-600">Category</p>
-                      <p className="font-medium text-blue-900 capitalize">{selectedRequest.assetCategory}</p>
+                      <p className="text-xs text-gray-600">Category</p>
+                      <p className="font-medium text-gray-600 capitalize">{selectedRequest.assetCategory}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-blue-600">Type/Model</p>
-                      <p className="font-medium text-blue-900">{selectedRequest.assetType}</p>
+                      <p className="text-xs text-gray-600">Type/Model</p>
+                      <p className="font-medium text-gray-600">{selectedRequest.assetType}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-blue-600">Quantity</p>
-                      <p className="font-medium text-blue-900">{selectedRequest.quantity} unit(s)</p>
+                      <p className="text-xs text-gray-600">Quantity</p>
+                      <p className="font-medium text-gray-600">{selectedRequest.quantity} unit(s)</p>
                     </div>
                     <div>
-                      <p className="text-xs text-blue-600">Estimated Cost</p>
-                      <p className="font-medium text-blue-900 text-xl">₹{selectedRequest.estimatedCost?.toLocaleString('en-IN')}</p>
+                      <p className="text-xs text-gray-600">Estimated Cost</p>
+                      <p className="font-medium text-gray-900 text-xl">₹{selectedRequest.estimatedCost?.toLocaleString('en-IN')}</p>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="mb-3 bg-gray-50 rounded-lg p-5 border border-gray-200">
+              <div className="mb-2 bg-gray-50 rounded-lg p-3 border border-gray-200">
                 <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  <CalendarIcon className="h-5 w-5 text-gray-600" />
+                  <CalendarIcon className="h-4 w-4 text-gray-600" />
                   Timeline & Priority
                 </h4>
                 <div className="grid grid-cols-3 gap-2">
@@ -619,15 +618,15 @@ export default function Page() {
                 </div>
               </div>
 
-              <div className="mb-3 bg-yellow-50 rounded-lg p-5 border border-yellow-200">
-                <h4 className="font-semibold text-yellow-900 mb-3">Business Justification</h4>
+              <div className="mb-2 bg-yellow-50 rounded-lg p-3 border border-yellow-200">
+                <h4 className="font-semibold text-yellow-900 mb-2">Business Justification</h4>
                 <p className="text-sm text-yellow-800">{selectedRequest.businessJustification}</p>
               </div>
 
               {selectedRequest.approvedBy && (
-                <div className="mb-3 bg-green-50 rounded-lg p-3 border border-green-200">
+                <div className="mb-2 bg-green-50 rounded-lg p-3 border border-green-200">
                   <h4 className="font-semibold text-green-900 mb-2 flex items-center gap-2">
-                    <CheckCircle className="h-5 w-5 text-green-600" />
+                    <CheckCircle className="h-4 w-4 text-green-600" />
                     Approval Information
                   </h4>
                   <p className="text-sm text-green-800">
@@ -637,8 +636,8 @@ export default function Page() {
               )}
 
               {selectedRequest.assignedAssets && (selectedRequest.assignedAssets ?? []).length > 0 && (
-                <div className="mb-3 bg-blue-50 rounded-lg p-3 border border-blue-200">
-                  <h4 className="font-semibold text-blue-900 mb-3">Assigned Assets</h4>
+                <div className="mb-2 bg-blue-50 rounded-lg p-3 border border-blue-200">
+                  <h4 className="font-semibold text-blue-900 mb-2">Assigned Assets</h4>
                   <div className="flex flex-wrap gap-2">
                     {(selectedRequest.assignedAssets ?? []).map((asset, idx) => (
                       <span key={idx} className="px-3 py-1 bg-white text-blue-700 text-sm font-semibold rounded border border-blue-300">
@@ -664,28 +663,28 @@ export default function Page() {
 
       {/* Approve Modal */}
       {showApproveModal && selectedRequest && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-gradient-to-r from-green-600 to-green-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl z-10">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg z-10 bg-white border-b border-gray-200 text-gray-900">
               <div className="flex items-center gap-3">
-                <CheckCircle className="h-6 w-6" />
-                <h2 className="text-xl font-bold">Approve Asset Request</h2>
+                <CheckCircle className="h-4 w-4" />
+                <h2 className="text-base font-semibold">Approve Asset Request</h2>
               </div>
-              <button onClick={() => setShowApproveModal(false)} className="text-white hover:bg-white/20 rounded-lg p-1">
-                <X className="h-5 w-5" />
+              <button onClick={() => setShowApproveModal(false)} className="text-gray-900 hover:bg-gray-100 rounded-lg p-1">
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="p-6">
-              <div className="mb-3 p-3 bg-green-50 rounded-lg border border-green-200">
-                <h3 className="font-bold text-green-900 mb-2">{selectedRequest.assetType}</h3>
+            <div className="p-3">
+              <div className="mb-2 p-3 bg-green-50 rounded-lg border border-green-200">
+                <h3 className="font-semibold text-green-900 mb-2">{selectedRequest.assetType}</h3>
                 <p className="text-sm text-green-700">Request ID: {selectedRequest.requestId}</p>
                 <p className="text-sm text-green-700">Requested by: {selectedRequest.requestedBy} ({selectedRequest.department})</p>
               </div>
 
-              <div className="mb-3 p-5 bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg border-2 border-blue-300">
+              <div className="mb-2 rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-sm font-medium text-gray-700 mb-2">Estimated Cost</p>
-                <p className="text-4xl font-bold text-blue-700">₹{selectedRequest.estimatedCost?.toLocaleString('en-IN')}</p>
+                <p className="text-xl font-semibold text-gray-900">₹{selectedRequest.estimatedCost?.toLocaleString('en-IN')}</p>
                 <p className="text-xs text-gray-600 mt-2">
                   {selectedRequest.quantity} unit(s) of {selectedRequest.assetType}
                 </p>
@@ -700,7 +699,7 @@ export default function Page() {
                     type="text"
                     value={approveFormData.approvedBy}
                     onChange={(e) => setApproveFormData({...approveFormData, approvedBy: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="e.g., John Doe - IT Manager"
                     required
                   />
@@ -713,7 +712,7 @@ export default function Page() {
                   <textarea
                     value={approveFormData.remarks}
                     onChange={(e) => setApproveFormData({...approveFormData, remarks: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     rows={3}
                     placeholder="Any additional notes or conditions..."
                   />
@@ -721,7 +720,7 @@ export default function Page() {
 
                 <div className="p-3 bg-green-50 rounded-lg border border-green-200">
                   <div className="flex items-start gap-2">
-                    <CheckCircle className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" />
+                    <CheckCircle className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
                     <div>
                       <p className="text-sm font-semibold text-green-900">Approval Confirmation</p>
                       <p className="text-xs text-green-800 mt-1">
@@ -732,7 +731,7 @@ export default function Page() {
                   </div>
                 </div>
 
-                <div className="flex gap-3 pt-4">
+                <div className="flex gap-3 pt-3">
                   <button
                     type="submit"
                     disabled={submitting}
@@ -740,13 +739,13 @@ export default function Page() {
                   >
                     {submitting ? 'Approving…' : 'Approve Request'}
                   </button>
-                  <button
+                  <Button
+                    variant="outline"
                     type="button"
                     onClick={() => setShowApproveModal(false)}
-                    className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 font-semibold"
                   >
                     Cancel
-                  </button>
+                  </Button>
                 </div>
               </form>
             </div>
@@ -756,21 +755,21 @@ export default function Page() {
 
       {/* Reject Modal */}
       {showRejectModal && selectedRequest && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-gradient-to-r from-red-600 to-red-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl z-10">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg z-10 bg-white border-b border-gray-200 text-gray-900">
               <div className="flex items-center gap-3">
-                <XCircle className="h-6 w-6" />
-                <h2 className="text-xl font-bold">Reject Asset Request</h2>
+                <XCircle className="h-4 w-4" />
+                <h2 className="text-base font-semibold">Reject Asset Request</h2>
               </div>
-              <button onClick={() => setShowRejectModal(false)} className="text-white hover:bg-white/20 rounded-lg p-1">
-                <X className="h-5 w-5" />
+              <button onClick={() => setShowRejectModal(false)} className="text-gray-900 hover:bg-gray-100 rounded-lg p-1">
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="p-6">
-              <div className="mb-3 p-3 bg-red-50 rounded-lg border border-red-200">
-                <h3 className="font-bold text-red-900 mb-2">{selectedRequest.assetType}</h3>
+            <div className="p-3">
+              <div className="mb-2 p-3 bg-red-50 rounded-lg border border-red-200">
+                <h3 className="font-semibold text-red-900 mb-2">{selectedRequest.assetType}</h3>
                 <p className="text-sm text-red-700">Request ID: {selectedRequest.requestId}</p>
                 <p className="text-sm text-red-700">Requested by: {selectedRequest.requestedBy} ({selectedRequest.department})</p>
               </div>
@@ -783,7 +782,7 @@ export default function Page() {
                   <select
                     value={rejectFormData.reason}
                     onChange={(e) => setRejectFormData({...rejectFormData, reason: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   >
                     <option value="">Select rejection reason</option>
@@ -803,7 +802,7 @@ export default function Page() {
                   <textarea
                     value={rejectFormData.remarks}
                     onChange={(e) => setRejectFormData({...rejectFormData, remarks: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     rows={4}
                     placeholder="Provide detailed explanation for rejection..."
                     required
@@ -812,7 +811,7 @@ export default function Page() {
 
                 <div className="p-3 bg-red-50 rounded-lg border border-red-200">
                   <div className="flex items-start gap-2">
-                    <AlertCircle className="h-5 w-5 text-red-600 mt-0.5 flex-shrink-0" />
+                    <AlertCircle className="h-4 w-4 text-red-600 mt-0.5 flex-shrink-0" />
                     <div>
                       <p className="text-sm font-semibold text-red-900">Rejection Notice</p>
                       <p className="text-xs text-red-800 mt-1">
@@ -823,7 +822,7 @@ export default function Page() {
                   </div>
                 </div>
 
-                <div className="flex gap-3 pt-4">
+                <div className="flex gap-3 pt-3">
                   <button
                     type="submit"
                     disabled={submitting}
@@ -831,13 +830,13 @@ export default function Page() {
                   >
                     {submitting ? 'Rejecting…' : 'Reject Request'}
                   </button>
-                  <button
+                  <Button
+                    variant="outline"
                     type="button"
                     onClick={() => setShowRejectModal(false)}
-                    className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 font-semibold"
                   >
                     Cancel
-                  </button>
+                  </Button>
                 </div>
               </form>
             </div>
@@ -847,28 +846,28 @@ export default function Page() {
 
       {/* Fulfill Modal */}
       {showFulfillModal && selectedRequest && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl z-10">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg z-10 bg-white border-b border-gray-200 text-gray-900">
               <div className="flex items-center gap-3">
-                <Package className="h-6 w-6" />
-                <h2 className="text-xl font-bold">Fulfill Asset Request</h2>
+                <Package className="h-4 w-4" />
+                <h2 className="text-base font-semibold">Fulfill Asset Request</h2>
               </div>
-              <button onClick={() => setShowFulfillModal(false)} className="text-white hover:bg-white/20 rounded-lg p-1">
-                <X className="h-5 w-5" />
+              <button onClick={() => setShowFulfillModal(false)} className="text-gray-900 hover:bg-gray-100 rounded-lg p-1">
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="p-6">
-              <div className="mb-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
-                <h3 className="font-bold text-blue-900 mb-2">{selectedRequest.assetType}</h3>
+            <div className="p-3">
+              <div className="mb-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                <h3 className="font-semibold text-blue-900 mb-2">{selectedRequest.assetType}</h3>
                 <p className="text-sm text-blue-700">Request ID: {selectedRequest.requestId}</p>
                 <p className="text-sm text-blue-700">Assign to: {selectedRequest.requestedBy} ({selectedRequest.employeeCode})</p>
               </div>
 
-              <div className="mb-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
-                <h4 className="font-semibold text-gray-900 mb-3">Request Details</h4>
-                <div className="grid grid-cols-2 gap-3 text-sm">
+              <div className="mb-2 p-3 bg-gray-50 rounded-lg border border-gray-200">
+                <h4 className="font-semibold text-gray-900 mb-2">Request Details</h4>
+                <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <p className="text-gray-600">Asset Category</p>
                     <p className="font-medium text-gray-900 capitalize">{selectedRequest.assetCategory}</p>
@@ -898,7 +897,7 @@ export default function Page() {
                   <textarea
                     value={fulfillFormData.assetTags}
                     onChange={(e) => setFulfillFormData({...fulfillFormData, assetTags: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     rows={3}
                     placeholder="Enter asset tags separated by commas (e.g., LAP-2024-001, LAP-2024-002)"
                     required
@@ -916,7 +915,7 @@ export default function Page() {
                     type="date"
                     value={fulfillFormData.fulfilledDate}
                     onChange={(e) => setFulfillFormData({...fulfillFormData, fulfilledDate: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -928,7 +927,7 @@ export default function Page() {
                   <textarea
                     value={fulfillFormData.notes}
                     onChange={(e) => setFulfillFormData({...fulfillFormData, notes: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     rows={3}
                     placeholder="Any additional notes, delivery instructions, or conditions..."
                   />
@@ -936,7 +935,7 @@ export default function Page() {
 
                 <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
                   <div className="flex items-start gap-2">
-                    <CheckCircle className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                    <CheckCircle className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
                     <div>
                       <p className="text-sm font-semibold text-blue-900">Fulfillment Confirmation</p>
                       <p className="text-xs text-blue-800 mt-1">
@@ -947,7 +946,7 @@ export default function Page() {
                   </div>
                 </div>
 
-                <div className="flex gap-3 pt-4">
+                <div className="flex gap-3 pt-3">
                   <button
                     type="submit"
                     disabled={submitting}
@@ -955,13 +954,13 @@ export default function Page() {
                   >
                     {submitting ? 'Saving…' : 'Mark as Fulfilled'}
                   </button>
-                  <button
+                  <Button
+                    variant="outline"
                     type="button"
                     onClick={() => setShowFulfillModal(false)}
-                    className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 font-semibold"
                   >
                     Cancel
-                  </button>
+                  </Button>
                 </div>
               </form>
             </div>
@@ -971,40 +970,40 @@ export default function Page() {
 
       {/* Create Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl z-10">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg z-10 bg-white border-b border-gray-200 text-gray-900">
               <div className="flex items-center gap-3">
-                <ShoppingCart className="h-6 w-6" />
-                <h2 className="text-xl font-bold">New Asset Request</h2>
+                <ShoppingCart className="h-4 w-4" />
+                <h2 className="text-base font-semibold">New Asset Request</h2>
               </div>
-              <button onClick={() => setShowCreateModal(false)} className="text-white hover:bg-white/20 rounded-lg p-1">
-                <X className="h-5 w-5" />
+              <button onClick={() => setShowCreateModal(false)} className="text-gray-900 hover:bg-gray-100 rounded-lg p-1">
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="p-6">
+            <div className="p-3">
               <form onSubmit={handleSubmitCreate} className="space-y-3">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Requester <span className="text-red-500">*</span></label>
-                    <input type="text" value={createFormData.requester} onChange={(e) => setCreateFormData({ ...createFormData, requester: e.target.value })} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required />
+                    <input type="text" value={createFormData.requester} onChange={(e) => setCreateFormData({ ...createFormData, requester: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" required />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Employee Code</label>
-                    <input type="text" value={createFormData.employeeCode} onChange={(e) => setCreateFormData({ ...createFormData, employeeCode: e.target.value })} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+                    <input type="text" value={createFormData.employeeCode} onChange={(e) => setCreateFormData({ ...createFormData, employeeCode: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
-                    <input type="text" value={createFormData.department} onChange={(e) => setCreateFormData({ ...createFormData, department: e.target.value })} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+                    <input type="text" value={createFormData.department} onChange={(e) => setCreateFormData({ ...createFormData, department: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Designation</label>
-                    <input type="text" value={createFormData.designation} onChange={(e) => setCreateFormData({ ...createFormData, designation: e.target.value })} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+                    <input type="text" value={createFormData.designation} onChange={(e) => setCreateFormData({ ...createFormData, designation: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Asset Category</label>
-                    <select value={createFormData.assetCategory} onChange={(e) => setCreateFormData({ ...createFormData, assetCategory: e.target.value })} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <select value={createFormData.assetCategory} onChange={(e) => setCreateFormData({ ...createFormData, assetCategory: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                       <option value="laptop">Laptop</option>
                       <option value="desktop">Desktop</option>
                       <option value="mobile">Mobile</option>
@@ -1017,15 +1016,15 @@ export default function Page() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Asset Name / Type <span className="text-red-500">*</span></label>
-                    <input type="text" value={createFormData.assetName} onChange={(e) => setCreateFormData({ ...createFormData, assetName: e.target.value })} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required />
+                    <input type="text" value={createFormData.assetName} onChange={(e) => setCreateFormData({ ...createFormData, assetName: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" required />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
-                    <input type="number" min={1} value={createFormData.quantity} onChange={(e) => setCreateFormData({ ...createFormData, quantity: Number(e.target.value) })} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+                    <input type="number" min={1} value={createFormData.quantity} onChange={(e) => setCreateFormData({ ...createFormData, quantity: Number(e.target.value) })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-                    <select value={createFormData.priority} onChange={(e) => setCreateFormData({ ...createFormData, priority: e.target.value })} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <select value={createFormData.priority} onChange={(e) => setCreateFormData({ ...createFormData, priority: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                       <option value="low">Low</option>
                       <option value="medium">Medium</option>
                       <option value="high">High</option>
@@ -1035,13 +1034,13 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Business Justification / Purpose</label>
-                  <textarea value={createFormData.purpose} onChange={(e) => setCreateFormData({ ...createFormData, purpose: e.target.value })} rows={3} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+                  <textarea value={createFormData.purpose} onChange={(e) => setCreateFormData({ ...createFormData, purpose: e.target.value })} rows={3} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div className="flex gap-3 pt-2">
                   <button type="submit" disabled={submitting} className="flex-1 bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 font-semibold disabled:opacity-60">
                     {submitting ? 'Submitting…' : 'Submit Request'}
                   </button>
-                  <button type="button" onClick={() => setShowCreateModal(false)} className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 font-semibold">Cancel</button>
+                  <Button variant="outline" type="button" onClick={() => setShowCreateModal(false)}>Cancel</Button>
                 </div>
               </form>
             </div>

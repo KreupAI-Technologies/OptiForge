@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useCallback } from 'react';
 import { FinanceService } from '@/services/finance.service';
 import {
@@ -17,7 +19,6 @@ import {
   User,
   FileText,
   TrendingDown,
-  ArrowDownCircle,
   ChevronLeft,
   ChevronRight,
   AlertTriangle,
@@ -129,8 +130,6 @@ export default function AnticipatedPaymentsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [urgencyFilter, setUrgencyFilter] = useState('All');
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
 
   const emptyForm = {
     id: '',
@@ -258,9 +257,6 @@ export default function AnticipatedPaymentsPage() {
     return matchesSearch && matchesStatus && matchesUrgency;
   });
 
-  const totalPages = Math.ceil(filteredPayments.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedPayments = filteredPayments.slice(startIndex, startIndex + itemsPerPage);
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
@@ -320,70 +316,68 @@ export default function AnticipatedPaymentsPage() {
   };
 
   const getPriorityBadge = (priority: number) => {
-    const badges = ['🔴', '🟠', '🟡', '🟢', '🔵', '⚪', '⚪', '⚪', '⚪', '⚪'];
+    const badges = ['', '', '', '', '', '⚪', '⚪', '⚪', '⚪', '⚪'];
     return badges[priority - 1] || '⚪';
   };
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-orange-50 to-red-50">
+    <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
       <div className="flex-1 overflow-y-auto overflow-x-hidden">
         <div className="w-full p-3">
           {/* Header */}
-          <div className="mb-3">
+          <div className="mb-2">
             <div className="flex items-center justify-between mb-2">
               <div>
-                <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-                  <ArrowDownCircle className="w-8 h-8 text-orange-600" />
+                <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
                   Anticipated Payments
                 </h1>
                 <p className="text-gray-600 mt-1">Schedule and track upcoming vendor payments</p>
               </div>
-              <button
+              <Button
                 onClick={openCreateModal}
-                className="flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white px-3 py-2 rounded-lg shadow-lg transition-all hover:shadow-xl"
               >
-                <Plus className="w-5 h-5" />
+                <Plus />
                 <span className="font-semibold">Add New Payment</span>
-              </button>
+              </Button>
             </div>
 
             {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
-              <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl shadow-lg p-3 text-white">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
+              <div className="bg-orange-600 rounded-lg p-3 text-white">
                 <div className="flex items-center justify-between mb-2">
                   <p className="text-orange-100 text-sm">Total Expected</p>
-                  <DollarSign className="w-8 h-8 text-orange-200" />
+                  <DollarSign className="w-5 h-5 text-orange-200" />
                 </div>
-                <p className="text-3xl font-bold">{formatCurrency(stats.totalExpected)}</p>
+                <p className="text-xl font-semibold">{formatCurrency(stats.totalExpected)}</p>
                 <p className="text-sm text-orange-100 mt-2">{payments.length} payments</p>
               </div>
 
-              <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-xl shadow-lg p-3 text-white">
+              <div className="bg-green-600 rounded-lg p-3 text-white">
                 <div className="flex items-center justify-between mb-2">
                   <p className="text-green-100 text-sm">Amount Paid</p>
-                  <CheckCircle className="w-8 h-8 text-green-200" />
+                  <CheckCircle className="w-5 h-5 text-green-200" />
                 </div>
-                <p className="text-3xl font-bold">{formatCurrency(stats.totalPaid)}</p>
+                <p className="text-xl font-semibold">{formatCurrency(stats.totalPaid)}</p>
                 <p className="text-sm text-green-100 mt-2">
                   {(stats.totalExpected ? (stats.totalPaid / stats.totalExpected) * 100 : 0).toFixed(1)}% completed
                 </p>
               </div>
 
-              <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow-lg p-3 text-white">
+              <div className="bg-primary-600 rounded-lg p-3 text-white">
                 <div className="flex items-center justify-between mb-2">
                   <p className="text-blue-100 text-sm">Pending Amount</p>
-                  <Clock className="w-8 h-8 text-blue-200" />
+                  <Clock className="w-5 h-5 text-blue-200" />
                 </div>
-                <p className="text-3xl font-bold">{formatCurrency(stats.totalPending)}</p>
+                <p className="text-xl font-semibold">{formatCurrency(stats.totalPending)}</p>
                 <p className="text-sm text-blue-100 mt-2">{stats.thisWeek} due this week</p>
               </div>
 
-              <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-xl shadow-lg p-3 text-white">
+              <div className="bg-red-600 rounded-lg p-3 text-white">
                 <div className="flex items-center justify-between mb-2">
                   <p className="text-red-100 text-sm">Urgent Payments</p>
-                  <AlertTriangle className="w-8 h-8 text-red-200" />
+                  <AlertTriangle className="w-5 h-5 text-red-200" />
                 </div>
-                <p className="text-3xl font-bold">{stats.overdueCount}</p>
+                <p className="text-xl font-semibold">{stats.overdueCount}</p>
                 <p className="text-sm text-red-100 mt-2">{stats.requiresApproval} need approval</p>
               </div>
             </div>
@@ -391,39 +385,39 @@ export default function AnticipatedPaymentsPage() {
 
           {/* Loading / Error states */}
           {loading && (
-            <div className="bg-white rounded-xl shadow-lg p-4 mb-3 text-center text-gray-500">
+            <div className="bg-white rounded-lg p-3 mb-2 text-center text-gray-500">
               Loading anticipated payments...
             </div>
           )}
           {error && !loading && (
-            <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl shadow-lg p-4 mb-3">
+            <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg p-3 mb-2">
               {error}
             </div>
           )}
 
           {/* Filters */}
-          <div className="bg-white rounded-xl shadow-lg p-3 mb-3">
+          <div className="bg-white rounded-lg p-3 mb-3">
             <div className="flex items-center gap-2 mb-2">
-              <Filter className="w-5 h-5 text-gray-600" />
-              <h2 className="text-lg font-semibold text-gray-900">Filters</h2>
+              <Filter className="w-4 h-4 text-gray-600" />
+              <h2 className="text-base font-semibold text-gray-900">Filters</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
               <div className="md:col-span-2">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                   <input
                     type="text"
                     placeholder="Search by payment number, vendor, or reference..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Status</option>
                 <option value="Pending">Pending</option>
@@ -435,7 +429,7 @@ export default function AnticipatedPaymentsPage() {
               <select
                 value={urgencyFilter}
                 onChange={(e) => setUrgencyFilter(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Urgency</option>
                 <option value="Critical">Critical</option>
@@ -445,81 +439,77 @@ export default function AnticipatedPaymentsPage() {
               </select>
             </div>
 
-            <div className="flex items-center gap-2 mt-4">
-              <button
+            <div className="flex items-center gap-2 mt-3">
+              <Button
                 onClick={handleExportCsv}
-                className="flex items-center gap-2 px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors"
               >
-                <Download className="w-4 h-4" />
+                <Download />
                 <span>Export to CSV</span>
-              </button>
+              </Button>
             </div>
           </div>
 
           {/* Payments Table */}
-          <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+          <div className="bg-white rounded-lg overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200">
+              <DataGrid search={false}>
+                <thead>
                   <tr>
-                    <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                    <th>
                       Payment Details
                     </th>
-                    <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                    <th>
                       Vendor
                     </th>
-                    <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                    <th>
                       Due Date
                     </th>
-                    <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                    <th>
                       Amount
                     </th>
-                    <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                    <th>
                       Priority
                     </th>
-                    <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                    <th>
                       Status
                     </th>
-                    <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                    <th>
                       Approval
                     </th>
-                    <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                    <th>
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
-                  {paginatedPayments.map((payment) => (
-                    <tr key={payment.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-3 py-2">
+                <tbody>
+                  {filteredPayments.map((payment) => (
+                    <tr key={payment.id}>
+                      <td>
                         <div className="flex items-start gap-3">
-                          <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                            <ArrowDownCircle className="w-5 h-5 text-orange-600" />
-                          </div>
                           <div>
                             <p className="font-semibold text-gray-900">{payment.paymentNumber}</p>
-                            <p className="text-sm text-gray-500">
+                            <p className="text-gray-500">
                               {payment.referenceType}: {payment.referenceNumber}
                             </p>
                             <p className="text-xs text-gray-400 mt-1">{payment.description}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <div>
                           <p className="font-medium text-gray-900">{payment.vendorName}</p>
-                          <p className="text-sm text-gray-500">{payment.vendorId}</p>
+                          <p className="text-gray-500">{payment.vendorId}</p>
                           <div className="flex items-center gap-2 mt-1">
                             <User className="w-3 h-3 text-gray-400" />
                             <span className="text-xs text-gray-500">{payment.contactPerson}</span>
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <div className="flex items-center gap-2">
                           <Calendar className="w-4 h-4 text-gray-400" />
                           <div>
-                            <p className="text-sm font-medium text-gray-900">{payment.expectedDate}</p>
+                            <p className="font-medium text-gray-900">{payment.expectedDate}</p>
                             <p
                               className={`text-xs font-semibold ${payment.daysUntilDue < 0
                                   ? 'text-red-600'
@@ -537,13 +527,13 @@ export default function AnticipatedPaymentsPage() {
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <div>
-                          <p className="font-bold text-gray-900">{formatCurrency(payment.expectedAmount)}</p>
+                          <p className="font-semibold text-gray-900">{formatCurrency(payment.expectedAmount)}</p>
                           {payment.paidAmount > 0 && (
                             <>
-                              <p className="text-sm text-green-600">Paid: {formatCurrency(payment.paidAmount)}</p>
-                              <p className="text-sm text-orange-600">
+                              <p className="text-green-600">Paid: {formatCurrency(payment.paidAmount)}</p>
+                              <p className="text-orange-600">
                                 Balance: {formatCurrency(payment.balanceAmount)}
                               </p>
                             </>
@@ -551,17 +541,17 @@ export default function AnticipatedPaymentsPage() {
                           <p className="text-xs text-gray-500 mt-1">{payment.paymentMethod}</p>
                         </div>
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <div className="flex flex-col gap-2">
-                          <span className={`inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-bold ${getUrgencyColor(payment.urgency)}`}>
+                          <span className={`inline-flex items-center justify-center px-1.5 py-0.5 rounded text-xs font-semibold ${getUrgencyColor(payment.urgency)}`}>
                             {payment.urgency}
                           </span>
-                          <span className="text-lg">{getPriorityBadge(payment.priority)}</span>
+                          <span className="text-base">{getPriorityBadge(payment.priority)}</span>
                         </div>
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <span
-                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border ${getStatusColor(
+                          className={`inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs font-semibold border ${getStatusColor(
                             payment.status
                           )}`}
                         >
@@ -569,7 +559,7 @@ export default function AnticipatedPaymentsPage() {
                           {payment.status}
                         </span>
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         {payment.requiresApproval ? (
                           payment.isApproved ? (
                             <div className="flex items-center gap-2">
@@ -589,116 +579,99 @@ export default function AnticipatedPaymentsPage() {
                           <span className="text-xs text-gray-500">Not required</span>
                         )}
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <div className="flex items-center gap-2">
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => setViewPayment(payment)}
                             title="View details"
-                            className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                            className="h-7 w-7"
                           >
-                            <Eye className="w-4 h-4" />
-                          </button>
-                          <button
+                            <Eye />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => openEditModal(payment)}
                             title="Edit payment"
-                            className="p-2 text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
+                            className="h-7 w-7"
                           >
-                            <Edit className="w-4 h-4" />
-                          </button>
+                            <Edit />
+                          </Button>
                           {payment.requiresApproval && !payment.isApproved && (
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => handleUpdatePayment(payment.id, { isApproved: true })}
                               title="Approve payment"
-                              className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                              className="h-7 w-7"
                             >
-                              <Check className="w-4 h-4" />
-                            </button>
+                              <Check />
+                            </Button>
                           )}
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => handleDeletePayment(payment.id)}
                             title="Delete payment"
-                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                            className="text-red-700 h-7 w-7"
                           >
-                            <X className="w-4 h-4" />
-                          </button>
+                            <X />
+                          </Button>
                         </div>
                       </td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
 
             {/* Pagination */}
-            <div className="bg-gray-50 px-3 py-2 border-t border-gray-200 flex items-center justify-between">
-              <div className="text-sm text-gray-700">
-                Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredPayments.length)} of{' '}
-                {filteredPayments.length} payments
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                  disabled={currentPage === 1}
-                  className="p-2 border border-gray-300 rounded-lg hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <span className="px-4 py-2 bg-white border border-gray-300 rounded-lg">
-                  Page {currentPage} of {totalPages}
-                </span>
-                <button
-                  onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                  disabled={currentPage === totalPages}
-                  className="p-2 border border-gray-300 rounded-lg hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
           </div>
         </div>
       </div>
 
       {/* Create / Edit Modal */}
       {formModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-900">
                 {formMode === 'create' ? 'Add New Payment' : 'Edit Payment'}
               </h3>
               <button onClick={() => setFormModalOpen(false)} className="p-1 text-gray-400 hover:text-gray-600">
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="p-3 grid grid-cols-1 md:grid-cols-2 gap-3">
               <label className="text-sm">
                 <span className="text-gray-700">Payment Number</span>
-                <input value={formData.paymentNumber} onChange={(e) => setFormData({ ...formData, paymentNumber: e.target.value })} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                <input value={formData.paymentNumber} onChange={(e) => setFormData({ ...formData, paymentNumber: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Vendor Name</span>
-                <input value={formData.vendorName} onChange={(e) => setFormData({ ...formData, vendorName: e.target.value })} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                <input value={formData.vendorName} onChange={(e) => setFormData({ ...formData, vendorName: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Vendor ID</span>
-                <input value={formData.vendorId} onChange={(e) => setFormData({ ...formData, vendorId: e.target.value })} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                <input value={formData.vendorId} onChange={(e) => setFormData({ ...formData, vendorId: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Expected Date</span>
-                <input type="date" value={formData.expectedDate} onChange={(e) => setFormData({ ...formData, expectedDate: e.target.value })} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                <input type="date" value={formData.expectedDate} onChange={(e) => setFormData({ ...formData, expectedDate: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Expected Amount</span>
-                <input type="number" value={formData.expectedAmount} onChange={(e) => setFormData({ ...formData, expectedAmount: e.target.value })} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                <input type="number" value={formData.expectedAmount} onChange={(e) => setFormData({ ...formData, expectedAmount: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Paid Amount</span>
-                <input type="number" value={formData.paidAmount} onChange={(e) => setFormData({ ...formData, paidAmount: e.target.value })} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                <input type="number" value={formData.paidAmount} onChange={(e) => setFormData({ ...formData, paidAmount: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Status</span>
-                <select value={formData.status} onChange={(e) => setFormData({ ...formData, status: e.target.value })} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <select value={formData.status} onChange={(e) => setFormData({ ...formData, status: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="Pending">Pending</option>
                   <option value="Scheduled">Scheduled</option>
                   <option value="Partially Paid">Partially Paid</option>
@@ -708,7 +681,7 @@ export default function AnticipatedPaymentsPage() {
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Urgency</span>
-                <select value={formData.urgency} onChange={(e) => setFormData({ ...formData, urgency: e.target.value })} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <select value={formData.urgency} onChange={(e) => setFormData({ ...formData, urgency: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="Low">Low</option>
                   <option value="Medium">Medium</option>
                   <option value="High">High</option>
@@ -717,34 +690,34 @@ export default function AnticipatedPaymentsPage() {
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Priority (1-10)</span>
-                <input type="number" min={1} max={10} value={formData.priority} onChange={(e) => setFormData({ ...formData, priority: e.target.value })} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                <input type="number" min={1} max={10} value={formData.priority} onChange={(e) => setFormData({ ...formData, priority: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Payment Method</span>
-                <input value={formData.paymentMethod} onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value })} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                <input value={formData.paymentMethod} onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Reference Type</span>
-                <input value={formData.referenceType} onChange={(e) => setFormData({ ...formData, referenceType: e.target.value })} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                <input value={formData.referenceType} onChange={(e) => setFormData({ ...formData, referenceType: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Reference Number</span>
-                <input value={formData.referenceNumber} onChange={(e) => setFormData({ ...formData, referenceNumber: e.target.value })} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                <input value={formData.referenceNumber} onChange={(e) => setFormData({ ...formData, referenceNumber: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Contact Person</span>
-                <input value={formData.contactPerson} onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                <input value={formData.contactPerson} onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="text-sm md:col-span-2">
                 <span className="text-gray-700">Description</span>
-                <textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} rows={2} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                <textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} rows={2} className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
             </div>
-            <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-gray-200">
-              <button onClick={() => setFormModalOpen(false)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
-              <button onClick={handleSubmitForm} disabled={saving || !formData.vendorName} className="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg disabled:opacity-50">
+            <div className="flex items-center justify-end gap-2 px-3 py-2 border-t border-gray-200">
+              <Button variant="outline" onClick={() => setFormModalOpen(false)}>Cancel</Button>
+              <Button onClick={handleSubmitForm} disabled={saving || !formData.vendorName}>
                 {saving ? 'Saving…' : formMode === 'create' ? 'Create Payment' : 'Save Changes'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -752,15 +725,15 @@ export default function AnticipatedPaymentsPage() {
 
       {/* View Details Modal */}
       {viewPayment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900">{viewPayment.paymentNumber}</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="bg-white rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-900">{viewPayment.paymentNumber}</h3>
               <button onClick={() => setViewPayment(null)} className="p-1 text-gray-400 hover:text-gray-600">
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-4 space-y-2 text-sm">
+            <div className="p-3 space-y-2 text-sm">
               <div className="flex justify-between"><span className="text-gray-500">Vendor</span><span className="font-medium">{viewPayment.vendorName} ({viewPayment.vendorId})</span></div>
               <div className="flex justify-between"><span className="text-gray-500">Contact</span><span className="font-medium">{viewPayment.contactPerson}</span></div>
               <div className="flex justify-between"><span className="text-gray-500">Expected Date</span><span className="font-medium">{viewPayment.expectedDate}</span></div>
@@ -774,9 +747,9 @@ export default function AnticipatedPaymentsPage() {
               <div className="flex justify-between"><span className="text-gray-500">Reference</span><span className="font-medium">{viewPayment.referenceType}: {viewPayment.referenceNumber}</span></div>
               <div className="pt-2 border-t border-gray-100"><span className="text-gray-500">Description</span><p className="mt-1 text-gray-800">{viewPayment.description || '—'}</p></div>
             </div>
-            <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-gray-200">
-              <button onClick={() => { const p = viewPayment; setViewPayment(null); openEditModal(p); }} className="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg">Edit</button>
-              <button onClick={() => setViewPayment(null)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Close</button>
+            <div className="flex items-center justify-end gap-2 px-3 py-2 border-t border-gray-200">
+              <Button onClick={() => { const p = viewPayment; setViewPayment(null); openEditModal(p); }}>Edit</Button>
+              <Button variant="outline" onClick={() => setViewPayment(null)}>Close</Button>
             </div>
           </div>
         </div>

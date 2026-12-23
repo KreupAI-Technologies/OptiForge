@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import {
   ClipboardCheck,
@@ -155,35 +157,34 @@ export default function AssessmentPage() {
   };
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <ClipboardCheck className="h-8 w-8 text-purple-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
+            <ClipboardCheck className="h-5 w-5 text-purple-600" />
             Skill Assessment
           </h1>
           <p className="text-gray-500 mt-1">Manage and track employee skill evaluations</p>
         </div>
         <div className="flex gap-3">
-          <button
+          <Button
             onClick={() => setShowNewAssessmentModal(true)}
-            className="inline-flex items-center px-4 py-2 bg-purple-600 border border-transparent rounded-lg text-sm font-medium text-white hover:bg-purple-700 shadow-sm transition-colors"
           >
-            <Plus className="w-4 h-4 mr-2" />
+            <Plus />
             New Assessment
-          </button>
+          </Button>
         </div>
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading assessments…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
@@ -192,29 +193,29 @@ export default function AssessmentPage() {
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
         {assessmentStats.map((stat, index) => (
-          <div key={index} className="bg-white p-3 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+          <div key={index} className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex items-center justify-between mb-2">
-              <div className={`p-2 rounded-lg ${stat.bg}`}>
-                <stat.icon className={`w-6 h-6 ${stat.color}`} />
+              <div className="flex-shrink-0 text-gray-400">
+                <stat.icon className="h-4 w-4" />
               </div>
               {stat.change && (
-                <span className={`text-xs font-semibold px-2 py-1 rounded-full ${(stat.change ?? '').startsWith('+') ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                <span className={`text-xs font-semibold px-1.5 py-0.5 rounded ${(stat.change ?? '').startsWith('+') ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
                   }`}>
                   {stat.change}
                 </span>
               )}
             </div>
             <h3 className="text-gray-500 text-sm font-medium">{stat.title}</h3>
-            <p className="text-2xl font-bold text-gray-900 mt-1">{stat.value}</p>
+            <p className="text-xl font-semibold text-gray-900 mt-1">{stat.value}</p>
           </div>
         ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         {/* Main Table Section */}
-        <div className="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm">
-          <div className="p-6 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <h2 className="text-lg font-bold text-gray-900">Recent Assessments</h2>
+        <div className="lg:col-span-2 bg-white rounded-lg border border-gray-200">
+          <div className="p-3 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h2 className="text-base font-semibold text-gray-900">Recent Assessments</h2>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
@@ -222,27 +223,27 @@ export default function AssessmentPage() {
                 placeholder="Search employees..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 w-full sm:w-64"
+                className="h-8 pl-8 w-full sm:w-64 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-gray-600">
-              <thead className="bg-gray-50 text-xs uppercase font-semibold text-gray-500">
+            <DataGrid search={false}>
+              <thead className="font-semibold text-gray-500">
                 <tr>
-                  <th className="px-3 py-2">Employee</th>
-                  <th className="px-3 py-2">Skill Evaluated</th>
-                  <th className="px-3 py-2">Score</th>
-                  <th className="px-3 py-2">Status</th>
-                  <th className="px-3 py-2 text-right">Actions</th>
+                  <th>Employee</th>
+                  <th>Skill Evaluated</th>
+                  <th>Score</th>
+                  <th>Status</th>
+                  <th className="text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody>
                 {assessments.filter((r) => rowMatches(r, searchTerm)).map((assessment) => (
-                  <tr key={assessment.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-3 py-2">
+                  <tr key={assessment.id}>
+                    <td>
                       <div className="flex items-center gap-3">
-                        <div className="h-8 w-8 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 font-bold text-xs ring-2 ring-white">
+                        <div className="h-8 w-8 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 font-semibold text-xs ring-2 ring-white">
                           {(assessment.employee ?? '').split(' ').map(n => n[0]).join('')}
                         </div>
                         <div>
@@ -251,32 +252,32 @@ export default function AssessmentPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <span className="font-medium text-gray-900">{assessment.skill}</span>
                       <p className="text-xs text-gray-500">Evaluator: {assessment.reviewer}</p>
                     </td>
-                    <td className="px-3 py-2">
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getScoreColor(assessment.score)}`}>
+                    <td>
+                      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getScoreColor(assessment.score)}`}>
                         {assessment.score} / 5.0
                       </span>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <span className={`inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset ${getStatusColor(assessment.status)}`}>
                         {assessment.status}
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-right">
+                    <td className="text-right">
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
 
         {/* Skill Distribution Chart */}
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-3">
-          <h2 className="text-lg font-bold text-gray-900 mb-3">Proficiency Distribution</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Proficiency Distribution</h2>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={skillDistribution} layout="vertical" margin={{ top: 5, right: 30, left: 40, bottom: 5 }}>
@@ -307,17 +308,17 @@ export default function AssessmentPage() {
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-6 space-y-2">
+          <div className="mt-3 space-y-2">
             <h3 className="text-sm font-semibold text-gray-900">Recommended Actions</h3>
             <div className="p-3 bg-purple-50 rounded-lg border border-purple-100 flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-purple-600 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-purple-600 flex-shrink-0 mt-0.5" />
               <div>
                 <p className="text-sm font-medium text-purple-900">Upskill Intermediate Level</p>
                 <p className="text-xs text-purple-700 mt-1">35% of workforce is at intermediate level. Schedule advanced workshops.</p>
               </div>
             </div>
             <div className="p-3 bg-blue-50 rounded-lg border border-blue-100 flex items-start gap-3">
-              <CheckCircle2 className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
               <div>
                 <p className="text-sm font-medium text-blue-900">Mentorship Program</p>
                 <p className="text-xs text-blue-700 mt-1">Pair Experts (20%) with Beginners (15%) to accelerate learning.</p>
@@ -329,10 +330,10 @@ export default function AssessmentPage() {
 
       {/* New Assessment Modal (Mock) */}
       {showNewAssessmentModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg p-3 m-4">
-            <div className="flex justify-between items-center mb-3">
-              <h2 className="text-xl font-bold text-gray-900">New Skill Assessment</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40">
+          <div className="bg-white rounded-lg w-full max-w-lg p-3 m-4">
+            <div className="flex justify-between items-center mb-2">
+              <h2 className="text-base font-semibold text-gray-900">New Skill Assessment</h2>
               <button
                 onClick={() => setShowNewAssessmentModal(false)}
                 className="text-gray-400 hover:text-gray-600"
@@ -353,7 +354,7 @@ export default function AssessmentPage() {
                   type="text"
                   value={form.employeeName}
                   onChange={(e) => setForm({ ...form, employeeName: e.target.value })}
-                  className="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Employee name"
                 />
               </div>
@@ -363,7 +364,7 @@ export default function AssessmentPage() {
                 <select
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
-                  className="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option>Technical</option>
                   <option>Soft Skills</option>
@@ -377,7 +378,7 @@ export default function AssessmentPage() {
                   type="text"
                   value={form.skillName}
                   onChange={(e) => setForm({ ...form, skillName: e.target.value })}
-                  className="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g. React.js"
                 />
               </div>
@@ -405,26 +406,25 @@ export default function AssessmentPage() {
                   rows={3}
                   value={form.feedback}
                   onChange={(e) => setForm({ ...form, feedback: e.target.value })}
-                  className="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 ></textarea>
               </div>
             </div>
 
-            <div className="mt-8 flex justify-end gap-3">
-              <button
+            <div className="mt-3 flex justify-end gap-3">
+              <Button
+                variant="outline"
                 onClick={() => setShowNewAssessmentModal(false)}
                 disabled={submitting}
-                className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSubmitAssessment}
                 disabled={submitting}
-                className="px-4 py-2 bg-purple-600 rounded-lg text-sm font-medium text-white hover:bg-purple-700 disabled:opacity-60"
               >
                 {submitting ? 'Saving…' : 'Submit Assessment'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

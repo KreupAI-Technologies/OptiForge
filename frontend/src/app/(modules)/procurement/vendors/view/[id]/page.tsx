@@ -1,5 +1,8 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { cn } from '@/lib/utils';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { useState, use, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { vendorService } from '@/services/VendorService';
@@ -9,9 +12,7 @@ import {
   Star,
   Phone,
   Mail,
-  MapPin,
   Globe,
-  FileText,
   Download,
   Edit,
   Ban,
@@ -24,13 +25,11 @@ import {
   TrendingDown,
   AlertTriangle,
   Award,
-  CreditCard,
   User,
   Briefcase,
   Flag,
   Calendar,
   FileCheck,
-  BarChart3,
   Activity,
   Shield,
   Send,
@@ -40,17 +39,14 @@ import {
   RefreshCw,
   IndianRupee,
   Building,
-  Landmark,
   BadgeCheck,
   Factory,
   Truck,
   Target,
   Timer,
   ThumbsUp,
-  ThumbsDown,
   CircleDollarSign,
   Percent,
-  Users,
   Hash,
   Eye,
 } from 'lucide-react';
@@ -576,51 +572,50 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
   return (
     <div className="w-full h-full px-3 py-2 overflow-auto">
       {isLoading && (
-        <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading vendor...</div>
+        <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading vendor...</div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 flex items-center justify-between">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 flex items-center justify-between">
           <span>{loadError}</span>
-          <button
+          <Button
+            variant="destructive"
+            size="sm"
             onClick={() => setReloadKey((k) => k + 1)}
-            className="ml-3 px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700"
+            className="ml-3"
           >
             Retry
-          </button>
+          </Button>
         </div>
       )}
       {notFound && !isLoading && (
-        <div className="mb-3 rounded-lg border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm text-yellow-700">Vendor not found.</div>
+        <div className="mb-2 rounded-lg border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm text-yellow-700">Vendor not found.</div>
       )}
       {!isLoading && !notFound && (
       <>
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={() => router.push('/procurement/vendors')}
           className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" />
           <span>Back to Vendors</span>
         </button>
 
         <div className="flex items-start justify-between">
-          <div className="flex items-start space-x-4">
-            <div className="h-20 w-20 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center flex-shrink-0">
-              <Building2 className="h-10 w-10 text-white" />
-            </div>
+          <div className="flex items-start space-x-3">
             <div>
               <div className="flex items-center space-x-3 mb-2">
-                <h1 className="text-3xl font-bold text-gray-900">{vendor.tradeName}</h1>
+                <h1 className="text-xl font-semibold text-gray-900">{vendor.tradeName}</h1>
                 <span
-                  className={`px-3 py-1 text-sm font-semibold rounded-full border flex items-center space-x-1 ${statusColors[vendor.status] ?? statusColors.inactive}`}
+                  className={`px-1.5 py-0.5 text-xs font-semibold rounded border flex items-center space-x-1 ${statusColors[vendor.status] ?? statusColors.inactive}`}
                 >
                   <StatusIcon className="h-4 w-4" />
                   <span className="capitalize">{(vendor.status ?? '').replace(/_/g, ' ')}</span>
                 </span>
               </div>
               <p className="text-gray-600 mb-2">{vendor.legalName}</p>
-              <div className="flex items-center space-x-4 text-sm text-gray-500">
+              <div className="flex items-center space-x-3 text-sm text-gray-500">
                 <span className="flex items-center space-x-1">
                   <Hash className="h-4 w-4" />
                   <span>{vendor.vendorCode}</span>
@@ -635,68 +630,69 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
           </div>
 
           <div className="flex items-center space-x-2">
-            <button
+            <Button
               onClick={() => router.push(`/procurement/vendors/edit/${id}`)}
-              className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
             >
-              <Edit className="h-4 w-4" />
+              <Edit />
               <span>Edit</span>
-            </button>
+            </Button>
             {primaryContact?.email ? (
               <a
                 href={`mailto:${primaryContact.email}?subject=${encodeURIComponent(`${vendor.vendorCode} ${vendor.tradeName || vendor.legalName}`)}`}
-                className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                className={buttonVariants({ variant: 'outline' })}
               >
-                <Send className="h-4 w-4" />
+                <Send />
                 <span>Send Email</span>
               </a>
             ) : (
-              <button
+              <Button
+                variant="outline"
                 disabled
                 title="No contact email on file"
-                className="flex items-center space-x-2 px-4 py-2 border border-gray-200 text-gray-400 rounded-lg cursor-not-allowed"
+                className="cursor-not-allowed"
               >
-                <Send className="h-4 w-4" />
+                <Send />
                 <span>Send Email</span>
-              </button>
+              </Button>
             )}
-            <button
+            <Button
+              variant="outline"
               onClick={() => router.push(`/procurement/purchase-orders/create?vendorId=${encodeURIComponent(id)}`)}
               disabled={vendor.status === 'blacklisted'}
               title={vendor.status === 'blacklisted' ? 'Blacklisted vendors cannot get new orders' : undefined}
-              className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
             >
-              <Package className="h-4 w-4" />
+              <Package />
               <span>Create PO</span>
-            </button>
+            </Button>
             {vendor.status === 'active' || vendor.status === 'onboarded' ? (
-              <button
+              <Button
+                variant="outline"
                 onClick={() => changeStatus('on_hold', 'put on hold')}
                 disabled={actionBusy}
-                className="flex items-center space-x-2 px-4 py-2 border border-yellow-300 bg-yellow-50 text-yellow-700 rounded-lg hover:bg-yellow-100 disabled:opacity-50"
               >
-                <PauseCircle className="h-4 w-4" />
+                <PauseCircle />
                 <span>Put On Hold</span>
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button
+                variant="outline"
                 onClick={() => changeStatus('active', 'activated')}
                 disabled={actionBusy}
-                className="flex items-center space-x-2 px-4 py-2 border border-green-300 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 disabled:opacity-50"
               >
-                <CheckCircle className="h-4 w-4" />
+                <CheckCircle />
                 <span>Activate</span>
-              </button>
+              </Button>
             )}
             {vendor.status !== 'blacklisted' && (
-              <button
+              <Button
+                variant="outline"
                 onClick={() => changeStatus('blacklisted', 'blacklisted')}
                 disabled={actionBusy}
-                className="flex items-center space-x-2 px-4 py-2 border border-red-300 bg-red-50 text-red-700 rounded-lg hover:bg-red-100 disabled:opacity-50"
+                className="text-red-700"
               >
-                <Ban className="h-4 w-4" />
+                <Ban />
                 <span>Blacklist</span>
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -704,7 +700,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
 
       {actionMessage && (
         <div
-          className={`mb-3 rounded-lg border px-3 py-2 text-sm ${
+          className={`mb-2 rounded-lg border px-3 py-2 text-sm ${
             actionMessage.ok ? 'border-green-200 bg-green-50 text-green-700' : 'border-red-200 bg-red-50 text-red-700'
           }`}
         >
@@ -713,51 +709,51 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
       )}
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-blue-600">Total POs</span>
-            <Package className="h-5 w-5 text-blue-600" />
+            <span className="text-sm font-medium text-gray-600">Total POs</span>
+            <Package className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-blue-900">{vendor.totalPOs}</p>
-          <p className="text-xs text-blue-600 mt-1">Last: {vendor.lastOrderDate}</p>
+          <p className="text-xl font-semibold text-gray-900">{vendor.totalPOs}</p>
+          <p className="text-xs text-gray-600 mt-1">Last: {vendor.lastOrderDate}</p>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-green-600">Total Spend (YTD)</span>
-            <IndianRupee className="h-5 w-5 text-green-600" />
+            <span className="text-sm font-medium text-gray-600">Total Spend (YTD)</span>
+            <IndianRupee className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-green-900">{formatCurrency(vendor.totalSpendYTD)}</p>
-          <p className="text-xs text-green-600 mt-1">Financial Year 2025-26</p>
+          <p className="text-xl font-semibold text-gray-900">{formatCurrency(vendor.totalSpendYTD)}</p>
+          <p className="text-xs text-gray-600 mt-1">Financial Year 2025-26</p>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-purple-600">On-Time Delivery</span>
-            <Truck className="h-5 w-5 text-purple-600" />
+            <span className="text-sm font-medium text-gray-600">On-Time Delivery</span>
+            <Truck className="h-4 w-4 text-gray-400" />
           </div>
           <div className="flex items-center space-x-2">
-            <p className="text-2xl font-bold text-purple-900">
+            <p className="text-xl font-semibold text-gray-900">
               {vendor.performanceMetrics.onTimeDelivery.current}%
             </p>
             {getTrendIcon(vendor.performanceMetrics.onTimeDelivery.trend)}
           </div>
-          <p className="text-xs text-purple-600 mt-1">Last 6 months average</p>
+          <p className="text-xs text-gray-600 mt-1">Last 6 months average</p>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-orange-600">Quality Rating</span>
-            <Award className="h-5 w-5 text-orange-600" />
+            <span className="text-sm font-medium text-gray-600">Quality Rating</span>
+            <Award className="h-4 w-4 text-gray-400" />
           </div>
           <div className="flex items-center space-x-2">
-            <p className="text-2xl font-bold text-orange-900">
+            <p className="text-xl font-semibold text-gray-900">
               {vendor.performanceMetrics.qualityAcceptance.percentage}%
             </p>
             {getTrendIcon(vendor.performanceMetrics.qualityAcceptance.trend)}
           </div>
-          <p className="text-xs text-orange-600 mt-1">Acceptance rate</p>
+          <p className="text-xs text-gray-600 mt-1">Acceptance rate</p>
         </div>
       </div>
 
@@ -765,9 +761,9 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
       {(vendor.riskIndicators.paymentDisputes > 0 ||
         vendor.riskIndicators.qualityIssues > 3 ||
         vendor.riskIndicators.deliveryDelays > 5) && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-3">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-2">
           <div className="flex items-start space-x-3">
-            <AlertTriangle className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
+            <AlertTriangle className="h-4 w-4 text-red-600 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
               <h3 className="font-semibold text-red-900 mb-2">Risk Indicators</h3>
               <div className="grid grid-cols-3 gap-2 text-sm">
@@ -798,8 +794,8 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
       )}
 
       {/* Tabs */}
-      <div className="border-b border-gray-200 mb-3">
-        <div className="flex space-x-8">
+      <div className="border-b border-gray-200 mb-2">
+        <div className="flex space-x-3">
           <button
             onClick={() => setActiveTab('overview')}
             className={`pb-4 px-1 border-b-2 font-medium text-sm transition-colors ${
@@ -835,11 +831,10 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
 
       {/* Tab Content */}
       {activeTab === 'overview' && (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {/* Company Details */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center space-x-2">
-              <Building className="h-5 w-5 text-blue-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
               <span>Company Details</span>
             </h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
@@ -878,7 +873,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
               <div>
                 <p className="text-sm text-gray-500 mb-1">Status</p>
                 <span
-                  className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${statusColors[vendor.status]}`}
+                  className={`inline-flex px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[vendor.status]}`}
                 >
                   {(vendor.status ?? '').replace('_', ' ').toUpperCase()}
                 </span>
@@ -888,13 +883,12 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
 
           {/* Contact Information */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center space-x-2">
-              <MapPin className="h-5 w-5 text-blue-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
               <span>Contact Information</span>
             </h3>
             <div className="space-y-2">
               {(vendor.addresses ?? []).map((address, index) => (
-                <div key={index} className="border-b border-gray-100 pb-4 last:border-b-0 last:pb-0">
+                <div key={index} className="border-b border-gray-100 pb-3 last:border-b-0 last:pb-0">
                   <div className="flex items-center space-x-2 mb-2">
                     {address.type === 'registered' && <Building className="h-4 w-4 text-blue-600" />}
                     {address.type === 'factory' && <Factory className="h-4 w-4 text-purple-600" />}
@@ -902,7 +896,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
                     {address.type === 'office' && <Building2 className="h-4 w-4 text-orange-600" />}
                     <span className="font-semibold text-gray-900 capitalize">{address.type} Address</span>
                   </div>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
                     <div className="col-span-2">
                       <p className="text-gray-500 text-xs mb-0.5">Address</p>
                       <p className="text-gray-900">
@@ -934,15 +928,14 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
 
           {/* Primary Contact Person */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center space-x-2">
-              <Users className="h-5 w-5 text-blue-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
               <span>Contact Persons</span>
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {(vendor.contactPersons ?? []).map((contact) => (
                 <div
                   key={contact.id}
-                  className={`p-4 rounded-lg border ${
+                  className={`p-3 rounded-lg border ${
                     contact.isPrimary
                       ? 'bg-blue-50 border-blue-200'
                       : 'bg-gray-50 border-gray-200'
@@ -950,20 +943,20 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex items-start space-x-3">
-                      <div className="h-10 w-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center flex-shrink-0">
-                        <User className="h-5 w-5 text-white" />
+                      <div className="flex-shrink-0 text-gray-400">
+                        <User className="h-4 w-4" />
                       </div>
                       <div>
                         <div className="flex items-center space-x-2">
                           <p className="font-semibold text-gray-900">{contact.name}</p>
                           {contact.isPrimary && (
-                            <span className="px-2 py-0.5 text-xs font-semibold bg-blue-600 text-white rounded-full">
+                            <span className="px-1.5 py-0.5 text-xs font-semibold bg-blue-600 text-white rounded">
                               Primary
                             </span>
                           )}
                         </div>
                         <p className="text-sm text-gray-600">{contact.designation}</p>
-                        <div className="flex items-center space-x-4 mt-2 text-sm">
+                        <div className="flex items-center space-x-3 mt-2 text-sm">
                           <div className="flex items-center space-x-1 text-gray-600">
                             <Phone className="h-3.5 w-3.5" />
                             <span>{contact.mobile}</span>
@@ -987,8 +980,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
 
           {/* Banking Details */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center space-x-2">
-              <Landmark className="h-5 w-5 text-blue-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
               <span>Banking Details</span>
             </h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
@@ -1017,8 +1009,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
 
           {/* Payment Terms */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center space-x-2">
-              <CreditCard className="h-5 w-5 text-blue-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
               <span>Payment Terms</span>
             </h3>
             <div className="grid grid-cols-3 gap-2">
@@ -1039,18 +1030,17 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
 
           {/* Categories & Materials */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center space-x-2">
-              <Package className="h-5 w-5 text-blue-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
               <span>Categories & Materials Supplied</span>
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div>
                 <p className="text-sm text-gray-500 mb-2">Categories</p>
                 <div className="flex flex-wrap gap-2">
                   {(vendor.categories ?? []).map((category, index) => (
                     <span
                       key={index}
-                      className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium"
+                      className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-medium"
                     >
                       {category}
                     </span>
@@ -1063,7 +1053,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
                   {(vendor.specificMaterials ?? []).map((material, index) => (
                     <span
                       key={index}
-                      className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium"
+                      className="px-1.5 py-0.5 bg-green-100 text-green-700 rounded text-xs font-medium"
                     >
                       {material}
                     </span>
@@ -1075,11 +1065,11 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
 
           {/* Certifications */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center space-x-2">
-              <BadgeCheck className="h-5 w-5 text-blue-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
+              <BadgeCheck className="h-4 w-4 text-blue-600" />
               <span>Certifications</span>
             </h3>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               <div
                 className={`p-3 rounded-lg border ${
                   vendor.certifications.iso9001
@@ -1089,9 +1079,9 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
               >
                 <div className="flex items-center space-x-2">
                   {vendor.certifications.iso9001 ? (
-                    <CheckCircle className="h-5 w-5 text-green-600" />
+                    <CheckCircle className="h-4 w-4 text-green-600" />
                   ) : (
-                    <XCircle className="h-5 w-5 text-gray-400" />
+                    <XCircle className="h-4 w-4 text-gray-400" />
                   )}
                   <span className={vendor.certifications.iso9001 ? 'text-green-900 font-medium' : 'text-gray-500'}>
                     ISO 9001
@@ -1107,9 +1097,9 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
               >
                 <div className="flex items-center space-x-2">
                   {vendor.certifications.iso14001 ? (
-                    <CheckCircle className="h-5 w-5 text-green-600" />
+                    <CheckCircle className="h-4 w-4 text-green-600" />
                   ) : (
-                    <XCircle className="h-5 w-5 text-gray-400" />
+                    <XCircle className="h-4 w-4 text-gray-400" />
                   )}
                   <span className={vendor.certifications.iso14001 ? 'text-green-900 font-medium' : 'text-gray-500'}>
                     ISO 14001
@@ -1125,9 +1115,9 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
               >
                 <div className="flex items-center space-x-2">
                   {vendor.certifications.ohsas18001 ? (
-                    <CheckCircle className="h-5 w-5 text-green-600" />
+                    <CheckCircle className="h-4 w-4 text-green-600" />
                   ) : (
-                    <XCircle className="h-5 w-5 text-gray-400" />
+                    <XCircle className="h-4 w-4 text-gray-400" />
                   )}
                   <span className={vendor.certifications.ohsas18001 ? 'text-green-900 font-medium' : 'text-gray-500'}>
                     OHSAS 18001
@@ -1137,7 +1127,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
               {(vendor.certifications.other ?? []).map((cert, index) => (
                 <div key={index} className="p-3 rounded-lg border bg-blue-50 border-blue-200">
                   <div className="flex items-center space-x-2">
-                    <Award className="h-5 w-5 text-blue-600" />
+                    <Award className="h-4 w-4 text-blue-600" />
                     <span className="text-blue-900 font-medium">{cert}</span>
                   </div>
                 </div>
@@ -1147,16 +1137,15 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
 
           {/* Documents */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center space-x-2">
-              <FileText className="h-5 w-5 text-blue-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
               <span>Documents</span>
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
               {(vendor.documents ?? []).map((doc) => (
-                <div key={doc.id} className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
+                <div key={doc.id} className="p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex items-center space-x-2">
-                      <FileCheck className="h-5 w-5 text-blue-600" />
+                      <FileCheck className="h-4 w-4 text-blue-600" />
                       <div>
                         <p className="font-medium text-gray-900 text-sm">{doc.name}</p>
                         <p className="text-xs text-gray-500">{doc.type}</p>
@@ -1172,9 +1161,9 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
                       <a
                         href={doc.url}
                         download
-                        className="flex-1 flex items-center justify-center space-x-1 px-3 py-1.5 bg-blue-600 text-white rounded text-xs font-medium hover:bg-blue-700"
+                        className={cn(buttonVariants({ size: 'sm' }), 'flex-1')}
                       >
-                        <Download className="h-3.5 w-3.5" />
+                        <Download />
                         <span>Download</span>
                       </a>
                       <a
@@ -1182,9 +1171,9 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
                         target="_blank"
                         rel="noopener noreferrer"
                         title="Open in a new tab"
-                        className="flex items-center justify-center px-3 py-1.5 border border-gray-300 rounded text-xs font-medium hover:bg-gray-50"
+                        className={buttonVariants({ variant: 'ghost', size: 'sm' })}
                       >
-                        <ExternalLink className="h-3.5 w-3.5" />
+                        <ExternalLink />
                       </a>
                     </div>
                   ) : (
@@ -1198,8 +1187,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
           {/* Notes */}
           {vendor.notes && (
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center space-x-2">
-                <FileText className="h-5 w-5 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
                 <span>Notes & Remarks</span>
               </h3>
               <p className="text-gray-700">{vendor.notes}</p>
@@ -1209,27 +1197,27 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
       )}
 
       {activeTab === 'performance' && (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {/* Overall Score Card */}
-          <div className="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 bg-white border border-gray-200 text-gray-900">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-semibold mb-2">Overall Vendor Score</h3>
-                <div className="flex items-center space-x-4">
-                  <div className="text-5xl font-bold">{vendor.performanceMetrics.vendorScore}</div>
+                <h3 className="text-sm font-semibold mb-2">Overall Vendor Score</h3>
+                <div className="flex items-center space-x-3">
+                  <div className="text-xl font-semibold">{vendor.performanceMetrics.vendorScore}</div>
                   <div>
                     <div
-                      className={`text-2xl font-bold px-4 py-2 rounded-lg ${
+                      className={`text-xl font-semibold px-3 py-2 rounded-lg ${
                         gradeColors[vendor.performanceMetrics.overallGrade]
                       }`}
                     >
                       {vendor.performanceMetrics.overallGrade}
                     </div>
-                    <p className="text-sm text-blue-100 mt-1">Grade</p>
+                    <p className="text-sm text-gray-600 mt-1">Grade</p>
                   </div>
                 </div>
               </div>
-              <Award className="h-24 w-24 text-blue-300 opacity-50" />
+              <Award className="h-5 w-5 text-gray-600 opacity-50" />
             </div>
           </div>
 
@@ -1239,10 +1227,10 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-center justify-between mb-2">
                 <h4 className="font-semibold text-gray-900">On-Time Delivery</h4>
-                <Truck className="h-5 w-5 text-blue-600" />
+                <Truck className="h-4 w-4 text-blue-600" />
               </div>
               <div className="flex items-center space-x-2 mb-2">
-                <p className="text-3xl font-bold text-gray-900">
+                <p className="text-xl font-semibold text-gray-900">
                   {vendor.performanceMetrics.onTimeDelivery.current}%
                 </p>
                 {getTrendIcon(vendor.performanceMetrics.onTimeDelivery.trend)}
@@ -1260,10 +1248,10 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-center justify-between mb-2">
                 <h4 className="font-semibold text-gray-900">Quality Acceptance</h4>
-                <Shield className="h-5 w-5 text-green-600" />
+                <Shield className="h-4 w-4 text-green-600" />
               </div>
               <div className="flex items-center space-x-2 mb-2">
-                <p className="text-3xl font-bold text-gray-900">
+                <p className="text-xl font-semibold text-gray-900">
                   {vendor.performanceMetrics.qualityAcceptance.percentage}%
                 </p>
                 {getTrendIcon(vendor.performanceMetrics.qualityAcceptance.trend)}
@@ -1284,10 +1272,10 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-center justify-between mb-2">
                 <h4 className="font-semibold text-gray-900">Average Delivery Delay</h4>
-                <Timer className="h-5 w-5 text-orange-600" />
+                <Timer className="h-4 w-4 text-orange-600" />
               </div>
               <div className="flex items-center space-x-2 mb-2">
-                <p className="text-3xl font-bold text-gray-900">
+                <p className="text-xl font-semibold text-gray-900">
                   {vendor.performanceMetrics.averageDelay.days}
                 </p>
                 <span className="text-gray-600">days</span>
@@ -1300,10 +1288,10 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-center justify-between mb-2">
                 <h4 className="font-semibold text-gray-900">Price Competitiveness</h4>
-                <Target className="h-5 w-5 text-purple-600" />
+                <Target className="h-4 w-4 text-purple-600" />
               </div>
               <div className="flex items-center space-x-2 mb-2">
-                <p className="text-3xl font-bold text-gray-900">
+                <p className="text-xl font-semibold text-gray-900">
                   {vendor.performanceMetrics.priceCompetitiveness.score}/10
                 </p>
               </div>
@@ -1320,10 +1308,10 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-center justify-between mb-2">
                 <h4 className="font-semibold text-gray-900">Responsiveness</h4>
-                <Activity className="h-5 w-5 text-cyan-600" />
+                <Activity className="h-4 w-4 text-cyan-600" />
               </div>
               <div className="flex items-center space-x-2 mb-2">
-                <p className="text-3xl font-bold text-gray-900">
+                <p className="text-xl font-semibold text-gray-900">
                   {vendor.performanceMetrics.responsiveness.rating}/5
                 </p>
                 <div className="flex">{renderStars(vendor.performanceMetrics.responsiveness.rating)}</div>
@@ -1336,8 +1324,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
 
           {/* Monthly Performance Trend */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center space-x-2">
-              <BarChart3 className="h-5 w-5 text-blue-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
               <span>On-Time Delivery Trend (Last 7 Months)</span>
             </h3>
             <div className="h-64">
@@ -1346,10 +1333,10 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
                   <div key={index} className="flex-1 flex flex-col items-center">
                     <div className="flex-1 flex items-end w-full">
                       <div
-                        className="w-full bg-gradient-to-t from-blue-600 to-blue-400 rounded-t-lg relative group"
+                        className="w-full bg-primary-600 rounded-t-lg relative group"
                         style={{ height: `${data.percentage}%` }}
                       >
-                        <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white px-2 py-1 rounded text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                        <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-2 py-1 rounded text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                           {data.percentage}%
                         </div>
                       </div>
@@ -1363,11 +1350,10 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
 
           {/* Rejection Analysis */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center space-x-2">
-              <ThumbsDown className="h-5 w-5 text-red-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
               <span>Rejection Analysis by Reason</span>
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {(vendor.performanceMetrics.rejectionAnalysis ?? []).map((item, index) => (
                 <div key={index}>
                   <div className="flex items-center justify-between mb-1">
@@ -1391,43 +1377,42 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
       )}
 
       {activeTab === 'transactions' && (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {/* Purchase Orders */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center space-x-2">
-              <Package className="h-5 w-5 text-blue-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
               <span>Purchase Orders</span>
             </h3>
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200">
+              <DataGrid>
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">PO Number</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Items</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Delivery Date</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    <th>PO Number</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Items</th>
+                    <th>Delivery Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {(vendor.purchaseOrders ?? []).map((po) => (
-                    <tr key={po.id} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 font-medium text-gray-900">{po.poNumber}</td>
-                      <td className="px-4 py-3 text-sm text-gray-600">{po.date}</td>
-                      <td className="px-4 py-3 font-semibold text-green-700">{formatCurrency(po.amount)}</td>
-                      <td className="px-4 py-3 text-sm text-gray-600">{po.items} items</td>
-                      <td className="px-4 py-3 text-sm text-gray-600">{po.deliveryDate}</td>
-                      <td className="px-4 py-3">
-                        <span className={`px-2 py-1 text-xs font-semibold rounded-full ${poStatusColors[po.status] ?? 'bg-gray-100 text-gray-700'}`}>
+                    <tr key={po.id}>
+                      <td className="font-medium text-gray-900">{po.poNumber}</td>
+                      <td className="text-gray-600">{po.date}</td>
+                      <td className="font-semibold text-green-700">{formatCurrency(po.amount)}</td>
+                      <td className="text-gray-600">{po.items} items</td>
+                      <td className="text-gray-600">{po.deliveryDate}</td>
+                      <td>
+                        <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${poStatusColors[po.status] ?? 'bg-gray-100 text-gray-700'}`}>
                           {(po.status ?? '').replace(/_/g, ' ').toUpperCase()}
                         </span>
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <button
                           onClick={() => router.push(`/procurement/purchase-orders/view/${po.id}`)}
-                          className="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center space-x-1"
+                          className="text-blue-600 hover:text-blue-800 font-medium flex items-center space-x-1"
                         >
                           <Eye className="h-4 w-4" />
                           <span>View</span>
@@ -1436,52 +1421,51 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
 
           {/* Payment History */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center space-x-2">
-              <CreditCard className="h-5 w-5 text-blue-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
               <span>Payment History</span>
             </h3>
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200">
+              <DataGrid>
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    <th>
                       Invoice Number
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Invoice Date</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Due Date</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Paid Date</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    <th>Invoice Date</th>
+                    <th>Amount</th>
+                    <th>Due Date</th>
+                    <th>Paid Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {(vendor.payments ?? []).map((payment) => (
-                    <tr key={payment.id} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 font-medium text-gray-900">{payment.invoiceNumber}</td>
-                      <td className="px-4 py-3 text-sm text-gray-600">{payment.date}</td>
-                      <td className="px-4 py-3 font-semibold text-green-700">{formatCurrency(payment.amount)}</td>
-                      <td className="px-4 py-3 text-sm text-gray-600">{payment.dueDate}</td>
-                      <td className="px-4 py-3 text-sm text-gray-600">
+                    <tr key={payment.id}>
+                      <td className="font-medium text-gray-900">{payment.invoiceNumber}</td>
+                      <td className="text-gray-600">{payment.date}</td>
+                      <td className="font-semibold text-green-700">{formatCurrency(payment.amount)}</td>
+                      <td className="text-gray-600">{payment.dueDate}</td>
+                      <td className="text-gray-600">
                         {payment.paidDate || <span className="text-gray-400">-</span>}
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <span
-                          className={`px-2 py-1 text-xs font-semibold rounded-full ${
+                          className={`px-1.5 py-0.5 text-xs font-semibold rounded ${
                             paymentStatusColors[payment.status]
                           }`}
                         >
                           {(payment.status ?? '').toUpperCase()}
                         </span>
                       </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-3 text-sm font-medium">
+                      <td>
+                        <div className="flex items-center gap-3 font-medium">
                           <button
                             onClick={() => router.push(`/procurement/bills/${payment.id}`)}
                             className="text-blue-600 hover:text-blue-800"
@@ -1505,32 +1489,32 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
 
           {/* Quality Issues/Returns */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center space-x-2">
-              <AlertTriangle className="h-5 w-5 text-red-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
+              <AlertTriangle className="h-4 w-4 text-red-600" />
               <span>Quality Issues & Returns</span>
             </h3>
             <div className="space-y-2">
               {(vendor.qualityIssues ?? []).map((issue) => (
                 <div key={issue.id} className="border border-gray-200 rounded-lg p-3">
-                  <div className="flex items-start justify-between mb-3">
+                  <div className="flex items-start justify-between mb-2">
                     <div className="flex-1">
                       <div className="flex items-center space-x-2 mb-2">
-                        <span className={`px-2 py-1 text-xs font-semibold rounded-full ${severityColors[issue.severity]}`}>
+                        <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${severityColors[issue.severity]}`}>
                           {(issue.severity ?? '').toUpperCase()}
                         </span>
-                        <span className={`px-2 py-1 text-xs font-semibold rounded-full ${issueStatusColors[issue.status]}`}>
+                        <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${issueStatusColors[issue.status]}`}>
                           {(issue.status ?? '').replace('_', ' ').toUpperCase()}
                         </span>
                       </div>
                       <h4 className="font-semibold text-gray-900 mb-1">{issue.issueType}</h4>
                       <p className="text-sm text-gray-600 mb-2">{issue.description}</p>
-                      <div className="flex items-center space-x-4 text-sm text-gray-500">
+                      <div className="flex items-center space-x-3 text-sm text-gray-500">
                         <span className="flex items-center space-x-1">
                           <Calendar className="h-4 w-4" />
                           <span>{issue.date}</span>

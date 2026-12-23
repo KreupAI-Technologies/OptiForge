@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
@@ -292,25 +294,27 @@ export default function ViewOpportunityPage() {
           onClick={() => router.push('/crm/opportunities')}
           className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-3"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" />
           <span className="font-medium">Back to Opportunities</span>
         </button>
         {isLoading ? (
-          <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
             Loading opportunity…
           </div>
         ) : (
-          <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <span className="flex items-center space-x-2">
               <AlertCircle className="h-4 w-4" />
               <span>{loadError || 'Opportunity not found.'}</span>
             </span>
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => router.refresh()}
-              className="rounded-lg border border-red-300 bg-white px-3 py-1.5 text-red-700 hover:bg-red-100"
+              className="text-red-700"
             >
               Retry
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -318,96 +322,90 @@ export default function ViewOpportunityPage() {
   }
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {loadError && (
-        <div className="mb-3 flex items-center space-x-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 flex items-center space-x-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           <span>{loadError}</span>
         </div>
       )}
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={() => router.push('/crm/opportunities')}
           className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" />
           <span className="font-medium">Back to Opportunities</span>
         </button>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           {/* Opportunity Header Info */}
-          <div className="flex items-start justify-between mb-3">
-            <div className="flex items-start space-x-4 flex-1">
-              <div className="h-16 w-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center">
-                <Target className="h-8 w-8 text-white" />
-              </div>
+          <div className="flex items-start justify-between mb-2">
+            <div className="flex items-start space-x-3 flex-1">
               <div className="flex-1">
-                <h1 className="text-3xl font-bold text-gray-900">{opportunity.name}</h1>
-                <div className="flex items-center space-x-4 mt-2">
+                <h1 className="text-xl font-semibold text-gray-900">{opportunity.name}</h1>
+                <div className="flex items-center space-x-3 mt-2">
                   <div className="flex items-center space-x-2">
                     <Building2 className="h-4 w-4 text-gray-400" />
-                    <span className="text-lg text-gray-600">{opportunity.account}</span>
+                    <span className="text-base text-gray-600">{opportunity.account}</span>
                   </div>
-                  <span className={`px-3 py-1 text-sm font-semibold rounded-full ${stageColors[opportunity.stage]}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${stageColors[opportunity.stage]}`}>
                     {stageLabels[opportunity.stage]}
                   </span>
                 </div>
-                <div className="flex items-center space-x-4 mt-2">
-                  <span className="text-3xl font-bold text-blue-900">${(opportunity.amount ?? 0).toLocaleString()}</span>
+                <div className="flex items-center space-x-3 mt-2">
+                  <span className="text-xl font-semibold text-blue-900">${(opportunity.amount ?? 0).toLocaleString()}</span>
                   <span className="text-sm text-gray-500">• Owner: {opportunity.owner}</span>
                 </div>
               </div>
             </div>
 
             <div className="flex items-center space-x-2">
-              <button
+              <Button
                 onClick={() => router.push(`/crm/opportunities/edit/${opportunityId}`)}
-                className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
               >
-                <Edit className="h-4 w-4" />
+                <Edit />
                 <span>Edit</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleUpdateStage}
-                className="flex items-center space-x-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
               >
-                <BarChart3 className="h-4 w-4" />
+                <BarChart3 />
                 <span>Update Stage</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSendProposal}
-                className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
-                <Send className="h-4 w-4" />
+                <Send />
                 <span>Send Proposal</span>
-              </button>
+              </Button>
             </div>
           </div>
 
           {/* Quick Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-              <p className="text-xs font-medium text-blue-600 uppercase mb-1">Amount</p>
-              <p className="text-2xl font-bold text-blue-900">${(opportunity.amount ?? 0).toLocaleString()}</p>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-xs font-medium text-gray-600 mb-1">Amount</p>
+              <p className="text-xl font-semibold text-gray-900">${(opportunity.amount ?? 0).toLocaleString()}</p>
             </div>
-            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
-              <p className="text-xs font-medium text-purple-600 uppercase mb-1">Probability</p>
-              <p className="text-2xl font-bold text-purple-900">{opportunity.probability}%</p>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-xs font-medium text-gray-600 mb-1">Probability</p>
+              <p className="text-xl font-semibold text-gray-900">{opportunity.probability}%</p>
             </div>
-            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-              <p className="text-xs font-medium text-green-600 uppercase mb-1">Expected Close</p>
-              <p className="text-lg font-semibold text-green-900">{opportunity.expectedCloseDate}</p>
+            <div className="bg-white rounded-lg p-3 border border-green-200">
+              <p className="text-xs font-medium text-green-600 mb-1">Expected Close</p>
+              <p className="text-base font-semibold text-green-900">{opportunity.expectedCloseDate}</p>
             </div>
-            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
-              <p className="text-xs font-medium text-orange-600 uppercase mb-1">Stage</p>
-              <p className="text-lg font-semibold text-orange-900">{stageLabels[opportunity.stage]}</p>
+            <div className="bg-white rounded-lg p-3 border border-orange-200">
+              <p className="text-xs font-medium text-orange-600 mb-1">Stage</p>
+              <p className="text-base font-semibold text-orange-900">{stageLabels[opportunity.stage]}</p>
             </div>
           </div>
 
           {/* Sales Stage Progress Tracker */}
-          <div className="bg-gradient-to-br from-gray-50 to-blue-50 rounded-lg p-3 border border-gray-200">
-            <h3 className="text-sm font-bold text-gray-700 uppercase mb-2">Sales Stage Progress</h3>
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
+            <h3 className="text-sm font-semibold text-gray-700 mb-2">Sales Stage Progress</h3>
             <div className="relative">
               <div className="flex items-center justify-between">
                 {getOpportunityStages(opportunity).map((stage, index) => {
@@ -418,7 +416,7 @@ export default function ViewOpportunityPage() {
                     <div key={stage.id} className="flex items-center flex-1">
                       <div className="flex flex-col items-center relative z-10">
                         {/* Stage Icon */}
-                        <div className={`h-12 w-12 rounded-full flex items-center justify-center border-2 transition-all ${
+                        <div className={`h-12 w-12 rounded-full flex items-center justify-center border-2 ${
                           stage.status === 'completed'
                             ? 'bg-green-500 border-green-600'
                             : stage.status === 'current'
@@ -461,9 +459,9 @@ export default function ViewOpportunityPage() {
       </div>
 
       {/* Tabs */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="border-b border-gray-200 bg-white rounded-t-lg">
-          <nav className="flex space-x-8 px-6">
+          <nav className="flex space-x-3 px-3">
             {tabs.map((tab) => {
               const TabIcon = tab.icon;
               return (
@@ -476,7 +474,7 @@ export default function ViewOpportunityPage() {
                       : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                   }`}
                 >
-                  <TabIcon className="h-5 w-5" />
+                  <TabIcon className="h-4 w-4" />
                   <span>{tab.name}</span>
                 </button>
               );
@@ -489,33 +487,32 @@ export default function ViewOpportunityPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         {/* Overview Tab */}
         {activeTab === 'overview' && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
             {/* Opportunity Information */}
             <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <Target className="h-5 w-5 mr-2 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                 Opportunity Information
               </h3>
-              <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+              <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Opportunity Name</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Opportunity Name</p>
                   <p className="text-sm font-semibold text-gray-900">{opportunity.name}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Type</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Type</p>
                   <p className="text-sm text-gray-900">{opportunity.type}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Lead Source</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Lead Source</p>
                   <p className="text-sm text-gray-900">{opportunity.leadSource}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Description</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Description</p>
                   <p className="text-sm text-gray-900">{opportunity.description}</p>
                 </div>
                 {opportunity.requirements.map(([label, text]) => (
                   <div key={label}>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">{label}</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1 capitalize">{label}</p>
                     <p className="text-sm text-gray-900 whitespace-pre-line">{text}</p>
                   </div>
                 ))}
@@ -524,17 +521,16 @@ export default function ViewOpportunityPage() {
 
             {/* Account Information */}
             <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <Building2 className="h-5 w-5 mr-2 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                 Account Information
               </h3>
-              <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+              <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Account Name</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Account Name</p>
                   <p className="text-sm font-semibold text-gray-900">{opportunity.account}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Primary Contact</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Primary Contact</p>
                   <p className="text-sm text-gray-900">{opportunity.contact}</p>
                 </div>
               </div>
@@ -542,38 +538,37 @@ export default function ViewOpportunityPage() {
 
             {/* Key Metrics */}
             <div className="lg:col-span-2">
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <BarChart3 className="h-5 w-5 mr-2 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                 Key Metrics
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-                <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center space-x-2 mb-2">
-                    <DollarSign className="h-5 w-5 text-blue-600" />
-                    <p className="text-xs font-medium text-blue-600 uppercase">Deal Value</p>
+                    <DollarSign className="h-4 w-4 text-gray-400" />
+                    <p className="text-xs font-medium text-gray-600">Deal Value</p>
                   </div>
-                  <p className="text-2xl font-bold text-blue-900">${(opportunity.amount ?? 0).toLocaleString()}</p>
+                  <p className="text-xl font-semibold text-gray-900">${(opportunity.amount ?? 0).toLocaleString()}</p>
                 </div>
-                <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center space-x-2 mb-2">
-                    <TrendingUp className="h-5 w-5 text-purple-600" />
-                    <p className="text-xs font-medium text-purple-600 uppercase">Win Probability</p>
+                    <TrendingUp className="h-4 w-4 text-gray-400" />
+                    <p className="text-xs font-medium text-gray-600">Win Probability</p>
                   </div>
-                  <p className="text-2xl font-bold text-purple-900">{opportunity.probability}%</p>
+                  <p className="text-xl font-semibold text-gray-900">{opportunity.probability}%</p>
                 </div>
-                <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+                <div className="bg-white rounded-lg p-3 border border-green-200">
                   <div className="flex items-center space-x-2 mb-2">
-                    <Calendar className="h-5 w-5 text-green-600" />
-                    <p className="text-xs font-medium text-green-600 uppercase">Expected Close</p>
+                    <Calendar className="h-4 w-4 text-green-600" />
+                    <p className="text-xs font-medium text-green-600">Expected Close</p>
                   </div>
-                  <p className="text-lg font-bold text-green-900">{opportunity.expectedCloseDate}</p>
+                  <p className="text-base font-semibold text-green-900">{opportunity.expectedCloseDate}</p>
                 </div>
-                <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center space-x-2 mb-2">
-                    <Clock className="h-5 w-5 text-orange-600" />
-                    <p className="text-xs font-medium text-orange-600 uppercase">Age (Days)</p>
+                    <Clock className="h-4 w-4 text-gray-400" />
+                    <p className="text-xs font-medium text-gray-600">Age (Days)</p>
                   </div>
-                  <p className="text-2xl font-bold text-orange-900">
+                  <p className="text-xl font-semibold text-gray-900">
                     {Math.floor((new Date().getTime() - new Date(opportunity.createdAt).getTime()) / (1000 * 60 * 60 * 24))}
                   </p>
                 </div>
@@ -585,44 +580,48 @@ export default function ViewOpportunityPage() {
         {/* Activity Timeline Tab */}
         {activeTab === 'activity' && (
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xl font-bold text-gray-900">Activity Timeline</h3>
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-sm font-semibold text-gray-900">Activity Timeline</h3>
               <div className="flex flex-wrap gap-2">
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={handleLogCall}
-                  className="flex items-center space-x-1 px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors text-sm font-medium"
                 >
-                  <PhoneCall className="h-4 w-4" />
+                  <PhoneCall />
                   <span>Log Call</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={handleSendEmail}
-                  className="flex items-center space-x-1 px-3 py-1.5 bg-purple-50 text-purple-600 hover:bg-purple-100 rounded-lg transition-colors text-sm font-medium"
                 >
-                  <Mail className="h-4 w-4" />
+                  <Mail />
                   <span>Send Email</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={handleScheduleMeeting}
-                  className="flex items-center space-x-1 px-3 py-1.5 bg-green-50 text-green-600 hover:bg-green-100 rounded-lg transition-colors text-sm font-medium"
                 >
-                  <Calendar className="h-4 w-4" />
+                  <Calendar />
                   <span>Schedule Meeting</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={handleAddNote}
-                  className="flex items-center space-x-1 px-3 py-1.5 bg-yellow-50 text-yellow-600 hover:bg-yellow-100 rounded-lg transition-colors text-sm font-medium"
                 >
-                  <FileText className="h-4 w-4" />
+                  <FileText />
                   <span>Add Note</span>
-                </button>
+                </Button>
               </div>
             </div>
 
             {/* Activities List */}
             <div className="space-y-2">
               {activities.filter(a => a.opportunityId === opportunityId).length === 0 && (
-                <div className="py-8 text-center text-sm text-gray-500">No activity recorded yet.</div>
+                <div className="py-6 text-center text-sm text-gray-500">No activity recorded yet.</div>
               )}
               {activities
                 .filter(activity => activity.opportunityId === opportunityId)
@@ -637,17 +636,17 @@ export default function ViewOpportunityPage() {
                         <div className="absolute left-5 top-12 bottom-0 w-0.5 bg-gray-300"></div>
                       )}
 
-                      <div className="flex items-start space-x-4">
+                      <div className="flex items-start space-x-3">
                         {/* Activity Icon */}
-                        <div className={`h-10 w-10 rounded-full flex items-center justify-center border-2 flex-shrink-0 ${activityColors[activity.type]}`}>
-                          <ActivityIcon className="h-5 w-5" />
+                        <div className="flex-shrink-0 text-gray-400">
+                          <ActivityIcon className="h-4 w-4" />
                         </div>
 
                         {/* Activity Content */}
-                        <div className="flex-1 bg-gray-50 rounded-lg p-3 border border-gray-200 hover:shadow-md transition-shadow">
+                        <div className="flex-1 bg-gray-50 rounded-lg p-3 border border-gray-200">
                           <div className="flex items-start justify-between mb-2">
                             <div>
-                              <h4 className="text-base font-bold text-gray-900">{activity.title}</h4>
+                              <h4 className="text-sm font-semibold text-gray-900">{activity.title}</h4>
                               <p className="text-sm text-gray-500 mt-1">
                                 by {activity.performedBy} • {activity.timestamp}
                               </p>
@@ -663,7 +662,7 @@ export default function ViewOpportunityPage() {
                             )}
                           </div>
 
-                          <p className="text-sm text-gray-700 mb-3">{activity.description}</p>
+                          <p className="text-sm text-gray-700 mb-2">{activity.description}</p>
 
                           {/* Activity Metadata */}
                           {activity.metadata && (
@@ -701,49 +700,48 @@ export default function ViewOpportunityPage() {
 
         {/* Products & Details Tab */}
         {activeTab === 'products' && (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Products List */}
             <div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2 flex items-center">
-                <Package className="h-5 w-5 mr-2 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                 Products & Services
               </h3>
               <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-                <table className="w-full">
-                  <thead className="bg-gray-50 border-b border-gray-200">
+                <DataGrid>
+                  <thead>
                     <tr>
-                      <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Product/Service</th>
-                      <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Quantity</th>
-                      <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Unit Price</th>
-                      <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Total</th>
+                      <th>Product/Service</th>
+                      <th className="text-right">Quantity</th>
+                      <th className="text-right">Unit Price</th>
+                      <th className="text-right">Total</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody>
                     {products.map((product, index) => (
-                      <tr key={index} className="hover:bg-gray-50">
-                        <td className="px-3 py-2 text-sm font-medium text-gray-900">{product.name}</td>
-                        <td className="px-3 py-2 text-sm text-gray-900 text-right">{product.quantity}</td>
-                        <td className="px-3 py-2 text-sm text-gray-900 text-right">${(product.unitPrice ?? 0).toLocaleString()}</td>
-                        <td className="px-3 py-2 text-sm font-bold text-gray-900 text-right">${(product.total ?? 0).toLocaleString()}</td>
+                      <tr key={index}>
+                        <td className="font-medium text-gray-900">{product.name}</td>
+                        <td className="text-gray-900 text-right">{product.quantity}</td>
+                        <td className="text-gray-900 text-right">${(product.unitPrice ?? 0).toLocaleString()}</td>
+                        <td className="font-semibold text-gray-900 text-right">${(product.total ?? 0).toLocaleString()}</td>
                       </tr>
                     ))}
                     {products.length === 0 && (
                       <tr>
-                        <td colSpan={4} className="px-3 py-6 text-center text-sm text-gray-500">
+                        <td colSpan={4} className="text-center text-gray-500">
                           No products on this opportunity.
                         </td>
                       </tr>
                     )}
                     {products.length > 0 && (
                       <tr className="bg-blue-50">
-                        <td colSpan={3} className="px-3 py-2 text-sm font-bold text-gray-900 text-right">Grand Total</td>
-                        <td className="px-3 py-2 text-lg font-bold text-blue-900 text-right">
+                        <td colSpan={3} className="font-semibold text-gray-900 text-right">Grand Total</td>
+                        <td className="text-base font-semibold text-gray-900 text-right">
                           ${products.reduce((sum, p) => sum + (Number(p.total) || 0), 0).toLocaleString()}
                         </td>
                       </tr>
                     )}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             </div>
           </div>
@@ -763,7 +761,7 @@ export default function ViewOpportunityPage() {
           <select
             value={stageDraft}
             onChange={(e) => setStageDraft(e.target.value as Opportunity['stage'])}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
           >
             {(Object.keys(stageLabels) as Array<keyof typeof stageLabels>).map((k) => (
               <option key={k} value={k}>{stageLabels[k]}</option>

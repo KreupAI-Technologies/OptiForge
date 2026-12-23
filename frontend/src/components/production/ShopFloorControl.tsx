@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useMemo } from 'react';
 import { Monitor, Download, RefreshCw, Play, Pause, CheckCircle } from 'lucide-react';
 import { ProductionAdvancedService as api } from '@/services/production/production-advanced.service';
@@ -54,28 +55,28 @@ export default function ShopFloorControl() {
   };
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-gradient-to-r from-teal-600 to-cyan-600 p-3 text-white shadow-lg">
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg p-3 bg-white border border-gray-200 text-gray-900">
         <div className="flex items-center gap-3">
-          <Monitor className="h-8 w-8" />
+          <Monitor className="h-5 w-5" />
           <div>
-            <h2 className="text-2xl font-bold">Shop Floor Control</h2>
-            <p className="text-teal-100">Live operations by work centre</p>
+            <h2 className="text-base font-semibold">Shop Floor Control</h2>
+            <p className="text-gray-600">Live operations by work centre</p>
           </div>
         </div>
         <div className="flex gap-2">
-          <button onClick={handleRefresh} className="flex items-center gap-1 rounded-lg bg-white/20 px-3 py-2 text-sm hover:bg-white/30">
-            <RefreshCw className="h-4 w-4" /> Refresh
-          </button>
-          <button onClick={handleExport} className="flex items-center gap-1 rounded-lg bg-white/20 px-3 py-2 text-sm hover:bg-white/30">
-            <Download className="h-4 w-4" /> Export
-          </button>
+          <Button variant="ghost" onClick={handleRefresh}>
+            <RefreshCw /> Refresh
+          </Button>
+          <Button variant="ghost" onClick={handleExport}>
+            <Download /> Export
+          </Button>
         </div>
       </div>
 
       <NoticeBar notice={notice} onClose={() => setNotice(null)} />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         <StatCard label="Open operations" value={live.length} />
         <StatCard label="Running" value={live.filter((e) => e.status === 'In Progress').length} />
         <StatCard label="With downtime" value={live.filter((e) => e.hasDowntime).length} />
@@ -83,7 +84,7 @@ export default function ShopFloorControl() {
       </div>
 
       <LoadState loading={entries.loading} error={entries.error} empty={!live.length} emptyText="No open shop-floor operations." />
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
         {live.map((e: any) => {
           const target = Number(e.targetQuantity ?? 0);
           const done = Number(e.completedQuantity ?? 0);
@@ -105,18 +106,18 @@ export default function ShopFloorControl() {
               {e.hasDowntime && <p className="mt-1 text-xs text-red-600">Downtime: {e.downtimeReason} ({fmtNum(e.downtimeMinutes)} min)</p>}
               <div className="mt-3 flex gap-2">
                 {e.status !== 'In Progress' && (
-                  <button onClick={() => handleStart(e)} disabled={busy === e.id} className="flex flex-1 items-center justify-center gap-1 rounded bg-green-600 px-2 py-1 text-xs text-white disabled:opacity-50">
-                    <Play className="h-3 w-3" /> Start
-                  </button>
+                  <Button size="sm" onClick={() => handleStart(e)} disabled={busy === e.id} className="flex-1">
+                    <Play /> Start
+                  </Button>
                 )}
                 {e.status === 'In Progress' && (
                   <>
-                    <button onClick={() => handlePause(e)} disabled={busy === e.id} className="flex flex-1 items-center justify-center gap-1 rounded bg-amber-500 px-2 py-1 text-xs text-white disabled:opacity-50">
-                      <Pause className="h-3 w-3" /> Downtime
-                    </button>
-                    <button onClick={() => handleComplete(e)} disabled={busy === e.id} className="flex flex-1 items-center justify-center gap-1 rounded bg-blue-600 px-2 py-1 text-xs text-white disabled:opacity-50">
-                      <CheckCircle className="h-3 w-3" /> Complete
-                    </button>
+                    <Button size="sm" onClick={() => handlePause(e)} disabled={busy === e.id} className="flex-1">
+                      <Pause /> Downtime
+                    </Button>
+                    <Button size="sm" onClick={() => handleComplete(e)} disabled={busy === e.id} className="flex-1">
+                      <CheckCircle /> Complete
+                    </Button>
                   </>
                 )}
               </div>

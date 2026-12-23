@@ -68,10 +68,10 @@ export default function HeadcountReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
-            <div className="flex justify-between items-center mb-3">
+        <div className="p-3">
+            <div className="flex justify-between items-center mb-2">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Headcount Report</h1>
+                    <h1 className="text-xl font-semibold mb-2">Headcount Report</h1>
                     <p className="text-gray-600">Employee demographics and distribution</p>
                 </div>
                 <Button variant="outline" onClick={() => exportReport('Headcount Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
@@ -80,18 +80,18 @@ export default function HeadcountReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
-                <Card><CardContent className="pt-6"><p className="text-sm text-gray-600">Total Employees</p><p className="text-2xl font-bold text-blue-600">{data.totalEmployees}</p></CardContent></Card>
-                <Card><CardContent className="pt-6"><p className="text-sm text-gray-600">New Hires</p><p className="text-2xl font-bold text-green-600">+{data.newHires}</p><p className="text-xs text-gray-500 mt-1">This month</p></CardContent></Card>
-                <Card><CardContent className="pt-6"><p className="text-sm text-gray-600">Terminations</p><p className="text-2xl font-bold text-red-600">-{data.terminations}</p><p className="text-xs text-gray-500 mt-1">This month</p></CardContent></Card>
-                <Card><CardContent className="pt-6"><p className="text-sm text-gray-600">Turnover Rate</p><p className="text-2xl font-bold text-orange-600">{data.turnoverRate}%</p><p className="text-xs text-gray-500 mt-1">Annual</p></CardContent></Card>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+                <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Total Employees</p><p className="text-xl font-semibold text-blue-600">{data.totalEmployees}</p></CardContent></Card>
+                <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">New Hires</p><p className="text-xl font-semibold text-green-600">+{data.newHires}</p><p className="text-xs text-gray-500 mt-1">This month</p></CardContent></Card>
+                <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Terminations</p><p className="text-xl font-semibold text-red-600">-{data.terminations}</p><p className="text-xs text-gray-500 mt-1">This month</p></CardContent></Card>
+                <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Turnover Rate</p><p className="text-xl font-semibold text-orange-600">{data.turnoverRate}%</p><p className="text-xs text-gray-500 mt-1">Annual</p></CardContent></Card>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
                 <Card>
                     <CardHeader><CardTitle>Headcount by Department</CardTitle></CardHeader>
                     <CardContent>
-                        <div className="space-y-3">
+                        <div className="space-y-2">
                             {(data.byDepartment ?? []).map((dept, idx) => (
                                 <div key={idx} className="flex items-center justify-between">
                                     <span className="font-medium">{dept.dept}</span>
@@ -135,11 +135,11 @@ export default function HeadcountReport() {
             <Card>
                 <CardHeader><CardTitle>Demographics</CardTitle></CardHeader>
                 <CardContent>
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                        <div><p className="text-sm text-gray-600 mb-2">Average Age</p><p className="text-xl font-bold text-blue-600">{data.demographics.avgAge} years</p></div>
-                        <div><p className="text-sm text-gray-600 mb-2">Average Tenure</p><p className="text-xl font-bold text-green-600">{data.demographics.avgTenure} years</p></div>
-                        <div><p className="text-sm text-gray-600 mb-2">Gender Distribution</p><p className="text-xl font-bold">M: {data.demographics.maleCount} / F: {data.demographics.femaleCount}</p></div>
-                        <div><p className="text-sm text-gray-600 mb-2">Growth Rate</p><p className="text-xl font-bold text-purple-600">+{percentText(data.newHires - data.terminations, data.totalEmployees, 1)}%</p></div>
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+                        <div><p className="text-sm text-gray-600 mb-2">Average Age</p><p className="text-xl font-semibold text-blue-600">{data.demographics.avgAge} years</p></div>
+                        <div><p className="text-sm text-gray-600 mb-2">Average Tenure</p><p className="text-xl font-semibold text-green-600">{data.demographics.avgTenure} years</p></div>
+                        <div><p className="text-sm text-gray-600 mb-2">Gender Distribution</p><p className="text-xl font-semibold">M: {data.demographics.maleCount} / F: {data.demographics.femaleCount}</p></div>
+                        <div><p className="text-sm text-gray-600 mb-2">Growth Rate</p><p className="text-xl font-semibold text-purple-600">+{percentText(data.newHires - data.terminations, data.totalEmployees, 1)}%</p></div>
                     </div>
                 </CardContent>
             </Card>

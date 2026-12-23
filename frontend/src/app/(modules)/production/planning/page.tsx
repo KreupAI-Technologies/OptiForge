@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { RunMRPModal, ExportMPSModal, AdjustPlanModal } from '@/components/production/MPSModals';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
@@ -15,7 +17,6 @@ import {
   CheckCircle,
   Clock,
   Factory,
-  BarChart3,
   Download,
   Play,
   Lock,
@@ -23,7 +24,6 @@ import {
   RefreshCw,
   Filter,
   Settings,
-  Plus,
   Edit,
   Eye,
   ArrowRight,
@@ -32,8 +32,6 @@ import {
   Zap,
   Target,
   Activity,
-  PieChart,
-  LineChart,
   ShoppingCart,
   Layers,
   Box,
@@ -43,7 +41,6 @@ import {
   ChevronRight,
   ChevronDown,
   Save,
-  FileText,
   Send,
   Copy,
   Trash2,
@@ -709,21 +706,20 @@ const ProductionPlanningPage = () => {
   };
 
   return (
-    <div className="p-6 space-y-3 bg-gray-50 min-h-screen">
-      {isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
-      {loadError && !isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>)}
+    <div className="p-3 space-y-2 bg-gray-50 min-h-screen">
+      {isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
+      {loadError && !isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
       {actionMessage && (
-        <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <span>{actionMessage}</span>
           <button onClick={() => setActionMessage(null)} className="text-blue-500 hover:text-blue-800">Dismiss</button>
         </div>
       )}
       {/* Header Section */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-        <div className="flex items-center justify-between mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <div className="flex items-center justify-between mb-2">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-              <Calendar className="h-8 w-8 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
               Master Production Schedule (MPS)
             </h1>
             <p className="text-gray-600 mt-1">
@@ -742,14 +738,14 @@ const ProductionPlanningPage = () => {
               {planFrozen ? <Lock className="h-4 w-4" /> : <Unlock className="h-4 w-4" />}
               {planFrozen ? 'Plan Frozen' : 'Plan Active'}
             </button>
-            <button
+            <Button
+              variant="outline"
               onClick={() => setShowSettings(true)}
               disabled={rawSchedules.length === 0}
-              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium flex items-center gap-2 disabled:opacity-50"
             >
-              <Settings className="h-4 w-4" />
+              <Settings />
               Settings
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -762,7 +758,7 @@ const ProductionPlanningPage = () => {
                 onClick={() => setViewMode('weekly')}
                 className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                   viewMode === 'weekly'
-                    ? 'bg-white text-blue-600 shadow-sm'
+                    ? 'bg-white text-blue-600'
                     : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
@@ -772,7 +768,7 @@ const ProductionPlanningPage = () => {
                 onClick={() => setViewMode('monthly')}
                 className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                   viewMode === 'monthly'
-                    ? 'bg-white text-blue-600 shadow-sm'
+                    ? 'bg-white text-blue-600'
                     : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
@@ -787,75 +783,75 @@ const ProductionPlanningPage = () => {
               type="date"
               value={dateRange.start}
               onChange={(e) => setDateRange({ ...dateRange, start: e.target.value })}
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             />
             <span className="text-gray-500">to</span>
             <input
               type="date"
               value={dateRange.end}
               onChange={(e) => setDateRange({ ...dateRange, end: e.target.value })}
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
-          <button onClick={() => setReloadKey((k) => k + 1)} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2">
-            <RefreshCw className="h-4 w-4" />
+          <Button onClick={() => setReloadKey((k) => k + 1)}>
+            <RefreshCw />
             Refresh Plan
-          </button>
+          </Button>
         </div>
 
         {/* Quick Stats */}
         <div className="grid grid-cols-4 gap-2">
-          <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Total Demand</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{stats.totalDemand}</p>
-                <p className="text-xs text-blue-600 mt-1">Units (next 4 periods)</p>
+                <p className="text-sm font-medium text-gray-600">Total Demand</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalDemand}</p>
+                <p className="text-xs text-gray-600 mt-1">Units (next 4 periods)</p>
               </div>
-              <ShoppingCart className="h-10 w-10 text-blue-400" />
+              <ShoppingCart className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-green-50 rounded-lg p-3 border border-green-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Planned Production</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">{stats.totalPlanned}</p>
-                <p className="text-xs text-green-600 mt-1">Units (scheduled)</p>
+                <p className="text-sm font-medium text-gray-600">Planned Production</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalPlanned}</p>
+                <p className="text-xs text-gray-600 mt-1">Units (scheduled)</p>
               </div>
-              <Factory className="h-10 w-10 text-green-400" />
+              <Factory className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">Available Inventory</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">{stats.totalInventory}</p>
-                <p className="text-xs text-purple-600 mt-1">Units (on hand)</p>
+                <p className="text-sm font-medium text-gray-600">Available Inventory</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalInventory}</p>
+                <p className="text-xs text-gray-600 mt-1">Units (on hand)</p>
               </div>
-              <Package className="h-10 w-10 text-purple-400" />
+              <Package className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-orange-50 rounded-lg p-3 border border-orange-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-orange-600">Available-to-Promise</p>
-                <p className="text-2xl font-bold text-orange-900 mt-1">{stats.totalATP}</p>
-                <p className="text-xs text-orange-600 mt-1">Units (can commit)</p>
+                <p className="text-sm font-medium text-gray-600">Available-to-Promise</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalATP}</p>
+                <p className="text-xs text-gray-600 mt-1">Units (can commit)</p>
               </div>
-              <Target className="h-10 w-10 text-orange-400" />
+              <Target className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Alerts Section */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-        <h2 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-          <AlertTriangle className="h-5 w-5 text-yellow-600" />
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
+          <AlertTriangle className="h-4 w-4 text-yellow-600" />
           Planning Alerts
         </h2>
         <div className="space-y-2">
@@ -885,7 +881,7 @@ const ProductionPlanningPage = () => {
       </div>
 
       {/* Tabs Navigation */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+      <div className="bg-white rounded-lg border border-gray-200">
         <div className="border-b border-gray-200">
           <div className="flex gap-1 p-2">
             <button
@@ -944,19 +940,19 @@ const ProductionPlanningPage = () => {
         </div>
 
         {/* Tab Content */}
-        <div className="p-6">
+        <div className="p-3">
           {/* Master Production Schedule Tab */}
           {activeTab === 'schedule' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Filters */}
               <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
-                <Filter className="h-5 w-5 text-gray-600" />
+                <Filter className="h-4 w-4 text-gray-600" />
                 <div className="flex items-center gap-2">
                   <label className="text-sm font-medium text-gray-700">Product Family:</label>
                   <select
                     value={filterFamily}
                     onChange={(e) => setFilterFamily(e.target.value)}
-                    className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm"
+                    className="h-8 rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Families</option>
                     <option value="Control Panels">Control Panels</option>
@@ -970,7 +966,7 @@ const ProductionPlanningPage = () => {
                   <select
                     value={filterStrategy}
                     onChange={(e) => setFilterStrategy(e.target.value)}
-                    className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm"
+                    className="h-8 rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Strategies</option>
                     <option value="MTS">Make-to-Stock (MTS)</option>
@@ -984,7 +980,7 @@ const ProductionPlanningPage = () => {
                   <select
                     value={filterClass}
                     onChange={(e) => setFilterClass(e.target.value)}
-                    className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm"
+                    className="h-8 rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Classes</option>
                     <option value="A">Class A</option>
@@ -993,76 +989,78 @@ const ProductionPlanningPage = () => {
                   </select>
                 </div>
 
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => {
                     setFilterFamily('all');
                     setFilterStrategy('all');
                     setFilterClass('all');
                   }}
-                  className="ml-auto px-4 py-1.5 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 text-sm font-medium"
+                  className="ml-auto"
                 >
                   Reset Filters
-                </button>
+                </Button>
               </div>
 
               {/* MPS Table */}
               <div className="overflow-x-auto border border-gray-200 rounded-lg">
-                <table className="w-full text-sm">
-                  <thead className="bg-gray-100 border-b border-gray-200">
+                <DataGrid>
+                  <thead>
                     <tr>
-                      <th className="px-4 py-3 text-left font-semibold text-gray-900 sticky left-0 bg-gray-100">
+                      <th className="sticky left-0">
                         Product
                       </th>
-                      <th className="px-4 py-3 text-left font-semibold text-gray-900">Strategy</th>
-                      <th className="px-4 py-3 text-left font-semibold text-gray-900">Class</th>
-                      <th className="px-4 py-3 text-right font-semibold text-gray-900">
+                      <th>Strategy</th>
+                      <th>Class</th>
+                      <th className="text-right">
                         Current Inv
                       </th>
-                      <th className="px-4 py-3 text-center font-semibold text-gray-900 bg-blue-50" colSpan={4}>
+                      <th className="text-center bg-blue-50" colSpan={4}>
                         Period 1 (Oct 20-26)
                       </th>
-                      <th className="px-4 py-3 text-center font-semibold text-gray-900 bg-green-50" colSpan={4}>
+                      <th className="text-center bg-green-50" colSpan={4}>
                         Period 2 (Oct 27-Nov 2)
                       </th>
-                      <th className="px-4 py-3 text-center font-semibold text-gray-900 bg-yellow-50" colSpan={4}>
+                      <th className="text-center bg-yellow-50" colSpan={4}>
                         Period 3 (Nov 3-9)
                       </th>
-                      <th className="px-4 py-3 text-center font-semibold text-gray-900 bg-purple-50" colSpan={4}>
+                      <th className="text-center bg-purple-50" colSpan={4}>
                         Period 4 (Nov 10-16)
                       </th>
-                      <th className="px-4 py-3 text-center font-semibold text-gray-900">Status</th>
-                      <th className="px-4 py-3 text-center font-semibold text-gray-900">Actions</th>
+                      <th className="text-center">Status</th>
+                      <th className="text-center">Actions</th>
                     </tr>
                     <tr className="bg-gray-50">
-                      <th className="px-4 py-2 text-left text-xs font-medium text-gray-600 sticky left-0 bg-gray-50"></th>
-                      <th className="px-4 py-2 text-left text-xs font-medium text-gray-600"></th>
-                      <th className="px-4 py-2 text-left text-xs font-medium text-gray-600"></th>
-                      <th className="px-4 py-2 text-right text-xs font-medium text-gray-600"></th>
-                      <th className="px-4 py-2 text-right text-xs font-medium text-gray-600 bg-blue-50">Demand</th>
-                      <th className="px-4 py-2 text-right text-xs font-medium text-gray-600 bg-blue-50">Receipt</th>
-                      <th className="px-4 py-2 text-right text-xs font-medium text-gray-600 bg-blue-50">Avail</th>
-                      <th className="px-4 py-2 text-right text-xs font-medium text-gray-600 bg-blue-50">ATP</th>
-                      <th className="px-4 py-2 text-right text-xs font-medium text-gray-600 bg-green-50">Demand</th>
-                      <th className="px-4 py-2 text-right text-xs font-medium text-gray-600 bg-green-50">Receipt</th>
-                      <th className="px-4 py-2 text-right text-xs font-medium text-gray-600 bg-green-50">Avail</th>
-                      <th className="px-4 py-2 text-right text-xs font-medium text-gray-600 bg-green-50">ATP</th>
-                      <th className="px-4 py-2 text-right text-xs font-medium text-gray-600 bg-yellow-50">Demand</th>
-                      <th className="px-4 py-2 text-right text-xs font-medium text-gray-600 bg-yellow-50">Receipt</th>
-                      <th className="px-4 py-2 text-right text-xs font-medium text-gray-600 bg-yellow-50">Avail</th>
-                      <th className="px-4 py-2 text-right text-xs font-medium text-gray-600 bg-yellow-50">ATP</th>
-                      <th className="px-4 py-2 text-right text-xs font-medium text-gray-600 bg-purple-50">Demand</th>
-                      <th className="px-4 py-2 text-right text-xs font-medium text-gray-600 bg-purple-50">Receipt</th>
-                      <th className="px-4 py-2 text-right text-xs font-medium text-gray-600 bg-purple-50">Avail</th>
-                      <th className="px-4 py-2 text-right text-xs font-medium text-gray-600 bg-purple-50">ATP</th>
-                      <th className="px-4 py-2 text-center text-xs font-medium text-gray-600"></th>
-                      <th className="px-4 py-2 text-center text-xs font-medium text-gray-600"></th>
+                      <th className="sticky left-0"></th>
+                      <th></th>
+                      <th></th>
+                      <th className="text-right"></th>
+                      <th className="text-right bg-blue-50">Demand</th>
+                      <th className="text-right bg-blue-50">Receipt</th>
+                      <th className="text-right bg-blue-50">Avail</th>
+                      <th className="text-right bg-blue-50">ATP</th>
+                      <th className="text-right bg-green-50">Demand</th>
+                      <th className="text-right bg-green-50">Receipt</th>
+                      <th className="text-right bg-green-50">Avail</th>
+                      <th className="text-right bg-green-50">ATP</th>
+                      <th className="text-right bg-yellow-50">Demand</th>
+                      <th className="text-right bg-yellow-50">Receipt</th>
+                      <th className="text-right bg-yellow-50">Avail</th>
+                      <th className="text-right bg-yellow-50">ATP</th>
+                      <th className="text-right bg-purple-50">Demand</th>
+                      <th className="text-right bg-purple-50">Receipt</th>
+                      <th className="text-right bg-purple-50">Avail</th>
+                      <th className="text-right bg-purple-50">ATP</th>
+                      <th className="text-center"></th>
+                      <th className="text-center"></th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody>
                     {filteredProducts.map((product) => (
                       <React.Fragment key={product.id}>
-                        <tr className="hover:bg-gray-50">
-                          <td className="px-4 py-3 sticky left-0 bg-white">
+                        <tr>
+                          <td className="sticky left-0 bg-white">
                             <div className="flex items-center gap-2">
                               <button
                                 onClick={() => toggleRowExpansion(product.id)}
@@ -1080,7 +1078,7 @@ const ProductionPlanningPage = () => {
                               </div>
                             </div>
                           </td>
-                          <td className="px-4 py-3">
+                          <td>
                             <span
                               className={`px-2 py-1 rounded text-xs font-medium ${
                                 product.planningStrategy === 'MTS'
@@ -1093,18 +1091,18 @@ const ProductionPlanningPage = () => {
                               {product.planningStrategy}
                             </span>
                           </td>
-                          <td className="px-4 py-3">
+                          <td>
                             <span className="px-2 py-1 bg-gray-100 text-gray-800 rounded text-xs font-medium">
                               {product.abcClass}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-right font-medium">{product.currentInventory}</td>
+                          <td className="text-right font-medium">{product.currentInventory}</td>
 
                           {/* Period 1 */}
-                          <td className="px-4 py-3 text-right bg-blue-50">
+                          <td className="text-right bg-blue-50">
                             {product.periods[0]?.grossRequirements}
                           </td>
-                          <td className="px-4 py-3 text-right bg-blue-50 font-medium text-green-700">
+                          <td className="text-right bg-blue-50 font-medium text-green-700">
                             {product.periods[0]?.scheduledReceipts > 0
                               ? product.periods[0].scheduledReceipts
                               : '-'}
@@ -1117,15 +1115,15 @@ const ProductionPlanningPage = () => {
                           >
                             {product.periods[0]?.projectedAvailable}
                           </td>
-                          <td className="px-4 py-3 text-right bg-blue-50 font-medium text-blue-700">
+                          <td className="text-right bg-blue-50 font-medium text-blue-700">
                             {product.periods[0]?.availableToPromise}
                           </td>
 
                           {/* Period 2 */}
-                          <td className="px-4 py-3 text-right bg-green-50">
+                          <td className="text-right bg-green-50">
                             {product.periods[1]?.grossRequirements}
                           </td>
-                          <td className="px-4 py-3 text-right bg-green-50 font-medium text-green-700">
+                          <td className="text-right bg-green-50 font-medium text-green-700">
                             {product.periods[1]?.scheduledReceipts > 0
                               ? product.periods[1].scheduledReceipts
                               : '-'}
@@ -1138,15 +1136,15 @@ const ProductionPlanningPage = () => {
                           >
                             {product.periods[1]?.projectedAvailable}
                           </td>
-                          <td className="px-4 py-3 text-right bg-green-50 font-medium text-blue-700">
+                          <td className="text-right bg-green-50 font-medium text-blue-700">
                             {product.periods[1]?.availableToPromise}
                           </td>
 
                           {/* Period 3 */}
-                          <td className="px-4 py-3 text-right bg-yellow-50">
+                          <td className="text-right bg-yellow-50">
                             {product.periods[2]?.grossRequirements}
                           </td>
-                          <td className="px-4 py-3 text-right bg-yellow-50 font-medium text-green-700">
+                          <td className="text-right bg-yellow-50 font-medium text-green-700">
                             {product.periods[2]?.scheduledReceipts > 0
                               ? product.periods[2].scheduledReceipts
                               : '-'}
@@ -1159,15 +1157,15 @@ const ProductionPlanningPage = () => {
                           >
                             {product.periods[2]?.projectedAvailable}
                           </td>
-                          <td className="px-4 py-3 text-right bg-yellow-50 font-medium text-blue-700">
+                          <td className="text-right bg-yellow-50 font-medium text-blue-700">
                             {product.periods[2]?.availableToPromise}
                           </td>
 
                           {/* Period 4 */}
-                          <td className="px-4 py-3 text-right bg-purple-50">
+                          <td className="text-right bg-purple-50">
                             {product.periods[3]?.grossRequirements}
                           </td>
-                          <td className="px-4 py-3 text-right bg-purple-50 font-medium text-green-700">
+                          <td className="text-right bg-purple-50 font-medium text-green-700">
                             {product.periods[3]?.scheduledReceipts > 0
                               ? product.periods[3].scheduledReceipts
                               : '-'}
@@ -1180,13 +1178,13 @@ const ProductionPlanningPage = () => {
                           >
                             {product.periods[3]?.projectedAvailable}
                           </td>
-                          <td className="px-4 py-3 text-right bg-purple-50 font-medium text-blue-700">
+                          <td className="text-right bg-purple-50 font-medium text-blue-700">
                             {product.periods[3]?.availableToPromise}
                           </td>
 
-                          <td className="px-4 py-3 text-center">
+                          <td className="text-center">
                             <span
-                              className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(
+                              className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(
                                 product.status
                               )}`}
                             >
@@ -1197,26 +1195,30 @@ const ProductionPlanningPage = () => {
                                 : 'Critical'}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-center">
+                          <td className="text-center">
                             <div className="flex items-center justify-center gap-2">
-                              <button
+                              <Button
+                                variant="ghost"
+                                size="icon"
                                 onClick={() => toggleRowExpansion(product.id)}
                                 title="Show demand breakdown"
-                                className="p-1 text-blue-600 hover:bg-blue-50 rounded"
+                                className="h-7 w-7"
                               >
-                                <Eye className="h-4 w-4" />
-                              </button>
-                              <button
+                                <Eye />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
                                 onClick={() => {
                                   setSelectedProductForAdjust(product);
                                   setIsAdjustPlanModalOpen(true);
                                 }}
                                 disabled={planFrozen}
                                 title="Adjust plan"
-                                className="p-1 text-green-600 hover:bg-green-50 rounded disabled:opacity-40"
+                                className="h-7 w-7"
                               >
-                                <Edit className="h-4 w-4" />
-                              </button>
+                                <Edit />
+                              </Button>
                             </div>
                           </td>
                         </tr>
@@ -1224,7 +1226,7 @@ const ProductionPlanningPage = () => {
                         {/* Expanded Row - Demand Breakdown */}
                         {expandedRows.has(product.id) && (
                           <tr className="bg-gray-50">
-                            <td colSpan={24} className="px-4 py-4">
+                            <td colSpan={24}>
                               <div className="ml-8 space-y-2">
                                 <h4 className="font-semibold text-gray-900 flex items-center gap-2">
                                   <Layers className="h-4 w-4" />
@@ -1261,14 +1263,14 @@ const ProductionPlanningPage = () => {
                                         </div>
                                         <div className="flex justify-between pt-1 border-t border-gray-200">
                                           <span className="text-gray-900 font-medium">Total:</span>
-                                          <span className="font-bold">{period.grossRequirements}</span>
+                                          <span className="font-semibold">{period.grossRequirements}</span>
                                         </div>
                                         {period.plannedOrderReleases > 0 && (
                                           <div className="flex justify-between pt-1 mt-2 border-t border-gray-200">
                                             <span className="text-blue-600 font-medium">
                                               Planned Order:
                                             </span>
-                                            <span className="font-bold text-blue-700">
+                                            <span className="font-semibold text-blue-700">
                                               {period.plannedOrderReleases}
                                             </span>
                                           </div>
@@ -1278,7 +1280,7 @@ const ProductionPlanningPage = () => {
                                   ))}
                                 </div>
 
-                                <div className="grid grid-cols-3 gap-2 mt-4">
+                                <div className="grid grid-cols-3 gap-2 mt-3">
                                   <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
                                     <p className="text-xs font-medium text-blue-600 mb-1">
                                       Planning Parameters
@@ -1332,22 +1334,24 @@ const ProductionPlanningPage = () => {
                                       Quick Actions
                                     </p>
                                     <div className="space-y-2">
-                                      <button
+                                      <Button
+                                        size="sm"
                                         onClick={() => createWorkOrdersFor(product)}
                                         disabled={planFrozen || actionBusy}
-                                        className="w-full px-3 py-1.5 bg-purple-600 text-white text-xs rounded hover:bg-purple-700 flex items-center justify-center gap-1 disabled:opacity-50"
+                                        className="w-full"
                                       >
-                                        <Play className="h-3 w-3" />
+                                        <Play />
                                         Create Work Orders
-                                      </button>
-                                      <button
+                                      </Button>
+                                      <Button
+                                        size="sm"
                                         onClick={runMrpNow}
                                         disabled={actionBusy}
-                                        className="w-full px-3 py-1.5 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 flex items-center justify-center gap-1 disabled:opacity-50"
+                                        className="w-full"
                                       >
-                                        <RefreshCw className="h-3 w-3" />
+                                        <RefreshCw />
                                         Run MRP
-                                      </button>
+                                      </Button>
                                     </div>
                                   </div>
                                 </div>
@@ -1358,30 +1362,29 @@ const ProductionPlanningPage = () => {
                       </React.Fragment>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
 
               {/* Demand Sources Section */}
               <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                  <ShoppingCart className="h-5 w-5 text-blue-600" />
+                <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Demand Sources Aggregation
                 </h3>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead className="bg-white">
+                  <DataGrid emptyText={null}>
+                    <thead>
                       <tr>
-                        <th className="px-4 py-2 text-left font-medium text-gray-900">Type</th>
-                        <th className="px-4 py-2 text-left font-medium text-gray-900">Source</th>
-                        <th className="px-4 py-2 text-right font-medium text-gray-900">Quantity</th>
-                        <th className="px-4 py-2 text-left font-medium text-gray-900">Date</th>
-                        <th className="px-4 py-2 text-left font-medium text-gray-900">Status</th>
+                        <th>Type</th>
+                        <th>Source</th>
+                        <th className="text-right">Quantity</th>
+                        <th>Date</th>
+                        <th>Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200 bg-white">
+                    <tbody>
                       {demandSources.map((source, index) => (
-                        <tr key={index} className="hover:bg-gray-50">
-                          <td className="px-4 py-2">
+                        <tr key={index}>
+                          <td>
                             <span
                               className={`px-2 py-1 rounded text-xs font-medium ${
                                 source.type === 'order'
@@ -1398,12 +1401,12 @@ const ProductionPlanningPage = () => {
                                 : 'Safety Stock'}
                             </span>
                           </td>
-                          <td className="px-4 py-2 font-medium text-gray-900">{source.source}</td>
-                          <td className="px-4 py-2 text-right font-semibold">{source.quantity}</td>
-                          <td className="px-4 py-2 text-gray-600">{source.date}</td>
-                          <td className="px-4 py-2">
+                          <td className="font-medium text-gray-900">{source.source}</td>
+                          <td className="text-right font-semibold">{source.quantity}</td>
+                          <td className="text-gray-600">{source.date}</td>
+                          <td>
                             <span
-                              className={`px-2 py-1 rounded-full text-xs font-medium ${
+                              className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                                 source.status === 'Confirmed'
                                   ? 'bg-green-100 text-green-800'
                                   : source.status === 'Projected'
@@ -1417,28 +1420,26 @@ const ProductionPlanningPage = () => {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </DataGrid>
                 </div>
               </div>
 
               {/* Action Buttons */}
               <div className="flex items-center gap-3">
-                <button
+                <Button
                   onClick={generateProductionOrders}
                   disabled={planFrozen || actionBusy}
-                  className="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <Play className="h-5 w-5" />
+                  <Play />
                   {actionBusy ? 'Generating…' : 'Generate Production Orders'}
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={runMRP}
-                  className="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2"
                 >
-                  <RefreshCw className="h-5 w-5" />
+                  <RefreshCw />
                   Run MRP Cascade
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => {
                     if (mpsData.length > 0) {
                       setSelectedProductForAdjust(mpsData[0]);
@@ -1446,28 +1447,26 @@ const ProductionPlanningPage = () => {
                     }
                   }}
                   disabled={planFrozen}
-                  className="px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <Edit className="h-5 w-5" />
+                  <Edit />
                   Adjust Plan
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={exportMPS}
-                  className="px-3 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 font-medium flex items-center gap-2"
                 >
-                  <Download className="h-5 w-5" />
+                  <Download />
                   Export to Excel
-                </button>
+                </Button>
               </div>
             </div>
           )}
 
           {/* Rough-Cut Capacity Tab */}
           {activeTab === 'capacity' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
                 <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-                  <Info className="h-5 w-5" />
                   Rough-Cut Capacity Planning (RCCP)
                 </h3>
                 <p className="text-sm text-blue-700">
@@ -1479,45 +1478,45 @@ const ProductionPlanningPage = () => {
 
               {/* Capacity Table */}
               <div className="overflow-x-auto border border-gray-200 rounded-lg">
-                <table className="w-full text-sm">
-                  <thead className="bg-gray-100">
+                <DataGrid emptyText={null}>
+                  <thead>
                     <tr>
-                      <th className="px-4 py-3 text-left font-semibold text-gray-900">
+                      <th>
                         Work Center
                       </th>
-                      <th className="px-4 py-3 text-right font-semibold text-gray-900">
+                      <th className="text-right">
                         Available Hours
                       </th>
-                      <th className="px-4 py-3 text-right font-semibold text-gray-900">
+                      <th className="text-right">
                         Required Hours
                       </th>
-                      <th className="px-4 py-3 text-right font-semibold text-gray-900">
+                      <th className="text-right">
                         Utilization %
                       </th>
-                      <th className="px-4 py-3 text-right font-semibold text-gray-900">
+                      <th className="text-right">
                         Variance (hrs)
                       </th>
-                      <th className="px-4 py-3 text-center font-semibold text-gray-900">Status</th>
-                      <th className="px-4 py-3 text-center font-semibold text-gray-900">
+                      <th className="text-center">Status</th>
+                      <th className="text-center">
                         Action
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody>
                     {capacityData.map((capacity, index) => {
                       const variance = capacity.availableHours - capacity.requiredHours;
                       return (
-                        <tr key={index} className="hover:bg-gray-50">
-                          <td className="px-4 py-3 font-medium text-gray-900">
+                        <tr key={index}>
+                          <td className="font-medium text-gray-900">
                             {capacity.workCenter}
                           </td>
-                          <td className="px-4 py-3 text-right">{capacity.availableHours}</td>
-                          <td className="px-4 py-3 text-right font-medium">
+                          <td className="text-right">{capacity.availableHours}</td>
+                          <td className="text-right font-medium">
                             {capacity.requiredHours}
                           </td>
-                          <td className="px-4 py-3 text-right">
+                          <td className="text-right">
                             <span
-                              className={`font-bold ${
+                              className={`font-semibold ${
                                 capacity.utilization > 100
                                   ? 'text-red-600'
                                   : capacity.utilization > 90
@@ -1530,7 +1529,7 @@ const ProductionPlanningPage = () => {
                               {Number(capacity.utilization ?? 0).toFixed(1)}%
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-right">
+                          <td className="text-right">
                             <span
                               className={`font-medium ${
                                 variance < 0 ? 'text-red-600' : 'text-green-600'
@@ -1540,9 +1539,9 @@ const ProductionPlanningPage = () => {
                               {variance.toFixed(0)}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-center">
+                          <td className="text-center">
                             <span
-                              className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(
+                              className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(
                                 capacity.status
                               )}`}
                             >
@@ -1553,32 +1552,32 @@ const ProductionPlanningPage = () => {
                                 : 'Overload'}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-center">
+                          <td className="text-center">
                             {capacity.status === 'overload' && (
-                              <button
+                              <Button
+                                variant="destructive"
+                                size="sm"
                                 onClick={() => resolveCapacity(capacity)}
                                 disabled={actionBusy}
-                                className="px-3 py-1 bg-red-600 text-white text-xs rounded hover:bg-red-700 disabled:opacity-50"
                               >
                                 Plan Overtime
-                              </button>
+                              </Button>
                             )}
                           </td>
                         </tr>
                       );
                     })}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
 
               {/* Capacity Visualization */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2">
                 <div className="bg-white p-3 rounded-lg border border-gray-200">
                   <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                    <BarChart3 className="h-5 w-5 text-blue-600" />
                     Capacity vs Load Comparison
                   </h3>
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {capacityData.map((capacity, index) => (
                       <div key={index}>
                         <div className="flex items-center justify-between text-sm mb-1">
@@ -1600,7 +1599,7 @@ const ProductionPlanningPage = () => {
                             }`}
                             style={{ width: `${Math.min(capacity.utilization, 100)}%` }}
                           >
-                            <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-gray-900">
+                            <span className="absolute inset-0 flex items-center justify-center text-xs font-semibold text-gray-900">
                               {Number(capacity.utilization ?? 0).toFixed(1)}%
                             </span>
                           </div>
@@ -1621,10 +1620,10 @@ const ProductionPlanningPage = () => {
 
                 <div className="bg-white p-3 rounded-lg border border-gray-200">
                   <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                    <AlertTriangle className="h-5 w-5 text-red-600" />
+                    <AlertTriangle className="h-4 w-4 text-red-600" />
                     Bottleneck Analysis
                   </h3>
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {capacityData
                       .filter((c) => c.utilization > 100)
                       .map((capacity, index) => (
@@ -1639,7 +1638,7 @@ const ProductionPlanningPage = () => {
                                 Overloaded by {(capacity.requiredHours - capacity.availableHours).toFixed(0)} hours
                               </p>
                             </div>
-                            <span className="px-2 py-1 bg-red-600 text-white text-xs rounded font-bold">
+                            <span className="px-2 py-1 bg-red-600 text-white text-xs rounded font-semibold">
                               {Number(capacity.utilization ?? 0).toFixed(1)}%
                             </span>
                           </div>
@@ -1667,7 +1666,7 @@ const ProductionPlanningPage = () => {
 
                     {capacityData.filter((c) => c.utilization > 100).length === 0 && (
                       <div className="bg-green-50 p-3 rounded-lg border border-green-200 text-center">
-                        <CheckCircle className="h-8 w-8 text-green-600 mb-2" />
+                        <CheckCircle className="h-5 w-5 text-green-600 mb-2" />
                         <p className="text-sm font-medium text-green-900">
                           No Bottlenecks Detected
                         </p>
@@ -1684,10 +1683,9 @@ const ProductionPlanningPage = () => {
 
           {/* Plan vs Actual Variance Tab */}
           {activeTab === 'variance' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="bg-purple-50 p-3 rounded-lg border border-purple-200">
                 <h3 className="font-semibold text-purple-900 mb-2 flex items-center gap-2">
-                  <TrendingUp className="h-5 w-5" />
                   Plan vs Actual Performance Analysis
                 </h3>
                 <p className="text-sm text-purple-700">
@@ -1698,34 +1696,34 @@ const ProductionPlanningPage = () => {
 
               {/* Variance Table */}
               <div className="overflow-x-auto border border-gray-200 rounded-lg">
-                <table className="w-full text-sm">
-                  <thead className="bg-gray-100">
+                <DataGrid emptyText={null}>
+                  <thead>
                     <tr>
-                      <th className="px-4 py-3 text-left font-semibold text-gray-900">Period</th>
-                      <th className="px-4 py-3 text-right font-semibold text-gray-900">
+                      <th>Period</th>
+                      <th className="text-right">
                         Planned Production
                       </th>
-                      <th className="px-4 py-3 text-right font-semibold text-gray-900">
+                      <th className="text-right">
                         Actual Production
                       </th>
-                      <th className="px-4 py-3 text-right font-semibold text-gray-900">
+                      <th className="text-right">
                         Variance (Units)
                       </th>
-                      <th className="px-4 py-3 text-right font-semibold text-gray-900">
+                      <th className="text-right">
                         Variance %
                       </th>
-                      <th className="px-4 py-3 text-center font-semibold text-gray-900">
+                      <th className="text-center">
                         Performance
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody>
                     {varianceData.map((item, index) => (
-                      <tr key={index} className="hover:bg-gray-50">
-                        <td className="px-4 py-3 font-medium text-gray-900">{item.period}</td>
-                        <td className="px-4 py-3 text-right">{item.planned}</td>
-                        <td className="px-4 py-3 text-right font-medium">{item.actual || '-'}</td>
-                        <td className="px-4 py-3 text-right">
+                      <tr key={index}>
+                        <td className="font-medium text-gray-900">{item.period}</td>
+                        <td className="text-right">{item.planned}</td>
+                        <td className="text-right font-medium">{item.actual || '-'}</td>
+                        <td className="text-right">
                           <span
                             className={`font-semibold ${
                               item.variance > 0
@@ -1739,7 +1737,7 @@ const ProductionPlanningPage = () => {
                             {item.variance}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-right">
+                        <td className="text-right">
                           <span
                             className={`font-semibold ${
                               item.variancePercent > 0
@@ -1753,18 +1751,18 @@ const ProductionPlanningPage = () => {
                             {Number(item.variancePercent ?? 0).toFixed(1)}%
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-center">
+                        <td className="text-center">
                           {item.actual > 0 ? (
                             Math.abs(item.variancePercent) <= 5 ? (
-                              <span className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium">
+                              <span className="px-1.5 py-0.5 bg-green-100 text-green-800 rounded text-xs font-medium">
                                 Excellent
                               </span>
                             ) : Math.abs(item.variancePercent) <= 10 ? (
-                              <span className="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs font-medium">
+                              <span className="px-1.5 py-0.5 bg-yellow-100 text-yellow-800 rounded text-xs font-medium">
                                 Good
                               </span>
                             ) : (
-                              <span className="px-3 py-1 bg-red-100 text-red-800 rounded-full text-xs font-medium">
+                              <span className="px-1.5 py-0.5 bg-red-100 text-red-800 rounded text-xs font-medium">
                                 Needs Improvement
                               </span>
                             )
@@ -1775,14 +1773,13 @@ const ProductionPlanningPage = () => {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
 
               {/* Trend Analysis */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2">
                 <div className="bg-white p-3 rounded-lg border border-gray-200">
                   <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                    <LineChart className="h-5 w-5 text-blue-600" />
                     Production Trend (6 Months)
                   </h3>
                   <div className="space-y-2">
@@ -1822,7 +1819,7 @@ const ProductionPlanningPage = () => {
                         </div>
                       ))}
                   </div>
-                  <div className="flex items-center gap-2 mt-4 text-xs">
+                  <div className="flex items-center gap-2 mt-3 text-xs">
                     <div className="flex items-center gap-2">
                       <div className="w-4 h-4 bg-blue-500 rounded"></div>
                       <span className="text-gray-600">Planned</span>
@@ -1836,40 +1833,39 @@ const ProductionPlanningPage = () => {
 
                 <div className="bg-white p-3 rounded-lg border border-gray-200">
                   <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                    <PieChart className="h-5 w-5 text-purple-600" />
                     Variance Summary
                   </h3>
                   <div className="space-y-2">
-                    <div className="bg-green-50 p-3 rounded-lg border border-green-200">
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm font-medium text-green-900">Over-Performance</span>
-                        <TrendingUp className="h-5 w-5 text-green-600" />
+                        <span className="text-sm font-medium text-gray-600">Over-Performance</span>
+                        <TrendingUp className="h-4 w-4 text-gray-400" />
                       </div>
-                      <p className="text-2xl font-bold text-green-700">
+                      <p className="text-xl font-semibold text-gray-900">
                         {varianceData.filter((v) => v.variance > 0).length} months
                       </p>
-                      <p className="text-xs text-green-600 mt-1">
+                      <p className="text-xs text-gray-600 mt-1">
                         Produced more than planned
                       </p>
                     </div>
 
-                    <div className="bg-red-50 p-3 rounded-lg border border-red-200">
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm font-medium text-red-900">Under-Performance</span>
-                        <TrendingDown className="h-5 w-5 text-red-600" />
+                        <span className="text-sm font-medium text-gray-600">Under-Performance</span>
+                        <TrendingDown className="h-4 w-4 text-gray-400" />
                       </div>
-                      <p className="text-2xl font-bold text-red-700">
+                      <p className="text-xl font-semibold text-gray-900">
                         {varianceData.filter((v) => v.variance < 0).length} months
                       </p>
-                      <p className="text-xs text-red-600 mt-1">Produced less than planned</p>
+                      <p className="text-xs text-gray-600 mt-1">Produced less than planned</p>
                     </div>
 
-                    <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm font-medium text-blue-900">Avg Accuracy</span>
-                        <Activity className="h-5 w-5 text-blue-600" />
+                        <span className="text-sm font-medium text-gray-600">Avg Accuracy</span>
+                        <Activity className="h-4 w-4 text-gray-400" />
                       </div>
-                      <p className="text-2xl font-bold text-blue-700">
+                      <p className="text-xl font-semibold text-gray-900">
                         {(
                           varianceData
                             .filter((v) => v.actual > 0)
@@ -1880,7 +1876,7 @@ const ProductionPlanningPage = () => {
                         ).toFixed(1)}
                         %
                       </p>
-                      <p className="text-xs text-blue-600 mt-1">Planning accuracy rate</p>
+                      <p className="text-xs text-gray-600 mt-1">Planning accuracy rate</p>
                     </div>
                   </div>
                 </div>
@@ -1890,10 +1886,9 @@ const ProductionPlanningPage = () => {
 
           {/* What-If Scenarios Tab */}
           {activeTab === 'scenarios' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="bg-yellow-50 p-3 rounded-lg border border-yellow-200">
                 <h3 className="font-semibold text-yellow-900 mb-2 flex items-center gap-2">
-                  <Zap className="h-5 w-5" />
                   What-If Scenario Simulation
                 </h3>
                 <p className="text-sm text-yellow-700">
@@ -1905,7 +1900,6 @@ const ProductionPlanningPage = () => {
               {/* Create New Scenario */}
               <div className="bg-white p-3 rounded-lg border border-gray-200">
                 <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  <Plus className="h-5 w-5 text-blue-600" />
                   Create New Scenario
                 </h3>
                 <div className="grid grid-cols-2 gap-3">
@@ -1919,7 +1913,7 @@ const ProductionPlanningPage = () => {
                         value={scenarioName}
                         onChange={(e) => setScenarioName(e.target.value)}
                         placeholder="e.g., High Demand Season"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
 
@@ -1937,7 +1931,7 @@ const ProductionPlanningPage = () => {
                           className="flex-1"
                         />
                         <span
-                          className={`font-bold text-lg w-16 text-right ${
+                          className={`font-semibold text-base w-16 text-right ${
                             demandAdjustment > 0
                               ? 'text-red-600'
                               : demandAdjustment < 0
@@ -1965,7 +1959,7 @@ const ProductionPlanningPage = () => {
                           className="flex-1"
                         />
                         <span
-                          className={`font-bold text-lg w-16 text-right ${
+                          className={`font-semibold text-base w-16 text-right ${
                             capacityAdjustment > 0
                               ? 'text-green-600'
                               : capacityAdjustment < 0
@@ -1979,24 +1973,24 @@ const ProductionPlanningPage = () => {
                       </div>
                     </div>
 
-                    <button
+                    <Button
                       onClick={saveScenario}
                       disabled={actionBusy}
-                      className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full"
                     >
-                      <Save className="h-4 w-4" />
+                      <Save />
                       {actionBusy ? 'Saving…' : 'Save Scenario'}
-                    </button>
+                    </Button>
                   </div>
 
                   <div className="bg-gray-50 p-3 rounded-lg">
-                    <h4 className="font-semibold text-gray-900 mb-3">Projected Impact:</h4>
-                    <div className="space-y-3">
+                    <h4 className="font-semibold text-gray-900 mb-2">Projected Impact:</h4>
+                    <div className="space-y-2">
                       <div className="bg-white p-3 rounded border border-gray-200">
                         <div className="flex items-center justify-between">
                           <span className="text-sm text-gray-600">Inventory Change</span>
                           <span
-                            className={`font-bold ${
+                            className={`font-semibold ${
                               demandAdjustment * -0.5 < 0 ? 'text-red-600' : 'text-green-600'
                             }`}
                           >
@@ -2010,7 +2004,7 @@ const ProductionPlanningPage = () => {
                         <div className="flex items-center justify-between">
                           <span className="text-sm text-gray-600">ATP Change</span>
                           <span
-                            className={`font-bold ${
+                            className={`font-semibold ${
                               demandAdjustment * -0.4 < 0 ? 'text-red-600' : 'text-green-600'
                             }`}
                           >
@@ -2024,7 +2018,7 @@ const ProductionPlanningPage = () => {
                         <div className="flex items-center justify-between">
                           <span className="text-sm text-gray-600">Utilization Change</span>
                           <span
-                            className={`font-bold ${
+                            className={`font-semibold ${
                               (demandAdjustment - capacityAdjustment) * 0.5 > 0
                                 ? 'text-orange-600'
                                 : 'text-green-600'
@@ -2036,7 +2030,7 @@ const ProductionPlanningPage = () => {
                         </div>
                       </div>
 
-                      <div className="bg-blue-50 p-3 rounded border border-blue-200 mt-4">
+                      <div className="bg-blue-50 p-3 rounded border border-blue-200 mt-3">
                         <p className="text-xs text-blue-700">
                           <strong>Note:</strong> These are projected impacts based on historical
                           data. Actual results may vary.
@@ -2051,16 +2045,15 @@ const ProductionPlanningPage = () => {
               <div className="bg-white rounded-lg border border-gray-200">
                 <div className="px-3 py-2 border-b border-gray-200">
                   <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                    <FileText className="h-5 w-5 text-purple-600" />
                     Saved Scenarios ({scenarios.length})
                   </h3>
                 </div>
                 <div className="divide-y divide-gray-200">
                   {scenarios.map((scenario) => (
-                    <div key={scenario.id} className="p-6 hover:bg-gray-50">
-                      <div className="flex items-start justify-between mb-3">
+                    <div key={scenario.id} className="p-3 hover:bg-gray-50">
+                      <div className="flex items-start justify-between mb-2">
                         <div className="flex-1">
-                          <h4 className="font-semibold text-gray-900 text-lg">
+                          <h4 className="font-semibold text-gray-900 text-sm">
                             {scenario.name}
                           </h4>
                           <p className="text-sm text-gray-600 mt-1">{scenario.description}</p>
@@ -2069,25 +2062,25 @@ const ProductionPlanningPage = () => {
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
-                          <button onClick={() => viewScenario(scenario)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                            <Eye className="h-4 w-4 text-gray-600" />
+                          <Button variant="outline" onClick={() => viewScenario(scenario)}>
+                            <Eye />
                             <span className="text-gray-700">View</span>
-                          </button>
-                          <button onClick={() => copyScenario(scenario)} disabled={actionBusy} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm disabled:opacity-50">
-                            <Copy className="h-4 w-4 text-gray-600" />
+                          </Button>
+                          <Button variant="outline" onClick={() => copyScenario(scenario)} disabled={actionBusy}>
+                            <Copy />
                             <span className="text-gray-700">Copy</span>
-                          </button>
-                          <button onClick={() => deleteScenario(scenario)} disabled={actionBusy} className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm disabled:opacity-50">
-                            <Trash2 className="h-4 w-4 text-red-600" />
+                          </Button>
+                          <Button variant="outline" onClick={() => deleteScenario(scenario)} disabled={actionBusy}>
+                            <Trash2 />
                             <span className="text-red-600">Delete</span>
-                          </button>
+                          </Button>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-5 gap-3">
+                      <div className="grid grid-cols-5 gap-2">
                         <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
                           <p className="text-xs font-medium text-blue-600">Demand Adj</p>
-                          <p className="text-lg font-bold text-blue-900 mt-1">
+                          <p className="text-base font-semibold text-blue-900 mt-1">
                             {scenario.demandAdjustment > 0 ? '+' : ''}
                             {scenario.demandAdjustment}%
                           </p>
@@ -2095,7 +2088,7 @@ const ProductionPlanningPage = () => {
 
                         <div className="bg-green-50 p-3 rounded-lg border border-green-200">
                           <p className="text-xs font-medium text-green-600">Capacity Adj</p>
-                          <p className="text-lg font-bold text-green-900 mt-1">
+                          <p className="text-base font-semibold text-green-900 mt-1">
                             {scenario.capacityAdjustment > 0 ? '+' : ''}
                             {scenario.capacityAdjustment}%
                           </p>
@@ -2103,7 +2096,7 @@ const ProductionPlanningPage = () => {
 
                         <div className="bg-purple-50 p-3 rounded-lg border border-purple-200">
                           <p className="text-xs font-medium text-purple-600">Inventory Impact</p>
-                          <p className="text-lg font-bold text-purple-900 mt-1">
+                          <p className="text-base font-semibold text-purple-900 mt-1">
                             {scenario.impact.inventoryChange > 0 ? '+' : ''}
                             {scenario.impact.inventoryChange}%
                           </p>
@@ -2111,7 +2104,7 @@ const ProductionPlanningPage = () => {
 
                         <div className="bg-orange-50 p-3 rounded-lg border border-orange-200">
                           <p className="text-xs font-medium text-orange-600">ATP Impact</p>
-                          <p className="text-lg font-bold text-orange-900 mt-1">
+                          <p className="text-base font-semibold text-orange-900 mt-1">
                             {scenario.impact.atpChange > 0 ? '+' : ''}
                             {scenario.impact.atpChange}%
                           </p>
@@ -2119,7 +2112,7 @@ const ProductionPlanningPage = () => {
 
                         <div className="bg-red-50 p-3 rounded-lg border border-red-200">
                           <p className="text-xs font-medium text-red-600">Utilization Impact</p>
-                          <p className="text-lg font-bold text-red-900 mt-1">
+                          <p className="text-base font-semibold text-red-900 mt-1">
                             {scenario.impact.utilizationChange > 0 ? '+' : ''}
                             {scenario.impact.utilizationChange}%
                           </p>

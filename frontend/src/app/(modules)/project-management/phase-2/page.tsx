@@ -195,10 +195,10 @@ export default function Phase2Dashboard() {
   };
 
   return (
-    <div className="w-full py-8 space-y-8">
+    <div className="p-3 space-y-2">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Phase 2: Design & Site Assessment</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Phase 2: Design & Site Assessment</h1>
           <p className="text-gray-600 mt-2">Execute and track all steps in the design verification and site assessment phase.</p>
         </div>
         <div className="flex gap-3">
@@ -210,17 +210,17 @@ export default function Phase2Dashboard() {
       {/* Workflow Visualization */}
       <div className="relative">
         <div className="absolute top-1/2 left-0 w-full h-1 bg-gray-200 -translate-y-1/2 hidden lg:block z-0"></div>
-        <div className="flex overflow-x-auto pb-8 gap-2 relative z-10 no-scrollbar">
+        <div className="flex overflow-x-auto pb-3 gap-2 relative z-10 no-scrollbar">
           {workflowSteps.slice(0, 6).map((step, index) => (
             <div key={step.id} className="flex-shrink-0 w-48 flex flex-col items-center group cursor-pointer" onClick={() => router.push(step.href)}>
-              <div className={`w-10 h-10 rounded-full flex items-center justify-center border-2 mb-3 transition-colors ${step.status === 'Completed' ? 'bg-green-600 border-green-600 text-white' :
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center border-2 mb-2 transition-colors ${step.status === 'Completed' ? 'bg-green-600 border-green-600 text-white' :
                   step.status === 'In Progress' ? 'bg-blue-600 border-blue-600 text-white' :
                     'bg-white border-gray-300 text-gray-400 group-hover:border-blue-400'
                 }`}>
-                <step.icon className="w-5 h-5" />
+                <step.icon className="w-4 h-4" />
               </div>
               <div className="text-center">
-                <p className="text-xs font-bold text-blue-600 mb-1">STEP {step.stepNumber}</p>
+                <p className="text-xs font-semibold text-blue-600 mb-1">STEP {step.stepNumber}</p>
                 <p className="text-sm font-medium text-gray-900 line-clamp-2">{step.title}</p>
               </div>
             </div>
@@ -229,17 +229,17 @@ export default function Phase2Dashboard() {
       </div>
 
       {/* Steps Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
         {workflowSteps.map((step) => (
-          <Card key={step.id} className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => router.push(step.href)}>
+          <Card key={step.id} className="cursor-pointer" onClick={() => router.push(step.href)}>
             <CardHeader className="pb-3">
               <div className="flex justify-between items-start">
                 <div>
-                  <p className="text-xs font-bold text-blue-600 mb-1">STEP {step.stepNumber}</p>
-                  <CardTitle className="text-lg">{step.title}</CardTitle>
+                  <p className="text-xs font-semibold text-blue-600 mb-1">STEP {step.stepNumber}</p>
+                  <CardTitle className="text-base">{step.title}</CardTitle>
                 </div>
                 <div className={`p-2 rounded-full ${step.status === 'Completed' ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-500'}`}>
-                  <step.icon className="w-5 h-5" />
+                  <step.icon className="w-4 h-4" />
                 </div>
               </div>
             </CardHeader>
@@ -249,7 +249,7 @@ export default function Phase2Dashboard() {
               </CardDescription>
             </CardContent>
             <CardFooter className="pt-0 flex justify-between items-center">
-              <span className={`text-xs px-2 py-1 rounded-full border ${getStatusColor(step.status)}`}>
+              <span className={`text-xs px-1.5 py-0.5 rounded border ${getStatusColor(step.status)}`}>
                 {step.status}
               </span>
               <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-blue-600" />
@@ -258,15 +258,15 @@ export default function Phase2Dashboard() {
         ))}
 
         {/* Decision Point Card */}
-        <Card className="border-l-4 border-l-yellow-500 bg-yellow-50/50 hover:shadow-md transition-shadow cursor-pointer" onClick={() => router.push('/project-management/site-readiness')}>
+        <Card className="border-l-4 border-l-yellow-500 bg-yellow-50/50 cursor-pointer" onClick={() => router.push('/project-management/site-readiness')}>
           <CardHeader className="pb-3">
             <div className="flex justify-between items-start">
               <div>
-                <p className="text-xs font-bold text-yellow-600 mb-1">DECISION POINT</p>
-                <CardTitle className="text-lg">Site Readiness Check</CardTitle>
+                <p className="text-xs font-semibold text-yellow-600 mb-1">DECISION POINT</p>
+                <CardTitle className="text-base">Site Readiness Check</CardTitle>
               </div>
-              <div className="p-2 rounded-full bg-yellow-100 text-yellow-600">
-                <AlertCircle className="w-5 h-5" />
+              <div className="flex-shrink-0 text-gray-400">
+                <AlertCircle className="h-4 w-4" />
               </div>
             </div>
           </CardHeader>
@@ -276,7 +276,7 @@ export default function Phase2Dashboard() {
             </CardDescription>
           </CardContent>
           <CardFooter className="pt-0 flex justify-between items-center">
-            <span className="text-xs px-2 py-1 rounded-full border border-yellow-200 bg-yellow-100 text-yellow-800">
+            <span className="text-xs px-1.5 py-0.5 rounded border border-yellow-200 bg-yellow-100 text-yellow-800">
               Pending Decision
             </span>
             <ArrowRight className="w-4 h-4 text-gray-400" />

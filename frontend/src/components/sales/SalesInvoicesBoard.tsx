@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Download, Plus, RefreshCw, Search, Send } from 'lucide-react';
@@ -213,47 +215,46 @@ export default function SalesInvoicesBoard({
   };
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 px-3 py-2 space-y-3">
+    <div className="w-full min-h-screen bg-gray-50 px-3 py-2 space-y-2">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
-          <Link href="/sales/invoices" className="p-2 hover:bg-white rounded-lg" aria-label="Back to invoices">
-            <ArrowLeft className="w-5 h-5 text-gray-700" />
+          <Link href="/sales/invoices" className={buttonVariants({ variant: 'ghost', size: 'icon' })} aria-label="Back to invoices">
+            <ArrowLeft />
           </Link>
           <div>
-            <h1 className="text-xl font-bold text-gray-900">{title}</h1>
+            <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
             <p className="text-sm text-gray-600">{subtitle}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={load} className="px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm hover:bg-gray-50 flex items-center gap-1">
-            <RefreshCw className="w-4 h-4" /> Refresh
-          </button>
-          <button onClick={exportRows} disabled={!visible.length} className="px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm hover:bg-gray-50 flex items-center gap-1 disabled:opacity-50">
-            <Download className="w-4 h-4" /> Export
-          </button>
+          <Button variant="outline" onClick={load}>
+            <RefreshCw /> Refresh
+          </Button>
+          <Button variant="outline" onClick={exportRows} disabled={!visible.length}>
+            <Download /> Export
+          </Button>
           {bucket !== 'paid' && (
-            <button
+            <Button
               onClick={() => {
                 setBulkError(null);
                 setDialog({ kind: 'bulk' });
               }}
               disabled={!withEmail.length}
-              className="px-3 py-2 bg-orange-600 text-white rounded-lg text-sm hover:bg-orange-700 flex items-center gap-1 disabled:opacity-50"
             >
-              <Send className="w-4 h-4" /> Send reminders
-            </button>
+              <Send /> Send reminders
+            </Button>
           )}
-          <Link href="/sales/invoices/create" className="px-3 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 flex items-center gap-1">
-            <Plus className="w-4 h-4" /> New invoice
+          <Link href="/sales/invoices/create" className={buttonVariants()}>
+            <Plus /> New invoice
           </Link>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
         {stats.map((s) => (
           <div key={s.label} className="bg-white rounded-lg border border-gray-200 p-3">
             <p className="text-sm text-gray-600">{s.label}</p>
-            <p className="text-2xl font-bold text-gray-900 mt-1">{s.value}</p>
+            <p className="text-xl font-semibold text-gray-900 mt-1">{s.value}</p>
             <p className="text-xs text-gray-500 mt-1">{s.hint}</p>
           </div>
         ))}
@@ -275,50 +276,50 @@ export default function SalesInvoicesBoard({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search invoice number or customer"
-              className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm"
+              className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
         </div>
         {loading ? (
-          <p className="p-6 text-sm text-gray-600">Loading invoices…</p>
+          <p className="p-3 text-sm text-gray-600">Loading invoices…</p>
         ) : !visible.length ? (
-          <p className="p-6 text-sm text-gray-600 text-center">{emptyText}</p>
+          <p className="p-3 text-sm text-gray-600 text-center">{emptyText}</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-gray-600 text-xs uppercase">
+            <DataGrid search={false}>
+              <thead className="text-gray-600">
                 <tr>
-                  <th className="text-left px-3 py-2">Invoice</th>
-                  <th className="text-left px-3 py-2">Customer</th>
-                  <th className="text-left px-3 py-2">Date</th>
-                  <th className="text-left px-3 py-2">Due</th>
-                  <th className="text-right px-3 py-2">Total</th>
-                  <th className="text-right px-3 py-2">{bucket === 'paid' ? 'Paid' : 'Outstanding'}</th>
-                  <th className="text-left px-3 py-2">Status</th>
-                  <th className="text-right px-3 py-2">Actions</th>
+                  <th>Invoice</th>
+                  <th>Customer</th>
+                  <th>Date</th>
+                  <th>Due</th>
+                  <th className="text-right">Total</th>
+                  <th className="text-right">{bucket === 'paid' ? 'Paid' : 'Outstanding'}</th>
+                  <th>Status</th>
+                  <th className="text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y">
+              <tbody>
                 {visible.map((inv) => {
                   const s = STEP[inv.status];
                   const busy = busyId === inv.id;
                   return (
-                    <tr key={inv.id} className="hover:bg-gray-50">
-                      <td className="px-3 py-2 font-medium">
+                    <tr key={inv.id}>
+                      <td className="font-medium">
                         <Link href={`/sales/invoices/${inv.id}`} className="text-blue-700 hover:underline">{inv.invoiceNumber}</Link>
                       </td>
-                      <td className="px-3 py-2">{inv.partyName}</td>
-                      <td className="px-3 py-2">{dayOf(inv.invoiceDate)}</td>
-                      <td className="px-3 py-2">
+                      <td>{inv.partyName}</td>
+                      <td>{dayOf(inv.invoiceDate)}</td>
+                      <td>
                         <div>{dayOf(inv.dueDate)}</div>
                         {dueBadge(inv)}
                       </td>
-                      <td className="px-3 py-2 text-right">{money(inv.totalAmount, inv.currency)}</td>
-                      <td className="px-3 py-2 text-right font-medium">
+                      <td className="text-right">{money(inv.totalAmount, inv.currency)}</td>
+                      <td className="text-right font-medium">
                         {money(bucket === 'paid' ? inv.amountPaid : inv.amountDue, inv.currency)}
                       </td>
-                      <td className="px-3 py-2"><span className="px-2 py-0.5 rounded bg-gray-100 text-gray-700 text-xs">{inv.statusLabel || inv.status}</span></td>
-                      <td className="px-3 py-2">
+                      <td><span className="px-2 py-0.5 rounded bg-gray-100 text-gray-700 text-xs">{inv.statusLabel || inv.status}</span></td>
+                      <td>
                         <div className="flex justify-end gap-1 flex-wrap">
                           {s && (
                             <button onClick={() => step(inv)} disabled={busy} className={`${btn} bg-blue-600 text-white hover:bg-blue-700`}>
@@ -349,7 +350,7 @@ export default function SalesInvoicesBoard({
                   );
                 })}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         )}
       </div>

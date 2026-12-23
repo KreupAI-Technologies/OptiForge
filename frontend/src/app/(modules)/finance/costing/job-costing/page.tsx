@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import {
@@ -233,18 +234,18 @@ export default function JobCostingPage() {
   const totalBilling = jobs.reduce((sum, j) => sum + (Number(j.billingAmount) || 0), 0)
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-teal-50 to-cyan-50 px-3 py-2">
-      <div className="w-full space-y-3">
+    <div className="p-3">
+      <div className="w-full space-y-2">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Job Costing</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Job Costing</h1>
             <p className="text-gray-600 mt-1">Track costs and profitability of individual jobs and projects</p>
           </div>
-          <button onClick={() => exportToCsv('job-costing', filteredJobs.map(csvRow), csvColumns)} disabled={filteredJobs.length === 0} className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-teal-600 to-cyan-600 text-white rounded-lg hover:from-teal-700 hover:to-cyan-700 transition-all shadow-md disabled:opacity-50">
-            <Download className="h-5 w-5" />
+          <Button onClick={() => exportToCsv('job-costing', filteredJobs.map(csvRow), csvColumns)} disabled={filteredJobs.length === 0}>
+            <Download />
             Export Report
-          </button>
+          </Button>
         </div>
 
         {isLoading && (
@@ -261,73 +262,73 @@ export default function JobCostingPage() {
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Active Jobs</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{totalActiveJobs}</p>
-                <p className="text-xs text-blue-700 mt-1">In progress</p>
+                <p className="text-sm font-medium text-gray-600">Active Jobs</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{totalActiveJobs}</p>
+                <p className="text-xs text-gray-600 mt-1">In progress</p>
               </div>
-              <Briefcase className="h-10 w-10 text-blue-600" />
+              <Briefcase className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">Total Estimated</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">{formatCurrency(totalEstimatedCost)}</p>
-                <p className="text-xs text-purple-700 mt-1">Budgeted cost</p>
+                <p className="text-sm font-medium text-gray-600">Total Estimated</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(totalEstimatedCost)}</p>
+                <p className="text-xs text-gray-600 mt-1">Budgeted cost</p>
               </div>
-              <DollarSign className="h-10 w-10 text-purple-600" />
+              <DollarSign className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-orange-600">Actual Cost</p>
-                <p className="text-2xl font-bold text-orange-900 mt-1">{formatCurrency(totalActualCost)}</p>
-                <p className="text-xs text-orange-700 mt-1">Cost incurred</p>
+                <p className="text-sm font-medium text-gray-600">Actual Cost</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(totalActualCost)}</p>
+                <p className="text-xs text-gray-600 mt-1">Cost incurred</p>
               </div>
-              <TrendingDown className="h-10 w-10 text-orange-600" />
+              <TrendingDown className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Total Billing</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">{formatCurrency(totalBilling)}</p>
-                <p className="text-xs text-green-700 mt-1">Revenue value</p>
+                <p className="text-sm font-medium text-gray-600">Total Billing</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(totalBilling)}</p>
+                <p className="text-xs text-gray-600 mt-1">Revenue value</p>
               </div>
-              <TrendingUp className="h-10 w-10 text-green-600" />
+              <TrendingUp className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
 
         {/* Filters */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex-1 min-w-[300px]">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <input
                   type="text"
                   placeholder="Search by job name, number, or customer..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-              <Filter className="h-5 w-5 text-gray-400" />
+              <Filter className="h-4 w-4 text-gray-400" />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="not_started">Not Started</option>
@@ -342,19 +343,19 @@ export default function JobCostingPage() {
         {/* Job List */}
         <div className="space-y-2">
           {filteredJobs.map((job) => (
-            <div key={job.id} className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-              <div className="p-6">
+            <div key={job.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+              <div className="p-3">
                 {/* Job Header */}
-                <div className="flex items-start justify-between mb-3">
+                <div className="flex items-start justify-between mb-2">
                   <div className="flex items-start gap-2">
-                    <div className="p-3 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-lg">
-                      <Briefcase className="h-6 w-6 text-white" />
+                    <div className="flex-shrink-0 text-gray-400">
+                      <Briefcase className="h-4 w-4" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900">{job.jobName}</h3>
+                      <h3 className="text-sm font-semibold text-gray-900">{job.jobName}</h3>
                       <p className="text-sm text-gray-600">{job.jobNumber} • {job.customer}</p>
                       <div className="flex items-center gap-2 mt-2">
-                        <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(job.status)}`}>
+                        <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(job.status)}`}>
                           {job.status === 'completed' && <CheckCircle className="h-3 w-3" />}
                           {(job.status ?? '').replace('_', ' ').toUpperCase()}
                         </span>
@@ -366,31 +367,31 @@ export default function JobCostingPage() {
                   </div>
                   <div className="text-right">
                     <p className="text-sm text-gray-600">Profit Margin</p>
-                    <p className={`text-2xl font-bold ${job.profitMargin >= 25 ? 'text-green-600' : job.profitMargin >= 15 ? 'text-yellow-600' : 'text-red-600'}`}>
+                    <p className={`text-xl font-semibold ${job.profitMargin >= 25 ? 'text-green-600' : job.profitMargin >= 15 ? 'text-yellow-600' : 'text-red-600'}`}>
                       {Number(job.profitMargin ?? 0).toFixed(1)}%
                     </p>
                   </div>
                 </div>
 
                 {/* Progress Bar */}
-                <div className="mb-3">
+                <div className="mb-2">
                   <div className="flex justify-between text-sm mb-2">
                     <span className="font-medium text-gray-700">Job Completion</span>
                     <span className="font-semibold text-gray-900">{job.completionPercentage}%</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-3">
                     <div
-                      className="bg-gradient-to-r from-teal-600 to-cyan-600 h-3 rounded-full transition-all"
+                      className="bg-green-600 h-3 rounded-full"
                       style={{ width: `${job.completionPercentage}%` }}
                     />
                   </div>
                 </div>
 
                 {/* Cost Breakdown */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-3">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 mb-2">
                   {/* Estimated */}
                   <div>
-                    <h4 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                    <h4 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
                       <Settings className="h-4 w-4 text-blue-600" />
                       Estimated Cost
                     </h4>
@@ -409,14 +410,14 @@ export default function JobCostingPage() {
                       </div>
                       <div className="flex justify-between text-sm pt-2 border-t border-gray-200">
                         <span className="font-semibold text-gray-900">Total:</span>
-                        <span className="font-bold text-blue-600">{formatCurrency(job.estimatedCost.total)}</span>
+                        <span className="font-semibold text-blue-600">{formatCurrency(job.estimatedCost.total)}</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Actual */}
                   <div>
-                    <h4 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                    <h4 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
                       <DollarSign className="h-4 w-4 text-orange-600" />
                       Actual Cost
                     </h4>
@@ -435,14 +436,14 @@ export default function JobCostingPage() {
                       </div>
                       <div className="flex justify-between text-sm pt-2 border-t border-gray-200">
                         <span className="font-semibold text-gray-900">Total:</span>
-                        <span className="font-bold text-orange-600">{formatCurrency(job.actualCost.total)}</span>
+                        <span className="font-semibold text-orange-600">{formatCurrency(job.actualCost.total)}</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Variance */}
                   <div>
-                    <h4 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                    <h4 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
                       <TrendingUp className="h-4 w-4 text-purple-600" />
                       Variance
                     </h4>
@@ -467,7 +468,7 @@ export default function JobCostingPage() {
                       </div>
                       <div className="flex justify-between text-sm pt-2 border-t border-gray-200">
                         <span className="font-semibold text-gray-900">Total:</span>
-                        <span className={`font-bold ${job.variance.total >= 0 ? 'text-red-600' : 'text-green-600'}`}>
+                        <span className={`font-semibold ${job.variance.total >= 0 ? 'text-red-600' : 'text-green-600'}`}>
                           {job.variance.total >= 0 ? '+' : ''}{formatCurrency(job.variance.total)}
                         </span>
                       </div>
@@ -476,15 +477,15 @@ export default function JobCostingPage() {
                 </div>
 
                 {/* Billing Info */}
-                <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-3 mb-3">
+                <div className="rounded-lg mb-2 px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-green-700 mb-1">Total Billing Amount</p>
-                      <p className="text-2xl font-bold text-green-900">{formatCurrency(job.billingAmount)}</p>
+                      <p className="text-sm text-gray-600 mb-1">Total Billing Amount</p>
+                      <p className="text-xl font-semibold text-gray-900">{formatCurrency(job.billingAmount)}</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-sm text-green-700 mb-1">Projected Profit</p>
-                      <p className="text-2xl font-bold text-green-900">
+                      <p className="text-sm text-gray-600 mb-1">Projected Profit</p>
+                      <p className="text-xl font-semibold text-gray-900">
                         {formatCurrency(job.billingAmount - job.actualCost.total)}
                       </p>
                     </div>
@@ -492,19 +493,19 @@ export default function JobCostingPage() {
                 </div>
 
                 {/* Actions */}
-                <div className="flex items-center justify-end gap-2 pt-4 border-t border-gray-200">
-                  <button onClick={() => setDetailJob(job)} className="flex items-center gap-2 px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
-                    <Eye className="h-4 w-4" />
+                <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-200">
+                  <Button variant="ghost" onClick={() => setDetailJob(job)}>
+                    <Eye />
                     View Details
-                  </button>
-                  <button onClick={() => openUpdateCosts(job)} className="flex items-center gap-2 px-4 py-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors">
-                    <Edit className="h-4 w-4" />
+                  </Button>
+                  <Button variant="ghost" onClick={() => openUpdateCosts(job)}>
+                    <Edit />
                     Update Costs
-                  </button>
-                  <button onClick={() => exportToCsv(`job-${job.jobNumber}`, [csvRow(job)], csvColumns)} className="flex items-center gap-2 px-4 py-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors">
-                    <Download className="h-4 w-4" />
+                  </Button>
+                  <Button variant="ghost" onClick={() => exportToCsv(`job-${job.jobNumber}`, [csvRow(job)], csvColumns)}>
+                    <Download />
                     Job Report
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>
@@ -513,9 +514,9 @@ export default function JobCostingPage() {
       </div>
 
       {detailJob && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setDetailJob(null)}>
-          <div className="w-full max-w-lg rounded-xl bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-lg font-semibold text-gray-900 mb-3">{detailJob.jobNumber}: {detailJob.jobName}</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setDetailJob(null)}>
+          <div className="w-full max-w-lg rounded-lg bg-white p-3" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-base font-semibold text-gray-900 mb-2">{detailJob.jobNumber}: {detailJob.jobName}</h2>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
               {Object.entries(csvRow(detailJob)).map(([k, v]) => (
                 <div key={k} className="contents">
@@ -524,19 +525,19 @@ export default function JobCostingPage() {
                 </div>
               ))}
             </dl>
-            <div className="mt-4 flex justify-end">
-              <button onClick={() => setDetailJob(null)} className="px-4 py-2 border border-gray-300 rounded-lg text-sm">Close</button>
+            <div className="mt-3 flex justify-end">
+              <Button variant="outline" onClick={() => setDetailJob(null)}>Close</Button>
             </div>
           </div>
         </div>
       )}
 
       {editJob && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setEditJob(null)}>
-          <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-lg font-semibold text-gray-900 mb-1">Update costs: {editJob.jobNumber}</h2>
-            <p className="text-xs text-gray-500 mb-3">Actual cost is the sum of material, labour and overhead.</p>
-            {saveError && <div className="mb-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{saveError}</div>}
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setEditJob(null)}>
+          <div className="w-full max-w-md rounded-lg bg-white p-3" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-base font-semibold text-gray-900 mb-1">Update costs: {editJob.jobNumber}</h2>
+            <p className="text-xs text-gray-500 mb-2">Actual cost is the sum of material, labour and overhead.</p>
+            {saveError && <div className="mb-2 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{saveError}</div>}
             {([
               ['material', 'Actual material'],
               ['labor', 'Actual labour'],
@@ -544,12 +545,12 @@ export default function JobCostingPage() {
               ['estimate', 'Estimated total cost'],
             ] as const).map(([key, label]) => (
               <label key={key} className="block text-sm text-gray-700 mb-2">{label}
-                <input type="number" min="0" step="0.01" value={costForm[key]} onChange={(e) => setCostForm({ ...costForm, [key]: e.target.value })} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg" />
+                <input type="number" min="0" step="0.01" value={costForm[key]} onChange={(e) => setCostForm({ ...costForm, [key]: e.target.value })} className="h-8 mt-1 block w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
             ))}
-            <div className="mt-4 flex justify-end gap-2">
-              <button onClick={() => setEditJob(null)} className="px-4 py-2 border border-gray-300 rounded-lg text-sm">Cancel</button>
-              <button onClick={handleSaveCosts} disabled={saving} className="px-4 py-2 bg-teal-600 text-white rounded-lg text-sm disabled:opacity-50">{saving ? 'Saving…' : 'Save costs'}</button>
+            <div className="mt-3 flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setEditJob(null)}>Cancel</Button>
+              <Button onClick={handleSaveCosts} disabled={saving}>{saving ? 'Saving…' : 'Save costs'}</Button>
             </div>
           </div>
         </div>

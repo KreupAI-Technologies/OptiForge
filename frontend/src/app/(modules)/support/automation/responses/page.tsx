@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect, useCallback } from 'react'
 import { Plus, Mail, Target, BarChart, Copy, Edit2, Trash2, AlertCircle, Loader2 } from 'lucide-react'
 import { supportAutomation, type ResponseTemplateRecord } from '@/services/support-automation.service'
@@ -131,25 +132,25 @@ export default function AutoResponses() {
   ]
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Response Templates</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Response Templates</h1>
           <p className="text-gray-600 mt-1">Replies agents send from tickets; active templates whose keywords match a ticket are suggested first</p>
         </div>
-        <button onClick={() => { setFormError(null); setForm({ ...EMPTY }) }} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
-          <Plus className="h-4 w-4" />
+        <Button onClick={() => { setFormError(null); setForm({ ...EMPTY }) }}>
+          <Plus />
           Create Template
-        </button>
+        </Button>
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <Loader2 className="h-4 w-4 animate-spin" /> Loading templates…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <span className="flex items-center gap-2"><AlertCircle className="h-4 w-4" />{loadError}</span>
           <button onClick={load} className="underline">Retry</button>
         </div>
@@ -160,26 +161,26 @@ export default function AutoResponses() {
         {stats.map(stat => {
           const Icon = stat.icon
           return (
-            <div key={stat.label} className="bg-white rounded-lg shadow-sm border p-3">
+            <div key={stat.label} className="bg-white rounded-lg border p-3">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-gray-600 text-sm">{stat.label}</span>
-                <div className={`${stat.color} p-2 rounded-lg`}><Icon className="h-4 w-4 text-white" /></div>
+                <div className="flex-shrink-0 text-gray-400"><Icon className="h-4 w-4" /></div>
               </div>
-              <div className="text-2xl font-bold text-gray-900">{stat.value}</div>
+              <div className="text-xl font-semibold text-gray-900">{stat.value}</div>
               <div className="text-xs text-gray-500 mt-1">{stat.change}</div>
             </div>
           )
         })}
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border p-3">
+      <div className="bg-white rounded-lg border p-3">
         <div className="flex flex-col md:flex-row gap-2">
           <input
             type="text"
             placeholder="Search templates..."
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            className="flex-1 px-4 py-2 border border-gray-300 rounded-lg"
+            className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
           />
           <div className="flex gap-2 flex-wrap">
             {['All', ...CATEGORIES].map(category => (
@@ -199,29 +200,29 @@ export default function AutoResponses() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {filtered.map(template => (
-          <div key={template.id} className="bg-white rounded-lg shadow-sm border p-3 hover:shadow-md transition-shadow">
+          <div key={template.id} className="bg-white rounded-lg border p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
                   <span className={`px-3 py-1 rounded text-xs font-medium ${getCategoryColor(template.category)}`}>{template.category ?? 'General'}</span>
                   <span className="px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-700">{template.language}</span>
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${template.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${template.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
                     {template.active ? 'Active' : 'Inactive'}
                   </span>
                 </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-1">{template.name}</h3>
-                {template.subject && <div className="text-sm text-gray-600 mb-3"><strong>Subject:</strong> {template.subject}</div>}
+                <h3 className="text-sm font-semibold text-gray-900 mb-1">{template.name}</h3>
+                {template.subject && <div className="text-sm text-gray-600 mb-2"><strong>Subject:</strong> {template.subject}</div>}
               </div>
               <div className="flex gap-1">
-                <button onClick={() => { setFormError(null); setForm(toForm(template)) }} className="inline-flex items-center gap-1.5 px-3 py-2 hover:bg-gray-100 rounded-lg text-sm">
-                  <Edit2 className="h-4 w-4 text-gray-600" /><span className="text-gray-700">Edit</span>
-                </button>
-                <button onClick={() => { setFormError(null); setForm(toForm(template, true)) }} className="inline-flex items-center gap-1.5 px-3 py-2 hover:bg-gray-100 rounded-lg text-sm">
-                  <Copy className="h-4 w-4 text-blue-600" /><span className="text-blue-700">Copy</span>
-                </button>
-                <button disabled={busyId === template.id} onClick={() => remove(template)} className="inline-flex items-center gap-1.5 px-3 py-2 hover:bg-gray-100 rounded-lg text-sm disabled:opacity-50">
-                  <Trash2 className="h-4 w-4 text-red-600" /><span className="text-red-700">Delete</span>
-                </button>
+                <Button variant="ghost" onClick={() => { setFormError(null); setForm(toForm(template)) }}>
+                  <Edit2 /><span className="text-gray-700">Edit</span>
+                </Button>
+                <Button variant="ghost" onClick={() => { setFormError(null); setForm(toForm(template, true)) }}>
+                  <Copy /><span className="text-blue-700">Copy</span>
+                </Button>
+                <Button variant="ghost" disabled={busyId === template.id} onClick={() => remove(template)}>
+                  <Trash2 /><span className="text-red-700">Delete</span>
+                </Button>
               </div>
             </div>
 
@@ -242,11 +243,11 @@ export default function AutoResponses() {
             <div className="grid grid-cols-2 gap-2 pt-3 border-t border-gray-200">
               <div>
                 <div className="text-xs text-gray-500">Usage</div>
-                <div className="text-lg font-semibold text-gray-900">{template.usageCount}</div>
+                <div className="text-base font-semibold text-gray-900">{template.usageCount}</div>
               </div>
               <div>
                 <div className="text-xs text-gray-500">Effectiveness</div>
-                <div className="text-lg font-semibold text-gray-900">{Number(template.effectivenessRate) > 0 ? `${Number(template.effectivenessRate).toFixed(0)}%` : 'Not rated'}</div>
+                <div className="text-base font-semibold text-gray-900">{Number(template.effectivenessRate) > 0 ? `${Number(template.effectivenessRate).toFixed(0)}%` : 'Not rated'}</div>
               </div>
             </div>
           </div>
@@ -254,8 +255,8 @@ export default function AutoResponses() {
       </div>
 
       {!isLoading && filtered.length === 0 && (
-        <div className="text-center py-12 bg-gray-50 rounded-lg">
-          <Mail className="h-12 w-12 text-gray-400 mx-auto mb-2" />
+        <div className="text-center py-6 bg-gray-50 rounded-lg">
+          <Mail className="h-5 w-5 text-gray-400 mx-auto mb-2" />
           <p className="text-gray-600">{templates.length ? 'No templates match your filters' : 'No response templates yet'}</p>
         </div>
       )}
@@ -266,10 +267,10 @@ export default function AutoResponses() {
           onClose={() => setForm(null)}
           wide
           footer={<>
-            <button onClick={() => setForm(null)} className="px-4 py-2 border rounded-lg text-sm">Cancel</button>
-            <button onClick={save} disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm disabled:opacity-50 inline-flex items-center gap-2">
+            <Button variant="outline" onClick={() => setForm(null)}>Cancel</Button>
+            <Button onClick={save} disabled={saving}>
               {saving && <Loader2 className="h-4 w-4 animate-spin" />} Save Template
-            </button>
+            </Button>
           </>}
         >
           <div className="space-y-3">

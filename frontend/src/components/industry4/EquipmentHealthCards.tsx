@@ -137,7 +137,7 @@ function HealthScoreGauge({ score, size = 120 }: { score: number; size?: number 
 
   return (
     <div className="relative" style={{ width: size, height: size }}>
-      <svg viewBox="0 0 100 100" className="transform -rotate-90">
+      <svg viewBox="0 0 100 100" className="-rotate-90">
         {/* Background circle */}
         <circle
           cx="50"
@@ -158,12 +158,11 @@ function HealthScoreGauge({ score, size = 120 }: { score: number; size?: number 
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={strokeDashoffset}
-          className="transition-all duration-1000 ease-out"
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <Heart className="w-5 h-5 text-gray-400 mb-1" />
-        <span className="text-2xl font-bold" style={{ color: getColor() }}>
+        <Heart className="w-4 h-4 text-gray-400 mb-1" />
+        <span className="text-xl font-semibold" style={{ color: getColor() }}>
           {score}
         </span>
         <span className="text-xs text-gray-500">Health</span>
@@ -192,8 +191,8 @@ function MetricBar({ metric }: { metric: HealthMetric }) {
 
   return (
     <div className="flex items-center gap-3">
-      <div className="w-8 h-8 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
-        <Icon className="w-4 h-4 text-gray-500" />
+      <div className="flex-shrink-0 text-gray-400">
+        <Icon className="h-4 w-4" />
       </div>
       <div className="flex-1">
         <div className="flex items-center justify-between mb-1">
@@ -207,7 +206,7 @@ function MetricBar({ metric }: { metric: HealthMetric }) {
         </div>
         <div className="h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
           <div
-            className={`h-full ${getBarColor()} transition-all duration-500 rounded-full`}
+            className={`h-full ${getBarColor()} rounded-full`}
             style={{ width: `${Math.min(100, Math.max(0, percentage))}%` }}
           />
         </div>
@@ -283,18 +282,15 @@ function EquipmentHealthCard({
 
   return (
     <div
-      className={`
-        bg-white dark:bg-gray-800 rounded-xl shadow-lg border-2 ${config.borderColor}
-        overflow-hidden transition-all duration-300 hover:shadow-xl
-        ${hasCriticalPrediction ? 'ring-2 ring-red-500 ring-opacity-50' : ''}
+      className={`bg-white dark:bg-gray-800 rounded-lg border-2 ${config.borderColor} overflow-hidden ${hasCriticalPrediction ? 'ring-2 ring-red-500 ring-opacity-50' : ''}
       `}
     >
       {/* Header */}
-      <div className={`px-4 py-3 ${config.bgColor} border-b ${config.borderColor}`}>
+      <div className={`px-3 py-2 ${config.bgColor} border-b ${config.borderColor}`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/50 rounded-lg flex items-center justify-center">
-              <Cpu className={`w-5 h-5 ${config.color}`} />
+            <div className="flex-shrink-0 text-gray-400">
+              <Cpu className="h-4 w-4" />
             </div>
             <div>
               <h3 className="font-semibold text-gray-900">{equipment.name}</h3>
@@ -309,7 +305,7 @@ function EquipmentHealthCard({
       </div>
 
       {/* Content */}
-      <div className="p-4">
+      <div className="p-3">
         {/* Health Score and Key Stats */}
         <div className="flex items-center gap-3 mb-2">
           <HealthScoreGauge score={equipment.healthScore} size={100} />
@@ -345,7 +341,7 @@ function EquipmentHealthCard({
         </div>
 
         {/* Metrics */}
-        <div className="space-y-3 mb-2">
+        <div className="space-y-2 mb-2">
           {equipment.metrics.slice(0, 4).map((metric, index) => (
             <MetricBar key={index} metric={metric} />
           ))}
@@ -365,7 +361,7 @@ function EquipmentHealthCard({
         {/* Predictions */}
         {(equipment.predictions ?? []).length > 0 && (
           <div className="space-y-2">
-            <h4 className="text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider flex items-center gap-2">
+            <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-2 capitalize">
               <AlertTriangle className="w-4 h-4" />
               Predictive Maintenance Alerts
             </h4>
@@ -382,7 +378,7 @@ function EquipmentHealthCard({
         {/* View Details Button */}
         <button
           onClick={onClick}
-          className="w-full mt-4 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors flex items-center justify-center gap-2"
+          className="w-full mt-3 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors flex items-center justify-center gap-2"
         >
           View Full Details
           <ChevronRight className="w-4 h-4" />
@@ -429,30 +425,27 @@ export function EquipmentHealthCards({
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <RefreshCw className="w-8 h-8 animate-spin text-blue-600" />
+        <RefreshCw className="w-5 h-5 animate-spin text-blue-600" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {/* Header */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
-        <div className="px-3 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white">
+      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div className="px-3 py-2 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-                <Heart className="w-6 h-6" />
-              </div>
               <div>
-                <h2 className="text-lg font-semibold">Equipment Health Monitor</h2>
-                <p className="text-sm text-emerald-100">Predictive maintenance dashboard</p>
+                <h2 className="text-base font-semibold">Equipment Health Monitor</h2>
+                <p className="text-sm text-gray-600">Predictive maintenance dashboard</p>
               </div>
             </div>
 
             {criticalPredictions > 0 && (
-              <div className="flex items-center gap-2 px-3 py-1.5 bg-red-500/20 rounded-full">
-                <AlertTriangle className="w-4 h-4 text-red-300" />
+              <div className="flex items-center gap-2 px-3 py-1.5 bg-gray-100 rounded-full">
+                <AlertTriangle className="w-4 h-4 text-gray-600" />
                 <span className="text-sm font-medium">{criticalPredictions} Critical Alert(s)</span>
               </div>
             )}
@@ -464,7 +457,7 @@ export function EquipmentHealthCards({
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setFilter('all')}
-              className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+              className={`px-1.5 py-0.5 rounded text-xs font-medium transition-colors ${
                 filter === 'all'
                   ? 'bg-gray-800 text-white dark:bg-gray-200 dark:text-gray-800'
                   : 'bg-gray-200 text-gray-700 dark:bg-gray-600 dark:text-gray-300 hover:bg-gray-300'
@@ -480,7 +473,7 @@ export function EquipmentHealthCards({
                 <button
                   key={status}
                   onClick={() => setFilter(status)}
-                  className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5 ${
+                  className={`px-1.5 py-0.5 rounded text-xs font-medium transition-colors flex items-center gap-1.5 ${
                     filter === status
                       ? `${config.bgColor} ${config.color} border ${config.borderColor}`
                       : 'bg-gray-200 text-gray-700 dark:bg-gray-600 dark:text-gray-300 hover:bg-gray-300'
@@ -495,7 +488,7 @@ export function EquipmentHealthCards({
       </div>
 
       {/* Equipment Cards Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-2">
         {filteredEquipment.map(equip => (
           <EquipmentHealthCard
             key={equip.id}
@@ -507,8 +500,8 @@ export function EquipmentHealthCards({
       </div>
 
       {filteredEquipment.length === 0 && (
-        <div className="text-center py-12 text-gray-500">
-          <Cpu className="w-12 h-12 mb-3 text-gray-300" />
+        <div className="text-center py-6 text-gray-500">
+          <Cpu className="w-5 h-5 mb-3 text-gray-300" />
           <p>{equipment.length === 0 ? 'No equipment health assessments recorded yet.' : 'No equipment matches the selected filter'}</p>
         </div>
       )}

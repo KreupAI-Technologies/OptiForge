@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText, timeText } from '@/lib/date-text';
 import React, {
   createContext,
@@ -433,7 +434,7 @@ export function OfflineIndicator({
 
     return (
       <div
-        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm ${
+        className={`inline-flex items-center gap-2 px-1.5 py-0.5 rounded text-xs ${
           isOnline
             ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-200'
             : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-200'
@@ -459,7 +460,7 @@ export function OfflineIndicator({
 
   return (
     <div
-      className={`flex items-center justify-between px-4 py-2 ${
+      className={`flex items-center justify-between px-3 py-2 ${
         isOnline
           ? 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800'
           : 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
@@ -467,9 +468,9 @@ export function OfflineIndicator({
     >
       <div className="flex items-center gap-3">
         {isOnline ? (
-          <Cloud className="w-5 h-5 text-yellow-600" />
+          <Cloud className="w-4 h-4 text-yellow-600" />
         ) : (
-          <CloudOff className="w-5 h-5 text-red-600" />
+          <CloudOff className="w-4 h-4 text-red-600" />
         )}
         <div>
           <p className={`font-medium ${isOnline ? 'text-yellow-800 dark:text-yellow-200' : 'text-red-800 dark:text-red-200'}`}>
@@ -484,14 +485,13 @@ export function OfflineIndicator({
       </div>
 
       {showSyncButton && isOnline && syncStatus.pendingCount > 0 && (
-        <button
+        <Button
           onClick={() => syncPendingActions()}
           disabled={syncStatus.isSyncing}
-          className="flex items-center gap-2 px-4 py-2 bg-yellow-600 text-white rounded-lg text-sm font-medium hover:bg-yellow-700 disabled:opacity-50"
         >
           <RefreshCw className={`w-4 h-4 ${syncStatus.isSyncing ? 'animate-spin' : ''}`} />
           {syncStatus.isSyncing ? 'Syncing...' : 'Sync Now'}
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -522,12 +522,12 @@ export function SyncStatusPanel({ className = '' }: SyncStatusPanelProps) {
   }, [cachedData]);
 
   return (
-    <div className={`bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden ${className}`}>
+    <div className={`bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden ${className}`}>
       {/* Header */}
-      <div className="p-4 border-b border-gray-200 dark:border-gray-700">
+      <div className="p-3 border-b border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between">
           <h3 className="font-semibold text-gray-900 dark:text-white">Sync Status</h3>
-          <div className={`flex items-center gap-2 px-2 py-1 rounded-full text-sm ${
+          <div className={`flex items-center gap-2 px-1.5 py-0.5 rounded text-xs ${
             isOnline
               ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
               : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300'
@@ -548,21 +548,21 @@ export function SyncStatusPanel({ className = '' }: SyncStatusPanelProps) {
       </div>
 
       {/* Stats */}
-      <div className="p-4 grid grid-cols-2 gap-2 border-b border-gray-200 dark:border-gray-700">
+      <div className="p-3 grid grid-cols-2 gap-2 border-b border-gray-200 dark:border-gray-700">
         <div className="text-center p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-          <Database className="w-5 h-5 mb-1 text-gray-400" />
-          <p className="text-lg font-bold text-gray-900 dark:text-white">{cacheSize} KB</p>
+          <Database className="w-4 h-4 mb-1 text-gray-400" />
+          <p className="text-base font-semibold text-gray-900 dark:text-white">{cacheSize} KB</p>
           <p className="text-xs text-gray-500">Cached Data</p>
         </div>
         <div className="text-center p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-          <Upload className="w-5 h-5 mb-1 text-gray-400" />
-          <p className="text-lg font-bold text-gray-900 dark:text-white">{pendingActions.length}</p>
+          <Upload className="w-4 h-4 mb-1 text-gray-400" />
+          <p className="text-base font-semibold text-gray-900 dark:text-white">{pendingActions.length}</p>
           <p className="text-xs text-gray-500">Pending Actions</p>
         </div>
       </div>
 
       {/* Last Sync */}
-      <div className="p-4 border-b border-gray-200 dark:border-gray-700">
+      <div className="p-3 border-b border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between">
           <span className="text-sm text-gray-500">Last Sync</span>
           <span className="text-sm font-medium text-gray-900 dark:text-white">
@@ -581,7 +581,7 @@ export function SyncStatusPanel({ className = '' }: SyncStatusPanelProps) {
 
       {/* Pending Actions List */}
       {pendingActions.length > 0 && (
-        <div className="p-4 border-b border-gray-200 dark:border-gray-700">
+        <div className="p-3 border-b border-gray-200 dark:border-gray-700">
           <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
             Pending Changes
           </p>
@@ -609,7 +609,7 @@ export function SyncStatusPanel({ className = '' }: SyncStatusPanelProps) {
       )}
 
       {/* Actions */}
-      <div className="p-4 flex gap-2">
+      <div className="p-3 flex gap-2">
         <button
           onClick={() => syncPendingActions()}
           disabled={!isOnline || syncStatus.isSyncing || pendingActions.length === 0}
@@ -618,18 +618,19 @@ export function SyncStatusPanel({ className = '' }: SyncStatusPanelProps) {
           <RefreshCw className={`w-4 h-4 ${syncStatus.isSyncing ? 'animate-spin' : ''}`} />
           {syncStatus.isSyncing ? 'Syncing...' : 'Sync Now'}
         </button>
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={() => {
             if (confirm('Clear all pending actions? This cannot be undone.')) {
               clearPendingActions();
             }
           }}
           disabled={pendingActions.length === 0}
-          className="p-2 text-gray-600 hover:text-red-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-50"
           title="Clear pending actions"
         >
-          <Trash2 className="w-5 h-5" />
-        </button>
+          <Trash2 />
+        </Button>
       </div>
     </div>
   );
@@ -788,11 +789,11 @@ export function CacheManager({ className = '' }: CacheManagerProps) {
   }, [cachedData]);
 
   return (
-    <div className={`bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 ${className}`}>
-      <div className="p-4 border-b border-gray-200 dark:border-gray-700">
+    <div className={`bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 ${className}`}>
+      <div className="p-3 border-b border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Database className="w-5 h-5 text-gray-400" />
+            <Database className="w-4 h-4 text-gray-400" />
             <h3 className="font-semibold text-gray-900 dark:text-white">
               Cached Data ({items.length} items)
             </h3>
@@ -804,24 +805,25 @@ export function CacheManager({ className = '' }: CacheManagerProps) {
             >
               {showDetails ? 'Hide' : 'Show'} Details
             </button>
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => {
                 if (confirm('Clear all cached data?')) {
                   clearCache();
                 }
               }}
-              className="p-2 text-gray-400 hover:text-red-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
             >
-              <Trash2 className="w-4 h-4" />
-            </button>
+              <Trash2 />
+            </Button>
           </div>
         </div>
       </div>
 
       {showDetails && (
-        <div className="p-4 max-h-60 overflow-y-auto">
+        <div className="p-3 max-h-60 overflow-y-auto">
           {items.length === 0 ? (
-            <p className="text-sm text-gray-500 text-center py-4">No cached data</p>
+            <p className="text-sm text-gray-500 text-center py-3">No cached data</p>
           ) : (
             <div className="space-y-2">
               {items.map(item => (

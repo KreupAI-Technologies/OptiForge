@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -44,7 +46,7 @@ export default function MyLeaveBalancePage() {
           leaveTypeId: r.leaveTypeId ?? '',
           leaveTypeCode: r.leaveType?.code ?? r.leaveTypeCode ?? '',
           leaveTypeName: r.leaveType?.name ?? r.leaveTypeName ?? '',
-          leaveTypeIcon: '📅',
+          leaveTypeIcon: '',
           leaveTypeColor: r.leaveType?.color ?? 'bg-gray-100 text-gray-800',
           totalEntitlement: Number(r.allocated ?? 0) + Number(r.openingBalance ?? 0) + Number(r.earned ?? 0),
           opening: Number(r.openingBalance ?? 0),
@@ -115,80 +117,78 @@ export default function MyLeaveBalancePage() {
   const highestBalance = [...leaveBalances].sort((a, b) => b.balance - a.balance)[0];
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Calendar className="w-7 h-7 text-green-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             My Leave Balance
           </h1>
           <p className="text-gray-600 mt-1">View your leave entitlements, balances, and transaction history</p>
         </div>
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={() => exportToCsv('my-leave-balance', leaveBalances as unknown as Record<string, unknown>[])}
             disabled={leaveBalances.length === 0}
-            className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             <span>Download Report</span>
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => router.push('/hr/leave/apply')}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             <span>Apply Leave</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Stats */}
       <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border border-blue-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <div className="text-sm text-blue-700 font-medium">Total Entitlement</div>
-            <Calendar className="w-5 h-5 text-blue-600" />
+            <div className="text-sm text-gray-600 font-medium">Total Entitlement</div>
+            <Calendar className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-3xl font-bold text-blue-900">{totalEntitlement}</div>
-          <div className="text-xs text-blue-600 mt-1">days per year</div>
+          <div className="text-xl font-semibold text-gray-900">{totalEntitlement}</div>
+          <div className="text-xs text-gray-600 mt-1">days per year</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg border border-green-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <div className="text-sm text-green-700 font-medium">Available Balance</div>
-            <CheckCircle className="w-5 h-5 text-green-600" />
+            <div className="text-sm text-gray-600 font-medium">Available Balance</div>
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-3xl font-bold text-green-900">{totalBalance}</div>
-          <div className="text-xs text-green-600 mt-1">days remaining</div>
+          <div className="text-xl font-semibold text-gray-900">{totalBalance}</div>
+          <div className="text-xs text-gray-600 mt-1">days remaining</div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg border border-red-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <div className="text-sm text-red-700 font-medium">Leaves Taken</div>
-            <TrendingUp className="w-5 h-5 text-red-600" />
+            <div className="text-sm text-gray-600 font-medium">Leaves Taken</div>
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-3xl font-bold text-red-900">{totalTaken}</div>
-          <div className="text-xs text-red-600 mt-1">days used</div>
+          <div className="text-xl font-semibold text-gray-900">{totalTaken}</div>
+          <div className="text-xs text-gray-600 mt-1">days used</div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg border border-yellow-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <div className="text-sm text-yellow-700 font-medium">Pending Approval</div>
-            <Clock className="w-5 h-5 text-yellow-600" />
+            <div className="text-sm text-gray-600 font-medium">Pending Approval</div>
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-3xl font-bold text-yellow-900">{totalPending}</div>
-          <div className="text-xs text-yellow-600 mt-1">days awaiting</div>
+          <div className="text-xl font-semibold text-gray-900">{totalPending}</div>
+          <div className="text-xs text-gray-600 mt-1">days awaiting</div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg border border-purple-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <div className="text-sm text-purple-700 font-medium">Encashable</div>
-            <AlertCircle className="w-5 h-5 text-purple-600" />
+            <div className="text-sm text-gray-600 font-medium">Encashable</div>
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-3xl font-bold text-purple-900">{totalEncashable}</div>
-          <div className="text-xs text-purple-600 mt-1">days available</div>
+          <div className="text-xl font-semibold text-gray-900">{totalEncashable}</div>
+          <div className="text-xs text-gray-600 mt-1">days available</div>
         </div>
       </div>
 
@@ -204,17 +204,17 @@ export default function MyLeaveBalancePage() {
             : 0;
 
           return (
-            <div key={leave.id} className="bg-white rounded-lg border border-gray-200 p-5 hover:shadow-md transition-shadow">
+            <div key={leave.id} className="bg-white rounded-lg border border-gray-200 p-3">
               {/* Header */}
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-3">
-                  <span className="text-3xl">{leave.leaveTypeIcon}</span>
+                  <span className="text-xl">{leave.leaveTypeIcon}</span>
                   <div>
                     <h3 className="font-semibold text-gray-900">{leave.leaveTypeName}</h3>
                     <p className="text-xs text-gray-500 font-mono">{leave.leaveTypeCode}</p>
                   </div>
                 </div>
-                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${leave.leaveTypeColor}`}>
+                <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${leave.leaveTypeColor}`}>
                   {leave.leaveTypeCode}
                 </span>
               </div>
@@ -223,11 +223,11 @@ export default function MyLeaveBalancePage() {
               <div className="grid grid-cols-2 gap-2 mb-2">
                 <div>
                   <div className="text-xs text-gray-500 mb-1">Entitlement</div>
-                  <div className="text-2xl font-bold text-gray-900">{leave.totalEntitlement}</div>
+                  <div className="text-xl font-semibold text-gray-900">{leave.totalEntitlement}</div>
                 </div>
                 <div>
                   <div className="text-xs text-gray-500 mb-1">Balance</div>
-                  <div className="text-2xl font-bold text-green-600">{leave.balance}</div>
+                  <div className="text-xl font-semibold text-green-600">{leave.balance}</div>
                 </div>
               </div>
 
@@ -239,14 +239,14 @@ export default function MyLeaveBalancePage() {
                 </div>
                 <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-blue-500 to-blue-600 rounded-full transition-all"
+                    className="h-full bg-primary-600 rounded-full"
                     style={{ width: `${utilizationPercentage}%` }}
                   />
                 </div>
               </div>
 
               {/* Detailed Stats */}
-              <div className="grid grid-cols-4 gap-2 text-center py-3 border-t border-gray-100">
+              <div className="grid grid-cols-4 gap-2 text-center py-2 border-t border-gray-100">
                 <div>
                   <div className="text-xs text-gray-500 mb-1">Opening</div>
                   <div className="text-sm font-semibold text-gray-700">{leave.opening}</div>
@@ -287,10 +287,10 @@ export default function MyLeaveBalancePage() {
 
       {/* Leave Transaction History */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-        <div className="p-4 border-b border-gray-200 flex items-center justify-between">
+        <div className="p-3 border-b border-gray-200 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <History className="w-5 h-5 text-gray-600" />
-            <h2 className="text-lg font-semibold text-gray-900">Recent Leave Transactions</h2>
+            <History className="w-4 h-4 text-gray-600" />
+            <h2 className="text-base font-semibold text-gray-900">Recent Leave Transactions</h2>
           </div>
           <button
             onClick={() => router.push('/hr/leave/history')}
@@ -301,28 +301,28 @@ export default function MyLeaveBalancePage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Leave Type</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Period</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Days</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reason</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Applied On</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th>Leave Type</th>
+                <th>Period</th>
+                <th className="text-center">Days</th>
+                <th>Reason</th>
+                <th>Applied On</th>
+                <th className="text-center">Status</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {transactions.map((transaction) => (
-                <tr key={transaction.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 whitespace-nowrap">
+                <tr key={transaction.id}>
+                  <td>
                     <div className="flex items-center gap-2">
                       <span className="font-mono text-xs text-blue-600 font-semibold">{transaction.leaveTypeCode}</span>
-                      <span className="text-sm text-gray-900">{transaction.leaveTypeName}</span>
+                      <span className="text-gray-900">{transaction.leaveTypeName}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">
+                  <td>
+                    <div className="text-gray-900">
                       {formatDate(transaction.fromDate)}
                       {transaction.fromDate !== transaction.toDate && (
                         <> - {formatDate(transaction.toDate, true)}</>
@@ -332,31 +332,31 @@ export default function MyLeaveBalancePage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap text-center">
-                    <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-semibold text-sm">
+                  <td className="text-center">
+                    <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-semibold">
                       {transaction.days}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="text-sm text-gray-700 max-w-xs truncate">{transaction.reason}</div>
+                  <td>
+                    <div className="text-gray-700 max-w-xs truncate">{transaction.reason}</div>
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap">
-                    <div className="text-sm text-gray-500">
+                  <td>
+                    <div className="text-gray-500">
                       {formatDate(transaction.appliedOn, true)}
                     </div>
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap text-center">
+                  <td className="text-center">
                     <StatusBadge status={transaction.status} />
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {transactions.length === 0 && (
-          <div className="p-8 text-center">
-            <History className="w-12 h-12 text-gray-300 mb-3" />
+          <div className="p-3 text-center">
+            <History className="w-5 h-5 text-gray-300 mb-3" />
             <p className="text-gray-500">No leave transactions found</p>
           </div>
         )}
@@ -365,7 +365,7 @@ export default function MyLeaveBalancePage() {
       {/* Information Panel */}
       <div className="bg-green-50 border border-green-200 rounded-lg p-3">
         <h3 className="font-semibold text-green-900 mb-2 flex items-center gap-2">
-          <CheckCircle className="w-5 h-5" />
+          <CheckCircle className="w-4 h-4" />
           Leave Balance Information
         </h3>
         <ul className="text-sm text-green-800 space-y-1 ml-7">

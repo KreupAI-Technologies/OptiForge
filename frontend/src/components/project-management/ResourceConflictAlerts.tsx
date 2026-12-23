@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useMemo } from 'react';
 import {
   AlertTriangle,
@@ -188,16 +189,13 @@ export function ResourceConflictAlerts({
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
       {/* Header */}
-      <div className="p-6 border-b border-gray-200 dark:border-gray-700">
+      <div className="p-3 border-b border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
-              <AlertTriangle className="w-5 h-5 text-orange-600" />
-            </div>
             <div>
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Resource Conflict Alerts</h2>
+              <h2 className="text-base font-semibold text-gray-900 dark:text-white">Resource Conflict Alerts</h2>
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 {stats.total - stats.acknowledged} active conflicts requiring attention
               </p>
@@ -240,43 +238,43 @@ export function ResourceConflictAlerts({
 
         {/* Summary Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-          <div className="p-3 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-100 dark:border-red-900/30">
+          <div className="dark:bg-red-900/20 rounded-lg dark:border-gray-200 px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium text-red-700 dark:text-red-400">Critical</p>
-                <p className="text-2xl font-bold text-red-600">{stats.critical}</p>
+                <p className="text-xs font-medium text-gray-600 dark:text-gray-600">Critical</p>
+                <p className="text-xl font-semibold text-gray-900">{stats.critical}</p>
               </div>
-              <AlertCircle className="w-8 h-8 text-red-400" />
+              <AlertCircle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-100 dark:border-orange-900/30">
+          <div className="dark:bg-orange-900/20 rounded-lg dark:border-gray-200 px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium text-orange-700 dark:text-orange-400">Warning</p>
-                <p className="text-2xl font-bold text-orange-600">{stats.warning}</p>
+                <p className="text-xs font-medium text-gray-600 dark:text-gray-600">Warning</p>
+                <p className="text-xl font-semibold text-gray-900">{stats.warning}</p>
               </div>
-              <AlertTriangle className="w-8 h-8 text-orange-400" />
+              <AlertTriangle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-100 dark:border-blue-900/30">
+          <div className="dark:bg-blue-900/20 rounded-lg dark:border-gray-200 px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium text-blue-700 dark:text-blue-400">Info</p>
-                <p className="text-2xl font-bold text-blue-600">{stats.info}</p>
+                <p className="text-xs font-medium text-gray-600 dark:text-gray-600">Info</p>
+                <p className="text-xl font-semibold text-gray-900">{stats.info}</p>
               </div>
-              <Bell className="w-8 h-8 text-blue-400" />
+              <Bell className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-100 dark:border-green-900/30">
+          <div className="dark:bg-green-900/20 rounded-lg dark:border-gray-200 px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium text-green-700 dark:text-green-400">Acknowledged</p>
-                <p className="text-2xl font-bold text-green-600">{stats.acknowledged}</p>
+                <p className="text-xs font-medium text-gray-600 dark:text-gray-600">Acknowledged</p>
+                <p className="text-xl font-semibold text-gray-900">{stats.acknowledged}</p>
               </div>
-              <CheckCircle className="w-8 h-8 text-green-400" />
+              <CheckCircle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
@@ -285,9 +283,9 @@ export function ResourceConflictAlerts({
       {/* Conflicts List */}
       <div className="divide-y divide-gray-100 dark:divide-gray-700">
         {filteredConflicts.length === 0 ? (
-          <div className="p-12 text-center">
-            <CheckCircle className="w-12 h-12 text-green-400 mb-2" />
-            <h3 className="text-lg font-medium text-gray-900 dark:text-white">No Active Conflicts</h3>
+          <div className="p-3 text-center">
+            <CheckCircle className="w-5 h-5 text-green-400 mb-2" />
+            <h3 className="text-sm font-medium text-gray-900 dark:text-white">No Active Conflicts</h3>
             <p className="text-sm text-gray-500 mt-1">All resource allocations are within capacity</p>
           </div>
         ) : (
@@ -312,7 +310,7 @@ export function ResourceConflictAlerts({
                   <div className="flex items-start gap-2">
                     {/* Icon */}
                     <div className={`w-10 h-10 rounded-lg ${styles.badge} flex items-center justify-center flex-shrink-0`}>
-                      <ResourceIcon className="w-5 h-5" />
+                      <ResourceIcon className="w-4 h-4" />
                     </div>
 
                     {/* Content */}
@@ -321,10 +319,10 @@ export function ResourceConflictAlerts({
                         <h3 className="font-semibold text-gray-900 dark:text-white">
                           {conflict.resourceName}
                         </h3>
-                        <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${styles.badge}`}>
+                        <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${styles.badge}`}>
                           {(conflict.severity ?? '').toUpperCase()}
                         </span>
-                        <span className="px-2 py-0.5 text-xs bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-full">
+                        <span className="px-1.5 py-0.5 text-xs bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 rounded">
                           {getConflictTypeLabel(conflict.conflictType)}
                         </span>
                       </div>
@@ -357,7 +355,7 @@ export function ResourceConflictAlerts({
                         </div>
                         <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                           <div
-                            className={`h-full transition-all ${
+                            className={`h-full ${
                               conflict.currentAllocation > conflict.maxCapacity
                                 ? 'bg-red-500'
                                 : conflict.currentAllocation > conflict.maxCapacity * 0.8
@@ -373,9 +371,9 @@ export function ResourceConflictAlerts({
                     {/* Expand Icon */}
                     <div className="flex-shrink-0">
                       {isExpanded ? (
-                        <ChevronUp className="w-5 h-5 text-gray-400" />
+                        <ChevronUp className="w-4 h-4 text-gray-400" />
                       ) : (
-                        <ChevronDown className="w-5 h-5 text-gray-400" />
+                        <ChevronDown className="w-4 h-4 text-gray-400" />
                       )}
                     </div>
                   </div>
@@ -383,10 +381,10 @@ export function ResourceConflictAlerts({
 
                 {/* Expanded Details */}
                 {isExpanded && (
-                  <div className="px-4 pb-4 space-y-2">
+                  <div className="px-3 pb-3 space-y-2">
                     {/* Affected Tasks */}
                     <div className="bg-white dark:bg-gray-700 rounded-lg p-3 border border-gray-200 dark:border-gray-600">
-                      <h4 className="text-sm font-medium text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                      <h4 className="text-sm font-medium text-gray-900 dark:text-white mb-2 flex items-center gap-2">
                         <Users className="w-4 h-4" />
                         Affected Tasks
                       </h4>
@@ -412,7 +410,7 @@ export function ResourceConflictAlerts({
 
                     {/* Suggested Resolutions */}
                     <div className="bg-white dark:bg-gray-700 rounded-lg p-3 border border-gray-200 dark:border-gray-600">
-                      <h4 className="text-sm font-medium text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                      <h4 className="text-sm font-medium text-gray-900 dark:text-white mb-2 flex items-center gap-2">
                         <RefreshCw className="w-4 h-4" />
                         Suggested Resolutions
                       </h4>
@@ -435,23 +433,22 @@ export function ResourceConflictAlerts({
 
                     {/* Action Buttons */}
                     <div className="flex items-center gap-3">
-                      <button
+                      <Button
+                        variant="outline"
                         onClick={() => handleAcknowledge(conflict.id)}
-                        className="flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-500 transition-colors"
                       >
-                        <BellOff className="w-4 h-4" />
+                        <BellOff />
                         Acknowledge
-                      </button>
+                      </Button>
                       {/* Applies the first (recommended) suggested resolution. */}
-                      <button
+                      <Button
                         onClick={() => onResolveConflict?.(conflict.id, conflict.suggestedResolutions[0])}
                         disabled={!onResolveConflict || !conflict.suggestedResolutions.length}
                         title={conflict.suggestedResolutions[0] ? `Apply: ${conflict.suggestedResolutions[0]}` : 'No suggested resolution'}
-                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
                       >
-                        <RefreshCw className="w-4 h-4" />
+                        <RefreshCw />
                         Auto-Resolve
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 )}
@@ -462,7 +459,7 @@ export function ResourceConflictAlerts({
       </div>
 
       {/* Resource Utilization Overview */}
-      <div className="p-6 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50">
+      <div className="p-3 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50">
         <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
           Resources with High Utilization
         </h3>

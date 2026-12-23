@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Download, BookOpen, Calendar, DollarSign, FileText, AlertCircle, CheckCircle, Clock, ChevronLeft, ChevronRight, User, TrendingUp, ArrowUpCircle, ArrowDownCircle } from 'lucide-react';
@@ -125,8 +127,6 @@ export default function AccountingPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [accountFilter, setAccountFilter] = useState<string>('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
 
   const filteredEntries = entries.filter((entry) => {
     const matchesSearch =
@@ -140,9 +140,6 @@ export default function AccountingPage() {
     return matchesSearch && matchesType && matchesAccount;
   });
 
-  const totalPages = Math.ceil(filteredEntries.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedEntries = filteredEntries.slice(startIndex, startIndex + itemsPerPage);
 
   const stats = {
     totalEntries: entries.length,
@@ -158,80 +155,80 @@ export default function AccountingPage() {
   const balance = stats.totalDebits - stats.totalCredits;
 
   return (
-    <div className="w-full h-full px-3 py-2">
+    <div className="p-3">
       {/* Stats */}
-      <div className="mb-3 flex items-start gap-2">
+      <div className="mb-2 flex items-start gap-2">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 flex-1">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Total Entries</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{stats.totalEntries}</p>
-                <p className="text-xs text-blue-600 mt-1">This Month: {stats.thisMonth}</p>
+                <p className="text-sm font-medium text-gray-600">Total Entries</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalEntries}</p>
+                <p className="text-xs text-gray-600 mt-1">This Month: {stats.thisMonth}</p>
               </div>
-              <BookOpen className="h-8 w-8 text-blue-600" />
+              <BookOpen className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Total Credits</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">${((Number(stats.totalCredits) || 0) / 1000).toFixed(0)}K</p>
+                <p className="text-sm font-medium text-gray-600">Total Credits</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.totalCredits) || 0) / 1000).toFixed(0)}K</p>
               </div>
-              <ArrowDownCircle className="h-8 w-8 text-green-600" />
+              <ArrowDownCircle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-yellow-600">Total Debits</p>
-                <p className="text-2xl font-bold text-yellow-900 mt-1">${((Number(stats.totalDebits) || 0) / 1000).toFixed(0)}K</p>
+                <p className="text-sm font-medium text-gray-600">Total Debits</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.totalDebits) || 0) / 1000).toFixed(0)}K</p>
               </div>
-              <ArrowUpCircle className="h-8 w-8 text-yellow-600" />
+              <ArrowUpCircle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">Balance</p>
-                <p className={`text-2xl font-bold mt-1 ${balance === 0 ? 'text-green-900' : 'text-purple-900'}`}>
+                <p className="text-sm font-medium text-gray-600">Balance</p>
+                <p className={`text-xl font-semibold mt-1 ${balance === 0 ? 'text-gray-600' : 'text-gray-600'}`}>
                   ${Math.abs(balance).toLocaleString()}
                 </p>
-                <p className="text-xs text-purple-600 mt-1">{balance === 0 ? 'Balanced' : balance > 0 ? 'Debit' : 'Credit'}</p>
+                <p className="text-xs text-gray-600 mt-1">{balance === 0 ? 'Balanced' : balance > 0 ? 'Debit' : 'Credit'}</p>
               </div>
-              <CheckCircle className="h-8 w-8 text-purple-600" />
+              <CheckCircle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
 
-        <button
+        <Button
           onClick={() => router.push('/finance/accounting/add')}
-          className="flex items-center space-x-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors h-fit flex-shrink-0"
+          className="flex-shrink-0"
         >
-          <Plus className="h-5 w-5" />
+          <Plus />
           <span>New Entry</span>
-        </button>
+        </Button>
       </div>
 
       {/* Filters */}
       <div className="flex gap-2 mb-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
             type="text"
             placeholder="Search by entry number, account, description, or reference..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
-          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Types</option>
           <option value="journal_entry">Journal Entry</option>
@@ -243,7 +240,7 @@ export default function AccountingPage() {
         <select
           value={accountFilter}
           onChange={(e) => setAccountFilter(e.target.value)}
-          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Accounts</option>
           <option value="1">1000 - Assets</option>
@@ -252,7 +249,8 @@ export default function AccountingPage() {
           <option value="4">4000 - Revenue</option>
           <option value="5">5000 - Expenses</option>
         </select>
-        <button
+        <Button
+          variant="outline"
           onClick={() =>
             exportToCsv(
               'journal-entries',
@@ -260,60 +258,59 @@ export default function AccountingPage() {
             )
           }
           disabled={filteredEntries.length === 0}
-          className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          <Download className="h-4 w-4" />
+          <Download />
           <span>Export</span>
-        </button>
+        </Button>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <Clock className="h-4 w-4 animate-spin" />
           Loading journal entries…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && entries.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No journal entries found.
         </div>
       )}
       {/* Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Entry</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Account</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Debit</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Credit</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th>Entry</th>
+                <th>Date</th>
+                <th>Account</th>
+                <th>Description</th>
+                <th>Debit</th>
+                <th>Credit</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
-              {paginatedEntries.map((entry) => {
+            <tbody>
+              {filteredEntries.map((entry) => {
                 const isDebit = entry.debitAmount > 0;
 
                 return (
-                  <tr key={entry.id} className="hover:bg-gray-50">
-                    <td className="px-3 py-2">
+                  <tr key={entry.id}>
+                    <td>
                       <div className="flex items-start space-x-3">
-                        <div className={`h-10 w-10 bg-gradient-to-br ${isDebit ? 'from-yellow-500 to-orange-600' : 'from-green-500 to-emerald-600'} rounded-full flex items-center justify-center flex-shrink-0`}>
+                        <div className={`h-10 w-10 ${isDebit ? 'bg-amber-600' : 'bg-green-600'} rounded-full flex items-center justify-center flex-shrink-0`}>
                           {isDebit ? (
-                            <ArrowUpCircle className="h-5 w-5 text-white" />
+                            <ArrowUpCircle className="h-4 w-4 text-white" />
                           ) : (
-                            <ArrowDownCircle className="h-5 w-5 text-white" />
+                            <ArrowDownCircle className="h-4 w-4 text-white" />
                           )}
                         </div>
                         <div>
@@ -323,63 +320,63 @@ export default function AccountingPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-3 py-2">
-                      <div className="flex items-center text-sm text-gray-600">
+                    <td>
+                      <div className="flex items-center text-gray-600">
                         <Calendar className="h-4 w-4 mr-1" />
                         {entry.entryDate}
                       </div>
                       <div className="text-xs text-gray-500 mt-1">Posted: {entry.postedDate}</div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="font-mono font-semibold text-blue-600">{entry.accountCode}</div>
-                      <div className="text-sm text-gray-700 font-medium">{entry.accountName}</div>
+                      <div className="text-gray-700 font-medium">{entry.accountName}</div>
                     </td>
-                    <td className="px-3 py-2">
-                      <div className="text-sm text-gray-900 max-w-xs">{entry.description}</div>
+                    <td>
+                      <div className="text-gray-900 max-w-xs">{entry.description}</div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       {entry.debitAmount > 0 ? (
-                        <div className="font-bold text-orange-700">${(entry.debitAmount ?? 0).toLocaleString()}</div>
+                        <div className="font-semibold text-orange-700">${(entry.debitAmount ?? 0).toLocaleString()}</div>
                       ) : (
                         <div className="text-gray-400">-</div>
                       )}
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       {entry.creditAmount > 0 ? (
-                        <div className="font-bold text-green-700">${(entry.creditAmount ?? 0).toLocaleString()}</div>
+                        <div className="font-semibold text-green-700">${(entry.creditAmount ?? 0).toLocaleString()}</div>
                       ) : (
                         <div className="text-gray-400">-</div>
                       )}
                     </td>
-                    <td className="px-3 py-2">
-                      <span className={`px-2.5 py-1 text-xs font-semibold rounded-full ${entryTypeColors[entry.entryType]}`}>
+                    <td>
+                      <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${entryTypeColors[entry.entryType]}`}>
                         {entryTypeLabels[entry.entryType]}
                       </span>
                     </td>
-                    <td className="px-3 py-2">
-                      <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[entry.status]}`}>
+                    <td>
+                      <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[entry.status]}`}>
                         {statusLabels[entry.status]}
                       </span>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="flex items-center space-x-1">
-                        <button
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => router.push(`/finance/accounting/view/${entry.id}`)}
-                          className="flex items-center space-x-1 px-3 py-1.5 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors text-sm font-medium"
-
                         >
-                          <Eye className="h-4 w-4" />
+                          <Eye />
                           <span>View</span>
-                        </button>
+                        </Button>
                         {entry.status === 'draft' && (
-                          <button
+                          <Button
+                            variant="outline"
+                            size="sm"
                             onClick={() => router.push(`/finance/accounting/edit/${entry.id}`)}
-                            className="flex items-center space-x-1 px-3 py-1.5 text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors text-sm font-medium"
-
                           >
-                            <Edit className="h-4 w-4" />
+                            <Edit />
                             <span>Edit</span>
-                          </button>
+                          </Button>
                         )}
                       </div>
                     </td>
@@ -387,50 +384,10 @@ export default function AccountingPage() {
                 );
               })}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {/* Pagination */}
-        <div className="px-3 py-2 border-t border-gray-200 flex items-center justify-between">
-          <div className="text-sm text-gray-700">
-            Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredEntries.length)} of{' '}
-            {filteredEntries.length} items
-          </div>
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <div className="flex items-center space-x-1">
-              {Array.from({ length: totalPages }, (_, i) => i + 1)
-                .filter((page) => {
-                  return page === 1 || page === totalPages || (page >= currentPage - 1 && page <= currentPage + 1);
-                })
-                .map((page, index, array) => (
-                  <div key={page} className="flex items-center">
-                    {index > 0 && array[index - 1] !== page - 1 && <span className="px-2 text-gray-400">...</span>}
-                    <button
-                      onClick={() => setCurrentPage(page)}
-                      className={`px-3 py-1 rounded-lg ${currentPage === page ? 'bg-blue-600 text-white' : 'border border-gray-300 hover:bg-gray-50'
-                        }`}
-                    >
-                      {page}
-                    </button>
-                  </div>
-                ))}
-            </div>
-            <button
-              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-              disabled={currentPage === totalPages}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );

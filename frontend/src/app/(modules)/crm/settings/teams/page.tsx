@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
@@ -306,28 +307,28 @@ export default function TeamsPage() {
       value: teams.length,
       subtitle: `${teams.filter(t => t.status === 'active').length} active`,
       icon: Users,
-      color: 'from-blue-500 to-blue-600'
+      color: 'bg-primary-600'
     },
     {
       label: 'Total Members',
       value: members.length,
       subtitle: `${members.filter(m => m.status === 'active').length} active`,
       icon: UserPlus,
-      color: 'from-purple-500 to-purple-600'
+      color: 'bg-primary-600'
     },
     {
       label: 'Team Revenue',
       value: '$' + (teams.reduce((sum, t) => sum + (Number(t.performance.totalRevenue) || 0), 0) / 1000000).toFixed(1) + 'M',
       subtitle: 'Total YTD',
       icon: DollarSign,
-      color: 'from-green-500 to-green-600'
+      color: 'bg-green-600'
     },
     {
       label: 'Avg Quota Attainment',
       value: (teams.length ? Math.round(teams.reduce((sum, t) => sum + (Number(t.performance.quotaAttainment) || 0), 0) / (teams.length || 1)) : 0) + '%',
       subtitle: `${members.filter(m => m.performance.quotaAttainment >= 100).length} over quota`,
       icon: Target,
-      color: 'from-orange-500 to-orange-600'
+      color: 'bg-orange-600'
     }
   ];
 
@@ -360,9 +361,9 @@ export default function TeamsPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2  space-y-3">
-      {isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading teams…</div>)}
-      {loadError && !isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>)}
+    <div className="p-3 space-y-2">
+      {isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading teams…</div>)}
+      {loadError && !isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
       {/* Header */}
       <div className="flex items-center justify-end">
         <div className="flex items-center gap-3">
@@ -371,7 +372,7 @@ export default function TeamsPage() {
               onClick={() => setView('teams')}
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                 view === 'teams'
-                  ? 'bg-white text-gray-900 shadow-sm'
+                  ? 'bg-white text-gray-900'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -382,7 +383,7 @@ export default function TeamsPage() {
               onClick={() => setView('members')}
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                 view === 'members'
-                  ? 'bg-white text-gray-900 shadow-sm'
+                  ? 'bg-white text-gray-900'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -390,29 +391,28 @@ export default function TeamsPage() {
               Members
             </button>
           </div>
-          <button
+          <Button
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all"
           >
-            <Plus className="w-5 h-5" />
+            <Plus />
             {view === 'teams' ? 'Add Team' : 'Add Member'}
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
         {stats.map((stat, index) => {
           const Icon = stat.icon;
           return (
-            <div key={index} className={`bg-gradient-to-br ${stat.color} rounded-xl p-3 text-white`}>
+            <div key={index} className={` ${stat.color} rounded-lg p-3 text-white`}>
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-white/80 text-sm">{stat.label}</p>
-                  <p className="text-3xl font-bold mt-1">{stat.value}</p>
+                  <p className="text-xl font-semibold mt-1">{stat.value}</p>
                   <p className="text-white/70 text-xs mt-1">{stat.subtitle}</p>
                 </div>
-                <Icon className="w-12 h-12 text-white/30" />
+                <Icon className="w-5 h-5 text-white/30" />
               </div>
             </div>
           );
@@ -426,21 +426,21 @@ export default function TeamsPage() {
             const quotaProgress = team.performance.quotaAttainment;
 
             return (
-              <div key={team.id} className="bg-white rounded-lg border-2 border-gray-200 hover:border-blue-300 transition-all">
-                <div className="p-6">
+              <div key={team.id} className="bg-white rounded-lg border-2 border-gray-200 hover:border-blue-300">
+                <div className="p-3">
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex items-start gap-2 flex-1">
-                      <div className="p-3 bg-blue-50 rounded-xl">
-                        <Users className="w-8 h-8 text-blue-600" />
+                      <div className="flex-shrink-0 text-gray-400">
+                        <Users className="h-4 w-4" />
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
-                          <h3 className="text-xl font-bold text-gray-900">{team.name}</h3>
+                          <h3 className="text-sm font-semibold text-gray-900">{team.name}</h3>
                           <span className={`px-2 py-1 text-xs font-medium rounded ${getStatusColor(team.status)}`}>
                             {(team.status ?? '').toUpperCase()}
                           </span>
                         </div>
-                        <p className="text-sm text-gray-600 mb-3">{team.description}</p>
+                        <p className="text-sm text-gray-600 mb-2">{team.description}</p>
                         <div className="flex items-center gap-2 text-sm text-gray-600">
                           <div className="flex items-center gap-1">
                             <Shield className="w-4 h-4" />
@@ -457,22 +457,23 @@ export default function TeamsPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <button onClick={() => setTeamDialog({ mode: 'view', team })} title="View team" className="p-2 hover:bg-blue-50 rounded-lg transition-colors">
-                        <Eye className="w-5 h-5 text-blue-600" />
-                      </button>
-                      <button onClick={() => setTeamDialog({ mode: 'edit', team })} title="Edit team" className="p-2 hover:bg-purple-50 rounded-lg transition-colors">
-                        <Edit className="w-5 h-5 text-purple-600" />
-                      </button>
-                      <button
+                      <Button variant="ghost" size="icon" onClick={() => setTeamDialog({ mode: 'view', team })} title="View team">
+                        <Eye />
+                      </Button>
+                      <Button variant="ghost" size="icon" onClick={() => setTeamDialog({ mode: 'edit', team })} title="Edit team">
+                        <Edit />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => {
                           setSearchTerm(team.name);
                           setView('members');
                         }}
                         title="Team members"
-                        className="p-2 hover:bg-gray-50 rounded-lg transition-colors"
                       >
-                        <Users className="w-5 h-5 text-gray-600" />
-                      </button>
+                        <Users />
+                      </Button>
                     </div>
                   </div>
 
@@ -480,19 +481,19 @@ export default function TeamsPage() {
                   <div className="grid grid-cols-6 gap-2 mb-2">
                     <div>
                       <p className="text-xs text-gray-500 mb-1">Revenue</p>
-                      <p className="text-lg font-bold text-gray-900">
+                      <p className="text-base font-semibold text-gray-900">
                         ${((Number(team.performance.totalRevenue) || 0) / 1000000).toFixed(1)}M
                       </p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500 mb-1">Quota</p>
-                      <p className="text-lg font-bold text-gray-900">
+                      <p className="text-base font-semibold text-gray-900">
                         ${((Number(team.performance.totalQuota) || 0) / 1000000).toFixed(1)}M
                       </p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500 mb-1">Attainment</p>
-                      <p className={`text-lg font-bold ${
+                      <p className={`text-base font-semibold ${
                         quotaProgress >= 100 ? 'text-green-600' : quotaProgress >= 80 ? 'text-blue-600' : 'text-orange-600'
                       }`}>
                         {quotaProgress.toFixed(1)}%
@@ -500,15 +501,15 @@ export default function TeamsPage() {
                     </div>
                     <div>
                       <p className="text-xs text-gray-500 mb-1">Active Deals</p>
-                      <p className="text-lg font-bold text-gray-900">{team.performance.activeDeals}</p>
+                      <p className="text-base font-semibold text-gray-900">{team.performance.activeDeals}</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500 mb-1">Won Deals</p>
-                      <p className="text-lg font-bold text-gray-900">{team.performance.wonDeals}</p>
+                      <p className="text-base font-semibold text-gray-900">{team.performance.wonDeals}</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500 mb-1">Win Rate</p>
-                      <p className="text-lg font-bold text-gray-900">{team.performance.avgWinRate}%</p>
+                      <p className="text-base font-semibold text-gray-900">{team.performance.avgWinRate}%</p>
                     </div>
                   </div>
 
@@ -516,7 +517,7 @@ export default function TeamsPage() {
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs font-medium text-gray-600">Quota Progress</span>
-                      <span className={`text-xs font-bold ${
+                      <span className={`text-xs font-semibold ${
                         quotaProgress >= 100 ? 'text-green-600' : quotaProgress >= 80 ? 'text-blue-600' : 'text-orange-600'
                       }`}>
                         {quotaProgress.toFixed(1)}%
@@ -524,12 +525,12 @@ export default function TeamsPage() {
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">
                       <div
-                        className={`h-2 rounded-full transition-all ${
+                        className={`h-2 rounded-full ${
                           quotaProgress >= 100
-                            ? 'bg-gradient-to-r from-green-500 to-green-600'
+                            ? 'bg-green-600'
                             : quotaProgress >= 80
-                            ? 'bg-gradient-to-r from-blue-500 to-blue-600'
-                            : 'bg-gradient-to-r from-orange-500 to-orange-600'
+                            ? 'bg-primary-600'
+                            : 'bg-orange-600'
                         }`}
                         style={{ width: `${Math.min(quotaProgress, 100)}%` }}
                       />
@@ -558,7 +559,7 @@ export default function TeamsPage() {
                   placeholder="Search by name, email, or team..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -569,7 +570,7 @@ export default function TeamsPage() {
                 <select
                   value={roleFilter}
                   onChange={(e) => setRoleFilter(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Roles</option>
                   <option value="director">Director</option>
@@ -585,7 +586,7 @@ export default function TeamsPage() {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Status</option>
                   <option value="active">Active</option>
@@ -597,19 +598,19 @@ export default function TeamsPage() {
           </div>
 
           {/* Members Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
             {filteredMembers.map((member) => {
               const performanceBadge = getPerformanceBadge(member.performance.quotaAttainment);
               const PerformanceIcon = performanceBadge.icon;
 
               return (
-                <div key={member.id} className="bg-white rounded-lg border-2 border-gray-200 hover:border-blue-300 transition-all">
-                  <div className="p-6">
+                <div key={member.id} className="bg-white rounded-lg border-2 border-gray-200 hover:border-blue-300">
+                  <div className="p-3">
                     {/* Header */}
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex items-start gap-3 flex-1">
                         <div className="relative">
-                          <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-lg">
+                          <div className="w-14 h-14 rounded-full flex items-center justify-center font-semibold text-base bg-primary-100 text-primary-800">
                             {member.avatar}
                           </div>
                           {member.isTopPerformer && (
@@ -620,7 +621,7 @@ export default function TeamsPage() {
                         </div>
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
-                            <h3 className="text-lg font-bold text-gray-900">{member.name}</h3>
+                            <h3 className="text-sm font-semibold text-gray-900">{member.name}</h3>
                             {member.isTopPerformer && member.rank && (
                               <span className="px-2 py-0.5 bg-yellow-100 text-yellow-700 text-xs font-medium rounded">
                                 #{member.rank} Top Performer
@@ -642,7 +643,7 @@ export default function TeamsPage() {
                     </div>
 
                     {/* Contact Info */}
-                    <div className="space-y-1 mb-2 pb-4 border-b border-gray-200">
+                    <div className="space-y-1 mb-2 pb-3 border-b border-gray-200">
                       <div className="flex items-center gap-2 text-sm text-gray-600">
                         <Mail className="w-4 h-4" />
                         <span>{member.email}</span>
@@ -658,16 +659,16 @@ export default function TeamsPage() {
                     </div>
 
                     {/* Performance Metrics */}
-                    <div className="grid grid-cols-3 gap-3 mb-2">
+                    <div className="grid grid-cols-3 gap-2 mb-2">
                       <div>
                         <p className="text-xs text-gray-500">Revenue</p>
-                        <p className="text-lg font-bold text-gray-900">
+                        <p className="text-base font-semibold text-gray-900">
                           ${((Number(member.performance.revenue) || 0) / 1000000).toFixed(2)}M
                         </p>
                       </div>
                       <div>
                         <p className="text-xs text-gray-500">Quota %</p>
-                        <p className={`text-lg font-bold ${
+                        <p className={`text-base font-semibold ${
                           member.performance.quotaAttainment >= 100 ? 'text-green-600' : 'text-gray-900'
                         }`}>
                           {Number(member.performance.quotaAttainment ?? 0).toFixed(0)}%
@@ -675,7 +676,7 @@ export default function TeamsPage() {
                       </div>
                       <div>
                         <p className="text-xs text-gray-500">Win Rate</p>
-                        <p className="text-lg font-bold text-gray-900">{member.performance.winRate}%</p>
+                        <p className="text-base font-semibold text-gray-900">{member.performance.winRate}%</p>
                       </div>
                     </div>
 
@@ -685,8 +686,8 @@ export default function TeamsPage() {
                         <div
                           className={`h-2 rounded-full ${
                             member.performance.quotaAttainment >= 100
-                              ? 'bg-gradient-to-r from-green-500 to-green-600'
-                              : 'bg-gradient-to-r from-blue-500 to-blue-600'
+                              ? 'bg-green-600'
+                              : 'bg-primary-600'
                           }`}
                           style={{ width: `${Math.min(member.performance.quotaAttainment, 100)}%` }}
                         />
@@ -694,7 +695,7 @@ export default function TeamsPage() {
                     </div>
 
                     {/* Activity Stats */}
-                    <div className="grid grid-cols-4 gap-2 mb-2 pb-4 border-b border-gray-200">
+                    <div className="grid grid-cols-4 gap-2 mb-2 pb-3 border-b border-gray-200">
                       <div className="text-center">
                         <p className="text-xs text-gray-500">Calls</p>
                         <p className="text-sm font-semibold text-gray-900">{member.activities.calls}</p>
@@ -726,20 +727,20 @@ export default function TeamsPage() {
                     </div>
 
                     {/* Actions */}
-                    <div className="flex items-center justify-between pt-4 border-t border-gray-200">
+                    <div className="flex items-center justify-between pt-3 border-t border-gray-200">
                       <div className="text-xs text-gray-500">
                         Joined {dateText(member.hireDate, 'en-US', { month: 'short', year: 'numeric' })}
                       </div>
                       <div className="flex items-center gap-2">
-                        <button onClick={() => setMemberDialog({ mode: 'view', member })} title="View member" className="p-2 hover:bg-blue-50 rounded-lg transition-colors">
-                          <Eye className="w-4 h-4 text-blue-600" />
-                        </button>
-                        <button onClick={() => setMemberDialog({ mode: 'edit', member })} title="Edit member" className="p-2 hover:bg-purple-50 rounded-lg transition-colors">
-                          <Edit className="w-4 h-4 text-purple-600" />
-                        </button>
-                        <button onClick={() => removeMember(member)} title="Remove member" className="p-2 hover:bg-red-50 rounded-lg transition-colors">
-                          <Trash2 className="w-4 h-4 text-red-600" />
-                        </button>
+                        <Button variant="ghost" size="icon" onClick={() => setMemberDialog({ mode: 'view', member })} title="View member">
+                          <Eye />
+                        </Button>
+                        <Button variant="ghost" size="icon" onClick={() => setMemberDialog({ mode: 'edit', member })} title="Edit member">
+                          <Edit />
+                        </Button>
+                        <Button variant="ghost" size="icon" onClick={() => removeMember(member)} title="Remove member">
+                          <Trash2 />
+                        </Button>
                       </div>
                     </div>
                   </div>
@@ -751,7 +752,7 @@ export default function TeamsPage() {
       )}
 
       {actionError && (
-        <div className="fixed bottom-4 right-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{actionError}</div>
+        <div className="fixed bottom-4 right-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
       )}
       {(teamDialog || (showAddModal && view === 'teams')) && (
         <RecordFormDialog

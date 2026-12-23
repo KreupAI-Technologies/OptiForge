@@ -1,19 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  ArrowLeft,
-  Plus,
-  X,
-  Calendar,
-  Save,
-  Send,
-  Eye,
-  Search,
-  Building,
-  User
-} from 'lucide-react';
+import { ArrowLeft, Plus, X, Calendar, Save, Send, Eye, Search, User } from 'lucide-react';
 import { InvoiceService } from '@/services/invoice.service';
 import { InvoicePartyPicker } from '@/components/finance/InvoicePartyPicker';
 
@@ -183,53 +173,52 @@ export default function CreateInvoicePage() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 px-3 py-2">
-      <div className="w-full space-y-3">
+    <div className="p-3">
+      <div className="w-full space-y-2">
         {/* Inline Header */}
         <div className="flex items-center justify-between gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => window.history.back()}
-            className="p-2 hover:bg-white/50 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-700" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div className="flex items-center gap-3 ml-auto">
-            <button
+            <Button
+              variant="outline"
               onClick={() => router.push('/sales/invoices')}
-              className="px-4 py-2 text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg transition-colors flex items-center gap-2"
             >
-              <Eye className="w-4 h-4" />
+              <Eye />
               Preview
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleSubmit}
               disabled={saving}
-              className="px-4 py-2 text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg transition-colors flex items-center gap-2 disabled:opacity-50"
             >
-              <Save className="w-4 h-4" />
+              <Save />
               Save Draft
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleSubmit}
               disabled={saving}
-              className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-colors flex items-center gap-2 disabled:opacity-50"
             >
-              <Send className="w-4 h-4" />
+              <Send />
               {saving ? 'Saving…' : 'Generate Invoice'}
-            </button>
+            </Button>
           </div>
         </div>
 
         {formError && (
-          <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg px-4 py-2 text-sm">
+          <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg px-3 py-2 text-sm">
             {formError}
           </div>
         )}
 
         {/* Customer Information */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2 flex items-center gap-2">
-            <Building className="w-5 h-5 text-blue-600" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Customer Information
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -260,7 +249,7 @@ export default function CreateInvoicePage() {
                 value={customerEmail}
                 onChange={(e) => setCustomerEmail(e.target.value)}
                 placeholder="customer@example.com"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -272,7 +261,7 @@ export default function CreateInvoicePage() {
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
                 placeholder="+91 98765 43210"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -284,15 +273,15 @@ export default function CreateInvoicePage() {
                 value={billingAddress}
                 onChange={(e) => setBillingAddress(e.target.value)}
                 placeholder="Enter billing address"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
         </div>
 
         {/* Invoice Details */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Invoice Details</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Invoice Details</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -302,7 +291,7 @@ export default function CreateInvoicePage() {
                 type="date"
                 value={invoiceDate}
                 onChange={(e) => setInvoiceDate(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -313,7 +302,7 @@ export default function CreateInvoicePage() {
                 type="date"
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -323,7 +312,7 @@ export default function CreateInvoicePage() {
               <select
                 value={paymentTerms}
                 onChange={(e) => setPaymentTerms(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="due_on_receipt">Due on Receipt</option>
                 <option value="net_15">Net 15</option>
@@ -336,16 +325,16 @@ export default function CreateInvoicePage() {
         </div>
 
         {/* Line Items */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-xl font-semibold text-gray-900">Line Items</h2>
-            <button
+            <h2 className="text-base font-semibold text-gray-900">Line Items</h2>
+            <Button
+              size="sm"
               onClick={addItem}
-              className="px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2 text-sm"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               Add Item
-            </button>
+            </Button>
           </div>
 
           <div className="space-y-2">
@@ -373,7 +362,7 @@ export default function CreateInvoicePage() {
                       value={item.description}
                       onChange={(e) => updateItem(item.id, 'description', e.target.value)}
                       placeholder="Item description"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
@@ -387,7 +376,7 @@ export default function CreateInvoicePage() {
                       onChange={(e) => updateItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
                       min="0"
                       step="1"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
@@ -401,7 +390,7 @@ export default function CreateInvoicePage() {
                       onChange={(e) => updateItem(item.id, 'unitPrice', parseFloat(e.target.value) || 0)}
                       min="0"
                       step="0.01"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
@@ -412,7 +401,7 @@ export default function CreateInvoicePage() {
                     <select
                       value={item.taxRate}
                       onChange={(e) => updateItem(item.id, 'taxRate', parseFloat(e.target.value))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="0">0%</option>
                       <option value="5">5%</option>
@@ -430,7 +419,7 @@ export default function CreateInvoicePage() {
                       type="text"
                       value={Number(item.amount ?? 0).toFixed(2)}
                       readOnly
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 font-medium"
+                      className="h-8 w-full bg-gray-50 text-gray-700 rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -440,21 +429,21 @@ export default function CreateInvoicePage() {
         </div>
 
         {/* Summary */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex justify-between items-start">
             <div className="flex-1">
-              <h3 className="text-lg font-semibold text-gray-900 mb-3">Notes</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Notes</h3>
               <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Add any notes or payment instructions..."
                 rows={4}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
             <div className="w-80 ml-6">
-              <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+              <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">Subtotal:</span>
                   <span className="font-medium text-gray-900">₹{subtotal.toFixed(2)}</span>
@@ -475,8 +464,8 @@ export default function CreateInvoicePage() {
                 </div>
                 <div className="border-t border-gray-200 pt-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-lg font-semibold text-gray-900">Total:</span>
-                    <span className="text-2xl font-bold text-blue-600">₹{total.toFixed(2)}</span>
+                    <span className="text-base font-semibold text-gray-900">Total:</span>
+                    <span className="text-xl font-semibold text-blue-600">₹{total.toFixed(2)}</span>
                   </div>
                 </div>
               </div>

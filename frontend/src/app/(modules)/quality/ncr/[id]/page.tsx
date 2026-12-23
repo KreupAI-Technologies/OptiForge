@@ -110,7 +110,7 @@ export default function NCRDetailPage() {
     >
       {mode && (
         <Card>
-          <CardContent className="pt-4 space-y-2">
+          <CardContent className="pt-3 space-y-2">
             <p className="text-sm font-medium">{mode === 'close' ? 'Closure notes' : 'Reason for rejection *'}</p>
             <Textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} />
             <div className="flex justify-end gap-2">

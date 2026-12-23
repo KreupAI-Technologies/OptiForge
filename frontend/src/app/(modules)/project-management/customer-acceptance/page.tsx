@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { format, subDays } from 'date-fns';
@@ -129,8 +131,6 @@ export default function CustomerAcceptancePage() {
  const [filterType, setFilterType] = useState<string>('all');
  const [showAddModal, setShowAddModal] = useState(false);
  const [selectedAcceptance, setSelectedAcceptance] = useState<CustomerAcceptance | null>(null);
- const [currentPage, setCurrentPage] = useState(1);
- const itemsPerPage = 8;
  const [showScheduleModal, setShowScheduleModal] = useState(false);
  const [showEditModal, setShowEditModal] = useState(false);
  const [showUpdateCriteriaModal, setShowUpdateCriteriaModal] = useState(false);
@@ -189,9 +189,6 @@ export default function CustomerAcceptancePage() {
   return matchesSearch && matchesStatus && matchesType;
  });
 
- const totalPages = Math.ceil(filteredAcceptances.length / itemsPerPage);
- const startIndex = (currentPage - 1) * itemsPerPage;
- const paginatedAcceptances = filteredAcceptances.slice(startIndex, startIndex + itemsPerPage);
 
  const getStatusColor = (status: string) => {
   switch (status) {
@@ -226,11 +223,11 @@ export default function CustomerAcceptancePage() {
  const getCriteriaStatusIcon = (status: string) => {
   switch (status) {
    case 'Met':
-    return <CheckCircle className="h-5 w-5 text-green-600" />;
+    return <CheckCircle className="h-4 w-4 text-green-600" />;
    case 'Not Met':
-    return <XCircle className="h-5 w-5 text-red-600" />;
+    return <XCircle className="h-4 w-4 text-red-600" />;
    case 'Partially Met':
-    return <AlertTriangle className="h-5 w-5 text-yellow-600" />;
+    return <AlertTriangle className="h-4 w-4 text-yellow-600" />;
    case 'Waived':
     return <span className="text-gray-400 text-xs">WAIVED</span>;
    default:
@@ -344,17 +341,17 @@ export default function CustomerAcceptancePage() {
  return (
   <div className="h-screen flex flex-col overflow-hidden">
    <div className="flex-1 overflow-y-auto overflow-x-hidden">
-    <div className="px-3 py-2 space-y-3">
+    <div className="px-3 py-2 space-y-2">
      {/* Action Bar */}
      <div className="flex justify-end items-center space-x-3">
-      <button onClick={() => setShowGenerateReportModal(true)} className="flex items-center space-x-2 px-4 py-2 border border-gray-300 bg-white text-gray-700 rounded-lg hover:bg-gray-50">
-       <FileOutput className="h-5 w-5" />
+      <Button variant="outline" onClick={() => setShowGenerateReportModal(true)}>
+       <FileOutput />
        <span>Generate Report</span>
-      </button>
-      <button onClick={() => setShowScheduleModal(true)} className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-       <Plus className="h-5 w-5" />
+      </Button>
+      <Button onClick={() => setShowScheduleModal(true)}>
+       <Plus />
        <span>New Acceptance</span>
-      </button>
+      </Button>
      </div>
 
      {/* Statistics Cards */}
@@ -363,63 +360,63 @@ export default function CustomerAcceptancePage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Total</p>
-       <p className="text-2xl font-bold text-gray-900">{stats.totalAcceptances}</p>
+       <p className="text-xl font-semibold text-gray-900">{stats.totalAcceptances}</p>
       </div>
-      <FileCheck className="h-8 w-8 text-blue-600" />
+      <FileCheck className="h-5 w-5 text-blue-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Accepted</p>
-       <p className="text-2xl font-bold text-green-600">{stats.accepted}</p>
+       <p className="text-xl font-semibold text-green-600">{stats.accepted}</p>
       </div>
-      <CheckCircle className="h-8 w-8 text-green-600" />
+      <CheckCircle className="h-5 w-5 text-green-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Conditional</p>
-       <p className="text-2xl font-bold text-yellow-600">{stats.conditional}</p>
+       <p className="text-xl font-semibold text-yellow-600">{stats.conditional}</p>
       </div>
-      <AlertTriangle className="h-8 w-8 text-yellow-600" />
+      <AlertTriangle className="h-5 w-5 text-yellow-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Pending</p>
-       <p className="text-2xl font-bold text-blue-600">{stats.pending}</p>
+       <p className="text-xl font-semibold text-blue-600">{stats.pending}</p>
       </div>
-      <Clock className="h-8 w-8 text-blue-600" />
+      <Clock className="h-5 w-5 text-blue-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Rejected</p>
-       <p className="text-2xl font-bold text-red-600">{stats.rejected}</p>
+       <p className="text-xl font-semibold text-red-600">{stats.rejected}</p>
       </div>
-      <XCircle className="h-8 w-8 text-red-600" />
+      <XCircle className="h-5 w-5 text-red-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Punch Items</p>
-       <p className="text-2xl font-bold text-orange-600">{stats.totalPunchItems}</p>
+       <p className="text-xl font-semibold text-orange-600">{stats.totalPunchItems}</p>
       </div>
-      <FileText className="h-8 w-8 text-orange-600" />
+      <FileText className="h-5 w-5 text-orange-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Completed</p>
-       <p className="text-2xl font-bold text-green-600">{stats.completedPunchItems}</p>
+       <p className="text-xl font-semibold text-green-600">{stats.completedPunchItems}</p>
       </div>
-      <CheckCircle className="h-8 w-8 text-green-600" />
+      <CheckCircle className="h-5 w-5 text-green-600" />
      </div>
     </div>
    </div>
@@ -434,7 +431,7 @@ export default function CustomerAcceptancePage() {
        placeholder="Search by acceptance number, project, customer..."
        value={searchQuery}
        onChange={(e) => setSearchQuery(e.target.value)}
-       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       />
      </div>
      <div>
@@ -442,7 +439,7 @@ export default function CustomerAcceptancePage() {
       <select
        value={filterStatus}
        onChange={(e) => setFilterStatus(e.target.value)}
-       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       >
        <option value="all">All Status</option>
        <option value="Accepted">Accepted</option>
@@ -456,7 +453,7 @@ export default function CustomerAcceptancePage() {
       <select
        value={filterType}
        onChange={(e) => setFilterType(e.target.value)}
-       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       >
        <option value="all">All Types</option>
        <option value="Provisional">Provisional</option>
@@ -469,15 +466,15 @@ export default function CustomerAcceptancePage() {
    </div>
 
    {/* Acceptances Grid */}
-   <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-    {paginatedAcceptances.map((acceptance) => (
-     <div key={acceptance.id} className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow">
+   <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+    {filteredAcceptances.map((acceptance) => (
+     <div key={acceptance.id} className="bg-white rounded-lg border border-gray-200 p-3">
       {/* Card Header */}
       <div className="flex justify-between items-start mb-2">
        <div>
         <div className="flex items-center space-x-2">
-         <h3 className="text-lg font-bold text-gray-900">{acceptance.acceptanceNumber}</h3>
-         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(acceptance.overallStatus)}`}>
+         <h3 className="text-sm font-semibold text-gray-900">{acceptance.acceptanceNumber}</h3>
+         <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(acceptance.overallStatus)}`}>
           {acceptance.overallStatus}
          </span>
         </div>
@@ -487,7 +484,7 @@ export default function CustomerAcceptancePage() {
         onClick={() => setSelectedAcceptance(acceptance)}
         className="text-blue-600 hover:text-blue-800"
        >
-        <Eye className="h-5 w-5" />
+        <Eye className="h-4 w-4" />
        </button>
       </div>
 
@@ -615,21 +612,21 @@ export default function CustomerAcceptancePage() {
       )}
 
       {/* Action Buttons */}
-      <div className="pt-4 border-t border-gray-200">
+      <div className="pt-3 border-t border-gray-200">
        <div className="flex items-center justify-between mb-2">
         <p className="text-xs text-gray-600 line-clamp-2 flex-1">{acceptance.remarks}</p>
        </div>
        <div className="flex items-center space-x-1 flex-wrap gap-1">
-        <button onClick={() => openViewFullDetailsModal(acceptance)} className="p-1.5 bg-gray-50 text-gray-700 rounded hover:bg-gray-100" title="View Details"><Eye className="h-4 w-4" /></button>
-        <button onClick={() => openEditModal(acceptance)} className="p-1.5 bg-green-50 text-green-700 rounded hover:bg-green-100" title="Edit"><Edit className="h-4 w-4" /></button>
-        <button onClick={() => openUpdateCriteriaModal(acceptance)} className="p-1.5 bg-purple-50 text-purple-700 rounded hover:bg-purple-100" title="Update Criteria"><ListChecks className="h-4 w-4" /></button>
-        <button onClick={() => openUpdateDocumentationModal(acceptance)} className="p-1.5 bg-orange-50 text-orange-700 rounded hover:bg-orange-100" title="Documentation"><FileStack className="h-4 w-4" /></button>
-        <button onClick={() => openAddPunchListModal(acceptance)} className="p-1.5 bg-red-50 text-red-700 rounded hover:bg-red-100" title="Punch List"><Wrench className="h-4 w-4" /></button>
-        <button onClick={() => openUpdateTrainingModal(acceptance)} className="p-1.5 bg-teal-50 text-teal-700 rounded hover:bg-teal-100" title="Training"><GraduationCap className="h-4 w-4" /></button>
-        <button onClick={() => openUpdateWarrantyModal(acceptance)} className="p-1.5 bg-indigo-50 text-indigo-700 rounded hover:bg-indigo-100" title="Warranty"><Shield className="h-4 w-4" /></button>
-        <button onClick={() => openSignModal(acceptance)} className="p-1.5 bg-emerald-50 text-emerald-700 rounded hover:bg-emerald-100" title="Sign"><PenTool className="h-4 w-4" /></button>
-        <button onClick={() => openUpdateStatusModal(acceptance)} className="p-1.5 bg-yellow-50 text-yellow-700 rounded hover:bg-yellow-100" title="Update Status"><RefreshCw className="h-4 w-4" /></button>
-        <button onClick={() => openUploadAttachmentsModal(acceptance)} className="p-1.5 bg-cyan-50 text-cyan-700 rounded hover:bg-cyan-100" title="Upload"><Upload className="h-4 w-4" /></button>
+        <Button variant="ghost" size="icon" onClick={() => openViewFullDetailsModal(acceptance)} title="View Details"><Eye /></Button>
+        <Button variant="ghost" size="icon" onClick={() => openEditModal(acceptance)} title="Edit"><Edit /></Button>
+        <Button variant="ghost" size="icon" onClick={() => openUpdateCriteriaModal(acceptance)} title="Update Criteria"><ListChecks /></Button>
+        <Button variant="ghost" size="icon" onClick={() => openUpdateDocumentationModal(acceptance)} title="Documentation"><FileStack /></Button>
+        <Button variant="ghost" size="icon" onClick={() => openAddPunchListModal(acceptance)} className="text-red-700" title="Punch List"><Wrench /></Button>
+        <Button variant="ghost" size="icon" onClick={() => openUpdateTrainingModal(acceptance)} title="Training"><GraduationCap /></Button>
+        <Button variant="ghost" size="icon" onClick={() => openUpdateWarrantyModal(acceptance)} title="Warranty"><Shield /></Button>
+        <Button variant="ghost" size="icon" onClick={() => openSignModal(acceptance)} title="Sign"><PenTool /></Button>
+        <Button variant="ghost" size="icon" onClick={() => openUpdateStatusModal(acceptance)} title="Update Status"><RefreshCw /></Button>
+        <Button variant="ghost" size="icon" onClick={() => openUploadAttachmentsModal(acceptance)} title="Upload"><Upload /></Button>
        </div>
       </div>
      </div>
@@ -637,52 +634,14 @@ export default function CustomerAcceptancePage() {
    </div>
 
    {/* Pagination */}
-   <div className="bg-white rounded-lg border border-gray-200 px-4 py-3">
-    <div className="flex items-center justify-between">
-     <div className="text-sm text-gray-700">
-      Showing <span className="font-medium">{startIndex + 1}</span> to{' '}
-      <span className="font-medium">{Math.min(startIndex + itemsPerPage, filteredAcceptances.length)}</span> of{' '}
-      <span className="font-medium">{filteredAcceptances.length}</span> acceptances
-     </div>
-     <div className="flex space-x-2">
-      <button
-       onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-       disabled={currentPage === 1}
-       className="px-3 py-1 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-      >
-       Previous
-      </button>
-      {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-       <button
-        key={page}
-        onClick={() => setCurrentPage(page)}
-        className={`px-3 py-1 border rounded-md text-sm font-medium ${
-         currentPage === page
-          ? 'bg-blue-600 text-white border-blue-600'
-          : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
-        }`}
-       >
-        {page}
-       </button>
-      ))}
-      <button
-       onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-       disabled={currentPage === totalPages}
-       className="px-3 py-1 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-      >
-       Next
-      </button>
-     </div>
-    </div>
-   </div>
 
    {/* View Details Modal */}
    {selectedAcceptance && !dialogOpen && (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-     <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+     <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
       <div className="sticky top-0 bg-white border-b border-gray-200 px-3 py-2 flex justify-between items-center">
        <div>
-        <h2 className="text-xl font-bold text-gray-900">{selectedAcceptance.acceptanceNumber}</h2>
+        <h2 className="text-base font-semibold text-gray-900">{selectedAcceptance.acceptanceNumber}</h2>
         <p className="text-sm text-gray-600">{selectedAcceptance.projectName}</p>
        </div>
        <button
@@ -693,10 +652,10 @@ export default function CustomerAcceptancePage() {
        </button>
       </div>
 
-      <div className="p-6 space-y-3">
+      <div className="p-3 space-y-2">
        {/* Deliverables */}
        <div>
-        <h3 className="text-lg font-semibold text-gray-900 mb-3">Deliverables</h3>
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Deliverables</h3>
         <div className="grid grid-cols-2 gap-2">
          {(selectedAcceptance.deliverables ?? []).map((deliverable, index) => (
           <div key={index} className="flex items-center space-x-2 bg-gray-50 p-2 rounded">
@@ -709,8 +668,8 @@ export default function CustomerAcceptancePage() {
 
        {/* Acceptance Criteria */}
        <div>
-        <h3 className="text-lg font-semibold text-gray-900 mb-3">Acceptance Criteria</h3>
-        <div className="space-y-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Acceptance Criteria</h3>
+        <div className="space-y-2">
          {(selectedAcceptance.acceptanceCriteria ?? []).map((criterion, index) => (
           <div key={criterion.id} className="bg-gray-50 p-3 rounded-lg">
            <div className="flex items-start justify-between">
@@ -738,21 +697,21 @@ export default function CustomerAcceptancePage() {
 
        {/* Documentation */}
        <div>
-        <h3 className="text-lg font-semibold text-gray-900 mb-3">Documentation</h3>
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Documentation</h3>
         <div className="overflow-x-auto">
-         <table className="w-full text-sm">
-          <thead className="bg-gray-50">
+         <DataGrid search={false} emptyText={null}>
+          <thead>
            <tr>
-            <th className="px-4 py-2 text-left text-gray-600">Document</th>
-            <th className="px-4 py-2 text-left text-gray-600">Status</th>
-            <th className="px-4 py-2 text-left text-gray-600">Date</th>
+            <th>Document</th>
+            <th>Status</th>
+            <th>Date</th>
            </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200">
+          <tbody>
            {(selectedAcceptance.documentation ?? []).map((doc) => (
             <tr key={doc.id}>
-             <td className="px-4 py-2 text-gray-900">{doc.documentName}</td>
-             <td className="px-4 py-2">
+             <td className="text-gray-900">{doc.documentName}</td>
+             <td>
               <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
                doc.status === 'Approved' ? 'bg-green-100 text-green-800' :
                doc.status === 'Submitted' ? 'bg-blue-100 text-blue-800' :
@@ -762,11 +721,11 @@ export default function CustomerAcceptancePage() {
                {doc.status}
               </span>
              </td>
-             <td className="px-4 py-2 text-gray-600">{doc.submittedDate || '-'}</td>
+             <td className="text-gray-600">{doc.submittedDate || '-'}</td>
             </tr>
            ))}
           </tbody>
-         </table>
+         </DataGrid>
         </div>
        </div>
 
@@ -777,17 +736,16 @@ export default function CustomerAcceptancePage() {
        </div>
 
        {/* Actions */}
-       <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
-        <button onClick={() => downloadCertificate(selectedAcceptance)} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 flex items-center space-x-2">
-         <Download className="h-4 w-4" />
+       <div className="flex justify-end space-x-3 pt-3 border-t border-gray-200">
+        <Button variant="outline" onClick={() => downloadCertificate(selectedAcceptance)}>
+         <Download />
          <span>Download Certificate</span>
-        </button>
-        <button
+        </Button>
+        <Button
          onClick={() => setSelectedAcceptance(null)}
-         className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
         >
          Close
-        </button>
+        </Button>
        </div>
       </div>
      </div>

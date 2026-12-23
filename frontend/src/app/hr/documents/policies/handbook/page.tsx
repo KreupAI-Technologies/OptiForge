@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Book, Download, Eye, FileText, CheckCircle, AlertCircle, Send } from 'lucide-react';
@@ -67,77 +68,76 @@ export default function EmployeeHandbookPage() {
   const primaryPolicy = handbookSections[0];
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Employee Handbook</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Employee Handbook</h1>
         <p className="text-sm text-gray-600 mt-1">Complete guide to company policies and procedures</p>
       </div>
 
       {loading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading handbook sections…
         </div>
       )}
       {loadError && !loading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Current Version</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">v5.2</p>
+              <p className="text-sm font-medium text-gray-600">Current Version</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">v5.2</p>
             </div>
-            <Book className="h-8 w-8 text-blue-600" />
+            <Book className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Total Pages</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">100</p>
+              <p className="text-sm font-medium text-gray-600">Total Pages</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">100</p>
             </div>
-            <FileText className="h-8 w-8 text-green-600" />
+            <FileText className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Last Updated</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">Jan 2025</p>
+              <p className="text-sm font-medium text-gray-600">Last Updated</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">Jan 2025</p>
             </div>
-            <CheckCircle className="h-8 w-8 text-purple-600" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-center justify-between mb-2">
-          <h2 className="text-lg font-semibold text-gray-900">Download Full Handbook</h2>
-          <button
+          <h2 className="text-base font-semibold text-gray-900">Download Full Handbook</h2>
+          <Button
             onClick={() => handleDownload(primaryPolicy?.fileUrl)}
             disabled={!primaryPolicy}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             Download PDF
-          </button>
+          </Button>
         </div>
         <p className="text-sm text-gray-600">
           Employee Handbook v5.2 - Complete 100-page guide (PDF, 4.5 MB)
         </p>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-        <h2 className="text-lg font-semibold text-gray-900 mb-2">Handbook Sections</h2>
-        <div className="space-y-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <h2 className="text-base font-semibold text-gray-900 mb-2">Handbook Sections</h2>
+        <div className="space-y-2">
           {handbookSections.map((section) => (
             <div key={section.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition-colors">
               <div className="flex-1">
@@ -148,21 +148,20 @@ export default function EmployeeHandbookPage() {
                 </p>
               </div>
               <div className="flex gap-2 ml-4">
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => handleDownload(section.fileUrl)}
-                  className="px-4 py-2 text-blue-600 hover:bg-blue-100 rounded-lg font-medium text-sm flex items-center gap-2"
                 >
-                  <Eye className="h-4 w-4" />
+                  <Eye />
                   View
-                </button>
+                </Button>
                 {section.status === 'draft' && (
-                  <button
+                  <Button
                     onClick={() => handlePublish(section.id)}
-                    className="px-4 py-2 text-white bg-blue-600 hover:bg-blue-700 rounded-lg font-medium text-sm flex items-center gap-2"
                   >
-                    <Send className="h-4 w-4" />
+                    <Send />
                     Publish
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>

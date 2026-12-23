@@ -11,7 +11,7 @@ function AddFieldJob() {
 
 export default function FieldServiceAddPage() {
   return (
-    <div className="p-4 bg-gray-50 min-h-screen">
+    <div className="p-3">
       <Suspense fallback={null}>
         <AddFieldJob />
       </Suspense>

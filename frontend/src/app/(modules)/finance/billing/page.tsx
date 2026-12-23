@@ -2,23 +2,14 @@
 
 export const dynamic = 'force-dynamic';
 
+import { DataGrid } from '@/components/data-grid';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import {
-    ArrowLeft,
-    ArrowRight,
-    FileText,
-    Receipt,
-    Plus,
-    Search,
-    FolderKanban,
-    Building2,
-    Loader2,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, FileText, Plus, Search, FolderKanban, Building2, Loader2 } from 'lucide-react';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import { FinanceService } from '@/services/finance.service';
 import { InvoiceService } from '@/services/invoice.service';
@@ -197,14 +188,11 @@ export default function BillingPage() {
     if (!selectedProject) {
         return (
             <div className="w-full h-screen overflow-y-auto bg-gray-50">
-                <div className="px-4 py-4 space-y-4">
-                    <div className="bg-white rounded-lg border p-4">
+                <div className="px-3 py-3 space-y-3">
+                    <div className="bg-white rounded-lg border p-3">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                                <Receipt className="h-5 w-5 text-orange-600" />
-                            </div>
                             <div>
-                                <h1 className="text-2xl font-bold text-gray-900">Billing to Accounts</h1>
+                                <h1 className="text-xl font-semibold text-gray-900">Billing to Accounts</h1>
                                 <p className="text-sm text-gray-600">Select a project to manage billing</p>
                             </div>
                         </div>
@@ -217,23 +205,23 @@ export default function BillingPage() {
                             placeholder="Search projects..."
                             value={projectSearch}
                             onChange={(e) => setProjectSearch(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
 
                     {isLoadingProjects ? (
-                        <div className="flex items-center justify-center py-12">
-                            <Loader2 className="h-8 w-8 animate-spin text-orange-600" />
+                        <div className="flex items-center justify-center py-6">
+                            <Loader2 className="h-5 w-5 animate-spin text-orange-600" />
                             <span className="ml-2 text-gray-600">Loading projects...</span>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                             {filteredProjects.map((project) => (
-                                <Card key={project.id} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => handleProjectSelect(project)}>
+                                <Card key={project.id} className="cursor-pointer" onClick={() => handleProjectSelect(project)}>
                                     <CardHeader className="pb-2">
                                         <div className="flex items-start justify-between">
                                             <div className="flex items-center gap-2">
-                                                <FolderKanban className="h-5 w-5 text-orange-600" />
+                                                <FolderKanban className="h-4 w-4 text-orange-600" />
                                                 <CardTitle className="text-base">{project.name}</CardTitle>
                                             </div>
                                             <Badge variant="outline" className="capitalize">{project.status}</Badge>
@@ -259,11 +247,10 @@ export default function BillingPage() {
 
     // Main Content View
     return (
-        <div className="w-full py-2 space-y-4">
+        <div className="p-3 space-y-2">
             <div className="flex justify-between items-center">
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-bold flex items-center gap-2">
-                        <Receipt className="h-8 w-8 text-orange-600" />
+                    <h1 className="text-xl font-semibold flex items-center gap-2">
                         Billing to Accounts
                     </h1>
                     <p className="text-muted-foreground">
@@ -286,7 +273,7 @@ export default function BillingPage() {
                         <CardTitle className="text-sm font-medium text-muted-foreground">Draft</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">
+                        <div className="text-xl font-semibold">
                             {billingEntries.filter(e => e.status === 'Draft').length}
                         </div>
                     </CardContent>
@@ -296,7 +283,7 @@ export default function BillingPage() {
                         <CardTitle className="text-sm font-medium text-muted-foreground">Generated</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-yellow-600">
+                        <div className="text-xl font-semibold text-yellow-600">
                             {billingEntries.filter(e => e.status === 'Generated').length}
                         </div>
                     </CardContent>
@@ -306,7 +293,7 @@ export default function BillingPage() {
                         <CardTitle className="text-sm font-medium text-muted-foreground">Sent</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-blue-600">
+                        <div className="text-xl font-semibold text-blue-600">
                             {billingEntries.filter(e => e.status === 'Sent').length}
                         </div>
                     </CardContent>
@@ -316,7 +303,7 @@ export default function BillingPage() {
                         <CardTitle className="text-sm font-medium text-muted-foreground">Paid</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-green-600">
+                        <div className="text-xl font-semibold text-green-600">
                             {billingEntries.filter(e => e.status === 'Paid').length}
                         </div>
                     </CardContent>
@@ -335,43 +322,43 @@ export default function BillingPage() {
                 </CardHeader>
                 <CardContent>
                     <div className="rounded-md border">
-                        <table className="w-full text-sm text-left">
+                        <DataGrid search={false}>
                             <thead className="bg-muted/50 text-muted-foreground">
                                 <tr>
-                                    <th className="p-4 font-medium">Invoice #</th>
-                                    <th className="p-4 font-medium">Order #</th>
-                                    <th className="p-4 font-medium">Customer</th>
-                                    <th className="p-4 font-medium">Amount</th>
-                                    <th className="p-4 font-medium">Tax</th>
-                                    <th className="p-4 font-medium">Total</th>
-                                    <th className="p-4 font-medium">Due Date</th>
-                                    <th className="p-4 font-medium">Status</th>
-                                    <th className="p-4 font-medium text-right">Actions</th>
+                                    <th>Invoice #</th>
+                                    <th>Order #</th>
+                                    <th>Customer</th>
+                                    <th>Amount</th>
+                                    <th>Tax</th>
+                                    <th>Total</th>
+                                    <th>Due Date</th>
+                                    <th>Status</th>
+                                    <th className="text-right">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {isLoadingBilling && (
-                                    <tr><td colSpan={9} className="p-8 text-center text-muted-foreground">
-                                        <Loader2 className="h-5 w-5 animate-spin inline mr-2" />Loading invoices...
+                                    <tr><td colSpan={9} className="text-center text-muted-foreground">
+                                        <Loader2 className="h-4 w-4 animate-spin inline mr-2" />Loading invoices...
                                     </td></tr>
                                 )}
                                 {!isLoadingBilling && billingError && (
-                                    <tr><td colSpan={9} className="p-8 text-center text-red-600">{billingError}</td></tr>
+                                    <tr><td colSpan={9} className="text-center text-red-600">{billingError}</td></tr>
                                 )}
                                 {!isLoadingBilling && !billingError && billingEntries.length === 0 && (
-                                    <tr><td colSpan={9} className="p-8 text-center text-muted-foreground">No billing entries found.</td></tr>
+                                    <tr><td colSpan={9} className="text-center text-muted-foreground">No billing entries found.</td></tr>
                                 )}
                                 {!isLoadingBilling && !billingError && billingEntries.map((entry) => (
                                     <tr key={entry.id} className="border-t hover:bg-muted/50">
-                                        <td className="p-4 font-medium">{entry.invoiceNumber}</td>
-                                        <td className="p-4">{entry.orderNumber}</td>
-                                        <td className="p-4">{entry.customerName}</td>
-                                        <td className="p-4">₹{(entry.amount ?? 0).toLocaleString()}</td>
-                                        <td className="p-4">₹{(entry.taxAmount ?? 0).toLocaleString()}</td>
-                                        <td className="p-4 font-semibold">₹{(entry.totalAmount ?? 0).toLocaleString()}</td>
-                                        <td className="p-4">{entry.dueDate}</td>
-                                        <td className="p-4">{getStatusBadge(entry.status)}</td>
-                                        <td className="p-4 text-right">
+                                        <td className="font-medium">{entry.invoiceNumber}</td>
+                                        <td>{entry.orderNumber}</td>
+                                        <td>{entry.customerName}</td>
+                                        <td>₹{(entry.amount ?? 0).toLocaleString()}</td>
+                                        <td>₹{(entry.taxAmount ?? 0).toLocaleString()}</td>
+                                        <td className="font-semibold">₹{(entry.totalAmount ?? 0).toLocaleString()}</td>
+                                        <td>{entry.dueDate}</td>
+                                        <td>{getStatusBadge(entry.status)}</td>
+                                        <td className="text-right">
                                             <div className="flex justify-end gap-2">
                                                 {entry.status === 'Draft' && (
                                                     <Button
@@ -405,7 +392,7 @@ export default function BillingPage() {
                                     </tr>
                                 ))}
                             </tbody>
-                        </table>
+                        </DataGrid>
                     </div>
                 </CardContent>
             </Card>

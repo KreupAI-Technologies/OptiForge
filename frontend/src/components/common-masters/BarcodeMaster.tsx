@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Barcode, Plus, Search, Edit3, Trash2, CheckCircle, Scan, Download, X } from 'lucide-react';
 import { commonMastersService, Barcode as ApiBarcode } from '@/services/common-masters.service';
@@ -155,149 +157,148 @@ const BarcodeMaster: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-3">
       <div className="">
-        <div className="bg-white rounded-lg shadow-sm p-3 mb-3">
+        <div className="bg-white rounded-lg p-3 mb-3">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-                <Barcode className="w-8 h-8 text-blue-600" />
+              <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
                 Barcode Master
               </h1>
               <p className="text-gray-600 mt-2">Manage product barcodes and QR codes</p>
             </div>
             <div className="flex gap-3">
-              <button onClick={openCreate} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
-                <Plus className="w-4 h-4" />
+              <Button onClick={openCreate}>
+                <Plus />
                 Generate Barcode
-              </button>
+              </Button>
             </div>
           </div>
 
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
             <input
               type="text"
               placeholder="Search by barcode, item code, or item name..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
         </div>
 
         {/* Statistics */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-          <div className="bg-white p-3 rounded-lg shadow-sm">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+          <div className="bg-white p-3 rounded-lg">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Total Barcodes</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{barcodes.length}</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{barcodes.length}</p>
               </div>
-              <Barcode className="w-12 h-12 text-blue-600 opacity-20" />
+              <Barcode className="w-5 h-5 text-blue-600 opacity-20" />
             </div>
           </div>
-          <div className="bg-white p-3 rounded-lg shadow-sm">
+          <div className="bg-white p-3 rounded-lg">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Active Barcodes</p>
-                <p className="text-2xl font-bold text-green-600 mt-1">
+                <p className="text-xl font-semibold text-green-600 mt-1">
                   {barcodes.filter(b => b.status === 'active').length}
                 </p>
               </div>
-              <CheckCircle className="w-12 h-12 text-green-600 opacity-20" />
+              <CheckCircle className="w-5 h-5 text-green-600 opacity-20" />
             </div>
           </div>
-          <div className="bg-white p-3 rounded-lg shadow-sm">
+          <div className="bg-white p-3 rounded-lg">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Linked Items</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">
+                <p className="text-xl font-semibold text-gray-900 mt-1">
                   {new Set(barcodes.map(b => b.itemId)).size}
                 </p>
               </div>
-              <Scan className="w-12 h-12 text-purple-600 opacity-20" />
+              <Scan className="w-5 h-5 text-purple-600 opacity-20" />
             </div>
           </div>
         </div>
 
         {/* Barcodes List */}
-        <div className="bg-white rounded-lg shadow-sm overflow-hidden">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+        <div className="bg-white rounded-lg overflow-hidden">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Barcode</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Item</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th>Barcode</th>
+                <th>Type</th>
+                <th>Item</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {isLoading ? (
-                <tr><td colSpan={6} className="px-3 py-10 text-center text-gray-400">Loading…</td></tr>
+                <tr><td colSpan={6} className="text-center text-gray-400">Loading…</td></tr>
               ) : filteredBarcodes.length === 0 ? (
-                <tr><td colSpan={6} className="px-3 py-10 text-center text-gray-400">No barcodes found.</td></tr>
+                <tr><td colSpan={6} className="text-center text-gray-400">No barcodes found.</td></tr>
               ) : filteredBarcodes.map(barcode => (
-                <tr key={barcode.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={barcode.id}>
+                  <td>
                     <div className="flex items-center gap-3">
-                      <Barcode className="w-8 h-8 text-gray-400" />
+                      <Barcode className="w-5 h-5 text-gray-400" />
                       <div className="font-mono font-medium text-gray-900">{barcode.barcodeNumber}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${getTypeColor(barcode.barcodeType)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getTypeColor(barcode.barcodeType)}`}>
                       {barcode.barcodeType}
                     </span>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm text-gray-900">{barcode.itemName || '—'}</div>
+                  <td>
+                    <div className="text-gray-900">{barcode.itemName || '—'}</div>
                     <div className="text-xs text-gray-500">{barcode.itemCode}</div>
                   </td>
-                  <td className="px-3 py-2 text-sm text-gray-500">{barcode.description || '—'}</td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                  <td className="text-gray-500">{barcode.description || '—'}</td>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                       barcode.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
                     }`}>
                       {barcode.status}
                     </span>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex gap-2">
-                      <button onClick={() => openEdit(barcode)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                        <Edit3 className="w-4 h-4 text-gray-600" />
+                      <Button variant="outline" size="sm" onClick={() => openEdit(barcode)}>
+                        <Edit3 />
                         <span className="text-gray-700">Edit</span>
-                      </button>
-                      <button onClick={() => handleDelete(barcode.id)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-red-50 text-sm">
-                        <Trash2 className="w-4 h-4 text-red-600" />
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => handleDelete(barcode.id)}>
+                        <Trash2 />
                         <span className="text-red-700">Delete</span>
-                      </button>
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-lg bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b px-5 py-4">
-              <h3 className="text-lg font-semibold">{editingId ? 'Edit Barcode' : 'Generate Barcode'}</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-md rounded-lg bg-white">
+            <div className="flex items-center justify-between border-b px-3 py-3">
+              <h3 className="text-sm font-semibold">{editingId ? 'Edit Barcode' : 'Generate Barcode'}</h3>
               <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600">
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="space-y-4 px-5 py-4">
+            <div className="space-y-3 px-3 py-3">
               {error && <div className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
               <div>
                 <label className="mb-1 block text-sm font-medium text-gray-700">Barcode Value *</label>
                 <input
                   value={form.code}
                   onChange={(e) => setForm({ ...form, code: e.target.value })}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="h-8 w-full font-mono rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g. 8901234567890"
                 />
               </div>
@@ -306,7 +307,7 @@ const BarcodeMaster: React.FC = () => {
                 <select
                   value={form.barcodeType}
                   onChange={(e) => setForm({ ...form, barcodeType: e.target.value })}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   {BARCODE_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
@@ -317,7 +318,7 @@ const BarcodeMaster: React.FC = () => {
                   value={form.itemId}
                   onChange={(e) => setForm({ ...form, itemId: e.target.value })}
                   disabled={!!editingId}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none disabled:bg-gray-100"
+                  className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select an item…</option>
                   {items.map((it) => <option key={it.id} value={it.id}>{it.code} — {it.name}</option>)}
@@ -329,18 +330,18 @@ const BarcodeMaster: React.FC = () => {
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   rows={2}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Optional notes"
                 />
               </div>
             </div>
-            <div className="flex justify-end gap-3 border-t px-5 py-4">
-              <button onClick={() => setIsModalOpen(false)} className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50">
+            <div className="flex justify-end gap-3 border-t px-3 py-3">
+              <Button variant="outline" onClick={() => setIsModalOpen(false)}>
                 Cancel
-              </button>
-              <button onClick={handleSave} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
+              </Button>
+              <Button onClick={handleSave}>
                 {editingId ? 'Save Changes' : 'Generate'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

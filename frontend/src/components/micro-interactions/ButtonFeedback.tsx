@@ -385,9 +385,7 @@ export const IconButtonFeedback = forwardRef<HTMLButtonElement, IconButtonFeedba
         aria-label={label}
         className={`
           ${iconButtonSizes[size]}
-          ${rounded ? 'rounded-full' : 'rounded-lg'}
-          inline-flex items-center justify-center
-          ${className}
+          ${rounded ? 'rounded-full' : 'rounded-lg'} inline-flex items-center justify-center ${className}
         `}
         {...props}
       >
@@ -454,10 +452,7 @@ export function Pressable({
       onMouseLeave={() => setIsPressed(false)}
       onTouchStart={() => !disabled && setIsPressed(true)}
       onTouchEnd={() => setIsPressed(false)}
-      className={`
-        cursor-pointer select-none
-        transition-transform duration-150 ease-out
-        ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
+      className={`cursor-pointer select-none ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
         ${className}
       `}
       style={{ transform: getTransform() }}

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { HrPagesService } from '@/services/hr-pages.service';
 import { useRouter } from 'next/navigation';
@@ -159,32 +160,31 @@ export default function MarkAttendancePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-3">
+    <div className="p-3">
       <div className="w-full">
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-2 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <button onClick={handleCancel} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-              <ArrowLeft className="w-5 h-5 text-gray-600" />
+            <Button variant="outline" onClick={handleCancel}>
+              <ArrowLeft />
               <span className="text-gray-700">Back</span>
-            </button>
+            </Button>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Mark Attendance</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Mark Attendance</h1>
               <p className="text-gray-600 mt-1">Record daily attendance for all employees</p>
             </div>
           </div>
           <div className="flex gap-3">
-            <button
+            <Button
+              variant="ghost"
               type="button"
               onClick={handleCancel}
-              className="px-6 py-2.5 border-2 border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors flex items-center gap-2"
             >
-              <X className="w-4 h-4" />
+              <X />
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleSubmit}
               disabled={isLoading}
-              className="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 font-medium transition-all flex items-center gap-2 disabled:opacity-50"
             >
               {isLoading ? (
                 <>
@@ -197,42 +197,42 @@ export default function MarkAttendancePage() {
                   Save Attendance
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-5 gap-2 mb-3">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-3 rounded-xl text-white">
-            <Users className="w-8 h-8 mb-3 opacity-80" />
-            <div className="text-3xl font-bold mb-1">{stats.total}</div>
+        <div className="grid grid-cols-5 gap-2 mb-2">
+          <div className="bg-primary-600 p-3 rounded-lg text-white">
+            <Users className="w-5 h-5 mb-3 opacity-80" />
+            <div className="text-xl font-semibold mb-1">{stats.total}</div>
             <div className="text-blue-100 text-sm">Total Employees</div>
           </div>
-          <div className="bg-gradient-to-br from-green-500 to-green-600 p-3 rounded-xl text-white">
-            <CheckCircle2 className="w-8 h-8 mb-3 opacity-80" />
-            <div className="text-3xl font-bold mb-1">{stats.present}</div>
+          <div className="bg-green-600 p-3 rounded-lg text-white">
+            <CheckCircle2 className="w-5 h-5 mb-3 opacity-80" />
+            <div className="text-xl font-semibold mb-1">{stats.present}</div>
             <div className="text-green-100 text-sm">Present</div>
           </div>
-          <div className="bg-gradient-to-br from-red-500 to-red-600 p-3 rounded-xl text-white">
-            <X className="w-8 h-8 mb-3 opacity-80" />
-            <div className="text-3xl font-bold mb-1">{stats.absent}</div>
+          <div className="bg-red-600 p-3 rounded-lg text-white">
+            <X className="w-5 h-5 mb-3 opacity-80" />
+            <div className="text-xl font-semibold mb-1">{stats.absent}</div>
             <div className="text-red-100 text-sm">Absent</div>
           </div>
-          <div className="bg-gradient-to-br from-yellow-500 to-yellow-600 p-3 rounded-xl text-white">
-            <AlertTriangle className="w-8 h-8 mb-3 opacity-80" />
-            <div className="text-3xl font-bold mb-1">{stats.halfDay}</div>
+          <div className="bg-amber-600 p-3 rounded-lg text-white">
+            <AlertTriangle className="w-5 h-5 mb-3 opacity-80" />
+            <div className="text-xl font-semibold mb-1">{stats.halfDay}</div>
             <div className="text-yellow-100 text-sm">Half Day</div>
           </div>
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 p-3 rounded-xl text-white">
-            <Calendar className="w-8 h-8 mb-3 opacity-80" />
-            <div className="text-3xl font-bold mb-1">{stats.leave}</div>
+          <div className="bg-primary-600 p-3 rounded-lg text-white">
+            <Calendar className="w-5 h-5 mb-3 opacity-80" />
+            <div className="text-xl font-semibold mb-1">{stats.leave}</div>
             <div className="text-purple-100 text-sm">On Leave</div>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           {/* Date and Bulk Actions */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="grid grid-cols-3 gap-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -242,7 +242,7 @@ export default function MarkAttendancePage() {
                   type="date"
                   value={selectedDate}
                   onChange={(e) => setSelectedDate(e.target.value)}
-                  className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2.5 border rounded-lg ${
                     errors.date ? 'border-red-500' : 'border-gray-300'
                   }`}
                   max={new Date().toISOString().split('T')[0]}
@@ -258,20 +258,19 @@ export default function MarkAttendancePage() {
                   <select
                     value={bulkStatus}
                     onChange={(e) => setBulkStatus(e.target.value as any)}
-                    className="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select status</option>
                     <option value="present">Mark All Present</option>
                     <option value="absent">Mark All Absent</option>
                   </select>
-                  <button
+                  <Button
                     type="button"
                     onClick={handleBulkStatusChange}
                     disabled={!bulkStatus}
-                    className="px-4 py-2.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
                   >
                     Apply
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -280,12 +279,12 @@ export default function MarkAttendancePage() {
                   Search Employees
                 </label>
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                     placeholder="Search by name, ID, or department"
                   />
                 </div>
@@ -294,8 +293,8 @@ export default function MarkAttendancePage() {
           </div>
 
           {/* Attendance Entries */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <h2 className="text-xl font-bold text-gray-900 mb-2">Employee Attendance</h2>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Employee Attendance</h2>
 
             <div className="space-y-3">
               {filteredEntries.map((entry, index) => {
@@ -303,10 +302,10 @@ export default function MarkAttendancePage() {
                 const statusConfig = getStatusConfig(entry.status);
 
                 return (
-                  <div key={entry.employeeId} className={`p-4 border-2 rounded-lg ${statusConfig.color}`}>
+                  <div key={entry.employeeId} className={`p-3 border-2 rounded-lg ${statusConfig.color}`}>
                     <div className="grid grid-cols-12 gap-2 items-center">
                       <div className="col-span-2">
-                        <div className="font-bold text-gray-900">{entry.employeeName}</div>
+                        <div className="font-semibold text-gray-900">{entry.employeeName}</div>
                         <div className="text-sm text-gray-600">{entry.employeeId}</div>
                       </div>
 
@@ -318,7 +317,7 @@ export default function MarkAttendancePage() {
                         <select
                           value={entry.status}
                           onChange={(e) => handleEntryChange(actualIndex, 'status', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="present">Present</option>
                           <option value="absent">Absent</option>
@@ -335,7 +334,7 @@ export default function MarkAttendancePage() {
                             value={entry.checkIn}
                             onChange={(e) => handleEntryChange(actualIndex, 'checkIn', e.target.value)}
                             disabled={entry.status === 'absent' || entry.status === 'leave'}
-                            className={`flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                            className={`flex-1 px-3 py-2 border rounded-lg ${
                               errors[`checkIn_${actualIndex}`] ? 'border-red-500' : 'border-gray-300'
                             } disabled:bg-gray-100 disabled:text-gray-400`}
                           />
@@ -353,7 +352,7 @@ export default function MarkAttendancePage() {
                             value={entry.checkOut}
                             onChange={(e) => handleEntryChange(actualIndex, 'checkOut', e.target.value)}
                             disabled={entry.status === 'absent' || entry.status === 'leave'}
-                            className={`flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                            className={`flex-1 px-3 py-2 border rounded-lg ${
                               errors[`checkOut_${actualIndex}`] ? 'border-red-500' : 'border-gray-300'
                             } disabled:bg-gray-100 disabled:text-gray-400`}
                           />
@@ -368,7 +367,7 @@ export default function MarkAttendancePage() {
                           type="text"
                           value={entry.remarks}
                           onChange={(e) => handleEntryChange(actualIndex, 'remarks', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Remarks (optional)"
                         />
                       </div>
@@ -379,7 +378,7 @@ export default function MarkAttendancePage() {
             </div>
 
             {filteredEntries.length === 0 && (
-              <div className="text-center py-12 text-gray-500">
+              <div className="text-center py-6 text-gray-500">
                 No employees found matching your search.
               </div>
             )}
@@ -387,17 +386,16 @@ export default function MarkAttendancePage() {
 
           {/* Form Actions */}
           <div className="flex justify-end gap-3">
-            <button
+            <Button
+              variant="ghost"
               type="button"
               onClick={handleCancel}
-              className="px-8 py-3 border-2 border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={isLoading}
-              className="px-8 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 font-medium transition-all disabled:opacity-50 flex items-center gap-2"
             >
               {isLoading ? (
                 <>
@@ -406,11 +404,11 @@ export default function MarkAttendancePage() {
                 </>
               ) : (
                 <>
-                  <Save className="w-5 h-5" />
+                  <Save className="w-4 h-4" />
                   Save Attendance
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

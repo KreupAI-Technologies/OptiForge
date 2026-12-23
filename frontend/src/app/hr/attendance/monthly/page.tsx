@@ -1,7 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useMemo, useEffect } from 'react';
-import { Calendar, Users, CheckCircle, XCircle, Clock, Search, Filter, Download, TrendingUp, TrendingDown } from 'lucide-react';
+import { Users, CheckCircle, XCircle, Clock, Search, Filter, Download, TrendingUp, TrendingDown } from 'lucide-react';
 import DataTable, { Column } from '@/components/DataTable';
 import { HrAttendanceService } from '@/services/hr-payroll.service';
 import { exportToCsv } from '@/lib/export';
@@ -154,15 +155,15 @@ export default function MonthlyAttendancePage() {
         <div className="text-sm">
           <div className="flex items-center gap-3">
             <div className="text-center">
-              <div className="text-lg font-bold text-green-600">{v}</div>
+              <div className="text-base font-semibold text-green-600">{v}</div>
               <div className="text-xs text-gray-500">Present</div>
             </div>
             <div className="text-center">
-              <div className="text-lg font-bold text-red-600">{row.absentDays}</div>
+              <div className="text-base font-semibold text-red-600">{row.absentDays}</div>
               <div className="text-xs text-gray-500">Absent</div>
             </div>
             <div className="text-center">
-              <div className="text-lg font-bold text-blue-600">{row.paidLeaves}</div>
+              <div className="text-base font-semibold text-blue-600">{row.paidLeaves}</div>
               <div className="text-xs text-gray-500">Leave</div>
             </div>
           </div>
@@ -212,10 +213,9 @@ export default function MonthlyAttendancePage() {
   ];
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <Calendar className="h-8 w-8 text-blue-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Monthly Attendance
         </h1>
         <p className="text-gray-600 mt-2">
@@ -225,58 +225,58 @@ export default function MonthlyAttendancePage() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
         <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Employees</p>
-              <p className="text-2xl font-bold text-indigo-600">{stats.totalEmployees}</p>
+              <p className="text-xl font-semibold text-indigo-600">{stats.totalEmployees}</p>
             </div>
-            <Users className="h-10 w-10 text-indigo-400" />
+            <Users className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-green-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Attendance</p>
-              <p className="text-2xl font-bold text-green-600">{Number(stats.avgAttendance ?? 0).toFixed(1)}%</p>
+              <p className="text-xl font-semibold text-green-600">{Number(stats.avgAttendance ?? 0).toFixed(1)}%</p>
             </div>
-            <CheckCircle className="h-10 w-10 text-green-400" />
+            <CheckCircle className="h-5 w-5 text-green-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Punctuality</p>
-              <p className="text-2xl font-bold text-blue-600">{Number(stats.avgPunctuality ?? 0).toFixed(1)}%</p>
+              <p className="text-xl font-semibold text-blue-600">{Number(stats.avgPunctuality ?? 0).toFixed(1)}%</p>
             </div>
-            <Clock className="h-10 w-10 text-blue-400" />
+            <Clock className="h-5 w-5 text-blue-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Perfect Attendance</p>
-              <p className="text-2xl font-bold text-purple-600">{stats.perfectAttendance}</p>
+              <p className="text-xl font-semibold text-purple-600">{stats.perfectAttendance}</p>
               <p className="text-xs text-gray-500 mt-1">No absents or lates</p>
             </div>
-            <TrendingUp className="h-10 w-10 text-purple-400" />
+            <TrendingUp className="h-5 w-5 text-purple-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-red-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Poor Attendance</p>
-              <p className="text-2xl font-bold text-red-600">{stats.poorAttendance}</p>
+              <p className="text-xl font-semibold text-red-600">{stats.poorAttendance}</p>
               <p className="text-xs text-gray-500 mt-1">Below 90%</p>
             </div>
-            <XCircle className="h-10 w-10 text-red-400" />
+            <XCircle className="h-5 w-5 text-red-400" />
           </div>
         </div>
       </div>
 
       {/* Month Selector & Actions */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <div>
@@ -285,10 +285,10 @@ export default function MonthlyAttendancePage() {
                 type="month"
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
-            <div className="pt-7">
+            <div className="pt-3">
               <span className="text-sm text-gray-600">
                 Showing data for <span className="font-semibold text-gray-900">
                   {new Date(selectedMonth + '-01').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
@@ -296,26 +296,26 @@ export default function MonthlyAttendancePage() {
               </span>
             </div>
           </div>
-          <div className="flex items-center gap-2 pt-7">
-            <button onClick={handleExport} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-              <Download className="h-4 w-4" />
+          <div className="flex items-center gap-2 pt-3">
+            <Button onClick={handleExport}>
+              <Download />
               Export Report
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder="Search by name or employee code..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <button
@@ -330,13 +330,13 @@ export default function MonthlyAttendancePage() {
         </div>
 
         {showFilters && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-4 pt-4 border-t">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3 pt-3 border-t">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
               <select
                 value={selectedDepartment}
                 onChange={(e) => setSelectedDepartment(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {departments.map(dept => (
                   <option key={dept} value={dept}>{dept === 'all' ? 'All Departments' : dept}</option>
@@ -351,8 +351,8 @@ export default function MonthlyAttendancePage() {
       <DataTable data={filteredData} columns={columns} />
 
       {/* Legend */}
-      <div className="mt-6 bg-gray-50 rounded-lg border border-gray-200 p-3">
-        <h3 className="text-sm font-semibold text-gray-700 mb-3">Legend & Metrics</h3>
+      <div className="mt-3 bg-gray-50 rounded-lg border border-gray-200 p-3">
+        <h3 className="text-sm font-semibold text-gray-700 mb-2">Legend & Metrics</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
           <div>
             <h4 className="font-medium text-gray-700 mb-2">Attendance Percentage</h4>

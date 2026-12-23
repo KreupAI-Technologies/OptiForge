@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { AlertCircle, Upload, FileText, User, X } from 'lucide-react';
@@ -158,72 +159,72 @@ export default function MissingDocumentsPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Missing Documents</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Missing Documents</h1>
         <p className="text-sm text-gray-600 mt-1">Track and follow up on pending document submissions</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading missing documents…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">Total Missing</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{stats.total}</p>
+              <p className="text-sm font-medium text-gray-600">Total Missing</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
             </div>
-            <AlertCircle className="h-8 w-8 text-red-600" />
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">High Priority</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{stats.high}</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-yellow-600">Medium Priority</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.medium}</p>
+              <p className="text-sm font-medium text-gray-600">High Priority</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.high}</p>
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Low Priority</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.low}</p>
+              <p className="text-sm font-medium text-gray-600">Medium Priority</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.medium}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-gray-600">Low Priority</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.low}</p>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1">
             <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Categories</option>
               <option value="personal">Personal Documents</option>
@@ -237,7 +238,7 @@ export default function MissingDocumentsPage() {
             <select
               value={selectedPriority}
               onChange={(e) => setSelectedPriority(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Priorities</option>
               <option value="high">High Priority</option>
@@ -250,15 +251,15 @@ export default function MissingDocumentsPage() {
 
       <div className="space-y-2">
         {filteredDocs.map(doc => (
-          <div key={doc.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={doc.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-lg font-bold text-gray-900">{doc.documentType}</h3>
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full ${priorityColors[doc.priority]}`}>
+                  <h3 className="text-sm font-semibold text-gray-900">{doc.documentType}</h3>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${priorityColors[doc.priority]}`}>
                     {(doc.priority ?? '').toUpperCase()} PRIORITY
                   </span>
-                  <span className="px-3 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-700">
+                  <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-gray-100 text-gray-700">
                     {categoryLabels[doc.category]}
                   </span>
                 </div>
@@ -268,23 +269,23 @@ export default function MissingDocumentsPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Employee</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Employee</p>
                 <p className="text-sm font-semibold text-gray-900">{doc.employeeName}</p>
                 <p className="text-xs text-gray-500">{doc.employeeId}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Department</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Department</p>
                 <p className="text-sm font-semibold text-gray-900">{doc.department}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Requested On</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Requested On</p>
                 <p className="text-sm font-semibold text-gray-900">
                   {dateText(doc.requestedOn, 'en-IN')}
                 </p>
               </div>
               {doc.lastReminder && (
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Last Reminder</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Last Reminder</p>
                   <p className="text-sm font-semibold text-gray-900">
                     {dateText(doc.lastReminder, 'en-IN')}
                   </p>
@@ -294,43 +295,42 @@ export default function MissingDocumentsPage() {
 
             {doc.remarks && (
               <div className="bg-gray-50 border border-gray-200 rounded p-3 mb-2">
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Remarks</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Remarks</p>
                 <p className="text-sm text-gray-700">{doc.remarks}</p>
               </div>
             )}
 
-            <div className="flex gap-2 pt-4 border-t border-gray-200">
-              <button
+            <div className="flex gap-2 pt-3 border-t border-gray-200">
+              <Button
                 onClick={() => handleUploadDocument(doc)}
                 disabled={uploadingId === doc.id}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm disabled:opacity-60"
               >
-                <Upload className="h-4 w-4" />
+                <Upload />
                 {uploadingId === doc.id ? 'Uploading…' : 'Upload Document'}
-              </button>
-              <button onClick={() => handleSendReminder(doc.id)} className="px-4 py-2 text-orange-600 hover:bg-orange-50 rounded-lg font-medium text-sm">
+              </Button>
+              <Button variant="ghost" onClick={() => handleSendReminder(doc.id)}>
                 Send Reminder
-              </button>
-              <button onClick={() => handleViewEmployeeProfile(doc)} className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:bg-gray-50 rounded-lg font-medium text-sm">
-                <User className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" onClick={() => handleViewEmployeeProfile(doc)}>
+                <User />
                 View Employee Profile
-              </button>
+              </Button>
             </div>
           </div>
         ))}
       </div>
 
       {filteredDocs.length === 0 && (
-        <div className="text-center py-12 bg-white rounded-lg shadow-sm border border-gray-200">
-          <FileText className="h-12 w-12 text-gray-400 mb-2" />
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">No missing documents</h3>
+        <div className="text-center py-6 bg-white rounded-lg border border-gray-200">
+          <FileText className="h-5 w-5 text-gray-400 mb-2" />
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">No missing documents</h3>
           <p className="text-gray-600">All required documents have been submitted</p>
         </div>
       )}
 
-      <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 mt-6">
+      <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 mt-3">
         <h3 className="font-semibold text-orange-900 mb-2 flex items-center gap-2">
-          <AlertCircle className="h-5 w-5" />
+          <AlertCircle className="h-4 w-4" />
           Document Compliance Guidelines
         </h3>
         <ul className="text-sm text-orange-800 space-y-1 ml-7">
@@ -354,60 +354,60 @@ export default function MissingDocumentsPage() {
 
       {/* Employee Profile modal */}
       {profileDoc && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-gray-900">Employee Summary</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-md rounded-lg bg-white p-3">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-base font-semibold text-gray-900">Employee Summary</h2>
               <button onClick={() => setProfileDoc(null)} className="text-gray-400 hover:text-gray-600">
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="flex items-center gap-3 mb-4">
-              <div className="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center">
-                <User className="h-6 w-6 text-blue-600" />
+            <div className="flex items-center gap-3 mb-2">
+              <div className="flex-shrink-0 text-gray-400">
+                <User className="h-4 w-4" />
               </div>
               <div>
                 <p className="font-semibold text-gray-900">{profileDoc.employeeName}</p>
                 <p className="text-sm text-gray-500">{profileDoc.employeeId}</p>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="grid grid-cols-2 gap-2 text-sm">
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Department</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Department</p>
                 <p className="font-semibold text-gray-900">{profileDoc.department}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Missing Document</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Missing Document</p>
                 <p className="font-semibold text-gray-900">{profileDoc.documentType}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Category</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Category</p>
                 <p className="font-semibold text-gray-900 capitalize">{profileDoc.category}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Priority</p>
-                <p className="font-semibold text-gray-900 uppercase">{profileDoc.priority}</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Priority</p>
+                <p className="font-semibold text-gray-900 capitalize">{profileDoc.priority}</p>
               </div>
               {profileDoc.requestedOn && (
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Requested On</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Requested On</p>
                   <p className="font-semibold text-gray-900">{dateText(profileDoc.requestedOn, 'en-IN')}</p>
                 </div>
               )}
               {profileDoc.lastReminder && (
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Last Reminder</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Last Reminder</p>
                   <p className="font-semibold text-gray-900">{dateText(profileDoc.lastReminder, 'en-IN')}</p>
                 </div>
               )}
             </div>
-            <div className="mt-5 flex justify-end">
-              <button
+            <div className="mt-3 flex justify-end">
+              <Button
+                variant="outline"
                 onClick={() => setProfileDoc(null)}
-                className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>

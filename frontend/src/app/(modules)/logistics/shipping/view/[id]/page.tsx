@@ -1,4 +1,6 @@
 'use client';
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { use } from 'react';
 
@@ -8,9 +10,21 @@ import apiClient from '@/lib/api-client';
 import { shipmentService } from '@/services/shipment.service';
 import { toShipmentView, type ApiShipmentDetail, type ShipmentView } from '@/components/logistics/shipment-view';
 import {
-  ArrowLeft, Edit, Package, Truck, MapPin, Calendar,
-  User, Phone, Mail, FileText, Download, Clock,
-  CheckCircle, XCircle, AlertTriangle, TrendingUp, DollarSign
+  ArrowLeft,
+  Edit,
+  Package,
+  Truck,
+  Calendar,
+  User,
+  Phone,
+  Mail,
+  FileText,
+  Download,
+  CheckCircle,
+  XCircle,
+  AlertTriangle,
+  TrendingUp,
+  DollarSign,
 } from 'lucide-react';
 
 import { exportReport } from '@/lib/report-export';
@@ -75,23 +89,23 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
   const getStatusConfig = (status: string) => {
     switch (status) {
       case 'delivered':
-        return { label: 'Delivered', color: 'bg-green-100 text-green-700', icon: <CheckCircle className="w-5 h-5" /> };
+        return { label: 'Delivered', color: 'bg-green-100 text-green-700', icon: <CheckCircle className="w-4 h-4" /> };
       case 'in_transit':
-        return { label: 'In Transit', color: 'bg-blue-100 text-blue-700', icon: <Truck className="w-5 h-5" /> };
+        return { label: 'In Transit', color: 'bg-blue-100 text-blue-700', icon: <Truck className="w-4 h-4" /> };
       case 'scheduled':
-        return { label: 'Scheduled', color: 'bg-purple-100 text-purple-700', icon: <Calendar className="w-5 h-5" /> };
+        return { label: 'Scheduled', color: 'bg-purple-100 text-purple-700', icon: <Calendar className="w-4 h-4" /> };
       case 'delayed':
-        return { label: 'Delayed', color: 'bg-yellow-100 text-yellow-700', icon: <AlertTriangle className="w-5 h-5" /> };
+        return { label: 'Delayed', color: 'bg-yellow-100 text-yellow-700', icon: <AlertTriangle className="w-4 h-4" /> };
       case 'cancelled':
-        return { label: 'Cancelled', color: 'bg-red-100 text-red-700', icon: <XCircle className="w-5 h-5" /> };
+        return { label: 'Cancelled', color: 'bg-red-100 text-red-700', icon: <XCircle className="w-4 h-4" /> };
       case 'failed':
-        return { label: 'Failed', color: 'bg-red-100 text-red-700', icon: <XCircle className="w-5 h-5" /> };
+        return { label: 'Failed', color: 'bg-red-100 text-red-700', icon: <XCircle className="w-4 h-4" /> };
       case 'returned':
-        return { label: 'Returned', color: 'bg-yellow-100 text-yellow-700', icon: <AlertTriangle className="w-5 h-5" /> };
+        return { label: 'Returned', color: 'bg-yellow-100 text-yellow-700', icon: <AlertTriangle className="w-4 h-4" /> };
       case 'draft':
-        return { label: 'Draft', color: 'bg-gray-100 text-gray-700', icon: <FileText className="w-5 h-5" /> };
+        return { label: 'Draft', color: 'bg-gray-100 text-gray-700', icon: <FileText className="w-4 h-4" /> };
       default:
-        return { label: status, color: 'bg-gray-100 text-gray-700', icon: <Package className="w-5 h-5" /> };
+        return { label: status, color: 'bg-gray-100 text-gray-700', icon: <Package className="w-4 h-4" /> };
     }
   };
 
@@ -106,10 +120,10 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
 
   if (!shipment) {
     return (
-      <div className="p-6">
-        <button onClick={() => router.back()} className="mb-3 p-2 hover:bg-gray-100 rounded-lg">
-          <ArrowLeft className="w-5 h-5 text-gray-600" />
-        </button>
+      <div className="p-3">
+        <Button variant="ghost" size="icon" onClick={() => router.back()} className="mb-3">
+          <ArrowLeft />
+        </Button>
         <p className={loadError ? 'text-red-600' : 'text-gray-500'}>{loadError ?? 'Loading shipment…'}</p>
       </div>
     );
@@ -118,29 +132,30 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
   const statusConfig = getStatusConfig(shipment.status);
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {loadError && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-lg text-sm">
+        <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-sm">
           {loadError}
         </div>
       )}
       {/* Header */}
       <div className="flex items-start justify-between">
         <div className="flex items-start gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
             <div className="flex items-center gap-3 mb-2">
-              <h1 className="text-3xl font-bold text-gray-900">Shipment Details</h1>
-              <span className={`flex items-center gap-1 px-3 py-1 rounded-full text-sm font-semibold ${statusConfig.color}`}>
+              <h1 className="text-xl font-semibold text-gray-900">Shipment Details</h1>
+              <span className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-semibold ${statusConfig.color}`}>
                 {statusConfig.icon}
                 {statusConfig.label}
               </span>
-              <span className={`px-3 py-1 rounded-full text-sm font-semibold ${getPriorityColor(shipment.priority)}`}>
+              <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${getPriorityColor(shipment.priority)}`}>
                 {(shipment.priority ?? '').toUpperCase()}
               </span>
             </div>
@@ -163,59 +178,58 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
           </div>
         </div>
         <div className="flex gap-3">
-          <button onClick={() => exportReport(`Shipment ${shipment.id}`, { ...shipment, items: shipment.items, trackingEvents })} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
-            <Download className="w-4 h-4" />
+          <Button variant="outline" onClick={() => exportReport(`Shipment ${shipment.id}`, { ...shipment, items: shipment.items, trackingEvents })}>
+            <Download />
             Export
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => router.push(`/logistics/shipping/edit/${params.id}`)}
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg hover:from-blue-600 hover:to-blue-700"
           >
-            <Edit className="w-4 h-4" />
+            <Edit />
             Edit Shipment
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Quick Stats */}
       <div className="grid grid-cols-5 gap-2">
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-3 rounded-xl text-white">
+        <div className="bg-primary-600 p-3 rounded-lg text-white">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-8 h-8 opacity-80" />
+            <Package className="w-5 h-5 opacity-80" />
           </div>
-          <div className="text-3xl font-bold mb-1">{shipment.numberOfPackages}</div>
+          <div className="text-xl font-semibold mb-1">{shipment.numberOfPackages}</div>
           <div className="text-blue-100 text-sm">Packages</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-500 to-green-600 p-3 rounded-xl text-white">
+        <div className="bg-green-600 p-3 rounded-lg text-white">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="w-8 h-8 opacity-80" />
+            <TrendingUp className="w-5 h-5 opacity-80" />
           </div>
-          <div className="text-3xl font-bold mb-1">{shipment.totalWeight}</div>
+          <div className="text-xl font-semibold mb-1">{shipment.totalWeight}</div>
           <div className="text-green-100 text-sm">Total Weight ({shipment.weightUnit})</div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-500 to-purple-600 p-3 rounded-xl text-white">
+        <div className="bg-primary-600 p-3 rounded-lg text-white">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-8 h-8 opacity-80" />
+            <Package className="w-5 h-5 opacity-80" />
           </div>
-          <div className="text-3xl font-bold mb-1">{shipment.totalVolume}</div>
+          <div className="text-xl font-semibold mb-1">{shipment.totalVolume}</div>
           <div className="text-purple-100 text-sm">Volume ({shipment.volumeUnit})</div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-500 to-orange-600 p-3 rounded-xl text-white">
+        <div className="bg-orange-600 p-3 rounded-lg text-white">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="w-8 h-8 opacity-80" />
+            <DollarSign className="w-5 h-5 opacity-80" />
           </div>
-          <div className="text-3xl font-bold mb-1">₹{((Number(shipment.totalCharges) || 0) / 1000).toFixed(1)}K</div>
+          <div className="text-xl font-semibold mb-1">₹{((Number(shipment.totalCharges) || 0) / 1000).toFixed(1)}K</div>
           <div className="text-orange-100 text-sm">Total Charges</div>
         </div>
 
-        <div className="bg-gradient-to-br from-indigo-500 to-indigo-600 p-3 rounded-xl text-white">
+        <div className="bg-primary-600 p-3 rounded-lg text-white">
           <div className="flex items-center justify-between mb-2">
-            <Truck className="w-8 h-8 opacity-80" />
+            <Truck className="w-5 h-5 opacity-80" />
           </div>
-          <div className="text-3xl font-bold mb-1">{(shipment.items ?? []).length}</div>
+          <div className="text-xl font-semibold mb-1">{(shipment.items ?? []).length}</div>
           <div className="text-indigo-100 text-sm">Line Items</div>
         </div>
       </div>
@@ -258,15 +272,14 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
 
       {/* Tab Content */}
       {activeTab === 'details' && (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {/* Shipment Information */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2">
             <div className="bg-white p-3 rounded-lg border border-gray-200">
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-                <FileText className="w-5 h-5 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Shipment Information
               </h3>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div className="flex justify-between py-2 border-b border-gray-100">
                   <span className="text-gray-600">Shipment Number</span>
                   <span className="font-mono font-semibold text-gray-900">{shipment.shipmentNumber}</span>
@@ -297,11 +310,10 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
             </div>
 
             <div className="bg-white p-3 rounded-lg border border-gray-200">
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-                <Truck className="w-5 h-5 text-green-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Carrier & Vehicle
               </h3>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div className="flex justify-between py-2 border-b border-gray-100">
                   <span className="text-gray-600">Carrier</span>
                   <span className="font-semibold text-gray-900">{shipment.carrier}</span>
@@ -331,13 +343,12 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
           </div>
 
           {/* Locations */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2">
             <div className="bg-white p-3 rounded-lg border border-gray-200">
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-orange-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 From Location
               </h3>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div>
                   <label className="text-sm text-gray-600 block mb-1">Location Name</label>
                   <p className="font-semibold text-gray-900">{shipment.fromLocation.name}</p>
@@ -358,11 +369,10 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
             </div>
 
             <div className="bg-white p-3 rounded-lg border border-gray-200">
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-purple-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 To Location
               </h3>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div>
                   <label className="text-sm text-gray-600 block mb-1">Location Name</label>
                   <p className="font-semibold text-gray-900">{shipment.toLocation.name}</p>
@@ -385,11 +395,10 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
 
           {/* Charges */}
           <div className="bg-white p-3 rounded-lg border border-gray-200">
-            <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-              <DollarSign className="w-5 h-5 text-green-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Charges Breakdown
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="flex justify-between py-2 border-b border-gray-100">
                 <span className="text-gray-600">Freight Charges</span>
                 <span className="font-semibold text-gray-900">₹{(shipment.freightCharges ?? 0).toLocaleString('en-IN')}</span>
@@ -402,9 +411,9 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
                 <span className="text-gray-600">Other Charges</span>
                 <span className="font-semibold text-gray-900">₹{(shipment.otherCharges ?? 0).toLocaleString('en-IN')}</span>
               </div>
-              <div className="flex justify-between py-3 border-t-2 border-gray-200">
-                <span className="text-lg font-bold text-gray-900">Total Charges</span>
-                <span className="text-lg font-bold text-green-700">₹{(shipment.totalCharges ?? 0).toLocaleString('en-IN')}</span>
+              <div className="flex justify-between py-2 border-t-2 border-gray-200">
+                <span className="text-base font-semibold text-gray-900">Total Charges</span>
+                <span className="text-base font-semibold text-green-700">₹{(shipment.totalCharges ?? 0).toLocaleString('en-IN')}</span>
               </div>
             </div>
           </div>
@@ -412,7 +421,7 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
           {/* Special Instructions */}
           {shipment.specialInstructions && (
             <div className="bg-white p-3 rounded-lg border border-gray-200">
-              <h3 className="text-lg font-bold text-gray-900 mb-3">Special Instructions</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Special Instructions</h3>
               <p className="text-gray-700 leading-relaxed">{shipment.specialInstructions}</p>
             </div>
           )}
@@ -421,60 +430,59 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
 
       {activeTab === 'items' && (
         <div className="bg-white p-3 rounded-lg border border-gray-200">
-          <h3 className="text-lg font-bold text-gray-900 mb-3">Shipment Items</h3>
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">Shipment Items</h3>
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <DataGrid emptyText={null}>
               <thead>
-                <tr className="border-b border-gray-200">
-                  <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Item Code</th>
-                  <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Item Name</th>
-                  <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Quantity</th>
-                  <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Weight (KG)</th>
-                  <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Volume (CBM)</th>
-                  <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Package #</th>
+                <tr>
+                  <th>Item Code</th>
+                  <th>Item Name</th>
+                  <th className="text-center">Quantity</th>
+                  <th className="text-center">Weight (KG)</th>
+                  <th className="text-center">Volume (CBM)</th>
+                  <th>Package #</th>
                 </tr>
               </thead>
               <tbody>
                 {(shipment.items ?? []).map((item, index) => (
-                  <tr key={index} className="border-b border-gray-100 hover:bg-gray-50">
-                    <td className="py-3 px-4">
-                      <span className="font-mono text-sm font-medium text-blue-600">{item.itemCode}</span>
+                  <tr key={index}>
+                    <td>
+                      <span className="font-mono font-medium text-blue-600">{item.itemCode}</span>
                     </td>
-                    <td className="py-3 px-4">
-                      <span className="text-sm font-medium text-gray-900">{item.itemName}</span>
+                    <td>
+                      <span className="font-medium text-gray-900">{item.itemName}</span>
                     </td>
-                    <td className="py-3 px-4 text-center">
-                      <span className="text-sm font-semibold text-gray-900">{item.quantity} {item.uom}</span>
+                    <td className="text-center">
+                      <span className="font-semibold text-gray-900">{item.quantity} {item.uom}</span>
                     </td>
-                    <td className="py-3 px-4 text-center">
-                      <span className="text-sm text-gray-700">{item.weight}</span>
+                    <td className="text-center">
+                      <span className="text-gray-700">{item.weight}</span>
                     </td>
-                    <td className="py-3 px-4 text-center">
-                      <span className="text-sm text-gray-700">{item.volume}</span>
+                    <td className="text-center">
+                      <span className="text-gray-700">{item.volume}</span>
                     </td>
-                    <td className="py-3 px-4">
-                      <span className="font-mono text-sm text-gray-700">{item.packageNumber}</span>
+                    <td>
+                      <span className="font-mono text-gray-700">{item.packageNumber}</span>
                     </td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
-                <tr className="border-t-2 border-gray-200 bg-gray-50">
-                  <td colSpan={3} className="py-3 px-4 text-right font-bold text-gray-900">Totals:</td>
-                  <td className="py-3 px-4 text-center font-bold text-gray-900">{shipment.totalWeight}</td>
-                  <td className="py-3 px-4 text-center font-bold text-gray-900">{shipment.totalVolume}</td>
-                  <td className="py-3 px-4"></td>
+                <tr className="border-t-2 bg-gray-50">
+                  <td colSpan={3} className="text-right font-semibold text-gray-900">Totals:</td>
+                  <td className="text-center font-semibold text-gray-900">{shipment.totalWeight}</td>
+                  <td className="text-center font-semibold text-gray-900">{shipment.totalVolume}</td>
+                  <td></td>
                 </tr>
               </tfoot>
-            </table>
+            </DataGrid>
           </div>
         </div>
       )}
 
       {activeTab === 'tracking' && (
         <div className="bg-white p-3 rounded-lg border border-gray-200">
-          <h3 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
-            <Clock className="w-5 h-5 text-purple-600" />
+          <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Tracking History
           </h3>
           <div className="space-y-2">
@@ -489,15 +497,15 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
                     event.status === 'in_transit' ? 'bg-blue-100 text-blue-600' :
                     'bg-gray-100 text-gray-600'
                   }`}>
-                    {event.status === 'delivered' ? <CheckCircle className="w-5 h-5" /> :
-                     event.status === 'in_transit' ? <Truck className="w-5 h-5" /> :
-                     <Package className="w-5 h-5" />}
+                    {event.status === 'delivered' ? <CheckCircle className="w-4 h-4" /> :
+                     event.status === 'in_transit' ? <Truck className="w-4 h-4" /> :
+                     <Package className="w-4 h-4" />}
                   </div>
                   {index < trackingEvents.length - 1 && (
                     <div className="w-0.5 h-full bg-gray-200 my-1" />
                   )}
                 </div>
-                <div className="flex-1 pb-6">
+                <div className="flex-1 pb-3">
                   <div className="flex items-start justify-between mb-1">
                     <h4 className="font-semibold text-gray-900">{event.description}</h4>
                     <span className="text-xs text-gray-500">{event.timestamp}</span>

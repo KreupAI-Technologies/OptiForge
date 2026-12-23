@@ -93,18 +93,18 @@ export default function WorkflowAdvancedFeaturesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50">
-      <div className="space-y-3">
+    <div className="min-h-screen">
+      <div className="space-y-2">
         {/* Header */}
-        <div className="bg-white shadow-lg p-3">
+        <div className="bg-white p-3">
           <button
             onClick={() => router.push('/workflow/automation')}
             className="flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-2"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-4 w-4" />
             Back to Workflow Automation
           </button>
-          <h1 className="text-3xl font-bold text-gray-900">
+          <h1 className="text-xl font-semibold text-gray-900">
             Workflow Automation - Advanced Features
           </h1>
           <p className="text-gray-600 mt-2">
@@ -130,9 +130,9 @@ export default function WorkflowAdvancedFeaturesPage() {
                 { label: 'Completed', value: stats.completedInstances },
                 { label: 'Failed', value: stats.failedInstances },
               ].map((k) => (
-                <div key={k.label} className="rounded-lg border border-gray-100 bg-gradient-to-br from-slate-50 to-blue-50 px-3 py-2">
+                <div key={k.label} className="rounded-lg border border-gray-100 bg-white px-3 py-2">
                   <p className="text-xs text-gray-500">{k.label}</p>
-                  <p className="text-xl font-bold text-gray-900">{k.value}</p>
+                  <p className="text-xl font-semibold text-gray-900">{k.value}</p>
                 </div>
               ))}
             </div>
@@ -142,7 +142,7 @@ export default function WorkflowAdvancedFeaturesPage() {
         </div>
 
         {/* Tabs */}
-        <div className="bg-white shadow-lg">
+        <div className="bg-white">
           <div className="border-b border-gray-200">
             <nav className="flex overflow-x-auto">
               {tabs.map((tab) => (

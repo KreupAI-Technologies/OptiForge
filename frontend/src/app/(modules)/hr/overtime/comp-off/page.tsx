@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
@@ -159,48 +161,48 @@ export default function CompOffPage() {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 p-3">
-            <div className="w-full space-y-3">
-                {isLoading && (<div className="mb-3 rounded-lg border border-blue-500/30 bg-blue-500/10 px-4 py-3 text-sm text-blue-300">Loading…</div>)}
-                {loadError && !isLoading && (<div className="mb-3 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{loadError}</div>)}
-                {actionError && (<div className="mb-3 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{actionError}</div>)}
+        <div className="p-3 bg-gray-900">
+            <div className="w-full space-y-2">
+                {isLoading && (<div className="mb-2 rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm text-blue-300">Loading…</div>)}
+                {loadError && !isLoading && (<div className="mb-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{loadError}</div>)}
+                {actionError && (<div className="mb-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{actionError}</div>)}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                     <div>
-                        <h1 className="text-3xl font-bold text-white flex items-center gap-3">
-                            <CalendarCheck className="w-8 h-8 text-purple-500" />
+                        <h1 className="text-xl font-semibold text-white flex items-center gap-3">
+                            <CalendarCheck className="w-5 h-5 text-purple-500" />
                             Comp-Off Management
                         </h1>
                         <p className="text-gray-400 mt-1">Manage compensatory off balances and requests</p>
                     </div>
-                    <button onClick={() => setShowRequest(true)} className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
-                        <Plus className="w-4 h-4" />
+                    <Button onClick={() => setShowRequest(true)}>
+                        <Plus />
                         Request Comp-Off
-                    </button>
+                    </Button>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                    <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+                    <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-3">
                         <p className="text-green-400 text-sm">Total Earned</p>
-                        <p className="text-3xl font-bold text-white">{totalStats.totalEarned}h</p>
+                        <p className="text-xl font-semibold text-white">{totalStats.totalEarned}h</p>
                     </div>
-                    <div className="bg-blue-500/10 border border-blue-500/30 rounded-xl p-4">
+                    <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3">
                         <p className="text-blue-400 text-sm">Total Used</p>
-                        <p className="text-3xl font-bold text-white">{totalStats.totalUsed}h</p>
+                        <p className="text-xl font-semibold text-white">{totalStats.totalUsed}h</p>
                     </div>
-                    <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-4">
+                    <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-3">
                         <p className="text-purple-400 text-sm">Available Balance</p>
-                        <p className="text-3xl font-bold text-white">{totalStats.totalBalance}h</p>
+                        <p className="text-xl font-semibold text-white">{totalStats.totalBalance}h</p>
                     </div>
-                    <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 flex items-center gap-3">
-                        <AlertCircle className="w-8 h-8 text-red-400" />
+                    <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-3 flex items-center gap-3">
+                        <AlertCircle className="w-5 h-5 text-red-400" />
                         <div>
                             <p className="text-red-400 text-sm">Expiring Soon</p>
-                            <p className="text-xl font-bold text-white">{totalStats.expiringThisMonth}h</p>
+                            <p className="text-xl font-semibold text-white">{totalStats.expiringThisMonth}h</p>
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-3 border border-gray-700 flex flex-wrap gap-2 items-center">
+                <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700 flex flex-wrap gap-2 items-center">
                     <div className="flex items-center gap-2">
                         <button
                             onClick={() => setViewType('balance')}
@@ -216,37 +218,37 @@ export default function CompOffPage() {
                         </button>
                     </div>
                     <div className="flex-1 min-w-[300px] relative">
-                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                         <input
                             type="text"
                             placeholder="Search employees..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="h-8 w-full pl-8 bg-gray-700 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
                 </div>
 
                 {viewType === 'balance' ? (
-                    <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl border border-gray-700 overflow-hidden">
-                        <table className="w-full">
+                    <div className="bg-gray-800/50 rounded-lg border border-gray-700 overflow-hidden">
+                        <DataGrid search={false}>
                             <thead>
-                                <tr className="border-b border-gray-700">
-                                    <th className="text-left p-4 text-gray-400 font-medium">Employee</th>
-                                    <th className="text-left p-4 text-gray-400 font-medium">Department</th>
-                                    <th className="text-center p-4 text-gray-400 font-medium">Earned</th>
-                                    <th className="text-center p-4 text-gray-400 font-medium">Used</th>
-                                    <th className="text-center p-4 text-gray-400 font-medium">Balance</th>
-                                    <th className="text-center p-4 text-gray-400 font-medium">Expiring</th>
-                                    <th className="text-left p-4 text-gray-400 font-medium">Expiry Date</th>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Department</th>
+                                    <th className="text-center">Earned</th>
+                                    <th className="text-center">Used</th>
+                                    <th className="text-center">Balance</th>
+                                    <th className="text-center">Expiring</th>
+                                    <th>Expiry Date</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {filteredBalances.map((balance) => (
-                                    <tr key={balance.id} className="border-b border-gray-700/50 hover:bg-gray-700/30">
-                                        <td className="p-4">
+                                    <tr key={balance.id} className="hover:bg-gray-700/30">
+                                        <td>
                                             <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center text-white font-bold">
+                                                <div className="w-10 h-10 rounded-full flex items-center justify-center font-semibold bg-primary-100 text-primary-800">
                                                     {(balance.employeeName ?? '').charAt(0)}
                                                 </div>
                                                 <div>
@@ -255,15 +257,15 @@ export default function CompOffPage() {
                                                 </div>
                                             </div>
                                         </td>
-                                        <td className="p-4 text-gray-300">{balance.department}</td>
-                                        <td className="p-4 text-center text-green-400 font-medium">{balance.earnedHours}h</td>
-                                        <td className="p-4 text-center text-blue-400 font-medium">{balance.usedHours}h</td>
-                                        <td className="p-4 text-center">
+                                        <td className="text-gray-300">{balance.department}</td>
+                                        <td className="text-center text-green-400 font-medium">{balance.earnedHours}h</td>
+                                        <td className="text-center text-blue-400 font-medium">{balance.usedHours}h</td>
+                                        <td className="text-center">
                                             <span className="px-3 py-1 bg-purple-500/20 text-purple-400 rounded-full font-medium">
                                                 {balance.balanceHours}h
                                             </span>
                                         </td>
-                                        <td className="p-4 text-center">
+                                        <td className="text-center">
                                             {balance.expiringHours > 0 ? (
                                                 <span className="px-3 py-1 bg-red-500/20 text-red-400 rounded-full font-medium">
                                                     {balance.expiringHours}h
@@ -272,31 +274,31 @@ export default function CompOffPage() {
                                                 <span className="text-gray-500">-</span>
                                             )}
                                         </td>
-                                        <td className="p-4 text-gray-300">
+                                        <td className="text-gray-300">
                                             {balance.expiryDate ? dateText(balance.expiryDate) : '-'}
                                         </td>
                                     </tr>
                                 ))}
                             </tbody>
-                        </table>
+                        </DataGrid>
                     </div>
                 ) : (
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                         {filteredRequests.map((request) => (
-                            <div key={request.id} className="bg-gray-800 rounded-xl border border-gray-700 p-6 hover:border-blue-500/50 transition-all">
-                                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                                    <div className="flex items-start gap-4">
-                                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center text-white font-bold">
+                            <div key={request.id} className="bg-gray-800 rounded-lg border border-gray-700 p-3 hover:border-blue-500/50">
+                                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                    <div className="flex items-start gap-3">
+                                        <div className="w-12 h-12 rounded-full flex items-center justify-center font-semibold bg-primary-100 text-primary-800">
                                             {(request.employeeName ?? '').charAt(0)}
                                         </div>
                                         <div>
                                             <div className="flex items-center gap-2 mb-1">
-                                                <h3 className="text-lg font-semibold text-white">{request.employeeName}</h3>
+                                                <h3 className="text-sm font-semibold text-white">{request.employeeName}</h3>
                                                 <span className="text-xs text-gray-500 font-mono">{request.employeeId}</span>
                                             </div>
                                             <p className="text-sm text-gray-400">{request.department}</p>
 
-                                            <div className="mt-3 flex flex-wrap gap-4 text-sm">
+                                            <div className="mt-3 flex flex-wrap gap-3 text-sm">
                                                 <div className="flex items-center gap-1 text-gray-300">
                                                     <Calendar className="w-4 h-4 text-gray-500" />
                                                     Comp-Off: {dateText(request.compOffDate)}
@@ -311,7 +313,7 @@ export default function CompOffPage() {
                                     </div>
 
                                     <div className="flex flex-col items-end gap-2">
-                                        <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(request.status)}`}>
+                                        <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(request.status)}`}>
                                             {request.status}
                                         </span>
                                         <p className="text-xs text-gray-500">
@@ -323,20 +325,21 @@ export default function CompOffPage() {
 
                                         {request.status === 'Pending' && (
                                             <div className="flex gap-2 mt-2">
-                                                <button
+                                                <Button
+                                                    size="sm"
                                                     onClick={() => handleDecision(request, 'Approved')}
                                                     disabled={actingId === request.id}
-                                                    className="flex items-center gap-1 px-3 py-1 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white rounded text-sm"
                                                 >
-                                                    <CheckCircle className="w-4 h-4" /> {actingId === request.id ? 'Saving…' : 'Approve'}
-                                                </button>
-                                                <button
+                                                    <CheckCircle /> {actingId === request.id ? 'Saving…' : 'Approve'}
+                                                </Button>
+                                                <Button
+                                                    variant="destructive"
+                                                    size="sm"
                                                     onClick={() => handleDecision(request, 'Rejected')}
                                                     disabled={actingId === request.id}
-                                                    className="flex items-center gap-1 px-3 py-1 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white rounded text-sm"
                                                 >
-                                                    <XCircle className="w-4 h-4" /> {actingId === request.id ? 'Saving…' : 'Reject'}
-                                                </button>
+                                                    <XCircle /> {actingId === request.id ? 'Saving…' : 'Reject'}
+                                                </Button>
                                             </div>
                                         )}
                                     </div>
@@ -348,38 +351,38 @@ export default function CompOffPage() {
             </div>
 
             {showRequest && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setShowRequest(false)}>
-                    <div className="bg-gray-800 rounded-xl border border-gray-700 shadow-xl max-w-lg w-full p-5 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-                        <h2 className="text-lg font-bold text-white mb-3">Request Comp-Off</h2>
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setShowRequest(false)}>
+                    <div className="bg-gray-800 rounded-lg border border-gray-700 max-w-lg w-full p-3 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+                        <h2 className="text-base font-semibold text-white mb-2">Request Comp-Off</h2>
                         <div className="space-y-3">
                             <div>
                                 <label className="block text-sm font-medium text-gray-300 mb-1">Employee Name</label>
-                                <input type="text" value={requestForm.employeeName} onChange={(e) => setRequestForm({ ...requestForm, employeeName: e.target.value })} className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                                <input type="text" value={requestForm.employeeName} onChange={(e) => setRequestForm({ ...requestForm, employeeName: e.target.value })} className="h-8 w-full bg-gray-700 rounded border border-gray-300 px-2 text-sm" />
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-gray-300 mb-1">Employee Code</label>
-                                <input type="text" value={requestForm.employeeCode} onChange={(e) => setRequestForm({ ...requestForm, employeeCode: e.target.value })} className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                                <input type="text" value={requestForm.employeeCode} onChange={(e) => setRequestForm({ ...requestForm, employeeCode: e.target.value })} className="h-8 w-full bg-gray-700 rounded border border-gray-300 px-2 text-sm" />
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-gray-300 mb-1">Department</label>
-                                <input type="text" value={requestForm.department} onChange={(e) => setRequestForm({ ...requestForm, department: e.target.value })} className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                                <input type="text" value={requestForm.department} onChange={(e) => setRequestForm({ ...requestForm, department: e.target.value })} className="h-8 w-full bg-gray-700 rounded border border-gray-300 px-2 text-sm" />
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-gray-300 mb-1">Comp-Off Date</label>
-                                <input type="date" value={requestForm.date} onChange={(e) => setRequestForm({ ...requestForm, date: e.target.value })} className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                                <input type="date" value={requestForm.date} onChange={(e) => setRequestForm({ ...requestForm, date: e.target.value })} className="h-8 w-full bg-gray-700 rounded border border-gray-300 px-2 text-sm" />
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-gray-300 mb-1">Hours</label>
-                                <input type="number" value={requestForm.overtimeHours} onChange={(e) => setRequestForm({ ...requestForm, overtimeHours: e.target.value })} className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                                <input type="number" value={requestForm.overtimeHours} onChange={(e) => setRequestForm({ ...requestForm, overtimeHours: e.target.value })} className="h-8 w-full bg-gray-700 rounded border border-gray-300 px-2 text-sm" />
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-gray-300 mb-1">Reason</label>
-                                <textarea rows={3} value={requestForm.reason} onChange={(e) => setRequestForm({ ...requestForm, reason: e.target.value })} className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                                <textarea rows={3} value={requestForm.reason} onChange={(e) => setRequestForm({ ...requestForm, reason: e.target.value })} className="py-1.5 w-full bg-gray-700 rounded border border-gray-300 px-2 text-sm" />
                             </div>
                         </div>
-                        <div className="flex justify-end gap-2 mt-4">
-                            <button onClick={() => setShowRequest(false)} className="px-4 py-2 border border-gray-600 text-gray-300 rounded-lg hover:bg-gray-700 text-sm">Cancel</button>
-                            <button onClick={handleCreateRequest} disabled={saving} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm disabled:opacity-50">{saving ? 'Saving…' : 'Submit'}</button>
+                        <div className="flex justify-end gap-2 mt-3">
+                            <Button variant="outline" onClick={() => setShowRequest(false)}>Cancel</Button>
+                            <Button onClick={handleCreateRequest} disabled={saving}>{saving ? 'Saving…' : 'Submit'}</Button>
                         </div>
                     </div>
                 </div>

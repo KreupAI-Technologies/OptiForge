@@ -243,11 +243,8 @@ export default function QCApprovalsPage() {
                     {/* Header */}
                     <div className="bg-white rounded-lg border p-3">
                         <div className="flex items-center gap-2">
-                            <div className="p-2 bg-blue-100 rounded-lg">
-                                <Award className="w-6 h-6 text-blue-600" />
-                            </div>
                             <div>
-                                <h1 className="text-3xl font-bold text-gray-900">QC Approval Gate</h1>
+                                <h1 className="text-xl font-semibold text-gray-900">QC Approval Gate</h1>
                                 <p className="text-sm text-gray-600 mt-1">Select a project to view QC approvals</p>
                             </div>
                         </div>
@@ -259,7 +256,7 @@ export default function QCApprovalsPage() {
                         <input
                             type="text"
                             placeholder="Search projects..."
-                            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                             value={projectSearch}
                             onChange={(e) => setProjectSearch(e.target.value)}
                         />
@@ -267,19 +264,19 @@ export default function QCApprovalsPage() {
 
                     {/* Projects Grid */}
                     {projectsLoading ? (
-                        <div className="flex items-center justify-center py-12">
-                            <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                        <div className="flex items-center justify-center py-6">
+                            <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
                             <span className="ml-2 text-gray-600">Loading projects...</span>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                             {filteredProjects.map((project) => (
-                                <Card key={project.id} className="hover:shadow-lg transition-shadow cursor-pointer border-2 hover:border-blue-300" onClick={() => handleProjectSelect(project)}>
+                                <Card key={project.id} className="cursor-pointer border-2 hover:border-blue-300" onClick={() => handleProjectSelect(project)}>
                                     <CardHeader className="pb-2">
                                         <div className="flex items-start justify-between">
                                             <div className="flex items-center gap-2">
-                                                <FolderKanban className="h-5 w-5 text-blue-600" />
-                                                <CardTitle className="text-lg">{project.name}</CardTitle>
+                                                <FolderKanban className="h-4 w-4 text-blue-600" />
+                                                <CardTitle className="text-base">{project.name}</CardTitle>
                                             </div>
                                             <Badge variant="outline" className="capitalize">{project.status}</Badge>
                                         </div>
@@ -306,16 +303,16 @@ export default function QCApprovalsPage() {
 
     // Approvals view
     return (
-        <div className="w-full h-screen overflow-y-auto bg-gray-50">
-            <div className="px-3 py-2 space-y-3">
+        <div className="w-full h-screen overflow-y-auto">
+            <div className="px-3 py-2 space-y-2">
                 {/* Header */}
                 <div className="bg-white rounded-lg border p-3">
                     <div className="flex items-center gap-2">
-                        <button onClick={() => setSelectedProject(null)} className="p-2 hover:bg-gray-100 rounded-lg">
-                            <ArrowLeft className="w-5 h-5" />
-                        </button>
+                        <Button variant="ghost" size="icon" onClick={() => setSelectedProject(null)}>
+                            <ArrowLeft />
+                        </Button>
                         <div className="flex-1">
-                            <h1 className="text-3xl font-bold text-gray-900">QC Approval Gate</h1>
+                            <h1 className="text-xl font-semibold text-gray-900">QC Approval Gate</h1>
                             <p className="text-sm text-gray-600 mt-1">{selectedProject.name} • {selectedProject.clientName}</p>
                         </div>
                         <Button variant="outline" onClick={() => setSelectedProject(null)}>
@@ -326,8 +323,8 @@ export default function QCApprovalsPage() {
                 </div>
 
                 {loading ? (
-                    <div className="flex items-center justify-center py-12">
-                        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                    <div className="flex items-center justify-center py-6">
+                        <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
                         <span className="ml-2 text-gray-600">Loading approvals...</span>
                     </div>
                 ) : (
@@ -338,43 +335,43 @@ export default function QCApprovalsPage() {
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-sm text-gray-600">Total Approvals</p>
-                                        <p className="text-2xl font-bold">{stats.total}</p>
+                                        <p className="text-xl font-semibold">{stats.total}</p>
                                     </div>
-                                    <FileText className="w-8 h-8 text-gray-600" />
+                                    <FileText className="w-5 h-5 text-gray-600" />
                                 </div>
                             </div>
                             <div className="bg-white p-3 rounded-lg border">
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-sm text-green-600">Approved</p>
-                                        <p className="text-2xl font-bold text-green-900">{stats.approved}</p>
+                                        <p className="text-xl font-semibold text-green-900">{stats.approved}</p>
                                     </div>
-                                    <CheckCircle className="w-8 h-8 text-green-600" />
+                                    <CheckCircle className="w-5 h-5 text-green-600" />
                                 </div>
                             </div>
                             <div className="bg-white p-3 rounded-lg border">
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-sm text-red-600">Rejected</p>
-                                        <p className="text-2xl font-bold text-red-900">{stats.rejected}</p>
+                                        <p className="text-xl font-semibold text-red-900">{stats.rejected}</p>
                                     </div>
-                                    <XCircle className="w-8 h-8 text-red-600" />
+                                    <XCircle className="w-5 h-5 text-red-600" />
                                 </div>
                             </div>
                             <div className="bg-white p-3 rounded-lg border">
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-sm text-yellow-600">Pending</p>
-                                        <p className="text-2xl font-bold text-yellow-900">{stats.pending}</p>
+                                        <p className="text-xl font-semibold text-yellow-900">{stats.pending}</p>
                                     </div>
-                                    <Clock className="w-8 h-8 text-yellow-600" />
+                                    <Clock className="w-5 h-5 text-yellow-600" />
                                 </div>
                             </div>
                         </div>
 
                         {/* Filters */}
                         <div className="bg-white rounded-lg border p-3">
-                            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="px-4 py-2 border rounded-lg">
+                            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                                 <option value="all">All Status</option>
                                 <option value="Pending Approval">Pending Approval</option>
                                 <option value="Approved">Approved</option>
@@ -385,22 +382,22 @@ export default function QCApprovalsPage() {
                         {/* Approvals List */}
                         <div className="grid gap-2">
                             {filteredApprovals.map((approval) => (
-                                <div key={approval.id} className="bg-white rounded-lg border p-3 hover:shadow-lg transition">
+                                <div key={approval.id} className="bg-white rounded-lg border p-3 transition">
                                     <div className="flex items-start gap-2">
                                         <div className={`w-16 h-16 rounded-lg ${approval.status === 'Approved' ? 'bg-green-500' : approval.status === 'Rejected' ? 'bg-red-500' : 'bg-yellow-500'} flex items-center justify-center`}>
-                                            {approval.status === 'Approved' ? <Award className="w-8 h-8 text-white" /> : <FileText className="w-8 h-8 text-white" />}
+                                            {approval.status === 'Approved' ? <Award className="w-5 h-5 text-white" /> : <FileText className="w-5 h-5 text-white" />}
                                         </div>
                                         <div className="flex-1">
-                                            <div className="flex items-start justify-between mb-3">
+                                            <div className="flex items-start justify-between mb-2">
                                                 <div>
-                                                    <h3 className="text-xl font-bold">{approval.productName}</h3>
+                                                    <h3 className="text-sm font-semibold">{approval.productName}</h3>
                                                     <p className="text-sm text-gray-600">{approval.woNumber} - {approval.inspectionId}</p>
                                                 </div>
-                                                <span className={`px-3 py-1 text-xs font-medium rounded-full border ${getStatusColor(approval.status)}`}>
+                                                <span className={`px-1.5 py-0.5 text-xs font-medium rounded border ${getStatusColor(approval.status)}`}>
                                                     {approval.status}
                                                 </span>
                                             </div>
-                                            <div className="grid grid-cols-4 gap-2 mb-3 text-sm">
+                                            <div className="grid grid-cols-4 gap-2 mb-2 text-sm">
                                                 <div>
                                                     <p className="text-xs text-gray-500">Inspector</p>
                                                     <p className="font-medium flex items-center gap-1">
@@ -465,7 +462,7 @@ export default function QCApprovalsPage() {
                                 </div>
                             ))}
                             {filteredApprovals.length === 0 && (
-                                <div className="bg-white rounded-lg border p-8 text-center text-gray-500">
+                                <div className="bg-white rounded-lg border p-3 text-center text-gray-500">
                                     No QC approvals found for this project.
                                 </div>
                             )}
@@ -476,11 +473,11 @@ export default function QCApprovalsPage() {
 
             {/* Reject Reason Modal */}
             {rejectTarget && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                    <div className="w-full max-w-md bg-white rounded-lg shadow-xl">
-                        <div className="flex items-center justify-between border-b p-4">
-                            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                                <XCircle className="w-5 h-5 text-red-600" />
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+                    <div className="w-full max-w-md bg-white rounded-lg">
+                        <div className="flex items-center justify-between border-b p-3">
+                            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                                <XCircle className="w-4 h-4 text-red-600" />
                                 Reject Inspection
                             </h3>
                             <button
@@ -496,7 +493,7 @@ export default function QCApprovalsPage() {
                                 e.preventDefault();
                                 confirmReject();
                             }}
-                            className="space-y-4 p-4"
+                            className="space-y-3 p-3"
                         >
                             <p className="text-sm text-gray-600">
                                 Rejecting <span className="font-medium">{rejectTarget.inspectionId}</span> ({rejectTarget.productName}).
@@ -509,7 +506,7 @@ export default function QCApprovalsPage() {
                                     autoFocus
                                     rows={3}
                                     placeholder="Explain why this inspection is being rejected…"
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                                 />
                             </div>
                             <div className="flex justify-end gap-2">

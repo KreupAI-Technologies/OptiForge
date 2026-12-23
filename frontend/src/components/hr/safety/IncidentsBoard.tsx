@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle, Download, Plus, RefreshCw, Search, X } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -160,24 +162,24 @@ export default function IncidentsBoard({
   const btn = 'px-2 py-1 text-xs rounded border disabled:opacity-50';
 
   return (
-    <div className="w-full h-full px-3 py-2 space-y-3">
+    <div className="w-full h-full px-3 py-2 space-y-2">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <AlertTriangle className="h-6 w-6 text-orange-600" /> {title}
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 text-orange-600" /> {title}
           </h1>
           <p className="text-sm text-gray-600">{subtitle}</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={load} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1">
-            <RefreshCw className="h-4 w-4" /> Refresh
-          </button>
-          <button onClick={handleExport} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1">
-            <Download className="h-4 w-4" /> Export
-          </button>
-          <button onClick={() => setDialog({ kind: 'report' })} className="px-3 py-2 text-sm rounded-lg bg-red-600 text-white flex items-center gap-1">
-            <Plus className="h-4 w-4" /> {type === 'near-miss' ? 'Report near miss' : 'Report incident'}
-          </button>
+          <Button variant="outline" onClick={load}>
+            <RefreshCw /> Refresh
+          </Button>
+          <Button variant="outline" onClick={handleExport}>
+            <Download /> Export
+          </Button>
+          <Button variant="destructive" onClick={() => setDialog({ kind: 'report' })}>
+            <Plus /> {type === 'near-miss' ? 'Report near miss' : 'Report incident'}
+          </Button>
         </div>
       </div>
 
@@ -193,7 +195,7 @@ export default function IncidentsBoard({
         <div className="relative">
           <Search className="h-4 w-4 absolute left-2 top-2.5 text-gray-400" />
           <input
-            className="pl-8 pr-3 py-2 border rounded-lg text-sm w-72"
+            className="h-8 pl-8 w-72 rounded border border-gray-300 px-2 text-sm"
             placeholder="Search number, location, description"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -203,7 +205,7 @@ export default function IncidentsBoard({
           <button
             key={s}
             onClick={() => setStatus(s)}
-            className={`px-3 py-1.5 text-sm rounded-full border ${status === s ? 'bg-gray-900 text-white border-gray-900' : 'bg-white'}`}
+            className={`px-1.5 py-0.5 text-xs rounded border ${status === s ? 'bg-gray-900 text-white border-gray-900' : 'bg-white'}`}
           >
             {s === 'all' ? 'All' : INCIDENT_STATUS_LABEL[s]}
           </button>
@@ -214,26 +216,26 @@ export default function IncidentsBoard({
       {notice && <div className="p-2 text-sm rounded bg-green-50 text-green-700 border border-green-200">{notice}</div>}
 
       <div className="bg-white border rounded-lg overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-gray-600">
+        <DataGrid search={false}>
+          <thead className="text-gray-600">
             <tr>
-              <th className="px-3 py-2">Incident</th>
-              <th className="px-3 py-2">When / where</th>
-              <th className="px-3 py-2">Type</th>
-              <th className="px-3 py-2">Severity</th>
-              <th className="px-3 py-2">Status</th>
-              <th className="px-3 py-2">Actions</th>
+              <th>Incident</th>
+              <th>When / where</th>
+              <th>Type</th>
+              <th>Severity</th>
+              <th>Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             {loading && (
               <tr>
-                <td colSpan={6} className="px-3 py-6 text-center text-gray-500">Loading…</td>
+                <td colSpan={6} className="text-center text-gray-500">Loading…</td>
               </tr>
             )}
             {!loading && shown.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-3 py-6 text-center text-gray-500">No incidents here.</td>
+                <td colSpan={6} className="text-center text-gray-500">No incidents here.</td>
               </tr>
             )}
             {shown.map((r) => {
@@ -241,29 +243,29 @@ export default function IncidentsBoard({
               const b = busy === r.id;
               return (
                 <tr key={r.id} className="border-t align-top">
-                  <td className="px-3 py-2 max-w-md">
+                  <td className="max-w-md">
                     <div className="font-medium">{r.incidentNumber}</div>
                     <div className="text-xs text-gray-600 line-clamp-2">{r.description}</div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     {r.incidentDate} {r.incidentTime ?? ''}
                     <div className="text-xs text-gray-500">
                       {r.location}
                       {r.department ? ` · ${r.department}` : ''}
                     </div>
                   </td>
-                  <td className="px-3 py-2">{label(r.type)}</td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2 py-0.5 rounded-full text-xs ${SEVERITY_TONE[r.severity] ?? 'bg-gray-100'}`}>{label(r.severity)}</span>
+                  <td>{label(r.type)}</td>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs ${SEVERITY_TONE[r.severity] ?? 'bg-gray-100'}`}>{label(r.severity)}</span>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2 py-0.5 rounded-full text-xs ${TONE[r.status] ?? 'bg-gray-100'}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs ${TONE[r.status] ?? 'bg-gray-100'}`}>
                       {INCIDENT_STATUS_LABEL[r.status] ?? r.status}
                     </span>
                     {r.investigator && <div className="text-xs text-gray-500 mt-1">Investigator: {r.investigator}</div>}
                     {openActions > 0 && <div className="text-xs text-purple-700">{openActions} action(s) open</div>}
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex flex-wrap gap-1">
                       <button className={btn} onClick={() => setOpen(r)}>
                         Details
@@ -298,24 +300,24 @@ export default function IncidentsBoard({
               );
             })}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       {open && (
-        <div className="fixed inset-0 bg-black/40 z-40 flex justify-end" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 bg-gray-950/40 z-40 flex justify-end" role="dialog" aria-modal="true">
           <div className="bg-white w-full max-w-2xl h-full flex flex-col">
-            <div className="flex items-center justify-between px-4 py-3 border-b">
+            <div className="flex items-center justify-between px-3 py-2 border-b">
               <div>
                 <h2 className="font-semibold">{open.incidentNumber}</h2>
                 <p className="text-sm text-gray-500">
                   {label(open.type)} · {label(open.severity)} · {INCIDENT_STATUS_LABEL[open.status] ?? open.status}
                 </p>
               </div>
-              <button aria-label="Close" className="p-1 rounded hover:bg-gray-100" onClick={() => setOpen(null)}>
-                <X className="h-5 w-5" />
-              </button>
+              <Button variant="ghost" size="icon" aria-label="Close" onClick={() => setOpen(null)}>
+                <X />
+              </Button>
             </div>
-            <div className="p-4 space-y-3 overflow-y-auto text-sm">
+            <div className="p-3 space-y-2 overflow-y-auto text-sm">
               <Field k="Occurred" v={`${open.incidentDate} ${open.incidentTime ?? ''} at ${open.location}${open.department ? `, ${open.department}` : ''}`} />
               <Field k="Description" v={open.description} />
               <Field k="Immediate action" v={open.immediateAction} />
@@ -339,15 +341,15 @@ export default function IncidentsBoard({
                         </div>
                       </div>
                       {!a.done && open.status === 'action-pending' && (
-                        <button
-                          className="px-2 py-1 text-xs rounded bg-green-600 text-white h-fit flex items-center gap-1"
+                        <Button
+                          size="sm"
                           onClick={() => {
                             const note = window.prompt('Completion note (optional)') ?? undefined;
                             run(open, () => SafetyIncidentsService.completeAction(open.id, idx, note), 'Action marked done');
                           }}
                         >
-                          <CheckCircle className="h-3 w-3" /> Done
-                        </button>
+                          <CheckCircle /> Done
+                        </Button>
                       )}
                     </li>
                   ))}
@@ -477,7 +479,7 @@ function ReportDialog({ defaultType, onClose, onDone }: { defaultType: string; o
           Witnesses
           <input type="number" min={0} className={input} value={f.witnessCount} onChange={(e) => set('witnessCount', Number(e.target.value))} />
         </label>
-        <label className="text-sm flex items-center gap-2 mt-5">
+        <label className="text-sm flex items-center gap-2 mt-3">
           <input type="checkbox" checked={!!f.medicalAttention} onChange={(e) => set('medicalAttention', e.target.checked)} /> Medical attention needed
         </label>
         <label className="text-sm">
@@ -547,10 +549,10 @@ function FindingsDialog({ incident, onClose, onDone }: { incident: Incident; onC
         <div className="text-sm font-medium">New actions</div>
         {actions.map((a, i) => (
           <div key={i} className="grid grid-cols-12 gap-2">
-            <input className="col-span-5 border rounded px-2 py-1.5 text-sm" placeholder="Action" value={a.action} onChange={(e) => setAction(i, 'action', e.target.value)} />
-            <input className="col-span-3 border rounded px-2 py-1.5 text-sm" placeholder="Owner" value={a.owner} onChange={(e) => setAction(i, 'owner', e.target.value)} />
-            <input type="date" className="col-span-2 border rounded px-2 py-1.5 text-sm" value={a.dueDate} onChange={(e) => setAction(i, 'dueDate', e.target.value)} />
-            <select className="col-span-2 border rounded px-2 py-1.5 text-sm" value={a.kind} onChange={(e) => setAction(i, 'kind', e.target.value)}>
+            <input className="h-8 col-span-5 rounded border border-gray-300 px-2 text-sm" placeholder="Action" value={a.action} onChange={(e) => setAction(i, 'action', e.target.value)} />
+            <input className="h-8 col-span-3 rounded border border-gray-300 px-2 text-sm" placeholder="Owner" value={a.owner} onChange={(e) => setAction(i, 'owner', e.target.value)} />
+            <input type="date" className="h-8 col-span-2 rounded border border-gray-300 px-2 text-sm" value={a.dueDate} onChange={(e) => setAction(i, 'dueDate', e.target.value)} />
+            <select className="h-8 col-span-2 rounded border border-gray-300 px-2 text-sm" value={a.kind} onChange={(e) => setAction(i, 'kind', e.target.value)}>
               <option value="corrective">Corrective</option>
               <option value="preventive">Preventive</option>
             </select>

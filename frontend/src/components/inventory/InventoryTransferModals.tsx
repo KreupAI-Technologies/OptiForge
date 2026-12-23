@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
 import { inventoryService } from '@/services/InventoryService'
 import { X, TruckIcon, Package, ArrowRight, CheckCircle, Clock, MapPin, AlertCircle, FileText, User, Calendar, Edit, Printer, Download } from 'lucide-react'
@@ -133,7 +135,7 @@ const StatusBadge: React.FC<{ status: string }> = ({ status }) => {
     cancelled: 'bg-red-100 text-red-800',
   }
   return (
-    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${statusColors[status] || 'bg-gray-100 text-gray-800'}`}>
+    <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${statusColors[status] || 'bg-gray-100 text-gray-800'}`}>
       {status.toUpperCase().replace('-', ' ')}
     </span>
   )
@@ -146,7 +148,7 @@ const PriorityBadge: React.FC<{ priority: string }> = ({ priority }) => {
     critical: 'bg-red-100 text-red-800',
   }
   return (
-    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${priorityColors[priority] || 'bg-gray-100 text-gray-800'}`}>
+    <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${priorityColors[priority] || 'bg-gray-100 text-gray-800'}`}>
       {priority.toUpperCase()}
     </span>
   )
@@ -260,16 +262,16 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Package className="w-6 h-6" />
-            <h2 className="text-xl font-bold">Create Transfer Request</h2>
+            <Package className="w-4 h-4" />
+            <h2 className="text-base font-semibold">Create Transfer Request</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
-            <X className="w-6 h-6" />
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -282,14 +284,14 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
               </div>
               <span className="ml-2 font-medium">Transfer Details</span>
             </div>
-            <div className="flex-1 h-0.5 bg-gray-300 mx-4"></div>
+            <div className="flex-1 h-0.5 bg-gray-300 mx-3"></div>
             <div className={`flex items-center ${currentStep >= 2 ? 'text-blue-600' : 'text-gray-400'}`}>
               <div className={`w-8 h-8 rounded-full flex items-center justify-center ${currentStep >= 2 ? 'bg-blue-600 text-white' : 'bg-gray-300'}`}>
                 2
               </div>
               <span className="ml-2 font-medium">Select Items</span>
             </div>
-            <div className="flex-1 h-0.5 bg-gray-300 mx-4"></div>
+            <div className="flex-1 h-0.5 bg-gray-300 mx-3"></div>
             <div className={`flex items-center ${currentStep >= 3 ? 'text-blue-600' : 'text-gray-400'}`}>
               <div className={`w-8 h-8 rounded-full flex items-center justify-center ${currentStep >= 3 ? 'bg-blue-600 text-white' : 'bg-gray-300'}`}>
                 3
@@ -303,7 +305,7 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
         <div className="flex-1 overflow-y-auto p-3">
           {/* Step 1: Transfer Details */}
           {currentStep === 1 && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Transfer Type */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Transfer Type *</label>
@@ -348,7 +350,6 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
                   <h3 className="font-semibold text-gray-900 flex items-center">
-                    <MapPin className="w-5 h-5 mr-2 text-blue-600" />
                     From Location
                   </h3>
                   <div>
@@ -356,7 +357,7 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
                     <select
                       value={formData.fromWarehouse}
                       onChange={(e) => setFormData({ ...formData, fromWarehouse: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Warehouse</option>
                       <WarehouseOptions />
@@ -367,7 +368,7 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
                     <select
                       value={formData.fromZone || ''}
                       onChange={(e) => setFormData({ ...formData, fromZone: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Zone</option>
                       <option value="A">Zone A</option>
@@ -380,7 +381,7 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
                     <select
                       value={formData.fromBin || ''}
                       onChange={(e) => setFormData({ ...formData, fromBin: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Bin</option>
                       <option value="A-01">Bin A-01</option>
@@ -393,7 +394,6 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
                 {/* To Location */}
                 <div className="space-y-2">
                   <h3 className="font-semibold text-gray-900 flex items-center">
-                    <MapPin className="w-5 h-5 mr-2 text-green-600" />
                     To Location
                   </h3>
                   <div>
@@ -401,7 +401,7 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
                     <select
                       value={formData.toWarehouse}
                       onChange={(e) => setFormData({ ...formData, toWarehouse: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Warehouse</option>
                       <WarehouseOptions />
@@ -412,7 +412,7 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
                     <select
                       value={formData.toZone || ''}
                       onChange={(e) => setFormData({ ...formData, toZone: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Zone</option>
                       <option value="A">Zone A</option>
@@ -425,7 +425,7 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
                     <select
                       value={formData.toBin || ''}
                       onChange={(e) => setFormData({ ...formData, toBin: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Bin</option>
                       <option value="A-01">Bin A-01</option>
@@ -444,7 +444,7 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
                     type="date"
                     value={formData.transferDate}
                     onChange={(e) => setFormData({ ...formData, transferDate: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -453,7 +453,7 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
                     type="date"
                     value={formData.expectedDelivery}
                     onChange={(e) => setFormData({ ...formData, expectedDelivery: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -464,7 +464,7 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
                   <select
                     value={formData.priority}
                     onChange={(e) => setFormData({ ...formData, priority: e.target.value as any })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="normal">Normal</option>
                     <option value="urgent">Urgent</option>
@@ -476,7 +476,7 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
                   <select
                     value={formData.reason}
                     onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select Reason</option>
                     <option value="rebalancing">Inventory Rebalancing</option>
@@ -493,31 +493,30 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
           {currentStep === 2 && (
             <div className="space-y-2">
               <div className="flex justify-between items-center">
-                <h3 className="text-lg font-semibold text-gray-900">Transfer Items</h3>
-                <button
+                <h3 className="text-sm font-semibold text-gray-900">Transfer Items</h3>
+                <Button
                   onClick={addItemRow}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                 >
                   + Add Item
-                </button>
+                </Button>
               </div>
 
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
+                <table className="of-table">
+                  <thead>
                     <tr>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Item</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Available</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Transfer Qty *</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">UOM</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Batch/Serial</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Action</th>
+                      <th>Item</th>
+                      <th>Available</th>
+                      <th>Transfer Qty *</th>
+                      <th>UOM</th>
+                      <th>Batch/Serial</th>
+                      <th>Action</th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
+                  <tbody>
                     {itemRows.map((item, index) => (
                       <tr key={index}>
-                        <td className="px-4 py-3">
+                        <td>
                           <ItemPicker
                             value={item.itemId ? { id: item.itemId, code: item.itemCode ?? '', name: item.itemName, uom: item.uom } : null}
                             onPick={(it) => {
@@ -532,10 +531,10 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
                             }}
                           />
                         </td>
-                        <td className="px-4 py-3">
-                          <span className="text-sm font-medium text-gray-900">{item.availableQty}</span>
+                        <td>
+                          <span className="font-medium text-gray-900">{item.availableQty}</span>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <input
                             type="number"
                             value={item.transferQty || ''}
@@ -549,28 +548,28 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
                             }}
                             min="0"
                             max={item.availableQty}
-                            className="w-24 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="h-8 w-24 rounded border border-gray-300 px-2 text-sm"
                           />
                         </td>
-                        <td className="px-4 py-3">
-                          <span className="text-sm text-gray-900">{item.uom}</span>
+                        <td>
+                          <span className="text-gray-900">{item.uom}</span>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <input
                             type="text"
                             value={item.batchNumber || ''}
                             onChange={(e) => updateItemRow(index, 'batchNumber', e.target.value)}
                             placeholder="Batch/Serial"
-                            className="w-32 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="h-8 w-32 rounded border border-gray-300 px-2 text-sm"
                           />
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <button
                             onClick={() => removeItemRow(index)}
                             className="text-red-600 hover:text-red-800"
                             disabled={itemRows.length === 1}
                           >
-                            <X className="w-5 h-5" />
+                            <X className="w-4 h-4" />
                           </button>
                         </td>
                       </tr>
@@ -585,7 +584,7 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
           {currentStep === 3 && (
             <div className="space-y-3">
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Transfer Summary</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Transfer Summary</h3>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <span className="font-medium text-gray-700">Transfer Type:</span>
@@ -619,28 +618,28 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
               </div>
 
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">Items to Transfer ({itemRows.filter(i => i.itemId).length})</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Items to Transfer ({itemRows.filter(i => i.itemId).length})</h3>
                 <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-                  <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gray-50">
+                  <DataGrid emptyText={null}>
+                    <thead>
                       <tr>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Item</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Quantity</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">UOM</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Batch/Serial</th>
+                        <th>Item</th>
+                        <th>Quantity</th>
+                        <th>UOM</th>
+                        <th>Batch/Serial</th>
                       </tr>
                     </thead>
-                    <tbody className="bg-white divide-y divide-gray-200">
+                    <tbody>
                       {itemRows.filter(i => i.itemId).map((item, index) => (
                         <tr key={index}>
-                          <td className="px-4 py-3 text-sm text-gray-900">{item.itemName}</td>
-                          <td className="px-4 py-3 text-sm font-medium text-gray-900">{item.transferQty}</td>
-                          <td className="px-4 py-3 text-sm text-gray-900">{item.uom}</td>
-                          <td className="px-4 py-3 text-sm text-gray-900">{item.batchNumber || '-'}</td>
+                          <td className="text-gray-900">{item.itemName}</td>
+                          <td className="font-medium text-gray-900">{item.transferQty}</td>
+                          <td className="text-gray-900">{item.uom}</td>
+                          <td className="text-gray-900">{item.batchNumber || '-'}</td>
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </DataGrid>
                 </div>
               </div>
 
@@ -651,7 +650,7 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                   rows={4}
                   placeholder="Add any additional notes or instructions..."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 ></textarea>
               </div>
             </div>
@@ -660,35 +659,33 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
 
         {/* Footer */}
         <div className="px-3 py-2 bg-gray-50 border-t flex justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={currentStep === 1 ? onClose : handlePrevious}
-            className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
           >
             {currentStep === 1 ? 'Cancel' : 'Previous'}
-          </button>
+          </Button>
           <div className="flex space-x-3">
             {currentStep === 3 && (
-              <button
+              <Button
+                variant="outline"
                 onClick={() => handleSubmit(true)}
-                className="px-6 py-2 border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition-colors"
               >
                 Save as Draft
-              </button>
+              </Button>
             )}
             {currentStep < 3 ? (
-              <button
+              <Button
                 onClick={handleNext}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
                 Next
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button
                 onClick={() => handleSubmit(false)}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
                 Create Transfer
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -727,24 +724,24 @@ export const ViewTransferDetailsModal: React.FC<ViewTransferDetailsModalProps> =
   if (!isOpen || !transfer) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <FileText className="w-6 h-6" />
+            <FileText className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Transfer Details</h2>
-              <p className="text-sm text-indigo-100">{transfer.transferNumber}</p>
+              <h2 className="text-base font-semibold">Transfer Details</h2>
+              <p className="text-sm text-gray-600">{transfer.transferNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
-            <X className="w-6 h-6" />
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-3">
+        <div className="flex-1 overflow-y-auto p-3 space-y-2">
           {/* Transfer Header */}
           <div className="bg-gray-50 rounded-lg p-3 flex justify-between items-start">
             <div className="space-y-2">
@@ -762,7 +759,7 @@ export const ViewTransferDetailsModal: React.FC<ViewTransferDetailsModalProps> =
             <div className="text-right text-sm text-gray-600">
               <div><span className="font-medium">Transfer Date:</span> {transfer.transferDate}</div>
               <div><span className="font-medium">Expected Delivery:</span> {transfer.expectedDelivery}</div>
-              {transfer.value && <div className="text-lg font-bold text-gray-900 mt-2">${(transfer.value ?? 0).toLocaleString()}</div>}
+              {transfer.value && <div className="text-base font-semibold text-gray-900 mt-2">${(transfer.value ?? 0).toLocaleString()}</div>}
             </div>
           </div>
 
@@ -770,7 +767,7 @@ export const ViewTransferDetailsModal: React.FC<ViewTransferDetailsModalProps> =
           <div className="grid grid-cols-3 gap-2 items-center">
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
               <div className="flex items-center text-blue-700 mb-2">
-                <MapPin className="w-5 h-5 mr-2" />
+                <MapPin className="w-4 h-4 mr-2" />
                 <span className="font-semibold">From Location</span>
               </div>
               <div className="text-sm text-gray-900">
@@ -781,12 +778,12 @@ export const ViewTransferDetailsModal: React.FC<ViewTransferDetailsModalProps> =
             </div>
 
             <div className="flex justify-center">
-              <ArrowRight className="w-8 h-8 text-gray-400" />
+              <ArrowRight className="w-5 h-5 text-gray-400" />
             </div>
 
             <div className="bg-green-50 border border-green-200 rounded-lg p-3">
               <div className="flex items-center text-green-700 mb-2">
-                <MapPin className="w-5 h-5 mr-2" />
+                <MapPin className="w-4 h-4 mr-2" />
                 <span className="font-semibold">To Location</span>
               </div>
               <div className="text-sm text-gray-900">
@@ -799,31 +796,31 @@ export const ViewTransferDetailsModal: React.FC<ViewTransferDetailsModalProps> =
 
           {/* Items Table */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">Transfer Items</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Transfer Items</h3>
             <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
+              <DataGrid emptyText={null}>
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Item Code</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Item Name</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Quantity</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Received</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">UOM</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Batch/Serial</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th>Item Code</th>
+                    <th>Item Name</th>
+                    <th>Quantity</th>
+                    <th>Received</th>
+                    <th>UOM</th>
+                    <th>Batch/Serial</th>
+                    <th>Status</th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody>
                   {(transfer.items ?? []).map((item, index) => (
                     <tr key={index}>
-                      <td className="px-4 py-3 text-sm font-medium text-gray-900">{item.itemCode}</td>
-                      <td className="px-4 py-3 text-sm text-gray-900">{item.itemName}</td>
-                      <td className="px-4 py-3 text-sm text-gray-900">{item.quantity}</td>
-                      <td className="px-4 py-3 text-sm text-gray-900">{item.receivedQuantity || '-'}</td>
-                      <td className="px-4 py-3 text-sm text-gray-900">{item.uom}</td>
-                      <td className="px-4 py-3 text-sm text-gray-900">{item.batchNumber || item.serialNumbers?.join(', ') || '-'}</td>
-                      <td className="px-4 py-3">
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                      <td className="font-medium text-gray-900">{item.itemCode}</td>
+                      <td className="text-gray-900">{item.itemName}</td>
+                      <td className="text-gray-900">{item.quantity}</td>
+                      <td className="text-gray-900">{item.receivedQuantity || '-'}</td>
+                      <td className="text-gray-900">{item.uom}</td>
+                      <td className="text-gray-900">{item.batchNumber || item.serialNumbers?.join(', ') || '-'}</td>
+                      <td>
+                        <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                           item.status === 'received' ? 'bg-green-100 text-green-800' :
                           item.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
                           'bg-gray-100 text-gray-800'
@@ -834,19 +831,19 @@ export const ViewTransferDetailsModal: React.FC<ViewTransferDetailsModalProps> =
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
 
           {/* Timeline */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">Transfer Timeline</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Transfer Timeline</h3>
             <div className="space-y-2">
               {(transfer.timeline ?? []).map((event, index) => (
                 <div key={index} className="flex items-start">
                   <div className="flex-shrink-0">
-                    <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                      <CheckCircle className="w-5 h-5 text-blue-600" />
+                    <div className="flex-shrink-0 text-gray-400">
+                      <CheckCircle className="h-4 w-4" />
                     </div>
                   </div>
                   <div className="ml-4 flex-1">
@@ -867,9 +864,9 @@ export const ViewTransferDetailsModal: React.FC<ViewTransferDetailsModalProps> =
 
           {/* Attachments */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">Attachments</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Attachments</h3>
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-center text-gray-500">
-              <FileText className="w-8 h-8 mb-2 text-gray-400" />
+              <FileText className="w-5 h-5 mb-2 text-gray-400" />
               <p className="text-sm">No attachments available</p>
             </div>
           </div>
@@ -879,75 +876,72 @@ export const ViewTransferDetailsModal: React.FC<ViewTransferDetailsModalProps> =
         <div className="px-3 py-2 bg-gray-50 border-t flex justify-between">
           <div className="flex space-x-2">
             {transfer.status === 'draft' && onEdit && (
-              <button
+              <Button
                 onClick={onEdit}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center"
               >
-                <Edit className="w-4 h-4 mr-2" />
+                <Edit />
                 Edit
-              </button>
+              </Button>
             )}
             {transfer.status === 'pending' && onApprove && (
               <>
-                <button
+                <Button
                   onClick={onApprove}
-                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center"
                 >
-                  <CheckCircle className="w-4 h-4 mr-2" />
+                  <CheckCircle />
                   Approve
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="destructive"
                   onClick={onReject}
-                  className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors flex items-center"
                 >
-                  <X className="w-4 h-4 mr-2" />
+                  <X />
                   Reject
-                </button>
+                </Button>
               </>
             )}
             {transfer.status === 'approved' && onDispatch && (
-              <button
+              <Button
                 onClick={onDispatch}
-                className="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors flex items-center"
               >
-                <TruckIcon className="w-4 h-4 mr-2" />
+                <TruckIcon />
                 Dispatch
-              </button>
+              </Button>
             )}
             {transfer.status === 'in-transit' && onReceive && (
-              <button
+              <Button
                 onClick={onReceive}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center"
               >
-                <Package className="w-4 h-4 mr-2" />
+                <Package />
                 Receive
-              </button>
+              </Button>
             )}
             {transfer.status !== 'completed' && transfer.status !== 'cancelled' && onCancel && (
-              <button
+              <Button
+                variant="outline"
                 onClick={onCancel}
-                className="px-4 py-2 border border-red-600 text-red-600 rounded-lg hover:bg-red-50 transition-colors"
+                className="text-red-700"
               >
                 Cancel Transfer
-              </button>
+              </Button>
             )}
           </div>
           <div className="flex space-x-2">
             {onPrint && (
-              <button
+              <Button
+                variant="outline"
                 onClick={onPrint}
-                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center"
               >
-                <Printer className="w-4 h-4 mr-2" />
+                <Printer />
                 Print
-              </button>
+              </Button>
             )}
-            <button
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Close
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -992,16 +986,16 @@ export const ApproveTransferModal: React.FC<ApproveTransferModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-green-600 to-green-700 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <CheckCircle className="w-6 h-6" />
-            <h2 className="text-xl font-bold">Approve Transfer Request</h2>
+            <CheckCircle className="w-4 h-4" />
+            <h2 className="text-base font-semibold">Approve Transfer Request</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
-            <X className="w-6 h-6" />
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -1009,8 +1003,8 @@ export const ApproveTransferModal: React.FC<ApproveTransferModalProps> = ({
         <div className="flex-1 overflow-y-auto p-3 space-y-3">
           {/* Transfer Summary */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <h3 className="font-semibold text-gray-900 mb-3">Transfer Summary</h3>
-            <div className="grid grid-cols-2 gap-3 text-sm">
+            <h3 className="font-semibold text-gray-900 mb-2">Transfer Summary</h3>
+            <div className="grid grid-cols-2 gap-2 text-sm">
               <div>
                 <span className="text-gray-600">Transfer Number:</span>
                 <span className="ml-2 font-medium text-gray-900">{transfer.transferNumber}</span>
@@ -1096,7 +1090,7 @@ export const ApproveTransferModal: React.FC<ApproveTransferModalProps> = ({
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                 rows={4}
                 placeholder="Add any notes or instructions for this approval..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               ></textarea>
             </div>
           )}
@@ -1108,7 +1102,7 @@ export const ApproveTransferModal: React.FC<ApproveTransferModalProps> = ({
                 <select
                   value={formData.rejectionReason}
                   onChange={(e) => setFormData({ ...formData, rejectionReason: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Reason</option>
                   <option value="insufficient-stock">Insufficient Stock at Source</option>
@@ -1125,7 +1119,7 @@ export const ApproveTransferModal: React.FC<ApproveTransferModalProps> = ({
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                   rows={4}
                   placeholder="Provide detailed comments for rejection..."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 ></textarea>
               </div>
             </div>
@@ -1139,7 +1133,7 @@ export const ApproveTransferModal: React.FC<ApproveTransferModalProps> = ({
                 onChange={(e) => setFormData({ ...formData, changeRequests: e.target.value })}
                 rows={4}
                 placeholder="Specify what changes are needed..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               ></textarea>
             </div>
           )}
@@ -1147,12 +1141,12 @@ export const ApproveTransferModal: React.FC<ApproveTransferModalProps> = ({
 
         {/* Footer */}
         <div className="px-3 py-2 bg-gray-50 border-t flex justify-end space-x-3">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
           >
             Cancel
-          </button>
+          </Button>
           <button
             onClick={handleSubmit}
             className={`px-6 py-2 rounded-lg text-white transition-colors ${
@@ -1225,16 +1219,16 @@ export const DispatchTransferModal: React.FC<DispatchTransferModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-yellow-600 to-orange-600 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <TruckIcon className="w-6 h-6" />
-            <h2 className="text-xl font-bold">Dispatch Transfer</h2>
+            <TruckIcon className="w-4 h-4" />
+            <h2 className="text-base font-semibold">Dispatch Transfer</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
-            <X className="w-6 h-6" />
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -1256,7 +1250,7 @@ export const DispatchTransferModal: React.FC<DispatchTransferModalProps> = ({
                 type="datetime-local"
                 value={formData.dispatchDate}
                 onChange={(e) => setFormData({ ...formData, dispatchDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div className="col-span-2">
@@ -1264,7 +1258,7 @@ export const DispatchTransferModal: React.FC<DispatchTransferModalProps> = ({
               <select
                 value={formData.carrier}
                 onChange={(e) => setFormData({ ...formData, carrier: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Carrier/Method</option>
                 <option value="internal-transport">Internal Transport</option>
@@ -1279,7 +1273,7 @@ export const DispatchTransferModal: React.FC<DispatchTransferModalProps> = ({
                 value={formData.vehicleNumber}
                 onChange={(e) => setFormData({ ...formData, vehicleNumber: e.target.value })}
                 placeholder="e.g., VEH-001"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -1289,7 +1283,7 @@ export const DispatchTransferModal: React.FC<DispatchTransferModalProps> = ({
                 value={formData.driverName}
                 onChange={(e) => setFormData({ ...formData, driverName: e.target.value })}
                 placeholder="Driver name"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div className="col-span-2">
@@ -1299,42 +1293,42 @@ export const DispatchTransferModal: React.FC<DispatchTransferModalProps> = ({
                 value={formData.trackingNumber}
                 onChange={(e) => setFormData({ ...formData, trackingNumber: e.target.value })}
                 placeholder="Tracking/AWB number"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
 
           {/* Items Verification */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">Items Verification *</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Items Verification *</h3>
             <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
+              <table className="of-table">
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Item</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Quantity</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Packed</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Condition</th>
+                    <th>Item</th>
+                    <th>Quantity</th>
+                    <th>Packed</th>
+                    <th>Condition</th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody>
                   {(transfer.items ?? []).map((item) => (
                     <tr key={item.itemCode}>
-                      <td className="px-4 py-3 text-sm text-gray-900">{item.itemName}</td>
-                      <td className="px-4 py-3 text-sm text-gray-900">{item.quantity} {item.uom}</td>
-                      <td className="px-4 py-3">
+                      <td className="text-gray-900">{item.itemName}</td>
+                      <td className="text-gray-900">{item.quantity} {item.uom}</td>
+                      <td>
                         <input
                           type="checkbox"
                           checked={itemsChecklist[item.itemCode]?.packed || false}
                           onChange={(e) => handleItemCheck(item.itemCode, 'packed', e.target.checked)}
-                          className="w-4 h-4 text-yellow-600 rounded focus:ring-yellow-500"
+                          className="w-4 h-4 text-yellow-600 rounded"
                         />
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <select
                           value={itemsChecklist[item.itemCode]?.condition || ''}
                           onChange={(e) => handleItemCheck(item.itemCode, 'condition', e.target.value)}
-                          className="px-3 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                          className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="">Select</option>
                           <option value="good">Good</option>
@@ -1362,26 +1356,25 @@ export const DispatchTransferModal: React.FC<DispatchTransferModalProps> = ({
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
               rows={3}
               placeholder="Add any dispatch notes or special instructions..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             ></textarea>
           </div>
         </div>
 
         {/* Footer */}
         <div className="px-3 py-2 bg-gray-50 border-t flex justify-end space-x-3">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
             disabled={!allItemsVerified}
-            className="px-6 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
           >
             Dispatch Transfer
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1479,21 +1472,21 @@ export const ReceiveTransferModal: React.FC<ReceiveTransferModalProps> = ({
   const totalValue = transfer.value || 0
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-green-600 to-green-700 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Package className="w-6 h-6" />
-            <h2 className="text-xl font-bold">Receive Transfer</h2>
+            <Package className="w-4 h-4" />
+            <h2 className="text-base font-semibold">Receive Transfer</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
-            <X className="w-6 h-6" />
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-3">
+        <div className="flex-1 overflow-y-auto p-3 space-y-2">
           {/* Transfer Summary */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <h3 className="font-semibold text-gray-900 mb-2">Transfer: {transfer.transferNumber}</h3>
@@ -1521,7 +1514,7 @@ export const ReceiveTransferModal: React.FC<ReceiveTransferModalProps> = ({
                 type="datetime-local"
                 value={formData.receiptDate}
                 onChange={(e) => setFormData({ ...formData, receiptDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -1531,27 +1524,27 @@ export const ReceiveTransferModal: React.FC<ReceiveTransferModalProps> = ({
                 value={formData.receivedBy}
                 onChange={(e) => setFormData({ ...formData, receivedBy: e.target.value })}
                 placeholder="Enter receiver name"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
 
           {/* Items Receipt */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">Items Receipt *</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Items Receipt *</h3>
             <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
+              <table className="of-table">
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Item</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Sent Qty</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Received Qty</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Difference</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Condition</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Confirm</th>
+                    <th>Item</th>
+                    <th>Sent Qty</th>
+                    <th>Received Qty</th>
+                    <th>Difference</th>
+                    <th>Condition</th>
+                    <th>Confirm</th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody>
                   {(transfer.items ?? []).map((item) => {
                     const receivedItem = receivedItems[item.itemCode] || {
                       itemId: item.itemCode,
@@ -1564,42 +1557,42 @@ export const ReceiveTransferModal: React.FC<ReceiveTransferModalProps> = ({
 
                     return (
                       <tr key={item.itemCode} className={difference !== 0 ? 'bg-yellow-50' : ''}>
-                        <td className="px-4 py-3 text-sm text-gray-900">{item.itemName}</td>
-                        <td className="px-4 py-3 text-sm text-gray-900">{item.quantity} {item.uom}</td>
-                        <td className="px-4 py-3">
+                        <td className="text-gray-900">{item.itemName}</td>
+                        <td className="text-gray-900">{item.quantity} {item.uom}</td>
+                        <td>
                           <input
                             type="number"
                             value={receivedItem.receivedQuantity}
                             onChange={(e) => updateReceivedItem(item.itemCode, 'receivedQuantity', parseInt(e.target.value) || 0)}
                             min="0"
-                            className="w-24 px-3 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                            className="h-8 w-24 rounded border border-gray-300 px-2 text-sm"
                           />
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <span
-                            className={`text-sm font-medium ${
+                            className={`font-medium ${
                               difference > 0 ? 'text-green-600' : difference < 0 ? 'text-red-600' : 'text-gray-600'
                             }`}
                           >
                             {difference > 0 ? '+' : ''}{difference}
                           </span>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <select
                             value={receivedItem.condition}
                             onChange={(e) => updateReceivedItem(item.itemCode, 'condition', e.target.value)}
-                            className="px-3 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                           >
                             <option value="good">Good</option>
                             <option value="damaged">Damaged</option>
                           </select>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <input
                             type="checkbox"
                             checked={receivedItem.confirmed}
                             onChange={(e) => updateReceivedItem(item.itemCode, 'confirmed', e.target.checked)}
-                            className="w-4 h-4 text-green-600 rounded focus:ring-green-500"
+                            className="w-4 h-4 text-green-600 rounded"
                           />
                         </td>
                       </tr>
@@ -1613,15 +1606,15 @@ export const ReceiveTransferModal: React.FC<ReceiveTransferModalProps> = ({
           {/* Discrepancy Section */}
           {hasDiscrepancies && (
             <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-              <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center">
-                <AlertCircle className="w-5 h-5 mr-2 text-yellow-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
+                <AlertCircle className="w-4 h-4 mr-2 text-yellow-600" />
                 Discrepancy Information Required
               </h3>
               {Object.values(receivedItems)
                 .filter((item) => item.receivedQuantity !== item.sentQuantity)
                 .map((item) => (
-                  <div key={item.itemId} className="mb-2 pb-4 border-b border-yellow-300 last:border-b-0">
-                    <p className="font-medium text-gray-900 mb-3">
+                  <div key={item.itemId} className="mb-2 pb-3 border-b border-yellow-300 last:border-b-0">
+                    <p className="font-medium text-gray-900 mb-2">
                       {(transfer.items ?? []).find((i) => i.itemCode === item.itemId)?.itemName} (Diff: {item.receivedQuantity - item.sentQuantity})
                     </p>
                     <div className="grid grid-cols-2 gap-3">
@@ -1635,7 +1628,7 @@ export const ReceiveTransferModal: React.FC<ReceiveTransferModalProps> = ({
                               [item.itemId]: { ...discrepancyInfo[item.itemId], reason: e.target.value, action: discrepancyInfo[item.itemId]?.action || '', notes: discrepancyInfo[item.itemId]?.notes || '' },
                             })
                           }
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-yellow-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="">Select Reason</option>
                           <option value="damaged-transit">Damaged in Transit</option>
@@ -1654,7 +1647,7 @@ export const ReceiveTransferModal: React.FC<ReceiveTransferModalProps> = ({
                               [item.itemId]: { ...discrepancyInfo[item.itemId], action: e.target.value, reason: discrepancyInfo[item.itemId]?.reason || '', notes: discrepancyInfo[item.itemId]?.notes || '' },
                             })
                           }
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-yellow-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="">Select Action</option>
                           <option value="adjust-inventory">Adjust Inventory</option>
@@ -1674,7 +1667,7 @@ export const ReceiveTransferModal: React.FC<ReceiveTransferModalProps> = ({
                           }
                           rows={2}
                           placeholder="Additional notes..."
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-yellow-500"
+                          className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                         ></textarea>
                       </div>
                     </div>
@@ -1690,7 +1683,7 @@ export const ReceiveTransferModal: React.FC<ReceiveTransferModalProps> = ({
               <select
                 value={formData.inspectionStatus || ''}
                 onChange={(e) => setFormData({ ...formData, inspectionStatus: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Status</option>
                 <option value="passed">Passed</option>
@@ -1705,26 +1698,26 @@ export const ReceiveTransferModal: React.FC<ReceiveTransferModalProps> = ({
                 value={formData.qcNotes || ''}
                 onChange={(e) => setFormData({ ...formData, qcNotes: e.target.value })}
                 placeholder="Quality control notes..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
 
           {/* Summary */}
-          <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-            <h3 className="font-semibold text-gray-900 mb-3">Receipt Summary</h3>
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <h3 className="font-semibold text-gray-900 mb-2">Receipt Summary</h3>
             <div className="grid grid-cols-3 gap-2 text-sm">
               <div>
                 <div className="text-gray-600">Items Fully Received</div>
-                <div className="text-2xl font-bold text-green-600">{itemsFullyReceived}</div>
+                <div className="text-xl font-semibold text-gray-900">{itemsFullyReceived}</div>
               </div>
               <div>
                 <div className="text-gray-600">Items with Discrepancies</div>
-                <div className="text-2xl font-bold text-yellow-600">{itemsWithDiscrepancies}</div>
+                <div className="text-xl font-semibold text-gray-900">{itemsWithDiscrepancies}</div>
               </div>
               <div>
                 <div className="text-gray-600">Total Value</div>
-                <div className="text-2xl font-bold text-gray-900">${totalValue.toLocaleString()}</div>
+                <div className="text-xl font-semibold text-gray-900">${totalValue.toLocaleString()}</div>
               </div>
             </div>
           </div>
@@ -1732,35 +1725,34 @@ export const ReceiveTransferModal: React.FC<ReceiveTransferModalProps> = ({
 
         {/* Footer */}
         <div className="px-3 py-2 bg-gray-50 border-t flex justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={onReject}
-            className="px-6 py-2 border border-red-600 text-red-600 rounded-lg hover:bg-red-50 transition-colors"
+            className="text-red-700"
           >
             Reject Shipment
-          </button>
+          </Button>
           <div className="flex space-x-3">
-            <button
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
+            </Button>
             {hasDiscrepancies && (
-              <button
+              <Button
                 onClick={() => handleSubmit(true)}
                 disabled={!allItemsConfirmed}
-                className="px-6 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
               >
                 Partial Receipt
-              </button>
+              </Button>
             )}
-            <button
+            <Button
               onClick={() => handleSubmit(false)}
               disabled={!allItemsConfirmed}
-              className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
             >
               Complete Receipt
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -1794,8 +1786,6 @@ export const TransferHistoryModal: React.FC<TransferHistoryModalProps> = ({
     createdBy: '',
   })
 
-  const [currentPage, setCurrentPage] = useState(1)
-  const itemsPerPage = 10
 
   if (!isOpen) return null
 
@@ -1821,28 +1811,23 @@ export const TransferHistoryModal: React.FC<TransferHistoryModalProps> = ({
   const completed = visibleTransfers.filter((t) => t.status === 'completed').length
   const totalValue = visibleTransfers.reduce((sum, t) => sum + (t.value || 0), 0)
 
-  const totalPages = Math.ceil(totalTransfers / itemsPerPage)
-  const paginatedTransfers = visibleTransfers.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  )
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-gray-600 to-gray-700 text-white px-3 py-2 flex justify-between items-center">
+        <div className="bg-gray-600 text-white px-3 py-2 flex justify-between items-center">
           <div className="flex items-center space-x-3">
-            <Clock className="w-6 h-6" />
-            <h2 className="text-xl font-bold">Transfer History</h2>
+            <Clock className="w-4 h-4" />
+            <h2 className="text-base font-semibold">Transfer History</h2>
           </div>
           <button onClick={onClose} className="text-white hover:text-gray-200">
-            <X className="w-6 h-6" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-3">
+        <div className="flex-1 overflow-y-auto p-3 space-y-2">
           {/* Filters */}
           <div className="bg-gray-50 rounded-lg p-3 space-y-2">
             <h3 className="font-semibold text-gray-900">Filters</h3>
@@ -1891,7 +1876,7 @@ export const TransferHistoryModal: React.FC<TransferHistoryModalProps> = ({
                 <select
                   value={filters.fromLocation}
                   onChange={(e) => setFilters({ ...filters, fromLocation: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">All Locations</option>
                   <WarehouseOptions valueKey="name" />
@@ -1900,7 +1885,7 @@ export const TransferHistoryModal: React.FC<TransferHistoryModalProps> = ({
                 <select
                   value={filters.toLocation}
                   onChange={(e) => setFilters({ ...filters, toLocation: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">All Locations</option>
                   <WarehouseOptions valueKey="name" />
@@ -1927,7 +1912,7 @@ export const TransferHistoryModal: React.FC<TransferHistoryModalProps> = ({
                 <select
                   value={filters.createdBy}
                   onChange={(e) => setFilters({ ...filters, createdBy: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">All Users</option>
                   <option value="user1">John Doe</option>
@@ -1939,64 +1924,64 @@ export const TransferHistoryModal: React.FC<TransferHistoryModalProps> = ({
 
           {/* Summary Cards */}
           <div className="grid grid-cols-4 gap-2">
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-              <div className="text-sm text-blue-700 mb-1">Total Transfers</div>
-              <div className="text-3xl font-bold text-blue-900">{totalTransfers}</div>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-sm text-gray-600 mb-1">Total Transfers</div>
+              <div className="text-xl font-semibold text-gray-900">{totalTransfers}</div>
             </div>
-            <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
-              <div className="text-sm text-purple-700 mb-1">In Transit</div>
-              <div className="text-3xl font-bold text-purple-900">{inTransit}</div>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-sm text-gray-600 mb-1">In Transit</div>
+              <div className="text-xl font-semibold text-gray-900">{inTransit}</div>
             </div>
-            <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-              <div className="text-sm text-green-700 mb-1">Completed</div>
-              <div className="text-3xl font-bold text-green-900">{completed}</div>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-sm text-gray-600 mb-1">Completed</div>
+              <div className="text-xl font-semibold text-gray-900">{completed}</div>
             </div>
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <div className="text-sm text-gray-700 mb-1">Total Value</div>
-              <div className="text-3xl font-bold text-gray-900">${totalValue.toLocaleString()}</div>
+              <div className="text-xl font-semibold text-gray-900">${totalValue.toLocaleString()}</div>
             </div>
           </div>
 
           {/* Transfers Table */}
           <div>
             <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
+              <DataGrid emptyText={null}>
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Transfer #</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">From → To</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Items</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Priority</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Value</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Action</th>
+                    <th>Date</th>
+                    <th>Transfer #</th>
+                    <th>From → To</th>
+                    <th>Items</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Value</th>
+                    <th>Action</th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {paginatedTransfers.map((transfer) => (
-                    <tr key={transfer.id} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 text-sm text-gray-900">{transfer.transferDate}</td>
-                      <td className="px-4 py-3 text-sm font-medium text-blue-600">{transfer.transferNumber}</td>
-                      <td className="px-4 py-3 text-sm text-gray-900">
+                <tbody>
+                  {visibleTransfers.map((transfer) => (
+                    <tr key={transfer.id}>
+                      <td className="text-gray-900">{transfer.transferDate}</td>
+                      <td className="font-medium text-blue-600">{transfer.transferNumber}</td>
+                      <td className="text-gray-900">
                         <div className="flex items-center">
                           <span>{transfer.fromLocation.warehouse}</span>
                           <ArrowRight className="w-4 h-4 mx-2 text-gray-400" />
                           <span>{transfer.toLocation.warehouse}</span>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-sm text-gray-900">{(transfer.items ?? []).length || 'N/A'}</td>
-                      <td className="px-4 py-3">
+                      <td className="text-gray-900">{(transfer.items ?? []).length || 'N/A'}</td>
+                      <td>
                         <StatusBadge status={transfer.status} />
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <PriorityBadge priority={transfer.priority} />
                       </td>
-                      <td className="px-4 py-3 text-sm font-medium text-gray-900">${transfer.value?.toLocaleString() || '0'}</td>
-                      <td className="px-4 py-3">
+                      <td className="font-medium text-gray-900">${transfer.value?.toLocaleString() || '0'}</td>
+                      <td>
                         <button
                           onClick={() => onViewDetails(transfer)}
-                          className="text-blue-600 hover:text-blue-800 text-sm font-medium"
+                          className="text-blue-600 hover:text-blue-800 font-medium"
                         >
                           View Details
                         </button>
@@ -2004,51 +1989,30 @@ export const TransferHistoryModal: React.FC<TransferHistoryModalProps> = ({
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
 
             {/* Pagination */}
-            <div className="mt-4 flex items-center justify-between">
-              <div className="text-sm text-gray-600">
-                Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, totalTransfers)} of {totalTransfers} transfers
-              </div>
-              <div className="flex space-x-2">
-                <button
-                  onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                  disabled={currentPage === 1}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-sm disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
-                >
-                  Previous
-                </button>
-                <button
-                  onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                  disabled={currentPage === totalPages}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-sm disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
-                >
-                  Next
-                </button>
-              </div>
-            </div>
           </div>
         </div>
 
         {/* Footer */}
         <div className="px-3 py-2 bg-gray-50 border-t flex justify-end space-x-3">
           {onExport && (
-            <button
+            <Button
+              variant="outline"
               onClick={onExport}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center"
             >
-              <Download className="w-4 h-4 mr-2" />
+              <Download />
               Export
-            </button>
+            </Button>
           )}
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>

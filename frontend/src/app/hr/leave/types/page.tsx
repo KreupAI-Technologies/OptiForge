@@ -1,7 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Search, Download, Filter, X, Calendar, Check, Banknote } from 'lucide-react';
+import { Plus, Search, Download, Filter, X, Check, Banknote } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { LeaveType } from '@/data/hr/leave-types';
@@ -62,7 +63,7 @@ export default function LeaveTypesPage() {
           advanceNoticeDays: Number(r.minAdvanceNoticeDays ?? 0),
           applicableFor: 'all',
           color: r.color ?? 'bg-gray-100 text-gray-800 border-gray-200',
-          icon: '📅',
+          icon: '',
           isActive: (r.status ?? 'Active') === 'Active',
           accrualType: ACCRUAL_MAP[r.accrualType] ?? 'none',
           accrualRate: r.accrualRate != null ? Number(r.accrualRate) : undefined,
@@ -125,7 +126,7 @@ export default function LeaveTypesPage() {
       sortable: false,
       width: 'w-12',
       align: 'center',
-      render: (value) => <span className="text-2xl">{value}</span>
+      render: (value) => <span className="text-xl">{value}</span>
     },
     {
       id: 'code',
@@ -210,7 +211,7 @@ export default function LeaveTypesPage() {
       accessor: 'applicableFor',
       sortable: true,
       render: (value) => (
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 capitalize">
+        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 capitalize">
           {value}
         </span>
       )
@@ -298,47 +299,45 @@ export default function LeaveTypesPage() {
   ].filter(Boolean).length;
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-3">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Calendar className="w-7 h-7 text-green-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Leave Types
           </h1>
           <p className="text-gray-600 mt-1">Configure and manage leave categories for kitchen manufacturing workforce</p>
         </div>
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={() => exportToCsv('leave-types', filteredData)}
-            className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             <span>Export</span>
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => setIsAddModalOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             <span>Add Leave Type</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Loading / Error Banners */}
       {isLoading && (
-        <div className="bg-blue-50 border border-blue-200 text-blue-800 rounded-lg px-4 py-2 text-sm">
+        <div className="bg-blue-50 border border-blue-200 text-blue-800 rounded-lg px-3 py-2 text-sm">
           Loading leave types…
         </div>
       )}
       {loadError && (
-        <div className="bg-red-50 border border-red-200 text-red-800 rounded-lg px-4 py-2 text-sm">
+        <div className="bg-red-50 border border-red-200 text-red-800 rounded-lg px-3 py-2 text-sm">
           {loadError}
         </div>
       )}
       {saveError && (
-        <div className="bg-red-50 border border-red-200 text-red-800 rounded-lg px-4 py-2 text-sm">
+        <div className="bg-red-50 border border-red-200 text-red-800 rounded-lg px-3 py-2 text-sm">
           {saveError}
         </div>
       )}
@@ -347,29 +346,29 @@ export default function LeaveTypesPage() {
       <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Leave Types</div>
-          <div className="text-2xl font-bold text-gray-900">{leaveTypes.length}</div>
+          <div className="text-xl font-semibold text-gray-900">{leaveTypes.length}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Paid Leaves</div>
-          <div className="text-2xl font-bold text-green-600">
+          <div className="text-xl font-semibold text-green-600">
             {leaveTypes.filter(lt => lt.paidLeave).length}
           </div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Encashable</div>
-          <div className="text-2xl font-bold text-purple-600">
+          <div className="text-xl font-semibold text-purple-600">
             {leaveTypes.filter(lt => lt.encashable).length}
           </div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Carry Forward</div>
-          <div className="text-2xl font-bold text-blue-600">
+          <div className="text-xl font-semibold text-blue-600">
             {leaveTypes.filter(lt => lt.carryForward).length}
           </div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Active Types</div>
-          <div className="text-2xl font-bold text-indigo-600">
+          <div className="text-xl font-semibold text-indigo-600">
             {leaveTypes.filter(lt => lt.isActive).length}
           </div>
         </div>
@@ -379,13 +378,13 @@ export default function LeaveTypesPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-center gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search leave types by name, code, or description..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <button
@@ -397,7 +396,7 @@ export default function LeaveTypesPage() {
             <Filter className="w-4 h-4" />
             <span>Filters</span>
             {activeFilterCount > 0 && (
-              <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-blue-600 rounded-full">
+              <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-semibold text-white bg-blue-600 rounded-full">
                 {activeFilterCount}
               </span>
             )}
@@ -415,7 +414,7 @@ export default function LeaveTypesPage() {
 
         {/* Filter Panel */}
         {showFilters && (
-          <div className="mt-4 pt-4 border-t border-gray-200 grid grid-cols-1 md:grid-cols-3 gap-2">
+          <div className="mt-3 pt-3 border-t border-gray-200 grid grid-cols-1 md:grid-cols-3 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Leave Category
@@ -423,7 +422,7 @@ export default function LeaveTypesPage() {
               <select
                 value={filterPaidLeave}
                 onChange={(e) => setFilterPaidLeave(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Leaves</option>
                 <option value="paid">Paid Only</option>
@@ -437,7 +436,7 @@ export default function LeaveTypesPage() {
               <select
                 value={filterEncashable}
                 onChange={(e) => setFilterEncashable(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All</option>
                 <option value="yes">Encashable</option>
@@ -451,7 +450,7 @@ export default function LeaveTypesPage() {
               <select
                 value={filterCarryForward}
                 onChange={(e) => setFilterCarryForward(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All</option>
                 <option value="yes">Can Carry Forward</option>
@@ -483,7 +482,7 @@ export default function LeaveTypesPage() {
       {/* Information Panel */}
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          <Check className="w-5 h-5" />
+          <Check className="w-4 h-4" />
           Leave Types Configured for Indian Kitchen Manufacturing
         </h3>
         <ul className="text-sm text-blue-800 space-y-1 ml-7">

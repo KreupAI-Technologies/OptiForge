@@ -53,12 +53,12 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   }
 
   const gradientClasses = {
-    blue: 'bg-gradient-to-r from-blue-500 to-cyan-500',
-    green: 'bg-gradient-to-r from-green-500 to-emerald-500',
-    yellow: 'bg-gradient-to-r from-yellow-500 to-orange-500',
-    red: 'bg-gradient-to-r from-red-500 to-rose-500',
-    purple: 'bg-gradient-to-r from-purple-500 to-pink-500',
-    indigo: 'bg-gradient-to-r from-indigo-500 to-blue-500'
+    blue: 'bg-primary-600',
+    green: 'bg-green-600',
+    yellow: 'bg-amber-600',
+    red: 'bg-red-600',
+    purple: 'bg-primary-600',
+    indigo: 'bg-primary-600'
   }
 
   return (
@@ -78,9 +78,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
 
       <div className={`w-full ${sizeClasses[size]} bg-gray-200 rounded-full overflow-hidden`}>
         <div
-          className={`
-            h-full transition-all duration-500 ease-out rounded-full
-            ${variant === 'gradient' ? gradientClasses[color] : colorClasses[color]}
+          className={`h-full rounded-full ${variant === 'gradient' ? gradientClasses[color] : colorClasses[color]}
             ${variant === 'striped' ? 'bg-striped' : ''}
           `}
           style={{ width: `${percentage}%` }}
@@ -152,7 +150,7 @@ export const MultiProgressBar: React.FC<MultiProgressBarProps> = ({
           return (
             <div
               key={index}
-              className={`${segment.color ? colorClasses[segment.color] : ''} transition-all duration-500`}
+              className={`${segment.color ? colorClasses[segment.color] : ''} `}
               style={{ width: `${percentage}%` }}
               title={`${segment.label}: ${segment.value}`}
             />

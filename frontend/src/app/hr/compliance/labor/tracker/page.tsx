@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
 import { CheckSquare, AlertCircle, CheckCircle, Clock, FileText, Calendar, Users, Plus, Eye, X } from 'lucide-react';
@@ -149,88 +150,88 @@ export default function Page() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
+    <div className="p-3">
       {/* Toast */}
       {toast && (
-        <div className={`fixed top-4 right-4 z-[60] flex items-center gap-2 rounded-lg border px-4 py-3 text-sm shadow-lg ${toast.type === 'success' ? 'border-green-200 bg-green-50 text-green-800' : 'border-red-200 bg-red-50 text-red-800'}`}>
+        <div className={`fixed top-4 right-4 z-[60] flex items-center gap-2 rounded-lg border px-3 py-2 text-sm shadow-xl ${toast.type === 'success' ? 'border-green-200 bg-green-50 text-green-800' : 'border-red-200 bg-red-50 text-red-800'}`}>
           {toast.type === 'success' ? <CheckCircle className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
           {toast.message}
         </div>
       )}
 
-      <div className="mb-3 flex items-start justify-between">
+      <div className="mb-2 flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <CheckSquare className="h-6 w-6 text-red-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
+            <CheckSquare className="h-4 w-4 text-red-600" />
             Labor Law Compliance Tracker
           </h1>
           <p className="text-sm text-gray-600 mt-1">Track Indian labor law compliance requirements and deadlines</p>
         </div>
-        <button
+        <Button
+          variant="destructive"
           onClick={() => setShowAdd(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm font-medium"
         >
-          <Plus className="h-4 w-4" />
+          <Plus />
           Add Compliance
-        </button>
+        </Button>
       </div>
 
       {loading && (
-        <div className="mb-3 text-sm text-gray-500">Loading compliance tracker…</div>
+        <div className="mb-2 text-sm text-gray-500">Loading compliance tracker…</div>
       )}
       {error && (
-        <div className="mb-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+        <div className="mb-2 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
           {error} — showing sample data.
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow-sm border border-blue-200 p-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-blue-600 uppercase tracking-wide">Total Requirements</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">{stats.total}</p>
+              <p className="text-xs font-semibold text-gray-600">Total Requirements</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
             </div>
-            <FileText className="h-10 w-10 text-blue-600 opacity-60" />
+            <FileText className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg shadow-sm border border-green-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-green-600 uppercase tracking-wide">Compliant</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">{stats.compliant}</p>
+              <p className="text-xs font-semibold text-gray-600">Compliant</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.compliant}</p>
             </div>
-            <CheckCircle className="h-10 w-10 text-green-600 opacity-60" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg shadow-sm border border-yellow-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-yellow-600 uppercase tracking-wide">Due Soon</p>
-              <p className="text-3xl font-bold text-yellow-900 mt-1">{stats.dueSoon}</p>
+              <p className="text-xs font-semibold text-gray-600">Due Soon</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.dueSoon}</p>
             </div>
-            <Clock className="h-10 w-10 text-yellow-600 opacity-60" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg shadow-sm border border-red-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-red-600 uppercase tracking-wide">Overdue</p>
-              <p className="text-3xl font-bold text-red-900 mt-1">{stats.overdue}</p>
+              <p className="text-xs font-semibold text-gray-600">Overdue</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.overdue}</p>
             </div>
-            <AlertCircle className="h-10 w-10 text-red-600 opacity-60" />
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Filter by Status</label>
-            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500">
+            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Statuses</option>
               <option value="compliant">Compliant</option>
               <option value="due_soon">Due Soon</option>
@@ -241,7 +242,7 @@ export default function Page() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Filter by Frequency</label>
-            <select value={selectedFrequency} onChange={(e) => setSelectedFrequency(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500">
+            <select value={selectedFrequency} onChange={(e) => setSelectedFrequency(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Frequencies</option>
               <option value="monthly">Monthly</option>
               <option value="quarterly">Quarterly</option>
@@ -257,12 +258,12 @@ export default function Page() {
         {filteredCompliance.map((item) => {
           const StatusIcon = lookup(statusIcons, item.status);
           return (
-            <div key={item.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+            <div key={item.id} className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-lg font-bold text-gray-900">{item.act}</h3>
-                    <span className={`px-3 py-1 text-xs font-semibold rounded-full border-2 ${statusColors[item.status]}`}>
+                    <h3 className="text-sm font-semibold text-gray-900">{item.act}</h3>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded border-2 ${statusColors[item.status]}`}>
                       <StatusIcon className="h-3 w-3 inline mr-1" />
                       {(item.status ?? '').replace('_', ' ').toUpperCase()}
                     </span>
@@ -274,24 +275,24 @@ export default function Page() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
                 <div className="bg-gray-50 rounded-lg p-3">
-                  <p className="text-xs text-gray-600 uppercase font-medium mb-1">Frequency</p>
-                  <p className="text-sm font-bold text-gray-900">{(item.frequency ?? '').replace('_', ' ')}</p>
+                  <p className="text-xs text-gray-600 font-medium mb-1">Frequency</p>
+                  <p className="text-sm font-semibold text-gray-900">{(item.frequency ?? '').replace('_', ' ')}</p>
                 </div>
                 <div className="bg-gray-50 rounded-lg p-3">
-                  <p className="text-xs text-gray-600 uppercase font-medium mb-1">Next Due</p>
-                  <p className="text-sm font-bold text-gray-900">{item.nextDue}</p>
+                  <p className="text-xs text-gray-600 font-medium mb-1">Next Due</p>
+                  <p className="text-sm font-semibold text-gray-900">{item.nextDue}</p>
                 </div>
                 <div className="bg-gray-50 rounded-lg p-3">
-                  <p className="text-xs text-gray-600 uppercase font-medium mb-1">Responsibility</p>
-                  <p className="text-sm font-bold text-gray-900">{item.responsibility}</p>
+                  <p className="text-xs text-gray-600 font-medium mb-1">Responsibility</p>
+                  <p className="text-sm font-semibold text-gray-900">{item.responsibility}</p>
                 </div>
               </div>
 
               <div className="mb-2">
-                <p className="text-xs text-gray-600 uppercase font-medium mb-2">Required Documents</p>
+                <p className="text-xs text-gray-600 font-medium mb-2">Required Documents</p>
                 <div className="flex flex-wrap gap-2">
                   {(item.documents ?? []).map((doc, idx) => (
-                    <span key={idx} className="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-semibold rounded-full border border-blue-200">
+                    <span key={idx} className="px-1.5 py-0.5 bg-blue-50 text-blue-700 text-xs font-semibold rounded border border-blue-200">
                       {doc}
                     </span>
                   ))}
@@ -303,7 +304,7 @@ export default function Page() {
                   <div className="flex items-start gap-2">
                     <AlertCircle className="h-4 w-4 text-red-600 mt-0.5" />
                     <div>
-                      <p className="text-xs text-red-600 uppercase font-medium mb-1">Non-Compliance Penalty</p>
+                      <p className="text-xs text-red-600 font-medium mb-1">Non-Compliance Penalty</p>
                       <p className="text-sm text-red-800">{item.penalties}</p>
                     </div>
                   </div>
@@ -318,31 +319,34 @@ export default function Page() {
 
               {/* Per-card actions */}
               <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => setViewItem(item)}
-                  className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors"
                 >
-                  <Eye className="h-3.5 w-3.5" />
+                  <Eye />
                   View
-                </button>
+                </Button>
                 {item.status !== 'compliant' && (
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={() => handleMarkComplete(item)}
                     disabled={statusUpdating === item.id}
-                    className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-green-700 bg-green-50 border border-green-200 rounded-lg hover:bg-green-100 transition-colors disabled:opacity-50"
                   >
-                    <CheckCircle className="h-3.5 w-3.5" />
+                    <CheckCircle />
                     {statusUpdating === item.id ? 'Updating…' : 'Mark Compliant'}
-                  </button>
+                  </Button>
                 )}
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => handleMarkComplete(item)}
                   disabled={statusUpdating === item.id}
-                  className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-gray-600 bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50"
                 >
-                  <Calendar className="h-3.5 w-3.5" />
+                  <Calendar />
                   {statusUpdating === item.id ? 'Updating…' : 'Log Completion'}
-                </button>
+                </Button>
               </div>
             </div>
           );
@@ -351,49 +355,49 @@ export default function Page() {
 
       {/* View Detail Modal */}
       {viewItem && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-lg w-full max-w-lg max-h-[90vh] overflow-y-auto p-5">
-            <div className="flex items-start justify-between mb-4">
-              <h2 className="text-lg font-bold text-gray-900">Compliance Item Detail</h2>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto p-3">
+            <div className="flex items-start justify-between mb-2">
+              <h2 className="text-base font-semibold text-gray-900">Compliance Item Detail</h2>
               <button onClick={() => setViewItem(null)} className="p-1 text-gray-400 hover:text-gray-700">
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <dl className="space-y-3 text-sm">
+            <dl className="space-y-2 text-sm">
               <div>
-                <dt className="text-xs font-semibold text-gray-500 uppercase">Act / Law</dt>
+                <dt className="text-xs font-semibold text-gray-500">Act / Law</dt>
                 <dd className="mt-1 font-medium text-gray-900">{viewItem.act || '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs font-semibold text-gray-500 uppercase">Requirement</dt>
+                <dt className="text-xs font-semibold text-gray-500">Requirement</dt>
                 <dd className="mt-1 text-gray-700">{viewItem.requirement || '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs font-semibold text-gray-500 uppercase">Applicability</dt>
+                <dt className="text-xs font-semibold text-gray-500">Applicability</dt>
                 <dd className="mt-1 text-gray-700">{viewItem.applicability || '—'}</dd>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <dt className="text-xs font-semibold text-gray-500 uppercase">Frequency</dt>
+                  <dt className="text-xs font-semibold text-gray-500">Frequency</dt>
                   <dd className="mt-1 text-gray-700 capitalize">{(viewItem.frequency ?? '').replace('_', ' ')}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold text-gray-500 uppercase">Responsibility</dt>
+                  <dt className="text-xs font-semibold text-gray-500">Responsibility</dt>
                   <dd className="mt-1 text-gray-700">{viewItem.responsibility || '—'}</dd>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <dt className="text-xs font-semibold text-gray-500 uppercase">Next Due</dt>
+                  <dt className="text-xs font-semibold text-gray-500">Next Due</dt>
                   <dd className="mt-1 text-gray-700">{viewItem.nextDue || '—'}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold text-gray-500 uppercase">Last Completed</dt>
+                  <dt className="text-xs font-semibold text-gray-500">Last Completed</dt>
                   <dd className="mt-1 text-gray-700">{viewItem.lastCompleted ? dateText(viewItem.lastCompleted, 'en-IN') : '—'}</dd>
                 </div>
               </div>
               <div>
-                <dt className="text-xs font-semibold text-gray-500 uppercase">Status</dt>
+                <dt className="text-xs font-semibold text-gray-500">Status</dt>
                 <dd className="mt-1">
                   <span className={`px-2 py-1 text-xs rounded font-medium ${statusColors[viewItem.status]}`}>
                     {(viewItem.status ?? '').replace('_', ' ').toUpperCase()}
@@ -402,7 +406,7 @@ export default function Page() {
               </div>
               {(viewItem.documents ?? []).length > 0 && (
                 <div>
-                  <dt className="text-xs font-semibold text-gray-500 uppercase">Required Documents</dt>
+                  <dt className="text-xs font-semibold text-gray-500">Required Documents</dt>
                   <dd className="mt-1 flex flex-wrap gap-1">
                     {(viewItem.documents ?? []).map((d, i) => (
                       <span key={i} className="px-2 py-0.5 bg-blue-50 text-blue-700 text-xs rounded border border-blue-200">{d}</span>
@@ -412,13 +416,13 @@ export default function Page() {
               )}
               {viewItem.penalties && (
                 <div>
-                  <dt className="text-xs font-semibold text-gray-500 uppercase">Non-Compliance Penalty</dt>
+                  <dt className="text-xs font-semibold text-gray-500">Non-Compliance Penalty</dt>
                   <dd className="mt-1 text-red-700 text-sm">{viewItem.penalties}</dd>
                 </div>
               )}
             </dl>
-            <div className="flex justify-end mt-5">
-              <button onClick={() => setViewItem(null)} className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm font-medium">Close</button>
+            <div className="flex justify-end mt-3">
+              <Button variant="outline" onClick={() => setViewItem(null)}>Close</Button>
             </div>
           </div>
         </div>
@@ -426,21 +430,21 @@ export default function Page() {
 
       {/* Add Modal */}
       {showAdd && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5">
-            <h2 className="text-lg font-bold text-gray-900 mb-3">Add Compliance</h2>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto p-3">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Add Compliance</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Register Name</label>
-                <input value={form.registerName} onChange={(e) => setForm({ ...form, registerName: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500" />
+                <input value={form.registerName} onChange={(e) => setForm({ ...form, registerName: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Act</label>
-                <input value={form.act} onChange={(e) => setForm({ ...form, act: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500" />
+                <input value={form.act} onChange={(e) => setForm({ ...form, act: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Frequency</label>
-                <select value={form.frequency} onChange={(e) => setForm({ ...form, frequency: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500">
+                <select value={form.frequency} onChange={(e) => setForm({ ...form, frequency: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="monthly">Monthly</option>
                   <option value="quarterly">Quarterly</option>
                   <option value="half_yearly">Half-Yearly</option>
@@ -450,15 +454,15 @@ export default function Page() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Responsibility</label>
-                <input value={form.responsibility} onChange={(e) => setForm({ ...form, responsibility: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500" />
+                <input value={form.responsibility} onChange={(e) => setForm({ ...form, responsibility: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Next Due</label>
-                <input type="date" value={form.nextDue} onChange={(e) => setForm({ ...form, nextDue: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500" />
+                <input type="date" value={form.nextDue} onChange={(e) => setForm({ ...form, nextDue: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-                <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500">
+                <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="compliant">Compliant</option>
                   <option value="due_soon">Due Soon</option>
                   <option value="overdue">Overdue</option>
@@ -466,9 +470,9 @@ export default function Page() {
                 </select>
               </div>
             </div>
-            <div className="flex justify-end gap-2 mt-4">
-              <button onClick={() => setShowAdd(false)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm font-medium text-gray-700">Cancel</button>
-              <button onClick={handleSave} disabled={saving} className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm font-medium disabled:opacity-50">{saving ? 'Saving…' : 'Save'}</button>
+            <div className="flex justify-end gap-2 mt-3">
+              <Button variant="outline" onClick={() => setShowAdd(false)}>Cancel</Button>
+              <Button variant="destructive" onClick={handleSave} disabled={saving}>{saving ? 'Saving…' : 'Save'}</Button>
             </div>
           </div>
         </div>

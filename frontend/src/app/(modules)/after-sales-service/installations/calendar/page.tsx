@@ -4,7 +4,7 @@ import { InstallationCalendar } from '@/components/after-sales-service/installat
 
 export default function InstallationCalendarPage() {
   return (
-    <div className="p-4 bg-gray-50 min-h-screen">
+    <div className="p-3">
       <InstallationCalendar />
     </div>
   );

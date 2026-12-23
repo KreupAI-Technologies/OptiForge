@@ -1,5 +1,6 @@
 'use client'
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateText, dateTimeText, percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react'
 import { exportToCsv } from '@/lib/export'
@@ -18,8 +19,6 @@ import {
   StickyNote,
   CheckSquare,
   AlertCircle,
-  DollarSign,
-  TrendingUp,
   Clock,
   Package,
   Building2,
@@ -29,8 +28,8 @@ import {
   ChevronDown,
   ChevronRight,
   Trash2,
-  Save
-} from 'lucide-react'
+  Save,
+} from 'lucide-react';
 
 // ============================================================================
 // 1. ADVANCED FILTER MODAL
@@ -111,25 +110,24 @@ export function AdvancedFilterModal({ isOpen, onClose, onApply, options }: Advan
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-6xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-6xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 p-3 flex items-center justify-between sticky top-0 z-10">
+        <div className="p-3 flex items-center justify-between sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Filter className="w-6 h-6 text-white" />
-            <h2 className="text-2xl font-bold text-white">Advanced Filters</h2>
+            <Filter className="w-4 h-4 text-gray-900" />
+            <h2 className="text-base font-semibold text-gray-900">Advanced Filters</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-blue-700 p-2 rounded-lg transition">
-            <X className="w-6 h-6" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-blue-700 p-2 rounded-lg transition">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-3">
+        <div className="flex-1 overflow-y-auto p-3 space-y-2">
           {/* Budget Range */}
           <div className="bg-gray-50 p-3 rounded-lg">
-            <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <DollarSign className="w-5 h-5 text-green-600" />
+            <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Budget Range
             </h3>
             <div className="grid grid-cols-2 gap-2">
@@ -140,7 +138,7 @@ export function AdvancedFilterModal({ isOpen, onClose, onApply, options }: Advan
                   value={budgetMin}
                   onChange={(e) => setBudgetMin(e.target.value)}
                   placeholder="e.g., 5000000"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -150,7 +148,7 @@ export function AdvancedFilterModal({ isOpen, onClose, onApply, options }: Advan
                   value={budgetMax}
                   onChange={(e) => setBudgetMax(e.target.value)}
                   placeholder="e.g., 20000000"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -158,8 +156,7 @@ export function AdvancedFilterModal({ isOpen, onClose, onApply, options }: Advan
 
           {/* Date Ranges */}
           <div className="bg-gray-50 p-3 rounded-lg">
-            <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-blue-600" />
+            <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Date Ranges
             </h3>
             <div className="space-y-2">
@@ -170,7 +167,7 @@ export function AdvancedFilterModal({ isOpen, onClose, onApply, options }: Advan
                     type="date"
                     value={startDateFrom}
                     onChange={(e) => setStartDateFrom(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -179,7 +176,7 @@ export function AdvancedFilterModal({ isOpen, onClose, onApply, options }: Advan
                     type="date"
                     value={startDateTo}
                     onChange={(e) => setStartDateTo(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -190,7 +187,7 @@ export function AdvancedFilterModal({ isOpen, onClose, onApply, options }: Advan
                     type="date"
                     value={endDateFrom}
                     onChange={(e) => setEndDateFrom(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -199,7 +196,7 @@ export function AdvancedFilterModal({ isOpen, onClose, onApply, options }: Advan
                     type="date"
                     value={endDateTo}
                     onChange={(e) => setEndDateTo(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -208,8 +205,7 @@ export function AdvancedFilterModal({ isOpen, onClose, onApply, options }: Advan
 
           {/* Progress Range */}
           <div className="bg-gray-50 p-3 rounded-lg">
-            <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-purple-600" />
+            <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Progress Range (%)
             </h3>
             <div className="grid grid-cols-2 gap-2">
@@ -222,7 +218,7 @@ export function AdvancedFilterModal({ isOpen, onClose, onApply, options }: Advan
                   placeholder="0"
                   min="0"
                   max="100"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -234,7 +230,7 @@ export function AdvancedFilterModal({ isOpen, onClose, onApply, options }: Advan
                   placeholder="100"
                   min="0"
                   max="100"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -354,26 +350,25 @@ export function AdvancedFilterModal({ isOpen, onClose, onApply, options }: Advan
 
         {/* Footer */}
         <div className="bg-gray-50 px-3 py-2 flex items-center justify-between border-t border-gray-200">
-          <button
+          <Button
+            variant="outline"
             onClick={handleReset}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition"
           >
             Reset All
-          </button>
+          </Button>
           <div className="flex items-center gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleApply}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2"
             >
-              <Filter className="w-4 h-4" />
+              <Filter />
               Apply Filters
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -416,19 +411,19 @@ export function BulkUpdateModal({ isOpen, onClose, selectedProjects, onUpdate }:
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-purple-600 to-purple-700 p-3 flex items-center justify-between">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <CheckSquare className="w-6 h-6 text-white" />
+            <CheckSquare className="w-4 h-4 text-gray-900" />
             <div>
-              <h2 className="text-2xl font-bold text-white">Bulk Update Projects</h2>
-              <p className="text-purple-100 text-sm mt-1">{selectedProjects.length} projects selected</p>
+              <h2 className="text-base font-semibold text-gray-900">Bulk Update Projects</h2>
+              <p className="text-gray-600 text-sm mt-1">{selectedProjects.length} projects selected</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-purple-700 p-2 rounded-lg transition">
-            <X className="w-6 h-6" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-purple-700 p-2 rounded-lg transition">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -457,7 +452,7 @@ export function BulkUpdateModal({ isOpen, onClose, selectedProjects, onUpdate }:
             <select
               value={updateField}
               onChange={(e) => setUpdateField(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="status">Project Status</option>
               <option value="priority">Priority Level</option>
@@ -472,7 +467,7 @@ export function BulkUpdateModal({ isOpen, onClose, selectedProjects, onUpdate }:
               <select
                 value={newStatus}
                 onChange={(e) => setNewStatus(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Status</option>
                 <option value="Planning">Planning</option>
@@ -490,7 +485,7 @@ export function BulkUpdateModal({ isOpen, onClose, selectedProjects, onUpdate }:
               <select
                 value={newPriority}
                 onChange={(e) => setNewPriority(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Priority</option>
                 <option value="P1">P1 - High</option>
@@ -506,7 +501,7 @@ export function BulkUpdateModal({ isOpen, onClose, selectedProjects, onUpdate }:
               <select
                 value={newManager}
                 onChange={(e) => setNewManager(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Manager</option>
                 {employees.map((e) => <option key={e.id} value={e.name}>{e.name}</option>)}
@@ -524,14 +519,14 @@ export function BulkUpdateModal({ isOpen, onClose, selectedProjects, onUpdate }:
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Add any notes about this bulk update..."
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           {/* Warning */}
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
             <div className="flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-yellow-600 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-yellow-600 mt-0.5" />
               <div>
                 <p className="text-sm font-medium text-yellow-900">Important</p>
                 <p className="text-sm text-yellow-700 mt-1">
@@ -544,19 +539,18 @@ export function BulkUpdateModal({ isOpen, onClose, selectedProjects, onUpdate }:
 
         {/* Footer */}
         <div className="bg-gray-50 px-3 py-2 flex items-center justify-between border-t border-gray-200">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleUpdate}
-            className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition flex items-center gap-2"
           >
-            <Save className="w-4 h-4" />
+            <Save />
             Update {selectedProjects.length} Projects
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -605,19 +599,19 @@ export function CloneProjectModal({ isOpen, onClose, project, onClone }: ClonePr
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-green-600 to-green-700 p-3 flex items-center justify-between">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Copy className="w-6 h-6 text-white" />
+            <Copy className="w-4 h-4 text-gray-900" />
             <div>
-              <h2 className="text-2xl font-bold text-white">Clone Project</h2>
-              <p className="text-green-100 text-sm mt-1">Create a copy of {project?.projectNumber}</p>
+              <h2 className="text-base font-semibold text-gray-900">Clone Project</h2>
+              <p className="text-gray-600 text-sm mt-1">Create a copy of {project?.projectNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-green-700 p-2 rounded-lg transition">
-            <X className="w-6 h-6" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-green-700 p-2 rounded-lg transition">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -647,7 +641,7 @@ export function CloneProjectModal({ isOpen, onClose, project, onClone }: ClonePr
                 value={newProjectNumber}
                 onChange={(e) => setNewProjectNumber(e.target.value)}
                 placeholder="e.g., PRJ-2024-010"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               />
             </div>
@@ -661,7 +655,7 @@ export function CloneProjectModal({ isOpen, onClose, project, onClone }: ClonePr
                 value={newProjectName}
                 onChange={(e) => setNewProjectName(e.target.value)}
                 placeholder="e.g., New Commercial Kitchen Project"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               />
             </div>
@@ -669,7 +663,7 @@ export function CloneProjectModal({ isOpen, onClose, project, onClone }: ClonePr
 
           {/* Clone Options */}
           <div className="bg-gray-50 p-3 rounded-lg">
-            <h3 className="font-semibold text-gray-900 mb-3">What to Clone</h3>
+            <h3 className="font-semibold text-gray-900 mb-2">What to Clone</h3>
             <div className="space-y-3">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -775,7 +769,7 @@ export function CloneProjectModal({ isOpen, onClose, project, onClone }: ClonePr
                   type="date"
                   value={newStartDate}
                   onChange={(e) => setNewStartDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             )}
@@ -784,19 +778,18 @@ export function CloneProjectModal({ isOpen, onClose, project, onClone }: ClonePr
 
         {/* Footer */}
         <div className="bg-gray-50 px-3 py-2 flex items-center justify-between border-t border-gray-200">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleClone}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition flex items-center gap-2"
           >
-            <Copy className="w-4 h-4" />
+            <Copy />
             Clone Project
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -833,27 +826,27 @@ export function QuickViewModal({ isOpen, onClose, project }: QuickViewModalProps
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 p-3 flex items-center justify-between">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Eye className="w-6 h-6 text-white" />
+            <Eye className="w-4 h-4 text-gray-900" />
             <div>
-              <h2 className="text-2xl font-bold text-white">Project Quick View</h2>
-              <p className="text-indigo-100 text-sm mt-1">{project.projectNumber}</p>
+              <h2 className="text-base font-semibold text-gray-900">Project Quick View</h2>
+              <p className="text-gray-600 text-sm mt-1">{project.projectNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-indigo-700 p-2 rounded-lg transition">
-            <X className="w-6 h-6" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-indigo-700 p-2 rounded-lg transition">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-3">
+        <div className="flex-1 overflow-y-auto p-3 space-y-2">
           {/* Project Header */}
           <div>
-            <h3 className="text-2xl font-bold text-gray-900">{project.projectName}</h3>
+            <h3 className="text-sm font-semibold text-gray-900">{project.projectName}</h3>
             <div className="flex items-center gap-2 mt-2">
               <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded">{project.projectType}</span>
               <span className={`px-2 py-1 text-xs rounded ${
@@ -876,29 +869,29 @@ export function QuickViewModal({ isOpen, onClose, project }: QuickViewModalProps
 
           {/* Key Metrics */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-            <div className="bg-blue-50 p-3 rounded-lg">
-              <p className="text-sm text-blue-600 mb-1">Progress</p>
-              <p className="text-2xl font-bold text-blue-900">{project.progress}%</p>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-sm text-gray-600 mb-1">Progress</p>
+              <p className="text-xl font-semibold text-gray-900">{project.progress}%</p>
             </div>
-            <div className="bg-green-50 p-3 rounded-lg">
-              <p className="text-sm text-green-600 mb-1">Budget</p>
-              <p className="text-xl font-bold text-green-900">{formatCurrency(project.budget)}</p>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-sm text-gray-600 mb-1">Budget</p>
+              <p className="text-xl font-semibold text-gray-900">{formatCurrency(project.budget)}</p>
             </div>
-            <div className="bg-purple-50 p-3 rounded-lg">
-              <p className="text-sm text-purple-600 mb-1">Actual Cost</p>
-              <p className="text-xl font-bold text-purple-900">{formatCurrency(project.actualCost)}</p>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-sm text-gray-600 mb-1">Actual Cost</p>
+              <p className="text-xl font-semibold text-gray-900">{formatCurrency(project.actualCost)}</p>
             </div>
-            <div className="bg-orange-50 p-3 rounded-lg">
-              <p className="text-sm text-orange-600 mb-1">Team Size</p>
-              <p className="text-2xl font-bold text-orange-900">{project.team}</p>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-sm text-gray-600 mb-1">Team Size</p>
+              <p className="text-xl font-semibold text-gray-900">{project.team}</p>
             </div>
           </div>
 
           {/* Project Details */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <div className="space-y-2">
               <div className="flex items-center gap-3">
-                <Building2 className="w-5 h-5 text-gray-400" />
+                <Building2 className="w-4 h-4 text-gray-400" />
                 <div>
                   <p className="text-sm text-gray-600">Customer</p>
                   <p className="font-medium text-gray-900">{project.customer}</p>
@@ -906,7 +899,7 @@ export function QuickViewModal({ isOpen, onClose, project }: QuickViewModalProps
               </div>
 
               <div className="flex items-center gap-3">
-                <MapPin className="w-5 h-5 text-gray-400" />
+                <MapPin className="w-4 h-4 text-gray-400" />
                 <div>
                   <p className="text-sm text-gray-600">Location</p>
                   <p className="font-medium text-gray-900">{project.location}</p>
@@ -914,7 +907,7 @@ export function QuickViewModal({ isOpen, onClose, project }: QuickViewModalProps
               </div>
 
               <div className="flex items-center gap-3">
-                <Users className="w-5 h-5 text-gray-400" />
+                <Users className="w-4 h-4 text-gray-400" />
                 <div>
                   <p className="text-sm text-gray-600">Project Manager</p>
                   <p className="font-medium text-gray-900">{project.projectManager}</p>
@@ -924,7 +917,7 @@ export function QuickViewModal({ isOpen, onClose, project }: QuickViewModalProps
 
             <div className="space-y-2">
               <div className="flex items-center gap-3">
-                <Calendar className="w-5 h-5 text-gray-400" />
+                <Calendar className="w-4 h-4 text-gray-400" />
                 <div>
                   <p className="text-sm text-gray-600">Start Date</p>
                   <p className="font-medium text-gray-900">{formatDate(project.startDate)}</p>
@@ -932,7 +925,7 @@ export function QuickViewModal({ isOpen, onClose, project }: QuickViewModalProps
               </div>
 
               <div className="flex items-center gap-3">
-                <Calendar className="w-5 h-5 text-gray-400" />
+                <Calendar className="w-4 h-4 text-gray-400" />
                 <div>
                   <p className="text-sm text-gray-600">End Date</p>
                   <p className="font-medium text-gray-900">{formatDate(project.endDate)}</p>
@@ -940,7 +933,7 @@ export function QuickViewModal({ isOpen, onClose, project }: QuickViewModalProps
               </div>
 
               <div className="flex items-center gap-3">
-                <Clock className="w-5 h-5 text-gray-400" />
+                <Clock className="w-4 h-4 text-gray-400" />
                 <div>
                   <p className="text-sm text-gray-600">Current Phase</p>
                   <p className="font-medium text-gray-900">{project.phase}</p>
@@ -951,7 +944,7 @@ export function QuickViewModal({ isOpen, onClose, project }: QuickViewModalProps
 
           {/* Deliverables Progress */}
           <div className="bg-gray-50 p-3 rounded-lg">
-            <h4 className="font-semibold text-gray-900 mb-3">Deliverables</h4>
+            <h4 className="font-semibold text-gray-900 mb-2">Deliverables</h4>
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm text-gray-600">
                 {project.completedDeliverables} of {project.deliverables} completed
@@ -970,7 +963,7 @@ export function QuickViewModal({ isOpen, onClose, project }: QuickViewModalProps
 
           {/* Budget Status */}
           <div className="bg-gray-50 p-3 rounded-lg">
-            <h4 className="font-semibold text-gray-900 mb-3">Budget Status</h4>
+            <h4 className="font-semibold text-gray-900 mb-2">Budget Status</h4>
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600">Budget:</span>
@@ -1002,17 +995,17 @@ export function QuickViewModal({ isOpen, onClose, project }: QuickViewModalProps
 
         {/* Footer */}
         <div className="bg-gray-50 px-3 py-2 flex items-center justify-between border-t border-gray-200">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition"
           >
             Close
-          </button>
+          </Button>
           <a
             href={`/project-management/view/${project.id}`}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition flex items-center gap-2"
+            className={buttonVariants()}
           >
-            <FileText className="w-4 h-4" />
+            <FileText />
             View Full Details
           </a>
         </div>
@@ -1054,19 +1047,19 @@ export function AssignManagerModal({ isOpen, onClose, project, onAssign }: Assig
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-orange-600 to-orange-700 p-3 flex items-center justify-between">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <UserPlus className="w-6 h-6 text-white" />
+            <UserPlus className="w-4 h-4 text-gray-900" />
             <div>
-              <h2 className="text-2xl font-bold text-white">Assign Project Manager</h2>
-              <p className="text-orange-100 text-sm mt-1">{project?.projectNumber} - {project?.projectName}</p>
+              <h2 className="text-base font-semibold text-gray-900">Assign Project Manager</h2>
+              <p className="text-gray-600 text-sm mt-1">{project?.projectNumber} - {project?.projectName}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-orange-700 p-2 rounded-lg transition">
-            <X className="w-6 h-6" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-orange-700 p-2 rounded-lg transition">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -1123,7 +1116,7 @@ export function AssignManagerModal({ isOpen, onClose, project, onAssign }: Assig
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Add any notes about this assignment..."
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -1153,20 +1146,19 @@ export function AssignManagerModal({ isOpen, onClose, project, onAssign }: Assig
 
         {/* Footer */}
         <div className="bg-gray-50 px-3 py-2 flex items-center justify-between border-t border-gray-200">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleAssign}
             disabled={!selectedManager}
-            className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <UserPlus className="w-4 h-4" />
+            <UserPlus />
             Assign Manager
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1230,21 +1222,21 @@ export function ExportProjectsModal({ isOpen, onClose, selectedProjects, onExpor
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-teal-600 to-teal-700 p-3 flex items-center justify-between">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Download className="w-6 h-6 text-white" />
+            <Download className="w-4 h-4 text-gray-900" />
             <div>
-              <h2 className="text-2xl font-bold text-white">Export Projects</h2>
-              <p className="text-teal-100 text-sm mt-1">
+              <h2 className="text-base font-semibold text-gray-900">Export Projects</h2>
+              <p className="text-gray-600 text-sm mt-1">
                 {selectedProjects.length} project{selectedProjects.length !== 1 ? 's' : ''} selected
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-teal-700 p-2 rounded-lg transition">
-            <X className="w-6 h-6" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-teal-700 p-2 rounded-lg transition">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -1265,7 +1257,7 @@ export function ExportProjectsModal({ isOpen, onClose, selectedProjects, onExpor
                   onChange={(e) => setExportFormat(e.target.value)}
                   className="sr-only"
                 />
-                <FileText className="w-8 h-8 text-green-600 mb-2" />
+                <FileText className="w-5 h-5 text-green-600 mb-2" />
                 <span className="font-medium text-gray-900">Excel</span>
                 <span className="text-xs text-gray-600">.xlsx</span>
               </label>
@@ -1281,7 +1273,7 @@ export function ExportProjectsModal({ isOpen, onClose, selectedProjects, onExpor
                   onChange={(e) => setExportFormat(e.target.value)}
                   className="sr-only"
                 />
-                <FileText className="w-8 h-8 text-red-600 mb-2" />
+                <FileText className="w-5 h-5 text-red-600 mb-2" />
                 <span className="font-medium text-gray-900">PDF</span>
                 <span className="text-xs text-gray-600">.pdf</span>
               </label>
@@ -1297,7 +1289,7 @@ export function ExportProjectsModal({ isOpen, onClose, selectedProjects, onExpor
                   onChange={(e) => setExportFormat(e.target.value)}
                   className="sr-only"
                 />
-                <FileText className="w-8 h-8 text-blue-600 mb-2" />
+                <FileText className="w-5 h-5 text-blue-600 mb-2" />
                 <span className="font-medium text-gray-900">CSV</span>
                 <span className="text-xs text-gray-600">.csv</span>
               </label>
@@ -1376,7 +1368,7 @@ export function ExportProjectsModal({ isOpen, onClose, selectedProjects, onExpor
                       type="date"
                       value={customStartDate}
                       onChange={(e) => setCustomStartDate(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div>
@@ -1385,7 +1377,7 @@ export function ExportProjectsModal({ isOpen, onClose, selectedProjects, onExpor
                       type="date"
                       value={customEndDate}
                       onChange={(e) => setCustomEndDate(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -1397,7 +1389,7 @@ export function ExportProjectsModal({ isOpen, onClose, selectedProjects, onExpor
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <h4 className="font-semibold text-blue-900 mb-2">Export Summary</h4>
             <div className="space-y-1 text-sm text-blue-800">
-              <p>Format: <span className="font-medium uppercase">{exportFormat}</span></p>
+              <p>Format: <span className="font-medium capitalize">{exportFormat}</span></p>
               <p>Projects: <span className="font-medium">{selectedProjects.length}</span></p>
               <p>Fields: <span className="font-medium">{includeFields.length} selected</span></p>
             </div>
@@ -1406,20 +1398,19 @@ export function ExportProjectsModal({ isOpen, onClose, selectedProjects, onExpor
 
         {/* Footer */}
         <div className="bg-gray-50 px-3 py-2 flex items-center justify-between border-t border-gray-200">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleExport}
             disabled={includeFields.length === 0}
-            className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             Export Projects
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1461,19 +1452,19 @@ export function ArchiveProjectModal({ isOpen, onClose, project, onArchive }: Arc
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-gray-600 to-gray-700 p-3 flex items-center justify-between">
+        <div className="bg-gray-600 p-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Archive className="w-6 h-6 text-white" />
+            <Archive className="w-4 h-4 text-white" />
             <div>
-              <h2 className="text-2xl font-bold text-white">Archive Project</h2>
+              <h2 className="text-base font-semibold text-white">Archive Project</h2>
               <p className="text-gray-200 text-sm mt-1">{project?.projectNumber}</p>
             </div>
           </div>
           <button onClick={onClose} className="text-white hover:bg-gray-700 p-2 rounded-lg transition">
-            <X className="w-6 h-6" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -1523,7 +1514,7 @@ export function ArchiveProjectModal({ isOpen, onClose, project, onArchive }: Arc
                 onChange={(e) => setArchiveReason(e.target.value)}
                 placeholder="Enter the reason for archiving this project..."
                 rows={3}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               />
             </div>
@@ -1531,7 +1522,7 @@ export function ArchiveProjectModal({ isOpen, onClose, project, onArchive }: Arc
 
           {/* Data Preservation */}
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-            <h4 className="font-semibold text-yellow-900 mb-3">Data Preservation</h4>
+            <h4 className="font-semibold text-yellow-900 mb-2">Data Preservation</h4>
             <div className="space-y-3">
               <label className="flex items-start gap-2 cursor-pointer">
                 <input
@@ -1577,7 +1568,7 @@ export function ArchiveProjectModal({ isOpen, onClose, project, onArchive }: Arc
           {/* Impact Warning */}
           <div className="bg-red-50 border border-red-200 rounded-lg p-3">
             <div className="flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-red-600 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-red-600 mt-0.5" />
               <div>
                 <p className="text-sm font-medium text-red-900">Archive Impact</p>
                 <ul className="text-sm text-red-700 mt-2 space-y-1 ml-4 list-disc">
@@ -1608,20 +1599,20 @@ export function ArchiveProjectModal({ isOpen, onClose, project, onArchive }: Arc
 
         {/* Footer */}
         <div className="bg-gray-50 px-3 py-2 flex items-center justify-between border-t border-gray-200">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={handleArchive}
             disabled={!reason || (reason === 'Other (specify below)' && !archiveReason) || !confirmArchive}
-            className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Archive className="w-4 h-4" />
+            <Archive />
             Archive Project
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1675,23 +1666,23 @@ export function ProjectTimelineModal({ isOpen, onClose, project }: ProjectTimeli
     ])
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-5xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Calendar className="w-6 h-6 text-white" />
+            <Calendar className="w-4 h-4 text-gray-900" />
             <div>
-              <h2 className="text-2xl font-bold text-white">Project Timeline</h2>
-              <p className="text-indigo-100 text-sm mt-1">
+              <h2 className="text-base font-semibold text-gray-900">Project Timeline</h2>
+              <p className="text-gray-600 text-sm mt-1">
                 {project?.projectNumber} · {fmt(project?.startDate)} – {fmt(project?.endDate)}
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-indigo-700 p-2 rounded-lg transition">
-            <X className="w-6 h-6" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-indigo-700 p-2 rounded-lg transition">
+            <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto p-3 space-y-3">
+        <div className="flex-1 overflow-y-auto p-3 space-y-2">
           {error && <p className="text-sm text-red-600">{error}</p>}
           <div>
             <h3 className="font-semibold text-gray-900 mb-2">Tasks ({tasks.length})</h3>
@@ -1726,17 +1717,17 @@ export function ProjectTimelineModal({ isOpen, onClose, project }: ProjectTimeli
           </div>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex items-center justify-between border-t border-gray-200">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">Close</button>
+          <Button variant="outline" onClick={onClose}>Close</Button>
           <div className="flex items-center gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={exportTimeline}
               disabled={tasks.length + milestones.length === 0}
-              className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition flex items-center gap-2 disabled:opacity-50"
             >
-              <Download className="w-4 h-4" />
+              <Download />
               Export Timeline
-            </button>
-            <a href={`/project-management/gantt/${project?.id}`} className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">
+            </Button>
+            <a href={`/project-management/gantt/${project?.id}`} className={buttonVariants()}>
               Open Gantt
             </a>
           </div>
@@ -1809,18 +1800,18 @@ export function TeamMembersModal({ isOpen, onClose, project, onUpdateTeam }: Tea
   const dirty = Object.keys(edits).length > 0
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="bg-gradient-to-r from-purple-600 to-purple-700 p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-5xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Users className="w-6 h-6 text-white" />
+            <Users className="w-4 h-4 text-gray-900" />
             <div>
-              <h2 className="text-2xl font-bold text-white">Team Members</h2>
-              <p className="text-purple-100 text-sm mt-1">{project?.projectNumber} - {members.length} members</p>
+              <h2 className="text-base font-semibold text-gray-900">Team Members</h2>
+              <p className="text-gray-600 text-sm mt-1">{project?.projectNumber} - {members.length} members</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-purple-700 p-2 rounded-lg transition">
-            <X className="w-6 h-6" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-purple-700 p-2 rounded-lg transition">
+            <X className="w-4 h-4" />
           </button>
         </div>
         <div className="bg-gray-50 px-3 py-2 border-b border-gray-200 flex items-center gap-3">
@@ -1829,15 +1820,14 @@ export function TeamMembersModal({ isOpen, onClose, project, onUpdateTeam }: Tea
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search team members..."
-            className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+            className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
           />
-          <button
+          <Button
             onClick={() => setShowAddMember(!showAddMember)}
-            className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition flex items-center gap-2"
           >
-            <UserPlus className="w-4 h-4" />
+            <UserPlus />
             Add Member
-          </button>
+          </Button>
         </div>
         <div className="flex-1 overflow-y-auto p-3 space-y-3">
           {error && <p className="text-sm text-red-600">{error}</p>}
@@ -1845,12 +1835,12 @@ export function TeamMembersModal({ isOpen, onClose, project, onUpdateTeam }: Tea
             <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 space-y-2">
               <div className="flex items-center gap-2 text-sm">
                 <span className="font-semibold text-purple-900">Add as</span>
-                <select value={newRole} onChange={(e) => setNewRole(e.target.value)} className="px-2 py-1 border rounded">
+                <select value={newRole} onChange={(e) => setNewRole(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                   {TEAM_ROLES.map((r) => <option key={r}>{r}</option>)}
                 </select>
                 <span>at</span>
                 <input type="number" min={5} max={100} step={5} value={newAllocation}
-                  onChange={(e) => setNewAllocation(Number(e.target.value))} className="w-20 px-2 py-1 border rounded" />
+                  onChange={(e) => setNewAllocation(Number(e.target.value))} className="h-8 w-20 rounded border border-gray-300 px-2 text-sm" />
                 <span>%</span>
               </div>
               {available.length === 0 && <p className="text-sm text-gray-600">No more employees to add.</p>}
@@ -1861,13 +1851,13 @@ export function TeamMembersModal({ isOpen, onClose, project, onUpdateTeam }: Tea
                       <p className="font-medium text-gray-900">{e.name}</p>
                       <p className="text-xs text-gray-600">{e.designation || ''} {e.email ? `· ${e.email}` : ''}</p>
                     </div>
-                    <button
+                    <Button
+                      size="sm"
                       onClick={() => run(() => projectPortfolioService.addMember(project.id, e.id, newRole, newAllocation))}
                       disabled={busy}
-                      className="px-3 py-1.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition text-sm"
                     >
                       Add to Team
-                    </button>
+                    </Button>
                   </div>
                 ))}
               </div>
@@ -1888,7 +1878,7 @@ export function TeamMembersModal({ isOpen, onClose, project, onUpdateTeam }: Tea
                 <select
                   value={edit.role ?? m.role ?? ''}
                   onChange={(e) => setEdits({ ...edits, [m.id]: { ...edit, role: e.target.value } })}
-                  className="px-2 py-1 border rounded text-sm"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   {[m.role, ...TEAM_ROLES].filter((r, i, a) => r && a.indexOf(r) === i).map((r) => <option key={r}>{r}</option>)}
                 </select>
@@ -1896,25 +1886,28 @@ export function TeamMembersModal({ isOpen, onClose, project, onUpdateTeam }: Tea
                   type="number" min={0} max={100} step={5}
                   value={edit.allocationPercentage ?? m.allocationPercentage}
                   onChange={(e) => setEdits({ ...edits, [m.id]: { ...edit, allocationPercentage: Number(e.target.value) } })}
-                  className="w-20 px-2 py-1 border rounded text-sm"
+                  className="h-8 w-20 rounded border border-gray-300 px-2 text-sm"
                   title="Allocation %"
                 />
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => run(() => projectPortfolioService.removeMember(m.id))}
                   disabled={busy}
-                  className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition"
+                  className="text-red-700"
                   title="Remove from team"
                 >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                  <Trash2 />
+                </Button>
               </div>
             )
           })}
         </div>
         <div className="bg-gray-50 px-3 py-2 flex items-center justify-between border-t border-gray-200">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">Close</button>
+          <Button variant="outline" onClick={onClose}>Close</Button>
           <div className="flex items-center gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={() =>
                 exportToCsv(`team-${project?.projectNumber || project?.id}`, members.map((m) => ({
                   name: nameOf(m.userId), email: emailOf(m.userId), role: m.role, allocation: m.allocationPercentage,
@@ -1922,18 +1915,16 @@ export function TeamMembersModal({ isOpen, onClose, project, onUpdateTeam }: Tea
                 })))
               }
               disabled={members.length === 0}
-              className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition flex items-center gap-2 disabled:opacity-50"
             >
-              <Download className="w-4 h-4" />
+              <Download />
               Export Team List
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => run(() => Promise.all(Object.entries(edits).map(([id, d]) => projectPortfolioService.updateMember(id, d))))}
               disabled={busy || !dirty}
-              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition disabled:opacity-50"
             >
               {busy ? 'Saving…' : 'Save Changes'}
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -1954,11 +1945,11 @@ interface QuickNotesModalProps {
 }
 
 const NOTE_CATEGORIES = [
-  { value: 'General', icon: '📝' },
-  { value: 'Client Communication', icon: '👥' },
+  { value: 'General', icon: '' },
+  { value: 'Client Communication', icon: '' },
   { value: 'Technical', icon: '⚙️' },
-  { value: 'Financial', icon: '💰' },
-  { value: 'Logistics', icon: '🚚' },
+  { value: 'Financial', icon: '' },
+  { value: 'Logistics', icon: '' },
   { value: 'Risk/Issue', icon: '⚠️' },
 ]
 
@@ -1996,18 +1987,18 @@ export function QuickNotesModal({ isOpen, onClose, project, onSaveNote, onDelete
     .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || (b.at ?? '').localeCompare(a.at ?? ''))
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="bg-gradient-to-r from-yellow-500 to-yellow-600 p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <StickyNote className="w-6 h-6 text-white" />
+            <StickyNote className="w-4 h-4 text-gray-900" />
             <div>
-              <h2 className="text-2xl font-bold text-white">Quick Notes</h2>
-              <p className="text-yellow-100 text-sm mt-1">{project?.projectNumber} - {notes.length} notes</p>
+              <h2 className="text-base font-semibold text-gray-900">Quick Notes</h2>
+              <p className="text-gray-600 text-sm mt-1">{project?.projectNumber} - {notes.length} notes</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-yellow-600 p-2 rounded-lg transition">
-            <X className="w-6 h-6" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-yellow-600 p-2 rounded-lg transition">
+            <X className="w-4 h-4" />
           </button>
         </div>
         <div className="flex-1 overflow-y-auto p-3 space-y-3">
@@ -2017,16 +2008,16 @@ export function QuickNotesModal({ isOpen, onClose, project, onSaveNote, onDelete
               onChange={(e) => setNoteText(e.target.value)}
               rows={3}
               placeholder="Write a note..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
             <div className="flex items-center gap-3 text-sm">
-              <select value={noteCategory} onChange={(e) => setNoteCategory(e.target.value)} className="px-2 py-1 border rounded">
+              <select value={noteCategory} onChange={(e) => setNoteCategory(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                 {NOTE_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.icon} {c.value}</option>)}
               </select>
               <label className="flex items-center gap-1">
                 <input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} /> Pin
               </label>
-              <button
+              <Button
                 onClick={() =>
                   run(async () => {
                     const next = await onSaveNote({ text: noteText, category: noteCategory, pinned })
@@ -2036,17 +2027,17 @@ export function QuickNotesModal({ isOpen, onClose, project, onSaveNote, onDelete
                   })
                 }
                 disabled={busy || !noteText.trim()}
-                className="ml-auto px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition flex items-center gap-2 disabled:opacity-50"
+                className="ml-auto"
               >
-                <Save className="w-4 h-4" />
+                <Save />
                 Save Note
-              </button>
+              </Button>
             </div>
           </div>
           {error && <p className="text-sm text-red-600">{error}</p>}
           <div className="flex items-center gap-2 text-sm">
             <span className="text-gray-600">Show</span>
-            <select value={filter} onChange={(e) => setFilter(e.target.value)} className="px-2 py-1 border rounded">
+            <select value={filter} onChange={(e) => setFilter(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
               <option value="all">All categories</option>
               {NOTE_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.value}</option>)}
             </select>
@@ -2057,14 +2048,16 @@ export function QuickNotesModal({ isOpen, onClose, project, onSaveNote, onDelete
               <div className="flex items-start justify-between gap-2">
                 <p className="text-sm text-gray-800 whitespace-pre-line">{n.text}</p>
                 {onDeleteNote && (
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={() => run(() => onDeleteNote(n.id))}
                     disabled={busy}
-                    className="p-1 text-red-600 hover:bg-red-50 rounded"
+                    className="text-red-700"
                     title="Delete note"
                   >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                    <Trash2 />
+                  </Button>
                 )}
               </div>
               <p className="text-xs text-gray-500 mt-1">
@@ -2074,15 +2067,15 @@ export function QuickNotesModal({ isOpen, onClose, project, onSaveNote, onDelete
           ))}
         </div>
         <div className="bg-gray-50 px-3 py-2 flex items-center justify-between border-t border-gray-200">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">Close</button>
-          <button
+          <Button variant="outline" onClick={onClose}>Close</Button>
+          <Button
+            variant="outline"
             onClick={() => exportToCsv(`notes-${project?.projectNumber || project?.id}`, notes.map(({ id, ...n }) => n))}
             disabled={notes.length === 0}
-            className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition flex items-center gap-2 disabled:opacity-50"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             Export Notes
-          </button>
+          </Button>
         </div>
       </div>
     </div>

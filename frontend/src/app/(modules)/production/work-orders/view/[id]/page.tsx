@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText, timeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -20,20 +22,14 @@ import {
   TrendingUp,
   AlertCircle,
   FileText,
-  Settings,
-  Users,
-  Calendar,
-  Factory,
   Wrench,
   Activity,
   BarChart3,
   PieChart,
   Target,
   Zap,
-  ShoppingCart,
   User,
   MapPin,
-  IndianRupee,
   Hash,
   FileCheck,
   Download,
@@ -572,62 +568,59 @@ export default function ViewWorkOrderPage() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {loading && (
-        <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           Loading work order…
         </div>
       )}
       {error && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {error}
         </div>
       )}
       {actionError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {actionError}
         </div>
       )}
       {actionNotice && (
-        <div className="mb-3 rounded-lg border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-700">
+        <div className="mb-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
           {actionNotice}
         </div>
       )}
       {actionBusy && (
-        <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           {actionBusy === 'duplicate' ? 'Duplicating work order…' : 'Archiving work order…'}
         </div>
       )}
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={() => router.push('/production/work-orders')}
           className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" />
           <span className="font-medium">Back to Work Orders</span>
         </button>
 
         {/* Work Order Header Card */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <div className="flex items-start justify-between mb-3">
-            <div className="flex items-start space-x-4">
-              <div className="h-16 w-16 bg-gradient-to-br from-orange-500 to-red-600 rounded-full flex items-center justify-center">
-                <Factory className="h-8 w-8 text-white" />
-              </div>
+          <div className="flex items-start justify-between mb-2">
+            <div className="flex items-start space-x-3">
               <div>
                 <div className="flex items-center space-x-3 mb-2">
-                  <h1 className="text-3xl font-bold text-gray-900">{workOrder.woNumber}</h1>
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full border ${statusColors[workOrder.status]}`}>
+                  <h1 className="text-xl font-semibold text-gray-900">{workOrder.woNumber}</h1>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded border ${statusColors[workOrder.status]}`}>
                     {(workOrder.status ?? '').replace('_', ' ').toUpperCase()}
                   </span>
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full ${priorityColors[workOrder.priority]}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${priorityColors[workOrder.priority]}`}>
                     {workOrder.priority} Priority
                   </span>
                 </div>
-                <h2 className="text-xl font-semibold text-gray-900 mb-1">{workOrder.productName}</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-1">{workOrder.productName}</h2>
                 <p className="text-sm text-gray-600">{workOrder.productDescription}</p>
-                <div className="flex items-center space-x-4 mt-3">
+                <div className="flex items-center space-x-3 mt-3">
                   <span className="text-sm text-gray-600">
                     <span className="font-medium">Product Code:</span> {workOrder.productCode}
                   </span>
@@ -642,20 +635,18 @@ export default function ViewWorkOrderPage() {
             </div>
 
             <div className="flex items-center space-x-2">
-              <button
+              <Button
                 onClick={() => router.push(`/production/work-orders/edit/${workOrderId}`)}
-                className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
-                <Edit className="h-4 w-4" />
+                <Edit />
                 <span>Edit</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleRecordProgress}
-                className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
               >
-                <PlayCircle className="h-4 w-4" />
+                <PlayCircle />
                 <span>Record Progress</span>
-              </button>
+              </Button>
               {row && (
                 <WorkOrderActions
                   workOrder={row}
@@ -667,15 +658,15 @@ export default function ViewWorkOrderPage() {
                 />
               )}
               <div className="relative">
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => setShowMoreMenu(!showMoreMenu)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                 >
-                  <MoreVertical className="h-5 w-5 text-gray-600" />
+                  <MoreVertical />
                   <span className="text-gray-700">More</span>
-                </button>
+                </Button>
                 {showMoreMenu && (
-                  <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-10">
+                  <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-200 py-1 z-10">
                     <button
                       onClick={() => handleMoreAction('print')}
                       className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
@@ -719,40 +710,40 @@ export default function ViewWorkOrderPage() {
           </div>
 
           {/* Progress Tracker */}
-          <div className="mb-3">
+          <div className="mb-2">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-700">Production Progress</span>
-              <span className="text-sm font-bold text-gray-900">{workOrder.completionPercentage}%</span>
+              <span className="text-sm font-semibold text-gray-900">{workOrder.completionPercentage}%</span>
             </div>
             <div className="w-full bg-gray-200 rounded-full h-3">
               <div
-                className="bg-gradient-to-r from-green-500 to-green-600 h-3 rounded-full transition-all"
+                className="bg-green-600 h-3 rounded-full"
                 style={{ width: `${workOrder.completionPercentage}%` }}
               />
             </div>
           </div>
 
           {/* Status Flow */}
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center justify-between mb-2">
             <div className="flex items-center space-x-2">
-              <div className="h-10 w-10 bg-green-500 rounded-full flex items-center justify-center">
-                <CheckCircle2 className="h-5 w-5 text-white" />
+              <div className="flex-shrink-0 text-gray-400">
+                <CheckCircle2 className="h-4 w-4" />
               </div>
               <span className="text-xs font-medium text-gray-900">Draft</span>
             </div>
             <div className="h-1 flex-1 bg-green-500 mx-2"></div>
 
             <div className="flex items-center space-x-2">
-              <div className="h-10 w-10 bg-green-500 rounded-full flex items-center justify-center">
-                <CheckCircle2 className="h-5 w-5 text-white" />
+              <div className="flex-shrink-0 text-gray-400">
+                <CheckCircle2 className="h-4 w-4" />
               </div>
               <span className="text-xs font-medium text-gray-900">Released</span>
             </div>
             <div className="h-1 flex-1 bg-green-500 mx-2"></div>
 
             <div className="flex items-center space-x-2">
-              <div className="h-10 w-10 bg-green-500 rounded-full flex items-center justify-center">
-                <CheckCircle2 className="h-5 w-5 text-white" />
+              <div className="flex-shrink-0 text-gray-400">
+                <CheckCircle2 className="h-4 w-4" />
               </div>
               <span className="text-xs font-medium text-gray-900">Material Issued</span>
             </div>
@@ -760,31 +751,31 @@ export default function ViewWorkOrderPage() {
 
             <div className="flex items-center space-x-2">
               <div className="h-10 w-10 bg-yellow-500 rounded-full flex items-center justify-center animate-pulse">
-                <Activity className="h-5 w-5 text-white" />
+                <Activity className="h-4 w-4 text-white" />
               </div>
               <span className="text-xs font-medium text-yellow-700">In Progress</span>
             </div>
             <div className="h-1 flex-1 bg-gray-300 mx-2"></div>
 
             <div className="flex items-center space-x-2">
-              <div className="h-10 w-10 bg-gray-300 rounded-full flex items-center justify-center">
-                <CheckCircle className="h-5 w-5 text-gray-500" />
+              <div className="flex-shrink-0 text-gray-400">
+                <CheckCircle className="h-4 w-4" />
               </div>
               <span className="text-xs font-medium text-gray-500">QC</span>
             </div>
             <div className="h-1 flex-1 bg-gray-300 mx-2"></div>
 
             <div className="flex items-center space-x-2">
-              <div className="h-10 w-10 bg-gray-300 rounded-full flex items-center justify-center">
-                <CheckCircle className="h-5 w-5 text-gray-500" />
+              <div className="flex-shrink-0 text-gray-400">
+                <CheckCircle className="h-4 w-4" />
               </div>
               <span className="text-xs font-medium text-gray-500">Completed</span>
             </div>
             <div className="h-1 flex-1 bg-gray-300 mx-2"></div>
 
             <div className="flex items-center space-x-2">
-              <div className="h-10 w-10 bg-gray-300 rounded-full flex items-center justify-center">
-                <StopCircle className="h-5 w-5 text-gray-500" />
+              <div className="flex-shrink-0 text-gray-400">
+                <StopCircle className="h-4 w-4" />
               </div>
               <span className="text-xs font-medium text-gray-500">Closed</span>
             </div>
@@ -792,48 +783,48 @@ export default function ViewWorkOrderPage() {
 
           {/* Quick Stats */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center space-x-2 mb-2">
-                <Target className="h-5 w-5 text-blue-600" />
-                <p className="text-xs font-medium text-blue-600 uppercase">Planned Qty</p>
+                <Target className="h-4 w-4 text-gray-400" />
+                <p className="text-xs font-medium text-gray-600">Planned Qty</p>
               </div>
-              <p className="text-2xl font-bold text-blue-900">{workOrder.plannedQty} {workOrder.uom}</p>
+              <p className="text-xl font-semibold text-gray-900">{workOrder.plannedQty} {workOrder.uom}</p>
             </div>
 
-            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center space-x-2 mb-2">
-                <CheckCircle className="h-5 w-5 text-green-600" />
-                <p className="text-xs font-medium text-green-600 uppercase">Completed Qty</p>
+                <CheckCircle className="h-4 w-4 text-gray-400" />
+                <p className="text-xs font-medium text-gray-600">Completed Qty</p>
               </div>
-              <p className="text-2xl font-bold text-green-900">{workOrder.completedQty} {workOrder.uom}</p>
-              <p className="text-xs text-green-600 mt-1">Rejected: {workOrder.rejectedQty}, Rework: {workOrder.reworkQty}</p>
+              <p className="text-xl font-semibold text-gray-900">{workOrder.completedQty} {workOrder.uom}</p>
+              <p className="text-xs text-gray-600 mt-1">Rejected: {workOrder.rejectedQty}, Rework: {workOrder.reworkQty}</p>
             </div>
 
-            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center space-x-2 mb-2">
-                <PieChart className="h-5 w-5 text-purple-600" />
-                <p className="text-xs font-medium text-purple-600 uppercase">Completion %</p>
+                <PieChart className="h-4 w-4 text-gray-400" />
+                <p className="text-xs font-medium text-gray-600">Completion %</p>
               </div>
-              <p className="text-2xl font-bold text-purple-900">{workOrder.completionPercentage}%</p>
-              <p className="text-xs text-purple-600 mt-1">{workOrder.plannedQty - workOrder.completedQty} {workOrder.uom} remaining</p>
+              <p className="text-xl font-semibold text-gray-900">{workOrder.completionPercentage}%</p>
+              <p className="text-xs text-gray-600 mt-1">{workOrder.plannedQty - workOrder.completedQty} {workOrder.uom} remaining</p>
             </div>
 
-            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center space-x-2 mb-2">
-                <Clock className="h-5 w-5 text-orange-600" />
-                <p className="text-xs font-medium text-orange-600 uppercase">Duration</p>
+                <Clock className="h-4 w-4 text-gray-400" />
+                <p className="text-xs font-medium text-gray-600">Duration</p>
               </div>
-              <p className="text-2xl font-bold text-orange-900">{workOrder.actualDuration} days</p>
-              <p className="text-xs text-orange-600 mt-1">Planned: {workOrder.plannedDuration} days</p>
+              <p className="text-xl font-semibold text-gray-900">{workOrder.actualDuration} days</p>
+              <p className="text-xs text-gray-600 mt-1">Planned: {workOrder.plannedDuration} days</p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="border-b border-gray-200 bg-white rounded-t-lg">
-          <nav className="flex space-x-8 px-6">
+          <nav className="flex space-x-3 px-3">
             {tabs.map((tab) => {
               const TabIcon = tab.icon;
               return (
@@ -846,7 +837,7 @@ export default function ViewWorkOrderPage() {
                       : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                   }`}
                 >
-                  <TabIcon className="h-5 w-5" />
+                  <TabIcon className="h-4 w-4" />
                   <span>{tab.name}</span>
                 </button>
               );
@@ -859,34 +850,33 @@ export default function ViewWorkOrderPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         {/* Overview Tab */}
         {activeTab === 'overview' && (
-          <div className="space-y-3">
-            <h2 className="text-2xl font-bold text-gray-900 mb-3">Work Order Overview</h2>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div className="space-y-2">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Work Order Overview</h2>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
               {/* Product Details */}
               <div className="border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <Package className="h-5 w-5 mr-2 text-orange-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Product Details
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div className="flex justify-between">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Product Code</p>
+                    <p className="text-xs font-medium text-gray-500">Product Code</p>
                     <p className="text-sm font-semibold text-gray-900">{workOrder.productCode}</p>
                   </div>
                   <div className="flex justify-between">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Product Name</p>
+                    <p className="text-xs font-medium text-gray-500">Product Name</p>
                     <p className="text-sm text-gray-900 text-right">{workOrder.productName}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Description</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Description</p>
                     <p className="text-sm text-gray-900">{workOrder.productDescription}</p>
                   </div>
                   <div className="flex justify-between">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Drawing Number</p>
+                    <p className="text-xs font-medium text-gray-500">Drawing Number</p>
                     <p className="text-sm font-semibold text-gray-900">{workOrder.drawingNumber}</p>
                   </div>
                   <div className="flex justify-between">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Revision</p>
+                    <p className="text-xs font-medium text-gray-500">Revision</p>
                     <span className="px-2 py-1 text-xs font-semibold rounded bg-blue-100 text-blue-700">{workOrder.revision}</span>
                   </div>
                 </div>
@@ -894,26 +884,25 @@ export default function ViewWorkOrderPage() {
 
               {/* Order Details */}
               <div className="border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <ShoppingCart className="h-5 w-5 mr-2 text-orange-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Order Details
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div className="flex justify-between">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Sales Order Reference</p>
+                    <p className="text-xs font-medium text-gray-500">Sales Order Reference</p>
                     <p className="text-sm font-semibold text-blue-600 hover:underline cursor-pointer">{workOrder.salesOrderRef}</p>
                   </div>
                   <div className="flex justify-between">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Customer Name</p>
+                    <p className="text-xs font-medium text-gray-500">Customer Name</p>
                     <p className="text-sm text-gray-900">{workOrder.customerName}</p>
                   </div>
                   <div className="flex justify-between">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Due Date</p>
+                    <p className="text-xs font-medium text-gray-500">Due Date</p>
                     <p className="text-sm font-semibold text-gray-900">{workOrder.dueDate}</p>
                   </div>
                   <div className="flex justify-between">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Priority</p>
-                    <span className={`px-3 py-1 text-xs font-semibold rounded-full ${priorityColors[workOrder.priority]}`}>
+                    <p className="text-xs font-medium text-gray-500">Priority</p>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${priorityColors[workOrder.priority]}`}>
                       {workOrder.priority}
                     </span>
                   </div>
@@ -922,21 +911,20 @@ export default function ViewWorkOrderPage() {
 
               {/* Planned Dates */}
               <div className="border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <Calendar className="h-5 w-5 mr-2 text-orange-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Planned Dates
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div className="flex justify-between">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Start Date</p>
+                    <p className="text-xs font-medium text-gray-500">Start Date</p>
                     <p className="text-sm text-gray-900">{workOrder.plannedStartDate}</p>
                   </div>
                   <div className="flex justify-between">
-                    <p className="text-xs font-medium text-gray-500 uppercase">End Date</p>
+                    <p className="text-xs font-medium text-gray-500">End Date</p>
                     <p className="text-sm text-gray-900">{workOrder.plannedEndDate}</p>
                   </div>
                   <div className="flex justify-between">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Duration</p>
+                    <p className="text-xs font-medium text-gray-500">Duration</p>
                     <p className="text-sm font-semibold text-gray-900">{workOrder.plannedDuration} days</p>
                   </div>
                 </div>
@@ -944,21 +932,20 @@ export default function ViewWorkOrderPage() {
 
               {/* Actual Dates */}
               <div className="border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <Clock className="h-5 w-5 mr-2 text-orange-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Actual Dates
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div className="flex justify-between">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Actual Start</p>
+                    <p className="text-xs font-medium text-gray-500">Actual Start</p>
                     <p className="text-sm text-gray-900">{workOrder.actualStartDate || 'Not started'}</p>
                   </div>
                   <div className="flex justify-between">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Actual End</p>
+                    <p className="text-xs font-medium text-gray-500">Actual End</p>
                     <p className="text-sm text-gray-900">{workOrder.actualEndDate || 'In progress'}</p>
                   </div>
                   <div className="flex justify-between">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Actual Duration</p>
+                    <p className="text-xs font-medium text-gray-500">Actual Duration</p>
                     <p className="text-sm font-semibold text-gray-900">{workOrder.actualDuration} days</p>
                   </div>
                 </div>
@@ -966,17 +953,16 @@ export default function ViewWorkOrderPage() {
 
               {/* Work Center */}
               <div className="border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <Factory className="h-5 w-5 mr-2 text-orange-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Work Centers
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div className="flex justify-between">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Primary Work Center</p>
+                    <p className="text-xs font-medium text-gray-500">Primary Work Center</p>
                     <p className="text-sm font-semibold text-gray-900">{workOrder.workCenter}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-2">Secondary Work Centers</p>
+                    <p className="text-xs font-medium text-gray-500 mb-2">Secondary Work Centers</p>
                     <div className="flex flex-wrap gap-2">
                       {(workOrder.secondaryWorkCenters ?? []).map((wc, index) => (
                         <span key={index} className="px-2 py-1 text-xs font-semibold rounded bg-blue-100 text-blue-700">
@@ -990,21 +976,20 @@ export default function ViewWorkOrderPage() {
 
               {/* Shift & Personnel */}
               <div className="border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <Users className="h-5 w-5 mr-2 text-orange-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Shift & Personnel
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div className="flex justify-between">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Shift</p>
+                    <p className="text-xs font-medium text-gray-500">Shift</p>
                     <p className="text-sm text-gray-900">{workOrder.shift}</p>
                   </div>
                   <div className="flex justify-between">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Supervisor</p>
+                    <p className="text-xs font-medium text-gray-500">Supervisor</p>
                     <p className="text-sm font-semibold text-gray-900">{workOrder.supervisor}</p>
                   </div>
                   <div className="flex justify-between">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Foreman</p>
+                    <p className="text-xs font-medium text-gray-500">Foreman</p>
                     <p className="text-sm font-semibold text-gray-900">{workOrder.foreman}</p>
                   </div>
                 </div>
@@ -1012,17 +997,16 @@ export default function ViewWorkOrderPage() {
 
               {/* BOM & Routing */}
               <div className="border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <FileText className="h-5 w-5 mr-2 text-orange-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   BOM & Routing
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div className="flex justify-between">
-                    <p className="text-xs font-medium text-gray-500 uppercase">BOM Reference</p>
+                    <p className="text-xs font-medium text-gray-500">BOM Reference</p>
                     <p className="text-sm font-semibold text-blue-600 hover:underline cursor-pointer">{workOrder.bomRef}</p>
                   </div>
                   <div className="flex justify-between">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Routing Reference</p>
+                    <p className="text-xs font-medium text-gray-500">Routing Reference</p>
                     <p className="text-sm font-semibold text-blue-600 hover:underline cursor-pointer">{workOrder.routingRef}</p>
                   </div>
                 </div>
@@ -1030,34 +1014,33 @@ export default function ViewWorkOrderPage() {
 
               {/* Cost Tracking */}
               <div className="border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <IndianRupee className="h-5 w-5 mr-2 text-orange-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Cost Tracking
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div className="flex justify-between">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Material Cost</p>
+                    <p className="text-xs font-medium text-gray-500">Material Cost</p>
                     <p className="text-sm text-gray-900">{formatCurrency(workOrder.materialCost)}</p>
                   </div>
                   <div className="flex justify-between">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Labor Cost</p>
+                    <p className="text-xs font-medium text-gray-500">Labor Cost</p>
                     <p className="text-sm text-gray-900">{formatCurrency(workOrder.laborCost)}</p>
                   </div>
                   <div className="flex justify-between">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Overhead Cost</p>
+                    <p className="text-xs font-medium text-gray-500">Overhead Cost</p>
                     <p className="text-sm text-gray-900">{formatCurrency(workOrder.overheadCost)}</p>
                   </div>
                   <div className="border-t border-gray-200 pt-2 flex justify-between">
-                    <p className="text-sm font-bold text-gray-900 uppercase">Total Cost</p>
-                    <p className="text-lg font-bold text-gray-900">{formatCurrency(workOrder.totalCost)}</p>
+                    <p className="text-sm font-semibold text-gray-900">Total Cost</p>
+                    <p className="text-base font-semibold text-gray-900">{formatCurrency(workOrder.totalCost)}</p>
                   </div>
                 </div>
               </div>
 
               {/* Special Instructions */}
               <div className="lg:col-span-2 border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <AlertCircle className="h-5 w-5 mr-2 text-yellow-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
+                  <AlertCircle className="h-4 w-4 mr-2 text-yellow-600" />
                   Special Instructions
                 </h3>
                 <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
@@ -1070,13 +1053,13 @@ export default function ViewWorkOrderPage() {
 
         {/* Materials & Operations Tab */}
         {activeTab === 'materials' && (
-          <div className="space-y-3">
-            <h2 className="text-2xl font-bold text-gray-900 mb-3">Materials & Operations</h2>
+          <div className="space-y-2">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Materials & Operations</h2>
 
             {/* Materials Required */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-xl font-bold text-gray-900">Materials Required</h3>
+                <h3 className="text-sm font-semibold text-gray-900">Materials Required</h3>
                 <span className="text-sm text-gray-600">{materials.length} items</span>
               </div>
 
@@ -1084,7 +1067,7 @@ export default function ViewWorkOrderPage() {
               {materials.some(m => m.stockStatus === 'shortage' || m.stockStatus === 'critical') && (
                 <div className="mb-2 bg-orange-50 border-l-4 border-orange-500 p-3">
                   <div className="flex">
-                    <AlertTriangle className="h-5 w-5 text-orange-600" />
+                    <AlertTriangle className="h-4 w-4 text-orange-600" />
                     <div className="ml-3">
                       <p className="text-sm font-medium text-orange-800">Material Shortage Alert</p>
                       <p className="text-xs text-orange-700 mt-1">
@@ -1096,40 +1079,40 @@ export default function ViewWorkOrderPage() {
               )}
 
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <DataGrid>
                   <thead>
-                    <tr className="border-b border-gray-200 bg-gray-50">
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Item Code</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
-                      <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Required</th>
-                      <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Issued</th>
-                      <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Consumed</th>
-                      <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Variance</th>
-                      <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Stock Status</th>
+                    <tr className="bg-gray-50">
+                      <th>Item Code</th>
+                      <th>Description</th>
+                      <th className="text-center">Required</th>
+                      <th className="text-center">Issued</th>
+                      <th className="text-center">Consumed</th>
+                      <th className="text-center">Variance</th>
+                      <th className="text-center">Stock Status</th>
                     </tr>
                   </thead>
                   <tbody>
                     {materials.map((material, index) => (
                       <tr key={material.id} className={`border-b border-gray-200 hover:bg-gray-50 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
-                        <td className="px-4 py-4 text-sm font-medium text-gray-900">{material.itemCode}</td>
-                        <td className="px-4 py-4 text-sm text-gray-900">{material.description}</td>
-                        <td className="px-4 py-4 text-sm text-center text-gray-900">
+                        <td className="font-medium text-gray-900">{material.itemCode}</td>
+                        <td className="text-gray-900">{material.description}</td>
+                        <td className="text-center text-gray-900">
                           {material.requiredQty} {material.uom}
                         </td>
-                        <td className="px-4 py-4 text-sm text-center text-gray-900">
+                        <td className="text-center text-gray-900">
                           {material.issuedQty} {material.uom}
                         </td>
-                        <td className="px-4 py-4 text-sm text-center text-gray-900">
+                        <td className="text-center text-gray-900">
                           {material.consumedQty} {material.uom}
                         </td>
-                        <td className="px-4 py-4 text-sm text-center">
+                        <td className="text-center">
                           <span className={material.variance > 0 ? 'text-orange-600 font-semibold' : 'text-gray-900'}>
                             {material.variance > 0 ? '+' : ''}{material.variance} {material.uom}
                           </span>
                         </td>
-                        <td className="px-4 py-4 text-center">
+                        <td className="text-center">
                           <div className="flex flex-col items-center">
-                            <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${stockStatusColors[material.stockStatus]}`}>
+                            <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${stockStatusColors[material.stockStatus]}`}>
                               {(material.stockStatus ?? '').toUpperCase()}
                             </span>
                             <span className="text-xs text-gray-600 mt-1">{material.stockAvailable} {material.uom} in stock</span>
@@ -1138,62 +1121,62 @@ export default function ViewWorkOrderPage() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             </div>
 
             {/* Operations */}
-            <div className="mt-8">
+            <div className="mt-3">
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-xl font-bold text-gray-900">Operations / Routing</h3>
+                <h3 className="text-sm font-semibold text-gray-900">Operations / Routing</h3>
                 <span className="text-sm text-gray-600">{operations.length} operations</span>
               </div>
 
               <div className="space-y-2">
                 {operations.map((operation, index) => (
-                  <div key={operation.id} className="border border-gray-200 rounded-lg p-3 hover:shadow-md transition-shadow">
-                    <div className="flex items-start justify-between mb-3">
+                  <div key={operation.id} className="border border-gray-200 rounded-lg p-3">
+                    <div className="flex items-start justify-between mb-2">
                       <div className="flex items-center space-x-3">
                         <div className="h-10 w-10 bg-blue-100 rounded-full flex items-center justify-center">
-                          <span className="text-sm font-bold text-blue-700">{operation.sequence}</span>
+                          <span className="text-sm font-semibold text-blue-700">{operation.sequence}</span>
                         </div>
                         <div>
-                          <h4 className="text-lg font-bold text-gray-900">{operation.operationName}</h4>
+                          <h4 className="text-sm font-semibold text-gray-900">{operation.operationName}</h4>
                           <p className="text-sm text-gray-600">{operation.workCenter}</p>
                         </div>
                       </div>
-                      <span className={`px-3 py-1 text-xs font-semibold rounded-full ${operationStatusColors[operation.status]}`}>
+                      <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${operationStatusColors[operation.status]}`}>
                         {(operation.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
                       <div>
-                        <p className="text-xs font-medium text-gray-500 uppercase">Setup Time</p>
+                        <p className="text-xs font-medium text-gray-500">Setup Time</p>
                         <p className="text-sm font-semibold text-gray-900">{operation.setupTime} min</p>
                       </div>
                       <div>
-                        <p className="text-xs font-medium text-gray-500 uppercase">Run Time (planned qty)</p>
+                        <p className="text-xs font-medium text-gray-500">Run Time (planned qty)</p>
                         <p className="text-sm font-semibold text-gray-900">{operation.runTime} min</p>
                       </div>
                       <div>
-                        <p className="text-xs font-medium text-gray-500 uppercase">Planned Time</p>
+                        <p className="text-xs font-medium text-gray-500">Planned Time</p>
                         <p className="text-sm text-gray-900">{operation.plannedStart}</p>
                       </div>
                       <div>
-                        <p className="text-xs font-medium text-gray-500 uppercase">Time Booked</p>
+                        <p className="text-xs font-medium text-gray-500">Time Booked</p>
                         <p className="text-sm text-gray-900">{operation.actualStart || 'Not started'}</p>
                       </div>
                     </div>
 
-                    <div className="mb-3">
+                    <div className="mb-2">
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-xs font-medium text-gray-500">Operation Progress</span>
-                        <span className="text-xs font-bold text-gray-900">{operation.completionPercentage}%</span>
+                        <span className="text-xs font-semibold text-gray-900">{operation.completionPercentage}%</span>
                       </div>
                       <div className="w-full bg-gray-200 rounded-full h-2">
                         <div
-                          className={`h-2 rounded-full transition-all ${
+                          className={`h-2 rounded-full ${
                             operation.status === 'completed' ? 'bg-green-500' :
                             operation.status === 'in_progress' ? 'bg-yellow-500' :
                             'bg-gray-400'
@@ -1224,111 +1207,111 @@ export default function ViewWorkOrderPage() {
 
         {/* Progress Tracking Tab */}
         {activeTab === 'progress' && (
-          <div className="space-y-3">
-            <h2 className="text-2xl font-bold text-gray-900 mb-3">Progress Tracking</h2>
+          <div className="space-y-2">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Progress Tracking</h2>
 
             {/* OEE Metrics */}
             <div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">OEE (Overall Equipment Effectiveness)</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">OEE (Overall Equipment Effectiveness)</h3>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-                <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center space-x-2 mb-2">
-                    <Gauge className="h-5 w-5 text-green-600" />
-                    <p className="text-xs font-medium text-green-600 uppercase">OEE</p>
+                    <Gauge className="h-4 w-4 text-gray-400" />
+                    <p className="text-xs font-medium text-gray-600">OEE</p>
                   </div>
-                  <p className="text-3xl font-bold text-green-900">{oeeMetrics.oee}%</p>
-                  <p className="text-xs text-green-600 mt-1">World Class: 85%+</p>
+                  <p className="text-xl font-semibold text-gray-900">{oeeMetrics.oee}%</p>
+                  <p className="text-xs text-gray-600 mt-1">World Class: 85%+</p>
                 </div>
 
-                <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center space-x-2 mb-2">
-                    <Zap className="h-5 w-5 text-blue-600" />
-                    <p className="text-xs font-medium text-blue-600 uppercase">Availability</p>
+                    <Zap className="h-4 w-4 text-gray-400" />
+                    <p className="text-xs font-medium text-gray-600">Availability</p>
                   </div>
-                  <p className="text-3xl font-bold text-blue-900">{oeeMetrics.availability}%</p>
-                  <p className="text-xs text-blue-600 mt-1">Operating time / Planned time</p>
+                  <p className="text-xl font-semibold text-gray-900">{oeeMetrics.availability}%</p>
+                  <p className="text-xs text-gray-600 mt-1">Operating time / Planned time</p>
                 </div>
 
-                <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center space-x-2 mb-2">
-                    <TrendingUp className="h-5 w-5 text-purple-600" />
-                    <p className="text-xs font-medium text-purple-600 uppercase">Performance</p>
+                    <TrendingUp className="h-4 w-4 text-gray-400" />
+                    <p className="text-xs font-medium text-gray-600">Performance</p>
                   </div>
-                  <p className="text-3xl font-bold text-purple-900">{oeeMetrics.performance}%</p>
-                  <p className="text-xs text-purple-600 mt-1">Actual output / Planned output</p>
+                  <p className="text-xl font-semibold text-gray-900">{oeeMetrics.performance}%</p>
+                  <p className="text-xs text-gray-600 mt-1">Actual output / Planned output</p>
                 </div>
 
-                <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center space-x-2 mb-2">
-                    <CheckCircle className="h-5 w-5 text-orange-600" />
-                    <p className="text-xs font-medium text-orange-600 uppercase">Quality</p>
+                    <CheckCircle className="h-4 w-4 text-gray-400" />
+                    <p className="text-xs font-medium text-gray-600">Quality</p>
                   </div>
-                  <p className="text-3xl font-bold text-orange-900">{oeeMetrics.quality}%</p>
-                  <p className="text-xs text-orange-600 mt-1">Good units / Total units</p>
+                  <p className="text-xl font-semibold text-gray-900">{oeeMetrics.quality}%</p>
+                  <p className="text-xs text-gray-600 mt-1">Good units / Total units</p>
                 </div>
               </div>
             </div>
 
             {/* Production Timeline */}
-            <div className="mt-8">
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Quantity Produced per Shift</h3>
+            <div className="mt-3">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Quantity Produced per Shift</h3>
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <DataGrid>
                   <thead>
-                    <tr className="border-b border-gray-200 bg-gray-50">
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Shift</th>
-                      <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Produced</th>
-                      <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Rejected</th>
-                      <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Scrap</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Operator</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Remarks</th>
+                    <tr className="bg-gray-50">
+                      <th>Date</th>
+                      <th>Shift</th>
+                      <th className="text-center">Produced</th>
+                      <th className="text-center">Rejected</th>
+                      <th className="text-center">Scrap</th>
+                      <th>Operator</th>
+                      <th>Remarks</th>
                     </tr>
                   </thead>
                   <tbody>
                     {progressTracking.map((record, index) => (
                       <tr key={record.id} className={`border-b border-gray-200 hover:bg-gray-50 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
-                        <td className="px-4 py-4 text-sm text-gray-900">{record.date}</td>
-                        <td className="px-4 py-4">
+                        <td className="text-gray-900">{record.date}</td>
+                        <td>
                           <span className="px-2 py-1 text-xs font-semibold rounded bg-blue-100 text-blue-700">
                             {record.shift}
                           </span>
                         </td>
-                        <td className="px-4 py-4 text-sm text-center font-semibold text-green-600">
+                        <td className="text-center font-semibold text-green-600">
                           {record.quantityProduced} Pcs
                         </td>
-                        <td className="px-4 py-4 text-sm text-center">
+                        <td className="text-center">
                           {record.quantityRejected > 0 ? (
                             <span className="font-semibold text-red-600">{record.quantityRejected} Pcs</span>
                           ) : (
                             <span className="text-gray-400">0</span>
                           )}
                         </td>
-                        <td className="px-4 py-4 text-sm text-center">
+                        <td className="text-center">
                           {record.quantityRework > 0 ? (
                             <span className="font-semibold text-orange-600">{record.quantityRework} Pcs</span>
                           ) : (
                             <span className="text-gray-400">0</span>
                           )}
                         </td>
-                        <td className="px-4 py-4 text-sm text-gray-900">{record.operator}</td>
-                        <td className="px-4 py-4 text-sm text-gray-600">{record.remarks}</td>
+                        <td className="text-gray-900">{record.operator}</td>
+                        <td className="text-gray-600">{record.remarks}</td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             </div>
 
             {/* Downtime Log */}
-            <div className="mt-8">
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Downtime Log</h3>
+            <div className="mt-3">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Downtime Log</h3>
               <div className="space-y-2">
                 {downtimeRecords.map((record) => (
                   <div key={record.id} className="border border-gray-200 rounded-lg p-3 bg-red-50">
-                    <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-start justify-between mb-2">
                       <div className="flex items-center space-x-3">
-                        <AlertCircle className="h-6 w-6 text-red-600" />
+                        <AlertCircle className="h-4 w-4 text-red-600" />
                         <div>
                           <div className="flex items-center space-x-2">
                             <span className={`px-2 py-1 text-xs font-semibold rounded ${downtimeReasonColors[record.reason]}`}>
@@ -1339,10 +1322,10 @@ export default function ViewWorkOrderPage() {
                           <p className="text-sm text-gray-900 mt-1">{record.description}</p>
                         </div>
                       </div>
-                      <span className="text-sm font-bold text-red-600">{record.duration} min</span>
+                      <span className="text-sm font-semibold text-red-600">{record.duration} min</span>
                     </div>
                     <div className="bg-green-50 border border-green-200 rounded p-3 mt-3">
-                      <p className="text-xs font-medium text-green-800 uppercase mb-1">Action Taken</p>
+                      <p className="text-xs font-medium text-green-800 mb-1">Action Taken</p>
                       <p className="text-sm text-gray-700">{record.actionTaken}</p>
                     </div>
                   </div>
@@ -1351,13 +1334,12 @@ export default function ViewWorkOrderPage() {
             </div>
 
             {/* Labor & Machine Hours (from production entries and downtime) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3">
               <div className="border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <Users className="h-5 w-5 mr-2 text-orange-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Labor Hours
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   {[
                     ['Planned (routing, full quantity)', `${exec?.labor?.plannedHours ?? 0} hrs`],
                     ['Earned (routing, quantity produced)', `${exec?.labor?.earnedHours ?? 0} hrs`],
@@ -1373,11 +1355,10 @@ export default function ViewWorkOrderPage() {
               </div>
 
               <div className="border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <Settings className="h-5 w-5 mr-2 text-orange-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Machine Hours
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   {[
                     ['Operating (production entries)', `${exec?.machine?.operatingHours ?? 0} hrs`],
                     ['Downtime', `${exec?.machine?.downtimeHours ?? 0} hrs`],
@@ -1396,77 +1377,77 @@ export default function ViewWorkOrderPage() {
 
         {/* Quality & Inspection Tab */}
         {activeTab === 'quality' && (
-          <div className="space-y-3">
-            <h2 className="text-2xl font-bold text-gray-900 mb-3">Quality & Inspection</h2>
+          <div className="space-y-2">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Quality & Inspection</h2>
 
             {/* In-Process Inspection */}
             <div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">In-Process Inspection Records</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">In-Process Inspection Records</h3>
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <DataGrid>
                   <thead>
-                    <tr className="border-b border-gray-200 bg-gray-50">
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Inspector</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Inspection</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Parameters</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Quantity</th>
-                      <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Result</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Remarks</th>
+                    <tr className="bg-gray-50">
+                      <th>Type</th>
+                      <th>Date</th>
+                      <th>Inspector</th>
+                      <th>Inspection</th>
+                      <th>Parameters</th>
+                      <th>Quantity</th>
+                      <th className="text-center">Result</th>
+                      <th>Remarks</th>
                     </tr>
                   </thead>
                   <tbody>
                     {qualityRecords.map((record, index) => (
                       <tr key={record.id} className={`border-b border-gray-200 hover:bg-gray-50 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
-                        <td className="px-4 py-4">
+                        <td>
                           <span className="px-2 py-1 text-xs font-semibold rounded bg-purple-100 text-purple-700">
                             {(record.inspectionType ?? '').replace('_', ' ').toUpperCase()}
                           </span>
                         </td>
-                        <td className="px-4 py-4 text-sm text-gray-900">{record.date}</td>
-                        <td className="px-4 py-4 text-sm text-gray-900">{record.inspector}</td>
-                        <td className="px-4 py-4 text-sm font-medium text-gray-900">{record.parameter}</td>
-                        <td className="px-4 py-4 text-sm text-gray-600">{record.specification}</td>
-                        <td className="px-4 py-4 text-sm text-gray-900">{record.actualValue}</td>
-                        <td className="px-4 py-4 text-center">
+                        <td className="text-gray-900">{record.date}</td>
+                        <td className="text-gray-900">{record.inspector}</td>
+                        <td className="font-medium text-gray-900">{record.parameter}</td>
+                        <td className="text-gray-600">{record.specification}</td>
+                        <td className="text-gray-900">{record.actualValue}</td>
+                        <td className="text-center">
                           {record.result === 'pass' ? (
-                            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-green-100 text-green-700">
                               <CheckCircle className="h-3 w-3 mr-1" />
                               PASS
                             </span>
                           ) : record.result === 'fail' ? (
-                            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-red-100 text-red-700">
                               <XCircle className="h-3 w-3 mr-1" />
                               FAIL
                             </span>
                           ) : (
-                            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700">
                               {String(record.result || 'Pending').toUpperCase()}
                             </span>
                           )}
                         </td>
-                        <td className="px-4 py-4 text-sm text-gray-600">{record.remarks}</td>
+                        <td className="text-gray-600">{record.remarks}</td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             </div>
 
             {/* Rejection Details */}
-            <div className="mt-8">
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Rejection Details</h3>
+            <div className="mt-3">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Rejection Details</h3>
               <div className="space-y-2">
                 {rejectionDetails.map((rejection) => (
                   <div key={rejection.id} className="border border-red-200 rounded-lg p-3 bg-red-50">
-                    <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-start justify-between mb-2">
                       <div className="flex items-start space-x-3">
-                        <XCircle className="h-6 w-6 text-red-600 mt-1" />
+                        <XCircle className="h-4 w-4 text-red-600 mt-1" />
                         <div>
                           <div className="flex items-center space-x-2 mb-2">
-                            <span className="text-sm font-bold text-gray-900">{rejection.date}</span>
-                            <span className="text-sm font-bold text-red-600">{rejection.quantity} Pcs Rejected</span>
+                            <span className="text-sm font-semibold text-gray-900">{rejection.date}</span>
+                            <span className="text-sm font-semibold text-red-600">{rejection.quantity} Pcs Rejected</span>
                           </div>
                           <p className="text-sm text-gray-900 mb-2">{rejection.reason}</p>
                           <div className="flex items-center space-x-3">
@@ -1491,46 +1472,46 @@ export default function ViewWorkOrderPage() {
             </div>
 
             {/* Quality Summary */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-8">
-              <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center space-x-2 mb-2">
-                  <CheckCircle className="h-5 w-5 text-green-600" />
-                  <p className="text-xs font-medium text-green-600 uppercase">Passed Units</p>
+                  <CheckCircle className="h-4 w-4 text-gray-400" />
+                  <p className="text-xs font-medium text-gray-600">Passed Units</p>
                 </div>
-                <p className="text-3xl font-bold text-green-900">47 Pcs</p>
-                <p className="text-xs text-green-600 mt-1">94% Pass Rate</p>
+                <p className="text-xl font-semibold text-gray-900">47 Pcs</p>
+                <p className="text-xs text-gray-600 mt-1">94% Pass Rate</p>
               </div>
 
-              <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center space-x-2 mb-2">
-                  <XCircle className="h-5 w-5 text-red-600" />
-                  <p className="text-xs font-medium text-red-600 uppercase">Rejected Units</p>
+                  <XCircle className="h-4 w-4 text-gray-400" />
+                  <p className="text-xs font-medium text-gray-600">Rejected Units</p>
                 </div>
-                <p className="text-3xl font-bold text-red-900">2 Pcs</p>
-                <p className="text-xs text-red-600 mt-1">4% Rejection Rate</p>
+                <p className="text-xl font-semibold text-gray-900">2 Pcs</p>
+                <p className="text-xs text-gray-600 mt-1">4% Rejection Rate</p>
               </div>
 
-              <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center space-x-2 mb-2">
-                  <Wrench className="h-5 w-5 text-orange-600" />
-                  <p className="text-xs font-medium text-orange-600 uppercase">Rework Units</p>
+                  <Wrench className="h-4 w-4 text-gray-400" />
+                  <p className="text-xs font-medium text-gray-600">Rework Units</p>
                 </div>
-                <p className="text-3xl font-bold text-orange-900">1 Pcs</p>
-                <p className="text-xs text-orange-600 mt-1">2% Rework Rate</p>
+                <p className="text-xl font-semibold text-gray-900">1 Pcs</p>
+                <p className="text-xs text-gray-600 mt-1">2% Rework Rate</p>
               </div>
             </div>
 
             {/* QC Approval Status */}
-            <div className="mt-8 border border-gray-200 rounded-lg p-3">
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <FileCheck className="h-5 w-5 mr-2 text-orange-600" />
+            <div className="mt-3 border border-gray-200 rounded-lg p-3">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
+                <FileCheck className="h-4 w-4 mr-2 text-orange-600" />
                 QC Approval Status
               </h3>
               <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
                 <div className="flex items-center space-x-3">
-                  <Clock className="h-6 w-6 text-yellow-600" />
+                  <Clock className="h-4 w-4 text-yellow-600" />
                   <div>
-                    <p className="text-sm font-bold text-gray-900">Final QC Pending</p>
+                    <p className="text-sm font-semibold text-gray-900">Final QC Pending</p>
                     <p className="text-sm text-gray-700 mt-1">
                       Final quality inspection scheduled for 2025-10-18. In-process inspections completed and passed.
                     </p>
@@ -1543,9 +1524,8 @@ export default function ViewWorkOrderPage() {
       </div>
 
       {/* Activity Timeline */}
-      <div className="mt-6 bg-white rounded-lg border border-gray-200 p-3">
-        <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-          <Activity className="h-5 w-5 mr-2 text-orange-600" />
+      <div className="mt-3 bg-white rounded-lg border border-gray-200 p-3">
+        <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
           Activity Timeline
         </h2>
         <div className="space-y-2">
@@ -1556,13 +1536,13 @@ export default function ViewWorkOrderPage() {
                 {!isLast && (
                   <div className="absolute left-3 top-8 bottom-0 w-0.5 bg-gray-300"></div>
                 )}
-                <div className="flex items-start space-x-4">
+                <div className="flex items-start space-x-3">
                   <div className="h-6 w-6 rounded-full bg-blue-100 flex items-center justify-center border-2 border-blue-500 flex-shrink-0">
                     <div className="h-2 w-2 rounded-full bg-blue-500"></div>
                   </div>
                   <div className="flex-1 bg-gray-50 rounded-lg p-3 border border-gray-200">
                     <div className="flex items-start justify-between mb-1">
-                      <h4 className="text-sm font-bold text-gray-900">{activity.action}</h4>
+                      <h4 className="text-sm font-semibold text-gray-900">{activity.action}</h4>
                       <span className="text-xs text-gray-500">
                         {activity.date} {activity.time}
                       </span>
@@ -1578,28 +1558,27 @@ export default function ViewWorkOrderPage() {
       </div>
 
       {/* Document Attachments */}
-      <div className="mt-6 bg-white rounded-lg border border-gray-200 p-3">
-        <h2 className="text-xl font-bold text-gray-900 mb-2 flex items-center">
-          <FileText className="h-5 w-5 mr-2 text-orange-600" />
+      <div className="mt-3 bg-white rounded-lg border border-gray-200 p-3">
+        <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
           Document Attachments
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded border border-gray-200 hover:bg-gray-100 cursor-pointer">
-            <FileText className="h-8 w-8 text-blue-600" />
+            <FileText className="h-5 w-5 text-blue-600" />
             <div>
               <p className="text-sm font-medium text-gray-900">Product Drawing</p>
               <p className="text-xs text-gray-600">DRG-MKC-001-Rev3.pdf</p>
             </div>
           </div>
           <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded border border-gray-200 hover:bg-gray-100 cursor-pointer">
-            <FileText className="h-8 w-8 text-green-600" />
+            <FileText className="h-5 w-5 text-green-600" />
             <div>
               <p className="text-sm font-medium text-gray-900">BOM Document</p>
               <p className="text-xs text-gray-600">BOM-MKC-CAB-001.xlsx</p>
             </div>
           </div>
           <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded border border-gray-200 hover:bg-gray-100 cursor-pointer">
-            <FileText className="h-8 w-8 text-purple-600" />
+            <FileText className="h-5 w-5 text-purple-600" />
             <div>
               <p className="text-sm font-medium text-gray-900">Inspection Report</p>
               <p className="text-xs text-gray-600">QC-Report-2025-143.pdf</p>

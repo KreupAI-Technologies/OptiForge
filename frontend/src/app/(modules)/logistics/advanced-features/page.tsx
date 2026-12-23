@@ -1,16 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import {
-  MapPin,
-  Navigation,
-  Truck,
-  AlertTriangle,
-  Calendar,
-  DollarSign,
-  Eye,
-  Sparkles,
-} from 'lucide-react';
+import { MapPin, Navigation, Truck, AlertTriangle, Calendar, DollarSign, Eye } from 'lucide-react';
 import {
   LiveTelematicsTracking,
   RouteOptimization,
@@ -89,16 +80,13 @@ export default function LogisticsAdvancedFeaturesPage() {
   const ActiveComponent = tabs.find(tab => tab.id === activeTab)?.component || LiveTelematicsTracking;
 
   return (
-    <div className="h-[calc(100vh-64px)] flex flex-col overflow-hidden bg-gray-50">
+    <div className="h-[calc(100vh-64px)] flex flex-col overflow-hidden">
       {/* Header */}
       <div className="px-3 py-2 bg-white border-b border-gray-200 flex-shrink-0">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center shadow-lg">
-            <Sparkles className="w-5 h-5 text-white" />
-          </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Logistics Advanced Features</h1>
-            <p className="text-gray-500 uppercase text-[10px] font-black tracking-widest leading-none">
+            <h1 className="text-xl font-semibold text-gray-900">Logistics Advanced Features</h1>
+            <p className="text-gray-500 text-xs font-semibold leading-none">
               TMS-grade transportation management capabilities
             </p>
           </div>
@@ -106,21 +94,21 @@ export default function LogisticsAdvancedFeaturesPage() {
           {/* Live overview KPIs (API-backed) */}
           <div className="ml-auto flex items-center gap-2">
             {kpiLoading ? (
-              <div className="text-[11px] font-semibold text-gray-400">Loading overview…</div>
+              <div className="text-xs font-semibold text-gray-400">Loading overview…</div>
             ) : kpiError ? (
-              <div className="text-[11px] font-semibold text-red-500" title={kpiError}>
+              <div className="text-xs font-semibold text-red-500" title={kpiError}>
                 Overview unavailable
               </div>
             ) : kpis.length === 0 ? (
-              <div className="text-[11px] font-semibold text-gray-400">No overview data</div>
+              <div className="text-xs font-semibold text-gray-400">No overview data</div>
             ) : (
               kpis.map((kpi) => (
                 <div
                   key={kpi.label}
                   className="flex flex-col items-center px-3 py-1 rounded-lg bg-gray-50 border border-gray-100 min-w-[72px]"
                 >
-                  <span className="text-lg font-bold text-gray-900 leading-none">{kpi.value}</span>
-                  <span className="text-[9px] font-black uppercase tracking-wider text-gray-400 mt-1 whitespace-nowrap">
+                  <span className="text-base font-semibold text-gray-900 leading-none">{kpi.value}</span>
+                  <span className="text-xs font-semibold text-gray-400 mt-1 whitespace-nowrap capitalize">
                     {kpi.label}
                   </span>
                 </div>
@@ -132,7 +120,7 @@ export default function LogisticsAdvancedFeaturesPage() {
 
       {/* Tabs */}
       <div className="bg-white border-b border-gray-200 flex-shrink-0">
-        <div className="flex overflow-x-auto px-4">
+        <div className="flex overflow-x-auto px-3">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             return (
@@ -142,7 +130,7 @@ export default function LogisticsAdvancedFeaturesPage() {
                   setActiveTab(tab.id as TabId);
                   window.location.hash = tab.id;
                 }}
-                className={`flex items-center gap-2 px-4 py-3 font-bold transition-colors whitespace-nowrap border-b-2 text-[11px] uppercase tracking-wider ${activeTab === tab.id
+                className={`flex items-center gap-2 px-4 py-3 font-semibold transition-colors whitespace-nowrap border-b-2 text-xs uppercase ${activeTab === tab.id
                     ? 'text-orange-600 border-orange-600 bg-orange-50'
                     : 'text-gray-500 border-transparent hover:text-gray-900 hover:bg-gray-50'
                   }`}

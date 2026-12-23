@@ -597,11 +597,7 @@ export function LocaleNumberInput({
         onChange={handleChange}
         onFocus={() => setIsFocused(true)}
         onBlur={handleBlur}
-        className={`
-          w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg
-          bg-white dark:bg-gray-800
-          focus:outline-none focus:ring-2 focus:ring-blue-500
-          ${prefix ? 'pl-8' : ''}
+        className={`w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 ${prefix ? 'pl-8' : ''}
           ${suffix ? 'pr-8' : ''}
         `}
       />
@@ -667,12 +663,7 @@ export function CurrencySelector({
       value={selectedCurrency}
       onChange={handleChange}
       disabled={disabled}
-      className={`
-        px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg
-        bg-white dark:bg-gray-800
-        focus:outline-none focus:ring-2 focus:ring-blue-500
-        disabled:opacity-50 disabled:cursor-not-allowed
-        ${className}
+      className={`px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed ${className}
       `}
     >
       {currencies.map((curr) => (
@@ -759,12 +750,7 @@ export function TimezoneSelector({
       value={selectedTimezone}
       onChange={handleChange}
       disabled={disabled}
-      className={`
-        px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg
-        bg-white dark:bg-gray-800
-        focus:outline-none focus:ring-2 focus:ring-blue-500
-        disabled:opacity-50 disabled:cursor-not-allowed
-        ${className}
+      className={`px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed ${className}
       `}
     >
       {timezones.map((tz) => (

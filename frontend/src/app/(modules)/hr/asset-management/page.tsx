@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useState, useEffect } from 'react';
 import {
   Package, Monitor, Car, Wrench, Warehouse, FileText,
@@ -62,7 +63,7 @@ interface AsyncState<T> {
 function SectionHeader({ title, action }: { title: string; action?: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between">
-      <h3 className="text-lg font-semibold text-white">{title}</h3>
+      <h3 className="text-sm font-semibold text-white">{title}</h3>
       {action}
     </div>
   );
@@ -86,33 +87,33 @@ function AsyncTable<T>({
   children: (rows: T[]) => React.ReactNode;
 }) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <SectionHeader title={title} />
       <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
-        <table className="w-full">
-          <thead className="bg-gray-900">
+        <DataGrid search={false}>
+          <thead>
             <tr>
               {columns.map((c) => (
-                <th key={c} className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">
+                <th key={c}>
                   {c}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-700">
+          <tbody>
             {state.loading ? (
               <tr>
-                <td colSpan={colSpan} className="px-4 py-8 text-center text-gray-500">
+                <td colSpan={colSpan} className="text-center text-gray-500">
                   Loading...
                 </td>
               </tr>
             ) : state.error ? (
               <tr>
-                <td colSpan={colSpan} className="px-4 py-8 text-center">
+                <td colSpan={colSpan} className="text-center">
                   <div className="flex flex-col items-center gap-2 text-red-400">
-                    <AlertCircle className="h-5 w-5" />
-                    <span className="text-sm">{state.error}</span>
-                    <button onClick={onRetry} className="text-blue-400 hover:text-blue-300 text-sm underline">
+                    <AlertCircle className="h-4 w-4" />
+                    <span>{state.error}</span>
+                    <button onClick={onRetry} className="text-blue-400 hover:text-blue-300 underline">
                       Retry
                     </button>
                   </div>
@@ -120,7 +121,7 @@ function AsyncTable<T>({
               </tr>
             ) : (state.data ?? []).length === 0 ? (
               <tr>
-                <td colSpan={colSpan} className="px-4 py-8 text-center text-gray-500">
+                <td colSpan={colSpan} className="text-center text-gray-500">
                   {emptyText}
                 </td>
               </tr>
@@ -128,7 +129,7 @@ function AsyncTable<T>({
               children(state.data)
             )}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
     </div>
   );
@@ -162,24 +163,24 @@ function TransferSection({ state, onRetry }: { state: AsyncState<HrAssetTransfer
       {(rows) =>
         rows.map((t) => (
           <tr key={t.id} className="hover:bg-gray-750">
-            <td className="px-4 py-3">
-              <span className="text-blue-400 font-mono text-sm">{t.transferId || t.id.slice(0, 8)}</span>
+            <td>
+              <span className="text-blue-400 font-mono">{t.transferId || t.id.slice(0, 8)}</span>
             </td>
-            <td className="px-4 py-3">
+            <td>
               <p className="text-white">{t.assetTag || '-'}</p>
               <p className="text-xs text-gray-500">{t.assetCategory || t.assetType || ''}</p>
             </td>
-            <td className="px-4 py-3 text-gray-300">
+            <td className="text-gray-300">
               <p>{t.fromEmployee || '-'}</p>
               <p className="text-xs text-gray-500">{t.fromDepartment || ''}</p>
             </td>
-            <td className="px-4 py-3 text-gray-300">
+            <td className="text-gray-300">
               <p>{t.toEmployee || '-'}</p>
               <p className="text-xs text-gray-500">{t.toDepartment || ''}</p>
             </td>
-            <td className="px-4 py-3 text-gray-300">{t.initiatedDate || '-'}</td>
-            <td className="px-4 py-3 text-gray-300 text-sm truncate max-w-xs">{t.transferReason || '-'}</td>
-            <td className="px-4 py-3">{statusPill(t.status)}</td>
+            <td className="text-gray-300">{t.initiatedDate || '-'}</td>
+            <td className="text-gray-300 truncate max-w-xs">{t.transferReason || '-'}</td>
+            <td>{statusPill(t.status)}</td>
           </tr>
         ))
       }
@@ -204,21 +205,21 @@ function ReturnSection({ state, onRetry }: { state: AsyncState<HrAssetReturn[]>;
       {(rows) =>
         rows.map((r) => (
           <tr key={r.id} className="hover:bg-gray-750">
-            <td className="px-4 py-3">
-              <span className="text-blue-400 font-mono text-sm">{r.returnId || r.id.slice(0, 8)}</span>
+            <td>
+              <span className="text-blue-400 font-mono">{r.returnId || r.id.slice(0, 8)}</span>
             </td>
-            <td className="px-4 py-3">
+            <td>
               <p className="text-white">{r.assetTag || '-'}</p>
               <p className="text-xs text-gray-500">{r.assetCategory || r.assetType || ''}</p>
             </td>
-            <td className="px-4 py-3 text-gray-300">
+            <td className="text-gray-300">
               <p>{r.returnedBy || '-'}</p>
               <p className="text-xs text-gray-500">{r.department || ''}</p>
             </td>
-            <td className="px-4 py-3 text-gray-300">{r.returnDate || '-'}</td>
-            <td className="px-4 py-3 text-gray-300 capitalize">{r.condition || '-'}</td>
-            <td className="px-4 py-3 text-gray-300">{money(r.damageCharges)}</td>
-            <td className="px-4 py-3">{statusPill(r.status)}</td>
+            <td className="text-gray-300">{r.returnDate || '-'}</td>
+            <td className="text-gray-300 capitalize">{r.condition || '-'}</td>
+            <td className="text-gray-300">{money(r.damageCharges)}</td>
+            <td>{statusPill(r.status)}</td>
           </tr>
         ))
       }
@@ -243,18 +244,18 @@ function PreventiveSection({ state, onRetry }: { state: AsyncState<HrPreventiveM
       {(rows) =>
         rows.map((p) => (
           <tr key={p.id} className="hover:bg-gray-750">
-            <td className="px-4 py-3">
-              <span className="text-blue-400 font-mono text-sm">{p.scheduleId || p.id.slice(0, 8)}</span>
+            <td>
+              <span className="text-blue-400 font-mono">{p.scheduleId || p.id.slice(0, 8)}</span>
             </td>
-            <td className="px-4 py-3">
+            <td>
               <p className="text-white">{p.assetName || p.assetTag || '-'}</p>
               <p className="text-xs text-gray-500">{p.assetCategory || ''}</p>
             </td>
-            <td className="px-4 py-3 text-gray-300 capitalize">{(p.maintenanceType || '-').replace(/_/g, ' ')}</td>
-            <td className="px-4 py-3 text-gray-300 capitalize">{p.frequency || '-'}</td>
-            <td className="px-4 py-3 text-gray-300">{p.lastMaintenanceDate || '-'}</td>
-            <td className="px-4 py-3 text-gray-300">{p.nextMaintenanceDate || '-'}</td>
-            <td className="px-4 py-3">{statusPill(p.status)}</td>
+            <td className="text-gray-300 capitalize">{(p.maintenanceType || '-').replace(/_/g, ' ')}</td>
+            <td className="text-gray-300 capitalize">{p.frequency || '-'}</td>
+            <td className="text-gray-300">{p.lastMaintenanceDate || '-'}</td>
+            <td className="text-gray-300">{p.nextMaintenanceDate || '-'}</td>
+            <td>{statusPill(p.status)}</td>
           </tr>
         ))
       }
@@ -279,20 +280,20 @@ function RepairHistorySection({ state, onRetry }: { state: AsyncState<HrAssetMai
       {(rows) =>
         rows.map((m) => (
           <tr key={m.id} className="hover:bg-gray-750">
-            <td className="px-4 py-3">
-              <span className="text-blue-400 font-mono text-sm">{m.ticketId || m.requestId || m.id.slice(0, 8)}</span>
+            <td>
+              <span className="text-blue-400 font-mono">{m.ticketId || m.requestId || m.id.slice(0, 8)}</span>
             </td>
-            <td className="px-4 py-3">
+            <td>
               <p className="text-white">{m.assetName || m.assetTag || '-'}</p>
               <p className="text-xs text-gray-500">{m.assetCategory || ''}</p>
             </td>
-            <td className="px-4 py-3 text-gray-300 text-sm truncate max-w-xs">
+            <td className="text-gray-300 truncate max-w-xs">
               {m.issueDescription || m.issueType || '-'}
             </td>
-            <td className="px-4 py-3 text-gray-300">{m.completionDate || '-'}</td>
-            <td className="px-4 py-3 text-gray-300">{m.vendor || '-'}</td>
-            <td className="px-4 py-3 text-gray-300">{money(m.cost)}</td>
-            <td className="px-4 py-3">{statusPill(m.status)}</td>
+            <td className="text-gray-300">{m.completionDate || '-'}</td>
+            <td className="text-gray-300">{m.vendor || '-'}</td>
+            <td className="text-gray-300">{money(m.cost)}</td>
+            <td>{statusPill(m.status)}</td>
           </tr>
         ))
       }
@@ -317,16 +318,16 @@ function StockManagementSection({ state, onRetry }: { state: AsyncState<HrAssetI
       {(rows) =>
         rows.map((s) => (
           <tr key={s.id} className="hover:bg-gray-750">
-            <td className="px-4 py-3">
-              <span className="text-blue-400 font-mono text-sm">{s.assetCode || s.id.slice(0, 8)}</span>
+            <td>
+              <span className="text-blue-400 font-mono">{s.assetCode || s.id.slice(0, 8)}</span>
             </td>
-            <td className="px-4 py-3 text-white">{s.assetName || '-'}</td>
-            <td className="px-4 py-3 text-gray-300">{s.category || '-'}</td>
-            <td className="px-4 py-3 text-gray-300">{s.totalQuantity ?? 0}</td>
-            <td className="px-4 py-3 text-gray-300">{s.allocated ?? 0}</td>
-            <td className="px-4 py-3 text-gray-300">{s.available ?? 0}</td>
-            <td className="px-4 py-3 text-gray-300">{money(s.totalValue)}</td>
-            <td className="px-4 py-3">{statusPill(s.status)}</td>
+            <td className="text-white">{s.assetName || '-'}</td>
+            <td className="text-gray-300">{s.category || '-'}</td>
+            <td className="text-gray-300">{s.totalQuantity ?? 0}</td>
+            <td className="text-gray-300">{s.allocated ?? 0}</td>
+            <td className="text-gray-300">{s.available ?? 0}</td>
+            <td className="text-gray-300">{money(s.totalValue)}</td>
+            <td>{statusPill(s.status)}</td>
           </tr>
         ))
       }
@@ -351,21 +352,21 @@ function StockRequestsSection({ state, onRetry }: { state: AsyncState<HrStockReq
       {(rows) =>
         rows.map((r) => (
           <tr key={r.id} className="hover:bg-gray-750">
-            <td className="px-4 py-3">
-              <span className="text-blue-400 font-mono text-sm">{r.requestId || r.id.slice(0, 8)}</span>
+            <td>
+              <span className="text-blue-400 font-mono">{r.requestId || r.id.slice(0, 8)}</span>
             </td>
-            <td className="px-4 py-3">
+            <td>
               <p className="text-white">{r.requester || '-'}</p>
               <p className="text-xs text-gray-500">{r.department || ''}</p>
             </td>
-            <td className="px-4 py-3 text-gray-300">
+            <td className="text-gray-300">
               <p>{r.assetName || '-'}</p>
               <p className="text-xs text-gray-500">{r.assetCategory || ''}</p>
             </td>
-            <td className="px-4 py-3 text-gray-300">{r.quantity ?? 1}</td>
-            <td className="px-4 py-3 text-gray-300 capitalize">{r.priority || '-'}</td>
-            <td className="px-4 py-3 text-gray-300">{r.requestDate || '-'}</td>
-            <td className="px-4 py-3">{statusPill(r.status)}</td>
+            <td className="text-gray-300">{r.quantity ?? 1}</td>
+            <td className="text-gray-300 capitalize">{r.priority || '-'}</td>
+            <td className="text-gray-300">{r.requestDate || '-'}</td>
+            <td>{statusPill(r.status)}</td>
           </tr>
         ))
       }
@@ -390,21 +391,21 @@ function StockAllocationSection({ state, onRetry }: { state: AsyncState<HrAssetA
       {(rows) =>
         rows.map((a) => (
           <tr key={a.id} className="hover:bg-gray-750">
-            <td className="px-4 py-3">
-              <span className="text-blue-400 font-mono text-sm">{a.allocationId || a.id.slice(0, 8)}</span>
+            <td>
+              <span className="text-blue-400 font-mono">{a.allocationId || a.id.slice(0, 8)}</span>
             </td>
-            <td className="px-4 py-3">
+            <td>
               <p className="text-white">{a.assetName || a.assetTag || '-'}</p>
               <p className="text-xs text-gray-500">{a.assetTag || ''}</p>
             </td>
-            <td className="px-4 py-3 text-gray-300">
+            <td className="text-gray-300">
               <p>{a.employeeName || '-'}</p>
               <p className="text-xs text-gray-500">{a.department || ''}</p>
             </td>
-            <td className="px-4 py-3 text-gray-300">{a.category || '-'}</td>
-            <td className="px-4 py-3 text-gray-300">{a.allocationDate || '-'}</td>
-            <td className="px-4 py-3 text-gray-300 capitalize">{a.condition || '-'}</td>
-            <td className="px-4 py-3">{statusPill(a.status)}</td>
+            <td className="text-gray-300">{a.category || '-'}</td>
+            <td className="text-gray-300">{a.allocationDate || '-'}</td>
+            <td className="text-gray-300 capitalize">{a.condition || '-'}</td>
+            <td>{statusPill(a.status)}</td>
           </tr>
         ))
       }
@@ -434,12 +435,12 @@ function ReportsSection({
   onRetry: () => void;
 }) {
   if (state.loading) {
-    return <div className="text-center py-8 text-gray-500">Loading report...</div>;
+    return <div className="text-center py-6 text-gray-500">Loading report...</div>;
   }
   if (state.error) {
     return (
-      <div className="flex flex-col items-center gap-2 py-8 text-red-400">
-        <AlertCircle className="h-5 w-5" />
+      <div className="flex flex-col items-center gap-2 py-6 text-red-400">
+        <AlertCircle className="h-4 w-4" />
         <span className="text-sm">{state.error}</span>
         <button onClick={onRetry} className="text-blue-400 hover:text-blue-300 text-sm underline">
           Retry
@@ -451,23 +452,23 @@ function ReportsSection({
   if (!d) return null;
 
   const wrap = (title: string, columns: string[], colSpan: number, body: React.ReactNode, empty: boolean) => (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <SectionHeader title={title} />
       <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
-        <table className="w-full">
-          <thead className="bg-gray-900">
+        <DataGrid search={false}>
+          <thead>
             <tr>
               {columns.map((c) => (
-                <th key={c} className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">
+                <th key={c}>
                   {c}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-700">
+          <tbody>
             {empty ? (
               <tr>
-                <td colSpan={colSpan} className="px-4 py-8 text-center text-gray-500">
+                <td colSpan={colSpan} className="text-center text-gray-500">
                   No data available
                 </td>
               </tr>
@@ -475,7 +476,7 @@ function ReportsSection({
               body
             )}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
     </div>
   );
@@ -488,13 +489,13 @@ function ReportsSection({
         7,
         (d.register ?? []).map((r, i) => (
           <tr key={`${r.assetTag}-${i}`} className="hover:bg-gray-750">
-            <td className="px-4 py-3 text-blue-400 font-mono text-sm">{r.assetTag}</td>
-            <td className="px-4 py-3 text-white">{r.assetName}</td>
-            <td className="px-4 py-3 text-gray-300">{r.category}</td>
-            <td className="px-4 py-3 text-gray-300">{r.serialNumber || '-'}</td>
-            <td className="px-4 py-3 text-gray-300">{r.purchaseDate || '-'}</td>
-            <td className="px-4 py-3 text-gray-300">{money(r.purchaseCost)}</td>
-            <td className="px-4 py-3">{statusPill(r.status)}</td>
+            <td className="text-blue-400 font-mono">{r.assetTag}</td>
+            <td className="text-white">{r.assetName}</td>
+            <td className="text-gray-300">{r.category}</td>
+            <td className="text-gray-300">{r.serialNumber || '-'}</td>
+            <td className="text-gray-300">{r.purchaseDate || '-'}</td>
+            <td className="text-gray-300">{money(r.purchaseCost)}</td>
+            <td>{statusPill(r.status)}</td>
           </tr>
         )),
         (d.register ?? []).length === 0,
@@ -506,12 +507,12 @@ function ReportsSection({
         6,
         (d.allocation ?? []).map((r, i) => (
           <tr key={`${r.category}-${i}`} className="hover:bg-gray-750">
-            <td className="px-4 py-3 text-white">{r.category}</td>
-            <td className="px-4 py-3 text-gray-300">{r.total}</td>
-            <td className="px-4 py-3 text-gray-300">{r.allocated}</td>
-            <td className="px-4 py-3 text-gray-300">{r.available}</td>
-            <td className="px-4 py-3 text-gray-300">{r.maintenance}</td>
-            <td className="px-4 py-3 text-gray-300">{r.utilization}%</td>
+            <td className="text-white">{r.category}</td>
+            <td className="text-gray-300">{r.total}</td>
+            <td className="text-gray-300">{r.allocated}</td>
+            <td className="text-gray-300">{r.available}</td>
+            <td className="text-gray-300">{r.maintenance}</td>
+            <td className="text-gray-300">{r.utilization}%</td>
           </tr>
         )),
         (d.allocation ?? []).length === 0,
@@ -523,12 +524,12 @@ function ReportsSection({
         6,
         (d.employee ?? []).map((r, i) => (
           <tr key={`${r.employeeCode}-${i}`} className="hover:bg-gray-750">
-            <td className="px-4 py-3 text-white">{r.employeeName}</td>
-            <td className="px-4 py-3 text-gray-300">{r.employeeCode || '-'}</td>
-            <td className="px-4 py-3 text-gray-300">{r.department || '-'}</td>
-            <td className="px-4 py-3 text-gray-300">{r.totalAssets}</td>
-            <td className="px-4 py-3 text-gray-300">{money(r.totalValue)}</td>
-            <td className="px-4 py-3 text-gray-300">{r.location || '-'}</td>
+            <td className="text-white">{r.employeeName}</td>
+            <td className="text-gray-300">{r.employeeCode || '-'}</td>
+            <td className="text-gray-300">{r.department || '-'}</td>
+            <td className="text-gray-300">{r.totalAssets}</td>
+            <td className="text-gray-300">{money(r.totalValue)}</td>
+            <td className="text-gray-300">{r.location || '-'}</td>
           </tr>
         )),
         (d.employee ?? []).length === 0,
@@ -540,13 +541,13 @@ function ReportsSection({
         7,
         (d.department ?? []).map((r, i) => (
           <tr key={`${r.department}-${i}`} className="hover:bg-gray-750">
-            <td className="px-4 py-3 text-white">{r.department}</td>
-            <td className="px-4 py-3 text-gray-300">{r.employees}</td>
-            <td className="px-4 py-3 text-gray-300">{r.laptops}</td>
-            <td className="px-4 py-3 text-gray-300">{r.desktops}</td>
-            <td className="px-4 py-3 text-gray-300">{r.mobiles}</td>
-            <td className="px-4 py-3 text-gray-300">{money(r.totalValue)}</td>
-            <td className="px-4 py-3 text-gray-300">{r.assetsPerEmployee}</td>
+            <td className="text-white">{r.department}</td>
+            <td className="text-gray-300">{r.employees}</td>
+            <td className="text-gray-300">{r.laptops}</td>
+            <td className="text-gray-300">{r.desktops}</td>
+            <td className="text-gray-300">{r.mobiles}</td>
+            <td className="text-gray-300">{money(r.totalValue)}</td>
+            <td className="text-gray-300">{r.assetsPerEmployee}</td>
           </tr>
         )),
         (d.department ?? []).length === 0,
@@ -558,12 +559,12 @@ function ReportsSection({
         6,
         (d.costs ?? []).map((r, i) => (
           <tr key={`${r.category}-${i}`} className="hover:bg-gray-750">
-            <td className="px-4 py-3 text-white">{r.category}</td>
-            <td className="px-4 py-3 text-gray-300">{money(r.purchaseCost)}</td>
-            <td className="px-4 py-3 text-gray-300">{money(r.maintenanceCost)}</td>
-            <td className="px-4 py-3 text-gray-300">{money(r.totalCost)}</td>
-            <td className="px-4 py-3 text-gray-300">{money(r.monthlyAvg)}</td>
-            <td className="px-4 py-3 text-gray-300 capitalize">{r.trend}</td>
+            <td className="text-white">{r.category}</td>
+            <td className="text-gray-300">{money(r.purchaseCost)}</td>
+            <td className="text-gray-300">{money(r.maintenanceCost)}</td>
+            <td className="text-gray-300">{money(r.totalCost)}</td>
+            <td className="text-gray-300">{money(r.monthlyAvg)}</td>
+            <td className="text-gray-300 capitalize">{r.trend}</td>
           </tr>
         )),
         (d.costs ?? []).length === 0,
@@ -851,12 +852,12 @@ export default function AssetManagementPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="p-3 bg-gray-900">
+      <div className="max-w-7xl mx-auto space-y-3">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-white">Asset Management</h1>
+            <h1 className="text-xl font-semibold text-white">Asset Management</h1>
             <p className="text-gray-400">Manage company assets, allocations, and maintenance</p>
           </div>
           <div className="flex gap-2">
@@ -866,7 +867,7 @@ export default function AssetManagementPage() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search assets by tag, model, serial or holder"
-                className="w-72 bg-transparent text-sm text-white placeholder-gray-400 focus:outline-none"
+                className="w-72 bg-transparent text-sm text-white placeholder-gray-400"
               />
             </label>
           </div>
@@ -915,7 +916,7 @@ export default function AssetManagementPage() {
         </div>
 
         {/* Content */}
-        <div className="mt-6">
+        <div className="mt-3">
           {mainTab === 'allocation' && renderAllocationContent()}
           {mainTab === 'maintenance' && renderMaintenanceContent()}
           {mainTab === 'inventory' && renderInventoryContent()}

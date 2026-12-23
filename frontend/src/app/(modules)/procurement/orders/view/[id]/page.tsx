@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -28,13 +30,11 @@ import {
   DollarSign,
   IndianRupee,
   ClipboardCheck,
-  ShoppingCart,
   CheckCircle,
   Tag,
   Box,
   Percent,
   Receipt,
-  Link as LinkIcon,
   Activity,
 } from 'lucide-react';
 
@@ -307,39 +307,36 @@ export default function ViewPurchaseOrderPage() {
     'text-yellow-600';
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
-      {isLoading && (<div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading purchase order...</div>)}
-      {loadError && !isLoading && (<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
+    <div className="p-3">
+      {isLoading && (<div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading purchase order...</div>)}
+      {loadError && !isLoading && (<div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={() => router.push('/procurement/purchase-orders')}
           className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" />
           <span className="font-medium">Back to Purchase Orders</span>
         </button>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           {/* PO Header Info */}
-          <div className="flex items-start justify-between mb-3">
-            <div className="flex items-start space-x-4 flex-1">
-              <div className="h-16 w-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
-                <ShoppingCart className="h-8 w-8 text-white" />
-              </div>
+          <div className="flex items-start justify-between mb-2">
+            <div className="flex items-start space-x-3 flex-1">
               <div className="flex-1">
-                <h1 className="text-3xl font-bold text-gray-900">{po.poNumber}</h1>
-                <div className="flex items-center space-x-4 mt-2">
+                <h1 className="text-xl font-semibold text-gray-900">{po.poNumber}</h1>
+                <div className="flex items-center space-x-3 mt-2">
                   <div className="flex items-center space-x-2">
                     <Building2 className="h-4 w-4 text-gray-400" />
-                    <span className="text-lg text-gray-600">{po.vendorName}</span>
+                    <span className="text-base text-gray-600">{po.vendorName}</span>
                   </div>
-                  <span className={`px-3 py-1 text-sm font-semibold rounded-full border ${statusInfo.color}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded border ${statusInfo.color}`}>
                     <StatusIcon className="h-4 w-4 inline mr-1" />
                     {statusInfo.label}
                   </span>
                 </div>
-                <div className="flex items-center space-x-4 mt-2">
+                <div className="flex items-center space-x-3 mt-2">
                   <span className="text-sm text-gray-500">GST: {po.vendorGST}</span>
                   <span className="text-gray-400">•</span>
                   <span className="text-sm text-gray-500">PAN: {po.vendorPAN}</span>
@@ -352,105 +349,100 @@ export default function ViewPurchaseOrderPage() {
             <div className="flex flex-wrap items-center gap-2">
               {(rawStatus === 'Draft' || rawStatus === 'Rejected') && (
                 <>
-                  <button
+                  <Button
                     onClick={() => router.push(`/procurement/orders/edit/${poId}`)}
-                    className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                   >
-                    <Edit className="h-4 w-4" />
+                    <Edit />
                     <span>Edit</span>
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={() => run(() => purchaseOrderService.submitPurchaseOrder(poId), 'Submitted for approval.')}
                     disabled={busy}
-                    className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
                   >
-                    <Send className="h-4 w-4" />
+                    <Send />
                     <span>Submit for Approval</span>
-                  </button>
+                  </Button>
                 </>
               )}
               {rawStatus === 'Pending Approval' && (
-                <button
+                <Button
                   onClick={() => run(() => purchaseOrderService.approvePurchaseOrder(poId), 'Purchase order approved and committed to budget.')}
                   disabled={busy}
-                  className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
                 >
-                  <CheckSquare className="h-4 w-4" />
+                  <CheckSquare />
                   <span>Approve</span>
-                </button>
+                </Button>
               )}
               {rawStatus === 'Approved' && (
-                <button
+                <Button
                   onClick={() => setDialog('send')}
                   disabled={busy}
-                  className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
                 >
-                  <Send className="h-4 w-4" />
+                  <Send />
                   <span>Send to Vendor</span>
-                </button>
+                </Button>
               )}
               {['Approved', 'Sent to Vendor', 'Partially Received'].includes(rawStatus) && (
                 <Link
                   href="/procurement/grn/add"
-                  className="flex items-center space-x-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors"
+                  className={buttonVariants()}
                 >
-                  <Package className="h-4 w-4" />
+                  <Package />
                   <span>Create GRN</span>
                 </Link>
               )}
-              <button
+              <Button
                 onClick={() => window.print()}
-                className="flex items-center space-x-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
               >
-                <Download className="h-4 w-4" />
+                <Download />
                 <span>Print / PDF</span>
-              </button>
+              </Button>
               {['Draft', 'Pending Approval', 'Rejected', 'Approved', 'Sent to Vendor'].includes(rawStatus) && (
-                <button
+                <Button
+                  variant="destructive"
                   onClick={() => setDialog('cancel')}
                   disabled={busy}
-                  className="flex items-center space-x-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
                 >
-                  <XCircle className="h-4 w-4" />
+                  <XCircle />
                   <span>Cancel PO</span>
-                </button>
+                </Button>
               )}
             </div>
           </div>
           {actionError && (
-            <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
+            <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
           )}
           {notice && (
-            <div className="mb-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{notice}</div>
+            <div className="mb-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{notice}</div>
           )}
           {rawStatus && (
-            <p className="mb-3 text-sm text-gray-600">Status: <span className="font-medium">{rawStatus}</span></p>
+            <p className="mb-2 text-sm text-gray-600">Status: <span className="font-medium">{rawStatus}</span></p>
           )}
 
           {/* Quick Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-              <p className="text-xs font-medium text-blue-600 uppercase mb-1">PO Amount</p>
-              <p className="text-2xl font-bold text-blue-900">₹{(po.total ?? 0).toLocaleString('en-IN')}</p>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-xs font-medium text-gray-600 mb-1">PO Amount</p>
+              <p className="text-xl font-semibold text-gray-900">₹{(po.total ?? 0).toLocaleString('en-IN')}</p>
             </div>
-            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-              <p className="text-xs font-medium text-green-600 uppercase mb-1">Received Value</p>
-              <p className="text-2xl font-bold text-green-900">₹{(po.receivedValue ?? 0).toLocaleString('en-IN')}</p>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-xs font-medium text-gray-600 mb-1">Received Value</p>
+              <p className="text-xl font-semibold text-gray-900">₹{(po.receivedValue ?? 0).toLocaleString('en-IN')}</p>
             </div>
-            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
-              <p className="text-xs font-medium text-orange-600 uppercase mb-1">Pending Amount</p>
-              <p className="text-2xl font-bold text-orange-900">₹{(po.pendingAmount ?? 0).toLocaleString('en-IN')}</p>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-xs font-medium text-gray-600 mb-1">Pending Amount</p>
+              <p className="text-xl font-semibold text-gray-900">₹{(po.pendingAmount ?? 0).toLocaleString('en-IN')}</p>
             </div>
-            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
-              <p className="text-xs font-medium text-purple-600 uppercase mb-1">Delivery Status</p>
-              <p className={`text-lg font-semibold ${deliveryStatusColor}`}>{deliveryStatus}</p>
+            <div className="bg-white rounded-lg p-3 border border-purple-200">
+              <p className="text-xs font-medium text-purple-600 mb-1">Delivery Status</p>
+              <p className={`text-base font-semibold ${deliveryStatusColor}`}>{deliveryStatus}</p>
               <p className="text-xs text-purple-600 mt-1">{percentText(po.receivedValue, po.total, 1)}% completed</p>
             </div>
           </div>
 
           {/* Progress Tracker */}
-          <div className="bg-gradient-to-br from-gray-50 to-blue-50 rounded-lg p-3 border border-gray-200">
-            <h3 className="text-sm font-bold text-gray-700 uppercase mb-2">Purchase Order Progress</h3>
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
+            <h3 className="text-sm font-semibold text-gray-700 mb-2">Purchase Order Progress</h3>
             <div className="relative">
               <div className="flex items-center justify-between">
                 {progressStages.map((stage, index) => {
@@ -459,7 +451,7 @@ export default function ViewPurchaseOrderPage() {
                   return (
                     <div key={stage.id} className="flex items-center flex-1">
                       <div className="flex flex-col items-center relative z-10">
-                        <div className={`h-12 w-12 rounded-full flex items-center justify-center border-2 transition-all ${
+                        <div className={`h-12 w-12 rounded-full flex items-center justify-center border-2 ${
                           stage.completed
                             ? 'bg-green-500 border-green-600'
                             : stage.current
@@ -467,9 +459,9 @@ export default function ViewPurchaseOrderPage() {
                             : 'bg-gray-200 border-gray-300'
                         }`}>
                           {stage.completed ? (
-                            <CheckCircle className="h-6 w-6 text-white" />
+                            <CheckCircle className="h-4 w-4 text-white" />
                           ) : stage.current ? (
-                            <Clock className="h-6 w-6 text-white" />
+                            <Clock className="h-4 w-4 text-white" />
                           ) : (
                             <div className="h-3 w-3 bg-gray-400 rounded-full"></div>
                           )}
@@ -498,9 +490,9 @@ export default function ViewPurchaseOrderPage() {
       </div>
 
       {/* Tabs */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="border-b border-gray-200 bg-white rounded-t-lg">
-          <nav className="flex space-x-8 px-6">
+          <nav className="flex space-x-3 px-3">
             {tabs.map((tab) => {
               const TabIcon = tab.icon;
               return (
@@ -513,7 +505,7 @@ export default function ViewPurchaseOrderPage() {
                       : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                   }`}
                 >
-                  <TabIcon className="h-5 w-5" />
+                  <TabIcon className="h-4 w-4" />
                   <span>{tab.name}</span>
                 </button>
               );
@@ -526,53 +518,52 @@ export default function ViewPurchaseOrderPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         {/* Overview Tab */}
         {activeTab === 'overview' && (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Vendor and PO Information */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
               {/* Vendor Details */}
               <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <Building2 className="h-5 w-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Vendor Information
                 </h3>
-                <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+                <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Vendor Name</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Vendor Name</p>
                     <p className="text-sm font-semibold text-gray-900">{po.vendorName}</p>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">GST Number</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">GST Number</p>
                       <p className="text-sm text-gray-900">{po.vendorGST}</p>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">PAN Number</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">PAN Number</p>
                       <p className="text-sm text-gray-900">{po.vendorPAN}</p>
                     </div>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Contact Person</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Contact Person</p>
                     <div className="flex items-center space-x-2">
                       <User className="h-4 w-4 text-gray-400" />
                       <p className="text-sm text-gray-900">{po.vendorContact}</p>
                     </div>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Email</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Email</p>
                     <div className="flex items-center space-x-2">
                       <Mail className="h-4 w-4 text-gray-400" />
                       <p className="text-sm text-gray-900">{po.vendorEmail}</p>
                     </div>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Phone</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Phone</p>
                     <div className="flex items-center space-x-2">
                       <Phone className="h-4 w-4 text-gray-400" />
                       <p className="text-sm text-gray-900">{po.vendorPhone}</p>
                     </div>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Vendor Address</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Vendor Address</p>
                     <div className="flex items-start space-x-2 mt-1">
                       <MapPin className="h-4 w-4 text-gray-400 mt-0.5" />
                       <div className="text-sm text-gray-900">
@@ -585,25 +576,24 @@ export default function ViewPurchaseOrderPage() {
 
               {/* PO Details */}
               <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <FileText className="h-5 w-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Purchase Order Details
                 </h3>
-                <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+                <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">PO Number</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">PO Number</p>
                     <p className="text-sm font-semibold text-gray-900">{po.poNumber}</p>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">PO Date</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">PO Date</p>
                       <div className="flex items-center space-x-2">
                         <Calendar className="h-4 w-4 text-gray-400" />
                         <p className="text-sm text-gray-900">{po.poDate}</p>
                       </div>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Expected Delivery</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Expected Delivery</p>
                       <div className="flex items-center space-x-2">
                         <Calendar className="h-4 w-4 text-gray-400" />
                         <p className="text-sm text-gray-900">{po.expectedDelivery}</p>
@@ -612,7 +602,7 @@ export default function ViewPurchaseOrderPage() {
                   </div>
                   {po.actualDelivery && (
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Actual Delivery</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Actual Delivery</p>
                       <div className="flex items-center space-x-2">
                         <CheckCircle className="h-4 w-4 text-green-400" />
                         <p className="text-sm text-green-700 font-semibold">{po.actualDelivery}</p>
@@ -620,7 +610,7 @@ export default function ViewPurchaseOrderPage() {
                     </div>
                   )}
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Buyer Name</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Buyer Name</p>
                     <div className="flex items-center space-x-2">
                       <User className="h-4 w-4 text-gray-400" />
                       <p className="text-sm text-gray-900">{po.buyerName}</p>
@@ -628,16 +618,16 @@ export default function ViewPurchaseOrderPage() {
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Payment Terms</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Payment Terms</p>
                       <p className="text-sm text-gray-900">{po.paymentTerms}</p>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Incoterms</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Incoterms</p>
                       <p className="text-sm text-gray-900">{po.incoterms}</p>
                     </div>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Freight Terms</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Freight Terms</p>
                     <p className="text-sm text-gray-900">{po.freightTerms}</p>
                   </div>
                 </div>
@@ -646,21 +636,20 @@ export default function ViewPurchaseOrderPage() {
 
             {/* Linked Documents */}
             <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <LinkIcon className="h-5 w-5 mr-2 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                 Linked Documents
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                 <button
                   onClick={() => router.push(`/procurement/requisitions/view/${po.requisitionRef}`)}
-                  className="bg-gray-50 rounded-lg p-3 border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition-all text-left"
+                  className="bg-gray-50 rounded-lg p-3 border border-gray-200 hover:border-blue-300 hover:bg-blue-50 text-left"
                 >
                   <div className="flex items-center space-x-3">
                     <div className="h-10 w-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                      <FileText className="h-5 w-5 text-blue-600" />
+                      <FileText className="h-4 w-4 text-blue-600" />
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase">Requisition</p>
+                      <p className="text-xs font-medium text-gray-500">Requisition</p>
                       <p className="text-sm font-semibold text-gray-900">{po.requisitionRef}</p>
                     </div>
                   </div>
@@ -668,14 +657,14 @@ export default function ViewPurchaseOrderPage() {
 
                 <button
                   onClick={() => router.push(`/procurement/rfq/view/${po.rfqRef}`)}
-                  className="bg-gray-50 rounded-lg p-3 border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition-all text-left"
+                  className="bg-gray-50 rounded-lg p-3 border border-gray-200 hover:border-blue-300 hover:bg-blue-50 text-left"
                 >
                   <div className="flex items-center space-x-3">
                     <div className="h-10 w-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                      <Receipt className="h-5 w-5 text-purple-600" />
+                      <Receipt className="h-4 w-4 text-purple-600" />
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase">RFQ Reference</p>
+                      <p className="text-xs font-medium text-gray-500">RFQ Reference</p>
                       <p className="text-sm font-semibold text-gray-900">{po.rfqRef}</p>
                     </div>
                   </div>
@@ -683,14 +672,14 @@ export default function ViewPurchaseOrderPage() {
 
                 <button
                   onClick={() => router.push(`/procurement/grn?po=${po.poNumber}`)}
-                  className="bg-gray-50 rounded-lg p-3 border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition-all text-left"
+                  className="bg-gray-50 rounded-lg p-3 border border-gray-200 hover:border-blue-300 hover:bg-blue-50 text-left"
                 >
                   <div className="flex items-center space-x-3">
                     <div className="h-10 w-10 bg-green-100 rounded-lg flex items-center justify-center">
-                      <Package className="h-5 w-5 text-green-600" />
+                      <Package className="h-4 w-4 text-green-600" />
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase">GRN Records</p>
+                      <p className="text-xs font-medium text-gray-500">GRN Records</p>
                       <p className="text-sm font-semibold text-gray-900">2 GRNs</p>
                     </div>
                   </div>
@@ -699,11 +688,10 @@ export default function ViewPurchaseOrderPage() {
             </div>
 
             {/* Addresses */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
               {/* Delivery Address */}
               <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <Truck className="h-5 w-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Delivery Address
                 </h3>
                 <div className="bg-gray-50 rounded-lg p-3">
@@ -716,8 +704,7 @@ export default function ViewPurchaseOrderPage() {
             {/* Notes and Terms */}
             <div className="space-y-2">
               <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <FileText className="h-5 w-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Special Instructions
                 </h3>
                 <div className="bg-gray-50 rounded-lg p-3">
@@ -726,8 +713,7 @@ export default function ViewPurchaseOrderPage() {
               </div>
 
               <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <FileText className="h-5 w-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Terms & Conditions
                 </h3>
                 <div className="bg-gray-50 rounded-lg p-3">
@@ -738,11 +724,10 @@ export default function ViewPurchaseOrderPage() {
 
             {/* Activity Timeline */}
             <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <Activity className="h-5 w-5 mr-2 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                 Activity Timeline
               </h3>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {activityLog.map((activity, index) => {
                   const ActivityIcon = activity.icon;
                   const isLast = index === activityLog.length - 1;
@@ -753,15 +738,15 @@ export default function ViewPurchaseOrderPage() {
                         <div className="absolute left-5 top-12 bottom-0 w-0.5 bg-gray-300"></div>
                       )}
 
-                      <div className="flex items-start space-x-4">
-                        <div className={`h-10 w-10 rounded-full flex items-center justify-center border-2 flex-shrink-0 bg-${activity.color}-100 text-${activity.color}-600 border-${activity.color}-200`}>
-                          <ActivityIcon className="h-5 w-5" />
+                      <div className="flex items-start space-x-3">
+                        <div className="flex-shrink-0 text-gray-400">
+                          <ActivityIcon className="h-4 w-4" />
                         </div>
 
                         <div className="flex-1 bg-gray-50 rounded-lg p-3 border border-gray-200">
                           <div className="flex items-start justify-between">
                             <div className="flex-1">
-                              <h4 className="text-sm font-bold text-gray-900">{activity.action}</h4>
+                              <h4 className="text-sm font-semibold text-gray-900">{activity.action}</h4>
                               <p className="text-sm text-gray-600 mt-1">{activity.description}</p>
                             </div>
                             <div className="text-right ml-4">
@@ -782,41 +767,41 @@ export default function ViewPurchaseOrderPage() {
         {/* Line Items Tab */}
         {activeTab === 'line_items' && (
           <div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">Purchase Order Line Items</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Purchase Order Line Items</h3>
             <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gradient-to-r from-blue-50 to-blue-100 border-b border-gray-200">
+                <DataGrid>
+                  <thead>
                     <tr>
-                      <th className="px-3 py-2 text-left text-xs font-bold text-gray-700 uppercase">Item Details</th>
-                      <th className="px-3 py-2 text-left text-xs font-bold text-gray-700 uppercase">HSN Code</th>
-                      <th className="px-3 py-2 text-center text-xs font-bold text-gray-700 uppercase">Ordered Qty</th>
-                      <th className="px-3 py-2 text-center text-xs font-bold text-gray-700 uppercase">Received Qty</th>
-                      <th className="px-3 py-2 text-left text-xs font-bold text-gray-700 uppercase">Unit</th>
-                      <th className="px-3 py-2 text-right text-xs font-bold text-gray-700 uppercase">Unit Price</th>
-                      <th className="px-3 py-2 text-right text-xs font-bold text-gray-700 uppercase">Discount</th>
-                      <th className="px-3 py-2 text-right text-xs font-bold text-gray-700 uppercase">GST</th>
-                      <th className="px-3 py-2 text-right text-xs font-bold text-gray-700 uppercase">Total</th>
+                      <th>Item Details</th>
+                      <th>HSN Code</th>
+                      <th className="text-center">Ordered Qty</th>
+                      <th className="text-center">Received Qty</th>
+                      <th>Unit</th>
+                      <th className="text-right">Unit Price</th>
+                      <th className="text-right">Discount</th>
+                      <th className="text-right">GST</th>
+                      <th className="text-right">Total</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody>
                     {lineItems.map((item) => {
                       const receivedPercent = (item.receivedQty / item.quantity) * 100;
                       return (
-                        <tr key={item.id} className="hover:bg-gray-50">
-                          <td className="px-3 py-2">
+                        <tr key={item.id}>
+                          <td>
                             <div>
-                              <p className="text-sm font-semibold text-gray-900">{item.itemCode}</p>
+                              <p className="font-semibold text-gray-900">{item.itemCode}</p>
                               <p className="text-xs text-gray-500 mt-1">{item.description}</p>
                             </div>
                           </td>
-                          <td className="px-3 py-2 text-sm text-gray-900">{item.hsn}</td>
-                          <td className="px-3 py-2 text-center">
-                            <p className="text-sm font-semibold text-gray-900">{item.quantity}</p>
+                          <td className="text-gray-900">{item.hsn}</td>
+                          <td className="text-center">
+                            <p className="font-semibold text-gray-900">{item.quantity}</p>
                           </td>
-                          <td className="px-3 py-2">
+                          <td>
                             <div className="text-center">
-                              <p className="text-sm font-semibold text-gray-900">{item.receivedQty}</p>
+                              <p className="font-semibold text-gray-900">{item.receivedQty}</p>
                               <div className="w-full bg-gray-200 rounded-full h-1.5 mt-1">
                                 <div
                                   className={`h-1.5 rounded-full ${
@@ -829,19 +814,19 @@ export default function ViewPurchaseOrderPage() {
                               <p className="text-xs text-gray-500 mt-0.5">{receivedPercent.toFixed(0)}%</p>
                             </div>
                           </td>
-                          <td className="px-3 py-2 text-sm text-gray-900">{item.unit}</td>
-                          <td className="px-3 py-2 text-sm text-gray-900 text-right">₹{(item.unitPrice ?? 0).toLocaleString('en-IN')}</td>
-                          <td className="px-3 py-2 text-sm text-gray-900 text-right">{item.discountPercent}%</td>
-                          <td className="px-3 py-2 text-sm text-gray-900 text-right">
+                          <td className="text-gray-900">{item.unit}</td>
+                          <td className="text-gray-900 text-right">₹{(item.unitPrice ?? 0).toLocaleString('en-IN')}</td>
+                          <td className="text-gray-900 text-right">{item.discountPercent}%</td>
+                          <td className="text-gray-900 text-right">
                             {item.taxRate}%
                             <span className="block text-xs text-gray-500">{item.taxType}</span>
                           </td>
-                          <td className="px-3 py-2 text-sm font-bold text-gray-900 text-right">₹{(item.total ?? 0).toLocaleString('en-IN')}</td>
+                          <td className="font-semibold text-gray-900 text-right">₹{(item.total ?? 0).toLocaleString('en-IN')}</td>
                         </tr>
                       );
                     })}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
 
               {/* Totals Section */}
@@ -877,8 +862,8 @@ export default function ViewPurchaseOrderPage() {
                   )}
                   <div className="border-t border-gray-300 pt-2 mt-2">
                     <div className="flex justify-between">
-                      <span className="text-base font-bold text-gray-900">Total Amount:</span>
-                      <span className="text-xl font-bold text-blue-900">₹{(po.total ?? 0).toLocaleString('en-IN')}</span>
+                      <span className="text-base font-semibold text-gray-900">Total Amount:</span>
+                      <span className="text-xl font-semibold text-blue-900">₹{(po.total ?? 0).toLocaleString('en-IN')}</span>
                     </div>
                   </div>
                   <div className="flex justify-between pt-2">
@@ -897,40 +882,39 @@ export default function ViewPurchaseOrderPage() {
 
         {/* Delivery & QC Tab */}
         {activeTab === 'delivery_qc' && (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Delivery Schedule */}
             <div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2 flex items-center">
-                <Truck className="h-5 w-5 mr-2 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                 Delivery Schedule
               </h3>
               <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-                <table className="w-full">
-                  <thead className="bg-gradient-to-r from-blue-50 to-blue-100 border-b border-gray-200">
+                <DataGrid>
+                  <thead>
                     <tr>
-                      <th className="px-3 py-2 text-left text-xs font-bold text-gray-700 uppercase">Delivery Date</th>
-                      <th className="px-3 py-2 text-left text-xs font-bold text-gray-700 uppercase">Quantity</th>
-                      <th className="px-3 py-2 text-left text-xs font-bold text-gray-700 uppercase">Delivered Qty</th>
-                      <th className="px-3 py-2 text-left text-xs font-bold text-gray-700 uppercase">Location</th>
-                      <th className="px-3 py-2 text-left text-xs font-bold text-gray-700 uppercase">Status</th>
+                      <th>Delivery Date</th>
+                      <th>Quantity</th>
+                      <th>Delivered Qty</th>
+                      <th>Location</th>
+                      <th>Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody>
                     {deliverySchedule.map((delivery) => {
                       const statusInfo = deliveryStatusConfig[delivery.status];
                       return (
-                        <tr key={delivery.id} className="hover:bg-gray-50">
-                          <td className="px-3 py-2">
+                        <tr key={delivery.id}>
+                          <td>
                             <div className="flex items-center space-x-2">
                               <Calendar className="h-4 w-4 text-gray-400" />
-                              <span className="text-sm text-gray-900">{delivery.deliveryDate}</span>
+                              <span className="text-gray-900">{delivery.deliveryDate}</span>
                             </div>
                           </td>
-                          <td className="px-3 py-2 text-sm font-semibold text-gray-900">{delivery.quantity} MT</td>
-                          <td className="px-3 py-2 text-sm font-semibold text-gray-900">{delivery.deliveredQty} MT</td>
-                          <td className="px-3 py-2 text-sm text-gray-900">{delivery.location}</td>
-                          <td className="px-3 py-2">
-                            <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusInfo.color}`}>
+                          <td className="font-semibold text-gray-900">{delivery.quantity} MT</td>
+                          <td className="font-semibold text-gray-900">{delivery.deliveredQty} MT</td>
+                          <td className="text-gray-900">{delivery.location}</td>
+                          <td>
+                            <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusInfo.color}`}>
                               {statusInfo.label}
                             </span>
                           </td>
@@ -938,50 +922,49 @@ export default function ViewPurchaseOrderPage() {
                       );
                     })}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             </div>
 
             {/* Quality Specifications */}
             <div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2 flex items-center">
-                <ClipboardCheck className="h-5 w-5 mr-2 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
+                <ClipboardCheck className="h-4 w-4 mr-2 text-blue-600" />
                 Quality Specifications & Inspection Requirements
               </h3>
               <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-                <table className="w-full">
-                  <thead className="bg-gradient-to-r from-green-50 to-green-100 border-b border-gray-200">
+                <DataGrid>
+                  <thead>
                     <tr>
-                      <th className="px-3 py-2 text-left text-xs font-bold text-gray-700 uppercase">Parameter</th>
-                      <th className="px-3 py-2 text-left text-xs font-bold text-gray-700 uppercase">Specification</th>
-                      <th className="px-3 py-2 text-left text-xs font-bold text-gray-700 uppercase">Test Method</th>
-                      <th className="px-3 py-2 text-left text-xs font-bold text-gray-700 uppercase">Acceptance Criteria</th>
+                      <th>Parameter</th>
+                      <th>Specification</th>
+                      <th>Test Method</th>
+                      <th>Acceptance Criteria</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody>
                     {qualitySpecs.map((spec) => (
-                      <tr key={spec.id} className="hover:bg-gray-50">
-                        <td className="px-3 py-2 text-sm font-semibold text-gray-900">{spec.parameter}</td>
-                        <td className="px-3 py-2 text-sm text-gray-900">{spec.specification}</td>
-                        <td className="px-3 py-2 text-sm text-gray-900">{spec.testMethod}</td>
-                        <td className="px-3 py-2 text-sm text-gray-900">{spec.acceptanceCriteria}</td>
+                      <tr key={spec.id}>
+                        <td className="font-semibold text-gray-900">{spec.parameter}</td>
+                        <td className="text-gray-900">{spec.specification}</td>
+                        <td className="text-gray-900">{spec.testMethod}</td>
+                        <td className="text-gray-900">{spec.acceptanceCriteria}</td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             </div>
 
             {/* Delivery Instructions */}
             <div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2 flex items-center">
-                <FileText className="h-5 w-5 mr-2 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                 Delivery & Inspection Instructions
               </h3>
-              <div className="bg-gradient-to-br from-blue-50 to-green-50 rounded-lg p-3 border border-gray-200">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   <div>
-                    <h4 className="text-sm font-bold text-gray-700 uppercase mb-3">Packaging Requirements</h4>
+                    <h4 className="text-sm font-semibold text-gray-700 mb-2">Packaging Requirements</h4>
                     <ul className="space-y-2 text-sm text-gray-700">
                       <li className="flex items-start space-x-2">
                         <CheckSquare className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
@@ -998,7 +981,7 @@ export default function ViewPurchaseOrderPage() {
                     </ul>
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-gray-700 uppercase mb-3">Inspection Process</h4>
+                    <h4 className="text-sm font-semibold text-gray-700 mb-2">Inspection Process</h4>
                     <ul className="space-y-2 text-sm text-gray-700">
                       <li className="flex items-start space-x-2">
                         <CheckSquare className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
@@ -1020,20 +1003,19 @@ export default function ViewPurchaseOrderPage() {
 
             {/* Delivery Address */}
             <div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2 flex items-center">
-                <MapPin className="h-5 w-5 mr-2 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                 Delivery Location Details
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                  <h4 className="text-sm font-bold text-gray-700 uppercase mb-3">Delivery Address</h4>
+                  <h4 className="text-sm font-semibold text-gray-700 mb-2">Delivery Address</h4>
                   <div className="text-sm text-gray-900 space-y-1">
                     <p className="whitespace-pre-line">{po.deliveryAddress || '—'}</p>
                     {po.deliveryLocation && <p className="text-gray-600">{po.deliveryLocation}</p>}
                   </div>
                 </div>
                 <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                  <h4 className="text-sm font-bold text-gray-700 uppercase mb-3">Site Contact</h4>
+                  <h4 className="text-sm font-semibold text-gray-700 mb-2">Site Contact</h4>
                   <div className="space-y-2">
                     <div className="flex items-center space-x-2">
                       <User className="h-4 w-4 text-gray-400" />

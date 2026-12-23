@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Search, File, Download, Eye, Filter, AlertCircle } from 'lucide-react';
@@ -117,49 +118,48 @@ export default function SearchRepositoryPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Search Repository</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Search Repository</h1>
         <p className="text-sm text-gray-600 mt-1">Search for documents across the repository</p>
       </div>
 
       {loading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading search results…
         </div>
       )}
       {loadError && !loading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') handleSearch(); }}
               placeholder="Search documents by name, content, or tags..."
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <button
+          <Button
             onClick={handleSearch}
             disabled={loading}
-            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-60"
           >
             Search
-          </button>
+          </Button>
         </div>
 
         {/* Filter pills filter the loaded results client-side by file type and recency. */}
-        <div className="mt-4 flex gap-2">
+        <div className="mt-3 flex gap-2">
           <button onClick={() => setActiveType('All')} className={pillClass(activeType === 'All')}>All Types</button>
           <button onClick={() => setActiveType('PDF')} className={pillClass(activeType === 'PDF')}>PDF</button>
           <button onClick={() => setActiveType('Word')} className={pillClass(activeType === 'Word')}>Word</button>
@@ -168,17 +168,17 @@ export default function SearchRepositoryPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-center justify-between mb-2">
-          <h2 className="text-lg font-semibold text-gray-900">Search Results</h2>
+          <h2 className="text-base font-semibold text-gray-900">Search Results</h2>
           <span className="text-sm text-gray-600">{visibleResults.length} results found</span>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-2">
           {visibleResults.map((result) => (
             <div key={result.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200 hover:border-blue-300 transition-colors">
               <div className="flex items-center gap-3 flex-1">
-                <File className="h-6 w-6 text-blue-600" />
+                <File className="h-4 w-4 text-blue-600" />
                 <div className="flex-1 min-w-0">
                   <h3 className="font-semibold text-gray-900 truncate">{result.name}</h3>
                   <p className="text-sm text-gray-600">{result.path} • {result.size} • {result.type}</p>
@@ -186,18 +186,20 @@ export default function SearchRepositoryPage() {
                 </div>
               </div>
               <div className="flex gap-2 ml-4">
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => handleView(result.id, result.fileUrl)}
-                  className="p-2 text-blue-600 hover:bg-blue-100 rounded-lg"
                 >
-                  <Eye className="h-4 w-4" />
-                </button>
-                <button
+                  <Eye />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => handleDownload(result.id, result.fileUrl)}
-                  className="p-2 text-blue-600 hover:bg-blue-100 rounded-lg"
                 >
-                  <Download className="h-4 w-4" />
-                </button>
+                  <Download />
+                </Button>
               </div>
             </div>
           ))}

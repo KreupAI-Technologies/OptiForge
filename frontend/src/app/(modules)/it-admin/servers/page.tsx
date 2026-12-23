@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { RefreshCw, Server } from 'lucide-react';
@@ -26,14 +27,11 @@ export default function ServersPage() {
   }, [load]);
 
   return (
-    <div className="p-6 max-w-[1600px] space-y-4">
+    <div className="p-3 max-w-[1600px] space-y-2">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-cyan-100 rounded-lg">
-            <Server className="w-6 h-6 text-cyan-700" />
-          </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Server Status</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Server Status</h1>
             <p className="text-sm text-gray-600">
               Backend instances that reported in the last 24 hours. Database, Redis and other checks are on{' '}
               <Link href="/it-admin/monitoring/health" className="text-blue-600 hover:underline">
@@ -43,15 +41,15 @@ export default function ServersPage() {
             </p>
           </div>
         </div>
-        <button
+        <Button
+          variant="outline"
           onClick={() => void load()}
-          className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50"
         >
-          <RefreshCw className="w-4 h-4" /> Refresh
-        </button>
+          <RefreshCw /> Refresh
+        </Button>
       </div>
-      {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>}
-      <div className="bg-white rounded-xl border border-gray-200 p-4">
+      {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
         {instances ? <InstancesTable instances={instances} /> : !error && <p className="text-sm text-gray-500">Loading...</p>}
       </div>
     </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef, ReactNode } from 'react';
 import Link from 'next/link';
 import {
@@ -287,7 +288,7 @@ function EnhancedToastContainer() {
         <div className="flex justify-end pointer-events-auto">
           <button
             onClick={toggleSound}
-            className="p-2 bg-white rounded-full shadow-lg border border-gray-200 hover:bg-gray-50 transition-colors"
+            className="p-2 bg-white rounded-full border border-gray-200 hover:bg-gray-50 transition-colors"
             title={soundEnabled ? 'Mute alert sounds' : 'Enable alert sounds'}
           >
             {soundEnabled ? (
@@ -397,9 +398,7 @@ function EnhancedToastItem({ toast, onRemove, onAcknowledge }: EnhancedToastItem
 
   return (
     <div
-      className={`
-        pointer-events-auto flex items-start gap-3 p-3 rounded-xl border shadow-lg
-        ${config.bgColor} ${config.borderColor}
+      className={`pointer-events-auto flex items-start gap-3 p-3 rounded-lg border ${config.bgColor} ${config.borderColor}
         ${toast.variant === 'critical' && !toast.acknowledged ? 'animate-pulse ring-2 ring-red-400' : ''}
         ${isExiting ? 'animate-out slide-out-to-right-full duration-200' : 'animate-in slide-in-from-right-full duration-300'}
       `}
@@ -429,9 +428,7 @@ function EnhancedToastItem({ toast, onRemove, onAcknowledge }: EnhancedToastItem
                   key={action.id}
                   href={action.href}
                   onClick={() => handleActionClick(action)}
-                  className={`
-                    inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors
-                    ${action.variant === 'primary'
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${action.variant === 'primary'
                       ? 'bg-blue-600 text-white hover:bg-blue-700'
                       : action.variant === 'destructive'
                       ? 'bg-red-600 text-white hover:bg-red-700'
@@ -448,9 +445,7 @@ function EnhancedToastItem({ toast, onRemove, onAcknowledge }: EnhancedToastItem
                 <button
                   key={action.id}
                   onClick={() => handleActionClick(action)}
-                  className={`
-                    inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors
-                    ${action.variant === 'primary'
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${action.variant === 'primary'
                       ? 'bg-blue-600 text-white hover:bg-blue-700'
                       : action.variant === 'destructive'
                       ? 'bg-red-600 text-white hover:bg-red-700'
@@ -477,13 +472,15 @@ function EnhancedToastItem({ toast, onRemove, onAcknowledge }: EnhancedToastItem
       </div>
 
       {/* Close button */}
-      <button
+      <Button
+        variant="ghost"
+        size="icon"
         onClick={handleRemove}
-        className="flex-shrink-0 p-1 text-gray-400 hover:text-gray-600 transition-colors rounded hover:bg-white/50"
+        className="flex-shrink-0"
         aria-label="Dismiss"
       >
-        <X className="h-4 w-4" />
-      </button>
+        <X />
+      </Button>
     </div>
   );
 }

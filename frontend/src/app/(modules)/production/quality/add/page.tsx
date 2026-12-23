@@ -1,4 +1,5 @@
 "use client";
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 
@@ -18,24 +19,17 @@ import {
   AlertTriangle,
   CheckCircle,
   XCircle,
-  Package,
-  User,
   Calendar,
-  Target,
   Ruler,
   Weight,
-  Wrench,
   Camera,
   Search,
   RefreshCw,
   Trash2,
-  Eye,
   FileText,
   Send,
-  Beaker,
-  Activity,
   Download,
-} from "lucide-react";
+} from 'lucide-react';
 
 // TypeScript Interfaces
 interface TestParameter {
@@ -479,10 +473,10 @@ const QualityInspectionAddPage = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-3">
       {/* Header */}
-      <div className="bg-white rounded-lg shadow-md p-3 mb-3">
+      <div className="bg-white rounded-lg p-3 mb-2">
         <div className="flex justify-between items-start">
           <div>
-            <h1 className="text-3xl font-bold text-gray-800 mb-2">
+            <h1 className="text-xl font-semibold text-gray-800 mb-2">
               Create Quality Inspection
             </h1>
             <div className="flex items-center gap-3">
@@ -492,17 +486,16 @@ const QualityInspectionAddPage = () => {
             </div>
           </div>
           <div className="flex gap-2">
-            <button
+            <Button
+              variant="outline"
               onClick={() => router.back()}
-              className="flex items-center gap-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
             >
-              <X className="w-4 h-4" />
+              <X />
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleSaveDraft}
               disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:bg-blue-400"
             >
               {saving ? (
                 <RefreshCw className="w-4 h-4 animate-spin" />
@@ -510,40 +503,37 @@ const QualityInspectionAddPage = () => {
                 <Save className="w-4 h-4" />
               )}
               Save as Draft
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleSubmit}
               disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:bg-green-400"
             >
-              <Send className="w-4 h-4" />
+              <Send />
               Submit for Approval
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleCompleteInspection}
               disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:bg-purple-400"
             >
-              <CheckCircle className="w-4 h-4" />
+              <CheckCircle />
               Complete Inspection
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {error && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {error}
         </div>
       )}
 
-      <div className="grid grid-cols-12 gap-3">
+      <div className="grid grid-cols-12 gap-2">
         {/* Left Panel - Basic Info */}
-        <div className="col-span-4 space-y-3">
+        <div className="col-span-4 space-y-2">
           {/* Inspection Type */}
-          <div className="bg-white rounded-lg shadow-md p-3">
+          <div className="bg-white rounded-lg p-3">
             <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
-              <Beaker className="w-5 h-5" />
               Inspection Type Selection
             </h3>
             <div className="space-y-2">
@@ -567,7 +557,7 @@ const QualityInspectionAddPage = () => {
               ].map((type) => (
                 <label
                   key={type.value}
-                  className={`flex items-start gap-3 p-3 border rounded-lg cursor-pointer transition-all ${
+                  className={`flex items-start gap-3 p-3 border rounded-lg cursor-pointer ${
                     inspectionType === type.value
                       ? "border-blue-500 bg-blue-50"
                       : "border-gray-300 hover:bg-gray-50"
@@ -591,27 +581,26 @@ const QualityInspectionAddPage = () => {
           </div>
 
           {/* Work Order Selection */}
-          <div className="bg-white rounded-lg shadow-md p-3">
+          <div className="bg-white rounded-lg p-3">
             <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
-              <Package className="w-5 h-5" />
               Work Order Selection
             </h3>
             <div className="space-y-3">
               <div className="relative">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
                   type="text"
                   placeholder="Search work order..."
                   value={workOrderId}
                   onClick={() => setShowWOSelector(true)}
                   readOnly
-                  className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent cursor-pointer"
+                  className="h-8 w-full pl-8 cursor-pointer rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
               {showWOSelector && (
-                <div className="absolute z-10 bg-white border border-gray-300 rounded-lg shadow-lg p-3 w-96">
-                  <div className="flex justify-between items-center mb-3">
+                <div className="absolute z-10 bg-white border border-gray-300 rounded-lg shadow-xl p-3 w-96">
+                  <div className="flex justify-between items-center mb-2">
                     <h4 className="font-medium text-gray-900">
                       Select Work Order
                     </h4>
@@ -619,7 +608,7 @@ const QualityInspectionAddPage = () => {
                       onClick={() => setShowWOSelector(false)}
                       className="text-gray-600 hover:text-gray-800"
                     >
-                      <X className="w-5 h-5" />
+                      <X className="w-4 h-4" />
                     </button>
                   </div>
                   <input
@@ -627,7 +616,7 @@ const QualityInspectionAddPage = () => {
                     placeholder="Search..."
                     value={workOrderSearch}
                     onChange={(e) => setWorkOrderSearch(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg mb-3"
+                    className="h-8 w-full mb-3 rounded border border-gray-300 px-2 text-sm"
                   />
                   <div className="space-y-2 max-h-64 overflow-y-auto">
                     {filteredWOs.map((wo) => (
@@ -657,9 +646,8 @@ const QualityInspectionAddPage = () => {
           </div>
 
           {/* Inspector Details */}
-          <div className="bg-white rounded-lg shadow-md p-3">
+          <div className="bg-white rounded-lg p-3">
             <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
-              <User className="w-5 h-5" />
               Inspector Details
             </h3>
             <div className="space-y-3">
@@ -670,7 +658,7 @@ const QualityInspectionAddPage = () => {
                 <select
                   value={inspector}
                   onChange={(e) => setInspector(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Inspector</option>
                   <EmployeeOptions value={inspector} />
@@ -684,7 +672,7 @@ const QualityInspectionAddPage = () => {
                   type="datetime-local"
                   value={inspectionDate}
                   onChange={(e) => setInspectionDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -694,7 +682,7 @@ const QualityInspectionAddPage = () => {
                 <select
                   value={shift}
                   onChange={(e) => setShift(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="Morning">Morning (6 AM - 2 PM)</option>
                   <option value="Afternoon">Afternoon (2 PM - 10 PM)</option>
@@ -705,9 +693,8 @@ const QualityInspectionAddPage = () => {
           </div>
 
           {/* Sample Selection */}
-          <div className="bg-white rounded-lg shadow-md p-3">
+          <div className="bg-white rounded-lg p-3">
             <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
-              <Target className="w-5 h-5" />
               Sample Selection
             </h3>
             <div className="space-y-3">
@@ -719,7 +706,7 @@ const QualityInspectionAddPage = () => {
                   type="number"
                   value={lotSize}
                   onChange={(e) => setLotSize(parseInt(e.target.value))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -730,7 +717,7 @@ const QualityInspectionAddPage = () => {
                   type="number"
                   value={sampleSize}
                   onChange={(e) => setSampleSize(parseInt(e.target.value))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
                 <p className="text-xs text-gray-600 mt-1">
                   Auto-suggested: {sampleSize} based on lot size
@@ -743,7 +730,7 @@ const QualityInspectionAddPage = () => {
                 <select
                   value={samplingPlan}
                   onChange={(e) => setSamplingPlan(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="Normal Inspection Level II">
                     Normal Inspection Level II
@@ -763,7 +750,7 @@ const QualityInspectionAddPage = () => {
                 <select
                   value={aqlLevel}
                   onChange={(e) => setAqlLevel(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="0.065">0.065 (Six Sigma)</option>
                   <option value="0.10">0.10</option>
@@ -787,7 +774,7 @@ const QualityInspectionAddPage = () => {
                   value={lotNumber}
                   onChange={(e) => setLotNumber(e.target.value)}
                   placeholder="LOT-2025-XXXX"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -799,16 +786,15 @@ const QualityInspectionAddPage = () => {
                   value={batchNumber}
                   onChange={(e) => setBatchNumber(e.target.value)}
                   placeholder="BATCH-2025-W42-01"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
           </div>
 
           {/* Equipment Calibration */}
-          <div className="bg-white rounded-lg shadow-md p-3">
+          <div className="bg-white rounded-lg p-3">
             <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
-              <Wrench className="w-5 h-5" />
               Equipment Calibration Check
             </h3>
             <div className="space-y-2">
@@ -845,34 +831,33 @@ const QualityInspectionAddPage = () => {
         </div>
 
         {/* Middle & Right Panel - Test Parameters */}
-        <div className="col-span-8 space-y-3">
+        <div className="col-span-8 space-y-2">
           {/* Quality Parameters Section */}
-          <div className="bg-white rounded-lg shadow-md p-3">
+          <div className="bg-white rounded-lg p-3">
             <div className="flex justify-between items-center mb-2">
               <h3 className="font-semibold text-gray-800 flex items-center gap-2">
-                <Ruler className="w-5 h-5" />
                 Quality Parameters Entry
               </h3>
               <div className="flex gap-2">
                 {(workOrderId || productCode) && (
-                  <button
+                  <Button
+                    size="sm"
                     type="button"
                     onClick={handleLoadSpecs}
                     disabled={loadingSpecs}
                     title="Load quality specs from the product master / active quality plan"
-                    className="flex items-center gap-2 px-3 py-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors text-sm disabled:opacity-60"
                   >
-                    <Download className="w-4 h-4" />
+                    <Download />
                     {loadingSpecs ? "Loading…" : "Load from Product Master"}
-                  </button>
+                  </Button>
                 )}
-                <button
+                <Button
+                  size="sm"
                   onClick={handleAddParameter}
-                  className="flex items-center gap-2 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus />
                   Add Custom Parameter
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -884,8 +869,8 @@ const QualityInspectionAddPage = () => {
 
             <div className="space-y-2">
               {testParameters.length === 0 ? (
-                <div className="text-center py-12 text-gray-500">
-                  <Ruler className="w-12 h-12 mb-3 opacity-50" />
+                <div className="text-center py-6 text-gray-500">
+                  <Ruler className="w-5 h-5 mb-3 opacity-50" />
                   <p>No quality parameters defined</p>
                   <p className="text-sm">
                     Select a work order to load specs or add custom parameters
@@ -897,7 +882,7 @@ const QualityInspectionAddPage = () => {
                     key={param.id}
                     className="border border-gray-300 rounded-lg p-3 bg-gray-50"
                   >
-                    <div className="flex justify-between items-start mb-3">
+                    <div className="flex justify-between items-start mb-2">
                       <h4 className="font-medium text-gray-900">
                         Test Parameter
                       </h4>
@@ -924,7 +909,7 @@ const QualityInspectionAddPage = () => {
                               e.target.value
                             )
                           }
-                          className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Thickness, Width, Weight, Hardness, etc."
                         />
                       </div>
@@ -937,7 +922,7 @@ const QualityInspectionAddPage = () => {
                           onChange={(e) =>
                             handleParameterChange(param.id, "type", e.target.value)
                           }
-                          className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="Dimensional">Dimensional</option>
                           <option value="Physical">Physical</option>
@@ -956,7 +941,7 @@ const QualityInspectionAddPage = () => {
                           onChange={(e) =>
                             handleParameterChange(param.id, "unit", e.target.value)
                           }
-                          className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="mm, kg, HRC, Ra, etc."
                         />
                       </div>
@@ -978,7 +963,7 @@ const QualityInspectionAddPage = () => {
                               parseFloat(e.target.value)
                             )
                           }
-                          className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                       </div>
                       <div>
@@ -996,7 +981,7 @@ const QualityInspectionAddPage = () => {
                               parseFloat(e.target.value)
                             )
                           }
-                          className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                       </div>
                       <div>
@@ -1014,7 +999,7 @@ const QualityInspectionAddPage = () => {
                               parseFloat(e.target.value)
                             )
                           }
-                          className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                       </div>
                       <div>
@@ -1032,7 +1017,7 @@ const QualityInspectionAddPage = () => {
                               e.target.value
                             )
                           }
-                          className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Enter measured value"
                         />
                       </div>
@@ -1052,7 +1037,7 @@ const QualityInspectionAddPage = () => {
                               e.target.value
                             )
                           }
-                          className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="">Select Method</option>
                           <option value="Digital Micrometer">
@@ -1081,7 +1066,7 @@ const QualityInspectionAddPage = () => {
                               e.target.value
                             )
                           }
-                          className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Within tolerance"
                         />
                       </div>
@@ -1099,7 +1084,7 @@ const QualityInspectionAddPage = () => {
                               e.target.value
                             )
                           }
-                          className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                       </div>
                     </div>
@@ -1109,9 +1094,9 @@ const QualityInspectionAddPage = () => {
                       <div className="mt-3 flex items-center gap-2">
                         <div className="flex items-center gap-2">
                           {param.result === "pass" ? (
-                            <CheckCircle className="w-5 h-5 text-green-600" />
+                            <CheckCircle className="w-4 h-4 text-green-600" />
                           ) : (
-                            <XCircle className="w-5 h-5 text-red-600" />
+                            <XCircle className="w-4 h-4 text-red-600" />
                           )}
                           <span
                             className={`font-medium ${
@@ -1147,9 +1132,8 @@ const QualityInspectionAddPage = () => {
           </div>
 
           {/* Visual Inspection Checklist */}
-          <div className="bg-white rounded-lg shadow-md p-3">
+          <div className="bg-white rounded-lg p-3">
             <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
-              <Eye className="w-5 h-5" />
               Visual Inspection Checklist (15 items)
             </h3>
             <div className="grid grid-cols-3 gap-3">
@@ -1191,9 +1175,8 @@ const QualityInspectionAddPage = () => {
           </div>
 
           {/* Functional Testing */}
-          <div className="bg-white rounded-lg shadow-md p-3">
+          <div className="bg-white rounded-lg p-3">
             <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
-              <Activity className="w-5 h-5" />
               Functional Testing
             </h3>
             <div className="grid grid-cols-2 gap-2">
@@ -1204,7 +1187,7 @@ const QualityInspectionAddPage = () => {
                 <select
                   value={functional["rotation test"] ?? ""}
                   onChange={(e) => setFunctional((f) => ({ ...f, "rotation test": e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="">Select</option>
                   <option value="smooth">Smooth</option>
                   <option value="rough">Rough</option>
@@ -1218,7 +1201,7 @@ const QualityInspectionAddPage = () => {
                 <select
                   value={functional["noise level"] ?? ""}
                   onChange={(e) => setFunctional((f) => ({ ...f, "noise level": e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="">Select</option>
                   <option value="none">None</option>
                   <option value="minimal">Minimal</option>
@@ -1232,7 +1215,7 @@ const QualityInspectionAddPage = () => {
                 <select
                   value={functional["vibration test"] ?? ""}
                   onChange={(e) => setFunctional((f) => ({ ...f, "vibration test": e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="">Select</option>
                   <option value="minimal">Minimal</option>
                   <option value="moderate">Moderate</option>
@@ -1246,7 +1229,7 @@ const QualityInspectionAddPage = () => {
                 <select
                   value={functional["load bearing test"] ?? ""}
                   onChange={(e) => setFunctional((f) => ({ ...f, "load bearing test": e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="">Select</option>
                   <option value="pass">Pass</option>
                   <option value="fail">Fail</option>
@@ -1256,7 +1239,7 @@ const QualityInspectionAddPage = () => {
           </div>
 
           {/* Overall Result */}
-          <div className="bg-white rounded-lg shadow-md p-3">
+          <div className="bg-white rounded-lg p-3">
             <h3 className="font-semibold text-gray-800 mb-2">
               Overall Result & Disposition
             </h3>
@@ -1273,7 +1256,7 @@ const QualityInspectionAddPage = () => {
                       setShowNCR(true);
                     }
                   }}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="Accept">Accept</option>
                   <option value="Reject">Reject</option>
@@ -1298,18 +1281,18 @@ const QualityInspectionAddPage = () => {
                 type="text"
                 value={inspectorSignature}
                 onChange={(e) => setInspectorSignature(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Enter signature code (e.g., RK-2025-10-17)"
               />
             </div>
-            <div className="mt-4">
+            <div className="mt-3">
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Inspector Remarks
               </label>
               <textarea
                 value={remarks}
                 onChange={(e) => setRemarks(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 rows={3}
                 placeholder="Additional notes or observations..."
               />
@@ -1320,21 +1303,22 @@ const QualityInspectionAddPage = () => {
           {showNCR && (
             <div className="bg-red-50 border border-red-200 rounded-lg p-3">
               <h3 className="font-semibold text-red-900 mb-2 flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5" />
+                <AlertTriangle className="w-4 h-4" />
                 Create Non-Conformance Report (NCR) Inline
               </h3>
 
               {/* Defects */}
               <div className="mb-2">
-                <div className="flex justify-between items-center mb-3">
+                <div className="flex justify-between items-center mb-2">
                   <h4 className="font-medium text-red-900">Defect Details</h4>
-                  <button
+                  <Button
+                    variant="destructive"
+                    size="sm"
                     onClick={handleAddDefect}
-                    className="flex items-center gap-1 px-3 py-1 bg-red-600 text-white rounded text-sm hover:bg-red-700"
                   >
-                    <Plus className="w-4 h-4" />
+                    <Plus />
                     Add Defect
-                  </button>
+                  </Button>
                 </div>
                 <div className="space-y-2">
                   {defects.map((defect, idx) => (
@@ -1349,7 +1333,7 @@ const QualityInspectionAddPage = () => {
                         onChange={(e) =>
                           handleDefectChange(idx, "type", e.target.value)
                         }
-                        className="px-2 py-1 text-sm border border-gray-300 rounded"
+                        className="h-8 rounded border border-gray-300 px-2 text-sm"
                       />
                       <input
                         type="number"
@@ -1362,7 +1346,7 @@ const QualityInspectionAddPage = () => {
                             parseInt(e.target.value)
                           )
                         }
-                        className="px-2 py-1 text-sm border border-gray-300 rounded"
+                        className="h-8 rounded border border-gray-300 px-2 text-sm"
                       />
                       <input
                         type="text"
@@ -1371,14 +1355,14 @@ const QualityInspectionAddPage = () => {
                         onChange={(e) =>
                           handleDefectChange(idx, "location", e.target.value)
                         }
-                        className="px-2 py-1 text-sm border border-gray-300 rounded"
+                        className="h-8 rounded border border-gray-300 px-2 text-sm"
                       />
                       <select
                         value={defect.severity}
                         onChange={(e) =>
                           handleDefectChange(idx, "severity", e.target.value)
                         }
-                        className="px-2 py-1 text-sm border border-gray-300 rounded"
+                        className="h-8 rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="critical">Critical</option>
                         <option value="major">Major</option>
@@ -1403,7 +1387,7 @@ const QualityInspectionAddPage = () => {
                   <textarea
                     value={rootCause}
                     onChange={(e) => setRootCause(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     rows={3}
                     placeholder="Describe the root cause of non-conformance..."
                   />
@@ -1415,7 +1399,7 @@ const QualityInspectionAddPage = () => {
                   <textarea
                     value={correctiveAction}
                     onChange={(e) => setCorrectiveAction(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     rows={2}
                     placeholder="Immediate corrective actions to be taken..."
                   />
@@ -1427,7 +1411,7 @@ const QualityInspectionAddPage = () => {
                   <textarea
                     value={preventiveAction}
                     onChange={(e) => setPreventiveAction(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     rows={2}
                     placeholder="Long-term preventive measures..."
                   />
@@ -1439,7 +1423,7 @@ const QualityInspectionAddPage = () => {
                   <select
                     value={disposition}
                     onChange={(e) => setDisposition(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="scrap">Scrap - Discard material</option>
                     <option value="rework">Rework - Repair and retest</option>
@@ -1456,7 +1440,7 @@ const QualityInspectionAddPage = () => {
                     Photos & Evidence Upload
                   </label>
                   <div className="border-2 border-dashed border-red-300 rounded-lg p-3 text-center hover:border-red-400 cursor-pointer bg-white">
-                    <Camera className="w-8 h-8 text-red-400 mb-2" />
+                    <Camera className="w-5 h-5 text-red-400 mb-2" />
                     <p className="text-sm text-red-800">
                       Click to upload defect photos
                     </p>

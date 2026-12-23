@@ -372,15 +372,15 @@ export default function DispatchPlanningEnhancedPage() {
  };
 
  return (
-  <div className="w-full py-2 space-y-3">
+  <div className="p-3 space-y-2">
    {/* Header */}
    <div className="flex items-center justify-between">
     <div className="flex items-center gap-2">
      <Button variant="ghost" onClick={() => router.back()} className="p-0 hover:bg-transparent">
-      <ArrowLeft className="w-6 h-6 text-gray-600" />
+      <ArrowLeft className="w-4 h-4 text-gray-600" />
      </Button>
      <div>
-      <h1 className="text-2xl font-bold text-gray-900">Create Dispatch</h1>
+      <h1 className="text-xl font-semibold text-gray-900">Create Dispatch</h1>
       <p className="text-sm text-gray-500">Phase 7: Logistics & Delivery - Plan shipment dispatch</p>
      </div>
     </div>
@@ -407,7 +407,7 @@ export default function DispatchPlanningEnhancedPage() {
 
    {/* Step Indicator */}
    <Card>
-    <CardContent className="pt-6">
+    <CardContent className="pt-3">
      <StepIndicator
       steps={STEPS.map(s => ({ id: s.id, label: s.label, description: s.description }))}
       currentStep={currentStep}
@@ -422,7 +422,7 @@ export default function DispatchPlanningEnhancedPage() {
      <CardTitle className="flex items-center gap-2">
       {(() => {
        const Icon = STEPS[currentStep].icon;
-       return <Icon className="h-5 w-5 text-blue-600" />;
+       return <Icon className="h-4 w-4 text-blue-600" />;
       })()}
       {STEPS[currentStep].label}
      </CardTitle>
@@ -488,9 +488,9 @@ export default function DispatchPlanningEnhancedPage() {
        </div>
 
        {formData.projectName && (
-        <div className="p-4 bg-blue-50 rounded-lg">
+        <div className="p-3 bg-blue-50 rounded-lg">
          <div className="flex items-center gap-2 text-blue-800">
-          <Building2 className="h-5 w-5" />
+          <Building2 className="h-4 w-4" />
           <span className="font-medium">Selected Project:</span>
           <span>{formData.projectName}</span>
           <span className={`ml-auto px-2 py-1 rounded text-xs font-medium ${getPriorityColor(formData.priority)}`}>
@@ -638,8 +638,8 @@ export default function DispatchPlanningEnhancedPage() {
        )}
 
        {(formData.items ?? []).length === 0 ? (
-        <div className="text-center py-8 text-gray-500 border-2 border-dashed rounded-lg">
-         <Package className="h-12 w-12 mb-2 text-gray-300" />
+        <div className="text-center py-6 text-gray-500 border-2 border-dashed rounded-lg">
+         <Package className="h-5 w-5 mb-2 text-gray-300" />
          <p>No items added yet</p>
          <Button onClick={addItem} variant="link" className="mt-2">
           Click to add items
@@ -648,7 +648,7 @@ export default function DispatchPlanningEnhancedPage() {
        ) : (
         <div className="space-y-2">
          {(formData.items ?? []).map((item, index) => (
-          <Card key={item.id} className="p-4">
+          <Card key={item.id} className="p-3">
            <div className="flex items-start gap-2">
             <div className="flex-shrink-0 w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-medium">
              {index + 1}
@@ -727,20 +727,20 @@ export default function DispatchPlanningEnhancedPage() {
 
        {(formData.items ?? []).length > 0 && (
         <Card className="bg-gray-50">
-         <CardContent className="pt-6">
+         <CardContent className="pt-3">
           <div className="flex justify-between items-center">
-           <div className="flex gap-8">
+           <div className="flex gap-3">
             <div>
              <p className="text-sm text-gray-500">Total Items</p>
-             <p className="text-xl font-bold">{(formData.items ?? []).length}</p>
+             <p className="text-xl font-semibold">{(formData.items ?? []).length}</p>
             </div>
             <div>
              <p className="text-sm text-gray-500">Total Weight</p>
-             <p className="text-xl font-bold">{formData.totalWeight} kg</p>
+             <p className="text-xl font-semibold">{formData.totalWeight} kg</p>
             </div>
             <div>
              <p className="text-sm text-gray-500">Total Volume</p>
-             <p className="text-xl font-bold">{Number(formData.totalVolume ?? 0).toFixed(2)} m³</p>
+             <p className="text-xl font-semibold">{Number(formData.totalVolume ?? 0).toFixed(2)} m³</p>
             </div>
            </div>
           </div>
@@ -860,9 +860,9 @@ export default function DispatchPlanningEnhancedPage() {
        </div>
 
        {formData.totalWeight > 0 && (
-        <div className="p-4 bg-amber-50 rounded-lg">
+        <div className="p-3 bg-amber-50 rounded-lg">
          <div className="flex items-center gap-2 text-amber-800">
-          <Route className="h-5 w-5" />
+          <Route className="h-4 w-4" />
           <span className="font-medium">Load Summary:</span>
           <span>{formData.totalWeight} kg total weight</span>
           <span>|</span>
@@ -929,7 +929,7 @@ export default function DispatchPlanningEnhancedPage() {
        </div>
 
        {/* Summary Cards */}
-       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+       <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
         <Card className="bg-gray-50">
          <CardHeader className="pb-2">
           <CardTitle className="text-base flex items-center gap-2">

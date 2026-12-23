@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { AttachmentsService } from '@/services/attachments.service';
@@ -58,8 +60,6 @@ export default function SiteIssuesPage() {
  const [filterType, setFilterType] = useState<string>('all');
  const [showAddModal, setShowAddModal] = useState(false);
  const [selectedIssue, setSelectedIssue] = useState<SiteIssue | null>(null);
- const [currentPage, setCurrentPage] = useState(1);
- const itemsPerPage = 10;
 
  // Modal states
  const [showReportModal, setShowReportModal] = useState(false);
@@ -138,9 +138,6 @@ export default function SiteIssuesPage() {
   return matchesSearch && matchesStatus && matchesSeverity && matchesType;
  });
 
- const totalPages = Math.ceil(filteredIssues.length / itemsPerPage);
- const startIndex = (currentPage - 1) * itemsPerPage;
- const paginatedIssues = filteredIssues.slice(startIndex, startIndex + itemsPerPage);
 
  const getStatusColor = (status: string) => {
   switch (status) {
@@ -178,12 +175,12 @@ export default function SiteIssuesPage() {
   switch (status) {
    case 'Closed':
    case 'Resolved':
-    return <CheckCircle className="h-5 w-5 text-green-600" />;
+    return <CheckCircle className="h-4 w-4 text-green-600" />;
    case 'In Progress':
-    return <Clock className="h-5 w-5 text-blue-600" />;
+    return <Clock className="h-4 w-4 text-blue-600" />;
    case 'Open':
    case 'Reopened':
-    return <AlertTriangle className="h-5 w-5 text-yellow-600" />;
+    return <AlertTriangle className="h-4 w-4 text-yellow-600" />;
    default:
     return null;
   }
@@ -344,38 +341,36 @@ export default function SiteIssuesPage() {
  };
 
  return (
-  <div className="p-6 space-y-3">
+  <div className="p-3 space-y-2">
    {loadError && (
-    <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{loadError}</div>
+    <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
    )}
    {actionError && (
-    <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{actionError}</div>
+    <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
    )}
    {actionSuccess && (
-    <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-700">{actionSuccess}</div>
+    <div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{actionSuccess}</div>
    )}
    {/* Header */}
    <div className="flex justify-between items-start">
     <div>
-     <h1 className="text-3xl font-bold text-gray-900">Site Issue Tracking</h1>
+     <h1 className="text-xl font-semibold text-gray-900">Site Issue Tracking</h1>
      <p className="text-gray-600 mt-1">Real-time tracking and resolution of site issues</p>
     </div>
     <div className="flex items-center space-x-3">
-     <button
+     <Button
       onClick={() => setShowGenerateReportModal(true)}
-      className="flex items-center space-x-2 px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700"
      >
-      <FileText className="h-5 w-5" />
+      <FileText />
       <span>Generate Report</span>
-     </button>
-     <button
+     </Button>
+     <Button
       onClick={() => setShowReportModal(true)}
       disabled={submitting}
-      className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60"
      >
-      <Plus className="h-5 w-5" />
+      <Plus />
       <span>{submitting ? 'Saving…' : 'Report Issue'}</span>
-     </button>
+     </Button>
     </div>
    </div>
 
@@ -385,63 +380,63 @@ export default function SiteIssuesPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Total Issues</p>
-       <p className="text-2xl font-bold text-gray-900">{stats.totalIssues}</p>
+       <p className="text-xl font-semibold text-gray-900">{stats.totalIssues}</p>
       </div>
-      <AlertTriangle className="h-8 w-8 text-blue-600" />
+      <AlertTriangle className="h-5 w-5 text-blue-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Open</p>
-       <p className="text-2xl font-bold text-yellow-600">{stats.open}</p>
+       <p className="text-xl font-semibold text-yellow-600">{stats.open}</p>
       </div>
-      <AlertTriangle className="h-8 w-8 text-yellow-600" />
+      <AlertTriangle className="h-5 w-5 text-yellow-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">In Progress</p>
-       <p className="text-2xl font-bold text-blue-600">{stats.inProgress}</p>
+       <p className="text-xl font-semibold text-blue-600">{stats.inProgress}</p>
       </div>
-      <Clock className="h-8 w-8 text-blue-600" />
+      <Clock className="h-5 w-5 text-blue-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Resolved</p>
-       <p className="text-2xl font-bold text-green-600">{stats.resolved}</p>
+       <p className="text-xl font-semibold text-green-600">{stats.resolved}</p>
       </div>
-      <CheckCircle className="h-8 w-8 text-green-600" />
+      <CheckCircle className="h-5 w-5 text-green-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Closed</p>
-       <p className="text-2xl font-bold text-gray-600">{stats.closed}</p>
+       <p className="text-xl font-semibold text-gray-600">{stats.closed}</p>
       </div>
-      <XCircle className="h-8 w-8 text-gray-600" />
+      <XCircle className="h-5 w-5 text-gray-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Critical</p>
-       <p className="text-2xl font-bold text-red-600">{stats.critical}</p>
+       <p className="text-xl font-semibold text-red-600">{stats.critical}</p>
       </div>
-      <AlertTriangle className="h-8 w-8 text-red-600" />
+      <AlertTriangle className="h-5 w-5 text-red-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Avg Resolution</p>
-       <p className="text-2xl font-bold text-purple-600">{stats.avgResolutionTime}d</p>
+       <p className="text-xl font-semibold text-purple-600">{stats.avgResolutionTime}d</p>
       </div>
-      <TrendingUp className="h-8 w-8 text-purple-600" />
+      <TrendingUp className="h-5 w-5 text-purple-600" />
      </div>
     </div>
    </div>
@@ -456,7 +451,7 @@ export default function SiteIssuesPage() {
        placeholder="Search by issue number, title, project..."
        value={searchQuery}
        onChange={(e) => setSearchQuery(e.target.value)}
-       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       />
      </div>
      <div>
@@ -464,7 +459,7 @@ export default function SiteIssuesPage() {
       <select
        value={filterStatus}
        onChange={(e) => setFilterStatus(e.target.value)}
-       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       >
        <option value="all">All Status</option>
        <option value="Open">Open</option>
@@ -479,7 +474,7 @@ export default function SiteIssuesPage() {
       <select
        value={filterSeverity}
        onChange={(e) => setFilterSeverity(e.target.value)}
-       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       >
        <option value="all">All Severity</option>
        <option value="Critical">Critical</option>
@@ -493,7 +488,7 @@ export default function SiteIssuesPage() {
       <select
        value={filterType}
        onChange={(e) => setFilterType(e.target.value)}
-       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       >
        <option value="all">All Types</option>
        <option value="Safety">Safety</option>
@@ -512,60 +507,60 @@ export default function SiteIssuesPage() {
    {/* Issues Table */}
    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
     <div className="overflow-x-auto">
-     <table className="w-full">
-      <thead className="bg-gray-50 border-b border-gray-200">
+     <DataGrid search={false}>
+      <thead>
        <tr>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Issue Details
         </th>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Project / Location
         </th>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Type / Severity
         </th>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Reported By
         </th>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Impact
         </th>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Status
         </th>
-        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th className="text-center">
          Actions
         </th>
        </tr>
       </thead>
-      <tbody className="bg-white divide-y divide-gray-200">
-       {paginatedIssues.map((issue) => (
-        <tr key={issue.id} className="hover:bg-gray-50">
-         <td className="px-4 py-4">
+      <tbody>
+       {filteredIssues.map((issue) => (
+        <tr key={issue.id}>
+         <td>
           <div>
-           <div className="text-sm font-medium text-gray-900">{issue.issueNumber}</div>
-           <div className="text-sm text-gray-600">{issue.issueTitle}</div>
+           <div className="font-medium text-gray-900">{issue.issueNumber}</div>
+           <div className="text-gray-600">{issue.issueTitle}</div>
            <div className="text-xs text-gray-500">{issue.reportedDate}</div>
           </div>
          </td>
-         <td className="px-4 py-4">
-          <div className="text-sm text-gray-900">{issue.projectId}</div>
+         <td>
+          <div className="text-gray-900">{issue.projectId}</div>
           <div className="text-xs text-gray-600">{issue.projectName}</div>
           <div className="text-xs text-gray-500">{issue.location}</div>
          </td>
-         <td className="px-4 py-4">
+         <td>
           <div className="space-y-1">
-           <div className="text-sm text-gray-900">{issue.issueType}</div>
-           <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getSeverityColor(issue.severity)}`}>
+           <div className="text-gray-900">{issue.issueType}</div>
+           <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getSeverityColor(issue.severity)}`}>
             {issue.severity}
            </span>
           </div>
          </td>
-         <td className="px-4 py-4">
-          <div className="text-sm text-gray-900">{issue.reportedBy}</div>
+         <td>
+          <div className="text-gray-900">{issue.reportedBy}</div>
           <div className="text-xs text-gray-500">{issue.reportedByRole}</div>
          </td>
-         <td className="px-4 py-4">
+         <td>
           <div className="text-xs">
            {issue.costImpact > 0 && (
             <div className="text-red-600">Cost: ₹{((Number(issue.costImpact) || 0) / 1000).toFixed(1)}K</div>
@@ -578,133 +573,115 @@ export default function SiteIssuesPage() {
            )}
           </div>
          </td>
-         <td className="px-4 py-4">
+         <td>
           <div className="flex items-center space-x-2">
            {getStatusIcon(issue.status)}
-           <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(issue.status)}`}>
+           <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(issue.status)}`}>
             {issue.status}
            </span>
           </div>
          </td>
-         <td className="px-4 py-4">
+         <td>
           <div className="flex flex-wrap gap-1">
-           <button
+           <Button
+            variant="ghost"
+            size="icon"
             onClick={() => openDetailsModal(issue)}
-            className="p-1.5 bg-slate-50 text-slate-700 rounded hover:bg-slate-100"
+            className="h-7 w-7"
             title="View Details"
            >
-            <Eye className="h-4 w-4" />
-           </button>
-           <button
+            <Eye />
+           </Button>
+           <Button
+            variant="ghost"
+            size="icon"
             onClick={() => openEditModal(issue)}
-            className="p-1.5 bg-green-50 text-green-700 rounded hover:bg-green-100"
+            className="h-7 w-7"
             title="Edit"
            >
-            <Edit className="h-4 w-4" />
-           </button>
-           <button
+            <Edit />
+           </Button>
+           <Button
+            variant="ghost"
+            size="icon"
             onClick={() => openAssignModal(issue)}
-            className="p-1.5 bg-purple-50 text-purple-700 rounded hover:bg-purple-100"
+            className="h-7 w-7"
             title="Assign"
            >
-            <Users className="h-4 w-4" />
-           </button>
-           <button
+            <Users />
+           </Button>
+           <Button
+            variant="ghost"
+            size="icon"
             onClick={() => openStatusModal(issue)}
-            className="p-1.5 bg-orange-50 text-orange-700 rounded hover:bg-orange-100"
+            className="h-7 w-7"
             title="Update Status"
            >
-            <TrendingUp className="h-4 w-4" />
-           </button>
-           <button
+            <TrendingUp />
+           </Button>
+           <Button
+            variant="ghost"
+            size="icon"
             onClick={() => openRootCauseModal(issue)}
-            className="p-1.5 bg-red-50 text-red-700 rounded hover:bg-red-100"
+            className="text-red-700 h-7 w-7"
             title="Root Cause"
            >
-            <AlertTriangle className="h-4 w-4" />
-           </button>
-           <button
+            <AlertTriangle />
+           </Button>
+           <Button
+            variant="ghost"
+            size="icon"
             onClick={() => openSolutionModal(issue)}
-            className="p-1.5 bg-teal-50 text-teal-700 rounded hover:bg-teal-100"
+            className="h-7 w-7"
             title="Add Solution"
            >
-            <CheckCircle className="h-4 w-4" />
-           </button>
-           <button
+            <CheckCircle />
+           </Button>
+           <Button
+            variant="ghost"
+            size="icon"
             onClick={() => openResolutionModal(issue)}
-            className="p-1.5 bg-indigo-50 text-indigo-700 rounded hover:bg-indigo-100"
+            className="h-7 w-7"
             title="Add Resolution"
            >
-            <CheckCircle className="h-4 w-4" />
-           </button>
-           <button
+            <CheckCircle />
+           </Button>
+           <Button
+            variant="ghost"
+            size="icon"
             onClick={() => openPreventiveModal(issue)}
-            className="p-1.5 bg-emerald-50 text-emerald-700 rounded hover:bg-emerald-100"
+            className="h-7 w-7"
             title="Preventive Measures"
            >
-            <Shield className="h-4 w-4" />
-           </button>
-           <button
+            <Shield />
+           </Button>
+           <Button
+            variant="ghost"
+            size="icon"
             onClick={() => openAttachmentsModal(issue)}
-            className="p-1.5 bg-amber-50 text-amber-700 rounded hover:bg-amber-100"
+            className="h-7 w-7"
             title="Upload Files"
            >
-            <Upload className="h-4 w-4" />
-           </button>
-           <button
+            <Upload />
+           </Button>
+           <Button
+            variant="ghost"
+            size="icon"
             onClick={() => openCommentsModal(issue)}
-            className="p-1.5 bg-cyan-50 text-cyan-700 rounded hover:bg-cyan-100"
+            className="h-7 w-7"
             title="Add Comment"
            >
-            <MessageSquare className="h-4 w-4" />
-           </button>
+            <MessageSquare />
+           </Button>
           </div>
          </td>
         </tr>
        ))}
       </tbody>
-     </table>
+     </DataGrid>
     </div>
 
     {/* Pagination */}
-    <div className="bg-gray-50 px-4 py-3 border-t border-gray-200">
-     <div className="flex items-center justify-between">
-      <div className="text-sm text-gray-700">
-       Showing <span className="font-medium">{startIndex + 1}</span> to{' '}
-       <span className="font-medium">{Math.min(startIndex + itemsPerPage, filteredIssues.length)}</span> of{' '}
-       <span className="font-medium">{filteredIssues.length}</span> issues
-      </div>
-      <div className="flex space-x-2">
-       <button
-        onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-        disabled={currentPage === 1}
-        className="px-3 py-1 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-       >
-        Previous
-       </button>
-       {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-        <button
-         key={page}
-         onClick={() => setCurrentPage(page)}
-         className={`px-3 py-1 border rounded-md text-sm font-medium ${
-          currentPage === page
-           ? 'bg-blue-600 text-white border-blue-600'
-           : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
-         }`}
-        >
-         {page}
-        </button>
-       ))}
-       <button
-        onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-        disabled={currentPage === totalPages}
-        className="px-3 py-1 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-       >
-        Next
-       </button>
-      </div>
-     </div>
-    </div>
    </div>
 
    {/* All Modals */}

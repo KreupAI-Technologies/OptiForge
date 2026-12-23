@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useState, useEffect } from 'react';
 import { Folder, FileText, Image, MoreVertical, Search, Plus, Upload, Download, Share2, Trash2, Grid, List, Clock, Star } from 'lucide-react';
 import { collaborationOrphanService, type CollabFileItem, type CollabFolderItem } from '@/services/collaboration.service';
@@ -86,12 +87,12 @@ export default function FilesPage() {
 
     const getFileIcon = (type: string) => {
         switch (type) {
-            case 'pdf': return <FileText className="w-8 h-8 text-red-500" />;
-            case 'excel': return <FileText className="w-8 h-8 text-green-500" />;
-            case 'image': return <Image className="w-8 h-8 text-blue-500" />;
-            case 'doc': return <FileText className="w-8 h-8 text-blue-600" />;
-            case 'zip': return <Folder className="w-8 h-8 text-yellow-500" />;
-            default: return <FileText className="w-8 h-8 text-gray-500" />;
+            case 'pdf': return <FileText className="w-5 h-5 text-red-500" />;
+            case 'excel': return <FileText className="w-5 h-5 text-green-500" />;
+            case 'image': return <Image className="w-5 h-5 text-blue-500" />;
+            case 'doc': return <FileText className="w-5 h-5 text-blue-600" />;
+            case 'zip': return <Folder className="w-5 h-5 text-yellow-500" />;
+            default: return <FileText className="w-5 h-5 text-gray-500" />;
         }
     };
 
@@ -103,23 +104,23 @@ export default function FilesPage() {
         .sort((a, b) => (quick === 'recent' ? b.updatedAt - a.updatedAt : 0));
 
     return (
-        <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
-            <div className="w-full space-y-3">
+        <div className="p-3">
+            <div className="w-full space-y-2">
                 {/* Header */}
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
                     <div>
-                        <h1 className="text-2xl font-bold text-gray-900">File Manager</h1>
+                        <h1 className="text-xl font-semibold text-gray-900">File Manager</h1>
                         <p className="text-sm text-gray-500 mt-1">Manage and share your documents</p>
                     </div>
                     <div className="flex gap-3 w-full md:w-auto">
                         <div className="relative flex-1 md:w-64">
-                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                             <input
                                 type="text"
                                 placeholder="Search files..."
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                className="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                             />
                         </div>
                     </div>
@@ -139,24 +140,24 @@ export default function FilesPage() {
                 </div>
 
                 {loadError && (
-                    <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg px-4 py-3 text-sm">
+                    <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg px-3 py-2 text-sm">
                         {loadError}
                     </div>
                 )}
 
                 {/* Folders */}
                 <div>
-                    <h2 className="text-lg font-bold text-gray-900 mb-2">Folders</h2>
+                    <h2 className="text-base font-semibold text-gray-900 mb-2">Folders</h2>
                     {isLoading ? (
-                        <div className="text-sm text-gray-500 py-4">Loading folders…</div>
+                        <div className="text-sm text-gray-500 py-3">Loading folders…</div>
                     ) : folders.length === 0 ? (
-                        <div className="text-sm text-gray-500 py-4">No folders found.</div>
+                        <div className="text-sm text-gray-500 py-3">No folders found.</div>
                     ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
                         {folders.map((folder) => (
-                            <div key={folder.id} className="bg-white p-3 rounded-xl border border-gray-200 hover:shadow-md transition-shadow cursor-pointer">
-                                <div className="flex justify-between items-start mb-3">
-                                    <Folder className="w-10 h-10 text-blue-500 fill-blue-100" />
+                            <div key={folder.id} className="bg-white p-3 rounded-lg border border-gray-200 cursor-pointer">
+                                <div className="flex justify-between items-start mb-2">
+                                    <Folder className="w-5 h-5 text-blue-500 fill-blue-100" />
                                 </div>
                                 <h3 className="font-semibold text-gray-900">{folder.name}</h3>
                                 <div className="flex justify-between items-center mt-2 text-xs text-gray-500">
@@ -172,17 +173,17 @@ export default function FilesPage() {
                 {/* Files */}
                 <div>
                     <div className="flex justify-between items-center mb-2">
-                        <h2 className="text-lg font-bold text-gray-900">Recent Files</h2>
+                        <h2 className="text-base font-semibold text-gray-900">Recent Files</h2>
                         <div className="flex bg-gray-100 rounded-lg p-1">
                             <button
                                 onClick={() => setViewMode('grid')}
-                                className={`p-1.5 rounded ${viewMode === 'grid' ? 'bg-white shadow-sm' : 'text-gray-500'}`}
+                                className={`p-1.5 rounded ${viewMode === 'grid' ? 'bg-white' : 'text-gray-500'}`}
                             >
                                 <Grid className="w-4 h-4" />
                             </button>
                             <button
                                 onClick={() => setViewMode('list')}
-                                className={`p-1.5 rounded ${viewMode === 'list' ? 'bg-white shadow-sm' : 'text-gray-500'}`}
+                                className={`p-1.5 rounded ${viewMode === 'list' ? 'bg-white' : 'text-gray-500'}`}
                             >
                                 <List className="w-4 h-4" />
                             </button>
@@ -190,20 +191,20 @@ export default function FilesPage() {
                     </div>
 
                     {isLoading ? (
-                        <div className="text-sm text-gray-500 py-4">Loading files…</div>
+                        <div className="text-sm text-gray-500 py-3">Loading files…</div>
                     ) : visibleFiles.length === 0 ? (
-                        <div className="text-sm text-gray-500 py-4">No files found.</div>
+                        <div className="text-sm text-gray-500 py-3">No files found.</div>
                     ) : viewMode === 'grid' ? (
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2">
                             {visibleFiles.map((file) => (
-                                <div key={file.id} className="bg-white p-3 rounded-xl border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
-                                    <div className="flex justify-between items-start mb-3">
+                                <div key={file.id} className="bg-white p-3 rounded-lg border border-gray-200 cursor-pointer group">
+                                    <div className="flex justify-between items-start mb-2">
                                         {getFileIcon(file.type)}
                                     </div>
                                     <h3 className="font-medium text-gray-900 truncate mb-1">{file.name}</h3>
-                                    <p className="text-xs text-gray-500 mb-3">{file.size} • {file.modified}</p>
+                                    <p className="text-xs text-gray-500 mb-2">{file.size} • {file.modified}</p>
                                     <div className="flex items-center gap-2 pt-3 border-t border-gray-100">
-                                        <div className="w-5 h-5 bg-gray-200 rounded-full flex items-center justify-center text-xs font-bold text-gray-600">
+                                        <div className="w-5 h-5 bg-gray-200 rounded-full flex items-center justify-center text-xs font-semibold text-gray-600">
                                             {file.owner?.[0] ?? '?'}
                                         </div>
                                         <span className="text-xs text-gray-500 truncate">{file.owner}</span>
@@ -212,33 +213,33 @@ export default function FilesPage() {
                             ))}
                         </div>
                     ) : (
-                        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-                            <table className="w-full text-left">
-                                <thead className="bg-gray-50 border-b border-gray-200">
+                        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                            <DataGrid search={false} emptyText={null}>
+                                <thead>
                                     <tr>
-                                        <th className="px-3 py-2 text-xs font-medium text-gray-500 uppercase">Name</th>
-                                        <th className="px-3 py-2 text-xs font-medium text-gray-500 uppercase">Size</th>
-                                        <th className="px-3 py-2 text-xs font-medium text-gray-500 uppercase">Modified</th>
-                                        <th className="px-3 py-2 text-xs font-medium text-gray-500 uppercase">Owner</th>
-                                        <th className="px-3 py-2 text-xs font-medium text-gray-500 uppercase"></th>
+                                        <th>Name</th>
+                                        <th>Size</th>
+                                        <th>Modified</th>
+                                        <th>Owner</th>
+                                        <th></th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-gray-200">
+                                <tbody>
                                     {visibleFiles.map((file) => (
-                                        <tr key={file.id} className="hover:bg-gray-50">
-                                            <td className="px-3 py-2 flex items-center gap-3">
+                                        <tr key={file.id}>
+                                            <td className="flex items-center gap-3">
                                                 {getFileIcon(file.type)}
                                                 <span className="font-medium text-gray-900">{file.name}</span>
                                             </td>
-                                            <td className="px-3 py-2 text-sm text-gray-600">{file.size}</td>
-                                            <td className="px-3 py-2 text-sm text-gray-600">{file.modified}</td>
-                                            <td className="px-3 py-2 text-sm text-gray-600">{file.owner}</td>
-                                            <td className="px-3 py-2 text-right">
+                                            <td className="text-gray-600">{file.size}</td>
+                                            <td className="text-gray-600">{file.modified}</td>
+                                            <td className="text-gray-600">{file.owner}</td>
+                                            <td className="text-right">
                                             </td>
                                         </tr>
                                     ))}
                                 </tbody>
-                            </table>
+                            </DataGrid>
                         </div>
                     )}
                 </div>

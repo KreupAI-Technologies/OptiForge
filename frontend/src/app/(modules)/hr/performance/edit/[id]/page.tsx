@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Save, AlertCircle, Info } from 'lucide-react';
@@ -99,14 +100,14 @@ export default function EditPerformancePage({ params: paramsPromise }: { params:
     }
   };
 
-  if (loading) return <div className="p-6 text-sm text-gray-600">Loading review…</div>;
+  if (loading) return <div className="p-3 text-sm text-gray-600">Loading review…</div>;
   if (error || !review || !form) {
     return (
-      <div className="p-6">
+      <div className="p-3">
         <button onClick={() => router.back()} className="mb-3 inline-flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900">
           <ArrowLeft className="w-4 h-4" /> Back
         </button>
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {error ?? 'Review not found'}
         </div>
@@ -124,21 +125,21 @@ export default function EditPerformancePage({ params: paramsPromise }: { params:
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3">
+    <div className="p-3">
       <div className="w-full max-w-4xl space-y-3">
         <div className="flex items-center gap-3">
-          <button onClick={() => router.back()} className="p-2 hover:bg-white rounded-lg" aria-label="Back">
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Back">
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Edit review notes</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Edit review notes</h1>
             <p className="text-sm text-gray-600">
               {review.reviewNumber} · {review.employeeName || review.employeeCode} {review.period && `· ${review.period}`}
             </p>
           </div>
         </div>
 
-        <div className="flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+        <div className="flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-800">
           <Info className="h-4 w-4 mt-0.5" />
           <div>
             Ratings and comments are recorded through the review workflow (status: {review.status || '—'}; current rating{' '}
@@ -149,7 +150,7 @@ export default function EditPerformancePage({ params: paramsPromise }: { params:
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-gray-200 p-3 space-y-3">
+        <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-gray-200 p-3 space-y-3">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Reviewer</label>
@@ -167,13 +168,13 @@ export default function EditPerformancePage({ params: paramsPromise }: { params:
           {area('careerAspirations', 'Career aspirations')}
           {area('careerDevelopmentPlan', 'Career development plan')}
           <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
-            <button type="button" onClick={() => router.back()} className="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50">
+            <Button variant="outline" type="button" onClick={() => router.back()}>
               Cancel
-            </button>
-            <button type="submit" disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2">
-              <Save className="w-4 h-4" />
+            </Button>
+            <Button type="submit" disabled={saving}>
+              <Save />
               {saving ? 'Saving…' : 'Save notes'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

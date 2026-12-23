@@ -1,5 +1,6 @@
 'use client'
 
+import { buttonVariants } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { projectManagementService } from '@/services/ProjectManagementService'
@@ -171,90 +172,90 @@ export default function ProjectsDashboard() {
   }
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-purple-50 px-3 py-2">
-      <div className="w-full space-y-3">
+    <div className="p-3">
+      <div className="w-full space-y-2">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Project Management</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Project Management</h1>
             <p className="text-gray-600 mt-1">Planning, tracking, and resource management</p>
           </div>
-          <Link href="/project-management/create-enhanced" className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:from-indigo-700 hover:to-purple-700 transition-all shadow-md">
-            <Briefcase className="h-5 w-5" />
+          <Link href="/project-management/create-enhanced" className={buttonVariants()}>
+            <Briefcase />
             New Project
           </Link>
         </div>
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Active Projects</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{stats.activeProjects}</p>
-                <p className="text-xs text-blue-700 mt-1">{stats.totalProjects} total projects</p>
+                <p className="text-sm font-medium text-gray-600">Active Projects</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.activeProjects}</p>
+                <p className="text-xs text-gray-600 mt-1">{stats.totalProjects} total projects</p>
               </div>
-              <Briefcase className="h-10 w-10 text-blue-600" />
+              <Briefcase className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Budget Utilization</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">{stats.budgetUtilization}%</p>
-                <p className="text-xs text-green-700 mt-1">₹{((Number(stats.totalSpent) || 0) / 10000000).toFixed(1)}Cr spent</p>
+                <p className="text-sm font-medium text-gray-600">Budget Utilization</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.budgetUtilization}%</p>
+                <p className="text-xs text-gray-600 mt-1">₹{((Number(stats.totalSpent) || 0) / 10000000).toFixed(1)}Cr spent</p>
               </div>
-              <DollarSign className="h-10 w-10 text-green-600" />
+              <DollarSign className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">Resources Allocated</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">{stats.resourcesAllocated}</p>
-                <p className="text-xs text-purple-700 mt-1">Team members</p>
+                <p className="text-sm font-medium text-gray-600">Resources Allocated</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.resourcesAllocated}</p>
+                <p className="text-xs text-gray-600 mt-1">Team members</p>
               </div>
-              <Users className="h-10 w-10 text-purple-600" />
+              <Users className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-orange-600">On-Time Delivery</p>
-                <p className="text-2xl font-bold text-orange-900 mt-1">{stats.onTimeDelivery}%</p>
-                <p className="text-xs text-orange-700 mt-1">{stats.delayedProjects} delayed</p>
+                <p className="text-sm font-medium text-gray-600">On-Time Delivery</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.onTimeDelivery}%</p>
+                <p className="text-xs text-gray-600 mt-1">{stats.delayedProjects} delayed</p>
               </div>
-              <CheckCircle className="h-10 w-10 text-orange-600" />
+              <CheckCircle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
 
         {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
           {/* Active Projects */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-            <div className="p-6 border-b border-gray-200">
+          <div className="bg-white rounded-lg border border-gray-200">
+            <div className="p-3 border-b border-gray-200">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-gray-900">Active Projects</h2>
+                <h2 className="text-base font-semibold text-gray-900">Active Projects</h2>
                 <Link href="/project-management" className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
                   View All
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
               </div>
             </div>
-            <div className="p-6">
+            <div className="p-3">
               <div className="space-y-2">
                 {activeProjects.map((project) => (
-                  <div key={project.id} className="p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
-                    <div className="flex items-start justify-between mb-3">
+                  <div key={project.id} className="p-3 rounded-lg border border-gray-200">
+                    <div className="flex items-start justify-between mb-2">
                       <div>
                         <p className="font-semibold text-gray-900">{project.name}</p>
                         <p className="text-sm text-gray-600 mt-1">{project.customer}</p>
                       </div>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(project.status)}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(project.status)}`}>
                         {(project.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </div>
@@ -303,26 +304,26 @@ export default function ProjectsDashboard() {
           </div>
 
           {/* Upcoming Milestones */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-            <div className="p-6 border-b border-gray-200">
+          <div className="bg-white rounded-lg border border-gray-200">
+            <div className="p-3 border-b border-gray-200">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-gray-900">Upcoming Milestones</h2>
+                <h2 className="text-base font-semibold text-gray-900">Upcoming Milestones</h2>
                 <Link href="/project-management/milestone-timeline" className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
                   View All
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
               </div>
             </div>
-            <div className="p-6">
+            <div className="p-3">
               <div className="space-y-2">
                 {upcomingMilestones.map((milestone) => (
-                  <div key={milestone.id} className="p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
-                    <div className="flex items-start justify-between mb-3">
+                  <div key={milestone.id} className="p-3 rounded-lg border border-gray-200">
+                    <div className="flex items-start justify-between mb-2">
                       <div>
                         <p className="font-semibold text-gray-900">{milestone.title}</p>
                         <p className="text-sm text-gray-600 mt-1">{milestone.project}</p>
                       </div>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getMilestoneStatusColor(milestone.status)}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getMilestoneStatusColor(milestone.status)}`}>
                         {(milestone.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </div>
@@ -360,41 +361,41 @@ export default function ProjectsDashboard() {
 
         {/* Additional Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-          <div className="bg-white rounded-lg p-5 border border-gray-200 shadow-sm">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Avg Completion Rate</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{stats.avgCompletionRate}%</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgCompletionRate}%</p>
                 <p className="text-xs text-green-600 mt-1">Across all projects</p>
               </div>
-              <div className="p-3 bg-blue-100 rounded-full">
-                <Activity className="h-6 w-6 text-blue-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <Activity className="h-4 w-4" />
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg p-5 border border-gray-200 shadow-sm">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Completed Projects</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{stats.completedProjects}</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.completedProjects}</p>
                 <p className="text-xs text-green-600 mt-1">This quarter</p>
               </div>
-              <div className="p-3 bg-green-100 rounded-full">
-                <CheckCircle className="h-6 w-6 text-green-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <CheckCircle className="h-4 w-4" />
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg p-5 border border-gray-200 shadow-sm">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Delayed Projects</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{stats.delayedProjects}</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.delayedProjects}</p>
                 <p className="text-xs text-red-600 mt-1">Requires attention</p>
               </div>
-              <div className="p-3 bg-red-100 rounded-full">
-                <AlertTriangle className="h-6 w-6 text-red-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <AlertTriangle className="h-4 w-4" />
               </div>
             </div>
           </div>

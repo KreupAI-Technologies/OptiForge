@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -308,22 +309,22 @@ export default function ChartOfAccountsPage() {
     return (
       <div key={account.code}>
         <div
-          className={`flex items-center py-3 px-4 hover:bg-gray-50 transition-colors border-b border-gray-100 ${account.level === 0 ? 'bg-gray-50 font-semibold' : ''
+          className={`flex items-center py-2 px-3 hover:bg-gray-50 transition-colors border-b border-gray-100 ${account.level === 0 ? 'bg-gray-50 font-semibold' : ''
             }`}
           style={{ paddingLeft: `${indentLevel + 1}rem` }}
         >
           <div className="flex items-center flex-1 space-x-3">
             {account.hasChildren ? (
-              <button
+              <Button
+                variant="ghost"
                 onClick={() => toggleNode(account.code)}
-                className="p-1 hover:bg-gray-200 rounded transition-colors"
               >
                 {isExpanded ? (
                   <ChevronDown className="h-4 w-4 text-gray-600" />
                 ) : (
                   <ChevronRight className="h-4 w-4 text-gray-600" />
                 )}
-              </button>
+              </Button>
             ) : (
               <div className="w-6" />
             )}
@@ -347,7 +348,7 @@ export default function ChartOfAccountsPage() {
             </span>
 
             <div className="text-right min-w-[150px]">
-              <div className="font-bold text-gray-900">₹{(account.balance ?? 0).toLocaleString()}</div>
+              <div className="font-semibold text-gray-900">₹{(account.balance ?? 0).toLocaleString()}</div>
               {account.level > 0 && (
                 <div className="text-xs text-gray-500 flex items-center justify-end space-x-2">
                   {account.debitBalance > 0 && (
@@ -375,48 +376,52 @@ export default function ChartOfAccountsPage() {
             </div>
 
             <div className="flex items-center space-x-1">
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => {
                   setSelectedAccount(account);
                   setIsViewModalOpen(true);
                 }}
-                className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors"
                 title="View Account Details"
               >
-                <Eye className="h-4 w-4" />
-              </button>
-              <button
+                <Eye />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => {
                   setSelectedAccount(account);
                   setIsEditModalOpen(true);
                 }}
-                className="p-1.5 text-green-600 hover:bg-green-50 rounded transition-colors"
                 title="Edit Account"
               >
-                <Edit className="h-4 w-4" />
-              </button>
+                <Edit />
+              </Button>
               {account.level > 0 && (
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => {
                     setSelectedAccount(account);
                     setIsToggleStatusModalOpen(true);
                   }}
-                  className="p-1.5 text-purple-600 hover:bg-purple-50 rounded transition-colors"
                   title={account.isActive ? 'Deactivate Account' : 'Activate Account'}
                 >
                   {account.isActive ? <PowerOff className="h-4 w-4" /> : <Power className="h-4 w-4" />}
-                </button>
+                </Button>
               )}
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => {
                   setSelectedAccount(account);
                   setIsDeleteModalOpen(true);
                 }}
-                className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
+                className="text-red-700"
                 title="Delete Account"
               >
-                <Trash2 className="h-4 w-4" />
-              </button>
+                <Trash2 />
+              </Button>
             </div>
           </div>
         </div>
@@ -435,25 +440,25 @@ export default function ChartOfAccountsPage() {
       <div className="flex-1 overflow-y-auto overflow-x-hidden">
         <div className="w-full px-3 py-2">
           {isLoading && (
-            <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+            <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
               <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
               Loading chart of accounts…
             </div>
           )}
           {loadError && !isLoading && (
-            <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
               <AlertCircle className="h-4 w-4" />
               {loadError}
             </div>
           )}
           {!isLoading && !loadError && accounts.length === 0 && (
-            <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+            <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
               No accounts found.
             </div>
           )}
           {actionMessage && (
             <div
-              className={`mb-3 flex items-center gap-2 rounded-lg border px-4 py-3 text-sm ${
+              className={`mb-2 flex items-center gap-2 rounded-lg border px-3 py-2 text-sm ${
                 actionMessage.type === 'success'
                   ? 'border-green-200 bg-green-50 text-green-700'
                   : 'border-red-200 bg-red-50 text-red-700'
@@ -468,56 +473,55 @@ export default function ChartOfAccountsPage() {
             </div>
           )}
           {/* Action Bar */}
-          <div className="mb-3">
+          <div className="mb-2">
             <div className="flex items-center justify-end mb-2">
-              <button
+              <Button
                 onClick={() => setIsAddModalOpen(true)}
-                className="flex items-center space-x-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
-                <Plus className="h-5 w-5" />
+                <Plus />
                 <span>Add New Account</span>
-              </button>
+              </Button>
             </div>
 
             {/* Stats */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-              <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-blue-600">Total Accounts</p>
-                    <p className="text-2xl font-bold text-blue-900 mt-1">{stats.totalAccounts}</p>
+                    <p className="text-sm font-medium text-gray-600">Total Accounts</p>
+                    <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalAccounts}</p>
                   </div>
-                  <BarChart3 className="h-8 w-8 text-blue-600" />
+                  <BarChart3 className="h-4 w-4 text-gray-400" />
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-purple-600">Assets Accounts</p>
-                    <p className="text-2xl font-bold text-purple-900 mt-1">{stats.assetsAccounts}</p>
+                    <p className="text-sm font-medium text-gray-600">Assets Accounts</p>
+                    <p className="text-xl font-semibold text-gray-900 mt-1">{stats.assetsAccounts}</p>
                   </div>
-                  <Building className="h-8 w-8 text-purple-600" />
+                  <Building className="h-4 w-4 text-gray-400" />
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-red-600">Liabilities Accounts</p>
-                    <p className="text-2xl font-bold text-red-900 mt-1">{stats.liabilitiesAccounts}</p>
+                    <p className="text-sm font-medium text-gray-600">Liabilities Accounts</p>
+                    <p className="text-xl font-semibold text-gray-900 mt-1">{stats.liabilitiesAccounts}</p>
                   </div>
-                  <CreditCard className="h-8 w-8 text-red-600" />
+                  <CreditCard className="h-4 w-4 text-gray-400" />
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-green-600">Active Accounts</p>
-                    <p className="text-2xl font-bold text-green-900 mt-1">{stats.activeAccounts}</p>
+                    <p className="text-sm font-medium text-gray-600">Active Accounts</p>
+                    <p className="text-xl font-semibold text-gray-900 mt-1">{stats.activeAccounts}</p>
                   </div>
-                  <CheckCircle className="h-8 w-8 text-green-600" />
+                  <CheckCircle className="h-4 w-4 text-gray-400" />
                 </div>
               </div>
             </div>
@@ -526,20 +530,20 @@ export default function ChartOfAccountsPage() {
           {/* Filters */}
           <div className="bg-white border border-gray-200 rounded-lg p-3 mb-3">
             <div className="flex items-center space-x-2 mb-2">
-              <Filter className="h-5 w-5 text-gray-600" />
-              <h2 className="text-lg font-semibold text-gray-900">Filters</h2>
+              <Filter className="h-4 w-4 text-gray-600" />
+              <h2 className="text-base font-semibold text-gray-900">Filters</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
               <div className="lg:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-1">Search</label>
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
                     type="text"
                     placeholder="Account code or name..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -549,7 +553,7 @@ export default function ChartOfAccountsPage() {
                 <select
                   value={typeFilter}
                   onChange={(e) => setTypeFilter(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Types</option>
                   <option value="Assets">Assets</option>
@@ -565,7 +569,7 @@ export default function ChartOfAccountsPage() {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Status</option>
                   <option value="active">Active Only</option>
@@ -574,47 +578,47 @@ export default function ChartOfAccountsPage() {
               </div>
             </div>
 
-            <div className="flex items-center space-x-2 mt-4">
-              <button
+            <div className="flex items-center space-x-2 mt-3">
+              <Button
+                variant="outline"
                 onClick={() => {
                   setSearchQuery('');
                   setTypeFilter('all');
                   setStatusFilter('all');
                 }}
-                className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
               >
-                <XCircle className="h-4 w-4" />
+                <XCircle />
                 <span>Clear Filters</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => setExpandedNodes(new Set(accounts.filter(a => a.level === 0).map(a => a.code)))}
-                className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
               >
-                <ChevronDown className="h-4 w-4" />
+                <ChevronDown />
                 <span>Expand All</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => setExpandedNodes(new Set())}
-                className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
               >
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight />
                 <span>Collapse All</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => setIsExportModalOpen(true)}
-                className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
               >
-                <Download className="h-4 w-4" />
+                <Download />
                 <span>Export</span>
-              </button>
+              </Button>
             </div>
           </div>
 
           {/* Account Tree */}
           <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-            <div className="bg-gray-50 border-b border-gray-200 px-4 py-3">
+            <div className="bg-gray-50 border-b border-gray-200 px-3 py-2">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-gray-900">Account Hierarchy</h2>
+                <h2 className="text-base font-semibold text-gray-900">Account Hierarchy</h2>
                 <div className="text-sm text-gray-600">
                   Showing {filteredAccounts.length} of {accounts.length} accounts
                 </div>
@@ -626,9 +630,9 @@ export default function ChartOfAccountsPage() {
             </div>
 
             {filteredAccounts.length === 0 && (
-              <div className="p-12 text-center">
-                <AlertCircle className="h-12 w-12 text-gray-400 mb-2" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">No Accounts Found</h3>
+              <div className="p-3 text-center">
+                <AlertCircle className="h-5 w-5 text-gray-400 mb-2" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">No Accounts Found</h3>
                 <p className="text-gray-600">Try adjusting your filters or search query</p>
               </div>
             )}
@@ -687,17 +691,17 @@ export default function ChartOfAccountsPage() {
 
       {/* Delete Account Confirmation */}
       {isDeleteModalOpen && selectedAccount && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-md">
-            <div className="bg-gradient-to-r from-red-600 to-red-700 px-3 py-2 flex justify-between items-center">
-              <h2 className="text-xl font-bold text-white">Delete Account</h2>
-              <button onClick={() => setIsDeleteModalOpen(false)} className="text-white hover:text-gray-200">
-                <XCircle className="h-5 w-5" />
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-md">
+            <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
+              <h2 className="text-base font-semibold text-gray-900">Delete Account</h2>
+              <button onClick={() => setIsDeleteModalOpen(false)} className="text-gray-900 hover:text-gray-600">
+                <XCircle className="h-4 w-4" />
               </button>
             </div>
-            <div className="p-6">
-              <div className="flex items-start gap-3 p-3 bg-red-50 border border-red-200 rounded-lg mb-3">
-                <AlertCircle className="h-6 w-6 text-red-600 flex-shrink-0 mt-0.5" />
+            <div className="p-3">
+              <div className="flex items-start gap-3 p-3 bg-red-50 border border-red-200 rounded-lg mb-2">
+                <AlertCircle className="h-4 w-4 text-red-600 flex-shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-red-900">Delete this account?</p>
                   <p className="text-sm text-red-700 mt-1">
@@ -710,19 +714,19 @@ export default function ChartOfAccountsPage() {
               </p>
             </div>
             <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setIsDeleteModalOpen(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="destructive"
                 onClick={handleDeleteAccount}
                 disabled={isSubmitting}
-                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? 'Deleting...' : 'Delete Account'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

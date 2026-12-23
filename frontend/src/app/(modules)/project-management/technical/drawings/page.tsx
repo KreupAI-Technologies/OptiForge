@@ -142,26 +142,26 @@ export default function TechnicalDrawingsPage() {
 
   if (!projectId) {
     return (
-      <div className="w-full py-2 space-y-6 px-3">
-        <div className="flex items-center gap-2 mb-3">
+      <div className="w-full py-2 space-y-2 px-3">
+        <div className="flex items-center gap-2 mb-2">
           <Button variant="ghost" onClick={() => router.back()} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Select Project for Drawings</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Select Project for Drawings</h1>
             <p className="text-sm text-gray-500">Step 3.4: Manage technical drawing repository</p>
           </div>
         </div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20">
+          <div className="flex flex-col items-center justify-center py-6">
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-            <p className="mt-4 text-gray-500">Loading projects...</p>
+            <p className="mt-3 text-gray-500">Loading projects...</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {projects.map((project) => (
-              <Card key={project.id} className="hover:shadow-md transition-shadow">
+              <Card key={project.id}>
                 <CardHeader className="pb-3">
                   <div className="flex justify-between items-start">
                     <Badge variant="outline" className="mb-2">{project.projectCode}</Badge>
@@ -186,7 +186,7 @@ export default function TechnicalDrawingsPage() {
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold"
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
                     onClick={() => router.push(`/project-management/technical/drawings?projectId=${project.id}`)}
                   >
                     Select Project
@@ -201,14 +201,14 @@ export default function TechnicalDrawingsPage() {
   }
 
   return (
-    <div className="w-full py-2 space-y-4 px-3">
-      <div className="flex items-center justify-between mb-3">
+    <div className="p-3 space-y-3">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <Button variant="ghost" onClick={() => router.push('/project-management/technical/drawings')} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Drawing Repository</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Drawing Repository</h1>
             <p className="text-sm text-gray-500">{selectedProject?.name} • Step 3.4</p>
           </div>
         </div>
@@ -223,19 +223,19 @@ export default function TechnicalDrawingsPage() {
       </div>
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-20">
+        <div className="flex flex-col items-center justify-center py-6">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-          <p className="mt-4 text-gray-500">Loading drawings...</p>
+          <p className="mt-3 text-gray-500">Loading drawings...</p>
         </div>
       ) : (
-        <Card className="shadow-sm overflow-hidden">
+        <Card className="overflow-hidden">
           <CardHeader className="bg-gray-50/50 border-b flex flex-row items-center justify-between py-4">
             <div className="flex items-center gap-3">
-              <div className="bg-blue-100 p-2 rounded-lg">
-                <FolderOpen className="w-5 h-5 text-blue-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <FolderOpen className="h-4 w-4" />
               </div>
               <div>
-                <CardTitle className="text-lg">Project Files</CardTitle>
+                <CardTitle className="text-base">Project Files</CardTitle>
                 <CardDescription>CAD files and production specifications</CardDescription>
               </div>
             </div>
@@ -253,7 +253,7 @@ export default function TechnicalDrawingsPage() {
           </CardHeader>
           <CardContent className="p-0">
             <Table>
-              <TableHeader className="bg-gray-50/30">
+              <TableHeader>
                 <TableRow>
                   <TableHead className="w-[300px]">File Name</TableHead>
                   <TableHead>Type</TableHead>
@@ -268,7 +268,7 @@ export default function TechnicalDrawingsPage() {
                   <TableRow>
                     <TableCell colSpan={6} className="h-40 text-center">
                       <div className="flex flex-col items-center justify-center text-gray-500 gap-2">
-                        <FileText className="w-8 h-8 opacity-20" />
+                        <FileText className="w-5 h-5 opacity-20" />
                         <p>No drawings uploaded for this project yet.</p>
                         <Button variant="link" onClick={handleSelectFilesClick} disabled={isUploading} className="text-blue-600">Upload first file</Button>
                       </div>
@@ -279,7 +279,7 @@ export default function TechnicalDrawingsPage() {
                     const ext = ((drawing.fileName ?? '').split('.').pop() || 'FILE').toUpperCase();
                     const isCad = /dwg|dxf|step|stp|iges|igs/i.test(ext);
                     return (
-                    <TableRow key={drawing.id} className="group hover:bg-blue-50/30 transition-colors">
+                    <TableRow key={drawing.id} className="group">
                       <TableCell className="font-medium">
                         <div className="flex items-center gap-3">
                           <div className={`p-2 rounded ${isCad ? 'bg-orange-50' : 'bg-red-50'}`}>
@@ -287,23 +287,23 @@ export default function TechnicalDrawingsPage() {
                           </div>
                           <div>
                             <p className="text-gray-900">{drawing.fileName}</p>
-                            <p className="text-[10px] text-gray-400 font-mono tracking-tighter uppercase">{drawing.id}</p>
+                            <p className="text-xs text-gray-400 font-mono capitalize">{drawing.id}</p>
                           </div>
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant="secondary" className="font-normal text-[10px] uppercase tracking-wider">{ext}</Badge>
+                        <Badge variant="secondary" className="font-normal text-xs capitalize">{ext}</Badge>
                       </TableCell>
-                      <TableCell className="text-sm text-gray-600">{(drawing.size / 1024).toFixed(0)} KB</TableCell>
-                      <TableCell className="text-sm text-gray-600">{drawing.uploadedBy || '—'}</TableCell>
-                      <TableCell className="text-sm text-gray-600">{drawing.createdAt ? dateText(drawing.createdAt) : '—'}</TableCell>
+                      <TableCell className="text-gray-600">{(drawing.size / 1024).toFixed(0)} KB</TableCell>
+                      <TableCell className="text-gray-600">{drawing.uploadedBy || '—'}</TableCell>
+                      <TableCell className="text-gray-600">{drawing.createdAt ? dateText(drawing.createdAt) : '—'}</TableCell>
                       <TableCell className="text-right pr-6">
                         <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                           <Button
                             variant="ghost"
                             size="icon"
                             title="Open"
-                            className="h-8 w-8 hover:bg-white shadow-sm border border-transparent hover:border-gray-200"
+                            className="h-8 w-8 hover:bg-white border border-transparent hover:border-gray-200"
                             onClick={() => openUrl(AttachmentsService.downloadUrl(drawing.id), '_blank', 'noopener')}
                           >
                             <Eye className="w-4 h-4 text-gray-500" />
@@ -311,7 +311,7 @@ export default function TechnicalDrawingsPage() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 hover:bg-white shadow-sm border border-transparent hover:border-gray-200 hover:text-red-500"
+                            className="h-8 w-8 hover:bg-white border border-transparent hover:border-gray-200 hover:text-red-500"
                             onClick={() => handleDelete(drawing.id)}
                           >
                             <Trash2 className="w-4 h-4" />
@@ -328,9 +328,9 @@ export default function TechnicalDrawingsPage() {
           {drawings.length > 0 && (
             <CardFooter className="bg-gray-50/30 border-t py-3 px-6 flex justify-between items-center">
               <p className="text-xs text-gray-500">
-                Found <span className="font-bold text-gray-700">{drawings.length}</span> technical files for this project.
+                Found <span className="font-semibold text-gray-700">{drawings.length}</span> technical files for this project.
               </p>
-              <div className="flex items-center gap-2 text-[10px] text-amber-600 font-medium">
+              <div className="flex items-center gap-2 text-xs text-amber-600 font-medium">
                 <AlertCircle className="w-3 h-3" />
                 All production drawings must be approved by the Tech Lead before releasing to factory.
               </div>

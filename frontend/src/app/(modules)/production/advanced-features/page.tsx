@@ -106,10 +106,10 @@ export default function ProductionAdvancedFeaturesPage() {
   const ActiveComponent = tabs.find(t => t.id === activeTab)?.component || FiniteScheduling;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
-      <div className="space-y-3">
-        <div className="bg-white shadow-lg p-3">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Production Advanced Features</h1>
+    <div className="min-h-screen">
+      <div className="space-y-2">
+        <div className="bg-white p-3">
+          <h1 className="text-xl font-semibold text-gray-900 mb-2">Production Advanced Features</h1>
           <p className="text-gray-600">
             MES-grade capabilities: scheduling, real-time monitoring, quality management, and OEE analytics
           </p>
@@ -118,7 +118,7 @@ export default function ProductionAdvancedFeaturesPage() {
         {/* Live Production KPIs */}
         <div className="px-3">
           {kpiLoading ? (
-            <div className="flex items-center gap-2 text-sm text-gray-500 bg-white shadow-sm p-3">
+            <div className="flex items-center gap-2 text-sm text-gray-500 bg-white p-3">
               <Loader2 className="h-4 w-4 animate-spin" /> Loading production metrics…
             </div>
           ) : kpiError ? (
@@ -126,48 +126,48 @@ export default function ProductionAdvancedFeaturesPage() {
               <AlertCircle className="h-4 w-4" /> {kpiError}
             </div>
           ) : kpis ? (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <div className="bg-white shadow-sm p-3 border border-gray-100">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+              <div className="bg-white p-3 border border-gray-100">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-xs text-gray-500">Work Orders</p>
-                    <p className="text-2xl font-bold text-gray-900">{kpis.workOrders}</p>
+                    <p className="text-xl font-semibold text-gray-900">{kpis.workOrders}</p>
                   </div>
-                  <ClipboardList className="h-7 w-7 text-blue-500" />
+                  <ClipboardList className="h-4 w-4 text-blue-500" />
                 </div>
               </div>
-              <div className="bg-white shadow-sm p-3 border border-gray-100">
+              <div className="bg-white p-3 border border-gray-100">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-xs text-gray-500">In Progress</p>
-                    <p className="text-2xl font-bold text-green-600">{kpis.inProgress}</p>
+                    <p className="text-xl font-semibold text-green-600">{kpis.inProgress}</p>
                   </div>
-                  <Wrench className="h-7 w-7 text-green-500" />
+                  <Wrench className="h-4 w-4 text-green-500" />
                 </div>
               </div>
-              <div className="bg-white shadow-sm p-3 border border-gray-100">
+              <div className="bg-white p-3 border border-gray-100">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-xs text-gray-500">Avg OEE</p>
-                    <p className="text-2xl font-bold text-purple-600">{kpis.avgOee != null ? `${kpis.avgOee}%` : '—'}</p>
+                    <p className="text-xl font-semibold text-purple-600">{kpis.avgOee != null ? `${kpis.avgOee}%` : '—'}</p>
                   </div>
-                  <Gauge className="h-7 w-7 text-purple-500" />
+                  <Gauge className="h-4 w-4 text-purple-500" />
                 </div>
               </div>
-              <div className="bg-white shadow-sm p-3 border border-gray-100">
+              <div className="bg-white p-3 border border-gray-100">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-xs text-gray-500">Production Lines</p>
-                    <p className="text-2xl font-bold text-orange-600">{kpis.productionLines}</p>
+                    <p className="text-xl font-semibold text-orange-600">{kpis.productionLines}</p>
                   </div>
-                  <Factory className="h-7 w-7 text-orange-500" />
+                  <Factory className="h-4 w-4 text-orange-500" />
                 </div>
               </div>
             </div>
           ) : null}
         </div>
 
-        <div className="bg-white shadow-lg overflow-hidden">
+        <div className="bg-white overflow-hidden">
           <div className="border-b border-gray-200">
             <nav className="flex flex-wrap -mb-px">
               {tabs.map((tab) => {
@@ -176,7 +176,7 @@ export default function ProductionAdvancedFeaturesPage() {
                   <button
                     key={tab.id}
                     onClick={() => handleTabChange(tab.id)}
-                    className={`group inline-flex items-center px-3 py-2 border-b-2 font-medium text-sm transition-all ${
+                    className={`group inline-flex items-center px-3 py-2 border-b-2 font-medium text-sm ${
                       activeTab === tab.id
                         ? 'border-blue-600 text-blue-600'
                         : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
@@ -194,12 +194,12 @@ export default function ProductionAdvancedFeaturesPage() {
             </nav>
           </div>
 
-          <div className="p-6">
+          <div className="p-3">
             <ActiveComponent />
           </div>
         </div>
 
-        <div className="bg-white shadow p-3 text-center text-sm text-gray-600">
+        <div className="bg-white p-3 text-center text-sm text-gray-600">
           <p>
             These advanced features provide MES-grade manufacturing capabilities comparable to Siemens Opcenter, Rockwell FactoryTalk, and SAP ME.
           </p>

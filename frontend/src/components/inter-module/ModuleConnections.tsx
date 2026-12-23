@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react'
 import { Link2, ExternalLink, ArrowRight, FileText, Package, CreditCard, Wrench, TrendingUp, AlertCircle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -192,35 +193,36 @@ export function ModuleConnectionPanel({ title, icon, connections, onCreateNew }:
   }
 
   return (
-    <div className="bg-white rounded-lg border-2 border-blue-200 shadow-sm">
+    <div className="bg-white rounded-lg border-2 border-blue-200">
       {/* Header */}
-      <div className="bg-gradient-to-r from-blue-50 to-purple-50 border-b border-blue-200 p-3">
+      <div className="bg-white border-b border-blue-200 p-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-blue-100 rounded-lg text-blue-600">
               {icon}
             </div>
             <div>
-              <h3 className="font-bold text-gray-900">{title}</h3>
+              <h3 className="font-semibold text-gray-900">{title}</h3>
               <p className="text-xs text-gray-600">Inter-module connections and related records</p>
             </div>
           </div>
-          <Link2 className="w-5 h-5 text-blue-600" />
+          <Link2 className="w-4 h-4 text-blue-600" />
         </div>
       </div>
 
       {/* Connection Sections */}
-      <div className="p-4 space-y-3">
+      <div className="p-3 space-y-2">
         {connections.map((connection, idx) => (
           <div key={idx} className="border border-gray-200 rounded-lg overflow-hidden">
             {/* Section Header */}
-            <button
+            <Button
+              variant="outline"
               onClick={() => setExpandedSection(expandedSection === connection.label ? null : connection.label)}
-              className="w-full flex items-center justify-between p-3 bg-gray-50 hover:bg-gray-100 transition-colors"
+              className="w-full justify-between"
             >
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-gray-900">{connection.label}</span>
-                <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded-full font-medium">
+                <span className="px-1.5 py-0.5 bg-blue-100 text-blue-700 text-xs rounded font-medium">
                   {connection.count}
                 </span>
               </div>
@@ -229,35 +231,36 @@ export function ModuleConnectionPanel({ title, icon, connections, onCreateNew }:
                   expandedSection === connection.label ? 'rotate-90' : ''
                 }`}
               />
-            </button>
+            </Button>
 
             {/* Section Content */}
             {expandedSection === connection.label && (
               <div className="p-3 space-y-2 bg-white">
                 {(connection.items ?? []).length === 0 ? (
                   <div className="text-center py-2 text-gray-500">
-                    <AlertCircle className="w-8 h-8 mb-2 text-gray-400" />
+                    <AlertCircle className="w-5 h-5 mb-2 text-gray-400" />
                     <p className="text-sm">No {(connection.label ?? '').toLowerCase()} found</p>
                     {onCreateNew && (
-                      <button
+                      <Button
+                        size="sm"
                         onClick={() => onCreateNew(connection.label)}
-                        className="mt-2 px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
+                        className="mt-2"
                       >
                         Create New
-                      </button>
+                      </Button>
                     )}
                   </div>
                 ) : (
                   (connection.items ?? []).map((item) => (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-all cursor-pointer"
+                      className="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 cursor-pointer"
                       onClick={() => handleNavigate(item.url, item.name)}
                     >
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
                           <span className="font-medium text-gray-900">{item.name}</span>
-                          <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${item.statusColor}`}>
+                          <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${item.statusColor}`}>
                             {item.status}
                           </span>
                         </div>
@@ -284,12 +287,12 @@ export function ModuleConnectionPanel({ title, icon, connections, onCreateNew }:
       {/* Footer */}
       {onCreateNew && (
         <div className="border-t border-gray-200 p-3 bg-gray-50">
-          <button
+          <Button
             onClick={() => onCreateNew('general')}
-            className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+            className="w-full"
           >
             Create New Record
-          </button>
+          </Button>
         </div>
       )}
     </div>
@@ -345,7 +348,7 @@ export function CRMToSalesConnections({ connection }: { connection: CRMToSalesCo
   return (
     <ModuleConnectionPanel
       title="Sales Connections"
-      icon={<FileText className="w-5 h-5" />}
+      icon={<FileText className="w-4 h-4" />}
       connections={connections}
     />
   )
@@ -396,23 +399,23 @@ export function CRMToFinanceConnections({ connection }: { connection: CRMToFinan
   return (
     <div className="space-y-2">
       {/* Credit Summary */}
-      <div className="bg-gradient-to-r from-purple-50 to-pink-50 border-2 border-purple-200 rounded-lg p-3">
+      <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
         <div className="grid grid-cols-3 gap-2">
           <div>
             <div className="text-xs text-purple-600 font-medium">Credit Limit</div>
-            <div className="text-lg font-bold text-purple-900">
+            <div className="text-base font-semibold text-purple-900">
               ₹{((Number(connection.creditLimit) || 0) / 100000).toFixed(2)}L
             </div>
           </div>
           <div>
             <div className="text-xs text-orange-600 font-medium">Outstanding</div>
-            <div className="text-lg font-bold text-orange-900">
+            <div className="text-base font-semibold text-orange-900">
               ₹{((Number(connection.outstandingBalance) || 0) / 100000).toFixed(2)}L
             </div>
           </div>
           <div>
             <div className="text-xs text-green-600 font-medium">Available Credit</div>
-            <div className="text-lg font-bold text-green-900">
+            <div className="text-base font-semibold text-green-900">
               ₹{((connection.creditLimit - connection.outstandingBalance) / 100000).toFixed(2)}L
             </div>
           </div>
@@ -421,7 +424,7 @@ export function CRMToFinanceConnections({ connection }: { connection: CRMToFinan
 
       <ModuleConnectionPanel
         title="Finance Connections"
-        icon={<CreditCard className="w-5 h-5" />}
+        icon={<CreditCard className="w-4 h-4" />}
         connections={connections}
       />
     </div>
@@ -455,7 +458,7 @@ export function SalesToProductionConnections({ connection }: { connection: Sales
   return (
     <ModuleConnectionPanel
       title="Production Connections"
-      icon={<Wrench className="w-5 h-5" />}
+      icon={<Wrench className="w-4 h-4" />}
       connections={connections}
     />
   )
@@ -503,7 +506,7 @@ export function ProductionToInventoryConnections({ connection }: { connection: P
   return (
     <ModuleConnectionPanel
       title="Inventory Connections"
-      icon={<Package className="w-5 h-5" />}
+      icon={<Package className="w-4 h-4" />}
       connections={connections}
     />
   )
@@ -548,7 +551,7 @@ export function ProcurementToInventoryConnections({ connection }: { connection: 
   return (
     <ModuleConnectionPanel
       title="Inventory & Quality Connections"
-      icon={<Package className="w-5 h-5" />}
+      icon={<Package className="w-4 h-4" />}
       connections={connections}
     />
   )

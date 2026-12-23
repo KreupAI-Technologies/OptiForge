@@ -172,8 +172,8 @@ function CameraPreview({
           </div>
         </>
       ) : (
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-400 p-6 text-center">
-          <CameraOff className="w-16 h-16 mb-2" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-400 p-3 text-center">
+          <CameraOff className="w-5 h-5 mb-2" />
           <p>{error ?? 'Camera inactive'}</p>
         </div>
       )}
@@ -206,19 +206,19 @@ function ManualInput({
   return (
     <form onSubmit={handleSubmit} className="flex gap-2">
       <div className="relative flex-1">
-        <Keyboard className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+        <Keyboard className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
         <input
           ref={inputRef}
           type="text"
           value={value}
           onChange={e => setValue(e.target.value.toUpperCase())}
           placeholder="Enter barcode manually..."
-          className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-lg font-mono focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="h-8 w-full pl-8 dark:bg-gray-800 font-mono rounded border border-gray-300 px-2 text-sm"
           disabled={isLoading}
         />
       </div>
       <Button type="submit" size="lg" disabled={!value.trim() || isLoading}>
-        {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
+        {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
       </Button>
     </form>
   );
@@ -251,37 +251,37 @@ function ScanResultDisplay({
   };
 
   const resultIcons = {
-    success: <Check className="w-8 h-8 text-green-600" />,
-    warning: <AlertTriangle className="w-8 h-8 text-amber-600" />,
-    error: <X className="w-8 h-8 text-red-600" />,
-    'not-found': <Search className="w-8 h-8 text-gray-500" />,
+    success: <Check className="w-5 h-5 text-green-600" />,
+    warning: <AlertTriangle className="w-5 h-5 text-amber-600" />,
+    error: <X className="w-5 h-5 text-red-600" />,
+    'not-found': <Search className="w-5 h-5 text-gray-500" />,
   };
 
   const getItemIcon = (type: ScannedItem['type']) => {
     switch (type) {
-      case 'part': return <Package className="w-5 h-5" />;
-      case 'container': return <Package className="w-5 h-5" />;
-      case 'work-order': return <QrCode className="w-5 h-5" />;
-      case 'location': return <MapPin className="w-5 h-5" />;
-      case 'operator': return <User className="w-5 h-5" />;
+      case 'part': return <Package className="w-4 h-4" />;
+      case 'container': return <Package className="w-4 h-4" />;
+      case 'work-order': return <QrCode className="w-4 h-4" />;
+      case 'location': return <MapPin className="w-4 h-4" />;
+      case 'operator': return <User className="w-4 h-4" />;
     }
   };
 
   return (
     <Card className={`border-2 ${resultColors[result]}`}>
-      <CardContent className="p-4">
+      <CardContent className="p-3">
         {/* Result Header */}
         <div className="flex items-start justify-between mb-2">
           <div className="flex items-center gap-3">
             {resultIcons[result]}
             <div>
-              <p className="font-semibold text-lg">{message}</p>
+              <p className="font-semibold text-base">{message}</p>
               {item && <p className="text-sm text-gray-500 font-mono">{item.barcode}</p>}
             </div>
           </div>
-          <button onClick={onDismiss} className="p-2 hover:bg-gray-200 dark:hover:bg-gray-700 rounded">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onDismiss}>
+            <X />
+          </Button>
         </div>
 
         {/* Item Details */}
@@ -297,14 +297,14 @@ function ScanResultDisplay({
               </div>
               {item.quantity && (
                 <div className="text-right">
-                  <p className="text-2xl font-bold">{item.quantity}</p>
+                  <p className="text-xl font-semibold">{item.quantity}</p>
                   <p className="text-xs text-gray-500">qty</p>
                 </div>
               )}
             </div>
 
             {/* Additional Info */}
-            <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="grid grid-cols-2 gap-2 text-sm">
               {item.location && (
                 <div className="flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-gray-400" />
@@ -333,10 +333,10 @@ function ScanResultDisplay({
 
         {/* WIP Status */}
         {wipStatus && (
-          <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-            <h4 className="font-medium text-blue-800 dark:text-blue-300 mb-3">Work In Progress Status</h4>
+          <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+            <h4 className="font-medium text-blue-800 dark:text-blue-300 mb-2">Work In Progress Status</h4>
 
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-gray-600 dark:text-gray-400">Part:</span>
                 <span className="font-medium">{wipStatus.partNumber} - {wipStatus.partName}</span>
@@ -362,7 +362,7 @@ function ScanResultDisplay({
                 </div>
                 <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-blue-500 rounded-full transition-all"
+                    className="h-full bg-blue-500 rounded-full"
                     style={{ width: `${wipStatus.quantity > 0 ? Math.min(100, (wipStatus.completedQty / wipStatus.quantity) * 100) : 0}%` }}
                   />
                 </div>
@@ -385,7 +385,7 @@ function ScanResultDisplay({
             </div>
 
             {/* Actions */}
-            <div className="flex gap-2 mt-4">
+            <div className="flex gap-2 mt-3">
               {wipStatus.status === 'pending' && (
                 <Button size="sm" className="flex-1" onClick={() => onAction?.('start')}>Start</Button>
               )}
@@ -407,7 +407,7 @@ function ScanResultDisplay({
 
         {/* Quick Actions for non-WIP items */}
         {item && !wipStatus && result === 'success' && (
-          <div className="flex gap-2 mt-4">
+          <div className="flex gap-2 mt-3">
             <Button size="sm" variant="outline" className="flex-1" onClick={() => onAction?.('details')}>
               View Details
             </Button>
@@ -441,7 +441,7 @@ function ScanHistoryList({ history }: { history: ScanHistory[] }) {
       <CardContent>
         <div className="space-y-2 max-h-[300px] overflow-y-auto">
           {history.length === 0 ? (
-            <p className="text-center text-gray-500 py-4">No scans yet</p>
+            <p className="text-center text-gray-500 py-3">No scans yet</p>
           ) : (
             history.map(scan => (
               <div
@@ -597,7 +597,7 @@ export function BarcodeScanner({
     <div className="space-y-2">
       {/* Mode Selector */}
       <Card>
-        <CardContent className="p-4">
+        <CardContent className="p-3">
           <ModeSelector currentMode={mode} onModeChange={handleModeChange} />
         </CardContent>
       </Card>
@@ -610,7 +610,7 @@ export function BarcodeScanner({
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
                 <CardTitle className="flex items-center gap-2">
-                  <QrCode className="w-5 h-5 text-blue-600" />
+                  <QrCode className="w-4 h-4 text-blue-600" />
                   Barcode Scanner
                 </CardTitle>
                 <div className="flex items-center gap-2">
@@ -637,7 +637,7 @@ export function BarcodeScanner({
               <CameraPreview isActive={isCameraActive} onDetected={(code) => { void handleScan(code); }} />
 
               {/* Manual Input */}
-              <div className="mt-4">
+              <div className="mt-3">
                 <ManualInput onSubmit={(code) => { void handleScan(code); }} isLoading={isLoading} />
               </div>
 

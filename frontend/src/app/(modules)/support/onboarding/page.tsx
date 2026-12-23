@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonVariants } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, CheckCircle, Circle, ArrowRight, Play, FileText, Users, Settings, Database, Shield, Loader2, AlertCircle } from 'lucide-react';
@@ -56,25 +57,25 @@ export default function OnboardingPage() {
     const progress = tasks.length > 0 ? percentOf(completedCount, tasks.length) : 0;
 
     return (
-        <div className="w-full min-h-screen bg-gray-50 p-3">
-            <div className="mb-8 flex items-center justify-between">
+        <div className="p-3">
+            <div className="mb-2 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                    <Link href="/support" className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                        <ArrowLeft className="w-5 h-5 text-gray-600" />
+                    <Link href="/support" className={buttonVariants({ variant: 'outline' })}>
+                        <ArrowLeft />
                         <span className="text-gray-700">Back</span>
                     </Link>
                     <div>
-                        <h1 className="text-3xl font-bold text-gray-900">Onboarding Checklist</h1>
+                        <h1 className="text-xl font-semibold text-gray-900">Onboarding Checklist</h1>
                         <p className="text-gray-600 mt-1">Track your setup progress and get started quickly</p>
                     </div>
                 </div>
-                <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm">
+                <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-gray-200">
                     <div className="text-right">
                         <p className="text-sm font-medium text-gray-900">{progress}% Complete</p>
                         <p className="text-xs text-gray-500">{completedCount} of {tasks.length} tasks</p>
                     </div>
                     <div className="w-12 h-12 relative flex items-center justify-center">
-                        <svg className="w-full h-full transform -rotate-90">
+                        <svg className="w-full h-full -rotate-90">
                             <circle
                                 cx="24"
                                 cy="24"
@@ -93,14 +94,14 @@ export default function OnboardingPage() {
                                 fill="transparent"
                                 strokeDasharray={126}
                                 strokeDashoffset={126 - (126 * progress) / 100}
-                                className="text-green-500 transition-all duration-500 ease-out"
+                                className="text-green-500"
                             />
                         </svg>
                     </div>
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
                 {/* Task List */}
                 <div className="lg:col-span-2 space-y-2">
                     {actionError && (
@@ -109,23 +110,23 @@ export default function OnboardingPage() {
                         </div>
                     )}
                     {loading ? (
-                        <div className="flex items-center gap-2 text-sm text-gray-500 bg-white rounded-xl p-6 border border-gray-200">
+                        <div className="flex items-center gap-2 text-sm text-gray-500 bg-white rounded-lg p-3 border border-gray-200">
                             <Loader2 className="w-4 h-4 animate-spin" /> Loading onboarding tasks…
                         </div>
                     ) : error ? (
-                        <div className="flex items-center gap-2 text-sm text-red-600 bg-white rounded-xl p-6 border border-red-200">
+                        <div className="flex items-center gap-2 text-sm text-red-600 bg-white rounded-lg p-3 border border-red-200">
                             <AlertCircle className="w-4 h-4" /> {error}
                         </div>
                     ) : tasks.length === 0 ? (
-                        <div className="text-sm text-gray-400 bg-white rounded-xl p-6 border border-gray-200">
+                        <div className="text-sm text-gray-400 bg-white rounded-lg p-3 border border-gray-200">
                             No onboarding tasks found.
                         </div>
                     ) : (
                         tasks.map((task) => (
                         <div
                             key={task.id}
-                            className={`bg-white rounded-xl p-3 border transition-all duration-200 ${task.status === 'completed' ? 'border-green-200 bg-green-50/30' :
-                                    task.status === 'in_progress' ? 'border-blue-200 shadow-md transform scale-[1.01]' :
+                            className={`bg-white rounded-lg p-3 border ${task.status === 'completed' ? 'border-green-200 bg-green-50/30' :
+                                    task.status === 'in_progress' ? 'border-blue-200 scale-[1.01]' :
                                         'border-gray-200 hover:border-blue-300'
                                 }`}
                         >
@@ -140,10 +141,10 @@ export default function OnboardingPage() {
                                 </button>
                                 <div className="flex-1">
                                     <div className="flex items-center justify-between mb-1">
-                                        <h3 className={`font-semibold text-lg ${task.status === 'completed' ? 'text-gray-500 line-through' : 'text-gray-900'}`}>
+                                        <h3 className={`font-semibold text-sm ${task.status === 'completed' ? 'text-gray-500 line-through' : 'text-gray-900'}`}>
                                             {task.title}
                                         </h3>
-                                        <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${task.category === 'setup' ? 'bg-blue-100 text-blue-700' :
+                                        <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${task.category === 'setup' ? 'bg-blue-100 text-blue-700' :
                                                 task.category === 'security' ? 'bg-red-100 text-red-700' :
                                                     task.category === 'data' ? 'bg-purple-100 text-purple-700' :
                                                         'bg-yellow-100 text-yellow-700'
@@ -151,7 +152,7 @@ export default function OnboardingPage() {
                                             {(task.category ?? '').toUpperCase()}
                                         </span>
                                     </div>
-                                    <p className="text-gray-600 mb-3">{task.description}</p>
+                                    <p className="text-gray-600 mb-2">{task.description}</p>
                                     <div className="flex items-center gap-2 text-sm text-gray-500">
                                         <span className="flex items-center gap-1">
                                             <Play className="w-3 h-3" />
@@ -170,7 +171,7 @@ export default function OnboardingPage() {
                                         aria-label={`Start ${task.title}`}
                                         className="p-2 text-gray-400 hover:text-blue-600 transition-colors"
                                     >
-                                        <ArrowRight className="w-5 h-5" />
+                                        <ArrowRight className="w-4 h-4" />
                                     </button>
                                 )}
                             </div>
@@ -180,22 +181,22 @@ export default function OnboardingPage() {
                 </div>
 
                 {/* Resources Sidebar */}
-                <div className="space-y-3">
-                    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-                        <h3 className="font-bold text-gray-900 mb-2">Helpful Resources</h3>
+                <div className="space-y-2">
+                    <div className="bg-white rounded-lg border border-gray-200 p-3">
+                        <h3 className="font-semibold text-gray-900 mb-2">Helpful Resources</h3>
                         <div className="space-y-2">
-                            <Link href="/support/knowledge" className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors group">
+                            <Link href="/support/knowledge" className={buttonVariants({ variant: 'ghost' })}>
                                 <div className="p-2 bg-blue-100 text-blue-600 rounded-lg group-hover:bg-blue-200">
-                                    <FileText className="w-5 h-5" />
+                                    <FileText className="w-4 h-4" />
                                 </div>
                                 <div>
                                     <p className="font-medium text-gray-900">Documentation</p>
                                     <p className="text-xs text-gray-500">Detailed guides & API docs</p>
                                 </div>
                             </Link>
-                            <Link href="/support/tickets" className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors group">
+                            <Link href="/support/tickets" className={buttonVariants({ variant: 'ghost' })}>
                                 <div className="p-2 bg-green-100 text-green-600 rounded-lg group-hover:bg-green-200">
-                                    <Users className="w-5 h-5" />
+                                    <Users className="w-4 h-4" />
                                 </div>
                                 <div>
                                     <p className="font-medium text-gray-900">Contact Support</p>
@@ -203,8 +204,8 @@ export default function OnboardingPage() {
                                 </div>
                             </Link>
                             <div className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors group">
-                                <div className="p-2 bg-purple-100 text-purple-600 rounded-lg group-hover:bg-purple-200">
-                                    <Play className="w-5 h-5" />
+                                <div className="flex-shrink-0 text-gray-400">
+                                    <Play className="h-4 w-4" />
                                 </div>
                                 <div>
                                     <p className="font-medium text-gray-900">Video Tutorials</p>
@@ -214,9 +215,9 @@ export default function OnboardingPage() {
                         </div>
                     </div>
 
-                    <div className="bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl p-3 text-white">
-                        <h3 className="font-bold text-lg mb-2">Need Assistance?</h3>
-                        <p className="text-blue-100 text-sm mb-2">
+                    <div className="rounded-lg p-3 bg-white border border-gray-200 text-gray-900">
+                        <h3 className="font-semibold text-sm mb-2">Need Assistance?</h3>
+                        <p className="text-gray-600 text-sm mb-2">
                             Our onboarding specialists are available to help you set up your account.
                         </p>
                         <Link

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { projectManagementService } from '@/services/ProjectManagementService';
@@ -215,8 +216,8 @@ export default function QualityInspectionEnhancedPage() {
         return (
           <div className="space-y-3">
             <div className="flex items-center gap-2 mb-2">
-              <Package className="w-5 h-5 text-blue-600" />
-              <h2 className="text-xl font-semibold text-gray-900">Inspection Details</h2>
+              <Package className="w-4 h-4 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900">Inspection Details</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -256,7 +257,7 @@ export default function QualityInspectionEnhancedPage() {
                 <select
                   value={formData.inspectionType}
                   onChange={(e) => updateFormData('inspectionType', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="in-process">In-Process Inspection</option>
                   <option value="final">Final Inspection</option>
@@ -270,7 +271,7 @@ export default function QualityInspectionEnhancedPage() {
                   type="date"
                   value={formData.inspectionDate}
                   onChange={(e) => updateFormData('inspectionDate', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -294,7 +295,7 @@ export default function QualityInspectionEnhancedPage() {
                   type="text"
                   value={formData.productName}
                   onChange={(e) => updateFormData('productName', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g., 6-Burner Gas Range"
                 />
               </div>
@@ -305,7 +306,7 @@ export default function QualityInspectionEnhancedPage() {
                   type="text"
                   value={formData.batchNumber}
                   onChange={(e) => updateFormData('batchNumber', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -316,7 +317,7 @@ export default function QualityInspectionEnhancedPage() {
                     type="number"
                     value={formData.quantity}
                     onChange={(e) => updateFormData('quantity', parseInt(e.target.value) || 0)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -325,7 +326,7 @@ export default function QualityInspectionEnhancedPage() {
                     type="number"
                     value={formData.sampleSize}
                     onChange={(e) => updateFormData('sampleSize', parseInt(e.target.value) || 0)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -338,43 +339,43 @@ export default function QualityInspectionEnhancedPage() {
           <div className="space-y-3">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <ClipboardCheck className="w-5 h-5 text-blue-600" />
-                <h2 className="text-xl font-semibold text-gray-900">Inspection Checklist</h2>
+                <ClipboardCheck className="w-4 h-4 text-blue-600" />
+                <h2 className="text-base font-semibold text-gray-900">Inspection Checklist</h2>
               </div>
-              <button onClick={addChecklistItem} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                <Plus className="w-4 h-4" /> Add Item
-              </button>
+              <Button onClick={addChecklistItem}>
+                <Plus /> Add Item
+              </Button>
             </div>
 
             <div className="grid grid-cols-4 gap-2 mb-2">
               <div className="bg-gray-50 rounded-lg p-3 text-center">
-                <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+                <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
                 <p className="text-xs text-gray-500">Total</p>
               </div>
-              <div className="bg-green-50 rounded-lg p-3 text-center">
-                <p className="text-2xl font-bold text-green-600">{stats.passed}</p>
-                <p className="text-xs text-green-700">Passed</p>
+              <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                <p className="text-xl font-semibold text-gray-900">{stats.passed}</p>
+                <p className="text-xs text-gray-600">Passed</p>
               </div>
-              <div className="bg-red-50 rounded-lg p-3 text-center">
-                <p className="text-2xl font-bold text-red-600">{stats.failed}</p>
-                <p className="text-xs text-red-700">Failed</p>
+              <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                <p className="text-xl font-semibold text-gray-900">{stats.failed}</p>
+                <p className="text-xs text-gray-600">Failed</p>
               </div>
-              <div className="bg-yellow-50 rounded-lg p-3 text-center">
-                <p className="text-2xl font-bold text-yellow-600">{stats.pending}</p>
-                <p className="text-xs text-yellow-700">Pending</p>
+              <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                <p className="text-xl font-semibold text-gray-900">{stats.pending}</p>
+                <p className="text-xs text-gray-600">Pending</p>
               </div>
             </div>
 
             {errors.checklist && (
               <div className="flex items-center gap-2 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
-                <AlertTriangle className="w-5 h-5 text-yellow-600" />
+                <AlertTriangle className="w-4 h-4 text-yellow-600" />
                 <p className="text-sm text-yellow-700">{errors.checklist}</p>
               </div>
             )}
 
             <div className="space-y-2">
               {formData.checklist.map((item, index) => (
-                <div key={item.id} className={`p-4 rounded-lg border ${item.status === 'pass' ? 'bg-green-50 border-green-200' :
+                <div key={item.id} className={`p-3 rounded-lg border ${item.status === 'pass' ? 'bg-green-50 border-green-200' :
                     item.status === 'fail' ? 'bg-red-50 border-red-200' :
                       'bg-gray-50 border-gray-200'
                   }`}>
@@ -390,7 +391,7 @@ export default function QualityInspectionEnhancedPage() {
                         type="text"
                         value={item.parameter}
                         onChange={(e) => updateChecklist(item.id, 'parameter', e.target.value)}
-                        className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div className="col-span-3">
@@ -399,7 +400,7 @@ export default function QualityInspectionEnhancedPage() {
                         type="text"
                         value={item.specification}
                         onChange={(e) => updateChecklist(item.id, 'specification', e.target.value)}
-                        className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div className="col-span-2">
@@ -408,7 +409,7 @@ export default function QualityInspectionEnhancedPage() {
                         type="text"
                         value={item.result}
                         onChange={(e) => updateChecklist(item.id, 'result', e.target.value)}
-                        className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Actual value"
                       />
                     </div>
@@ -434,9 +435,9 @@ export default function QualityInspectionEnhancedPage() {
                       </div>
                     </div>
                     <div className="col-span-1 flex justify-end">
-                      <button onClick={() => removeChecklistItem(item.id)} className="p-1 text-red-600 hover:bg-red-50 rounded">
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      <Button variant="ghost" size="icon" onClick={() => removeChecklistItem(item.id)} className="text-red-700">
+                        <Trash2 />
+                      </Button>
                     </div>
                   </div>
                   {item.status === 'fail' && (
@@ -445,7 +446,7 @@ export default function QualityInspectionEnhancedPage() {
                         type="text"
                         value={item.remarks}
                         onChange={(e) => updateChecklist(item.id, 'remarks', e.target.value)}
-                        className="w-full px-3 py-1.5 border border-red-300 rounded text-sm bg-white"
+                        className="h-8 w-full border-red-300 rounded border border-gray-300 px-2 text-sm"
                         placeholder="Failure remarks (required)"
                       />
                     </div>
@@ -459,7 +460,7 @@ export default function QualityInspectionEnhancedPage() {
       case 2:
         return (
           <div className="space-y-3">
-            <h2 className="text-xl font-semibold text-gray-900">Results & Recommendations</h2>
+            <h2 className="text-base font-semibold text-gray-900">Results & Recommendations</h2>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Overall Result</label>
@@ -476,9 +477,9 @@ export default function QualityInspectionEnhancedPage() {
                         : 'border-gray-200 hover:border-gray-300'
                       }`}
                   >
-                    {result === 'Approved' && <CheckCircle className="w-8 h-8 mb-2 text-green-600" />}
-                    {result === 'Conditional' && <AlertTriangle className="w-8 h-8 mb-2 text-yellow-600" />}
-                    {result === 'Rejected' && <XCircle className="w-8 h-8 mb-2 text-red-600" />}
+                    {result === 'Approved' && <CheckCircle className="w-5 h-5 mb-2 text-green-600" />}
+                    {result === 'Conditional' && <AlertTriangle className="w-5 h-5 mb-2 text-yellow-600" />}
+                    {result === 'Rejected' && <XCircle className="w-5 h-5 mb-2 text-red-600" />}
                     <p className="font-medium">{result}</p>
                   </button>
                 ))}
@@ -491,7 +492,7 @@ export default function QualityInspectionEnhancedPage() {
                 value={formData.recommendations}
                 onChange={(e) => updateFormData('recommendations', e.target.value)}
                 rows={4}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Document any recommended actions, rework required, or conditions for acceptance..."
               />
             </div>
@@ -500,8 +501,8 @@ export default function QualityInspectionEnhancedPage() {
               <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-2">
                 <Camera className="w-4 h-4" /> Photo Documentation
               </label>
-              <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-                <Camera className="w-12 h-12 text-gray-400 mb-2" />
+              <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center">
+                <Camera className="w-5 h-5 text-gray-400 mb-2" />
                 <p className="text-sm text-gray-500">Drag photos here or click to upload</p>
                 <p className="text-xs text-gray-400 mt-1">PNG, JPG up to 10MB each</p>
               </div>
@@ -511,13 +512,13 @@ export default function QualityInspectionEnhancedPage() {
 
       case 3:
         return (
-          <div className="space-y-3">
+          <div className="space-y-2">
             <div className="flex items-center gap-2 mb-2">
-              <CheckCircle className="w-6 h-6 text-green-600" />
-              <h2 className="text-xl font-semibold text-gray-900">Review Inspection Report</h2>
+              <CheckCircle className="w-4 h-4 text-green-600" />
+              <h2 className="text-base font-semibold text-gray-900">Review Inspection Report</h2>
             </div>
 
-            <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+            <div className="bg-gray-50 rounded-lg p-3 space-y-2">
               <div className="grid grid-cols-3 gap-2 text-sm">
                 <div>
                   <span className="text-gray-500">Work Order:</span>
@@ -533,26 +534,26 @@ export default function QualityInspectionEnhancedPage() {
                 </div>
               </div>
 
-              <div className="border-t pt-4">
-                <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Results Summary</h3>
+              <div className="border-t pt-3">
+                <h3 className="text-sm font-semibold text-gray-500 mb-2">Results Summary</h3>
                 <div className="grid grid-cols-4 gap-2">
                   <div className="bg-white rounded-lg p-3 border text-center">
-                    <p className="text-2xl font-bold text-green-600">{stats.passed}</p>
+                    <p className="text-xl font-semibold text-green-600">{stats.passed}</p>
                     <p className="text-sm text-gray-500">Passed</p>
                   </div>
                   <div className="bg-white rounded-lg p-3 border text-center">
-                    <p className="text-2xl font-bold text-red-600">{stats.failed}</p>
+                    <p className="text-xl font-semibold text-red-600">{stats.failed}</p>
                     <p className="text-sm text-gray-500">Failed</p>
                   </div>
                   <div className="bg-white rounded-lg p-3 border text-center">
-                    <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+                    <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
                     <p className="text-sm text-gray-500">Total Checks</p>
                   </div>
                   <div className={`rounded-lg p-3 border text-center ${formData.overallResult === 'Approved' ? 'bg-green-50 border-green-200' :
                       formData.overallResult === 'Conditional' ? 'bg-yellow-50 border-yellow-200' :
                         formData.overallResult === 'Rejected' ? 'bg-red-50 border-red-200' : 'bg-white'
                     }`}>
-                    <p className={`text-lg font-bold ${formData.overallResult === 'Approved' ? 'text-green-600' :
+                    <p className={`text-base font-semibold ${formData.overallResult === 'Approved' ? 'text-green-600' :
                         formData.overallResult === 'Conditional' ? 'text-yellow-600' :
                           'text-red-600'
                       }`}>{formData.overallResult || 'Pending'}</p>
@@ -562,8 +563,8 @@ export default function QualityInspectionEnhancedPage() {
               </div>
 
               {formData.recommendations && (
-                <div className="border-t pt-4">
-                  <h3 className="text-sm font-semibold text-gray-500 uppercase mb-2">Recommendations</h3>
+                <div className="border-t pt-3">
+                  <h3 className="text-sm font-semibold text-gray-500 mb-2">Recommendations</h3>
                   <p className="text-sm text-gray-700">{formData.recommendations}</p>
                 </div>
               )}
@@ -577,15 +578,15 @@ export default function QualityInspectionEnhancedPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <div className="w-full px-3 py-2">
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
           <div className="flex items-center gap-2 mb-2">
-            <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg">
-              <ArrowLeft className="w-5 h-5 text-gray-600" />
-            </button>
+            <Button variant="ghost" size="icon" onClick={() => router.back()}>
+              <ArrowLeft />
+            </Button>
             <div className="flex-1">
-              <h1 className="text-2xl font-bold text-gray-900">Quality Inspection</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Quality Inspection</h1>
               <p className="text-sm text-gray-600 mt-1">Phase 6: Quality & Packaging</p>
             </div>
             <div className="flex items-center gap-2">
@@ -598,31 +599,31 @@ export default function QualityInspectionEnhancedPage() {
           )}
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
           <StepIndicator steps={STEPS} currentStep={currentStep} onStepClick={setCurrentStep} variant="circles" />
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
           {renderStepContent()}
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
-            <button onClick={() => router.push('/project-management/quality-inspection')} className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">
-              <X className="w-5 h-5" /> Cancel
-            </button>
+            <Button variant="ghost" onClick={() => router.push('/project-management/quality-inspection')}>
+              <X /> Cancel
+            </Button>
             <div className="flex items-center gap-3">
               <button onClick={goToPrevStep} disabled={currentStep === 0} className={`flex items-center gap-2 px-4 py-2 rounded-lg ${currentStep === 0 ? 'text-gray-400' : 'text-gray-700 hover:bg-gray-100'}`}>
-                <ArrowLeft className="w-5 h-5" /> Previous
+                <ArrowLeft className="w-4 h-4" /> Previous
               </button>
               {currentStep < STEPS.length - 1 ? (
-                <button onClick={goToNextStep} className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                  Next <ArrowRight className="w-5 h-5" />
-                </button>
+                <Button onClick={goToNextStep}>
+                  Next <ArrowRight />
+                </Button>
               ) : (
-                <button onClick={handleSubmit} disabled={isSubmitting} className="flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50">
-                  {isSubmitting ? <><div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" /> Submitting...</> : <><Save className="w-5 h-5" /> Submit Report</>}
-                </button>
+                <Button onClick={handleSubmit} disabled={isSubmitting}>
+                  {isSubmitting ? <><div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" /> Submitting...</> : <><Save className="w-4 h-4" /> Submit Report</>}
+                </Button>
               )}
             </div>
           </div>

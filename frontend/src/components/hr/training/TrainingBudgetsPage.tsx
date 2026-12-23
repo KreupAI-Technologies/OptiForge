@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useState } from 'react';
 import { Download } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -29,13 +30,14 @@ export function TrainingBudgetsPage({ title, subtitle }: { title: string; subtit
   const used = budgets.reduce((s, b) => s + num(b.utilizedAmount), 0);
 
   return (
-    <div className="min-h-screen bg-gray-900 p-6 space-y-4">
+    <div className="min-h-screen bg-gray-900 p-3 space-y-2">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-white">{title}</h1>
+          <h1 className="text-xl font-semibold text-white">{title}</h1>
           <p className="text-gray-400">{subtitle}</p>
         </div>
-        <button
+        <Button
+          variant="outline"
           onClick={() =>
             exportToCsv('training-budgets', budgets.map((b) => ({
               code: b.budgetCode,
@@ -48,22 +50,21 @@ export function TrainingBudgetsPage({ title, subtitle }: { title: string; subtit
             })))
           }
           disabled={!budgets.length}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-gray-200 hover:bg-gray-700 disabled:opacity-50"
         >
-          <Download className="h-4 w-4" />
+          <Download />
           Export
-        </button>
+        </Button>
       </div>
-      {error && <div className="rounded-lg border border-red-900 bg-red-900/30 px-4 py-2 text-sm text-red-300">{error}</div>}
-      <div className="grid grid-cols-3 gap-4">
+      {error && <div className="rounded-lg border border-red-900 bg-red-900/30 px-3 py-2 text-sm text-red-300">{error}</div>}
+      <div className="grid grid-cols-3 gap-2">
         {[
           ['Allocated', allocated, 'text-blue-400'],
           ['Used', used, 'text-yellow-400'],
           ['Remaining', allocated - used, 'text-green-400'],
         ].map(([k, v, tone]) => (
-          <div key={k as string} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
+          <div key={k as string} className="bg-gray-800 rounded-lg p-3 border border-gray-700">
             <p className="text-sm text-gray-400">{k}</p>
-            <p className={`text-2xl font-bold ${tone}`}>₹{(v as number).toLocaleString('en-IN')}</p>
+            <p className={`text-xl font-semibold ${tone}`}>₹{(v as number).toLocaleString('en-IN')}</p>
           </div>
         ))}
       </div>

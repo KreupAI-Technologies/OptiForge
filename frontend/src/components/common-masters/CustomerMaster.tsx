@@ -1,7 +1,29 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { Plus, Search, Filter, Edit, Trash2, Eye, Users, Phone, Mail, MapPin, Building, Star, DollarSign, CreditCard, FileText, Download, Upload, MoreHorizontal, Grid, List } from 'lucide-react';
+import {
+  Plus,
+  Search,
+  Filter,
+  Edit,
+  Trash2,
+  Eye,
+  Phone,
+  Mail,
+  MapPin,
+  Building,
+  Star,
+  DollarSign,
+  CreditCard,
+  FileText,
+  Download,
+  Upload,
+  MoreHorizontal,
+  Grid,
+  List,
+} from 'lucide-react';
 import { commonMastersService, Customer } from '@/services/common-masters.service';
 import { pickAndParseCsv } from '@/lib/import';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
@@ -173,53 +195,51 @@ const CustomerMaster: React.FC = () => {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-3">
       {viewingRecord && (
         <RecordDetailsDialog title={String(viewingRecord.customerName ?? 'Customer')} record={viewingRecord} onClose={() => setViewingRecord(null)} />
       )}
       <div className="mb-3">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <Users className="w-8 h-8 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
               Customer Master
             </h1>
             <p className="text-gray-600">Manage customer information and relationships</p>
           </div>
           <div className="flex gap-2">
-            <button onClick={handleBulkImport} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Upload className="w-4 h-4" />
+            <Button variant="outline" onClick={handleBulkImport}>
+              <Upload />
               Import
-            </button>
-            <button onClick={() => exportReport('Customers', filteredCustomers)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Download className="w-4 h-4" />
+            </Button>
+            <Button variant="outline" onClick={() => exportReport('Customers', filteredCustomers)}>
+              <Download />
               Export
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleAddCustomer}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               Add Customer
-            </button>
+            </Button>
           </div>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-2 mb-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search customers..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Types</option>
             <option value="individual">Individual</option>
@@ -229,7 +249,7 @@ const CustomerMaster: React.FC = () => {
           <select
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
             {categories.map(category => (<option key={category.id} value={category.id}>{category.name}</option>
@@ -238,7 +258,7 @@ const CustomerMaster: React.FC = () => {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
@@ -263,98 +283,100 @@ const CustomerMaster: React.FC = () => {
       </div>
 
       {viewMode === 'list' ? (
-        <div className="bg-white rounded-lg shadow overflow-hidden">
+        <div className="bg-white rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+            <DataGrid search={false}>
+              <thead>
                 <tr>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Credit Info</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sales Info</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                  <th>Customer</th>
+                  <th>Type</th>
+                  <th>Contact</th>
+                  <th>Credit Info</th>
+                  <th>Sales Info</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody>
                 {filteredCustomers.map((customer) => (
-                  <tr key={customer.id} className="hover:bg-gray-50">
-                    <td className="px-3 py-2 whitespace-nowrap">
+                  <tr key={customer.id}>
+                    <td>
                       <div>
-                        <div className="text-sm font-medium text-gray-900">{customer.customerName}</div>
-                        <div className="text-sm text-gray-500">{customer.customerCode}</div>
-                        <div className="text-sm text-gray-500">{customer.category?.name}</div>
+                        <div className="font-medium text-gray-900">{customer.customerName}</div>
+                        <div className="text-gray-500">{customer.customerCode}</div>
+                        <div className="text-gray-500">{customer.category?.name}</div>
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <span className="capitalize text-sm text-gray-900">{customer.customerType}</span>
+                    <td>
+                      <span className="capitalize text-gray-900">{customer.customerType}</span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{customer.contactPerson}</div>
-                      <div className="text-sm text-gray-500 flex items-center gap-1">
+                    <td>
+                      <div className="text-gray-900">{customer.contactPerson}</div>
+                      <div className="text-gray-500 flex items-center gap-1">
                         <Mail className="w-3 h-3" />
                         {customer.email}
                       </div>
-                      <div className="text-sm text-gray-500 flex items-center gap-1">
+                      <div className="text-gray-500 flex items-center gap-1">
                         <Phone className="w-3 h-3" />
                         {customer.phone}
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">${(customer.creditInfo.creditLimit ?? 0).toLocaleString()}</div>
-                      <div className="text-sm text-gray-500">{customer.creditInfo.paymentTerms}</div>
+                    <td>
+                      <div className="text-gray-900">${(customer.creditInfo.creditLimit ?? 0).toLocaleString()}</div>
+                      <div className="text-gray-500">{customer.creditInfo.paymentTerms}</div>
                       <span className={getRatingBadge(customer.creditInfo.creditRating)}>
                         {customer.creditInfo.creditRating}
                       </span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">${(customer.salesInfo.totalSales ?? 0).toLocaleString()}</div>
-                      <div className="text-sm text-gray-500">{customer.salesInfo.salesRep}</div>
-                      <div className="text-sm text-gray-500">Avg: ${(customer.salesInfo.averageOrderValue ?? 0).toLocaleString()}</div>
+                    <td>
+                      <div className="text-gray-900">${(customer.salesInfo.totalSales ?? 0).toLocaleString()}</div>
+                      <div className="text-gray-500">{customer.salesInfo.salesRep}</div>
+                      <div className="text-gray-500">Avg: ${(customer.salesInfo.averageOrderValue ?? 0).toLocaleString()}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
+                    <td>
                       <span className={getStatusBadge(customer.status)}>
                         {customer.status}
                       </span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm font-medium">
+                    <td className="font-medium">
                       <div className="flex items-center gap-2">
-                        <button
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => handleEditCustomer(customer)}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                         >
-                          <Edit className="w-4 h-4 text-gray-600" />
+                          <Edit />
                           <span className="text-gray-700">Edit</span>
-                        </button>
-                        <button onClick={() => setViewingRecord(customer as unknown as Record<string, unknown>)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                          <Eye className="w-4 h-4 text-gray-600" />
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => setViewingRecord(customer as unknown as Record<string, unknown>)}>
+                          <Eye />
                           <span className="text-gray-700">View</span>
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => handleDeleteCustomer(customer.id)}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm"
                         >
-                          <Trash2 className="w-4 h-4 text-red-600" />
+                          <Trash2 />
                           <span className="text-red-600">Delete</span>
-                        </button>
+                        </Button>
                       </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
           {filteredCustomers.map((customer) => (
-            <div key={customer.id} className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow p-3">
+            <div key={customer.id} className="bg-white rounded-lg p-3">
               <div className="flex justify-between items-start mb-2">
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900">{customer.customerName}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{customer.customerName}</h3>
                   <p className="text-sm text-gray-500">{customer.customerCode}</p>
-                  <span className="text-xs bg-gray-100 text-gray-800 px-2 py-1 rounded-full">{customer.category?.name}</span>
+                  <span className="text-xs bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded">{customer.category?.name}</span>
                 </div>
                 <div className="flex gap-1">
                   <button
@@ -403,7 +425,7 @@ const CustomerMaster: React.FC = () => {
       )}
 
       {saveError && !showModal && (
-        <div className="fixed bottom-4 right-4 z-40 bg-red-50 border border-red-200 text-red-800 rounded-lg px-4 py-2 text-sm shadow">{saveError}</div>
+        <div className="fixed bottom-4 right-4 z-40 bg-red-50 border border-red-200 text-red-800 rounded-lg px-3 py-2 text-sm">{saveError}</div>
       )}
       {showModal && (
         <CustomerModal
@@ -500,10 +522,10 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
   ];
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
         <div className="px-3 py-2 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">
             {customer ? 'Edit Customer' : 'Add New Customer'}
           </h2>
         </div>
@@ -531,7 +553,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
 
         <form onSubmit={handleSubmit} className="overflow-y-auto max-h-96">
           {saveError && (
-            <div className="m-4 bg-red-50 border border-red-200 text-red-800 rounded-lg px-4 py-2 text-sm">{saveError}</div>
+            <div className="m-4 bg-red-50 border border-red-200 text-red-800 rounded-lg px-3 py-2 text-sm">{saveError}</div>
           )}
           <div className="px-3 py-2">
             {activeTab === 'basic' && (
@@ -542,7 +564,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                     type="text"
                     value={formData.customerCode}
                     onChange={(e) => setFormData({ ...formData, customerCode: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -552,7 +574,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                     type="text"
                     value={formData.customerName}
                     onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -561,7 +583,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                   <select
                     value={formData.customerType}
                     onChange={(e) => setFormData({ ...formData, customerType: e.target.value as any })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="individual">Individual</option>
                     <option value="business">Business</option>
@@ -573,7 +595,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                   <select
                     value={formData.categoryId}
                     onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select Category</option>
                     {categories.map(category => (<option key={category.id} value={category.id}>{category.name}</option>
@@ -586,7 +608,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                     type="text"
                     value={formData.contactPerson}
                     onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -594,7 +616,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
@@ -613,7 +635,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                       type="email"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div>
@@ -622,7 +644,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                       type="tel"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div>
@@ -631,7 +653,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                       type="tel"
                       value={formData.mobile}
                       onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div>
@@ -640,13 +662,13 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                       type="url"
                       value={formData.website}
                       onChange={(e) => setFormData({ ...formData, website: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-medium text-gray-900 mb-3">Primary Address</h3>
+                  <h3 className="text-sm font-medium text-gray-900 mb-2">Primary Address</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     <div className="md:col-span-2">
                       <label className="block text-sm font-medium text-gray-700 mb-1">Address Line 1</label>
@@ -654,7 +676,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                         type="text"
                         value={formData.address.line1}
                         onChange={(e) => setFormData({ ...formData, address: { ...formData.address, line1: e.target.value } })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div className="md:col-span-2">
@@ -663,7 +685,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                         type="text"
                         value={formData.address.line2}
                         onChange={(e) => setFormData({ ...formData, address: { ...formData.address, line2: e.target.value } })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -672,7 +694,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                         type="text"
                         value={formData.address.city}
                         onChange={(e) => setFormData({ ...formData, address: { ...formData.address, city: e.target.value } })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -681,7 +703,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                         type="text"
                         value={formData.address.state}
                         onChange={(e) => setFormData({ ...formData, address: { ...formData.address, state: e.target.value } })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -690,7 +712,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                         type="text"
                         value={formData.address.country}
                         onChange={(e) => setFormData({ ...formData, address: { ...formData.address, country: e.target.value } })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -699,7 +721,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                         type="text"
                         value={formData.address.postalCode}
                         onChange={(e) => setFormData({ ...formData, address: { ...formData.address, postalCode: e.target.value } })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -715,7 +737,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                     type="text"
                     value={formData.taxInfo.taxId}
                     onChange={(e) => setFormData({ ...formData, taxInfo: { ...formData.taxInfo, taxId: e.target.value } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -724,7 +746,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                     type="text"
                     value={formData.taxInfo.vatNumber}
                     onChange={(e) => setFormData({ ...formData, taxInfo: { ...formData.taxInfo, vatNumber: e.target.value } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div className="md:col-span-2">
@@ -732,7 +754,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                   <select
                     value={formData.taxInfo.taxClassification}
                     onChange={(e) => setFormData({ ...formData, taxInfo: { ...formData.taxInfo, taxClassification: e.target.value } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select Classification</option>
                     <option value="Individual">Individual</option>
@@ -752,7 +774,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                     type="number"
                     value={formData.creditInfo.creditLimit}
                     onChange={(e) => setFormData({ ...formData, creditInfo: { ...formData.creditInfo, creditLimit: Number(e.target.value) } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -760,7 +782,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                   <select
                     value={formData.creditInfo.paymentTerms}
                     onChange={(e) => setFormData({ ...formData, creditInfo: { ...formData.creditInfo, paymentTerms: e.target.value } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="Net 15">Net 15</option>
                     <option value="Net 30">Net 30</option>
@@ -775,7 +797,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                   <select
                     value={formData.creditInfo.creditRating}
                     onChange={(e) => setFormData({ ...formData, creditInfo: { ...formData.creditInfo, creditRating: e.target.value as any } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="excellent">Excellent</option>
                     <option value="good">Good</option>
@@ -793,7 +815,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                   <select
                     value={formData.pricing.priceList}
                     onChange={(e) => setFormData({ ...formData, pricing: { ...formData.pricing, priceList: e.target.value } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select Price List</option>
                     {withCurrent(priceLists, formData.pricing.priceList).map(priceList => (
@@ -810,7 +832,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                     step="0.1"
                     value={formData.pricing.discountPercentage}
                     onChange={(e) => setFormData({ ...formData, pricing: { ...formData.pricing, discountPercentage: Number(e.target.value) } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -818,7 +840,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                   <select
                     value={formData.pricing.currency}
                     onChange={(e) => setFormData({ ...formData, pricing: { ...formData.pricing, currency: e.target.value } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="INR">INR</option>
                     <option value="USD">USD</option>
@@ -837,7 +859,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                   <select
                     value={formData.salesInfo.salesRep}
                     onChange={(e) => setFormData({ ...formData, salesInfo: { ...formData.salesInfo, salesRep: e.target.value } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select Sales Rep</option>
                     {withCurrent(salesReps, formData.salesInfo.salesRep).map(rep => (
@@ -850,7 +872,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                   <select
                     value={formData.salesInfo.territory}
                     onChange={(e) => setFormData({ ...formData, salesInfo: { ...formData.salesInfo, territory: e.target.value } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select Territory</option>
                     {withCurrent(territories, formData.salesInfo.territory).map(territory => (
@@ -864,7 +886,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                     type="number"
                     value={formData.salesInfo.totalSales}
                     onChange={(e) => setFormData({ ...formData, salesInfo: { ...formData.salesInfo, totalSales: Number(e.target.value) } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     readOnly
                   />
                 </div>
@@ -874,7 +896,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                     type="number"
                     value={formData.salesInfo.averageOrderValue}
                     onChange={(e) => setFormData({ ...formData, salesInfo: { ...formData.salesInfo, averageOrderValue: Number(e.target.value) } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     readOnly
                   />
                 </div>
@@ -884,18 +906,17 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
         </form>
 
         <div className="px-3 py-2 border-t border-gray-200 flex justify-end gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             {customer ? 'Update Customer' : 'Create Customer'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

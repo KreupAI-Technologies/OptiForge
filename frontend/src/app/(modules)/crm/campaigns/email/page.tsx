@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText, dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -156,37 +157,37 @@ export default function EmailCampaignsPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
-      <div className="mb-8">
+    <div className="p-3">
+      <div className="mb-3">
         {/* Statistics */}
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-8">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
-            <Mail className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.totalCampaigns}</div>
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
+            <Mail className="w-5 h-5 opacity-80 mb-2" />
+            <div className="text-xl font-semibold mb-1">{stats.totalCampaigns}</div>
             <div className="text-blue-100">Total Campaigns</div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
-            <Send className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{((Number(stats.totalSent) || 0) / 1000).toFixed(1)}K</div>
+          <div className="bg-green-600 rounded-lg p-3 text-white">
+            <Send className="w-5 h-5 opacity-80 mb-2" />
+            <div className="text-xl font-semibold mb-1">{((Number(stats.totalSent) || 0) / 1000).toFixed(1)}K</div>
             <div className="text-green-100">Emails Sent</div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
-            <Eye className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{Number(stats.avgOpenRate ?? 0).toFixed(1)}%</div>
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
+            <Eye className="w-5 h-5 opacity-80 mb-2" />
+            <div className="text-xl font-semibold mb-1">{Number(stats.avgOpenRate ?? 0).toFixed(1)}%</div>
             <div className="text-purple-100">Avg Open Rate</div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
-            <Target className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{Number(stats.avgClickRate ?? 0).toFixed(1)}%</div>
+          <div className="bg-orange-600 rounded-lg p-3 text-white">
+            <Target className="w-5 h-5 opacity-80 mb-2" />
+            <div className="text-xl font-semibold mb-1">{Number(stats.avgClickRate ?? 0).toFixed(1)}%</div>
             <div className="text-orange-100">Avg Click Rate</div>
           </div>
 
-          <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-lg p-3 text-white">
-            <Users className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.totalUnsubscribed}</div>
+          <div className="bg-red-600 rounded-lg p-3 text-white">
+            <Users className="w-5 h-5 opacity-80 mb-2" />
+            <div className="text-xl font-semibold mb-1">{stats.totalUnsubscribed}</div>
             <div className="text-red-100">Unsubscribed</div>
           </div>
         </div>
@@ -196,20 +197,20 @@ export default function EmailCampaignsPage() {
           <div className="flex gap-2">
             <div className="flex-1">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
                   type="text"
                   placeholder="Search campaigns..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value as any)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="draft">Draft</option>
@@ -229,41 +230,41 @@ export default function EmailCampaignsPage() {
           const bounceRate = campaign.sent > 0 ? (campaign.bounced / campaign.sent) * 100 : 0;
 
           return (
-            <div key={campaign.id} className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow">
+            <div key={campaign.id} className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex justify-between items-start mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-xl font-semibold text-gray-900">{campaign.name}</h3>
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(campaign.status)}`}>
+                    <h3 className="text-sm font-semibold text-gray-900">{campaign.name}</h3>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(campaign.status)}`}>
                       {campaign.status}
                     </span>
                   </div>
-                  <p className="text-gray-600 mb-3">Subject: <span className="font-medium">{campaign.subject}</span></p>
+                  <p className="text-gray-600 mb-2">Subject: <span className="font-medium">{campaign.subject}</span></p>
 
                   <div className="grid grid-cols-6 gap-2 mb-2">
                     <div className="bg-blue-50 rounded-lg p-3">
                       <div className="text-xs text-blue-600 mb-1">Audience</div>
-                      <div className="text-lg font-bold text-blue-900">{(campaign.audience ?? 0).toLocaleString()}</div>
+                      <div className="text-base font-semibold text-blue-900">{(campaign.audience ?? 0).toLocaleString()}</div>
                     </div>
                     <div className="bg-green-50 rounded-lg p-3">
                       <div className="text-xs text-green-600 mb-1">Sent</div>
-                      <div className="text-lg font-bold text-green-900">{(campaign.sent ?? 0).toLocaleString()}</div>
+                      <div className="text-base font-semibold text-green-900">{(campaign.sent ?? 0).toLocaleString()}</div>
                     </div>
                     <div className="bg-purple-50 rounded-lg p-3">
                       <div className="text-xs text-purple-600 mb-1">Open Rate</div>
-                      <div className="text-lg font-bold text-purple-900">{openRate.toFixed(1)}%</div>
+                      <div className="text-base font-semibold text-purple-900">{openRate.toFixed(1)}%</div>
                     </div>
                     <div className="bg-orange-50 rounded-lg p-3">
                       <div className="text-xs text-orange-600 mb-1">Click Rate</div>
-                      <div className="text-lg font-bold text-orange-900">{clickRate.toFixed(1)}%</div>
+                      <div className="text-base font-semibold text-orange-900">{clickRate.toFixed(1)}%</div>
                     </div>
                     <div className="bg-red-50 rounded-lg p-3">
                       <div className="text-xs text-red-600 mb-1">Bounce Rate</div>
-                      <div className="text-lg font-bold text-red-900">{bounceRate.toFixed(1)}%</div>
+                      <div className="text-base font-semibold text-red-900">{bounceRate.toFixed(1)}%</div>
                     </div>
                     <div className="bg-yellow-50 rounded-lg p-3">
                       <div className="text-xs text-yellow-600 mb-1">Unsubscribed</div>
-                      <div className="text-lg font-bold text-yellow-900">{campaign.unsubscribed}</div>
+                      <div className="text-base font-semibold text-yellow-900">{campaign.unsubscribed}</div>
                     </div>
                   </div>
 
@@ -283,43 +284,43 @@ export default function EmailCampaignsPage() {
                 </div>
 
                 <div className="flex gap-2 ml-4">
-                  <button
+                  <Button
+                    variant="outline"
                     onClick={() => handleViewCampaign(campaign)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                   >
-                    <Eye className="w-4 h-4" />
+                    <Eye />
                     <span>View</span>
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="outline"
                     onClick={() => handleEditCampaign(campaign)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                   >
-                    <Edit className="w-4 h-4" />
+                    <Edit />
                     <span>Edit</span>
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="outline"
                     onClick={() => handleCopyCampaign(campaign)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                   >
-                    <Copy className="w-4 h-4" />
+                    <Copy />
                     <span>Copy</span>
-                  </button>
+                  </Button>
                   {campaign.status === 'paused' && (
-                    <button
+                    <Button
+                      variant="outline"
                       onClick={() => handlePlayCampaign(campaign)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-green-300 rounded-lg hover:bg-green-50 text-sm"
                     >
-                      <Play className="w-4 h-4 text-green-600" />
+                      <Play />
                       <span className="text-green-600">Play</span>
-                    </button>
+                    </Button>
                   )}
-                  <button
+                  <Button
+                    variant="outline"
                     onClick={() => handleDeleteClick(campaign)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm"
                   >
-                    <Trash2 className="w-4 h-4 text-red-600" />
+                    <Trash2 />
                     <span className="text-red-600">Delete</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>

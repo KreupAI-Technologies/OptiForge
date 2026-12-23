@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Trash2, Phone, Mail, Building2, User, Calendar, TrendingUp, DollarSign, Download, Filter, ArrowUpDown, ChevronLeft, ChevronRight, Upload, Save, Check, X, UserPlus, FileSpreadsheet, MapPin, ShoppingCart, FileText, Video, Users, Zap, Clock, Activity } from 'lucide-react';
@@ -172,11 +174,9 @@ export default function CustomersPage() {
   const [createdDateTo, setCreatedDateTo] = useState<string>('');
 
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
   const [sortField, setSortField] = useState<keyof Customer | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [selectedCustomers, setSelectedCustomers] = useState<string[]>([]);
-  const itemsPerPage = 10;
 
   // Enhanced Delete State
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -296,9 +296,6 @@ export default function CustomersPage() {
   }
 
   // Pagination
-  const totalPages = Math.ceil(filteredCustomers.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedCustomers = filteredCustomers.slice(startIndex, startIndex + itemsPerPage);
 
   // Get unique values for filters
   const accountManagers = Array.from(new Set(customers.map(c => c.accountManager)));
@@ -384,7 +381,7 @@ export default function CustomersPage() {
   // Bulk Operations
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
-      setSelectedCustomers(paginatedCustomers.map(c => c.id));
+      setSelectedCustomers(filteredCustomers.map(c => c.id));
     } else {
       setSelectedCustomers([]);
     }
@@ -400,7 +397,7 @@ export default function CustomersPage() {
     });
   };
 
-  const isAllSelected = paginatedCustomers.length > 0 && paginatedCustomers.every(c => selectedCustomers.includes(c.id));
+  const isAllSelected = filteredCustomers.length > 0 && filteredCustomers.every(c => selectedCustomers.includes(c.id));
 
   const handleBulkDelete = async () => {
     setShowBulkDeleteDialog(false);
@@ -577,71 +574,71 @@ export default function CustomersPage() {
   };
 
   return (
-    <div className="w-full min-h-screen px-3 py-2 ">
+    <div className="p-3">
       {/* Stats with Add Button */}
-      <div className="mb-3 flex items-start gap-2">
+      <div className="mb-2 flex items-start gap-2">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 flex-1">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Total Customers</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+                <p className="text-sm font-medium text-gray-600">Total Customers</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
               </div>
-              <User className="h-8 w-8 text-blue-600" />
+              <User className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Active Customers</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">{stats.active}</p>
+                <p className="text-sm font-medium text-gray-600">Active Customers</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.active}</p>
               </div>
-              <TrendingUp className="h-8 w-8 text-green-600" />
+              <TrendingUp className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">Lifetime Value</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">{formatLakhsCrores(stats.lifetimeValue)}</p>
+                <p className="text-sm font-medium text-gray-600">Lifetime Value</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{formatLakhsCrores(stats.lifetimeValue)}</p>
               </div>
-              <DollarSign className="h-8 w-8 text-purple-600" />
+              <DollarSign className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-orange-600">Average Lifetime Value</p>
-                <p className="text-2xl font-bold text-orange-900 mt-1">{formatLakhsCrores(stats.total ? stats.lifetimeValue / stats.total : 0)}</p>
+                <p className="text-sm font-medium text-gray-600">Average Lifetime Value</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{formatLakhsCrores(stats.total ? stats.lifetimeValue / stats.total : 0)}</p>
               </div>
-              <Calendar className="h-8 w-8 text-orange-600" />
+              <Calendar className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
 
-        <button
+        <Button
           onClick={() => router.push('/crm/customers/add')}
-          className="flex items-center space-x-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors h-fit flex-shrink-0"
+          className="flex-shrink-0"
         >
-          <Plus className="h-5 w-5" />
+          <Plus />
           <span>Add Customer</span>
-        </button>
+        </Button>
       </div>
 
       {/* Filters */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="flex gap-2 mb-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search customers by name, contact, email, industry, or account manager..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <button
@@ -652,77 +649,78 @@ export default function CustomersPage() {
                 : 'border-gray-300 text-gray-700 hover:bg-gray-50'
             }`}
           >
-            <Filter className="h-5 w-5" />
+            <Filter className="h-4 w-4" />
             <span>Filters</span>
           </button>
-          <button
+          <Button
+            variant="outline"
             onClick={() => setShowSegmentationRulesDialog(true)}
-            className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
           >
-            <Zap className="h-5 w-5" />
+            <Zap />
             <span>Auto-Segment</span>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={() => setShowImportDialog(true)}
-            className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
           >
-            <Upload className="h-5 w-5" />
+            <Upload />
             <span>Import</span>
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleExportCSV}
-            className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
           >
-            <Download className="h-5 w-5" />
+            <Download />
             <span>Export</span>
-          </button>
+          </Button>
         </div>
 
         {/* Bulk Actions Bar */}
         {selectedCustomers.length > 0 && (
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-center justify-between mb-2">
             <div className="flex items-center space-x-2">
-              <Check className="h-5 w-5 text-blue-600" />
+              <Check className="h-4 w-4 text-blue-600" />
               <span className="text-sm font-medium text-blue-900">
                 {selectedCustomers.length} customer{selectedCustomers.length > 1 ? 's' : ''} selected
               </span>
             </div>
             <div className="flex items-center space-x-2">
-              <button
+              <Button
+                size="sm"
                 onClick={() => setShowBulkAssignDialog(true)}
-                className="flex items-center space-x-1 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
               >
-                <UserPlus className="h-4 w-4" />
+                <UserPlus />
                 <span>Assign</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                size="sm"
                 onClick={() => setShowBulkSegmentDialog(true)}
-                className="flex items-center space-x-1 px-3 py-1.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium"
               >
-                <Users className="h-4 w-4" />
+                <Users />
                 <span>Segment</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                size="sm"
                 onClick={handleExportCSV}
-                className="flex items-center space-x-1 px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-medium"
               >
-                <FileSpreadsheet className="h-4 w-4" />
+                <FileSpreadsheet />
                 <span>Export</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="destructive"
+                size="sm"
                 onClick={() => setShowBulkDeleteDialog(true)}
-                className="flex items-center space-x-1 px-3 py-1.5 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm font-medium"
               >
-                <Trash2 className="h-4 w-4" />
+                <Trash2 />
                 <span>Delete</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => setSelectedCustomers([])}
-                className="flex items-center space-x-1 px-3 py-1.5 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors text-sm font-medium"
               >
-                <X className="h-4 w-4" />
+                <X />
                 <span>Clear</span>
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -734,7 +732,7 @@ export default function CustomersPage() {
               <select
                 value={segmentFilter}
                 onChange={(e) => setSegmentFilter(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Segments</option>
                 {SEGMENTS.map(segment => (
@@ -748,7 +746,7 @@ export default function CustomersPage() {
               <select
                 value={accountStatusFilter}
                 onChange={(e) => setAccountStatusFilter(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 {ACCOUNT_STATUSES.map(status => (
@@ -762,7 +760,7 @@ export default function CustomersPage() {
               <select
                 value={accountManagerFilter}
                 onChange={(e) => setAccountManagerFilter(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Managers</option>
                 {accountManagers.map(manager => (
@@ -776,7 +774,7 @@ export default function CustomersPage() {
               <select
                 value={regionFilter}
                 onChange={(e) => setRegionFilter(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Regions</option>
                 {REGIONS.map(region => (
@@ -792,7 +790,7 @@ export default function CustomersPage() {
                 value={lifetimeValueMin}
                 onChange={(e) => setLifetimeValueMin(e.target.value)}
                 placeholder="0"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -803,7 +801,7 @@ export default function CustomersPage() {
                 value={lifetimeValueMax}
                 onChange={(e) => setLifetimeValueMax(e.target.value)}
                 placeholder="999999999"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -813,7 +811,7 @@ export default function CustomersPage() {
                 type="date"
                 value={createdDateFrom}
                 onChange={(e) => setCreatedDateFrom(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -823,19 +821,19 @@ export default function CustomersPage() {
                 type="date"
                 value={createdDateTo}
                 onChange={(e) => setCreatedDateTo(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
             <div className="md:col-span-4 flex items-center justify-between pt-3 border-t border-gray-300">
               <div className="flex items-center space-x-2">
-                <button
+                <Button
+                  size="sm"
                   onClick={() => setShowSaveFilterDialog(true)}
-                  className="flex items-center space-x-1 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
                 >
-                  <Save className="h-4 w-4" />
+                  <Save />
                   <span>Save Filter</span>
-                </button>
+                </Button>
 
                 {savedFilters.length > 0 && (
                   <select
@@ -843,7 +841,7 @@ export default function CustomersPage() {
                       const filter = savedFilters.find(f => f.id === e.target.value);
                       if (filter) loadSavedFilter(filter);
                     }}
-                    className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Load Saved Filter...</option>
                     {savedFilters.map(filter => (
@@ -867,80 +865,80 @@ export default function CustomersPage() {
       {/* Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto max-h-[calc(100vh-400px)] overflow-y-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200 sticky top-0">
+          <DataGrid search={false} emptyText={null}>
+            <thead className="sticky top-0">
               <tr>
-                <th className="px-4 py-3 text-left">
+                <th>
                   <input
                     type="checkbox"
                     checked={isAllSelected}
                     onChange={(e) => handleSelectAll(e.target.checked)}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-4 h-4 text-blue-600 border-gray-300 rounded"
                   />
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase cursor-pointer hover:bg-gray-100" onClick={() => handleSort('customerName')}>
+                <th className="cursor-pointer hover:bg-gray-100" onClick={() => handleSort('customerName')}>
                   <div className="flex items-center space-x-1">
                     <span>Customer Name</span>
                     <ArrowUpDown className="h-3 w-3" />
                   </div>
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Segment</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Account Status</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase cursor-pointer hover:bg-gray-100" onClick={() => handleSort('lifetimeValue')}>
+                <th>Segment</th>
+                <th>Account Status</th>
+                <th className="cursor-pointer hover:bg-gray-100" onClick={() => handleSort('lifetimeValue')}>
                   <div className="flex items-center space-x-1">
                     <span>Lifetime Value</span>
                     <ArrowUpDown className="h-3 w-3" />
                   </div>
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase cursor-pointer hover:bg-gray-100" onClick={() => handleSort('totalOrders')}>
+                <th className="cursor-pointer hover:bg-gray-100" onClick={() => handleSort('totalOrders')}>
                   <div className="flex items-center space-x-1">
                     <span>Total Orders</span>
                     <ArrowUpDown className="h-3 w-3" />
                   </div>
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase cursor-pointer hover:bg-gray-100" onClick={() => handleSort('lastOrder')}>
+                <th className="cursor-pointer hover:bg-gray-100" onClick={() => handleSort('lastOrder')}>
                   <div className="flex items-center space-x-1">
                     <span>Last Order</span>
                     <ArrowUpDown className="h-3 w-3" />
                   </div>
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Location</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Quick Actions</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th>Location</th>
+                <th>Quick Actions</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
-              {paginatedCustomers.map((customer) => (
+            <tbody>
+              {filteredCustomers.map((customer) => (
                 <tr
                   key={customer.id}
                   className={`hover:bg-gray-50 transition-colors ${selectedCustomers.includes(customer.id) ? 'bg-blue-50' : ''}`}
                 >
-                  <td className="px-4 py-3">
+                  <td>
                     <input
                       type="checkbox"
                       checked={selectedCustomers.includes(customer.id)}
                       onChange={() => handleSelectCustomer(customer.id)}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                      className="w-4 h-4 text-blue-600 border-gray-300 rounded"
                     />
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="font-medium text-gray-900">{customer.customerName}</div>
                     <div className="text-xs text-gray-500">{customer.contactPerson}</div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="relative">
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           setSegmentDropdownOpen(segmentDropdownOpen === customer.id ? null : customer.id);
                         }}
-                        className={`px-2 py-1 text-xs font-semibold rounded-full ${customer.segment ? segmentColors[customer.segment] : 'bg-gray-100 text-gray-700'} hover:opacity-80 transition-opacity cursor-pointer`}
+                        className={`px-1.5 py-0.5 text-xs font-semibold rounded ${customer.segment ? segmentColors[customer.segment] : 'bg-gray-100 text-gray-700'} hover:opacity-80 transition-opacity cursor-pointer`}
                       >
                         {customer.segment || 'No Segment'}
                       </button>
 
                       {segmentDropdownOpen === customer.id && (
-                        <div className="absolute z-10 mt-2 w-40 bg-white rounded-lg shadow-lg border border-gray-200">
+                        <div className="absolute z-10 mt-2 w-40 bg-white rounded-lg shadow-xl border border-gray-200">
                           {SEGMENTS.map(segment => (
                             <button
                               key={segment}
@@ -948,7 +946,7 @@ export default function CustomersPage() {
                                 e.stopPropagation();
                                 handleSegmentChange(customer.id, segment);
                               }}
-                              className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-100 first:rounded-t-lg last:rounded-b-lg ${
+                              className={`w-full text-left px-4 py-2 hover:bg-gray-100 first:rounded-t-lg last:rounded-b-lg ${
                                 customer.segment === segment ? 'bg-gray-50 font-semibold' : ''
                               }`}
                             >
@@ -959,20 +957,20 @@ export default function CustomersPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="relative">
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           setStatusDropdownOpen(statusDropdownOpen === customer.id ? null : customer.id);
                         }}
-                        className={`px-2 py-1 text-xs font-semibold rounded-full ${accountStatusColors[customer.accountStatus]} hover:opacity-80 transition-opacity cursor-pointer`}
+                        className={`px-1.5 py-0.5 text-xs font-semibold rounded ${accountStatusColors[customer.accountStatus]} hover:opacity-80 transition-opacity cursor-pointer`}
                       >
                         {customer.accountStatus}
                       </button>
 
                       {statusDropdownOpen === customer.id && (
-                        <div className="absolute z-10 mt-2 w-40 bg-white rounded-lg shadow-lg border border-gray-200">
+                        <div className="absolute z-10 mt-2 w-40 bg-white rounded-lg shadow-xl border border-gray-200">
                           {ACCOUNT_STATUSES.map(status => (
                             <button
                               key={status}
@@ -980,7 +978,7 @@ export default function CustomersPage() {
                                 e.stopPropagation();
                                 handleAccountStatusChange(customer.id, status);
                               }}
-                              className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-100 first:rounded-t-lg last:rounded-b-lg ${
+                              className={`w-full text-left px-4 py-2 hover:bg-gray-100 first:rounded-t-lg last:rounded-b-lg ${
                                 customer.accountStatus === status ? 'bg-gray-50 font-semibold' : ''
                               }`}
                             >
@@ -991,120 +989,90 @@ export default function CustomersPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-sm font-semibold text-gray-900">{formatLakhsCrores(customer.lifetimeValue)}</td>
-                  <td className="px-4 py-3 text-sm text-gray-700">{customer.totalOrders}</td>
-                  <td className="px-4 py-3 text-sm text-gray-700">{customer.lastOrder}</td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center space-x-1 text-sm text-gray-700">
+                  <td className="font-semibold text-gray-900">{formatLakhsCrores(customer.lifetimeValue)}</td>
+                  <td className="text-gray-700">{customer.totalOrders}</td>
+                  <td className="text-gray-700">{customer.lastOrder}</td>
+                  <td>
+                    <div className="flex items-center space-x-1 text-gray-700">
                       <MapPin className="h-3 w-3 text-gray-400" />
                       <span>{customer.location || '-'}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="flex items-center space-x-1">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={(e) => handleQuickCall(customer, e)}
-                        className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                        className="h-7 w-7"
                         title="Call"
                       >
-                        <Phone className="h-4 w-4" />
-                      </button>
-                      <button
+                        <Phone />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={(e) => handleQuickEmail(customer, e)}
-                        className="p-1.5 text-purple-600 hover:bg-purple-50 rounded transition-colors"
+                        className="h-7 w-7"
                         title="Email"
                       >
-                        <Mail className="h-4 w-4" />
-                      </button>
-                      <button
+                        <Mail />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={(e) => handleViewOrders(customer, e)}
-                        className="p-1.5 text-green-600 hover:bg-green-50 rounded transition-colors"
+                        className="h-7 w-7"
                         title="View Orders"
                       >
-                        <ShoppingCart className="h-4 w-4" />
-                      </button>
-                      <button
+                        <ShoppingCart />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={(e) => handleScheduleVisit(customer, e)}
-                        className="p-1.5 text-orange-600 hover:bg-orange-50 rounded transition-colors"
+                        className="h-7 w-7"
                         title="Schedule Visit"
                       >
-                        <Calendar className="h-4 w-4" />
-                      </button>
+                        <Calendar />
+                      </Button>
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="flex items-center space-x-1">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleViewCustomer(customer)}
-                        className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                        className="h-7 w-7"
                       >
-                        <Eye className="h-4 w-4" />
-                      </button>
-                      <button
+                        <Eye />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => router.push(`/crm/customers/edit/${customer.id}`)}
-                        className="p-1.5 text-green-600 hover:bg-green-50 rounded transition-colors"
+                        className="h-7 w-7"
                       >
-                        <Edit className="h-4 w-4" />
-                      </button>
-                      <button
+                        <Edit />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleDeleteCustomer(customer)}
-                        className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
+                        className="text-red-700 h-7 w-7"
                       >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                        <Trash2 />
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {/* Pagination */}
-        <div className="px-3 py-2 border-t border-gray-200 flex items-center justify-between">
-          <div className="text-sm text-gray-700">
-            Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredCustomers.length)} of {filteredCustomers.length} customers
-          </div>
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <div className="flex items-center space-x-1">
-              {Array.from({ length: totalPages }, (_, i) => i + 1)
-                .filter(page => {
-                  return page === 1 || page === totalPages || (page >= currentPage - 1 && page <= currentPage + 1);
-                })
-                .map((page, index, array) => (
-                  <div key={page} className="flex items-center">
-                    {index > 0 && array[index - 1] !== page - 1 && (
-                      <span className="px-2 text-gray-400">...</span>
-                    )}
-                    <button
-                      onClick={() => setCurrentPage(page)}
-                      className={`px-3 py-1 rounded-lg ${
-                        currentPage === page
-                          ? 'bg-blue-600 text-white'
-                          : 'border border-gray-300 hover:bg-gray-50'
-                      }`}
-                    >
-                      {page}
-                    </button>
-                  </div>
-                ))}
-            </div>
-            <button
-              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-              disabled={currentPage === totalPages}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
       </div>
 
       {/* Enhanced Delete Dialog */}
@@ -1134,37 +1102,38 @@ export default function CustomersPage() {
 
       {/* Bulk Assign Dialog */}
       {showBulkAssignDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Assign Customers</h3>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg w-full max-w-md p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Assign Customers</h3>
             <p className="text-sm text-gray-600 mb-2">
               Assign {selectedCustomers.length} customer{selectedCustomers.length > 1 ? 's' : ''} to:
             </p>
             <select
               value={bulkAssignUser}
               onChange={(e) => setBulkAssignUser(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mb-2"
+              className="h-8 w-full mb-2 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select Account Manager...</option>
               <EmployeeOptions value={bulkAssignUser} />
             </select>
             <div className="flex items-center space-x-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => {
                   setShowBulkAssignDialog(false);
                   setBulkAssignUser('');
                 }}
-                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex-1"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleBulkAssign}
                 disabled={!bulkAssignUser}
-                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                className="flex-1"
               >
                 Assign
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1172,16 +1141,16 @@ export default function CustomersPage() {
 
       {/* Bulk Segment Dialog */}
       {showBulkSegmentDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Update Segment</h3>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg w-full max-w-md p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Update Segment</h3>
             <p className="text-sm text-gray-600 mb-2">
               Update segment for {selectedCustomers.length} customer{selectedCustomers.length > 1 ? 's' : ''} to:
             </p>
             <select
               value={bulkSegment}
               onChange={(e) => setBulkSegment(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mb-2"
+              className="h-8 w-full mb-2 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select Segment...</option>
               {SEGMENTS.map(segment => (
@@ -1189,22 +1158,23 @@ export default function CustomersPage() {
               ))}
             </select>
             <div className="flex items-center space-x-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => {
                   setShowBulkSegmentDialog(false);
                   setBulkSegment('');
                 }}
-                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex-1"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleBulkSegment}
                 disabled={!bulkSegment}
-                className="flex-1 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50"
+                className="flex-1"
               >
                 Update Segment
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1223,9 +1193,9 @@ export default function CustomersPage() {
 
       {/* Save Filter Dialog */}
       {showSaveFilterDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Save Filter</h3>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg w-full max-w-md p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Save Filter</h3>
             <p className="text-sm text-gray-600 mb-2">
               Give your filter a name to save it for future use.
             </p>
@@ -1234,25 +1204,26 @@ export default function CustomersPage() {
               value={filterName}
               onChange={(e) => setFilterName(e.target.value)}
               placeholder="Filter name..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mb-2"
+              className="h-8 w-full mb-2 rounded border border-gray-300 px-2 text-sm"
             />
             <div className="flex items-center space-x-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => {
                   setShowSaveFilterDialog(false);
                   setFilterName('');
                 }}
-                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex-1"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSaveFilter}
                 disabled={!filterName.trim()}
-                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                className="flex-1"
               >
                 Save
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1260,18 +1231,18 @@ export default function CustomersPage() {
 
       {/* Auto-Segmentation Rules Dialog */}
       {showSegmentationRulesDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl p-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg w-full max-w-2xl p-3">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center space-x-2">
-                <Zap className="h-6 w-6 text-yellow-600" />
-                <h3 className="text-lg font-semibold text-gray-900">Auto-Segmentation Rules</h3>
+                <Zap className="h-4 w-4 text-yellow-600" />
+                <h3 className="text-sm font-semibold text-gray-900">Auto-Segmentation Rules</h3>
               </div>
               <button
                 onClick={() => setShowSegmentationRulesDialog(false)}
                 className="text-gray-400 hover:text-gray-600"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
@@ -1279,11 +1250,11 @@ export default function CustomersPage() {
               Define rules to automatically segment customers based on their behavior and characteristics.
             </p>
 
-            <div className="space-y-2 mb-3">
+            <div className="space-y-2 mb-2">
               <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
                 <div className="flex items-center justify-between mb-2">
                   <h4 className="font-semibold text-purple-900">VIP Customers</h4>
-                  <span className="text-xs px-2 py-1 bg-purple-200 text-purple-800 rounded-full">Active</span>
+                  <span className="text-xs px-1.5 py-0.5 bg-purple-200 text-purple-800 rounded">Active</span>
                 </div>
                 <div className="text-sm text-purple-800 space-y-1">
                   <p>• Lifetime Value &gt; ₹10,00,000 (10 Lakhs)</p>
@@ -1295,7 +1266,7 @@ export default function CustomersPage() {
               <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-3">
                 <div className="flex items-center justify-between mb-2">
                   <h4 className="font-semibold text-indigo-900">Enterprise Customers</h4>
-                  <span className="text-xs px-2 py-1 bg-indigo-200 text-indigo-800 rounded-full">Active</span>
+                  <span className="text-xs px-1.5 py-0.5 bg-indigo-200 text-indigo-800 rounded">Active</span>
                 </div>
                 <div className="text-sm text-indigo-800 space-y-1">
                   <p>• Lifetime Value &gt; ₹5,00,000 (5 Lakhs)</p>
@@ -1307,7 +1278,7 @@ export default function CustomersPage() {
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                 <div className="flex items-center justify-between mb-2">
                   <h4 className="font-semibold text-blue-900">SMB Customers</h4>
-                  <span className="text-xs px-2 py-1 bg-blue-200 text-blue-800 rounded-full">Active</span>
+                  <span className="text-xs px-1.5 py-0.5 bg-blue-200 text-blue-800 rounded">Active</span>
                 </div>
                 <div className="text-sm text-blue-800 space-y-1">
                   <p>• Lifetime Value &gt; ₹2,00,000 (2 Lakhs)</p>
@@ -1330,18 +1301,19 @@ export default function CustomersPage() {
             </div>
 
             <div className="flex items-center space-x-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setShowSegmentationRulesDialog(false)}
-                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex-1"
               >
                 Close
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleApplySegmentRules}
-                className="flex-1 px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors"
+                className="flex-1"
               >
                 Apply Rules Now
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1349,7 +1321,7 @@ export default function CustomersPage() {
 
       {/* Keyboard Shortcuts Help */}
       {selectedCustomers.length === 1 && (
-        <div className="fixed bottom-4 left-4 bg-gray-900 text-white text-xs rounded-lg p-3 shadow-lg">
+        <div className="fixed bottom-4 left-4 bg-gray-900 text-white text-xs rounded-lg p-3 shadow-xl">
           <p className="font-semibold mb-1">Keyboard Shortcuts:</p>
           <p>Press <kbd className="px-1 py-0.5 bg-gray-700 rounded">D</kbd> to Delete</p>
           <p>Press <kbd className="px-1 py-0.5 bg-gray-700 rounded">E</kbd> to Edit</p>

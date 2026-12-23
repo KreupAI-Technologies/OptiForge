@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -155,10 +156,10 @@ export default function ViewContractPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       <div className="w-full">
         {/* Header */}
-        <div className="mb-8">
+        <div className="mb-2">
           <button
             onClick={() => router.back()}
             className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-2"
@@ -170,8 +171,8 @@ export default function ViewContractPage() {
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-2">
-                <h1 className="text-3xl font-bold text-gray-900">{contract.title}</h1>
-                <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(contract.status)}`}>
+                <h1 className="text-xl font-semibold text-gray-900">{contract.title}</h1>
+                <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(contract.status)}`}>
                   {(contract.status ?? '').replace('_', ' ')}
                 </span>
                 <span className={`px-2 py-1 rounded text-sm font-medium ${getTypeColor(contract.type)}`}>
@@ -188,60 +189,61 @@ export default function ViewContractPage() {
             </div>
 
             <div className="flex items-center gap-3">
-              <button
+              <Button
+                variant="outline"
                 type="button"
                 onClick={handlePrint}
-                className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 print:hidden"
+                className="print:hidden"
               >
-                <Download className="w-4 h-4" />
+                <Download />
                 Print / PDF
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleEdit}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
-                <Edit className="w-4 h-4" />
+                <Edit />
                 Edit
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={handleDelete}
-                className="flex items-center gap-2 px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50"
+                className="text-red-700"
               >
-                <Trash2 className="w-4 h-4" />
+                <Trash2 />
                 Delete
-              </button>
+              </Button>
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
           {/* Main Content */}
-          <div className="lg:col-span-2 space-y-3">
+          <div className="lg:col-span-2 space-y-2">
             {/* Key Metrics */}
             <div className="grid grid-cols-4 gap-2">
-              <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
-                <DollarSign className="w-8 h-8 opacity-80 mb-2" />
-                <div className="text-3xl font-bold mb-1">${((Number(contract.value) || 0) / 1000).toFixed(0)}K</div>
+              <div className="bg-green-600 rounded-lg p-3 text-white">
+                <DollarSign className="w-5 h-5 opacity-80 mb-2" />
+                <div className="text-xl font-semibold mb-1">${((Number(contract.value) || 0) / 1000).toFixed(0)}K</div>
                 <div className="text-green-100 text-sm">Total Value</div>
               </div>
 
-              <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
-                <TrendingUp className="w-8 h-8 opacity-80 mb-2" />
-                <div className="text-3xl font-bold mb-1">${((Number(contract.recurringValue) || 0) / 1000).toFixed(0)}K</div>
+              <div className="bg-primary-600 rounded-lg p-3 text-white">
+                <TrendingUp className="w-5 h-5 opacity-80 mb-2" />
+                <div className="text-xl font-semibold mb-1">${((Number(contract.recurringValue) || 0) / 1000).toFixed(0)}K</div>
                 <div className="text-blue-100 text-sm capitalize">{contract.billingCycle}</div>
               </div>
 
-              <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
-                <CheckCircle className="w-8 h-8 opacity-80 mb-2" />
-                <div className="text-3xl font-bold mb-1">${((Number(contract.totalInvoiced) || 0) / 1000).toFixed(0)}K</div>
+              <div className="bg-primary-600 rounded-lg p-3 text-white">
+                <CheckCircle className="w-5 h-5 opacity-80 mb-2" />
+                <div className="text-xl font-semibold mb-1">${((Number(contract.totalInvoiced) || 0) / 1000).toFixed(0)}K</div>
                 <div className="text-purple-100 text-sm">Invoiced</div>
               </div>
 
-              <div className={`bg-gradient-to-br rounded-lg p-3 text-white ${
-                contract.outstandingAmount > 0 ? 'from-red-500 to-red-600' : 'from-gray-500 to-gray-600'
+              <div className={`rounded-lg p-3 text-white ${
+                contract.outstandingAmount > 0 ? 'bg-red-600' : 'bg-gray-600'
               }`}>
-                <AlertCircle className="w-8 h-8 opacity-80 mb-2" />
-                <div className="text-3xl font-bold mb-1">${((Number(contract.outstandingAmount) || 0) / 1000).toFixed(1)}K</div>
+                <AlertCircle className="w-5 h-5 opacity-80 mb-2" />
+                <div className="text-xl font-semibold mb-1">${((Number(contract.outstandingAmount) || 0) / 1000).toFixed(1)}K</div>
                 <div className={`text-sm ${contract.outstandingAmount > 0 ? 'text-red-100' : 'text-gray-100'}`}>
                   Outstanding
                 </div>
@@ -251,15 +253,15 @@ export default function ViewContractPage() {
             {/* Contract Progress */}
             {contract.status === 'active' && (
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Contract Progress</h2>
-                <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-3 border border-blue-200">
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Contract Progress</h2>
+                <div className="bg-white rounded-lg p-3 border border-blue-200">
                   <div className="flex items-center justify-between text-sm mb-2">
                     <span className="text-gray-600">Timeline Progress</span>
                     <span className="font-medium text-gray-900">{getContractProgress()}%</span>
                   </div>
-                  <div className="w-full bg-gray-200 rounded-full h-3 mb-3">
+                  <div className="w-full bg-gray-200 rounded-full h-3 mb-2">
                     <div
-                      className="bg-gradient-to-r from-blue-500 to-purple-500 h-3 rounded-full"
+                      className="bg-primary-600 h-3 rounded-full"
                       style={{ width: `${getContractProgress()}%` }}
                     ></div>
                   </div>
@@ -276,11 +278,11 @@ export default function ViewContractPage() {
 
             {/* Deliverables */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">Deliverables & Services</h2>
-              <ul className="space-y-3">
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Deliverables & Services</h2>
+              <ul className="space-y-2">
                 {(contract.deliverables ?? []).map((deliverable: any, index: number) => (
                   <li key={index} className="flex items-start gap-3">
-                    <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+                    <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
                     <span className="text-gray-700">{deliverable}</span>
                   </li>
                 ))}
@@ -289,19 +291,19 @@ export default function ViewContractPage() {
 
             {/* Terms & Conditions */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">Terms & Conditions</h2>
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Terms & Conditions</h2>
               <p className="text-gray-700 leading-relaxed whitespace-pre-line">{contract.termsAndConditions}</p>
             </div>
 
             {/* Notes */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">Internal Notes</h2>
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Internal Notes</h2>
               <p className="text-gray-700 leading-relaxed">{contract.notes}</p>
             </div>
 
             {/* Attachments */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">Attachments</h2>
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Attachments</h2>
               <RecordAttachments
                 entityType="crm-contract"
                 entityId={contractId}
@@ -311,10 +313,10 @@ export default function ViewContractPage() {
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Contract Details */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Contract Details</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Contract Details</h3>
               <div className="space-y-2">
                 <div>
                   <div className="text-sm text-gray-600 mb-1">Contract Period</div>
@@ -360,7 +362,7 @@ export default function ViewContractPage() {
 
             {/* Customer Information */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Customer Information</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Customer Information</h3>
               <div className="space-y-2">
                 <div>
                   <div className="text-sm text-gray-600 mb-1">Company</div>
@@ -408,8 +410,8 @@ export default function ViewContractPage() {
 
             {/* Assigned To */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Assigned To</h3>
-              <div className="space-y-3">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Assigned To</h3>
+              <div className="space-y-2">
                 <div className="flex items-center gap-2 text-gray-900">
                   <User className="w-4 h-4" />
                   <span className="font-medium">{contract.assignedTo}</span>
@@ -425,10 +427,10 @@ export default function ViewContractPage() {
 
             {/* Tags */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Tags</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Tags</h3>
               <div className="flex flex-wrap gap-2">
                 {(contract.tags ?? []).map((tag: any, index: number) => (
-                  <span key={index} className="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm">
+                  <span key={index} className="px-1.5 py-0.5 bg-blue-50 text-blue-700 rounded text-xs">
                     {tag}
                   </span>
                 ))}

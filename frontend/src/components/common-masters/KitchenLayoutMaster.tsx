@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   Layout, Plus, Search, Edit2, Trash2, CheckCircle2,
@@ -211,7 +212,7 @@ export default function KitchenLayoutMaster() {
     const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
-      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
         <Icon className="h-3 w-3" />
         {status}
       </span>
@@ -229,14 +230,14 @@ export default function KitchenLayoutMaster() {
   }, [layouts, searchTerm, filterType, filterStyle]);
 
   return (
-    <div className="p-6 ">
-      <div className="mb-3">
-        <h2 className="text-2xl font-bold mb-2">Kitchen Layout Master</h2>
+    <div className="p-3">
+      <div className="mb-2">
+        <h2 className="text-base font-semibold mb-2">Kitchen Layout Master</h2>
         <p className="text-gray-600">Manage kitchen design templates and configurations</p>
       </div>
 
-      <div className="bg-white rounded-lg shadow">
-        <div className="p-4 border-b border-gray-200">
+      <div className="bg-white rounded-lg">
+        <div className="p-3 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between">
             <div className="flex flex-1 gap-2">
               <div className="relative flex-1 max-w-md">
@@ -246,13 +247,13 @@ export default function KitchenLayoutMaster() {
                   placeholder="Search layouts..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Types</option>
                 <option value="L-Shape">L-Shape</option>
@@ -265,7 +266,7 @@ export default function KitchenLayoutMaster() {
               <select
                 value={filterStyle}
                 onChange={(e) => setFilterStyle(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Styles</option>
                 <option value="Modern">Modern</option>
@@ -276,36 +277,35 @@ export default function KitchenLayoutMaster() {
                 <option value="Minimalist">Minimalist</option>
               </select>
             </div>
-            <button
+            <Button
               onClick={() => {
                 setSelectedLayout(null);
                 setIsModalOpen(true);
               }}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Add Layout
-            </button>
+            </Button>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 p-3">
           {filteredLayouts.map((layout) => (
-            <div key={layout.id} className="border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-shadow">
-              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-3 flex items-center justify-center h-48">
-                <Layout className="h-24 w-24 text-blue-400" />
+            <div key={layout.id} className="border border-gray-200 rounded-lg overflow-hidden">
+              <div className="bg-white border border-gray-200 p-3 flex items-center justify-center h-48">
+                <Layout className="h-5 w-5 text-blue-400" />
               </div>
 
-              <div className="p-4">
+              <div className="p-3">
                 <div className="flex justify-between items-start mb-2">
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-900">{layout.name}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900">{layout.name}</h3>
                     <p className="text-xs text-gray-500">{layout.code}</p>
                   </div>
                   {getStatusBadge(layout.status)}
                 </div>
 
-                <div className="space-y-2 mb-3">
+                <div className="space-y-2 mb-2">
                   <div className="flex items-center gap-2 text-sm">
                     <Grid className="h-4 w-4 text-gray-400" />
                     <span className="font-medium">{layout.layoutType}</span>
@@ -327,7 +327,7 @@ export default function KitchenLayoutMaster() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-1 mb-3">
+                <div className="flex flex-wrap gap-1 mb-2">
                   {layout.features.slice(0, 3).map((feature, i) => (
                     <span key={i} className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">
                       {feature}
@@ -339,26 +339,32 @@ export default function KitchenLayoutMaster() {
                 </div>
 
                 <div className="flex gap-2 pt-3 border-t border-gray-200">
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={() => handleEdit(layout)}
-                    className="flex-1 px-3 py-1.5 text-sm bg-blue-50 text-blue-600 rounded hover:bg-blue-100 flex items-center justify-center gap-1"
+                    className="flex-1"
                   >
-                    <Edit2 className="h-3 w-3" />
+                    <Edit2 />
                     Edit
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={() => handleCopy(layout)}
-                    className="flex-1 px-3 py-1.5 text-sm bg-purple-50 text-purple-600 rounded hover:bg-purple-100 flex items-center justify-center gap-1"
+                    className="flex-1"
                   >
-                    <Copy className="h-3 w-3" />
+                    <Copy />
                     Copy
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={() => handleDelete(layout.id)}
-                    className="px-3 py-1.5 text-sm bg-red-50 text-red-600 rounded hover:bg-red-100"
+                    className="text-red-700"
                   >
-                    <Trash2 className="h-3 w-3" />
-                  </button>
+                    <Trash2 />
+                  </Button>
                 </div>
               </div>
             </div>
@@ -367,10 +373,10 @@ export default function KitchenLayoutMaster() {
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-hidden">
-            <div className="p-4 border-b border-gray-200 flex justify-between items-center">
-              <h3 className="text-lg font-semibold">
+            <div className="p-3 border-b border-gray-200 flex justify-between items-center">
+              <h3 className="text-sm font-semibold">
                 {selectedLayout ? 'Edit Kitchen Layout' : 'Add New Kitchen Layout'}
               </h3>
               <button onClick={() => setIsModalOpen(false)} className="text-gray-500 hover:text-gray-700">
@@ -378,7 +384,7 @@ export default function KitchenLayoutMaster() {
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
+            <div className="p-3 overflow-y-auto max-h-[calc(90vh-140px)]">
               <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-2">
                   <div>
@@ -389,7 +395,7 @@ export default function KitchenLayoutMaster() {
                       ref={codeRef}
                       type="text"
                       defaultValue={selectedLayout?.code}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="KL-XXX"
                     />
                   </div>
@@ -401,7 +407,7 @@ export default function KitchenLayoutMaster() {
                       ref={nameRef}
                       type="text"
                       defaultValue={selectedLayout?.name}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Enter layout name"
                     />
                   </div>
@@ -415,7 +421,7 @@ export default function KitchenLayoutMaster() {
                     <select
                       ref={layoutTypeRef}
                       defaultValue={selectedLayout?.layoutType || 'L-Shape'}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="L-Shape">L-Shape</option>
                       <option value="U-Shape">U-Shape</option>
@@ -432,7 +438,7 @@ export default function KitchenLayoutMaster() {
                     <select
                       ref={styleRef}
                       defaultValue={selectedLayout?.style || 'Modern'}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="Modern">Modern</option>
                       <option value="Contemporary">Contemporary</option>
@@ -449,7 +455,7 @@ export default function KitchenLayoutMaster() {
                     <select
                       ref={statusRef}
                       defaultValue={selectedLayout?.status || 'Active'}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="Active">Active</option>
                       <option value="Inactive">Inactive</option>
@@ -467,7 +473,7 @@ export default function KitchenLayoutMaster() {
                       ref={lengthRef}
                       type="number"
                       defaultValue={selectedLayout?.dimensions.length}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div>
@@ -478,7 +484,7 @@ export default function KitchenLayoutMaster() {
                       ref={widthRef}
                       type="number"
                       defaultValue={selectedLayout?.dimensions.width}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div>
@@ -489,7 +495,7 @@ export default function KitchenLayoutMaster() {
                       ref={heightRef}
                       type="number"
                       defaultValue={selectedLayout?.dimensions.height}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -502,22 +508,22 @@ export default function KitchenLayoutMaster() {
                     ref={estimatedCostRef}
                     type="number"
                     defaultValue={selectedLayout?.estimatedCost}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="p-4 border-t border-gray-200 flex justify-end gap-2">
-              <button
+            <div className="p-3 border-t border-gray-200 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button onClick={handleSave} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+              </Button>
+              <Button onClick={handleSave}>
                 Save Layout
-              </button>
+              </Button>
             </div>
           </div>
         </div>

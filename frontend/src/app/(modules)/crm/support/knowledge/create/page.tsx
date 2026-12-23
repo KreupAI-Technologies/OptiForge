@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, AlertCircle, Plus, X, BookOpen, FileText, Video, Code } from 'lucide-react';
@@ -103,19 +104,19 @@ export default function CreateArticlePage() {
 
   const getTypeIcon = (type: string) => {
     switch (type) {
-      case 'article': return <FileText className="w-5 h-5" />;
-      case 'video': return <Video className="w-5 h-5" />;
-      case 'code_snippet': return <Code className="w-5 h-5" />;
-      case 'tutorial': return <BookOpen className="w-5 h-5" />;
-      default: return <FileText className="w-5 h-5" />;
+      case 'article': return <FileText className="w-4 h-4" />;
+      case 'video': return <Video className="w-4 h-4" />;
+      case 'code_snippet': return <Code className="w-4 h-4" />;
+      case 'tutorial': return <BookOpen className="w-4 h-4" />;
+      default: return <FileText className="w-4 h-4" />;
     }
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       <div className="w-full">
         {/* Header */}
-        <div className="mb-8">
+        <div className="mb-2">
           <button
             onClick={() => router.back()}
             className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-2"
@@ -123,24 +124,24 @@ export default function CreateArticlePage() {
             <ArrowLeft className="w-4 h-4" />
             Back to Knowledge Base
           </button>
-          <h1 className="text-3xl font-bold text-gray-900">Create Knowledge Base Article</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Create Knowledge Base Article</h1>
           <p className="text-gray-600 mt-2">Write and publish a new knowledge base article</p>
         </div>
 
         {submitError && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertCircle className="h-4 w-4" />
             {submitError}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <form onSubmit={handleSubmit} className="space-y-2">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
             {/* Main Form */}
-            <div className="lg:col-span-2 space-y-3">
+            <div className="lg:col-span-2 space-y-2">
               {/* Basic Information */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Basic Information</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Basic Information</h2>
                 <div className="space-y-2">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -150,7 +151,7 @@ export default function CreateArticlePage() {
                       type="text"
                       value={formData.title}
                       onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                      className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                      className={`w-full px-3 py-2 border rounded-lg ${
                         errors.title ? 'border-red-500' : 'border-gray-300'
                       }`}
                       placeholder="e.g., Getting Started with Your First Project"
@@ -166,7 +167,7 @@ export default function CreateArticlePage() {
                       value={formData.excerpt}
                       onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })}
                       rows={3}
-                      className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                      className={`w-full px-3 py-2 border rounded-lg ${
                         errors.excerpt ? 'border-red-500' : 'border-gray-300'
                       }`}
                       placeholder="Brief summary that appears in search results and article listings..."
@@ -183,7 +184,7 @@ export default function CreateArticlePage() {
                       <select
                         value={formData.category}
                         onChange={(e) => setFormData({ ...formData, category: e.target.value as any })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="getting_started">Getting Started</option>
                         <option value="how_to">How To</option>
@@ -202,7 +203,7 @@ export default function CreateArticlePage() {
                       <select
                         value={formData.type}
                         onChange={(e) => setFormData({ ...formData, type: e.target.value as any })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="article">Article</option>
                         <option value="tutorial">Tutorial</option>
@@ -220,7 +221,7 @@ export default function CreateArticlePage() {
                       <select
                         value={formData.difficultyLevel}
                         onChange={(e) => setFormData({ ...formData, difficultyLevel: e.target.value as any })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="beginner">Beginner</option>
                         <option value="intermediate">Intermediate</option>
@@ -237,7 +238,7 @@ export default function CreateArticlePage() {
                         value={formData.estimatedReadTime}
                         onChange={(e) => setFormData({ ...formData, estimatedReadTime: e.target.value })}
                         min="1"
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                        className={`w-full px-3 py-2 border rounded-lg ${
                           errors.estimatedReadTime ? 'border-red-500' : 'border-gray-300'
                         }`}
                         placeholder="5"
@@ -254,7 +255,7 @@ export default function CreateArticlePage() {
                       type="text"
                       value={formData.author}
                       onChange={(e) => setFormData({ ...formData, author: e.target.value })}
-                      className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                      className={`w-full px-3 py-2 border rounded-lg ${
                         errors.author ? 'border-red-500' : 'border-gray-300'
                       }`}
                       placeholder="Sarah Johnson"
@@ -266,7 +267,7 @@ export default function CreateArticlePage() {
 
               {/* Article Content */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Article Content</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Article Content</h2>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Full Content *
@@ -275,7 +276,7 @@ export default function CreateArticlePage() {
                     value={formData.content}
                     onChange={(e) => setFormData({ ...formData, content: e.target.value })}
                     rows={20}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 font-mono text-sm ${
+                    className={`w-full px-3 py-2 border rounded-lg font-mono text-sm ${
                       errors.content ? 'border-red-500' : 'border-gray-300'
                     }`}
                     placeholder="Write your article content here. You can use Markdown formatting..."
@@ -290,7 +291,7 @@ export default function CreateArticlePage() {
               {/* Tags */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <h2 className="text-lg font-semibold text-gray-900">Tags</h2>
+                  <h2 className="text-base font-semibold text-gray-900">Tags</h2>
                   <button
                     type="button"
                     onClick={addTag}
@@ -307,17 +308,19 @@ export default function CreateArticlePage() {
                         type="text"
                         value={tag}
                         onChange={(e) => updateTag(index, e.target.value)}
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., Setup"
                       />
                       {tags.length > 1 && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           type="button"
                           onClick={() => removeTag(index)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                          className="text-red-700"
                         >
-                          <X className="w-5 h-5" />
-                        </button>
+                          <X />
+                        </Button>
                       )}
                     </div>
                   ))}
@@ -328,7 +331,7 @@ export default function CreateArticlePage() {
               {/* Related Articles */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <h2 className="text-lg font-semibold text-gray-900">Related Articles</h2>
+                  <h2 className="text-base font-semibold text-gray-900">Related Articles</h2>
                   <button
                     type="button"
                     onClick={addRelatedArticle}
@@ -345,17 +348,19 @@ export default function CreateArticlePage() {
                         type="text"
                         value={article}
                         onChange={(e) => updateRelatedArticle(index, e.target.value)}
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., KB-002"
                       />
                       {relatedArticles.length > 1 && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           type="button"
                           onClick={() => removeRelatedArticle(index)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                          className="text-red-700"
                         >
-                          <X className="w-5 h-5" />
-                        </button>
+                          <X />
+                        </Button>
                       )}
                     </div>
                   ))}
@@ -365,14 +370,14 @@ export default function CreateArticlePage() {
 
               {/* Publishing Options */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Publishing Options</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Publishing Options</h2>
                 <div className="space-y-3">
                   <label className="flex items-center gap-3 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={formData.isPinned}
                       onChange={(e) => setFormData({ ...formData, isPinned: e.target.checked })}
-                      className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                      className="w-4 h-4 text-blue-600 rounded"
                     />
                     <div>
                       <span className="text-sm font-medium text-gray-700">Pin to Top</span>
@@ -385,7 +390,7 @@ export default function CreateArticlePage() {
                       type="checkbox"
                       checked={formData.isPublished}
                       onChange={(e) => setFormData({ ...formData, isPublished: e.target.checked })}
-                      className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                      className="w-4 h-4 text-blue-600 rounded"
                     />
                     <div>
                       <span className="text-sm font-medium text-gray-700">Publish Immediately</span>
@@ -397,29 +402,30 @@ export default function CreateArticlePage() {
 
               {/* Action Buttons */}
               <div className="flex gap-2">
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={() => router.back()}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 font-medium"
+                  className="flex-1"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex-1 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="flex-1"
                 >
                   {isSubmitting ? 'Saving…' : formData.isPublished ? 'Create & Publish' : 'Save as Draft'}
-                </button>
+                </Button>
               </div>
             </div>
 
             {/* Sidebar */}
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Writing Tips */}
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                 <div className="flex items-start gap-3 mb-2">
-                  <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                  <AlertCircle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
                   <div>
                     <h3 className="font-semibold text-blue-900 mb-1">Writing Tips</h3>
                     <ul className="text-sm text-blue-700 space-y-2">
@@ -435,7 +441,7 @@ export default function CreateArticlePage() {
 
               {/* Article Summary */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Article Summary</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Article Summary</h3>
                 <div className="space-y-2">
                   <div>
                     <div className="text-sm text-gray-600 mb-1">Content Type</div>
@@ -478,7 +484,7 @@ export default function CreateArticlePage() {
                   {formData.isPinned && (
                     <div>
                       <div className="text-sm text-gray-600 mb-1">Pinned</div>
-                      <div className="text-yellow-700 text-sm">⭐ Article will be pinned to top</div>
+                      <div className="text-yellow-700 text-sm">Article will be pinned to top</div>
                     </div>
                   )}
                 </div>
@@ -486,11 +492,11 @@ export default function CreateArticlePage() {
 
               {/* Markdown Cheat Sheet */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Markdown Cheat Sheet</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Markdown Cheat Sheet</h3>
                 <div className="space-y-2 text-xs font-mono">
                   <div className="border-b border-gray-100 pb-2">
                     <div className="text-gray-600">**bold**</div>
-                    <div className="font-bold">bold</div>
+                    <div className="font-semibold">bold</div>
                   </div>
                   <div className="border-b border-gray-100 pb-2">
                     <div className="text-gray-600">*italic*</div>
@@ -502,7 +508,7 @@ export default function CreateArticlePage() {
                   </div>
                   <div className="border-b border-gray-100 pb-2">
                     <div className="text-gray-600">## Heading 2</div>
-                    <div className="text-lg font-bold">Heading 2</div>
+                    <div className="text-base font-semibold">Heading 2</div>
                   </div>
                   <div className="border-b border-gray-100 pb-2">
                     <div className="text-gray-600">- List item</div>

@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { Calendar, CheckCircle, Clock, AlertTriangle, Play, Lock } from 'lucide-react'
@@ -86,10 +87,10 @@ export default function PeriodClosePage() {
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'completed': return <CheckCircle className="h-5 w-5 text-green-600" />
-      case 'in_progress': return <Clock className="h-5 w-5 text-blue-600" />
-      case 'blocked': return <AlertTriangle className="h-5 w-5 text-red-600" />
-      default: return <Clock className="h-5 w-5 text-gray-400" />
+      case 'completed': return <CheckCircle className="h-4 w-4 text-green-600" />
+      case 'in_progress': return <Clock className="h-4 w-4 text-blue-600" />
+      case 'blocked': return <AlertTriangle className="h-4 w-4 text-red-600" />
+      default: return <Clock className="h-4 w-4 text-gray-400" />
     }
   }
 
@@ -97,25 +98,25 @@ export default function PeriodClosePage() {
   const progress = tasks.length ? (completedTasks / tasks.length) * 100 : 0
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-cyan-50 px-3 py-2">
-      <div className="w-full space-y-3">
+    <div className="p-3">
+      <div className="w-full space-y-2">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Period-End Closing</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Period-End Closing</h1>
           <p className="text-gray-600 mt-1">Month-end close checklist and procedures</p>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-lg font-semibold text-gray-900">October 2025 Close Progress</h2>
-            <span className="text-2xl font-bold text-blue-600">{progress.toFixed(0)}%</span>
+            <h2 className="text-base font-semibold text-gray-900">October 2025 Close Progress</h2>
+            <span className="text-xl font-semibold text-blue-600">{progress.toFixed(0)}%</span>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-4 mb-3">
-            <div className="bg-blue-600 h-4 rounded-full transition-all" style={{ width: `${progress}%` }} />
+          <div className="w-full bg-gray-200 rounded-full h-4 mb-2">
+            <div className="bg-blue-600 h-4 rounded-full" style={{ width: `${progress}%` }} />
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2">
             {tasks.map((task) => (
-              <div key={task.id} className={`p-4 rounded-lg border-2 ${task.status === 'completed' ? 'bg-green-50 border-green-200' :
+              <div key={task.id} className={`p-3 rounded-lg border-2 ${task.status === 'completed' ? 'bg-green-50 border-green-200' :
                   task.status === 'in_progress' ? 'bg-blue-50 border-blue-200' :
                     task.status === 'blocked' ? 'bg-red-50 border-red-200' :
                       'bg-gray-50 border-gray-200'
@@ -128,7 +129,7 @@ export default function PeriodClosePage() {
                       <p className="text-sm text-gray-600">{task.assignedTo} • Due: {dateText(task.dueDate, 'en-IN')}</p>
                     </div>
                   </div>
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium ${task.status === 'completed' ? 'bg-green-100 text-green-700' :
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${task.status === 'completed' ? 'bg-green-100 text-green-700' :
                       task.status === 'in_progress' ? 'bg-blue-100 text-blue-700' :
                         'bg-gray-100 text-gray-700'
                     }`}>
@@ -140,18 +141,18 @@ export default function PeriodClosePage() {
           </div>
 
           {actionMessage && (
-            <div className={`mt-4 rounded-lg px-4 py-2 text-sm ${actionMessage.type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
+            <div className={`mt-3 rounded-lg px-3 py-2 text-sm ${actionMessage.type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
               {actionMessage.text}
             </div>
           )}
-          <button
+          <Button
             onClick={handleClosePeriod}
             disabled={closing || !currentPeriod}
-            className="mt-6 w-full flex items-center justify-center gap-2 px-3 py-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-lg hover:from-blue-700 hover:to-cyan-700 font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+            className="mt-3 w-full"
           >
-            <Lock className="h-5 w-5" />
+            <Lock />
             {closing ? 'Closing…' : 'Close Period'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

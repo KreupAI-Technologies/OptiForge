@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { Clock, Download, Eye, FileText, AlertCircle, Send } from 'lucide-react';
 import { DocumentManagementService, PolicyCategory } from '@/services/document-management.service';
@@ -64,65 +65,64 @@ export default function AttendancePolicyPage() {
   const primaryPolicy = policyTopics[0];
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Attendance Policy</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Attendance Policy</h1>
         <p className="text-sm text-gray-600 mt-1">Working hours and attendance guidelines</p>
       </div>
 
       {loading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading attendance policy topics…
         </div>
       )}
       {loadError && !loading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg p-3 border border-indigo-200">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-indigo-600">Policy Version</p>
-              <p className="text-2xl font-bold text-indigo-900 mt-1">v2.5</p>
+              <p className="text-sm font-medium text-gray-600">Policy Version</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">v2.5</p>
             </div>
-            <Clock className="h-8 w-8 text-indigo-600" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Last Updated</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">Nov 2024</p>
+              <p className="text-sm font-medium text-gray-600">Last Updated</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">Nov 2024</p>
             </div>
-            <FileText className="h-8 w-8 text-blue-600" />
+            <FileText className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-center justify-between mb-2">
-          <h2 className="text-lg font-semibold text-gray-900">Download Policy Document</h2>
-          <button
+          <h2 className="text-base font-semibold text-gray-900">Download Policy Document</h2>
+          <Button
             onClick={() => handleDownload(primaryPolicy?.fileUrl)}
             disabled={!primaryPolicy}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             Download PDF
-          </button>
+          </Button>
         </div>
         <p className="text-sm text-gray-600">Attendance Policy v2.5 - Complete guidelines (PDF, 650 KB)</p>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-        <h2 className="text-lg font-semibold text-gray-900 mb-2">Policy Topics</h2>
-        <div className="space-y-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <h2 className="text-base font-semibold text-gray-900 mb-2">Policy Topics</h2>
+        <div className="space-y-2">
           {policyTopics.map((topic) => (
             <div key={topic.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 transition-colors">
               <div className="flex-1">
@@ -130,21 +130,20 @@ export default function AttendancePolicyPage() {
                 <p className="text-sm text-gray-600 mt-1">{topic.description}</p>
               </div>
               <div className="flex gap-2 ml-4">
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => handleDownload(topic.fileUrl)}
-                  className="px-4 py-2 text-indigo-600 hover:bg-indigo-100 rounded-lg font-medium text-sm flex items-center gap-2"
                 >
-                  <Eye className="h-4 w-4" />
+                  <Eye />
                   View
-                </button>
+                </Button>
                 {topic.status === 'draft' && (
-                  <button
+                  <Button
                     onClick={() => handlePublish(topic.id)}
-                    className="px-4 py-2 text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg font-medium text-sm flex items-center gap-2"
                   >
-                    <Send className="h-4 w-4" />
+                    <Send />
                     Publish
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>

@@ -19,10 +19,10 @@ export function WasteReductionMetrics({ className = '' }: WasteReductionMetricsP
   const v = useMemo(() => wasteView(rows, today()), [rows]);
 
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div className={`space-y-2 ${className}`}>
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-white">Waste reduction</h2>
+          <h2 className="text-base font-semibold text-white">Waste reduction</h2>
           <p className="text-sm text-gray-400">{loading ? 'Loading…' : `${v.records} waste records. Figures cover the last 12 months in ${v.unit}.`}</p>
         </div>
         <RecordForm
@@ -57,14 +57,14 @@ export function WasteReductionMetrics({ className = '' }: WasteReductionMetricsP
         <Panel title="No waste recorded"><p className="text-sm text-gray-400">Record waste by type and disposal method to track diversion from landfill and its cost.</p></Panel>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
             <Stat title="Waste (12 m)" value={`${fmt(v.total12, 1)} ${v.unit}`} />
             <Stat title="Diverted from disposal" value={v.divertedShare === null ? '—' : `${v.divertedShare}%`} tone="text-green-400" hint="recycled, reused, composted" />
             <Stat title="To landfill" value={v.landfillShare === null ? '—' : `${v.landfillShare}%`} tone="text-orange-400" />
             <Stat title="Net cost (12 m)" value={fmt(v.netCost12, 2)} hint={`cost ${fmt(v.cost12, 2)} − revenue ${fmt(v.revenue12, 2)}`} />
             <Stat title="Non-compliant records" value={v.nonCompliant} tone={v.nonCompliant ? 'text-red-400' : 'text-white'} />
           </div>
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
             <Panel title={`Monthly waste (${v.unit})`}>
               <Trend data={v.trend} bars={[{ key: 'total', name: 'Generated', color: '#f97316' }, { key: 'recycled', name: 'Recycled', color: '#10b981' }]} />
             </Panel>

@@ -1,21 +1,21 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
-    Wrench,
-    ArrowLeft,
-    Plus,
-    History,
-    AlertCircle,
-    CheckCircle2,
-    Clock,
-    Trash2,
-    Search,
-    Filter,
-    ArrowUpRight,
-    ClipboardCheck
+  ArrowLeft,
+  Plus,
+  History,
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  Trash2,
+  Search,
+  Filter,
+  ArrowUpRight,
+  ClipboardCheck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -154,15 +154,14 @@ export default function ToolManagementPage() {
     };
 
     return (
-        <div className="w-full py-2 space-y-4">
+        <div className="p-3 space-y-2">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                     <Button variant="ghost" size="icon" onClick={() => router.back()}>
-                        <ArrowLeft className="h-5 w-5" />
+                        <ArrowLeft className="h-4 w-4" />
                     </Button>
                     <div>
-                        <h1 className="text-2xl font-bold flex items-center gap-2">
-                            <Wrench className="h-6 w-6 text-blue-600" />
+                        <h1 className="text-xl font-semibold flex items-center gap-2">
                             Site Tool Management
                         </h1>
                         <p className="text-sm text-gray-500">Track asset deployment and condition for project installation</p>
@@ -181,12 +180,12 @@ export default function ToolManagementPage() {
                                 <DialogTitle>Deploy Tool to Site</DialogTitle>
                                 <DialogDescription>Register a tool issuance for the current project site.</DialogDescription>
                             </DialogHeader>
-                            <div className="grid gap-4 py-4">
+                            <div className="grid gap-3 py-3">
                                 <div className="grid gap-2">
                                     <Label htmlFor="toolId">Tool (available in stores)</Label>
                                     <select
                                         id="toolId"
-                                        className="h-10 rounded-md border px-3 text-sm"
+                                        className="h-8 rounded border border-gray-300 px-2 text-sm"
                                         value={issueForm.toolId}
                                         onChange={(e) => setIssueForm({ ...issueForm, toolId: e.target.value })}
                                     >
@@ -203,7 +202,7 @@ export default function ToolManagementPage() {
                                     <Label htmlFor="condition">Condition at Issue</Label>
                                     <select
                                         id="condition"
-                                        className="h-10 rounded-md border px-3 text-sm"
+                                        className="h-8 rounded border border-gray-300 px-2 text-sm"
                                         value={issueForm.condition}
                                         onChange={(e) => setIssueForm({ ...issueForm, condition: e.target.value })}
                                     >
@@ -221,29 +220,29 @@ export default function ToolManagementPage() {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                 <Card className="md:col-span-1">
                     <CardHeader className="pb-2">
                         <CardTitle className="text-sm font-medium">Site Inventory Stats</CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-4">
+                    <CardContent className="space-y-2">
                         <div className="flex items-center justify-between">
                             <span className="text-sm text-gray-600">Active Deployments</span>
-                            <span className="text-2xl font-bold">{deployments.filter(d => d.status === 'ISSUED').length}</span>
+                            <span className="text-xl font-semibold">{deployments.filter(d => d.status === 'ISSUED').length}</span>
                         </div>
                         <div className="flex items-center justify-between text-blue-600">
                             <div className="flex items-center gap-2">
                                 <Clock className="h-4 w-4" />
                                 <span className="text-sm font-medium text-gray-900">Overdue Returns ({OVERDUE_DAYS}d+)</span>
                             </div>
-                            <span className="text-lg font-bold">{deployments.filter(isOverdue).length}</span>
+                            <span className="text-base font-semibold">{deployments.filter(isOverdue).length}</span>
                         </div>
                         <div className="flex items-center justify-between text-red-600">
                             <div className="flex items-center gap-2">
                                 <AlertCircle className="h-4 w-4" />
                                 <span className="text-sm font-medium text-gray-900">Reported Damaged</span>
                             </div>
-                            <span className="text-lg font-bold">{deployments.filter(d => d.status === 'DAMAGED').length}</span>
+                            <span className="text-base font-semibold">{deployments.filter(d => d.status === 'DAMAGED').length}</span>
                         </div>
                     </CardContent>
                 </Card>
@@ -266,7 +265,7 @@ export default function ToolManagementPage() {
                                     <Filter className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
                                     <select
                                         aria-label="Filter by status"
-                                        className="h-9 pl-8 pr-3 rounded-md border text-sm bg-white"
+                                        className="h-8 pl-8 rounded border border-gray-300 px-2 text-sm"
                                         value={statusFilter}
                                         onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
                                     >
@@ -282,33 +281,33 @@ export default function ToolManagementPage() {
                     </CardHeader>
                     <CardContent className="p-0">
                         {loading ? (
-                            <div className="p-12 text-center text-gray-500">Loading tools...</div>
+                            <div className="p-3 text-center text-gray-500">Loading tools...</div>
                         ) : visible.length === 0 ? (
-                            <div className="p-12 text-center text-gray-500">
+                            <div className="p-3 text-center text-gray-500">
                                 {deployments.length === 0 ? 'No tools deployed to this site yet.' : 'No tools match the search or filter.'}
                             </div>
                         ) : (
-                            <table className="w-full text-sm text-left">
-                                <thead className="text-xs text-gray-700 uppercase bg-gray-50 border-b">
+                            <DataGrid search={false} emptyText={null}>
+                                <thead className="text-gray-700">
                                     <tr>
-                                        <th className="px-6 py-3">Asset ID</th>
-                                        <th className="px-6 py-3">Status</th>
-                                        <th className="px-6 py-3">Issued Date</th>
-                                        <th className="px-6 py-3">Condition (Issue)</th>
-                                        <th className="px-6 py-3 text-right">Actions</th>
+                                        <th>Asset ID</th>
+                                        <th>Status</th>
+                                        <th>Issued Date</th>
+                                        <th>Condition (Issue)</th>
+                                        <th className="text-right">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {visible.map((d) => (
-                                        <tr key={d.id} className="bg-white border-b hover:bg-gray-50 transition-colors">
-                                            <td className="px-6 py-3 font-medium text-gray-900">
+                                        <tr key={d.id}>
+                                            <td className="font-medium text-gray-900">
                                                 {d.toolId}
                                                 {d.toolName && <div className="text-xs text-gray-500 font-normal">{d.toolName}</div>}
                                             </td>
-                                            <td className="px-6 py-3">{getStatusBadge(d.status)}</td>
+                                            <td>{getStatusBadge(d.status)}</td>
                                             <td className={`px-6 py-3 ${isOverdue(d) ? 'text-red-600 font-medium' : 'text-gray-600'}`}>{dateText(d.issuedAt)}</td>
-                                            <td className="px-6 py-3 text-gray-600">{d.conditionAtIssue || 'N/A'}</td>
-                                            <td className="px-6 py-3 text-right">
+                                            <td className="text-gray-600">{d.conditionAtIssue || 'N/A'}</td>
+                                            <td className="text-right">
                                                 {d.status === 'ISSUED' && (
                                                     <Button
                                                         variant="outline"
@@ -329,7 +328,7 @@ export default function ToolManagementPage() {
                                         </tr>
                                     ))}
                                 </tbody>
-                            </table>
+                            </DataGrid>
                         )}
                     </CardContent>
                 </Card>
@@ -344,12 +343,12 @@ export default function ToolManagementPage() {
                             Assess the condition of <strong>{selectedDeployment?.toolId}</strong> before check-in.
                         </DialogDescription>
                     </DialogHeader>
-                    <div className="grid gap-4 py-4">
+                    <div className="grid gap-3 py-3">
                         <div className="grid gap-2">
                             <Label htmlFor="retOutcome">Outcome</Label>
                             <select
                                 id="retOutcome"
-                                className="h-10 rounded-md border px-3 text-sm"
+                                className="h-8 rounded border border-gray-300 px-2 text-sm"
                                 value={returnForm.outcome}
                                 onChange={(e) => setReturnForm({ ...returnForm, outcome: e.target.value as typeof returnForm.outcome })}
                             >
@@ -363,7 +362,7 @@ export default function ToolManagementPage() {
                                 <Label htmlFor="retCondition">Condition at Return</Label>
                                 <select
                                     id="retCondition"
-                                    className="h-10 rounded-md border px-3 text-sm"
+                                    className="h-8 rounded border border-gray-300 px-2 text-sm"
                                     value={returnForm.condition}
                                     onChange={(e) => setReturnForm({ ...returnForm, condition: e.target.value })}
                                 >
@@ -398,9 +397,9 @@ export default function ToolManagementPage() {
                         <DialogDescription>Every site this tool was issued to, newest first.</DialogDescription>
                     </DialogHeader>
                     {historyLoading ? (
-                        <div className="py-6 text-center text-gray-500 text-sm">Loading history…</div>
+                        <div className="py-3 text-center text-gray-500 text-sm">Loading history…</div>
                     ) : history.length === 0 ? (
-                        <div className="py-6 text-center text-gray-500 text-sm">No deployments recorded.</div>
+                        <div className="py-3 text-center text-gray-500 text-sm">No deployments recorded.</div>
                     ) : (
                         <ul className="divide-y text-sm max-h-80 overflow-y-auto">
                             {history.map((h) => (

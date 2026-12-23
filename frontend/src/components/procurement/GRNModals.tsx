@@ -1,5 +1,7 @@
 "use client"
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
 import { X, Plus, CheckCircle, XCircle, AlertTriangle, Package, ClipboardCheck, FileText, Upload, Eye, Edit, Truck, Calendar, User, Building2, Hash, TrendingUp, TrendingDown, Warehouse, MapPin, Printer, Download, History } from 'lucide-react'
 import { PurchaseOrderOptions, WarehouseOptions } from '@/components/ui/MasterOptions'
@@ -214,24 +216,24 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Package className="w-6 h-6" />
+            <Package className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Create Goods Receipt Note (GRN)</h2>
+              <h2 className="text-base font-semibold">Create Goods Receipt Note (GRN)</h2>
               <p className="text-sm opacity-90">{formData.grnNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Step Indicator */}
-        <div className="flex items-center justify-center gap-2 py-4 bg-gray-50 border-b">
+        <div className="flex items-center justify-center gap-2 py-3 bg-gray-50 border-b">
           <div className={`flex items-center gap-2 ${currentStep >= 1 ? 'text-green-600' : 'text-gray-400'}`}>
             <div className={`w-8 h-8 rounded-full flex items-center justify-center ${currentStep >= 1 ? 'bg-green-600 text-white' : 'bg-gray-300'}`}>1</div>
             <span className="font-medium">Receipt Details</span>
@@ -255,7 +257,7 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
                     <select
                       value={formData.poNumber}
                       onChange={(e) => setFormData({ ...formData, poNumber: e.target.value })}
-                      className={`flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                      className={`flex-1 px-3 py-2 border rounded-lg ${
                         errors.poNumber ? 'border-red-500' : 'border-gray-300'
                       }`}
                     >
@@ -272,7 +274,7 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
                     type="date"
                     value={formData.receiptDate}
                     onChange={(e) => setFormData({ ...formData, receiptDate: e.target.value })}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                    className={`w-full px-3 py-2 border rounded-lg ${
                       errors.receiptDate ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -285,7 +287,7 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
                     type="text"
                     value={formData.deliveryNote}
                     onChange={(e) => setFormData({ ...formData, deliveryNote: e.target.value })}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                    className={`w-full px-3 py-2 border rounded-lg ${
                       errors.deliveryNote ? 'border-red-500' : 'border-gray-300'
                     }`}
                     placeholder="DN-123456"
@@ -299,7 +301,7 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
                     type="text"
                     value={formData.vendorName}
                     readOnly
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50"
+                    className="h-8 w-full bg-gray-50 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -309,7 +311,7 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
                     type="text"
                     value={formData.vehicleNumber || ''}
                     onChange={(e) => setFormData({ ...formData, vehicleNumber: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="MH-01-AB-1234"
                   />
                 </div>
@@ -320,7 +322,7 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
                     type="text"
                     value={formData.driverName || ''}
                     onChange={(e) => setFormData({ ...formData, driverName: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="Driver name"
                   />
                 </div>
@@ -331,7 +333,7 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
                     type="text"
                     value={formData.receivedBy}
                     onChange={(e) => setFormData({ ...formData, receivedBy: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -363,72 +365,72 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
           {currentStep === 2 && (
             <div className="space-y-3">
               <div>
-                <h3 className="font-semibold text-gray-700 mb-3">Item-wise Inspection</h3>
+                <h3 className="font-semibold text-gray-700 mb-2">Item-wise Inspection</h3>
                 {errors.items && <p className="text-red-500 text-sm mb-2">{errors.items}</p>}
                 <div className="overflow-x-auto">
-                  <table className="w-full border-collapse border border-gray-300">
-                    <thead className="bg-gray-50">
+                  <table className="of-table">
+                    <thead>
                       <tr>
-                        <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Item</th>
-                        <th className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">Ordered</th>
-                        <th className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">Received</th>
-                        <th className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">Rejected</th>
-                        <th className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">Damaged</th>
-                        <th className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">Accepted</th>
-                        <th className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">Condition</th>
-                        <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Notes</th>
+                        <th className="border border-gray-300">Item</th>
+                        <th className="border border-gray-300 text-center">Ordered</th>
+                        <th className="border border-gray-300 text-center">Received</th>
+                        <th className="border border-gray-300 text-center">Rejected</th>
+                        <th className="border border-gray-300 text-center">Damaged</th>
+                        <th className="border border-gray-300 text-center">Accepted</th>
+                        <th className="border border-gray-300 text-center">Condition</th>
+                        <th className="border border-gray-300">Notes</th>
                       </tr>
                     </thead>
                     <tbody>
                       {(formData.items ?? []).map((item, index) => (
-                        <tr key={index} className="hover:bg-gray-50">
-                          <td className="border border-gray-300 px-3 py-2 text-sm">
+                        <tr key={index}>
+                          <td className="border border-gray-300">
                             <p className="font-semibold">{item.itemName}</p>
                             <p className="text-xs text-gray-500">{item.itemCode}</p>
                           </td>
-                          <td className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">
+                          <td className="border border-gray-300 text-center font-semibold">
                             {item.orderedQty} {item.uom}
                           </td>
-                          <td className="border border-gray-300 px-3 py-2">
+                          <td className="border border-gray-300">
                             <input
                               type="number"
                               value={item.receivedQty}
                               onChange={(e) => updateItemReceived(index, 'receivedQty', parseFloat(e.target.value) || 0)}
-                              className="w-20 px-2 py-1 border border-gray-300 rounded text-center focus:ring-2 focus:ring-green-500"
+                              className="h-8 w-20 text-center rounded border border-gray-300 px-2 text-sm"
                               min="0"
                               max={item.orderedQty}
                             />
                           </td>
-                          <td className="border border-gray-300 px-3 py-2">
+                          <td className="border border-gray-300">
                             <input
                               type="number"
                               value={item.rejectedQty}
                               onChange={(e) => updateItemReceived(index, 'rejectedQty', parseFloat(e.target.value) || 0)}
-                              className="w-20 px-2 py-1 border border-gray-300 rounded text-center focus:ring-2 focus:ring-red-500"
+                              className="h-8 w-20 text-center rounded border border-gray-300 px-2 text-sm"
                               min="0"
                               max={item.receivedQty}
                             />
                           </td>
-                          <td className="border border-gray-300 px-3 py-2">
+                          <td className="border border-gray-300">
                             <input
                               type="number"
                               value={item.damagedQty}
                               onChange={(e) => updateItemReceived(index, 'damagedQty', parseFloat(e.target.value) || 0)}
-                              className="w-20 px-2 py-1 border border-gray-300 rounded text-center focus:ring-2 focus:ring-yellow-500"
+                              className="h-8 w-20 text-center rounded border border-gray-300 px-2 text-sm"
                               min="0"
                               max={item.receivedQty - item.rejectedQty}
                             />
                           </td>
-                          <td className="border border-gray-300 px-3 py-2 text-center">
+                          <td className="border border-gray-300 text-center">
                             <span className={`font-semibold ${item.acceptedQty > 0 ? 'text-green-600' : 'text-gray-400'}`}>
                               {item.acceptedQty}
                             </span>
                           </td>
-                          <td className="border border-gray-300 px-3 py-2">
+                          <td className="border border-gray-300">
                             <select
                               value={item.condition}
                               onChange={(e) => updateItemReceived(index, 'condition', e.target.value)}
-                              className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-green-500"
+                              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                             >
                               <option value="good">Good</option>
                               <option value="damaged">Damaged</option>
@@ -436,12 +438,12 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
                               <option value="partial">Partial</option>
                             </select>
                           </td>
-                          <td className="border border-gray-300 px-3 py-2">
+                          <td className="border border-gray-300">
                             <input
                               type="text"
                               value={item.inspectionNotes}
                               onChange={(e) => updateItemReceived(index, 'inspectionNotes', e.target.value)}
-                              className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-green-500"
+                              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                               placeholder="Notes..."
                             />
                           </td>
@@ -450,14 +452,14 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
                     </tbody>
                     <tfoot className="bg-gray-100 font-semibold">
                       <tr>
-                        <td className="border border-gray-300 px-3 py-2 text-right">Totals:</td>
-                        <td className="border border-gray-300 px-3 py-2 text-center">{formData.totalOrderedQty}</td>
-                        <td className="border border-gray-300 px-3 py-2 text-center text-blue-600">{formData.totalReceivedQty}</td>
-                        <td className="border border-gray-300 px-3 py-2 text-center text-red-600">{formData.totalRejectedQty}</td>
-                        <td className="border border-gray-300 px-3 py-2 text-center text-yellow-600">
+                        <td className="border border-gray-300 text-right">Totals:</td>
+                        <td className="border border-gray-300 text-center">{formData.totalOrderedQty}</td>
+                        <td className="border border-gray-300 text-center text-blue-600">{formData.totalReceivedQty}</td>
+                        <td className="border border-gray-300 text-center text-red-600">{formData.totalRejectedQty}</td>
+                        <td className="border border-gray-300 text-center text-yellow-600">
                           {(formData.items ?? []).reduce((sum, item) => sum + (Number(item.damagedQty) || 0), 0)}
                         </td>
-                        <td className="border border-gray-300 px-3 py-2 text-center text-green-600">{formData.totalAcceptedQty}</td>
+                        <td className="border border-gray-300 text-center text-green-600">{formData.totalAcceptedQty}</td>
                         <td colSpan={2} className="border border-gray-300"></td>
                       </tr>
                     </tfoot>
@@ -466,24 +468,24 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
               </div>
 
               {/* Summary */}
-              <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                <h4 className="font-semibold text-green-900 mb-3">Receipt Summary</h4>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <h4 className="font-semibold text-gray-600 mb-2">Receipt Summary</h4>
                 <div className="grid grid-cols-4 gap-2 text-sm">
                   <div>
-                    <p className="text-green-700">Total Ordered:</p>
-                    <p className="text-2xl font-bold text-green-900">{formData.totalOrderedQty}</p>
+                    <p className="text-gray-600">Total Ordered:</p>
+                    <p className="text-xl font-semibold text-gray-900">{formData.totalOrderedQty}</p>
                   </div>
                   <div>
-                    <p className="text-green-700">Total Received:</p>
-                    <p className="text-2xl font-bold text-blue-900">{formData.totalReceivedQty}</p>
+                    <p className="text-gray-600">Total Received:</p>
+                    <p className="text-xl font-semibold text-gray-900">{formData.totalReceivedQty}</p>
                   </div>
                   <div>
-                    <p className="text-green-700">Total Accepted:</p>
-                    <p className="text-2xl font-bold text-green-900">{formData.totalAcceptedQty}</p>
+                    <p className="text-gray-600">Total Accepted:</p>
+                    <p className="text-xl font-semibold text-gray-900">{formData.totalAcceptedQty}</p>
                   </div>
                   <div>
-                    <p className="text-green-700">Invoice Value:</p>
-                    <p className="text-2xl font-bold text-green-900">₹{(formData.invoiceValue ?? 0).toLocaleString()}</p>
+                    <p className="text-gray-600">Invoice Value:</p>
+                    <p className="text-xl font-semibold text-gray-900">₹{(formData.invoiceValue ?? 0).toLocaleString()}</p>
                   </div>
                 </div>
               </div>
@@ -495,7 +497,7 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
                   value={formData.discrepancyNotes || ''}
                   onChange={(e) => setFormData({ ...formData, discrepancyNotes: e.target.value })}
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Note any discrepancies, damages, or issues..."
                 />
               </div>
@@ -505,36 +507,34 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
+          </Button>
           <div className="flex gap-3">
             {currentStep > 1 && (
-              <button
+              <Button
+                variant="outline"
                 onClick={handlePrevious}
-                className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
               >
                 Previous
-              </button>
+              </Button>
             )}
             {currentStep < 2 ? (
-              <button
+              <Button
                 onClick={handleNext}
-                className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all"
               >
                 Next
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button
                 onClick={handleSubmit}
-                className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
               >
-                <CheckCircle className="w-4 h-4" />
+                <CheckCircle />
                 Create GRN
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -608,20 +608,20 @@ export const QualityInspectionModal: React.FC<QualityInspectionModalProps> = ({
   if (!isOpen || !grn) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <ClipboardCheck className="w-6 h-6" />
+            <ClipboardCheck className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Quality Inspection</h2>
+              <h2 className="text-base font-semibold">Quality Inspection</h2>
               <p className="text-sm opacity-90">{grn.grnNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -633,7 +633,7 @@ export const QualityInspectionModal: React.FC<QualityInspectionModalProps> = ({
               <select
                 value={formData.inspectionType}
                 onChange={(e) => setFormData({ ...formData, inspectionType: e.target.value as any })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="visual">Visual Inspection</option>
                 <option value="dimensional">Dimensional Check</option>
@@ -648,7 +648,7 @@ export const QualityInspectionModal: React.FC<QualityInspectionModalProps> = ({
               <select
                 value={formData.samplingMethod}
                 onChange={(e) => setFormData({ ...formData, samplingMethod: e.target.value as any })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="random">Random Sampling</option>
                 <option value="batch">Batch Sampling</option>
@@ -663,7 +663,7 @@ export const QualityInspectionModal: React.FC<QualityInspectionModalProps> = ({
                 type="number"
                 value={formData.sampleSize}
                 onChange={(e) => setFormData({ ...formData, sampleSize: parseInt(e.target.value) || 0 })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 min="0"
               />
             </div>
@@ -674,14 +674,14 @@ export const QualityInspectionModal: React.FC<QualityInspectionModalProps> = ({
                 type="date"
                 value={formData.inspectionDate}
                 onChange={(e) => setFormData({ ...formData, inspectionDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
 
           {/* Item-wise Quality Check */}
           <div>
-            <h3 className="font-semibold text-gray-700 mb-3">Item-wise Quality Assessment</h3>
+            <h3 className="font-semibold text-gray-700 mb-2">Item-wise Quality Assessment</h3>
             <div className="space-y-2">
               {(grn.items ?? []).map((grnItem, index) => {
                 const qcItem = formData.items[index]
@@ -716,7 +716,7 @@ export const QualityInspectionModal: React.FC<QualityInspectionModalProps> = ({
                             type="checkbox"
                             checked={qcItem.certificatesVerified}
                             onChange={(e) => updateItemQC(index, 'certificatesVerified', e.target.checked)}
-                            className="text-purple-500 focus:ring-purple-500 rounded"
+                            className="text-purple-500 rounded"
                           />
                           <span>Certificates Verified</span>
                         </label>
@@ -728,7 +728,7 @@ export const QualityInspectionModal: React.FC<QualityInspectionModalProps> = ({
                           type="text"
                           value={qcItem.remarks}
                           onChange={(e) => updateItemQC(index, 'remarks', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="QC remarks..."
                         />
                       </div>
@@ -741,14 +741,14 @@ export const QualityInspectionModal: React.FC<QualityInspectionModalProps> = ({
 
           {/* Overall Assessment */}
           <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
-            <h3 className="font-semibold text-purple-900 mb-3">Overall Assessment</h3>
+            <h3 className="font-semibold text-purple-900 mb-2">Overall Assessment</h3>
             <div className="grid grid-cols-2 gap-2 mb-2">
               <div>
                 <label className="block text-sm font-medium text-purple-700 mb-2">Overall Result</label>
                 <select
                   value={formData.overallResult}
                   onChange={(e) => setFormData({ ...formData, overallResult: e.target.value as any })}
-                  className="w-full px-3 py-2 border border-purple-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="passed">Passed</option>
                   <option value="failed">Failed</option>
@@ -761,7 +761,7 @@ export const QualityInspectionModal: React.FC<QualityInspectionModalProps> = ({
                 <select
                   value={formData.nextAction}
                   onChange={(e) => setFormData({ ...formData, nextAction: e.target.value as any })}
-                  className="w-full px-3 py-2 border border-purple-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="accept">Accept All</option>
                   <option value="reject">Reject All</option>
@@ -777,7 +777,7 @@ export const QualityInspectionModal: React.FC<QualityInspectionModalProps> = ({
                 value={formData.recommendations}
                 onChange={(e) => setFormData({ ...formData, recommendations: e.target.value })}
                 rows={4}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.recommendations ? 'border-red-500' : 'border-purple-300'
                 }`}
                 placeholder="Enter quality inspection recommendations and findings..."
@@ -789,19 +789,18 @@ export const QualityInspectionModal: React.FC<QualityInspectionModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
           >
-            <CheckCircle className="w-4 h-4" />
+            <CheckCircle />
             Submit Inspection
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -845,35 +844,35 @@ export const AcceptRejectGRNModal: React.FC<AcceptRejectGRNModalProps> = ({
   if (!isOpen || !grn) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl">
         {/* Header */}
         <div className={`px-3 py-2 flex justify-between items-center rounded-t-lg ${
-          action === 'accept' ? 'bg-gradient-to-r from-green-500 to-emerald-500' : 'bg-gradient-to-r from-red-500 to-rose-500'
+          action === 'accept' ? 'bg-green-600' : 'bg-red-600'
         } text-white`}>
           <div className="flex items-center gap-3">
-            {action === 'accept' ? <CheckCircle className="w-6 h-6" /> : <XCircle className="w-6 h-6" />}
+            {action === 'accept' ? <CheckCircle className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
             <div>
-              <h2 className="text-xl font-bold">{action === 'accept' ? 'Accept' : 'Reject'} GRN</h2>
+              <h2 className="text-base font-semibold">{action === 'accept' ? 'Accept' : 'Reject'} GRN</h2>
               <p className="text-sm opacity-90">{grn.grnNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           {/* Warning/Confirmation Message */}
           <div className={`border-l-4 p-3 rounded ${
             action === 'accept' ? 'bg-green-50 border-green-500' : 'bg-red-50 border-red-500'
           }`}>
             <div className="flex items-start gap-3">
               {action === 'accept' ? (
-                <CheckCircle className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
+                <CheckCircle className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
               ) : (
-                <AlertTriangle className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" />
+                <AlertTriangle className="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0" />
               )}
               <div>
                 <p className={`font-semibold ${action === 'accept' ? 'text-green-900' : 'text-red-900'}`}>
@@ -921,7 +920,7 @@ export const AcceptRejectGRNModal: React.FC<AcceptRejectGRNModalProps> = ({
               type="date"
               value={formData.actionDate}
               onChange={(e) => setFormData({ ...formData, actionDate: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -934,9 +933,9 @@ export const AcceptRejectGRNModal: React.FC<AcceptRejectGRNModalProps> = ({
               value={formData.reason}
               onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
               rows={4}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 ${
-                action === 'accept' ? 'focus:ring-green-500' : 'focus:ring-red-500'
-              } focus:border-transparent ${errors.reason ? 'border-red-500' : 'border-gray-300'}`}
+              className={`w-full px-3 py-2 border rounded-lg ${
+                action === 'accept' ? '' : ''
+              }  ${errors.reason ? 'border-red-500' : 'border-gray-300'}`}
               placeholder={action === 'accept' ? 'Optional comments...' : 'Provide detailed reason for rejection...'}
             />
             {errors.reason && <p className="text-red-500 text-xs mt-1">{errors.reason}</p>}
@@ -949,7 +948,7 @@ export const AcceptRejectGRNModal: React.FC<AcceptRejectGRNModalProps> = ({
                 type="checkbox"
                 checked={formData.notifyVendor}
                 onChange={(e) => setFormData({ ...formData, notifyVendor: e.target.checked })}
-                className={`${action === 'accept' ? 'text-green-500 focus:ring-green-500' : 'text-red-500 focus:ring-red-500'} rounded`}
+                className={`${action === 'accept' ? 'text-green-500' : 'text-red-500'} rounded`}
               />
               <span className="text-sm text-gray-700">Notify vendor via email</span>
             </label>
@@ -960,7 +959,7 @@ export const AcceptRejectGRNModal: React.FC<AcceptRejectGRNModalProps> = ({
                   type="checkbox"
                   checked={formData.generateDebitNote}
                   onChange={(e) => setFormData({ ...formData, generateDebitNote: e.target.checked })}
-                  className="text-red-500 focus:ring-red-500 rounded"
+                  className="text-red-500 rounded"
                 />
                 <span className="text-sm text-gray-700">Generate debit note for rejected items</span>
               </label>
@@ -970,16 +969,16 @@ export const AcceptRejectGRNModal: React.FC<AcceptRejectGRNModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
+          </Button>
           <button
             onClick={handleSubmit}
-            className={`px-6 py-2 rounded-lg text-white hover:shadow-lg transition-all flex items-center gap-2 ${
-              action === 'accept' ? 'bg-gradient-to-r from-green-500 to-emerald-500' : 'bg-gradient-to-r from-red-500 to-rose-500'
+            className={`px-6 py-2 rounded-lg text-white flex items-center gap-2 ${
+              action === 'accept' ? 'bg-green-600' : 'bg-red-600'
             }`}
           >
             {action === 'accept' ? <CheckCircle className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
@@ -1065,20 +1064,20 @@ export const PostToInventoryModal: React.FC<PostToInventoryModalProps> = ({
   if (!isOpen || !grn) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Warehouse className="w-6 h-6" />
+            <Warehouse className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Post to Inventory</h2>
+              <h2 className="text-base font-semibold">Post to Inventory</h2>
               <p className="text-sm opacity-90">{grn.grnNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -1097,7 +1096,7 @@ export const PostToInventoryModal: React.FC<PostToInventoryModalProps> = ({
                     warehouseName: selectedOption.text
                   })
                 }}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.warehouse ? 'border-red-500' : 'border-gray-300'
                 }`}
               >
@@ -1113,69 +1112,69 @@ export const PostToInventoryModal: React.FC<PostToInventoryModalProps> = ({
                 type="date"
                 value={formData.postingDate}
                 onChange={(e) => setFormData({ ...formData, postingDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
 
           {/* Storage Locations */}
           <div>
-            <h3 className="font-semibold text-gray-700 mb-3">Storage Locations</h3>
+            <h3 className="font-semibold text-gray-700 mb-2">Storage Locations</h3>
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse border border-gray-300">
-                <thead className="bg-gray-50">
+              <table className="of-table">
+                <thead>
                   <tr>
-                    <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Item</th>
-                    <th className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">Quantity</th>
-                    <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Zone</th>
-                    <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Bin Location</th>
-                    <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Batch Number</th>
-                    <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Expiry Date</th>
+                    <th className="border border-gray-300">Item</th>
+                    <th className="border border-gray-300 text-center">Quantity</th>
+                    <th className="border border-gray-300">Zone</th>
+                    <th className="border border-gray-300">Bin Location</th>
+                    <th className="border border-gray-300">Batch Number</th>
+                    <th className="border border-gray-300">Expiry Date</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(grn.items ?? []).filter(item => item.acceptedQty > 0).map((item, index) => (
-                    <tr key={index} className="hover:bg-gray-50">
-                      <td className="border border-gray-300 px-3 py-2 text-sm">
+                    <tr key={index}>
+                      <td className="border border-gray-300">
                         <p className="font-semibold">{item.itemName}</p>
                         <p className="text-xs text-gray-500">{item.itemCode}</p>
                       </td>
-                      <td className="border border-gray-300 px-3 py-2 text-center font-semibold">
+                      <td className="border border-gray-300 text-center font-semibold">
                         {item.acceptedQty} {item.uom}
                       </td>
-                      <td className="border border-gray-300 px-3 py-2">
+                      <td className="border border-gray-300">
                         <input
                           type="text"
                           value={formData.storageLocations[index]?.zone || ''}
                           onChange={(e) => updateStorageLocation(index, 'zone', e.target.value)}
-                          className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Zone A"
                         />
                       </td>
-                      <td className="border border-gray-300 px-3 py-2">
+                      <td className="border border-gray-300">
                         <input
                           type="text"
                           value={formData.storageLocations[index]?.bin || ''}
                           onChange={(e) => updateStorageLocation(index, 'bin', e.target.value)}
-                          className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="A-01-05"
                         />
                       </td>
-                      <td className="border border-gray-300 px-3 py-2">
+                      <td className="border border-gray-300">
                         <input
                           type="text"
                           value={formData.batchNumbers[index]?.batchNumber || ''}
                           onChange={(e) => updateBatchNumber(index, 'batchNumber', e.target.value)}
-                          className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="BATCH-001"
                         />
                       </td>
-                      <td className="border border-gray-300 px-3 py-2">
+                      <td className="border border-gray-300">
                         <input
                           type="date"
                           value={formData.batchNumbers[index]?.expiryDate || ''}
                           onChange={(e) => updateBatchNumber(index, 'expiryDate', e.target.value)}
-                          className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                       </td>
                     </tr>
@@ -1187,14 +1186,14 @@ export const PostToInventoryModal: React.FC<PostToInventoryModalProps> = ({
 
           {/* Posting Options */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <h4 className="font-semibold text-blue-900 mb-3">Posting Options</h4>
+            <h4 className="font-semibold text-blue-900 mb-2">Posting Options</h4>
             <div className="space-y-2">
               <label className="flex items-center gap-3">
                 <input
                   type="checkbox"
                   checked={formData.updateInventory}
                   onChange={(e) => setFormData({ ...formData, updateInventory: e.target.checked })}
-                  className="text-blue-500 focus:ring-blue-500 rounded"
+                  className="text-blue-500 rounded"
                 />
                 <span className="text-sm text-blue-900">Update Inventory Balances</span>
               </label>
@@ -1203,7 +1202,7 @@ export const PostToInventoryModal: React.FC<PostToInventoryModalProps> = ({
                   type="checkbox"
                   checked={formData.updateAccounting}
                   onChange={(e) => setFormData({ ...formData, updateAccounting: e.target.checked })}
-                  className="text-blue-500 focus:ring-blue-500 rounded"
+                  className="text-blue-500 rounded"
                 />
                 <span className="text-sm text-blue-900">Update Accounting Entries</span>
               </label>
@@ -1212,7 +1211,7 @@ export const PostToInventoryModal: React.FC<PostToInventoryModalProps> = ({
                   type="checkbox"
                   checked={formData.generateStockEntry}
                   onChange={(e) => setFormData({ ...formData, generateStockEntry: e.target.checked })}
-                  className="text-blue-500 focus:ring-blue-500 rounded"
+                  className="text-blue-500 rounded"
                 />
                 <span className="text-sm text-blue-900">Generate Stock Entry Document</span>
               </label>
@@ -1226,7 +1225,7 @@ export const PostToInventoryModal: React.FC<PostToInventoryModalProps> = ({
               value={formData.remarks}
               onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Any additional notes for inventory posting..."
             />
           </div>
@@ -1234,19 +1233,18 @@ export const PostToInventoryModal: React.FC<PostToInventoryModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
           >
-            <Package className="w-4 h-4" />
+            <Package />
             Post to Inventory
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1297,54 +1295,54 @@ export const ViewGRNDetailsModal: React.FC<ViewGRNDetailsModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Eye className="w-6 h-6" />
+            <Eye className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">GRN Details</h2>
+              <h2 className="text-base font-semibold">GRN Details</h2>
               <p className="text-sm opacity-90">{grn.grnNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-3">
           {/* Status Badges */}
-          <div className="flex gap-3 mb-3">
-            <span className={`px-4 py-2 rounded-full text-sm font-semibold ${getStatusColor(grn.status)}`}>
+          <div className="flex gap-3 mb-2">
+            <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${getStatusColor(grn.status)}`}>
               {(grn.status ?? '').toUpperCase().replace('_', ' ')}
             </span>
-            <span className={`px-4 py-2 rounded-full text-sm font-semibold ${getQualityColor(grn.qualityStatus)}`}>
+            <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${getQualityColor(grn.qualityStatus)}`}>
               QC: {(grn.qualityStatus ?? '').toUpperCase()}
             </span>
           </div>
 
           {/* GRN Information */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-sm text-gray-600 mb-1">PO Number</p>
-              <p className="text-lg font-bold text-gray-900">{grn.poNumber}</p>
+              <p className="text-base font-semibold text-gray-900">{grn.poNumber}</p>
             </div>
 
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-sm text-gray-600 mb-1">Vendor</p>
-              <p className="text-lg font-bold text-gray-900">{grn.vendorName}</p>
+              <p className="text-base font-semibold text-gray-900">{grn.vendorName}</p>
             </div>
 
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-sm text-gray-600 mb-1">Receipt Date</p>
-              <p className="text-lg font-bold text-gray-900">{grn.receiptDate}</p>
+              <p className="text-base font-semibold text-gray-900">{grn.receiptDate}</p>
             </div>
           </div>
 
           {/* Additional Details */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
             <div>
               <p className="text-sm text-gray-600">Delivery Note</p>
               <p className="font-semibold text-gray-900">{grn.deliveryNote}</p>
@@ -1368,32 +1366,32 @@ export const ViewGRNDetailsModal: React.FC<ViewGRNDetailsModalProps> = ({
           </div>
 
           {/* Items Table */}
-          <div className="mb-3">
-            <h3 className="font-semibold text-gray-700 mb-3">Items</h3>
+          <div className="mb-2">
+            <h3 className="font-semibold text-gray-700 mb-2">Items</h3>
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse border border-gray-300">
-                <thead className="bg-gray-50">
+              <DataGrid emptyText={null}>
+                <thead>
                   <tr>
-                    <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Item</th>
-                    <th className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">Ordered</th>
-                    <th className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">Received</th>
-                    <th className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">Accepted</th>
-                    <th className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">Rejected</th>
-                    <th className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">Condition</th>
+                    <th className="border border-gray-300">Item</th>
+                    <th className="border border-gray-300 text-center">Ordered</th>
+                    <th className="border border-gray-300 text-center">Received</th>
+                    <th className="border border-gray-300 text-center">Accepted</th>
+                    <th className="border border-gray-300 text-center">Rejected</th>
+                    <th className="border border-gray-300 text-center">Condition</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(grn.items ?? []).map((item, index) => (
-                    <tr key={index} className="hover:bg-gray-50">
-                      <td className="border border-gray-300 px-3 py-2 text-sm">
+                    <tr key={index}>
+                      <td className="border border-gray-300">
                         <p className="font-semibold">{item.itemName}</p>
                         <p className="text-xs text-gray-500">{item.itemCode}</p>
                       </td>
-                      <td className="border border-gray-300 px-3 py-2 text-center">{item.orderedQty} {item.uom}</td>
-                      <td className="border border-gray-300 px-3 py-2 text-center text-blue-600 font-semibold">{item.receivedQty}</td>
-                      <td className="border border-gray-300 px-3 py-2 text-center text-green-600 font-semibold">{item.acceptedQty}</td>
-                      <td className="border border-gray-300 px-3 py-2 text-center text-red-600 font-semibold">{item.rejectedQty}</td>
-                      <td className="border border-gray-300 px-3 py-2 text-center">
+                      <td className="border border-gray-300 text-center">{item.orderedQty} {item.uom}</td>
+                      <td className="border border-gray-300 text-center text-blue-600 font-semibold">{item.receivedQty}</td>
+                      <td className="border border-gray-300 text-center text-green-600 font-semibold">{item.acceptedQty}</td>
+                      <td className="border border-gray-300 text-center text-red-600 font-semibold">{item.rejectedQty}</td>
+                      <td className="border border-gray-300 text-center">
                         <span className={`px-2 py-1 rounded text-xs font-medium ${
                           item.condition === 'good' ? 'bg-green-100 text-green-700' :
                           item.condition === 'damaged' ? 'bg-yellow-100 text-yellow-700' :
@@ -1405,7 +1403,7 @@ export const ViewGRNDetailsModal: React.FC<ViewGRNDetailsModalProps> = ({
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
 
@@ -1420,48 +1418,45 @@ export const ViewGRNDetailsModal: React.FC<ViewGRNDetailsModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Close
-          </button>
+          </Button>
           <div className="flex gap-3">
             {onInspect && grn.status === 'under_inspection' && (
-              <button
+              <Button
                 onClick={onInspect}
-                className="px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition-colors flex items-center gap-2"
               >
-                <ClipboardCheck className="w-4 h-4" />
+                <ClipboardCheck />
                 Inspect Quality
-              </button>
+              </Button>
             )}
             {onAccept && (grn.status === 'under_inspection' || grn.status === 'partially_accepted') && (
-              <button
+              <Button
                 onClick={onAccept}
-                className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors flex items-center gap-2"
               >
-                <CheckCircle className="w-4 h-4" />
+                <CheckCircle />
                 Accept
-              </button>
+              </Button>
             )}
             {onReject && grn.status === 'under_inspection' && (
-              <button
+              <Button
+                variant="destructive"
                 onClick={onReject}
-                className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors flex items-center gap-2"
               >
-                <XCircle className="w-4 h-4" />
+                <XCircle />
                 Reject
-              </button>
+              </Button>
             )}
             {onPostToInventory && grn.status === 'accepted' && (
-              <button
+              <Button
                 onClick={onPostToInventory}
-                className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors flex items-center gap-2"
               >
-                <Package className="w-4 h-4" />
+                <Package />
                 Post to Inventory
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -1536,20 +1531,20 @@ export const EditGRNModal: React.FC<EditGRNModalProps> = ({
   if (!isOpen || !grn) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Edit className="w-6 h-6" />
+            <Edit className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Edit GRN</h2>
+              <h2 className="text-base font-semibold">Edit GRN</h2>
               <p className="text-sm opacity-90">{grn.grnNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -1562,7 +1557,7 @@ export const EditGRNModal: React.FC<EditGRNModalProps> = ({
                 type="date"
                 value={formData.receiptDate}
                 onChange={(e) => setFormData({ ...formData, receiptDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -1572,7 +1567,7 @@ export const EditGRNModal: React.FC<EditGRNModalProps> = ({
                 type="text"
                 value={formData.deliveryNote}
                 onChange={(e) => setFormData({ ...formData, deliveryNote: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -1582,70 +1577,70 @@ export const EditGRNModal: React.FC<EditGRNModalProps> = ({
                 type="text"
                 value={formData.vehicleNumber || ''}
                 onChange={(e) => setFormData({ ...formData, vehicleNumber: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
 
           {/* Items Table */}
           <div>
-            <h3 className="font-semibold text-gray-700 mb-3">Update Item Details</h3>
+            <h3 className="font-semibold text-gray-700 mb-2">Update Item Details</h3>
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse border border-gray-300">
-                <thead className="bg-gray-50">
+              <table className="of-table">
+                <thead>
                   <tr>
-                    <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Item</th>
-                    <th className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">Ordered</th>
-                    <th className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">Received</th>
-                    <th className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">Rejected</th>
-                    <th className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">Damaged</th>
-                    <th className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">Accepted</th>
-                    <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Notes</th>
+                    <th className="border border-gray-300">Item</th>
+                    <th className="border border-gray-300 text-center">Ordered</th>
+                    <th className="border border-gray-300 text-center">Received</th>
+                    <th className="border border-gray-300 text-center">Rejected</th>
+                    <th className="border border-gray-300 text-center">Damaged</th>
+                    <th className="border border-gray-300 text-center">Accepted</th>
+                    <th className="border border-gray-300">Notes</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(formData.items ?? []).map((item, index) => (
-                    <tr key={index} className="hover:bg-gray-50">
-                      <td className="border border-gray-300 px-3 py-2 text-sm">
+                    <tr key={index}>
+                      <td className="border border-gray-300">
                         <p className="font-semibold">{item.itemName}</p>
                         <p className="text-xs text-gray-500">{item.itemCode}</p>
                       </td>
-                      <td className="border border-gray-300 px-3 py-2 text-center">
+                      <td className="border border-gray-300 text-center">
                         {item.orderedQty} {item.uom}
                       </td>
-                      <td className="border border-gray-300 px-3 py-2">
+                      <td className="border border-gray-300">
                         <input
                           type="number"
                           value={item.receivedQty}
                           onChange={(e) => updateItemReceived(index, 'receivedQty', parseFloat(e.target.value) || 0)}
-                          className="w-20 px-2 py-1 border border-gray-300 rounded text-center focus:ring-2 focus:ring-amber-500"
+                          className="h-8 w-20 text-center rounded border border-gray-300 px-2 text-sm"
                         />
                       </td>
-                      <td className="border border-gray-300 px-3 py-2">
+                      <td className="border border-gray-300">
                         <input
                           type="number"
                           value={item.rejectedQty}
                           onChange={(e) => updateItemReceived(index, 'rejectedQty', parseFloat(e.target.value) || 0)}
-                          className="w-20 px-2 py-1 border border-gray-300 rounded text-center focus:ring-2 focus:ring-red-500"
+                          className="h-8 w-20 text-center rounded border border-gray-300 px-2 text-sm"
                         />
                       </td>
-                      <td className="border border-gray-300 px-3 py-2">
+                      <td className="border border-gray-300">
                         <input
                           type="number"
                           value={item.damagedQty}
                           onChange={(e) => updateItemReceived(index, 'damagedQty', parseFloat(e.target.value) || 0)}
-                          className="w-20 px-2 py-1 border border-gray-300 rounded text-center focus:ring-2 focus:ring-yellow-500"
+                          className="h-8 w-20 text-center rounded border border-gray-300 px-2 text-sm"
                         />
                       </td>
-                      <td className="border border-gray-300 px-3 py-2 text-center">
+                      <td className="border border-gray-300 text-center">
                         <span className="font-semibold text-green-600">{item.acceptedQty}</span>
                       </td>
-                      <td className="border border-gray-300 px-3 py-2">
+                      <td className="border border-gray-300">
                         <input
                           type="text"
                           value={item.inspectionNotes}
                           onChange={(e) => updateItemReceived(index, 'inspectionNotes', e.target.value)}
-                          className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-amber-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                       </td>
                     </tr>
@@ -1662,7 +1657,7 @@ export const EditGRNModal: React.FC<EditGRNModalProps> = ({
               value={formData.discrepancyNotes || ''}
               onChange={(e) => setFormData({ ...formData, discrepancyNotes: e.target.value })}
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Update any discrepancy notes..."
             />
           </div>
@@ -1670,19 +1665,18 @@ export const EditGRNModal: React.FC<EditGRNModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
           >
-            <CheckCircle className="w-4 h-4" />
+            <CheckCircle />
             Update GRN
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1716,24 +1710,24 @@ export const PrintGRNModal: React.FC<PrintGRNModalProps> = ({
   if (!isOpen || !grn) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl">
         {/* Header */}
-        <div className="bg-gradient-to-r from-gray-700 to-gray-900 text-white px-3 py-2 flex justify-between items-center">
+        <div className="bg-gray-600 text-white px-3 py-2 flex justify-between items-center">
           <div className="flex items-center gap-3">
-            <Printer className="w-6 h-6" />
+            <Printer className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Print GRN</h2>
+              <h2 className="text-base font-semibold">Print GRN</h2>
               <p className="text-sm opacity-90">{grn.grnNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <p className="text-blue-900 font-medium">Print Options</p>
             <p className="text-sm text-blue-700 mt-1">Configure what to include in the printed document</p>
@@ -1745,7 +1739,7 @@ export const PrintGRNModal: React.FC<PrintGRNModalProps> = ({
                 type="checkbox"
                 checked={printOptions.includeQC}
                 onChange={(e) => setPrintOptions({ ...printOptions, includeQC: e.target.checked })}
-                className="text-gray-700 focus:ring-gray-500 rounded"
+                className="text-gray-700 rounded"
               />
               <span className="text-sm text-gray-900">Include Quality Check Details</span>
             </label>
@@ -1755,7 +1749,7 @@ export const PrintGRNModal: React.FC<PrintGRNModalProps> = ({
                 type="checkbox"
                 checked={printOptions.includeDiscrepancies}
                 onChange={(e) => setPrintOptions({ ...printOptions, includeDiscrepancies: e.target.checked })}
-                className="text-gray-700 focus:ring-gray-500 rounded"
+                className="text-gray-700 rounded"
               />
               <span className="text-sm text-gray-900">Include Discrepancy Notes</span>
             </label>
@@ -1765,7 +1759,7 @@ export const PrintGRNModal: React.FC<PrintGRNModalProps> = ({
                 type="checkbox"
                 checked={printOptions.includeSignatures}
                 onChange={(e) => setPrintOptions({ ...printOptions, includeSignatures: e.target.checked })}
-                className="text-gray-700 focus:ring-gray-500 rounded"
+                className="text-gray-700 rounded"
               />
               <span className="text-sm text-gray-900">Include Signature Section</span>
             </label>
@@ -1777,7 +1771,7 @@ export const PrintGRNModal: React.FC<PrintGRNModalProps> = ({
               type="number"
               value={printOptions.copies}
               onChange={(e) => setPrintOptions({ ...printOptions, copies: parseInt(e.target.value) || 1 })}
-              className="w-32 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent"
+              className="h-8 w-32 rounded border border-gray-300 px-2 text-sm"
               min="1"
               max="10"
             />
@@ -1809,19 +1803,19 @@ export const PrintGRNModal: React.FC<PrintGRNModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={handlePrint}
-            className="bg-gradient-to-r from-gray-700 to-gray-900 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
           >
-            <Printer className="w-4 h-4" />
+            <Printer />
             Print GRN
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1861,33 +1855,33 @@ export const ExportGRNsModal: React.FC<ExportGRNsModalProps> = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl">
         {/* Header */}
-        <div className="bg-gradient-to-r from-teal-500 to-cyan-500 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Download className="w-6 h-6" />
+            <Download className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Export GRNs</h2>
+              <h2 className="text-base font-semibold">Export GRNs</h2>
               <p className="text-sm opacity-90">
                 {selectedGRNs.length > 0 ? `${selectedGRNs.length} selected` : 'All GRNs'}
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           {/* Export Format */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Export Format</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 onClick={() => setFormData({ ...formData, format: 'excel' })}
-                className={`px-4 py-3 border-2 rounded-lg font-medium transition-all ${
+                className={`px-4 py-3 border-2 rounded-lg font-medium ${
                   formData.format === 'excel'
                     ? 'border-teal-500 bg-teal-50 text-teal-700'
                     : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'
@@ -1897,7 +1891,7 @@ export const ExportGRNsModal: React.FC<ExportGRNsModalProps> = ({
               </button>
               <button
                 onClick={() => setFormData({ ...formData, format: 'pdf' })}
-                className={`px-4 py-3 border-2 rounded-lg font-medium transition-all ${
+                className={`px-4 py-3 border-2 rounded-lg font-medium ${
                   formData.format === 'pdf'
                     ? 'border-teal-500 bg-teal-50 text-teal-700'
                     : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'
@@ -1907,7 +1901,7 @@ export const ExportGRNsModal: React.FC<ExportGRNsModalProps> = ({
               </button>
               <button
                 onClick={() => setFormData({ ...formData, format: 'csv' })}
-                className={`px-4 py-3 border-2 rounded-lg font-medium transition-all ${
+                className={`px-4 py-3 border-2 rounded-lg font-medium ${
                   formData.format === 'csv'
                     ? 'border-teal-500 bg-teal-50 text-teal-700'
                     : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'
@@ -1924,7 +1918,7 @@ export const ExportGRNsModal: React.FC<ExportGRNsModalProps> = ({
             <select
               value={formData.dateRange}
               onChange={(e) => setFormData({ ...formData, dateRange: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Time</option>
               <option value="today">Today</option>
@@ -1943,7 +1937,7 @@ export const ExportGRNsModal: React.FC<ExportGRNsModalProps> = ({
                   type="date"
                   value={formData.startDate}
                   onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -1952,7 +1946,7 @@ export const ExportGRNsModal: React.FC<ExportGRNsModalProps> = ({
                   type="date"
                   value={formData.endDate}
                   onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -1964,7 +1958,7 @@ export const ExportGRNsModal: React.FC<ExportGRNsModalProps> = ({
             <select
               value={formData.status}
               onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Statuses</option>
               <option value="draft">Draft</option>
@@ -1983,7 +1977,7 @@ export const ExportGRNsModal: React.FC<ExportGRNsModalProps> = ({
                   type="checkbox"
                   checked={formData.includeItems}
                   onChange={(e) => setFormData({ ...formData, includeItems: e.target.checked })}
-                  className="text-teal-500 focus:ring-teal-500 rounded"
+                  className="text-teal-500 rounded"
                 />
                 <span className="text-sm text-gray-900">Item Details</span>
               </label>
@@ -1992,7 +1986,7 @@ export const ExportGRNsModal: React.FC<ExportGRNsModalProps> = ({
                   type="checkbox"
                   checked={formData.includeQC}
                   onChange={(e) => setFormData({ ...formData, includeQC: e.target.checked })}
-                  className="text-teal-500 focus:ring-teal-500 rounded"
+                  className="text-teal-500 rounded"
                 />
                 <span className="text-sm text-gray-900">Quality Check Information</span>
               </label>
@@ -2001,7 +1995,7 @@ export const ExportGRNsModal: React.FC<ExportGRNsModalProps> = ({
                   type="checkbox"
                   checked={formData.includeDiscrepancies}
                   onChange={(e) => setFormData({ ...formData, includeDiscrepancies: e.target.checked })}
-                  className="text-teal-500 focus:ring-teal-500 rounded"
+                  className="text-teal-500 rounded"
                 />
                 <span className="text-sm text-gray-900">Discrepancy Notes</span>
               </label>
@@ -2011,19 +2005,18 @@ export const ExportGRNsModal: React.FC<ExportGRNsModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="bg-gradient-to-r from-teal-500 to-cyan-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             Export GRNs
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -2055,26 +2048,26 @@ export const GRNHistoryModal: React.FC<GRNHistoryModalProps> = ({
   if (!isOpen || !grn) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-slate-600 to-gray-700 text-white px-3 py-2 flex justify-between items-center">
+        <div className="bg-gray-600 text-white px-3 py-2 flex justify-between items-center">
           <div className="flex items-center gap-3">
-            <History className="w-6 h-6" />
+            <History className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">GRN History</h2>
+              <h2 className="text-base font-semibold">GRN History</h2>
               <p className="text-sm opacity-90">{grn.grnNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-3">
           {/* GRN Summary */}
-          <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 mb-3">
+          <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 mb-2">
             <div className="grid grid-cols-3 gap-2 text-sm">
               <div>
                 <p className="text-gray-600">PO Number:</p>
@@ -2094,9 +2087,9 @@ export const GRNHistoryModal: React.FC<GRNHistoryModalProps> = ({
           {/* Timeline */}
           <div className="space-y-2">
             <h3 className="font-semibold text-gray-700">Activity Timeline</h3>
-            <div className="relative border-l-2 border-gray-300 pl-6 space-y-3">
+            <div className="relative border-l-2 border-gray-300 pl-6 space-y-2">
               {history.length === 0 && (
-                <p className="text-sm text-gray-400 py-4">No activity history available</p>
+                <p className="text-sm text-gray-400 py-3">No activity history available</p>
               )}
               {history.map((entry, index) => (
                 <div key={index} className="relative">
@@ -2117,12 +2110,12 @@ export const GRNHistoryModal: React.FC<GRNHistoryModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-end">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>

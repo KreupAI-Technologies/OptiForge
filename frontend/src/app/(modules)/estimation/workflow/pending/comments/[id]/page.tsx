@@ -1,11 +1,12 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { costEstimateService } from '@/services/estimation-cost-estimate.service'
 import { estimationCommentService } from '@/services/estimation-comment.service'
-import { ArrowLeft, Send, User, Calendar, MessageSquare } from 'lucide-react'
+import { ArrowLeft, Send, User, Calendar } from 'lucide-react';
 import { currentActorName } from '@/lib/current-actor';
 
 const companyId = 'default-company-id'
@@ -141,7 +142,7 @@ export default function EstimateCommentsPage() {
   }
 
   return (
-    <div className="w-full h-full flex flex-col bg-gray-50">
+    <div className="w-full h-full flex flex-col">
       <div className="flex-none bg-white border-b border-gray-200 px-3 py-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -149,11 +150,11 @@ export default function EstimateCommentsPage() {
               onClick={handleBack}
               className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-4 h-4" />
               Back
             </button>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Comments & Discussion</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Comments & Discussion</h1>
               <p className="text-sm text-gray-500 mt-1">{estimateData.estimateNumber}</p>
             </div>
           </div>
@@ -170,28 +171,27 @@ export default function EstimateCommentsPage() {
             {/* Main Content - Comments Thread */}
             <div className="col-span-2 space-y-3">
               {/* Estimate Summary */}
-              <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-blue-600">Estimate Details</p>
-                    <p className="text-lg font-bold text-blue-900 mt-1">{estimateData.estimateNumber}</p>
+                    <p className="text-sm font-medium text-gray-600">Estimate Details</p>
+                    <p className="text-base font-semibold text-gray-600 mt-1">{estimateData.estimateNumber}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm text-blue-600">Estimated Value</p>
-                    <p className="text-xl font-bold text-blue-900">₹{(estimateData.estimatedValue ?? 0).toLocaleString()}</p>
+                    <p className="text-sm text-gray-600">Estimated Value</p>
+                    <p className="text-xl font-semibold text-gray-900">₹{(estimateData.estimatedValue ?? 0).toLocaleString()}</p>
                   </div>
                 </div>
               </div>
 
               {/* Comments List */}
               <div className="space-y-2">
-                <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                  <MessageSquare className="w-5 h-5 text-blue-600" />
+                <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
                   Discussion Thread ({comments.length})
                 </h2>
 
                 {comments.length === 0 && (
-                  <div className="rounded-lg border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
+                  <div className="rounded-lg border border-gray-200 bg-white p-3 text-center text-sm text-gray-500">
                     No comments yet. Be the first to add one.
                   </div>
                 )}
@@ -201,22 +201,22 @@ export default function EstimateCommentsPage() {
                     key={comment.id}
                     className={`rounded-lg border p-3 ${getCommentTypeColor(comment.type)}`}
                   >
-                    <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-start justify-between mb-2">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
-                          <User className="w-5 h-5 text-white" />
+                        <div className="flex-shrink-0 text-gray-400">
+                          <User className="h-4 w-4" />
                         </div>
                         <div>
                           <p className="font-semibold text-gray-900">{comment.author}</p>
                           <p className="text-xs text-gray-600">{comment.role}</p>
                         </div>
                       </div>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCommentTypeBadge(comment.type)}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getCommentTypeBadge(comment.type)}`}>
                         {(comment.type ?? '').charAt(0).toUpperCase() + (comment.type ?? '').slice(1)}
                       </span>
                     </div>
 
-                    <p className="text-sm text-gray-900 mb-3">{comment.message}</p>
+                    <p className="text-sm text-gray-900 mb-2">{comment.message}</p>
 
                     <div className="flex items-center gap-2 text-xs text-gray-600">
                       <Calendar className="w-3 h-3" />
@@ -228,7 +228,7 @@ export default function EstimateCommentsPage() {
 
               {/* Add Comment Form */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h3 className="text-base font-semibold text-gray-900 mb-2">Add Comment</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Add Comment</h3>
 
                 <div className="space-y-2">
                   <div>
@@ -240,19 +240,18 @@ export default function EstimateCommentsPage() {
                       onChange={(e) => setNewComment(e.target.value)}
                       rows={4}
                       placeholder="Type your comment, question, or feedback here..."
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
                   <div className="flex justify-end">
-                    <button
+                    <Button
                       onClick={handleAddComment}
                       disabled={posting}
-                      className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50"
                     >
-                      <Send className="w-4 h-4" />
+                      <Send />
                       {posting ? 'Posting...' : 'Post Comment'}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -261,22 +260,22 @@ export default function EstimateCommentsPage() {
             {/* Sidebar - Activity Summary */}
             <div className="col-span-1">
               <div className="bg-white rounded-lg border border-gray-200 p-3 sticky top-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Activity Summary</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Activity Summary</h3>
 
                 <div className="space-y-2">
                   <div>
                     <p className="text-sm text-gray-500 mb-1">Total Comments</p>
-                    <p className="text-2xl font-bold text-blue-600">{comments.length}</p>
+                    <p className="text-xl font-semibold text-blue-600">{comments.length}</p>
                   </div>
 
-                  <div className="pt-4 border-t border-gray-200">
+                  <div className="pt-3 border-t border-gray-200">
                     <p className="text-sm text-gray-500 mb-1">Status</p>
-                    <span className="inline-flex px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-sm font-medium">
+                    <span className="inline-flex px-1.5 py-0.5 bg-yellow-100 text-yellow-700 rounded text-xs font-medium">
                       {estimateData.status}
                     </span>
                   </div>
 
-                  <div className="pt-4 border-t border-gray-200">
+                  <div className="pt-3 border-t border-gray-200">
                     <p className="text-sm font-medium text-gray-900 mb-2">Comment Types</p>
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-sm">
@@ -306,13 +305,13 @@ export default function EstimateCommentsPage() {
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-gray-200">
+                  <div className="pt-3 border-t border-gray-200">
                     <p className="text-sm font-medium text-gray-900 mb-2">Participants</p>
                     <div className="space-y-2">
                       {Array.from(new Set(comments.map(c => c.author))).map((author) => (
                         <div key={author} className="flex items-center gap-2">
-                          <div className="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center">
-                            <User className="w-3 h-3 text-white" />
+                          <div className="flex-shrink-0 text-gray-400">
+                            <User className="h-4 w-4" />
                           </div>
                           <span className="text-sm text-gray-900">{author}</span>
                         </div>

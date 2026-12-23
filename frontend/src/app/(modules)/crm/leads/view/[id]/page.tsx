@@ -1,9 +1,30 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { stageState } from '@/lib/stage-progress';
 import { useRouter, useParams } from 'next/navigation';
-import { ArrowLeft, Edit, Mail, Phone, Building2, User, Calendar, TrendingUp, Globe, Clock, CheckCircle, MessageSquare, FileText, PhoneCall, Video, Activity, ArrowRight, Circle, Trash2, MoreVertical } from 'lucide-react';
+import {
+  ArrowLeft,
+  Edit,
+  Mail,
+  Phone,
+  User,
+  Calendar,
+  TrendingUp,
+  Globe,
+  Clock,
+  CheckCircle,
+  MessageSquare,
+  FileText,
+  PhoneCall,
+  Video,
+  Activity,
+  ArrowRight,
+  Circle,
+  Trash2,
+  MoreVertical,
+} from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
 import { useRecordActivity, useLinkedActivities, openMailTo } from '@/components/crm/use-record-activity';
@@ -221,40 +242,37 @@ export default function ViewLeadPage() {
   ];
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={() => router.push('/crm/leads')}
           className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" />
           <span className="font-medium">Back to Leads</span>
         </button>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           {/* Lead Header Info */}
-          <div className="flex items-start justify-between mb-3">
-            <div className="flex items-start space-x-4">
-              <div className="h-16 w-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center">
-                <User className="h-8 w-8 text-white" />
-              </div>
+          <div className="flex items-start justify-between mb-2">
+            <div className="flex items-start space-x-3">
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">{lead.name}</h1>
-                <p className="text-lg text-gray-600 mt-1">{lead.company}</p>
-                <div className="flex items-center space-x-4 mt-2">
-                  <span className={`px-3 py-1 text-sm font-semibold rounded-full ${statusColors[lead.status]}`}>
+                <h1 className="text-xl font-semibold text-gray-900">{lead.name}</h1>
+                <p className="text-base text-gray-600 mt-1">{lead.company}</p>
+                <div className="flex items-center space-x-3 mt-2">
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[lead.status]}`}>
                     {(lead.status ?? '').charAt(0).toUpperCase() + (lead.status ?? '').slice(1)}
                   </span>
                   <span className="text-sm text-gray-500">Assigned to: {lead.assignedTo}</span>
@@ -263,54 +281,51 @@ export default function ViewLeadPage() {
             </div>
 
             <div className="flex items-center space-x-2">
-              <button
+              <Button
                 onClick={() => router.push(`/crm/leads/edit/${leadId}`)}
-                className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
               >
-                <Edit className="h-4 w-4" />
+                <Edit />
                 <span>Edit</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSendEmail}
-                className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
-                <Mail className="h-4 w-4" />
+                <Mail />
                 <span>Email</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleConvert}
                 disabled={converting || lead.status === 'lost'}
-                className="flex items-center space-x-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors disabled:opacity-50"
               >
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight />
                 <span>{converting ? 'Converting…' : 'Convert to Opportunity'}</span>
-              </button>
+              </Button>
             </div>
           </div>
 
           {/* Quick Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-              <p className="text-xs font-medium text-blue-600 uppercase mb-1">Deal Value</p>
-              <p className="text-2xl font-bold text-blue-900">${(lead.value ?? 0).toLocaleString()}</p>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-xs font-medium text-gray-600 mb-1">Deal Value</p>
+              <p className="text-xl font-semibold text-gray-900">${(lead.value ?? 0).toLocaleString()}</p>
             </div>
-            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
-              <p className="text-xs font-medium text-purple-600 uppercase mb-1">Source</p>
-              <p className="text-lg font-semibold text-purple-900">{lead.source}</p>
+            <div className="bg-white rounded-lg p-3 border border-purple-200">
+              <p className="text-xs font-medium text-purple-600 mb-1">Source</p>
+              <p className="text-base font-semibold text-purple-900">{lead.source}</p>
             </div>
-            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-              <p className="text-xs font-medium text-green-600 uppercase mb-1">Last Contact</p>
-              <p className="text-lg font-semibold text-green-900">{lead.lastContact}</p>
+            <div className="bg-white rounded-lg p-3 border border-green-200">
+              <p className="text-xs font-medium text-green-600 mb-1">Last Contact</p>
+              <p className="text-base font-semibold text-green-900">{lead.lastContact}</p>
             </div>
-            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
-              <p className="text-xs font-medium text-orange-600 uppercase mb-1">Activities</p>
-              <p className="text-lg font-semibold text-orange-900">{activities.filter(a => a.leadId === leadId).length} Total</p>
+            <div className="bg-white rounded-lg p-3 border border-orange-200">
+              <p className="text-xs font-medium text-orange-600 mb-1">Activities</p>
+              <p className="text-base font-semibold text-orange-900">{activities.filter(a => a.leadId === leadId).length} Total</p>
             </div>
           </div>
 
           {/* Progress Tracker */}
-          <div className="bg-gradient-to-br from-gray-50 to-blue-50 rounded-lg p-3 border border-gray-200">
-            <h3 className="text-sm font-bold text-gray-700 uppercase mb-2">Lead Progress</h3>
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
+            <h3 className="text-sm font-semibold text-gray-700 mb-2">Lead Progress</h3>
             <div className="relative">
               <div className="flex items-center justify-between">
                 {getLeadStages(lead).map((stage, index) => {
@@ -321,7 +336,7 @@ export default function ViewLeadPage() {
                     <div key={stage.id} className="flex items-center flex-1">
                       <div className="flex flex-col items-center relative z-10">
                         {/* Stage Icon */}
-                        <div className={`h-12 w-12 rounded-full flex items-center justify-center border-2 transition-all ${
+                        <div className={`h-12 w-12 rounded-full flex items-center justify-center border-2 ${
                           stage.status === 'completed'
                             ? 'bg-green-500 border-green-600'
                             : stage.status === 'current'
@@ -364,9 +379,9 @@ export default function ViewLeadPage() {
       </div>
 
       {/* Tabs */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="border-b border-gray-200 bg-white rounded-t-lg">
-          <nav className="flex space-x-8 px-6">
+          <nav className="flex space-x-3 px-3">
             {tabs.map((tab) => {
               const TabIcon = tab.icon;
               return (
@@ -379,7 +394,7 @@ export default function ViewLeadPage() {
                       : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                   }`}
                 >
-                  <TabIcon className="h-5 w-5" />
+                  <TabIcon className="h-4 w-4" />
                   <span>{tab.name}</span>
                 </button>
               );
@@ -392,25 +407,24 @@ export default function ViewLeadPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         {/* Overview Tab */}
         {activeTab === 'overview' && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
             {/* Contact Information */}
             <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <Phone className="h-5 w-5 mr-2 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                 Contact Information
               </h3>
-              <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+              <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                 <div className="flex items-start space-x-3">
-                  <Mail className="h-5 w-5 text-gray-400 mt-0.5" />
+                  <Mail className="h-4 w-4 text-gray-400 mt-0.5" />
                   <div className="flex-1">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Email</p>
+                    <p className="text-xs font-medium text-gray-500">Email</p>
                     <a href={`mailto:${lead.email}`} className="text-sm text-blue-600 hover:underline break-all">{lead.email}</a>
                   </div>
                 </div>
                 <div className="flex items-start space-x-3">
-                  <Phone className="h-5 w-5 text-gray-400 mt-0.5" />
+                  <Phone className="h-4 w-4 text-gray-400 mt-0.5" />
                   <div className="flex-1">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Phone</p>
+                    <p className="text-xs font-medium text-gray-500">Phone</p>
                     <a href={`tel:${lead.phone}`} className="text-sm text-blue-600 hover:underline">{lead.phone}</a>
                   </div>
                 </div>
@@ -419,17 +433,16 @@ export default function ViewLeadPage() {
 
             {/* Company Information */}
             <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <Building2 className="h-5 w-5 mr-2 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                 Company Information
               </h3>
-              <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+              <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Company Name</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Company Name</p>
                   <p className="text-sm font-semibold text-gray-900">{lead.company}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Industry</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Industry</p>
                   <p className="text-sm text-gray-900">Manufacturing</p>
                 </div>
               </div>
@@ -437,17 +450,16 @@ export default function ViewLeadPage() {
 
             {/* Lead Details */}
             <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <TrendingUp className="h-5 w-5 mr-2 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                 Lead Details
               </h3>
-              <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+              <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Lead Source</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Lead Source</p>
                   <p className="text-sm font-semibold text-gray-900">{lead.source}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Assigned To</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Assigned To</p>
                   <p className="text-sm font-semibold text-gray-900">{lead.assignedTo}</p>
                 </div>
               </div>
@@ -455,17 +467,16 @@ export default function ViewLeadPage() {
 
             {/* Key Dates */}
             <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <Clock className="h-5 w-5 mr-2 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                 Key Dates
               </h3>
-              <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+              <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Created</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Created</p>
                   <p className="text-sm font-semibold text-gray-900">{lead.createdAt}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Last Contact</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Last Contact</p>
                   <p className="text-sm font-semibold text-gray-900">{lead.lastContact}</p>
                 </div>
               </div>
@@ -476,44 +487,48 @@ export default function ViewLeadPage() {
         {/* Activity Timeline Tab */}
         {activeTab === 'activity' && (
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xl font-bold text-gray-900">Activity Timeline</h3>
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-sm font-semibold text-gray-900">Activity Timeline</h3>
               <div className="flex flex-wrap gap-2">
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={handleLogCall}
-                  className="flex items-center space-x-1 px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors text-sm font-medium"
                 >
-                  <PhoneCall className="h-4 w-4" />
+                  <PhoneCall />
                   <span>Log Call</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={handleSendEmail}
-                  className="flex items-center space-x-1 px-3 py-1.5 bg-purple-50 text-purple-600 hover:bg-purple-100 rounded-lg transition-colors text-sm font-medium"
                 >
-                  <Mail className="h-4 w-4" />
+                  <Mail />
                   <span>Send Email</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={handleScheduleMeeting}
-                  className="flex items-center space-x-1 px-3 py-1.5 bg-green-50 text-green-600 hover:bg-green-100 rounded-lg transition-colors text-sm font-medium"
                 >
-                  <Calendar className="h-4 w-4" />
+                  <Calendar />
                   <span>Schedule Meeting</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={handleAddNote}
-                  className="flex items-center space-x-1 px-3 py-1.5 bg-yellow-50 text-yellow-600 hover:bg-yellow-100 rounded-lg transition-colors text-sm font-medium"
                 >
-                  <FileText className="h-4 w-4" />
+                  <FileText />
                   <span>Add Note</span>
-                </button>
+                </Button>
               </div>
             </div>
 
             {/* Activities List */}
             {activities.filter(a => a.leadId === leadId).length === 0 && (
-              <div className="text-center py-12 bg-gray-50 rounded-lg border border-gray-200">
-                <Activity className="h-12 w-12 text-gray-400 mx-auto mb-3" />
+              <div className="text-center py-6 bg-gray-50 rounded-lg border border-gray-200">
+                <Activity className="h-5 w-5 text-gray-400 mx-auto mb-3" />
                 <p className="text-gray-600">No activity recorded for this lead yet.</p>
               </div>
             )}
@@ -531,17 +546,17 @@ export default function ViewLeadPage() {
                         <div className="absolute left-5 top-12 bottom-0 w-0.5 bg-gray-300"></div>
                       )}
 
-                      <div className="flex items-start space-x-4">
+                      <div className="flex items-start space-x-3">
                         {/* Activity Icon */}
-                        <div className={`h-10 w-10 rounded-full flex items-center justify-center border-2 flex-shrink-0 ${activityColors[activity.type]}`}>
-                          <ActivityIcon className="h-5 w-5" />
+                        <div className="flex-shrink-0 text-gray-400">
+                          <ActivityIcon className="h-4 w-4" />
                         </div>
 
                         {/* Activity Content */}
-                        <div className="flex-1 bg-gray-50 rounded-lg p-3 border border-gray-200 hover:shadow-md transition-shadow">
+                        <div className="flex-1 bg-gray-50 rounded-lg p-3 border border-gray-200">
                           <div className="flex items-start justify-between mb-2">
                             <div>
-                              <h4 className="text-base font-bold text-gray-900">{activity.title}</h4>
+                              <h4 className="text-sm font-semibold text-gray-900">{activity.title}</h4>
                               <p className="text-sm text-gray-500 mt-1">
                                 by {activity.performedBy} • {activity.timestamp}
                               </p>
@@ -557,7 +572,7 @@ export default function ViewLeadPage() {
                             )}
                           </div>
 
-                          <p className="text-sm text-gray-700 mb-3">{activity.description}</p>
+                          <p className="text-sm text-gray-700 mb-2">{activity.description}</p>
 
                           {/* Activity Metadata */}
                           {activity.metadata && (
@@ -595,44 +610,44 @@ export default function ViewLeadPage() {
 
         {/* Full Details Tab */}
         {activeTab === 'details' && (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* All detailed sections */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2">Basic Information</h3>
-                <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Basic Information</h3>
+                <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Full Name</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Full Name</p>
                     <p className="text-sm font-semibold text-gray-900">{lead.name}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Job Title</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Job Title</p>
                     <p className="text-sm text-gray-900">VP of Operations</p>
                   </div>
                 </div>
               </div>
 
               <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2">Opportunity Details</h3>
-                <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Opportunity Details</h3>
+                <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Estimated Value</p>
-                    <p className="text-lg font-bold text-blue-900">${(lead.value ?? 0).toLocaleString()}</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Estimated Value</p>
+                    <p className="text-base font-semibold text-blue-900">${(lead.value ?? 0).toLocaleString()}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Win Probability</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Win Probability</p>
                     <p className="text-sm text-gray-900">60%</p>
                   </div>
                 </div>
               </div>
 
               <div className="md:col-span-2">
-                <h3 className="text-lg font-bold text-gray-900 mb-2">Product Interest</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Product Interest</h3>
                 <div className="bg-gray-50 rounded-lg p-3">
                   <div className="flex flex-wrap gap-2">
-                    <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">Modular Kitchen Solutions</span>
-                    <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">Kitchen Countertops</span>
-                    <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">Kitchen Cabinets & Storage</span>
+                    <span className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-medium">Modular Kitchen Solutions</span>
+                    <span className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-medium">Kitchen Countertops</span>
+                    <span className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-medium">Kitchen Cabinets & Storage</span>
                   </div>
                 </div>
               </div>

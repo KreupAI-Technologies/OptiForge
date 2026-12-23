@@ -1,27 +1,23 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useState } from 'react'
 import {
   X,
   CheckCircle,
   XCircle,
-  Eye,
   AlertTriangle,
-  Package,
   Calendar,
-  DollarSign,
   User,
   Clock,
-  FileText,
   TrendingUp,
   AlertCircle,
   Zap,
   Settings,
   MessageSquare,
   ShoppingCart,
-  Factory
-} from 'lucide-react'
+} from 'lucide-react';
 
 // Interfaces
 interface ApproveActionModalProps {
@@ -131,31 +127,28 @@ export function ApproveActionModal({ isOpen, onClose, onApprove, actionMessage }
   if (!isOpen || !actionMessage) return null
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden">
-        <div className="bg-gradient-to-r from-green-600 to-green-700 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-hidden">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="bg-white/20 p-2 rounded-lg">
-              <CheckCircle className="h-6 w-6 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Approve Action Message</h2>
-              <p className="text-sm text-green-100">Approve and schedule action implementation</p>
+              <h2 className="text-base font-semibold text-gray-900">Approve Action Message</h2>
+              <p className="text-sm text-gray-600">Approve and schedule action implementation</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]">
+        <div className="p-3 overflow-y-auto max-h-[calc(90vh-180px)]">
           {/* Action Message Summary */}
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 mb-3">
-            <h3 className="text-lg font-semibold text-green-900 mb-2">Action Message Details</h3>
+          <div className="bg-white border border-gray-200 rounded-lg p-3 mb-2">
+            <h3 className="text-sm font-semibold text-green-900 mb-2">Action Message Details</h3>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <p className="text-sm text-green-600 mb-1">Action Type</p>
-                <span className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium ${
+                <span className={`inline-flex items-center gap-2 px-1.5 py-0.5 rounded text-xs font-medium ${
                   actionMessage.type === 'Purchase Order' ? 'bg-blue-100 text-blue-700' :
                   actionMessage.type === 'Reschedule' ? 'bg-yellow-100 text-yellow-700' :
                   actionMessage.type === 'Cancel Order' ? 'bg-red-100 text-red-700' :
@@ -170,7 +163,7 @@ export function ApproveActionModal({ isOpen, onClose, onApprove, actionMessage }
               </div>
               <div>
                 <p className="text-sm text-green-600 mb-1">Priority</p>
-                <span className={`inline-flex px-3 py-1 rounded-full text-sm font-bold ${
+                <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-semibold ${
                   actionMessage.priority === 'Critical' ? 'bg-red-100 text-red-700' :
                   actionMessage.priority === 'High' ? 'bg-orange-100 text-orange-700' :
                   actionMessage.priority === 'Medium' ? 'bg-yellow-100 text-yellow-700' :
@@ -181,24 +174,24 @@ export function ApproveActionModal({ isOpen, onClose, onApprove, actionMessage }
               </div>
               <div>
                 <p className="text-sm text-green-600 mb-1">Material Code</p>
-                <p className="font-bold text-green-900">{actionMessage.materialCode}</p>
+                <p className="font-semibold text-green-900">{actionMessage.materialCode}</p>
               </div>
               <div>
                 <p className="text-sm text-green-600 mb-1">Material Name</p>
-                <p className="font-bold text-green-900">{actionMessage.materialName}</p>
+                <p className="font-semibold text-green-900">{actionMessage.materialName}</p>
               </div>
               <div>
                 <p className="text-sm text-green-600 mb-1">Quantity</p>
-                <p className="font-bold text-green-900">{(actionMessage.quantity ?? 0).toLocaleString()} {actionMessage.uom}</p>
+                <p className="font-semibold text-green-900">{(actionMessage.quantity ?? 0).toLocaleString()} {actionMessage.uom}</p>
               </div>
               <div>
                 <p className="text-sm text-green-600 mb-1">Suggested Date</p>
-                <p className="font-bold text-green-900">{actionMessage.suggestedDate}</p>
+                <p className="font-semibold text-green-900">{actionMessage.suggestedDate}</p>
               </div>
             </div>
 
             {/* Reason */}
-            <div className="mt-4 p-3 bg-white rounded-lg border border-green-200">
+            <div className="mt-3 p-3 bg-white rounded-lg border border-green-200">
               <p className="text-sm font-semibold text-green-700 mb-1">Reason</p>
               <p className="text-sm text-gray-700">{actionMessage.reason}</p>
             </div>
@@ -212,12 +205,12 @@ export function ApproveActionModal({ isOpen, onClose, onApprove, actionMessage }
                 Implementation Date <span className="text-red-500">*</span>
               </label>
               <div className="relative">
-                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <input
                   type="date"
                   value={formData.implementationDate}
                   onChange={(e) => setFormData({ ...formData, implementationDate: e.target.value })}
-                  className={`w-full pl-10 pr-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 ${
+                  className={`w-full pl-10 pr-3 py-2 border rounded-lg ${
                     errors.implementationDate ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
@@ -233,11 +226,11 @@ export function ApproveActionModal({ isOpen, onClose, onApprove, actionMessage }
                 Assigned To <span className="text-red-500">*</span>
               </label>
               <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <select
                   value={formData.assignedTo}
                   onChange={(e) => setFormData({ ...formData, assignedTo: e.target.value })}
-                  className={`w-full pl-10 pr-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 ${
+                  className={`w-full pl-10 pr-3 py-2 border rounded-lg ${
                     errors.assignedTo ? 'border-red-500' : 'border-gray-300'
                   }`}
                 >
@@ -260,12 +253,12 @@ export function ApproveActionModal({ isOpen, onClose, onApprove, actionMessage }
                 Approval Comments
               </label>
               <div className="relative">
-                <MessageSquare className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                <MessageSquare className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <textarea
                   value={formData.comments}
                   onChange={(e) => setFormData({ ...formData, comments: e.target.value })}
                   rows={4}
-                  className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="py-1.5 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                   placeholder="Add any additional notes or instructions..."
                 />
               </div>
@@ -277,11 +270,11 @@ export function ApproveActionModal({ isOpen, onClose, onApprove, actionMessage }
                 type="checkbox"
                 checked={formData.autoExecute}
                 onChange={(e) => setFormData({ ...formData, autoExecute: e.target.checked })}
-                className="w-5 h-5 text-green-600 rounded focus:ring-green-500"
+                className="w-5 h-5 text-green-600 rounded"
               />
               <div className="flex-1">
                 <div className="flex items-center gap-2">
-                  <Zap className="h-5 w-5 text-green-600" />
+                  <Zap className="h-4 w-4 text-green-600" />
                   <span className="text-sm font-medium text-gray-700">Auto-Execute Action</span>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">Automatically execute this action on the implementation date</p>
@@ -290,9 +283,9 @@ export function ApproveActionModal({ isOpen, onClose, onApprove, actionMessage }
           </div>
 
           {/* Info Box */}
-          <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-3">
+          <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
             <div className="flex items-start gap-2">
-              <AlertCircle className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="h-4 w-4 text-blue-600 flex-shrink-0 mt-0.5" />
               <div className="text-sm text-blue-800">
                 <p className="font-semibold mb-1">Before Approving</p>
                 <ul className="list-disc list-inside space-y-1 text-xs">
@@ -307,19 +300,18 @@ export function ApproveActionModal({ isOpen, onClose, onApprove, actionMessage }
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end gap-3 border-t border-gray-200">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2"
           >
-            <CheckCircle className="h-4 w-4" />
+            <CheckCircle />
             Approve Action
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -370,34 +362,31 @@ export function RejectActionModal({ isOpen, onClose, onReject, actionMessage }: 
   if (!isOpen || !actionMessage) return null
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden">
-        <div className="bg-gradient-to-r from-red-600 to-red-700 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-hidden">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="bg-white/20 p-2 rounded-lg">
-              <XCircle className="h-6 w-6 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Reject Action Message</h2>
-              <p className="text-sm text-red-100">Provide reason for rejecting this action</p>
+              <h2 className="text-base font-semibold text-gray-900">Reject Action Message</h2>
+              <p className="text-sm text-gray-600">Provide reason for rejecting this action</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]">
+        <div className="p-3 overflow-y-auto max-h-[calc(90vh-180px)]">
           {/* Action Message Summary */}
-          <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 mb-3">
+          <div className="bg-white border border-gray-200 rounded-lg p-3 mb-2">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-red-600 mb-1">Rejecting Action</p>
-                <p className="font-bold text-red-900 text-lg">{actionMessage.type}</p>
+                <p className="font-semibold text-red-900 text-base">{actionMessage.type}</p>
               </div>
               <div className="text-right">
                 <p className="text-sm text-red-600 mb-1">Material</p>
-                <p className="font-bold text-red-900">{actionMessage.materialCode}</p>
+                <p className="font-semibold text-red-900">{actionMessage.materialCode}</p>
                 <p className="text-sm text-red-700">{actionMessage.materialName}</p>
               </div>
             </div>
@@ -413,7 +402,7 @@ export function RejectActionModal({ isOpen, onClose, onReject, actionMessage }: 
               <select
                 value={formData.reason}
                 onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-                className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.reason ? 'border-red-500' : 'border-gray-300'
                 }`}
               >
@@ -441,7 +430,7 @@ export function RejectActionModal({ isOpen, onClose, onReject, actionMessage }: 
                 value={formData.detailedExplanation}
                 onChange={(e) => setFormData({ ...formData, detailedExplanation: e.target.value })}
                 rows={5}
-                className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.detailedExplanation ? 'border-red-500' : 'border-gray-300'
                 }`}
                 placeholder="Please provide a detailed explanation for why this action is being rejected. Include any relevant information that will help understand the decision..."
@@ -463,7 +452,7 @@ export function RejectActionModal({ isOpen, onClose, onReject, actionMessage }: 
                 value={formData.alternativeSuggestion}
                 onChange={(e) => setFormData({ ...formData, alternativeSuggestion: e.target.value })}
                 rows={4}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="If you have an alternative solution or suggestion, please describe it here..."
               />
               <p className="text-xs text-gray-500 mt-1">
@@ -473,9 +462,9 @@ export function RejectActionModal({ isOpen, onClose, onReject, actionMessage }: 
           </div>
 
           {/* Warning Box */}
-          <div className="mt-6 bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+          <div className="mt-3 bg-yellow-50 border border-yellow-200 rounded-lg p-3">
             <div className="flex items-start gap-2">
-              <AlertTriangle className="h-5 w-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+              <AlertTriangle className="h-4 w-4 text-yellow-600 flex-shrink-0 mt-0.5" />
               <div className="text-sm text-yellow-800">
                 <p className="font-semibold mb-1">Impact of Rejection</p>
                 <p className="text-xs">
@@ -488,19 +477,19 @@ export function RejectActionModal({ isOpen, onClose, onReject, actionMessage }: 
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end gap-3 border-t border-gray-200">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="destructive"
             onClick={handleSubmit}
-            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 flex items-center gap-2"
           >
-            <XCircle className="h-4 w-4" />
+            <XCircle />
             Reject Action
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -512,29 +501,26 @@ export function ViewActionDetailsModal({ isOpen, onClose, actionMessage }: ViewA
   if (!isOpen || !actionMessage) return null
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl  w-full max-h-[90vh] overflow-hidden">
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="bg-white/20 p-2 rounded-lg">
-              <Eye className="h-6 w-6 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Action Message Details</h2>
-              <p className="text-sm text-blue-100">{actionMessage.id}</p>
+              <h2 className="text-base font-semibold text-gray-900">Action Message Details</h2>
+              <p className="text-sm text-gray-600">{actionMessage.id}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]">
+        <div className="p-3 overflow-y-auto max-h-[calc(90vh-180px)]">
           {/* Summary Header */}
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 mb-3">
+          <div className="bg-white border border-gray-200 rounded-lg p-3 mb-2">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-3">
-                <span className={`px-4 py-2 rounded-lg text-sm font-bold ${
+                <span className={`px-4 py-2 rounded-lg text-sm font-semibold ${
                   actionMessage.type === 'Purchase Order' ? 'bg-blue-100 text-blue-700' :
                   actionMessage.type === 'Reschedule' ? 'bg-yellow-100 text-yellow-700' :
                   actionMessage.type === 'Cancel Order' ? 'bg-red-100 text-red-700' :
@@ -543,7 +529,7 @@ export function ViewActionDetailsModal({ isOpen, onClose, actionMessage }: ViewA
                 }`}>
                   {actionMessage.type}
                 </span>
-                <span className={`px-4 py-2 rounded-lg text-sm font-bold ${
+                <span className={`px-4 py-2 rounded-lg text-sm font-semibold ${
                   actionMessage.priority === 'Critical' ? 'bg-red-100 text-red-700' :
                   actionMessage.priority === 'High' ? 'bg-orange-100 text-orange-700' :
                   actionMessage.priority === 'Medium' ? 'bg-yellow-100 text-yellow-700' :
@@ -562,27 +548,26 @@ export function ViewActionDetailsModal({ isOpen, onClose, actionMessage }: ViewA
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               <div>
                 <p className="text-sm text-blue-600 mb-1">Material Code</p>
-                <p className="font-bold text-blue-900">{actionMessage.materialCode}</p>
+                <p className="font-semibold text-blue-900">{actionMessage.materialCode}</p>
               </div>
               <div>
                 <p className="text-sm text-blue-600 mb-1">Material Name</p>
-                <p className="font-bold text-blue-900">{actionMessage.materialName}</p>
+                <p className="font-semibold text-blue-900">{actionMessage.materialName}</p>
               </div>
               <div>
                 <p className="text-sm text-blue-600 mb-1">Quantity</p>
-                <p className="font-bold text-blue-900">{(actionMessage.quantity ?? 0).toLocaleString()} {actionMessage.uom}</p>
+                <p className="font-semibold text-blue-900">{(actionMessage.quantity ?? 0).toLocaleString()} {actionMessage.uom}</p>
               </div>
               <div>
                 <p className="text-sm text-blue-600 mb-1">UOM</p>
-                <p className="font-bold text-blue-900">{actionMessage.uom}</p>
+                <p className="font-semibold text-blue-900">{actionMessage.uom}</p>
               </div>
             </div>
           </div>
 
           {/* Material Information */}
-          <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Package className="h-5 w-5 text-blue-600" />
+          <div className="mb-2">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Material Information
             </h3>
             <div className="bg-gray-50 rounded-lg p-3 grid grid-cols-2 md:grid-cols-3 gap-2">
@@ -614,47 +599,45 @@ export function ViewActionDetailsModal({ isOpen, onClose, actionMessage }: ViewA
           </div>
 
           {/* Date Comparison */}
-          <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-blue-600" />
+          <div className="mb-2">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Timeline Comparison
             </h3>
             <div className="grid grid-cols-2 gap-2">
               {actionMessage.currentDate && (
-                <div className="bg-yellow-50 border-2 border-yellow-200 rounded-lg p-3">
-                  <p className="text-sm text-yellow-600 font-medium mb-1">Current Date</p>
-                  <p className="text-2xl font-bold text-yellow-900">{actionMessage.currentDate}</p>
-                  <p className="text-xs text-yellow-600 mt-1">Existing schedule</p>
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-sm text-gray-600 font-medium mb-1">Current Date</p>
+                  <p className="text-xl font-semibold text-gray-900">{actionMessage.currentDate}</p>
+                  <p className="text-xs text-gray-600 mt-1">Existing schedule</p>
                 </div>
               )}
-              <div className="bg-green-50 border-2 border-green-200 rounded-lg p-3">
-                <p className="text-sm text-green-600 font-medium mb-1">Suggested Date</p>
-                <p className="text-2xl font-bold text-green-900">{actionMessage.suggestedDate}</p>
-                <p className="text-xs text-green-600 mt-1">Recommended by MRP</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-sm text-gray-600 font-medium mb-1">Suggested Date</p>
+                <p className="text-xl font-semibold text-gray-900">{actionMessage.suggestedDate}</p>
+                <p className="text-xs text-gray-600 mt-1">Recommended by MRP</p>
               </div>
             </div>
           </div>
 
           {/* Cost Details */}
           {(actionMessage.unitCost || actionMessage.totalCost) && (
-            <div className="mb-3">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <DollarSign className="h-5 w-5 text-blue-600" />
+            <div className="mb-2">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Cost Details
               </h3>
               <div className="grid grid-cols-2 gap-2">
                 {actionMessage.unitCost && (
-                  <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                    <p className="text-sm text-blue-600 mb-1">Unit Cost</p>
-                    <p className="text-2xl font-bold text-blue-900">₹{(actionMessage.unitCost ?? 0).toLocaleString()}</p>
-                    <p className="text-xs text-blue-600">per {actionMessage.uom}</p>
+                  <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                    <p className="text-sm text-gray-600 mb-1">Unit Cost</p>
+                    <p className="text-xl font-semibold text-gray-900">₹{(actionMessage.unitCost ?? 0).toLocaleString()}</p>
+                    <p className="text-xs text-gray-600">per {actionMessage.uom}</p>
                   </div>
                 )}
                 {actionMessage.totalCost && (
-                  <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-                    <p className="text-sm text-green-600 mb-1">Total Cost</p>
-                    <p className="text-2xl font-bold text-green-900">₹{(actionMessage.totalCost ?? 0).toLocaleString()}</p>
-                    <p className="text-xs text-green-600">for {(actionMessage.quantity ?? 0).toLocaleString()} {actionMessage.uom}</p>
+                  <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                    <p className="text-sm text-gray-600 mb-1">Total Cost</p>
+                    <p className="text-xl font-semibold text-gray-900">₹{(actionMessage.totalCost ?? 0).toLocaleString()}</p>
+                    <p className="text-xs text-gray-600">for {(actionMessage.quantity ?? 0).toLocaleString()} {actionMessage.uom}</p>
                   </div>
                 )}
               </div>
@@ -662,15 +645,14 @@ export function ViewActionDetailsModal({ isOpen, onClose, actionMessage }: ViewA
           )}
 
           {/* Reason and Impact */}
-          <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <FileText className="h-5 w-5 text-blue-600" />
+          <div className="mb-2">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Reason and Impact Analysis
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
                 <div className="flex items-start gap-2">
-                  <AlertCircle className="h-5 w-5 text-orange-600 flex-shrink-0 mt-0.5" />
+                  <AlertCircle className="h-4 w-4 text-orange-600 flex-shrink-0 mt-0.5" />
                   <div>
                     <p className="text-sm font-semibold text-orange-700 mb-1">Reason</p>
                     <p className="text-sm text-gray-700">{actionMessage.reason}</p>
@@ -680,7 +662,7 @@ export function ViewActionDetailsModal({ isOpen, onClose, actionMessage }: ViewA
 
               <div className="bg-red-50 border border-red-200 rounded-lg p-3">
                 <div className="flex items-start gap-2">
-                  <TrendingUp className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
+                  <TrendingUp className="h-4 w-4 text-red-600 flex-shrink-0 mt-0.5" />
                   <div>
                     <p className="text-sm font-semibold text-red-700 mb-1">Impact</p>
                     <p className="text-sm text-gray-700">{actionMessage.impact}</p>
@@ -692,9 +674,8 @@ export function ViewActionDetailsModal({ isOpen, onClose, actionMessage }: ViewA
 
           {/* Affected Work Orders */}
           {actionMessage.affectedWorkOrders && (actionMessage.affectedWorkOrders ?? []).length > 0 && (
-            <div className="mb-3">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <Factory className="h-5 w-5 text-blue-600" />
+            <div className="mb-2">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Affected Work Orders
               </h3>
               <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
@@ -715,11 +696,10 @@ export function ViewActionDetailsModal({ isOpen, onClose, actionMessage }: ViewA
           {/* Action History */}
           {actionMessage.history && (actionMessage.history ?? []).length > 0 && (
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <Clock className="h-5 w-5 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Action History
               </h3>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {(actionMessage.history ?? []).map((historyItem) => (
                   <div key={historyItem.id} className="bg-gray-50 border border-gray-200 rounded-lg p-3">
                     <div className="flex items-start justify-between">
@@ -729,9 +709,9 @@ export function ViewActionDetailsModal({ isOpen, onClose, actionMessage }: ViewA
                           historyItem.status === 'rejected' ? 'bg-red-100' :
                           'bg-yellow-100'
                         }`}>
-                          {historyItem.status === 'approved' ? <CheckCircle className="h-5 w-5 text-green-600" /> :
-                           historyItem.status === 'rejected' ? <XCircle className="h-5 w-5 text-red-600" /> :
-                           <Clock className="h-5 w-5 text-yellow-600" />}
+                          {historyItem.status === 'approved' ? <CheckCircle className="h-4 w-4 text-green-600" /> :
+                           historyItem.status === 'rejected' ? <XCircle className="h-4 w-4 text-red-600" /> :
+                           <Clock className="h-4 w-4 text-yellow-600" />}
                         </div>
                         <div>
                           <p className="font-semibold text-gray-900">{historyItem.action}</p>
@@ -743,7 +723,7 @@ export function ViewActionDetailsModal({ isOpen, onClose, actionMessage }: ViewA
                           )}
                         </div>
                       </div>
-                      <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${
                         historyItem.status === 'approved' ? 'bg-green-100 text-green-700' :
                         historyItem.status === 'rejected' ? 'bg-red-100 text-red-700' :
                         'bg-yellow-100 text-yellow-700'
@@ -759,12 +739,12 @@ export function ViewActionDetailsModal({ isOpen, onClose, actionMessage }: ViewA
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end border-t border-gray-200">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>

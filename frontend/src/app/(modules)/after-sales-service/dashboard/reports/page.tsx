@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -36,15 +38,15 @@ import {
 import { apiErrorMessage } from '@/services/after-sales-knowledge.service';
 
 const ICONS: Record<ReportTemplateKey, React.ReactNode> = {
-  sla: <Clock className="w-6 h-6 text-blue-600" />,
-  revenue: <DollarSign className="w-6 h-6 text-green-600" />,
-  engineers: <Users className="w-6 h-6 text-purple-600" />,
-  contracts: <FileText className="w-6 h-6 text-orange-600" />,
-  satisfaction: <TrendingUp className="w-6 h-6 text-indigo-600" />,
-  trends: <TrendingUp className="w-6 h-6 text-teal-600" />,
-  billing: <FileSpreadsheet className="w-6 h-6 text-yellow-600" />,
-  warranty: <FileText className="w-6 h-6 text-red-600" />,
-  installations: <Clock className="w-6 h-6 text-cyan-600" />,
+  sla: <Clock className="w-4 h-4 text-blue-600" />,
+  revenue: <DollarSign className="w-4 h-4 text-green-600" />,
+  engineers: <Users className="w-4 h-4 text-purple-600" />,
+  contracts: <FileText className="w-4 h-4 text-orange-600" />,
+  satisfaction: <TrendingUp className="w-4 h-4 text-indigo-600" />,
+  trends: <TrendingUp className="w-4 h-4 text-teal-600" />,
+  billing: <FileSpreadsheet className="w-4 h-4 text-yellow-600" />,
+  warranty: <FileText className="w-4 h-4 text-red-600" />,
+  installations: <Clock className="w-4 h-4 text-cyan-600" />,
 };
 
 const FREQUENCIES: Array<{ value: ReportFrequency; label: string }> = [
@@ -319,10 +321,10 @@ export default function ReportsPage() {
   const formTemplate = form ? templateOf(form.template) : undefined;
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Reports Center</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Reports Center</h1>
           <p className="text-sm text-gray-500 mt-1">Generate, schedule, and manage after-sales service reports</p>
         </div>
         <div className="flex items-center gap-3">
@@ -330,7 +332,7 @@ export default function ReportsPage() {
             aria-label="Show"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-            className="px-3 py-2 border border-gray-300 rounded-md text-sm"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All saved reports</option>
             <option value="active">Active</option>
@@ -338,13 +340,12 @@ export default function ReportsPage() {
             <option value="scheduled">Scheduled</option>
             <option value="on_demand">On demand</option>
           </select>
-          <button
+          <Button
             onClick={() => setActiveTab('templates')}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             Generate New Report
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -354,7 +355,7 @@ export default function ReportsPage() {
             <span className="text-sm text-gray-600">Scheduled Reports</span>
             <Calendar className="w-4 h-4 text-blue-600" />
           </div>
-          <div className="text-2xl font-bold text-gray-900">{stats.scheduled}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.scheduled}</div>
           <div className="text-xs text-gray-500 mt-1">{stats.activeSchedules} active schedules</div>
         </div>
         <div className="bg-white p-3 rounded-lg border border-gray-200">
@@ -362,7 +363,7 @@ export default function ReportsPage() {
             <span className="text-sm text-gray-600">Run in Last 24h</span>
             <FileText className="w-4 h-4 text-green-600" />
           </div>
-          <div className="text-2xl font-bold text-gray-900">{stats.runToday}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.runToday}</div>
           <div className="text-xs text-gray-500 mt-1">of {reports.length} saved reports</div>
         </div>
         <div className="bg-white p-3 rounded-lg border border-gray-200">
@@ -370,7 +371,7 @@ export default function ReportsPage() {
             <span className="text-sm text-gray-600">Report Templates</span>
             <FileSpreadsheet className="w-4 h-4 text-purple-600" />
           </div>
-          <div className="text-2xl font-bold text-gray-900">{templates.length}</div>
+          <div className="text-xl font-semibold text-gray-900">{templates.length}</div>
           <div className="text-xs text-gray-500 mt-1">Available templates</div>
         </div>
         <div className="bg-white p-3 rounded-lg border border-gray-200">
@@ -378,7 +379,7 @@ export default function ReportsPage() {
             <span className="text-sm text-gray-600">Last Run Failed</span>
             <AlertCircle className="w-4 h-4 text-orange-600" />
           </div>
-          <div className="text-2xl font-bold text-gray-900">{stats.failing}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.failing}</div>
           <div className="text-xs text-gray-500 mt-1">Reports with a delivery error</div>
         </div>
       </div>
@@ -402,12 +403,12 @@ export default function ReportsPage() {
       </div>
 
       {loading && (
-        <div className="flex items-center justify-center py-16 text-gray-500">
-          <Loader2 className="w-6 h-6 animate-spin mr-2" /> Loading reports…
+        <div className="flex items-center justify-center py-6 text-gray-500">
+          <Loader2 className="w-4 h-4 animate-spin mr-2" /> Loading reports…
         </div>
       )}
       {loadError && !loading && (
-        <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg p-4 flex items-center justify-between">
+        <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg p-3 flex items-center justify-between">
           <span>{loadError}</span>
           <button onClick={load} className="text-sm font-medium underline">
             Try again
@@ -418,7 +419,7 @@ export default function ReportsPage() {
       {!loading && !loadError && activeTab === 'scheduled' && (
         <div className="space-y-2">
           {visible.length === 0 && (
-            <div className="bg-white border border-gray-200 rounded-lg p-8 text-center text-gray-600">
+            <div className="bg-white border border-gray-200 rounded-lg p-3 text-center text-gray-600">
               {reports.length === 0
                 ? 'No saved reports yet. Pick a template to generate a report or schedule one.'
                 : 'No saved reports match this filter.'}
@@ -432,23 +433,23 @@ export default function ReportsPage() {
             </div>
           )}
           {visible.map((report) => (
-            <div key={report.id} className="bg-white p-5 rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
+            <div key={report.id} className="bg-white p-3 rounded-lg border border-gray-200">
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-lg font-semibold text-gray-900">{report.name}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900">{report.name}</h3>
                     <span
-                      className={`px-2 py-1 rounded-full text-xs font-medium ${
+                      className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                         report.isActive ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'
                       }`}
                     >
                       {report.isActive ? 'Active' : 'Paused'}
                     </span>
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${FREQUENCY_COLORS[report.frequency]}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${FREQUENCY_COLORS[report.frequency]}`}>
                       {freqLabel(report.frequency)}
                     </span>
                   </div>
-                  {report.description && <p className="text-sm text-gray-600 mb-3">{report.description}</p>}
+                  {report.description && <p className="text-sm text-gray-600 mb-2">{report.description}</p>}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
                     <div>
                       <span className="text-gray-500">Template:</span>
@@ -490,62 +491,67 @@ export default function ReportsPage() {
                   )}
                 </div>
                 <div className="flex items-center gap-2 ml-4">
-                  <button
+                  <Button
+                    variant="ghost"
                     title="Run now and email recipients"
                     aria-label="Run now"
                     disabled={busy !== null}
                     onClick={() => runNow(report)}
-                    className="p-2 text-gray-600 hover:bg-gray-100 rounded-md transition-colors disabled:opacity-50"
                   >
                     {busy === `run-${report.id}` ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     title="Preview"
                     aria-label="Preview"
                     onClick={() => {
                       const p = periodFor(report);
                       runPreview(report.name, () => AfterSalesAnalyticsService.preview(report.template, p.from, p.to));
                     }}
-                    className="p-2 text-gray-600 hover:bg-gray-100 rounded-md transition-colors"
                   >
-                    <Eye className="w-4 h-4" />
-                  </button>
-                  <button
+                    <Eye />
+                  </Button>
+                  <Button
+                    variant="ghost"
                     title={`Download ${(report.format ?? '').toUpperCase()}`}
                     aria-label="Download"
                     disabled={busy !== null}
                     onClick={() =>
                       act(`dl-${report.id}`, () => AfterSalesAnalyticsService.downloadReport(report.id, report.name), 'Download failed')
                     }
-                    className="p-2 text-gray-600 hover:bg-gray-100 rounded-md transition-colors disabled:opacity-50"
                   >
                     {busy === `dl-${report.id}` ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     title="Settings"
                     aria-label="Settings"
                     onClick={() => openEdit(report)}
-                    className="p-2 text-gray-600 hover:bg-gray-100 rounded-md transition-colors"
                   >
-                    <Settings className="w-4 h-4" />
-                  </button>
-                  <button
+                    <Settings />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     title="Duplicate"
                     aria-label="Duplicate"
                     disabled={busy !== null}
                     onClick={() => duplicate(report)}
-                    className="p-2 text-gray-600 hover:bg-gray-100 rounded-md transition-colors disabled:opacity-50"
                   >
-                    <Copy className="w-4 h-4" />
-                  </button>
-                  <button
+                    <Copy />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     title="Delete"
                     aria-label="Delete"
                     onClick={() => setConfirmDelete(report)}
-                    className="p-2 text-red-600 hover:bg-red-50 rounded-md transition-colors"
+                    className="text-red-700"
                   >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                    <Trash2 />
+                  </Button>
                 </div>
               </div>
             </div>
@@ -554,18 +560,18 @@ export default function ReportsPage() {
       )}
 
       {!loading && !loadError && activeTab === 'templates' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
           {templates.map((template) => (
             <div
               key={template.key}
-              className="bg-white p-3 rounded-lg border border-gray-200 hover:shadow-lg transition-all hover:border-blue-300 cursor-pointer"
+              className="bg-white p-3 rounded-lg border border-gray-200 hover:border-blue-300 cursor-pointer"
               onClick={() => openTemplate(template)}
             >
               <div className="flex items-start justify-between mb-2">
                 <div className="bg-gray-50 p-3 rounded-lg">{ICONS[template.key]}</div>
-                <span className="text-xs px-2 py-1 bg-blue-50 text-blue-700 rounded-full">{template.category}</span>
+                <span className="text-xs px-1.5 py-0.5 bg-blue-50 text-blue-700 rounded">{template.category}</span>
               </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">{template.name}</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">{template.name}</h3>
               <p className="text-sm text-gray-600 mb-2">{template.description}</p>
               <div className="flex flex-wrap gap-1 mb-2">
                 {(template.dataPoints ?? []).map((point) => (
@@ -574,17 +580,17 @@ export default function ReportsPage() {
                   </span>
                 ))}
               </div>
-              <div className="flex items-center justify-end pt-4 border-t border-gray-200">
-                <button
+              <div className="flex items-center justify-end pt-3 border-t border-gray-200">
+                <Button
+                  size="sm"
                   onClick={(e) => {
                     e.stopPropagation();
                     openTemplate(template);
                   }}
-                  className="flex items-center gap-2 px-3 py-1.5 bg-blue-600 text-white rounded-md text-xs font-medium hover:bg-blue-700"
                 >
-                  <Play className="w-3 h-3" />
+                  <Play />
                   Generate
-                </button>
+                </Button>
               </div>
             </div>
           ))}
@@ -612,7 +618,7 @@ export default function ReportsPage() {
                       type="date"
                       value={form.from}
                       onChange={(e) => setForm({ ...form, from: e.target.value })}
-                      className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md text-sm text-gray-900"
+                      className="h-8 mt-1 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
                     />
                   </label>
                   <label className="text-xs text-gray-500">
@@ -621,7 +627,7 @@ export default function ReportsPage() {
                       type="date"
                       value={form.to}
                       onChange={(e) => setForm({ ...form, to: e.target.value })}
-                      className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md text-sm text-gray-900"
+                      className="h-8 mt-1 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
                     />
                   </label>
                 </div>
@@ -662,7 +668,7 @@ export default function ReportsPage() {
                     value={form.name}
                     maxLength={200}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md text-sm text-gray-900"
+                    className="h-8 mt-1 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
                   />
                 </label>
                 <label className="text-xs text-gray-500">
@@ -670,7 +676,7 @@ export default function ReportsPage() {
                   <select
                     value={form.frequency}
                     onChange={(e) => setForm({ ...form, frequency: e.target.value as ReportFrequency })}
-                    className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md text-sm text-gray-900"
+                    className="h-8 mt-1 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
                   >
                     {FREQUENCIES.map((f) => (
                       <option key={f.value} value={f.value}>
@@ -687,7 +693,7 @@ export default function ReportsPage() {
                     max={730}
                     value={form.periodDays}
                     onChange={(e) => setForm({ ...form, periodDays: Math.max(1, Math.min(730, Number(e.target.value) || 1)) })}
-                    className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md text-sm text-gray-900"
+                    className="h-8 mt-1 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
                   />
                 </label>
                 <label className="text-xs text-gray-500 col-span-2">
@@ -697,7 +703,7 @@ export default function ReportsPage() {
                     value={form.recipients}
                     onChange={(e) => setForm({ ...form, recipients: e.target.value })}
                     placeholder="ops@example.com, quality@example.com"
-                    className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md text-sm text-gray-900"
+                    className="py-1.5 mt-1 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
                   />
                 </label>
                 <label className="flex items-center gap-2 text-sm text-gray-700 col-span-2">
@@ -722,38 +728,36 @@ export default function ReportsPage() {
             )}
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-200">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setForm(null)}
-                className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
               >
                 Cancel
-              </button>
+              </Button>
               {!editingId && (
                 <>
-                  <button
+                  <Button
+                    variant="outline"
                     onClick={() => runPreview(form.name || 'Preview', () => AfterSalesAnalyticsService.preview(form.template, form.from, form.to))}
-                    className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
                   >
-                    <Eye className="w-4 h-4" /> Preview
-                  </button>
-                  <button
+                    <Eye /> Preview
+                  </Button>
+                  <Button
                     onClick={downloadNow}
                     disabled={busy !== null}
-                    className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
                   >
                     {busy === 'form-download' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
                     Generate Report
-                  </button>
+                  </Button>
                 </>
               )}
-              <button
+              <Button
                 onClick={saveReport}
                 disabled={busy !== null}
-                className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-md text-sm font-medium hover:bg-emerald-700 disabled:opacity-50"
               >
                 {busy === 'form-save' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                 {editingId ? 'Save changes' : 'Save report'}
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -767,12 +771,12 @@ export default function ReportsPage() {
         size="xl"
       >
         {preview?.loading && (
-          <div className="flex items-center justify-center py-10 text-gray-500">
-            <Loader2 className="w-5 h-5 animate-spin mr-2" /> Building report…
+          <div className="flex items-center justify-center py-6 text-gray-500">
+            <Loader2 className="w-4 h-4 animate-spin mr-2" /> Building report…
           </div>
         )}
         {preview?.data && (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {preview.data.summary && (
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                 {Object.entries(preview.data.summary).map(([k, v]) => (
@@ -784,11 +788,11 @@ export default function ReportsPage() {
               </div>
             )}
             {(preview.data.rows ?? []).length === 0 ? (
-              <p className="text-sm text-gray-500 text-center py-6">No records in this period.</p>
+              <p className="text-sm text-gray-500 text-center py-3">No records in this period.</p>
             ) : (
               <div className="overflow-auto max-h-[50vh] border border-gray-200 rounded">
-                <table className="w-full text-xs">
-                  <thead className="bg-gray-50 sticky top-0">
+                <DataGrid emptyText={null}>
+                  <thead className="sticky top-0">
                     <tr>
                       {(preview.data.columns ?? []).map((c) => (
                         <th key={c.key} className={`px-2 py-2 font-medium text-gray-600 ${c.numeric ? 'text-right' : 'text-left'}`}>
@@ -797,7 +801,7 @@ export default function ReportsPage() {
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody>
                     {preview.data.rows.slice(0, 200).map((row, i) => (
                       <tr key={i}>
                         {preview.data!.columns.map((c) => (
@@ -808,7 +812,7 @@ export default function ReportsPage() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             )}
             {(preview.data.rows ?? []).length > 200 && (
@@ -826,19 +830,19 @@ export default function ReportsPage() {
         size="sm"
       >
         <div className="flex justify-end gap-2">
-          <button
+          <Button
+            variant="outline"
             onClick={() => setConfirmDelete(null)}
-            className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="destructive"
             onClick={() => confirmDelete && remove(confirmDelete)}
             disabled={busy !== null}
-            className="px-4 py-2 bg-red-600 text-white rounded-md text-sm font-medium hover:bg-red-700 disabled:opacity-50"
           >
             Delete
-          </button>
+          </Button>
         </div>
       </ModalWrapper>
     </div>

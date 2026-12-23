@@ -401,15 +401,15 @@ export default function InstallationTrackingEnhancedPage() {
     const qualityProgress = (formData.qualityChecklist ?? []).filter(item => item.status === 'pass').length;
 
     return (
-        <div className="w-full py-2 space-y-3">
+        <div className="p-3 space-y-2">
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                     <Button variant="ghost" onClick={() => router.back()} className="p-0 hover:bg-transparent">
-                        <ArrowLeft className="w-6 h-6 text-gray-600" />
+                        <ArrowLeft className="w-4 h-4 text-gray-600" />
                     </Button>
                     <div>
-                        <h1 className="text-2xl font-bold text-gray-900">Create Installation Activity</h1>
+                        <h1 className="text-xl font-semibold text-gray-900">Create Installation Activity</h1>
                         <p className="text-sm text-gray-500">Phase 8: Installation & Handover - Track equipment installation</p>
                     </div>
                 </div>
@@ -436,7 +436,7 @@ export default function InstallationTrackingEnhancedPage() {
 
             {/* Step Indicator */}
             <Card>
-                <CardContent className="pt-6">
+                <CardContent className="pt-3">
                     <StepIndicator
                         steps={STEPS.map(s => ({ id: s.id, label: s.label, description: s.description }))}
                         currentStep={currentStep}
@@ -451,7 +451,7 @@ export default function InstallationTrackingEnhancedPage() {
                     <CardTitle className="flex items-center gap-2">
                         {(() => {
                             const Icon = STEPS[currentStep].icon;
-                            return <Icon className="h-5 w-5 text-blue-600" />;
+                            return <Icon className="h-4 w-4 text-blue-600" />;
                         })()}
                         {STEPS[currentStep].label}
                     </CardTitle>
@@ -553,9 +553,9 @@ export default function InstallationTrackingEnhancedPage() {
                             </div>
 
                             {formData.projectName && formData.equipmentItem && (
-                                <div className="p-4 bg-blue-50 rounded-lg">
+                                <div className="p-3 bg-blue-50 rounded-lg">
                                     <div className="flex items-center gap-2 text-blue-800">
-                                        <Package className="h-5 w-5" />
+                                        <Package className="h-4 w-4" />
                                         <span className="font-medium">Selected:</span>
                                         <span>{formData.equipmentItem}</span>
                                         <span className="text-blue-600">for</span>
@@ -641,9 +641,9 @@ export default function InstallationTrackingEnhancedPage() {
                             </div>
 
                             {formData.plannedStartDate && formData.plannedEndDate && (
-                                <div className="p-4 bg-amber-50 rounded-lg">
+                                <div className="p-3 bg-amber-50 rounded-lg">
                                     <div className="flex items-center gap-2 text-amber-800">
-                                        <Calendar className="h-5 w-5" />
+                                        <Calendar className="h-4 w-4" />
                                         <span className="font-medium">Schedule Summary:</span>
                                         <span>{formData.plannedStartDate} to {formData.plannedEndDate}</span>
                                         <span>({formData.estimatedDuration} {formData.durationUnit})</span>
@@ -701,8 +701,8 @@ export default function InstallationTrackingEnhancedPage() {
                                 )}
 
                                 {(formData.teamMembers ?? []).length === 0 ? (
-                                    <div className="text-center py-8 text-gray-500 border-2 border-dashed rounded-lg">
-                                        <Users className="h-12 w-12 mb-2 text-gray-300" />
+                                    <div className="text-center py-6 text-gray-500 border-2 border-dashed rounded-lg">
+                                        <Users className="h-5 w-5 mb-2 text-gray-300" />
                                         <p>No team members added yet</p>
                                         <Button onClick={addTeamMember} variant="link" className="mt-2">
                                             Click to add team members
@@ -711,7 +711,7 @@ export default function InstallationTrackingEnhancedPage() {
                                 ) : (
                                     <div className="space-y-3">
                                         {(formData.teamMembers ?? []).map((member, index) => (
-                                            <Card key={member.id} className="p-4">
+                                            <Card key={member.id} className="p-3">
                                                 <div className="flex items-center gap-2">
                                                     <div className="flex-shrink-0 w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-medium">
                                                         {index + 1}
@@ -767,9 +767,9 @@ export default function InstallationTrackingEnhancedPage() {
                                 )}
                             </div>
 
-                            <div className="p-4 bg-gray-50 rounded-lg">
+                            <div className="p-3 bg-gray-50 rounded-lg">
                                 <div className="flex items-center gap-2 text-gray-700">
-                                    <Users className="h-5 w-5" />
+                                    <Users className="h-4 w-4" />
                                     <span className="font-medium">Team Size:</span>
                                     <span>{(formData.teamMembers ?? []).length} members</span>
                                     {formData.supervisor && (
@@ -789,8 +789,8 @@ export default function InstallationTrackingEnhancedPage() {
                             {/* Safety Checklist */}
                             <div className="space-y-2">
                                 <div className="flex items-center justify-between">
-                                    <Label className="flex items-center gap-2 text-lg font-semibold">
-                                        <Shield className="h-5 w-5 text-orange-600" />
+                                    <Label className="flex items-center gap-2 text-base font-semibold">
+                                        <Shield className="h-4 w-4 text-orange-600" />
                                         Safety Checklist
                                         <span className="text-sm font-normal text-gray-500">
                                             ({safetyProgress}/{(formData.safetyChecklist ?? []).length} completed)
@@ -798,14 +798,14 @@ export default function InstallationTrackingEnhancedPage() {
                                     </Label>
                                     <div className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
                                         <div
-                                            className="h-full bg-orange-500 transition-all"
+                                            className="h-full bg-orange-500"
                                             style={{ width: `${(safetyProgress / (formData.safetyChecklist ?? []).length) * 100}%` }}
                                         />
                                     </div>
                                 </div>
 
                                 <Card>
-                                    <CardContent className="pt-4 space-y-3">
+                                    <CardContent className="pt-3 space-y-3">
                                         {(formData.safetyChecklist ?? []).map((item) => (
                                             <div key={item.id} className="flex items-center gap-2 py-2 border-b last:border-b-0">
                                                 <Checkbox
@@ -830,8 +830,8 @@ export default function InstallationTrackingEnhancedPage() {
                             {/* Quality Checklist */}
                             <div className="space-y-2">
                                 <div className="flex items-center justify-between">
-                                    <Label className="flex items-center gap-2 text-lg font-semibold">
-                                        <ClipboardCheck className="h-5 w-5 text-green-600" />
+                                    <Label className="flex items-center gap-2 text-base font-semibold">
+                                        <ClipboardCheck className="h-4 w-4 text-green-600" />
                                         Quality Checkpoints
                                         <span className="text-sm font-normal text-gray-500">
                                             ({qualityProgress}/{(formData.qualityChecklist ?? []).length} passed)
@@ -839,14 +839,14 @@ export default function InstallationTrackingEnhancedPage() {
                                     </Label>
                                     <div className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
                                         <div
-                                            className="h-full bg-green-500 transition-all"
+                                            className="h-full bg-green-500"
                                             style={{ width: `${(qualityProgress / (formData.qualityChecklist ?? []).length) * 100}%` }}
                                         />
                                     </div>
                                 </div>
 
                                 <Card>
-                                    <CardContent className="pt-4 space-y-3">
+                                    <CardContent className="pt-3 space-y-3">
                                         {(formData.qualityChecklist ?? []).map((item) => (
                                             <div key={item.id} className="flex items-center gap-2 py-2 border-b last:border-b-0">
                                                 <span className="flex-1 text-sm">{item.checkPoint}</span>
@@ -877,7 +877,7 @@ export default function InstallationTrackingEnhancedPage() {
 
                     {/* Step 5: Review */}
                     {currentStep === 4 && (
-                        <div className="space-y-3">
+                        <div className="space-y-2">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 <div className="space-y-2">
                                     <Label className="flex items-center gap-2">
@@ -893,7 +893,7 @@ export default function InstallationTrackingEnhancedPage() {
                                     />
                                     <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
                                         <div
-                                            className="h-full bg-blue-600 transition-all"
+                                            className="h-full bg-blue-600"
                                             style={{ width: `${formData.progress}%` }}
                                         />
                                     </div>
@@ -962,7 +962,7 @@ export default function InstallationTrackingEnhancedPage() {
                             {/* Summary Cards */}
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
                                 <Card className="bg-gray-50">
-                                    <CardContent className="pt-4">
+                                    <CardContent className="pt-3">
                                         <div className="flex items-center gap-2 mb-2">
                                             <Package className="h-4 w-4 text-blue-600" />
                                             <span className="text-sm font-medium">Equipment</span>
@@ -973,7 +973,7 @@ export default function InstallationTrackingEnhancedPage() {
                                 </Card>
 
                                 <Card className="bg-gray-50">
-                                    <CardContent className="pt-4">
+                                    <CardContent className="pt-3">
                                         <div className="flex items-center gap-2 mb-2">
                                             <Calendar className="h-4 w-4 text-blue-600" />
                                             <span className="text-sm font-medium">Schedule</span>
@@ -984,7 +984,7 @@ export default function InstallationTrackingEnhancedPage() {
                                 </Card>
 
                                 <Card className="bg-gray-50">
-                                    <CardContent className="pt-4">
+                                    <CardContent className="pt-3">
                                         <div className="flex items-center gap-2 mb-2">
                                             <Users className="h-4 w-4 text-blue-600" />
                                             <span className="text-sm font-medium">Team</span>
@@ -995,7 +995,7 @@ export default function InstallationTrackingEnhancedPage() {
                                 </Card>
 
                                 <Card className="bg-gray-50">
-                                    <CardContent className="pt-4">
+                                    <CardContent className="pt-3">
                                         <div className="flex items-center gap-2 mb-2">
                                             <ClipboardCheck className="h-4 w-4 text-blue-600" />
                                             <span className="text-sm font-medium">Checklists</span>

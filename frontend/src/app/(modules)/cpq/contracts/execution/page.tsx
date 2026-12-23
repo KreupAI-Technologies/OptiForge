@@ -1,5 +1,6 @@
 'use client'
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { FileCheck, Search, Download, CheckCircle, Clock, AlertTriangle, RefreshCw, Eye, Mail, Printer, PenTool } from 'lucide-react'
@@ -66,10 +67,11 @@ export default function CPQContractsExecutionPage() {
   ]
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       <Notice notice={notice} onClose={() => setNotice(null)} />
-      <div className="mb-3 flex justify-end">
-        <button
+      <div className="mb-2 flex justify-end">
+        <Button
+          variant="outline"
           onClick={() =>
             exportToCsv('contract-execution', shown.map((c) => ({
               contract: c.contractNumber, name: c.name, customer: c.customerName ?? '', status: c.status, value: Number(c.totalValue), currency: c.currency,
@@ -78,17 +80,16 @@ export default function CPQContractsExecutionPage() {
             })))
           }
           disabled={!shown.length}
-          className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2 disabled:opacity-50"
         >
-          <Download className="h-4 w-4" /> Export
-        </button>
+          <Download /> Export
+        </Button>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
-        <Stat icon={<PenTool className="h-6 w-6 text-blue-600" />} label="In signature" value={contracts.filter((c) => inTab(c, 'signature')).length} />
-        <Stat icon={<CheckCircle className="h-6 w-6 text-green-600" />} label="Active" value={contracts.filter((c) => c.status === 'Active').length} />
-        <Stat icon={<AlertTriangle className="h-6 w-6 text-orange-600" />} label="Expiring" value={contracts.filter(expiring).length} />
-        <Stat icon={<FileCheck className="h-6 w-6 text-purple-600" />} label="Active value" value={money(contracts.filter((c) => c.status === 'Active').reduce((s, c) => s + Number(c.totalValue || 0), 0))} />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
+        <Stat icon={<PenTool className="h-4 w-4 text-blue-600" />} label="In signature" value={contracts.filter((c) => inTab(c, 'signature')).length} />
+        <Stat icon={<CheckCircle className="h-4 w-4 text-green-600" />} label="Active" value={contracts.filter((c) => c.status === 'Active').length} />
+        <Stat icon={<AlertTriangle className="h-4 w-4 text-orange-600" />} label="Expiring" value={contracts.filter(expiring).length} />
+        <Stat icon={<FileCheck className="h-4 w-4 text-purple-600" />} label="Active value" value={money(contracts.filter((c) => c.status === 'Active').reduce((s, c) => s + Number(c.totalValue || 0), 0))} />
       </div>
 
       <div className="mb-3 flex flex-wrap gap-2">
@@ -99,20 +100,20 @@ export default function CPQContractsExecutionPage() {
         ))}
         <div className="relative ml-auto w-full md:w-72">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search contracts…" className="w-full pl-9 pr-3 py-1.5 border border-gray-300 rounded-lg text-sm" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search contracts…" className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm" />
         </div>
       </div>
 
       {loading && <p className="text-sm text-gray-500">Loading contracts…</p>}
-      {!loading && !shown.length && <p className="rounded-lg border bg-gray-50 p-4 text-sm text-gray-600">No contracts in execution.</p>}
-      <div className="space-y-3">
+      {!loading && !shown.length && <p className="rounded-lg border bg-gray-50 p-3 text-sm text-gray-600">No contracts in execution.</p>}
+      <div className="space-y-2">
         {shown.map((c) => {
           const left = daysLeft(c)
           const signers = c.signatories ?? []
           const signed = signers.filter((s) => s.signatureStatus === 'signed').length
           const customerEmail = signers.find((s) => s.organization && s.organization === c.customerName)?.email ?? signers[0]?.email
           return (
-            <div key={c.id} className="bg-white rounded-lg border border-gray-200 p-4">
+            <div key={c.id} className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-semibold text-gray-900">{c.contractNumber} · {c.name}</p>
@@ -123,25 +124,25 @@ export default function CPQContractsExecutionPage() {
                   </p>
                   {signers.length > 0 && <p className="text-xs text-gray-500">Signatures: {signed}/{signers.length}</p>}
                 </div>
-                <span className={`px-2 py-1 rounded-full text-xs font-medium ${CONTRACT_STATUS_STYLE[c.status] ?? ''}`}>{c.status}</span>
+                <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${CONTRACT_STATUS_STYLE[c.status] ?? ''}`}>{c.status}</span>
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button onClick={() => router.push(`/cpq/contracts/${c.id}`)} className="px-3 py-1.5 text-sm rounded-lg bg-blue-600 text-white flex items-center gap-1">
-                  <Eye className="h-4 w-4" /> View Contract
-                </button>
+                <Button size="sm" onClick={() => router.push(`/cpq/contracts/${c.id}`)}>
+                  <Eye /> View Contract
+                </Button>
                 {inTab(c, 'renewable') && (
-                  <button onClick={() => setRenewing(c)} className="px-3 py-1.5 text-sm rounded-lg border border-blue-300 text-blue-700 flex items-center gap-1">
-                    <RefreshCw className="h-4 w-4" /> Renew
-                  </button>
+                  <Button variant="outline" size="sm" onClick={() => setRenewing(c)}>
+                    <RefreshCw /> Renew
+                  </Button>
                 )}
                 {customerEmail && (
-                  <a href={`mailto:${customerEmail}?subject=${encodeURIComponent(`Contract ${c.contractNumber}`)}`} className="px-3 py-1.5 text-sm rounded-lg border border-gray-300 flex items-center gap-1">
-                    <Mail className="h-4 w-4" /> Contact Customer
+                  <a href={`mailto:${customerEmail}?subject=${encodeURIComponent(`Contract ${c.contractNumber}`)}`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+                    <Mail /> Contact Customer
                   </a>
                 )}
-                <button onClick={() => router.push(`/cpq/contracts/${c.id}?print=1`)} className="px-3 py-1.5 text-sm rounded-lg border border-gray-300 flex items-center gap-1">
-                  <Printer className="h-4 w-4" /> Print
-                </button>
+                <Button variant="outline" size="sm" onClick={() => router.push(`/cpq/contracts/${c.id}?print=1`)}>
+                  <Printer /> Print
+                </Button>
               </div>
             </div>
           )
@@ -160,7 +161,7 @@ function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; va
     <div className="bg-white rounded-lg border border-gray-200 p-3 flex items-center justify-between">
       <div>
         <p className="text-xs text-gray-500">{label}</p>
-        <p className="text-xl font-bold text-gray-900">{value}</p>
+        <p className="text-xl font-semibold text-gray-900">{value}</p>
       </div>
       {icon}
     </div>

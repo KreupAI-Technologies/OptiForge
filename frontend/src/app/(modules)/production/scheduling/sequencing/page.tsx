@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
@@ -213,102 +215,101 @@ export default function ProductionSequencingPage() {
   const totalSetupTime = sequences.reduce((sum, s) => sum + (Number(s.setupTime) || 0), 0);
 
   return (
-    <div className="w-full px-3 py-2">
-      {isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
-      {loadError && !isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>)}
+    <div className="p-3">
+      {isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
+      {loadError && !isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
       {notice && (
-        <div className="mb-3 flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <span>{notice}</span>
           <button onClick={() => setNotice(null)} className="text-blue-500 hover:text-blue-800">Dismiss</button>
         </div>
       )}
       {/* Inline Header */}
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <button
             onClick={() => router.back()}
             className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-4 w-4" />
             <span>Back</span>
           </button>
           <div className="h-6 w-px bg-gray-300" />
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Production Sequencing</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Production Sequencing</h1>
             <p className="text-sm text-gray-600">Optimize work order execution sequence</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button
             onClick={optimizeSequence}
-            className="flex items-center gap-2 bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700"
           >
-            <Zap className="h-4 w-4" />
+            <Zap />
             Auto-Optimize
-          </button>
-          <button onClick={saveSequence} disabled={saving || sequences.length === 0} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50">
-            <Save className="h-4 w-4" />
+          </Button>
+          <Button onClick={saveSequence} disabled={saving || sequences.length === 0}>
+            <Save />
             {saving ? 'Saving...' : 'Save Sequence'}
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-blue-900">Total Items</span>
-            <Package className="h-5 w-5 text-blue-600" />
+            <span className="text-sm font-medium text-gray-600">Total Items</span>
+            <Package className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-blue-900">{totalItems}</div>
-          <div className="text-xs text-blue-700 mt-1">In sequence</div>
+          <div className="text-xl font-semibold text-gray-900">{totalItems}</div>
+          <div className="text-xs text-gray-600 mt-1">In sequence</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-green-900">Ready to Start</span>
-            <CheckCircle2 className="h-5 w-5 text-green-600" />
+            <span className="text-sm font-medium text-gray-600">Ready to Start</span>
+            <CheckCircle2 className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-green-900">{readyItems}</div>
-          <div className="text-xs text-green-700 mt-1">No blockers</div>
+          <div className="text-xl font-semibold text-gray-900">{readyItems}</div>
+          <div className="text-xs text-gray-600 mt-1">No blockers</div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-red-900">Blocked</span>
-            <AlertCircle className="h-5 w-5 text-red-600" />
+            <span className="text-sm font-medium text-gray-600">Blocked</span>
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-red-900">{blockedItems}</div>
-          <div className="text-xs text-red-700 mt-1">Need resolution</div>
+          <div className="text-xl font-semibold text-gray-900">{blockedItems}</div>
+          <div className="text-xs text-gray-600 mt-1">Need resolution</div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-purple-900">Total Setup Time</span>
-            <Clock className="h-5 w-5 text-purple-600" />
+            <span className="text-sm font-medium text-gray-600">Total Setup Time</span>
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-purple-900">{totalSetupTime.toFixed(1)}h</div>
-          <div className="text-xs text-purple-700 mt-1">Estimated</div>
+          <div className="text-xl font-semibold text-gray-900">{totalSetupTime.toFixed(1)}h</div>
+          <div className="text-xs text-gray-600 mt-1">Estimated</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col sm:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search work orders..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <select
             value={filterStation}
             onChange={(e) => setFilterStation(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {stations.map(station => (
               <option key={station} value={station}>
@@ -316,7 +317,7 @@ export default function ProductionSequencingPage() {
               </option>
             ))}
           </select>
-          <div className="flex items-center gap-2 px-4 py-2 bg-gray-50 rounded-lg">
+          <div className="flex items-center gap-2 px-3 py-2 bg-gray-50 rounded-lg">
             <span className="text-sm text-gray-700">Mode:</span>
             <span className="text-sm font-medium text-gray-900">
               {sequenceMode === 'manual' ? 'Manual' : 'Auto-Optimized'}
@@ -326,44 +327,44 @@ export default function ProductionSequencingPage() {
       </div>
 
       {/* Sequence List */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Seq
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Work Order
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Product
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Station
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Priority
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Due Date
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Duration
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Setup Time
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Status
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Suggested
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredSequences.map((seq) => {
                 const statusInfo = getStatusBadge(seq.status);
                 const StatusIcon = statusInfo.icon;
@@ -378,51 +379,51 @@ export default function ProductionSequencingPage() {
                     onDrop={() => handleDrop(seq.id)}
                     className={`hover:bg-gray-50 cursor-move ${draggedItem === seq.id ? 'opacity-50' : ''}`}
                   >
-                    <td className="px-4 py-4">
+                    <td>
                       <div className="flex items-center gap-2">
                         <GripVertical className="h-4 w-4 text-gray-400" />
-                        <span className="text-lg font-bold text-gray-900">{seq.sequence}</span>
+                        <span className="text-base font-semibold text-gray-900">{seq.sequence}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-4">
-                      <div className="text-sm font-medium text-gray-900">{seq.workOrderNumber}</div>
+                    <td>
+                      <div className="font-medium text-gray-900">{seq.workOrderNumber}</div>
                     </td>
-                    <td className="px-4 py-4">
+                    <td>
                       <div>
-                        <div className="text-sm font-medium text-gray-900">{seq.productName}</div>
+                        <div className="font-medium text-gray-900">{seq.productName}</div>
                         <div className="text-xs text-gray-500">{seq.quantity} {seq.unit}</div>
                       </div>
                     </td>
-                    <td className="px-4 py-4">
-                      <div className="text-sm text-gray-900">{seq.station}</div>
+                    <td>
+                      <div className="text-gray-900">{seq.station}</div>
                     </td>
-                    <td className="px-4 py-4">
+                    <td>
                       <div className="flex items-center gap-2">
                         <div className={`w-3 h-3 rounded-full ${getPriorityColor(seq.priority)}`}></div>
-                        <span className="text-sm capitalize text-gray-900">{seq.priority}</span>
+                        <span className="capitalize text-gray-900">{seq.priority}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-4">
-                      <div className="flex items-center gap-1 text-sm text-gray-900">
+                    <td>
+                      <div className="flex items-center gap-1 text-gray-900">
                         <Calendar className="h-3 w-3" />
                         {seq.dueDate}
                       </div>
                     </td>
-                    <td className="px-4 py-4">
-                      <div className="text-sm text-gray-900">{seq.estimatedDuration} days</div>
+                    <td>
+                      <div className="text-gray-900">{seq.estimatedDuration} days</div>
                     </td>
-                    <td className="px-4 py-4">
-                      <div className="text-sm text-gray-900">{seq.setupTime}h</div>
+                    <td>
+                      <div className="text-gray-900">{seq.setupTime}h</div>
                     </td>
-                    <td className="px-4 py-4">
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${statusInfo.color}`}>
+                    <td>
+                      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${statusInfo.color}`}>
                         <StatusIcon className="h-3 w-3" />
                         {statusInfo.label}
                       </span>
                     </td>
-                    <td className="px-4 py-4">
+                    <td>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm text-gray-900">#{seq.suggestedSequence}</span>
+                        <span className="text-gray-900">#{seq.suggestedSequence}</span>
                         {isOptimal ? (
                           <CheckCircle2 className="h-4 w-4 text-green-600" />
                         ) : (
@@ -434,14 +435,14 @@ export default function ProductionSequencingPage() {
                 );
               })}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Help Text */}
-      <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-3">
+      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
         <div className="flex items-start gap-3">
-          <ArrowUpDown className="h-5 w-5 text-blue-600 mt-0.5" />
+          <ArrowUpDown className="h-4 w-4 text-blue-600 mt-0.5" />
           <div className="flex-1">
             <h3 className="text-sm font-medium text-blue-900 mb-1">Drag & Drop to Reorder</h3>
             <p className="text-sm text-blue-700">
@@ -452,7 +453,7 @@ export default function ProductionSequencingPage() {
       </div>
 
       {/* Footer Info */}
-      <div className="mt-4 text-sm text-gray-600">
+      <div className="mt-3 text-sm text-gray-600">
         Showing {filteredSequences.length} of {totalItems} work orders • Green checkmark indicates optimal sequence position
       </div>
     </div>

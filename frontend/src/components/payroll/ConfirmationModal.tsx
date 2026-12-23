@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { X, AlertCircle, CheckCircle, AlertTriangle } from 'lucide-react';
 import { lookup } from '@/lib/lookup';
@@ -100,22 +101,22 @@ export default function ConfirmationModal({
   const Icon = style.icon;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-lg w-full mx-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40">
+      <div className="bg-white rounded-lg max-w-lg w-full mx-3">
         {/* Header */}
         <div className="flex items-center justify-between p-3 border-b border-gray-200">
-          <h2 className={`text-xl font-bold ${style.headerColor}`}>{title}</h2>
+          <h2 className={`text-base font-semibold ${style.headerColor}`}>{title}</h2>
           <button
             onClick={handleClose}
             disabled={isProcessing}
             className="text-gray-400 hover:text-gray-600 disabled:opacity-50"
           >
-            <X className="h-6 w-6" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="p-6">
+        <div className="p-3">
           {/* Icon and Message */}
           <div className={`flex items-start p-3 rounded-lg ${style.bgColor} border ${style.borderColor} mb-2`}>
             <Icon className={`h-6 w-6 ${style.iconColor} mt-0.5 mr-3 flex-shrink-0`} />
@@ -125,14 +126,14 @@ export default function ConfirmationModal({
           {/* Details Table */}
           {details.length > 0 && (
             <div className="mb-2 border border-gray-200 rounded-lg overflow-hidden">
-              <table className="min-w-full divide-y divide-gray-200">
-                <tbody className="bg-white divide-y divide-gray-200">
+              <table className="of-table">
+                <tbody>
                   {details.map((detail, index) => (
                     <tr key={index} className={index % 2 === 0 ? 'bg-gray-50' : 'bg-white'}>
-                      <td className="px-4 py-3 text-sm font-medium text-gray-700 w-1/3">
+                      <td className="font-medium text-gray-700 w-1/3">
                         {detail.label}
                       </td>
-                      <td className="px-4 py-3 text-sm text-gray-900">
+                      <td className="text-gray-900">
                         {typeof detail.value === 'number'
                           ? (detail.value ?? 0).toLocaleString('en-IN')
                           : detail.value}
@@ -146,7 +147,7 @@ export default function ConfirmationModal({
 
           {/* Notes Input */}
           {requireNotes && (
-            <div className="mt-4">
+            <div className="mt-3">
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 {notesLabel} <span className="text-red-600">*</span>
               </label>
@@ -156,7 +157,7 @@ export default function ConfirmationModal({
                 placeholder={notesPlaceholder}
                 rows={4}
                 disabled={isProcessing}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50 disabled:bg-gray-100"
+                className="py-1.5 w-full disabled:opacity-50 disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
               />
               {requireNotes && !notes.trim() && (
                 <p className="mt-1 text-sm text-red-600">Notes are required</p>
@@ -167,13 +168,13 @@ export default function ConfirmationModal({
 
         {/* Footer */}
         <div className="flex justify-end gap-3 p-3 border-t border-gray-200 bg-gray-50">
-          <button
+          <Button
+            variant="outline"
             onClick={handleClose}
             disabled={isProcessing}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 disabled:opacity-50"
           >
             {cancelText}
-          </button>
+          </Button>
           <button
             onClick={handleConfirm}
             disabled={isProcessing || (requireNotes && !notes.trim())}

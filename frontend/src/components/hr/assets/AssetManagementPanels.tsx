@@ -7,6 +7,8 @@
  * backend (hr/asset-items, hr/asset-request-workflow, hr/asset-maintenance,
  * hr/amc-contracts, hr/asset-audits).
  */
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle, Clock, Filter, Package, Plus, Wrench, XCircle } from 'lucide-react';
@@ -73,13 +75,13 @@ function FormDialog({
   };
   const cls = 'w-full rounded-lg border border-gray-600 bg-gray-900 px-3 py-2 text-sm text-white';
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
       <div className="w-full max-w-lg rounded-lg border border-gray-700 bg-gray-800">
-        <div className="flex items-center justify-between border-b border-gray-700 px-5 py-3">
+        <div className="flex items-center justify-between border-b border-gray-700 px-3 py-2">
           <h3 className="font-semibold text-white">{title}</h3>
-          <button onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-gray-200"><XCircle className="h-5 w-5" /></button>
+          <button onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-gray-200"><XCircle className="h-4 w-4" /></button>
         </div>
-        <div className="max-h-[65vh] space-y-3 overflow-y-auto px-5 py-4">
+        <div className="max-h-[65vh] space-y-3 overflow-y-auto px-3 py-3">
           {fields.map((f) => (
             <label key={f.key} className="block">
               <span className="mb-1 block text-xs text-gray-400">{f.label}</span>
@@ -94,9 +96,9 @@ function FormDialog({
           ))}
           {error && <p className="text-sm text-red-400">{error}</p>}
         </div>
-        <div className="flex justify-end gap-2 border-t border-gray-700 px-5 py-3">
+        <div className="flex justify-end gap-2 border-t border-gray-700 px-3 py-2">
           <button onClick={onClose} className="rounded-lg bg-gray-700 px-4 py-2 text-sm text-gray-300">Cancel</button>
-          <button onClick={save} disabled={busy} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white disabled:opacity-50">{busy ? 'Saving…' : 'Save'}</button>
+          <Button onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button>
         </div>
       </div>
     </div>
@@ -107,7 +109,7 @@ function StatusFilter({ value, onChange, values }: { value: string; onChange: (v
   return (
     <label className="flex items-center gap-2 rounded-lg bg-gray-700 px-3 py-2 text-sm text-gray-300">
       <Filter className="h-4 w-4" />
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="bg-transparent focus:outline-none">
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="bg-transparent">
         <option value="" className="bg-gray-800">All statuses</option>
         {values.map((s) => <option key={s} value={s} className="bg-gray-800">{s.replace(/_/g, ' ')}</option>)}
       </select>
@@ -120,7 +122,7 @@ const statuses = (rows: { status?: string }[]) => Array.from(new Set(rows.map((r
 function Header({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between">
-      <h3 className="text-lg font-semibold text-white">{title}</h3>
+      <h3 className="text-sm font-semibold text-white">{title}</h3>
       <div className="flex gap-2">{children}</div>
     </div>
   );
@@ -176,7 +178,7 @@ export async function loadAssetStats(): Promise<LiveAssetStats> {
 }
 
 export function LiveAssetDashboard({ stats }: { stats: LiveAssetStats | null }) {
-  if (!stats) return <div className="py-8 text-center text-gray-500">Loading dashboard...</div>;
+  if (!stats) return <div className="py-6 text-center text-gray-500">Loading dashboard...</div>;
   const tiles = [
     ['Total assets', stats.totalAssets, 'text-white'],
     ['Available', stats.available, 'text-green-400'],
@@ -187,18 +189,18 @@ export function LiveAssetDashboard({ stats }: { stats: LiveAssetStats | null }) 
     ['AMCs ending in 60 days', stats.expiringAmcs, 'text-red-400'],
   ] as const;
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+    <div className="space-y-2">
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2">
         {tiles.map(([label, value, color]) => (
           <div key={label} className="rounded-lg border border-gray-700 bg-gray-800 p-3">
             <p className="text-xs text-gray-400">{label}</p>
-            <p className={`text-2xl font-bold ${color}`}>{value}</p>
+            <p className={`text-xl font-semibold ${color}`}>{value}</p>
           </div>
         ))}
       </div>
       {(stats.recentAllocations ?? []).length > 0 && (
-        <div className="rounded-lg border border-gray-700 bg-gray-800 p-4">
-          <h3 className="mb-3 font-semibold text-white">Recent allocations</h3>
+        <div className="rounded-lg border border-gray-700 bg-gray-800 p-3">
+          <h3 className="mb-2 font-semibold text-white">Recent allocations</h3>
           {(stats.recentAllocations ?? []).map((a) => (
             <div key={a.id} className="flex justify-between border-b border-gray-700 py-2 text-sm last:border-0">
               <span className="text-white">{a.employeeName} <span className="text-gray-400">· {a.assetName ?? a.assetTag}</span></span>
@@ -222,7 +224,7 @@ export function LiveAssetList({ title, items, classes, onReload }: { title: stri
   const rows = items.filter((i) => (!filter || norm(i.status) === filter));
   const label = (i: AssetItem) => [i.brand, i.model ?? i.item].filter(Boolean).join(' ') || i.assetTag || 'Asset';
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <Header title={title}>
         <StatusFilter value={filter} onChange={setFilter} values={statuses(items)} />
         <button onClick={() => setAdding(true)} className={primary}><Plus className="h-4 w-4" />Add Asset</button>
@@ -264,28 +266,28 @@ export function LiveAssetList({ title, items, classes, onReload }: { title: stri
         />
       )}
       <div className="overflow-hidden rounded-lg border border-gray-700 bg-gray-800">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-900 text-xs uppercase text-gray-400">
-            <tr>{['Tag', 'Asset', 'Class', 'Status', 'Condition', 'With', ''].map((h) => <th key={h} className="px-4 py-3 text-left">{h}</th>)}</tr>
+        <DataGrid>
+          <thead className="text-gray-400">
+            <tr>{['Tag', 'Asset', 'Class', 'Status', 'Condition', 'With', ''].map((h) => <th key={h}>{h}</th>)}</tr>
           </thead>
-          <tbody className="divide-y divide-gray-700">
-            {rows.length === 0 && <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-500">No assets</td></tr>}
+          <tbody>
+            {rows.length === 0 && <tr><td colSpan={7} className="text-center text-gray-500">No assets</td></tr>}
             {rows.map((i) => (
               <React.Fragment key={i.id}>
                 <tr>
-                  <td className="px-4 py-3 font-mono text-blue-400">{i.assetTag ?? '-'}</td>
-                  <td className="px-4 py-3 text-white">{label(i)}<div className="text-xs text-gray-500">{i.serialNumber}</div></td>
-                  <td className="px-4 py-3 capitalize text-gray-300">{i.assetClass}</td>
-                  <td className="px-4 py-3">{pill(i.status)}</td>
-                  <td className="px-4 py-3 capitalize text-gray-300">{i.condition ?? '-'}</td>
-                  <td className="px-4 py-3 text-gray-300">{i.assignedTo || '-'}</td>
-                  <td className="px-4 py-3">
+                  <td className="font-mono text-blue-400">{i.assetTag ?? '-'}</td>
+                  <td className="text-white">{label(i)}<div className="text-xs text-gray-500">{i.serialNumber}</div></td>
+                  <td className="capitalize text-gray-300">{i.assetClass}</td>
+                  <td>{pill(i.status)}</td>
+                  <td className="capitalize text-gray-300">{i.condition ?? '-'}</td>
+                  <td className="text-gray-300">{i.assignedTo || '-'}</td>
+                  <td>
                     <button onClick={() => setOpenId(openId === i.id ? null : i.id)} className="text-blue-400 hover:text-blue-300">{openId === i.id ? 'Hide' : 'View'}</button>
                   </td>
                 </tr>
                 {openId === i.id && (
                   <tr>
-                    <td colSpan={7} className="bg-white px-4 py-3">
+                    <td colSpan={7} className="bg-white">
                       <div className="mb-2 grid grid-cols-2 gap-2 text-xs text-gray-600 md:grid-cols-4">
                         <span>Purchased {day(i.purchaseDate)} · {money(i.cost)}</span>
                         <span>Warranty {i.warranty ?? '-'}</span>
@@ -299,7 +301,7 @@ export function LiveAssetList({ title, items, classes, onReload }: { title: stri
               </React.Fragment>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
     </div>
   );
@@ -309,30 +311,30 @@ export function LiveVehicleList({ vehicles }: { vehicles: Vehicle[] }) {
   const [filter, setFilter] = useState('');
   const rows = vehicles.filter((v) => !filter || norm(v.status) === filter);
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <Header title="Vehicles">
         <StatusFilter value={filter} onChange={setFilter} values={statuses(vehicles)} />
         <Link href="/hr/assets/vehicles/list" className={primary}><Plus className="h-4 w-4" />Manage fleet</Link>
       </Header>
       <div className="overflow-hidden rounded-lg border border-gray-700 bg-gray-800">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-900 text-xs uppercase text-gray-400">
-            <tr>{['Number', 'Vehicle', 'Status', 'With', 'Insurance until', 'PUC until'].map((h) => <th key={h} className="px-4 py-3 text-left">{h}</th>)}</tr>
+        <DataGrid>
+          <thead className="text-gray-400">
+            <tr>{['Number', 'Vehicle', 'Status', 'With', 'Insurance until', 'PUC until'].map((h) => <th key={h}>{h}</th>)}</tr>
           </thead>
-          <tbody className="divide-y divide-gray-700">
-            {rows.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-500">No vehicles</td></tr>}
+          <tbody>
+            {rows.length === 0 && <tr><td colSpan={6} className="text-center text-gray-500">No vehicles</td></tr>}
             {rows.map((v) => (
               <tr key={v.id}>
-                <td className="px-4 py-3 font-mono text-blue-400">{v.vehicleNumber ?? v.registrationNumber ?? '-'}</td>
-                <td className="px-4 py-3 text-white">{[v.make, v.model, v.year].filter(Boolean).join(' ')}</td>
-                <td className="px-4 py-3">{pill(v.status)}</td>
-                <td className="px-4 py-3 text-gray-300">{v.assignedTo ?? '-'}</td>
+                <td className="font-mono text-blue-400">{v.vehicleNumber ?? v.registrationNumber ?? '-'}</td>
+                <td className="text-white">{[v.make, v.model, v.year].filter(Boolean).join(' ')}</td>
+                <td>{pill(v.status)}</td>
+                <td className="text-gray-300">{v.assignedTo ?? '-'}</td>
                 <td className={`px-4 py-3 ${v.insuranceExpiry && day(v.insuranceExpiry) < today() ? 'text-red-400' : 'text-gray-300'}`}>{day(v.insuranceExpiry)}</td>
                 <td className={`px-4 py-3 ${v.pucExpiry && day(v.pucExpiry) < today() ? 'text-red-400' : 'text-gray-300'}`}>{day(v.pucExpiry)}</td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
     </div>
   );
@@ -354,7 +356,7 @@ export function LiveAssetRequests({ requests, onReload }: { requests: AssetReque
     }
   };
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <Header title="Asset Requests">
         <button onClick={() => setDialog({ kind: 'new' })} className={primary}><Plus className="h-4 w-4" />New Request</button>
       </Header>
@@ -415,10 +417,10 @@ export function LiveAssetRequests({ requests, onReload }: { requests: AssetReque
           }}
         />
       )}
-      <div className="space-y-3">
-        {requests.length === 0 && <p className="py-8 text-center text-gray-500">No asset requests</p>}
+      <div className="space-y-2">
+        {requests.length === 0 && <p className="py-6 text-center text-gray-500">No asset requests</p>}
         {requests.map((r) => (
-          <div key={r.id} className="rounded-lg border border-gray-700 bg-gray-800 p-4">
+          <div key={r.id} className="rounded-lg border border-gray-700 bg-gray-800 p-3">
             <div className="flex items-start justify-between">
               <div>
                 <div className="mb-1 flex items-center gap-2">
@@ -460,7 +462,7 @@ export function LiveServiceRequests({ rows, onReload }: { rows: AssetMaintenance
   const [filter, setFilter] = useState('');
   const shown = rows.filter((r) => !filter || norm(r.status) === filter);
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <Header title="Service Requests">
         <StatusFilter value={filter} onChange={setFilter} values={statuses(rows)} />
         <button onClick={() => setAdding(true)} className={primary}><Plus className="h-4 w-4" />New Request</button>
@@ -498,10 +500,10 @@ export function LiveServiceRequests({ rows, onReload }: { rows: AssetMaintenance
           }}
         />
       )}
-      <div className="space-y-3">
-        {shown.length === 0 && <p className="py-8 text-center text-gray-500">No service requests</p>}
+      <div className="space-y-2">
+        {shown.length === 0 && <p className="py-6 text-center text-gray-500">No service requests</p>}
         {shown.map((m) => (
-          <div key={m.id} className="rounded-lg border border-gray-700 bg-gray-800 p-4">
+          <div key={m.id} className="rounded-lg border border-gray-700 bg-gray-800 p-3">
             <div className="flex items-start justify-between">
               <div>
                 <div className="mb-1 flex items-center gap-2">
@@ -536,7 +538,7 @@ export function LiveServiceRequests({ rows, onReload }: { rows: AssetMaintenance
 export function LiveAmcContracts({ contracts, onReload }: { contracts: AmcContract[]; onReload: () => void }) {
   const [adding, setAdding] = useState(false);
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <Header title="AMC Contracts">
         <button onClick={() => setAdding(true)} className={primary}><Plus className="h-4 w-4" />Add Contract</button>
       </Header>
@@ -573,12 +575,12 @@ export function LiveAmcContracts({ contracts, onReload }: { contracts: AmcContra
           }}
         />
       )}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {contracts.length === 0 && <p className="col-span-full py-8 text-center text-gray-500">No AMC contracts</p>}
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+        {contracts.length === 0 && <p className="col-span-full py-6 text-center text-gray-500">No AMC contracts</p>}
         {contracts.map((c) => {
           const ended = c.endDate && day(c.endDate) < today();
           return (
-            <div key={c.id} className="rounded-lg border border-gray-700 bg-gray-800 p-4">
+            <div key={c.id} className="rounded-lg border border-gray-700 bg-gray-800 p-3">
               <div className="mb-1 flex items-center justify-between">
                 <span className="font-medium text-white">{c.vendor}</span>
                 {pill(ended ? 'expired' : c.status)}
@@ -599,7 +601,7 @@ export function LiveStockAudits({ audits, onReload }: { audits: AssetAudit[]; on
   const [dialog, setDialog] = useState<null | { kind: 'new' } | { kind: 'complete'; audit: AssetAudit }>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <Header title="Stock Audits">
         <button onClick={() => setDialog({ kind: 'new' })} className={primary}><Plus className="h-4 w-4" />New Audit</button>
       </Header>
@@ -653,10 +655,10 @@ export function LiveStockAudits({ audits, onReload }: { audits: AssetAudit[]; on
           }}
         />
       )}
-      <div className="space-y-3">
-        {audits.length === 0 && <p className="py-8 text-center text-gray-500">No stock audits</p>}
+      <div className="space-y-2">
+        {audits.length === 0 && <p className="py-6 text-center text-gray-500">No stock audits</p>}
         {audits.map((a) => (
-          <div key={a.id} className="rounded-lg border border-gray-700 bg-gray-800 p-4">
+          <div key={a.id} className="rounded-lg border border-gray-700 bg-gray-800 p-3">
             <div className="flex items-start justify-between">
               <div>
                 <div className="mb-1 flex items-center gap-2">
@@ -675,7 +677,7 @@ export function LiveStockAudits({ audits, onReload }: { audits: AssetAudit[]; on
               </div>
             </div>
             {openId === a.id && (
-              <div className="mt-3 flex gap-4 border-t border-gray-700 pt-3 text-sm">
+              <div className="mt-3 flex gap-3 border-t border-gray-700 pt-3 text-sm">
                 <span className="text-green-400">{a.verified ?? 0} verified</span>
                 <span className="text-red-400">{a.missing ?? 0} missing</span>
                 <span className="text-orange-400">{a.damaged ?? 0} damaged</span>

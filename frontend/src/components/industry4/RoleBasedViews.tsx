@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useMemo } from 'react';
 
 // Types
@@ -70,7 +71,7 @@ const roleConfigs: RoleConfig[] = [
     id: 'operator',
     name: 'Operator',
     description: 'Shop floor production tasks',
-    icon: '🔧',
+    icon: '',
     primaryColor: 'blue',
     features: [
       'View assigned work orders',
@@ -89,7 +90,7 @@ const roleConfigs: RoleConfig[] = [
     id: 'supervisor',
     name: 'Supervisor',
     description: 'Team and shift management',
-    icon: '👷',
+    icon: '',
     primaryColor: 'green',
     features: [
       'All operator features',
@@ -108,7 +109,7 @@ const roleConfigs: RoleConfig[] = [
     id: 'manager',
     name: 'Manager',
     description: 'Production planning and oversight',
-    icon: '📊',
+    icon: '',
     primaryColor: 'purple',
     features: [
       'All supervisor features',
@@ -124,7 +125,7 @@ const roleConfigs: RoleConfig[] = [
     id: 'executive',
     name: 'Executive',
     description: 'Strategic overview and decisions',
-    icon: '🎯',
+    icon: '',
     primaryColor: 'amber',
     features: [
       'Full system access',
@@ -145,23 +146,23 @@ const quickActions: QuickAction[] = [
   { id: 'pause-job', label: 'Pause Job', icon: '⏸️', action: 'pauseJob', color: 'yellow', roles: ['operator', 'supervisor'] },
   { id: 'complete-job', label: 'Complete Job', icon: '✅', action: 'completeJob', color: 'blue', roles: ['operator', 'supervisor'] },
   { id: 'log-defect', label: 'Log Defect', icon: '⚠️', action: 'logDefect', color: 'red', roles: ['operator', 'supervisor', 'manager'] },
-  { id: 'request-material', label: 'Request Material', icon: '📦', action: 'requestMaterial', color: 'purple', roles: ['operator', 'supervisor'] },
-  { id: 'call-maintenance', label: 'Call Maintenance', icon: '🔧', action: 'callMaintenance', color: 'orange', roles: ['operator', 'supervisor'] },
+  { id: 'request-material', label: 'Request Material', icon: '', action: 'requestMaterial', color: 'purple', roles: ['operator', 'supervisor'] },
+  { id: 'call-maintenance', label: 'Call Maintenance', icon: '', action: 'callMaintenance', color: 'orange', roles: ['operator', 'supervisor'] },
 
   // Supervisor actions
-  { id: 'assign-work', label: 'Assign Work', icon: '📋', action: 'assignWork', color: 'green', roles: ['supervisor', 'manager'] },
+  { id: 'assign-work', label: 'Assign Work', icon: '', action: 'assignWork', color: 'green', roles: ['supervisor', 'manager'] },
   { id: 'approve-time', label: 'Approve Time', icon: '⏰', action: 'approveTime', color: 'blue', roles: ['supervisor', 'manager'] },
-  { id: 'shift-report', label: 'Shift Report', icon: '📝', action: 'shiftReport', color: 'purple', roles: ['supervisor', 'manager'] },
+  { id: 'shift-report', label: 'Shift Report', icon: '', action: 'shiftReport', color: 'purple', roles: ['supervisor', 'manager'] },
 
   // Manager actions
-  { id: 'create-schedule', label: 'Create Schedule', icon: '📅', action: 'createSchedule', color: 'green', roles: ['manager', 'executive'] },
-  { id: 'view-analytics', label: 'View Analytics', icon: '📊', action: 'viewAnalytics', color: 'blue', roles: ['manager', 'executive'] },
-  { id: 'manage-resources', label: 'Manage Resources', icon: '👥', action: 'manageResources', color: 'purple', roles: ['manager', 'executive'] },
+  { id: 'create-schedule', label: 'Create Schedule', icon: '', action: 'createSchedule', color: 'green', roles: ['manager', 'executive'] },
+  { id: 'view-analytics', label: 'View Analytics', icon: '', action: 'viewAnalytics', color: 'blue', roles: ['manager', 'executive'] },
+  { id: 'manage-resources', label: 'Manage Resources', icon: '', action: 'manageResources', color: 'purple', roles: ['manager', 'executive'] },
 
   // Executive actions
-  { id: 'strategic-view', label: 'Strategic View', icon: '🎯', action: 'strategicView', color: 'amber', roles: ['executive'] },
-  { id: 'financial-dashboard', label: 'Financial Dashboard', icon: '💰', action: 'financialDashboard', color: 'green', roles: ['executive'] },
-  { id: 'cross-plant', label: 'Cross-Plant View', icon: '🏭', action: 'crossPlantView', color: 'blue', roles: ['executive'] },
+  { id: 'strategic-view', label: 'Strategic View', icon: '', action: 'strategicView', color: 'amber', roles: ['executive'] },
+  { id: 'financial-dashboard', label: 'Financial Dashboard', icon: '', action: 'financialDashboard', color: 'green', roles: ['executive'] },
+  { id: 'cross-plant', label: 'Cross-Plant View', icon: '', action: 'crossPlantView', color: 'blue', roles: ['executive'] },
 ];
 
 export function RoleBasedViews({
@@ -218,27 +219,27 @@ export function RoleBasedViews({
   const renderDashboardContent = () => {
     const dashboard = dashboards[selectedRole];
     if (loading && !dashboard) {
-      return <div className="bg-gray-800 rounded-lg p-6 text-gray-400">Loading…</div>;
+      return <div className="bg-gray-800 rounded-lg p-3 text-gray-400">Loading…</div>;
     }
     if (!dashboard || (dashboard.tiles ?? []).length === 0) {
-      return <div className="bg-gray-800 rounded-lg p-6 text-gray-400">No figures available for this role yet.</div>;
+      return <div className="bg-gray-800 rounded-lg p-3 text-gray-400">No figures available for this role yet.</div>;
     }
     return (
-      <div className="space-y-3">
+      <div className="space-y-2">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {(dashboard.tiles ?? []).map(tile => (
             <div key={tile.label} className="bg-gray-800 rounded-lg p-3">
               <p className="text-sm text-gray-400">{tile.label}</p>
-              <p className={`text-2xl font-bold ${toneClass(tile.tone)}`}>{tile.value}</p>
+              <p className={`text-xl font-semibold ${toneClass(tile.tone)}`}>{tile.value}</p>
               {tile.hint && <p className="text-xs text-gray-500 mt-1">{tile.hint}</p>}
             </div>
           ))}
         </div>
         {(dashboard.lists ?? []).length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             {(dashboard.lists ?? []).map(list => (
               <div key={list.title} className="bg-gray-800 rounded-lg p-3">
-                <h3 className="text-lg font-semibold text-white mb-2">{list.title}</h3>
+                <h3 className="text-sm font-semibold text-white mb-2">{list.title}</h3>
                 {(list.items ?? []).length === 0 ? (
                   <p className="text-sm text-gray-500">{list.emptyText ?? 'Nothing to show.'}</p>
                 ) : (
@@ -260,16 +261,16 @@ export function RoleBasedViews({
   };
 
   return (
-    <div className={`bg-gray-900 rounded-xl p-3 ${className}`}>
+    <div className={`bg-gray-900 rounded-lg p-3 ${className}`}>
       {/* Header */}
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <div className="relative">
-            <button
+            <Button
+              variant="ghost"
               onClick={() => setShowRoleSelector(!showRoleSelector)}
-              className="flex items-center gap-3 bg-gray-800 rounded-lg px-4 py-3 hover:bg-gray-700 transition-colors"
             >
-              <span className="text-2xl">{currentRoleConfig.icon}</span>
+              <span className="text-xl">{currentRoleConfig.icon}</span>
               <div className="text-left">
                 <p className="text-white font-semibold">{userName}</p>
                 <p className="text-sm text-gray-400">{currentRoleConfig.name} View</p>
@@ -277,7 +278,7 @@ export function RoleBasedViews({
               <svg className="w-5 h-5 text-gray-400 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
               </svg>
-            </button>
+            </Button>
 
             {/* Role Selector Dropdown */}
             {showRoleSelector && (
@@ -317,22 +318,23 @@ export function RoleBasedViews({
         <div className="flex items-center gap-2">
           <span className="text-sm text-gray-400">Last updated:</span>
           <span className="text-white">{lastUpdated ? lastUpdated.toLocaleTimeString() : '—'}</span>
-          <button
+          <Button
+            variant="ghost"
             onClick={onRefresh}
             disabled={!onRefresh || loading}
             title="Refresh"
-            className="ml-4 p-2 bg-gray-800 rounded-lg hover:bg-gray-700 transition-colors disabled:opacity-50"
+            className="ml-4"
           >
             <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Quick Actions */}
-      <div className="mb-3">
-        <h3 className="text-sm font-medium text-gray-400 mb-3">Quick Actions</h3>
+      <div className="mb-2">
+        <h3 className="text-sm font-medium text-gray-400 mb-2">Quick Actions</h3>
         <div className="flex flex-wrap gap-2">
           {availableActions.map(action => (
             <button
@@ -351,7 +353,7 @@ export function RoleBasedViews({
       {renderDashboardContent()}
 
       {/* Role Features Footer */}
-      <div className="mt-6 pt-6 border-t border-gray-800">
+      <div className="mt-3 pt-3 border-t border-gray-800">
         <div className="flex items-start justify-between">
           <div>
             <h4 className="text-sm font-medium text-gray-400 mb-2">Available Features</h4>

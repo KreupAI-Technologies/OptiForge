@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   Package, Plus, Search, Edit2, Trash2, CheckCircle2,
@@ -213,7 +215,7 @@ export default function BatchLotMaster() {
     const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
-      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
         <Icon className="h-3 w-3" />
         {status}
       </span>
@@ -230,7 +232,7 @@ export default function BatchLotMaster() {
     const config = lookup(qualityConfig, qualityStatus);
     const Icon = config.icon;
     return (
-      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
         <Icon className="h-3 w-3" />
         {qualityStatus}
       </span>
@@ -259,9 +261,9 @@ export default function BatchLotMaster() {
 
   if (isLoading) {
     return (
-      <div className="p-6 flex items-center justify-center min-h-[300px]">
+      <div className="p-3 flex items-center justify-center min-h-[300px]">
         <div className="flex items-center gap-3 text-gray-500">
-          <Clock className="h-5 w-5 animate-spin" />
+          <Clock className="h-4 w-4 animate-spin" />
           <span>Loading batch/lot records...</span>
         </div>
       </div>
@@ -270,9 +272,9 @@ export default function BatchLotMaster() {
 
   if (error) {
     return (
-      <div className="p-6">
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-center gap-3 text-red-700">
-          <AlertCircle className="h-5 w-5" />
+      <div className="p-3">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-center gap-3 text-red-700">
+          <AlertCircle className="h-4 w-4" />
           <span>{error}</span>
         </div>
       </div>
@@ -280,21 +282,21 @@ export default function BatchLotMaster() {
   }
 
   return (
-    <div className="p-6 ">
-      <div className="mb-3">
-        <h2 className="text-2xl font-bold mb-2">Batch/Lot Master</h2>
+    <div className="p-3">
+      <div className="mb-2">
+        <h2 className="text-base font-semibold mb-2">Batch/Lot Master</h2>
         <p className="text-gray-600">Manage production batches and lot traceability</p>
       </div>
 
       {batches.length === 0 && (
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-3 flex items-center gap-3 text-blue-700">
-          <Package className="h-5 w-5" />
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2 flex items-center gap-3 text-blue-700">
+          <Package className="h-4 w-4" />
           <span>No batch/lot records found.</span>
         </div>
       )}
 
-      <div className="bg-white rounded-lg shadow">
-        <div className="p-4 border-b border-gray-200">
+      <div className="bg-white rounded-lg">
+        <div className="p-3 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between">
             <div className="flex flex-1 gap-2">
               <div className="relative flex-1 max-w-md">
@@ -304,13 +306,13 @@ export default function BatchLotMaster() {
                   placeholder="Search batches/lots..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Status</option>
                 <option value="Active">Active</option>
@@ -322,7 +324,7 @@ export default function BatchLotMaster() {
               <select
                 value={filterQualityStatus}
                 onChange={(e) => setFilterQualityStatus(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Quality Status</option>
                 <option value="Approved">Approved</option>
@@ -331,52 +333,51 @@ export default function BatchLotMaster() {
                 <option value="On Hold">On Hold</option>
               </select>
             </div>
-            <button
+            <Button
               onClick={openCreateModal}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Add Batch/Lot
-            </button>
+            </Button>
           </div>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Batch/Lot Info
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Item
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Quantity
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Location
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Dates
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Quality
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Status
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredBatches.map((batch) => (
-                <tr key={batch.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={batch.id}>
+                  <td>
                     <div>
-                      <div className="text-sm font-medium text-gray-900 flex items-center gap-1">
+                      <div className="font-medium text-gray-900 flex items-center gap-1">
                         <Hash className="h-3 w-3 text-gray-400" />
                         {batch.batchNumber}
                       </div>
@@ -386,19 +387,19 @@ export default function BatchLotMaster() {
                       )}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div>
-                      <div className="text-sm text-gray-900">{batch.item}</div>
+                      <div className="text-gray-900">{batch.item}</div>
                       <div className="text-xs text-gray-500">{batch.itemCode}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm font-medium">
+                  <td>
+                    <div className="font-medium">
                       {(batch.quantity ?? 0).toLocaleString()} {batch.uom}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm">
+                  <td>
+                    <div>
                       <div className="flex items-center gap-1">
                         <MapPin className="h-3 w-3 text-gray-400" />
                         {batch.warehouse}
@@ -406,7 +407,7 @@ export default function BatchLotMaster() {
                       <div className="text-xs text-gray-500">{batch.location}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="text-xs">
                       <div className="flex items-center gap-1">
                         <Calendar className="h-3 w-3 text-gray-400" />
@@ -420,13 +421,13 @@ export default function BatchLotMaster() {
                       )}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     {getQualityBadge(batch.qualityStatus)}
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     {getStatusBadge(batch.status)}
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleEdit(batch)}
@@ -445,15 +446,15 @@ export default function BatchLotMaster() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-hidden">
-            <div className="p-4 border-b border-gray-200 flex justify-between items-center">
-              <h3 className="text-lg font-semibold">
+            <div className="p-3 border-b border-gray-200 flex justify-between items-center">
+              <h3 className="text-sm font-semibold">
                 {selectedBatch ? 'Edit Batch/Lot' : 'Add New Batch/Lot'}
               </h3>
               <button onClick={() => setIsModalOpen(false)} className="text-gray-500 hover:text-gray-700">
@@ -461,7 +462,7 @@ export default function BatchLotMaster() {
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
+            <div className="p-3 overflow-y-auto max-h-[calc(90vh-140px)]">
               <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-2">
                   <div>
@@ -472,7 +473,7 @@ export default function BatchLotMaster() {
                       type="text"
                       value={form.batchNumber}
                       onChange={(e) => setForm({ ...form, batchNumber: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="BATCH-YYYY-NNN"
                     />
                   </div>
@@ -484,7 +485,7 @@ export default function BatchLotMaster() {
                       type="text"
                       value={form.lotNumber}
                       onChange={(e) => setForm({ ...form, lotNumber: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="LOT-X-NNNNN"
                     />
                   </div>
@@ -498,7 +499,7 @@ export default function BatchLotMaster() {
                     <select
                       value={form.itemId}
                       onChange={(e) => setForm({ ...form, itemId: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select item</option>
                       <ItemOptions />
@@ -513,7 +514,7 @@ export default function BatchLotMaster() {
                         type="number"
                         value={form.quantity}
                         onChange={(e) => setForm({ ...form, quantity: Number(e.target.value) })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="0"
                       />
                     </div>
@@ -525,7 +526,7 @@ export default function BatchLotMaster() {
                         type="text"
                         value={form.uom}
                         onChange={(e) => setForm({ ...form, uom: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="kg"
                       />
                     </div>
@@ -541,7 +542,7 @@ export default function BatchLotMaster() {
                       type="text"
                       value={form.warehouse}
                       onChange={(e) => setForm({ ...form, warehouse: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Select warehouse"
                     />
                   </div>
@@ -553,7 +554,7 @@ export default function BatchLotMaster() {
                       type="text"
                       value={form.location}
                       onChange={(e) => setForm({ ...form, location: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Zone-Rack-Bin"
                     />
                   </div>
@@ -567,7 +568,7 @@ export default function BatchLotMaster() {
                     <select
                       value={form.qualityStatus}
                       onChange={(e) => setForm({ ...form, qualityStatus: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="Approved">Approved</option>
                       <option value="Pending">Pending</option>
@@ -582,7 +583,7 @@ export default function BatchLotMaster() {
                     <select
                       value={form.status}
                       onChange={(e) => setForm({ ...form, status: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="Active">Active</option>
                       <option value="Consumed">Consumed</option>
@@ -600,7 +601,7 @@ export default function BatchLotMaster() {
                   <textarea
                     value={form.notes}
                     onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     rows={2}
                     placeholder="Additional notes"
                   />
@@ -608,26 +609,25 @@ export default function BatchLotMaster() {
               </div>
             </div>
 
-            <div className="p-4 border-t border-gray-200 flex justify-end items-center gap-2">
+            <div className="p-3 border-t border-gray-200 flex justify-end items-center gap-2">
               {modalError && (
                 <span className="mr-auto text-sm text-red-600 flex items-center gap-1">
                   <AlertCircle className="h-4 w-4" />
                   {modalError}
                 </span>
               )}
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSave}
                 disabled={isSaving}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
                 {isSaving ? 'Saving...' : 'Save Batch/Lot'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -121,27 +121,27 @@ export default function PpeBoard({ view, title, subtitle }: { view: PpeView; tit
     <TableShell head={['Item', 'Category / size', 'On hand', 'Reorder at', 'Supplier', 'Status', 'Actions']} loading={loading} empty={!shownStock.length}>
       {shownStock.map((r) => (
         <tr key={r.id} className="border-t align-top">
-          <td className="px-3 py-2">
+          <td>
             <div className="font-medium">{r.itemName}</div>
             <div className="text-xs text-gray-500">
               {r.itemCode}
               {r.meta?.replaceEveryDays ? ` · replace every ${r.meta.replaceEveryDays} days` : ''}
             </div>
           </td>
-          <td className="px-3 py-2">
+          <td>
             {r.category ?? '—'}
             {r.size && <div className="text-xs text-gray-500">{r.size}</div>}
           </td>
-          <td className="px-3 py-2 font-semibold">{r.inStock ?? 0}</td>
-          <td className="px-3 py-2">{r.reorderLevel ?? 0}</td>
-          <td className="px-3 py-2">
+          <td className="font-semibold">{r.inStock ?? 0}</td>
+          <td>{r.reorderLevel ?? 0}</td>
+          <td>
             {r.supplier ?? '—'}
             {r.meta?.leadTimeDays ? <div className="text-xs text-gray-500">{r.meta.leadTimeDays} days lead time</div> : null}
           </td>
-          <td className="px-3 py-2">
+          <td>
             <Pill value={r.status} />
           </td>
-          <td className="px-3 py-2">
+          <td>
             <div className="flex flex-wrap gap-1">
               <button className={btnPrimary} disabled={!(r.inStock ?? 0)} onClick={() => setDialog({ kind: 'issue', stock: r })}>
                 Issue
@@ -174,28 +174,28 @@ export default function PpeBoard({ view, title, subtitle }: { view: PpeView; tit
         const due = r.status === 'issued' && !!r.nextReplacement && r.nextReplacement <= today();
         return (
           <tr key={r.id} className="border-t align-top">
-            <td className="px-3 py-2 font-mono text-xs">{r.itemCode}</td>
-            <td className="px-3 py-2">
+            <td className="font-mono">{r.itemCode}</td>
+            <td>
               {r.employeeName}
               {r.department && <div className="text-xs text-gray-500">{r.department}</div>}
             </td>
-            <td className="px-3 py-2">
+            <td>
               {r.itemName}
               {(r.quantity ?? 1) > 1 && <span className="text-xs text-gray-500"> × {r.quantity}</span>}
               {r.meta?.replaces && <div className="text-xs text-gray-500">replaces {r.meta.replaces}</div>}
             </td>
-            <td className="px-3 py-2">
+            <td>
               {r.issuedDate}
               <div className={`text-xs ${due ? 'text-red-600 font-medium' : 'text-gray-500'}`}>
                 {r.nextReplacement ? `replace by ${r.nextReplacement}` : 'no replacement date'}
               </div>
             </td>
-            <td className="px-3 py-2">{r.condition ?? '—'}</td>
-            <td className="px-3 py-2">
+            <td>{r.condition ?? '—'}</td>
+            <td>
               <Pill value={r.status} />
               {r.meta?.closeNote && <div className="text-xs text-gray-500 max-w-xs">{r.meta.closeNote}</div>}
             </td>
-            <td className="px-3 py-2">
+            <td>
               {r.status === 'issued' && (
                 <div className="flex flex-wrap gap-1">
                   <button className={btn} onClick={() => setDialog({ kind: 'condition', row: r })}>
@@ -222,7 +222,7 @@ export default function PpeBoard({ view, title, subtitle }: { view: PpeView; tit
   return (
     <div className="w-full h-full px-3 py-2 space-y-3">
       <BoardHeader
-        icon={<HardHat className="h-6 w-6 text-orange-600" />}
+        icon={<HardHat className="h-4 w-4 text-orange-600" />}
         title={title}
         subtitle={subtitle}
         onRefresh={load}

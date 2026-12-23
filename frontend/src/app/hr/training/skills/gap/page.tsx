@@ -1,16 +1,9 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import {
-  TrendingDown,
-  Target,
-  Users,
-  ArrowRight,
-  Filter,
-  AlertTriangle,
-  AlertCircle,
-  Lightbulb
-} from 'lucide-react';
+import { Target, Users, ArrowRight, Filter, AlertTriangle, AlertCircle, Lightbulb } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
 import { TrainingDevelopmentService, TrainingSchedule } from '@/services/training-development.service';
 import { HrTrainingService } from '@/services/hr-training.service';
@@ -165,19 +158,18 @@ export default function GapAnalysisPage() {
   }, []);
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <TrendingDown className="h-8 w-8 text-purple-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Skill Gap Analysis
           </h1>
           <p className="text-gray-500 mt-1">Identify and bridge competency gaps across the organization</p>
         </div>
         <div className="flex gap-3">
           <select
-            className="bg-white border border-gray-300 text-gray-700 text-sm rounded-lg focus:ring-purple-500 focus:border-purple-500 block w-full p-2.5"
+            className="h-8 text-gray-700 block w-full rounded border border-gray-300 px-2 text-sm"
             value={selectedDept}
             onChange={(e) => setSelectedDept(e.target.value)}
           >
@@ -191,28 +183,28 @@ export default function GapAnalysisPage() {
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading skill gaps…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {enrollMessage && (
-        <div className="mb-3 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+        <div className="mb-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
           {enrollMessage}
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {/* Radar Chart */}
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-3 flex flex-col">
-          <h2 className="text-lg font-bold text-gray-900 mb-2">Target vs Actual Proficiency ({selectedDept})</h2>
-          <p className="text-sm text-gray-500 mb-3">Comparing required skill levels against current employee assessments.</p>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 flex flex-col">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Target vs Actual Proficiency ({selectedDept})</h2>
+          <p className="text-sm text-gray-500 mb-2">Comparing required skill levels against current employee assessments.</p>
           <div className="flex-1 min-h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart cx="50%" cy="50%" outerRadius="80%" data={gapData}>
@@ -229,7 +221,7 @@ export default function GapAnalysisPage() {
               </RadarChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-4 flex gap-2 text-xs text-gray-500 justify-center">
+          <div className="mt-3 flex gap-2 text-xs text-gray-500 justify-center">
             <div className="flex items-center gap-1">
               <span className="w-3 h-3 rounded-full bg-purple-500/20 border border-purple-500"></span>
               <span>Target</span>
@@ -242,25 +234,25 @@ export default function GapAnalysisPage() {
         </div>
 
         {/* Top Recommendations */}
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-3">
-          <h2 className="text-lg font-bold text-gray-900 mb-2">Recommended Training</h2>
-          <p className="text-sm text-gray-500 mb-3">Suggested programs to bridge top skill gaps.</p>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Recommended Training</h2>
+          <p className="text-sm text-gray-500 mb-2">Suggested programs to bridge top skill gaps.</p>
 
           <div className="space-y-2">
             {recommendations.map((rec) => (
-              <div key={rec.id} className="p-4 border border-gray-200 rounded-lg hover:border-purple-300 hover:bg-purple-50 transition-colors group">
+              <div key={rec.id} className="p-3 border border-gray-200 rounded-lg hover:border-purple-300 hover:bg-purple-50 transition-colors group">
                 <div className="flex justify-between items-start mb-2">
                   <div>
                     <h3 className="text-sm font-semibold text-gray-900 group-hover:text-purple-700">{rec.title}</h3>
                     <p className="text-xs text-gray-500">{rec.provider} • {rec.duration}</p>
                   </div>
-                  <span className={`text-xs px-2 py-1 rounded-full ${rec.type === 'Internal' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'
+                  <span className={`text-xs px-1.5 py-0.5 rounded ${rec.type === 'Internal' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'
                     }`}>
                     {rec.type}
                   </span>
                 </div>
                 <button onClick={() => openEnroll(rec)} className="flex items-center text-xs font-medium text-purple-600 mt-2 hover:text-purple-800">
-                  Enroll Employees <ArrowRight className="w-3 h-3 ml-1 group-hover:translate-x-0.5 transition-transform" />
+                  Enroll Employees <ArrowRight className="w-3 h-3 ml-1" />
                 </button>
               </div>
             ))}
@@ -272,9 +264,9 @@ export default function GapAnalysisPage() {
           {skillGaps.length > 0 && (() => {
             const largest = [...skillGaps].sort((a, b) => b.gap - a.gap)[0];
             return (
-              <div className="mt-6 p-3 bg-amber-50 rounded-lg border border-amber-100">
+              <div className="mt-3 p-3 bg-amber-50 rounded-lg border border-amber-100">
                 <div className="flex gap-3">
-                  <Lightbulb className="w-5 h-5 text-amber-600 flex-shrink-0" />
+                  <Lightbulb className="w-4 h-4 text-amber-600 flex-shrink-0" />
                   <div>
                     <h4 className="text-sm font-medium text-amber-900">Insight</h4>
                     <p className="text-xs text-amber-700 mt-1">
@@ -289,43 +281,43 @@ export default function GapAnalysisPage() {
       </div>
 
       {/* Gap Matrix Table */}
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-lg font-bold text-gray-900">Critical Skill Gaps</h2>
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+        <div className="p-3 border-b border-gray-200">
+          <h2 className="text-base font-semibold text-gray-900">Critical Skill Gaps</h2>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-gray-600">
-            <thead className="bg-gray-50 text-xs uppercase font-semibold text-gray-500">
+          <DataGrid emptyText={null}>
+            <thead className="font-semibold text-gray-500">
               <tr>
-                <th className="px-3 py-2">Skill</th>
-                <th className="px-3 py-2">Department</th>
-                <th className="px-3 py-2 text-center">Expected</th>
-                <th className="px-3 py-2 text-center">Actual</th>
-                <th className="px-3 py-2 text-center">Gap</th>
-                <th className="px-3 py-2 text-center">Affected Employees</th>
-                <th className="px-3 py-2">Impact</th>
+                <th>Skill</th>
+                <th>Department</th>
+                <th className="text-center">Expected</th>
+                <th className="text-center">Actual</th>
+                <th className="text-center">Gap</th>
+                <th className="text-center">Affected Employees</th>
+                <th>Impact</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody>
               {skillGaps.map((gap) => (
-                <tr key={gap.id} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-3 py-2 font-medium text-gray-900">{gap.skill}</td>
-                  <td className="px-3 py-2">{gap.dept}</td>
-                  <td className="px-3 py-2 text-center">{gap.expected}</td>
-                  <td className="px-3 py-2 text-center text-red-600 font-medium">{gap.actual}</td>
-                  <td className="px-3 py-2 text-center">
-                    <span className="inline-flex items-center text-red-700 bg-red-50 px-2 py-1 rounded-md text-xs font-bold">
+                <tr key={gap.id}>
+                  <td className="font-medium text-gray-900">{gap.skill}</td>
+                  <td>{gap.dept}</td>
+                  <td className="text-center">{gap.expected}</td>
+                  <td className="text-center text-red-600 font-medium">{gap.actual}</td>
+                  <td className="text-center">
+                    <span className="inline-flex items-center text-red-700 bg-red-50 px-2 py-1 rounded-md text-xs font-semibold">
                       {gap.gap}
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-center text-gray-900">
+                  <td className="text-center text-gray-900">
                     <div className="flex items-center justify-center gap-2">
                       <Users className="w-4 h-4 text-gray-400" />
                       {gap.employees}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ${['Critical', 'High'].includes(gap.impact) ? 'bg-red-100 text-red-700' :
+                  <td>
+                    <span className={`inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium ${['Critical', 'High'].includes(gap.impact) ? 'bg-red-100 text-red-700' :
                         gap.impact === 'Medium' ? 'bg-amber-100 text-amber-700' :
                           'bg-green-100 text-green-700'
                       }`}>
@@ -335,17 +327,17 @@ export default function GapAnalysisPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {enrollFor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setEnrollFor(null)}>
-          <div className="bg-white rounded-lg shadow-xl max-w-lg w-full p-5 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-lg font-bold text-gray-900 mb-1">Enroll Employees</h2>
-            <p className="text-sm text-gray-500 mb-3">{enrollFor.title}</p>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setEnrollFor(null)}>
+          <div className="bg-white rounded-lg max-w-lg w-full p-3 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-base font-semibold text-gray-900 mb-1">Enroll Employees</h2>
+            <p className="text-sm text-gray-500 mb-2">{enrollFor.title}</p>
             {enrollError && (
-              <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+              <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 <AlertCircle className="h-4 w-4" />
                 {enrollError}
               </div>
@@ -353,7 +345,7 @@ export default function GapAnalysisPage() {
             <div className="space-y-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Training Schedule</label>
-                <select value={enrollForm.scheduleId} onChange={(e) => setEnrollForm({ ...enrollForm, scheduleId: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
+                <select value={enrollForm.scheduleId} onChange={(e) => setEnrollForm({ ...enrollForm, scheduleId: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="">Select a schedule…</option>
                   {schedules.map((s) => (
                     <option key={s.id} value={s.id}>{s.batchName} ({s.scheduleCode})</option>
@@ -362,20 +354,20 @@ export default function GapAnalysisPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Employee Name</label>
-                <input type="text" value={enrollForm.employeeName} onChange={(e) => setEnrollForm({ ...enrollForm, employeeName: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" />
+                <input type="text" value={enrollForm.employeeName} onChange={(e) => setEnrollForm({ ...enrollForm, employeeName: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Employee Code</label>
-                <input type="text" value={enrollForm.employeeCode} onChange={(e) => setEnrollForm({ ...enrollForm, employeeCode: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" />
+                <input type="text" value={enrollForm.employeeCode} onChange={(e) => setEnrollForm({ ...enrollForm, employeeCode: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
-                <input type="text" value={enrollForm.department} onChange={(e) => setEnrollForm({ ...enrollForm, department: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" />
+                <input type="text" value={enrollForm.department} onChange={(e) => setEnrollForm({ ...enrollForm, department: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
-            <div className="flex justify-end gap-2 mt-4">
-              <button onClick={() => setEnrollFor(null)} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">Cancel</button>
-              <button onClick={handleEnroll} disabled={enrolling} className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium text-sm disabled:opacity-50">{enrolling ? 'Enrolling…' : 'Enroll'}</button>
+            <div className="flex justify-end gap-2 mt-3">
+              <Button variant="outline" onClick={() => setEnrollFor(null)}>Cancel</Button>
+              <Button onClick={handleEnroll} disabled={enrolling}>{enrolling ? 'Enrolling…' : 'Enroll'}</Button>
             </div>
           </div>
         </div>

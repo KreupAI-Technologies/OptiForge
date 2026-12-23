@@ -1,5 +1,7 @@
 'use client'
 
+import { cn } from '@/lib/utils';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import Link from 'next/link'
@@ -262,7 +264,7 @@ export default function ProcurementDashboard() {
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-white p-3 rounded-lg shadow-lg border border-gray-200">
+        <div className="bg-white p-3 rounded-lg border border-gray-200">
           <p className="text-sm font-semibold text-gray-900">{label}</p>
           {payload.map((entry: any, index: number) => (
             <p key={index} className="text-sm" style={{ color: entry.color }}>
@@ -277,37 +279,37 @@ export default function ProcurementDashboard() {
 
   if (isLoading) {
     return (
-      <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-green-50 to-emerald-50 px-3 py-2 flex items-center justify-center">
+      <div className="w-full min-h-screen bg-gray-50 px-3 py-2 flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="h-12 w-12 animate-spin text-green-600" />
-          <p className="mt-4 text-gray-600">Loading procurement data...</p>
+          <Loader2 className="h-5 w-5 animate-spin text-green-600" />
+          <p className="mt-3 text-gray-600">Loading procurement data...</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-green-50 to-emerald-50 px-3 py-2">
-      <div className="w-full space-y-3">
+    <div className="p-3">
+      <div className="w-full space-y-2">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Procurement Dashboard</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Procurement Dashboard</h1>
             <p className="text-gray-600 mt-1">Purchase orders and requisitions at a glance</p>
           </div>
           <div className="flex items-center gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={handleRefresh}
               disabled={isRefreshing}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all disabled:opacity-50"
             >
               <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
               {isRefreshing ? 'Refreshing...' : 'Refresh'}
-            </button>
+            </Button>
             <select
               value={selectedPeriod}
               onChange={(e) => setSelectedPeriod(e.target.value as Period)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="week">Last 7 Days</option>
               <option value="month">This Month</option>
@@ -316,9 +318,9 @@ export default function ProcurementDashboard() {
             </select>
             <Link
               href="/procurement/purchase-orders/create"
-              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-lg hover:from-green-700 hover:to-emerald-700 transition-all shadow-md"
+              className={buttonVariants()}
             >
-              <ShoppingCart className="h-5 w-5" />
+              <ShoppingCart />
               New Purchase Order
             </Link>
           </div>
@@ -330,66 +332,66 @@ export default function ProcurementDashboard() {
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-          <Link href="/procurement/purchase-orders" className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200 shadow-sm hover:shadow-md">
+          <Link href="/procurement/purchase-orders" className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Open POs</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{stats.activePOs}</p>
-                <p className="text-xs text-blue-700 mt-1">{stats.pendingApprovals} pending approval</p>
+                <p className="text-sm font-medium text-gray-600">Open POs</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.activePOs}</p>
+                <p className="text-xs text-gray-600 mt-1">{stats.pendingApprovals} pending approval</p>
               </div>
-              <FileText className="h-10 w-10 text-blue-600" />
+              <FileText className="h-4 w-4 text-gray-400" />
             </div>
           </Link>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Committed Spend</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">{formatINR(stats.periodSpend)}</p>
-                <p className="text-xs text-green-700 mt-1">{PERIOD_LABEL[selectedPeriod]}</p>
+                <p className="text-sm font-medium text-gray-600">Committed Spend</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{formatINR(stats.periodSpend)}</p>
+                <p className="text-xs text-gray-600 mt-1">{PERIOD_LABEL[selectedPeriod]}</p>
               </div>
-              <TrendingUp className="h-10 w-10 text-green-600" />
+              <TrendingUp className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">Vendors With Open POs</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">{stats.activeVendors}</p>
-                <p className="text-xs text-purple-700 mt-1">{stats.totalPOs} total POs</p>
+                <p className="text-sm font-medium text-gray-600">Vendors With Open POs</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.activeVendors}</p>
+                <p className="text-xs text-gray-600 mt-1">{stats.totalPOs} total POs</p>
               </div>
-              <Users className="h-10 w-10 text-purple-600" />
+              <Users className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-orange-600">Avg Planned Lead Time</p>
-                <p className="text-2xl font-bold text-orange-900 mt-1">
+                <p className="text-sm font-medium text-gray-600">Avg Planned Lead Time</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">
                   {stats.avgLeadTime === null ? '—' : `${stats.avgLeadTime} days`}
                 </p>
-                <p className="text-xs text-orange-700 mt-1">{stats.awaitingReceipt} POs awaiting receipt</p>
+                <p className="text-xs text-gray-600 mt-1">{stats.awaitingReceipt} POs awaiting receipt</p>
               </div>
-              <Clock className="h-10 w-10 text-orange-600" />
+              <Clock className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
 
         {/* Charts Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-          <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+          <div className="lg:col-span-2 bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <div>
-                <h3 className="text-lg font-semibold text-gray-900">Spending Trend</h3>
+                <h3 className="text-sm font-semibold text-gray-900">Spending Trend</h3>
                 <p className="text-sm text-gray-500 mt-1">Approved PO value vs received value, last six months</p>
               </div>
               <div className="flex items-center gap-2">
                 <select
                   value={departmentFilter}
                   onChange={(e) => setDepartmentFilter(e.target.value)}
-                  className="px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                   aria-label="Filter by department"
                 >
                   <option value="all">All departments</option>
@@ -397,13 +399,13 @@ export default function ProcurementDashboard() {
                     <option key={d} value={d}>{d}</option>
                   ))}
                 </select>
-                <button
+                <Button
+                  variant="outline"
                   onClick={downloadTrend}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                 >
-                  <Download className="h-4 w-4 text-gray-600" />
+                  <Download />
                   <span className="text-gray-700">Download</span>
-                </button>
+                </Button>
               </div>
             </div>
             <ResponsiveContainer width="100%" height={300}>
@@ -419,13 +421,13 @@ export default function ProcurementDashboard() {
             </ResponsiveContainer>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-semibold text-gray-900">Spend by Department</h3>
-              <PieChart className="h-5 w-5 text-gray-500" />
+              <h3 className="text-sm font-semibold text-gray-900">Spend by Department</h3>
+              <PieChart className="h-4 w-4 text-gray-500" />
             </div>
             {departmentSpend.length === 0 ? (
-              <p className="text-sm text-gray-500 py-16 text-center">No approved purchase orders yet.</p>
+              <p className="text-sm text-gray-500 py-6 text-center">No approved purchase orders yet.</p>
             ) : (
               <>
                 <ResponsiveContainer width="100%" height={250}>
@@ -447,7 +449,7 @@ export default function ProcurementDashboard() {
                     <Tooltip formatter={(value: number) => formatINR(value)} />
                   </RePieChart>
                 </ResponsiveContainer>
-                <div className="mt-4 space-y-2">
+                <div className="mt-3 space-y-2">
                   {departmentSpend.slice(0, 4).map((cat, index) => (
                     <div key={cat.category} className="flex items-center justify-between text-sm">
                       <div className="flex items-center gap-2">
@@ -464,11 +466,11 @@ export default function ProcurementDashboard() {
         </div>
 
         {/* Second Row */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-          <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
+          <div className="lg:col-span-2 bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-semibold text-gray-900">PO Status Distribution</h3>
-              <BarChart3 className="h-5 w-5 text-gray-500" />
+              <h3 className="text-sm font-semibold text-gray-900">PO Status Distribution</h3>
+              <BarChart3 className="h-4 w-4 text-gray-500" />
             </div>
             <ResponsiveContainer width="100%" height={250}>
               <BarChart data={poStatusData} layout="vertical">
@@ -482,68 +484,68 @@ export default function ProcurementDashboard() {
           </div>
 
           <div className="space-y-2">
-            <Link href="/procurement/purchase-orders/approval" className="block bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl p-3 text-white hover:shadow-md">
+            <Link href="/procurement/purchase-orders/approval" className={cn(buttonVariants(), 'block')}>
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-blue-100 text-sm">POs Awaiting Approval</p>
-                  <p className="text-2xl font-bold mt-1">{stats.pendingApprovals}</p>
+                  <p className="text-xl font-semibold mt-1">{stats.pendingApprovals}</p>
                   <p className="text-xs text-blue-100 mt-1">Open the approval queue</p>
                 </div>
-                <Clock className="h-10 w-10 text-blue-200" />
+                <Clock className="h-5 w-5 text-blue-200" />
               </div>
             </Link>
 
-            <Link href="/procurement/requisitions" className="block bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl p-3 text-white hover:shadow-md">
+            <Link href="/procurement/requisitions" className={cn(buttonVariants(), 'block')}>
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-green-100 text-sm">Requisitions Ready for PO</p>
-                  <p className="text-2xl font-bold mt-1">{stats.requisitionsApproved}</p>
+                  <p className="text-xl font-semibold mt-1">{stats.requisitionsApproved}</p>
                   <p className="text-xs text-green-100 mt-1">{stats.requisitionsPending} awaiting approval</p>
                 </div>
-                <CheckCircle className="h-10 w-10 text-green-200" />
+                <CheckCircle className="h-5 w-5 text-green-200" />
               </div>
             </Link>
 
-            <Link href="/procurement/grn" className="block bg-gradient-to-r from-purple-500 to-purple-600 rounded-xl p-3 text-white hover:shadow-md">
+            <Link href="/procurement/grn" className={cn(buttonVariants(), 'block')}>
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-purple-100 text-sm">Awaiting Receipt</p>
-                  <p className="text-2xl font-bold mt-1">{stats.awaitingReceipt}</p>
+                  <p className="text-xl font-semibold mt-1">{stats.awaitingReceipt}</p>
                   <p className="text-xs text-purple-100 mt-1">Approved or sent POs not fully received</p>
                 </div>
-                <Package className="h-10 w-10 text-purple-200" />
+                <Package className="h-5 w-5 text-purple-200" />
               </div>
             </Link>
           </div>
         </div>
 
         {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-            <div className="p-6 border-b border-gray-200">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+          <div className="bg-white rounded-lg border border-gray-200">
+            <div className="p-3 border-b border-gray-200">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-gray-900">Recent Purchase Orders</h2>
+                <h2 className="text-base font-semibold text-gray-900">Recent Purchase Orders</h2>
                 <Link href="/procurement/purchase-orders" className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
                   View All
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
               </div>
             </div>
-            <div className="p-6">
+            <div className="p-3">
               <div className="space-y-2">
                 {recentPOs.length === 0 && <p className="text-sm text-gray-500">No purchase orders yet.</p>}
                 {recentPOs.map((po) => (
                   <Link
                     key={po.id}
                     href={`/procurement/purchase-orders/view/${po.id}`}
-                    className="block p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow"
+                    className="block p-3 rounded-lg border border-gray-200"
                   >
-                    <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-start justify-between mb-2">
                       <div>
                         <p className="font-semibold text-gray-900">{po.poNumber}</p>
                         <p className="text-sm text-gray-600 mt-1">{po.vendorName}</p>
                       </div>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium border ${statusColor(po.status)}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${statusColor(po.status)}`}>
                         {po.status}
                       </span>
                     </div>
@@ -562,26 +564,26 @@ export default function ProcurementDashboard() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-            <div className="p-6 border-b border-gray-200">
+          <div className="bg-white rounded-lg border border-gray-200">
+            <div className="p-3 border-b border-gray-200">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-gray-900">Top Vendors by Spend</h2>
+                <h2 className="text-base font-semibold text-gray-900">Top Vendors by Spend</h2>
                 <Link href="/procurement/vendors" className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
                   View All
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
               </div>
             </div>
-            <div className="p-6">
+            <div className="p-3">
               <div className="space-y-2">
                 {topVendors.length === 0 && <p className="text-sm text-gray-500">No approved purchase orders yet.</p>}
                 {topVendors.map((vendor) => (
-                  <div key={vendor.id || vendor.name} className="p-4 rounded-lg border border-gray-200">
-                    <div className="flex items-start justify-between mb-3">
+                  <div key={vendor.id || vendor.name} className="p-3 rounded-lg border border-gray-200">
+                    <div className="flex items-start justify-between mb-2">
                       <p className="font-semibold text-gray-900">{vendor.name}</p>
                       <span className="font-semibold text-gray-900">{formatINR(vendor.spend)}</span>
                     </div>
-                    <div className="grid grid-cols-2 gap-3 text-sm">
+                    <div className="grid grid-cols-2 gap-2 text-sm">
                       <div>
                         <p className="text-gray-600 text-xs">Purchase orders</p>
                         <p className="font-semibold text-gray-900">{vendor.orders}</p>
@@ -600,28 +602,28 @@ export default function ProcurementDashboard() {
 
         {/* Additional Stats */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-          <div className="bg-white rounded-lg p-5 border border-gray-200 shadow-sm">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Completed POs</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{stats.completedInPeriod}</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.completedInPeriod}</p>
                 <p className="text-xs text-gray-500 mt-1">{PERIOD_LABEL[selectedPeriod]}</p>
               </div>
-              <div className="p-3 bg-green-100 rounded-full">
-                <CheckCircle className="h-6 w-6 text-green-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <CheckCircle className="h-4 w-4" />
               </div>
             </div>
           </div>
 
-          <Link href="/procurement/requisitions" className="bg-white rounded-lg p-5 border border-gray-200 shadow-sm hover:shadow-md">
+          <Link href="/procurement/requisitions" className="bg-white rounded-lg p-3 border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Open Requisitions</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{stats.requisitionsOpen}</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.requisitionsOpen}</p>
                 <p className="text-xs text-orange-600 mt-1">Draft or awaiting approval</p>
               </div>
-              <div className="p-3 bg-orange-100 rounded-full">
-                <AlertCircle className="h-6 w-6 text-orange-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <AlertCircle className="h-4 w-4" />
               </div>
             </div>
           </Link>

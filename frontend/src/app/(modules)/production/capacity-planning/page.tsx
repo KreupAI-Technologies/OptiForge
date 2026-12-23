@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { ExportReportModal, RequestResourcesModal, WorkCenterConfigModal } from '@/components/production/CapacityPlanningModals';
@@ -323,22 +324,21 @@ const CapacityPlanningPage = () => {
   };
 
   return (
-    <div className="p-6 space-y-3 bg-gray-50 min-h-screen">
+    <div className="p-3 space-y-2 bg-gray-50 min-h-screen">
       {capacityLoadError && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{capacityLoadError}</div>
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{capacityLoadError}</div>
       )}
       {capacityActionMessage && (
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <span>{capacityActionMessage}</span>
           <button onClick={() => setCapacityActionMessage(null)} className="text-blue-500 hover:text-blue-800">Dismiss</button>
         </div>
       )}
       {/* Header Section */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-        <div className="flex items-center justify-between mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <div className="flex items-center justify-between mb-2">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-              <Factory className="h-8 w-8 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
               Capacity Planning & Analysis
             </h1>
             <p className="text-gray-600 mt-1">
@@ -346,36 +346,34 @@ const CapacityPlanningPage = () => {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={() => setEditMode(!editMode)}
-              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium flex items-center gap-2"
             >
               {editMode ? <Eye className="h-4 w-4" /> : <Edit className="h-4 w-4" />}
               {editMode ? 'View Mode' : 'Edit Mode'}
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={optimizeSchedule}
               disabled={capacityActionBusy}
-              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Settings className="h-4 w-4" />
+              <Settings />
               {capacityActionBusy ? 'Working…' : 'Optimize Schedule'}
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={planOvertime}
               disabled={capacityActionBusy}
-              className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Clock className="h-4 w-4" />
+              <Clock />
               {capacityActionBusy ? 'Working…' : 'Plan Overtime'}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={() => router.push('/production/settings/work-centers')}
-              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium flex items-center gap-2"
             >
-              <Settings className="h-4 w-4" />
+              <Settings />
               Settings
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -388,7 +386,7 @@ const CapacityPlanningPage = () => {
                 onClick={() => setViewMode('weekly')}
                 className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                   viewMode === 'weekly'
-                    ? 'bg-white text-blue-600 shadow-sm'
+                    ? 'bg-white text-blue-600'
                     : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
@@ -398,7 +396,7 @@ const CapacityPlanningPage = () => {
                 onClick={() => setViewMode('monthly')}
                 className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                   viewMode === 'monthly'
-                    ? 'bg-white text-blue-600 shadow-sm'
+                    ? 'bg-white text-blue-600'
                     : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
@@ -412,7 +410,7 @@ const CapacityPlanningPage = () => {
             <select
               value={planningStrategy}
               onChange={(e) => setPlanningStrategy(e.target.value as any)}
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="chase">Chase Demand (Vary Capacity)</option>
               <option value="level">Level Production (Constant Capacity)</option>
@@ -420,61 +418,61 @@ const CapacityPlanningPage = () => {
             </select>
           </div>
 
-          <button
+          <Button
             onClick={async () => {
               await loadCapacity();
               setCapacityActionMessage('Capacity recalculated from the latest plans.');
             }}
             disabled={capacityActionBusy}
-            className="ml-auto px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2">
-            <RefreshCw className="h-4 w-4" />
+            className="ml-auto">
+            <RefreshCw />
             Recalculate
-          </button>
+          </Button>
         </div>
 
         {/* Quick Stats */}
         <div className="grid grid-cols-4 gap-2">
-          <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Total Work Centers</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{stats.totalWorkCenters}</p>
-                <p className="text-xs text-blue-600 mt-1">Active production centers</p>
+                <p className="text-sm font-medium text-gray-600">Total Work Centers</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalWorkCenters}</p>
+                <p className="text-xs text-gray-600 mt-1">Active production centers</p>
               </div>
-              <Factory className="h-10 w-10 text-blue-400" />
+              <Factory className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-green-50 rounded-lg p-3 border border-green-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Avg Utilization</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">{Number(stats.avgUtilization ?? 0).toFixed(1)}%</p>
-                <p className="text-xs text-green-600 mt-1">Across all centers</p>
+                <p className="text-sm font-medium text-gray-600">Avg Utilization</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{Number(stats.avgUtilization ?? 0).toFixed(1)}%</p>
+                <p className="text-xs text-gray-600 mt-1">Across all centers</p>
               </div>
-              <BarChart3 className="h-10 w-10 text-green-400" />
+              <BarChart3 className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-orange-50 rounded-lg p-3 border border-orange-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-orange-600">Bottleneck Centers</p>
-                <p className="text-2xl font-bold text-orange-900 mt-1">{stats.bottleneckCenters}</p>
-                <p className="text-xs text-orange-600 mt-1">Require attention</p>
+                <p className="text-sm font-medium text-gray-600">Bottleneck Centers</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.bottleneckCenters}</p>
+                <p className="text-xs text-gray-600 mt-1">Require attention</p>
               </div>
-              <AlertTriangle className="h-10 w-10 text-orange-400" />
+              <AlertTriangle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">Overtime Hours</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">{stats.totalOvertimeHours}</p>
-                <p className="text-xs text-purple-600 mt-1">Planned for next 4 weeks</p>
+                <p className="text-sm font-medium text-gray-600">Overtime Hours</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalOvertimeHours}</p>
+                <p className="text-xs text-gray-600 mt-1">Planned for next 4 weeks</p>
               </div>
-              <Clock className="h-10 w-10 text-purple-400" />
+              <Clock className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
@@ -518,25 +516,24 @@ const CapacityPlanningPage = () => {
       </div>
 
       {/* Action Buttons */}
-      <div className="flex items-center justify-between bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+      <div className="flex items-center justify-between bg-white rounded-lg border border-gray-200 p-3">
         <div className="text-sm text-gray-600" suppressHydrationWarning>
           Last updated: {new Date().toLocaleString()}
         </div>
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={exportReport}
-            className="px-3 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 font-medium flex items-center gap-2"
           >
-            <Download className="h-5 w-5" />
+            <Download />
             Export Report
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => setIsResourceRequestModalOpen(true)}
-            className="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium flex items-center gap-2"
           >
-            <Send className="h-5 w-5" />
+            <Send />
             Request Additional Resources
-          </button>
+          </Button>
         </div>
       </div>
 

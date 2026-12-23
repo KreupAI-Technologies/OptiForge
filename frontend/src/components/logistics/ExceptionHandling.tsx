@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, Clock, MapPin, CheckCircle, RefreshCw } from 'lucide-react';
@@ -70,53 +71,53 @@ export default function ExceptionHandling() {
   const active = exceptions.filter((e) => e.exceptionStatus !== 'Resolved' || String(e.resolvedAt ?? '').startsWith(today));
 
   return (
-    <div className="w-full h-full bg-gradient-to-br from-gray-50 via-red-50 to-orange-50 p-3">
+    <div className="w-full h-full bg-white border border-gray-200 p-3">
       <div className="">
-        <div className="mb-3 flex justify-between items-start">
+        <div className="mb-2 flex justify-between items-start">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Exception Handling & Alerts</h1>
+            <h1 className="text-xl font-semibold text-gray-900 mb-2">Exception Handling & Alerts</h1>
             <p className="text-gray-600">Real-time exception monitoring and resolution</p>
           </div>
-          <button onClick={load} className="px-3 py-2 bg-white border rounded-lg text-sm flex items-center gap-1 hover:bg-gray-50">
-            <RefreshCw className="w-4 h-4" /> Refresh
-          </button>
+          <Button variant="outline" onClick={load}>
+            <RefreshCw /> Refresh
+          </Button>
         </div>
-        {error && <div className="mb-3 bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-lg text-sm">{error}</div>}
+        {error && <div className="mb-2 bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-sm">{error}</div>}
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-          <div className="bg-white rounded-xl shadow-lg p-3 border border-red-200">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+          <div className="bg-white rounded-lg p-3 border border-red-200">
             <p className="text-sm text-gray-600 mb-1">Open Exceptions</p>
-            <p className="text-3xl font-bold text-red-600">{exceptions.filter((e) => e.exceptionStatus === 'Open').length}</p>
+            <p className="text-xl font-semibold text-red-600">{exceptions.filter((e) => e.exceptionStatus === 'Open').length}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-lg p-3 border border-orange-200">
+          <div className="bg-white rounded-lg p-3 border border-orange-200">
             <p className="text-sm text-gray-600 mb-1">Critical</p>
-            <p className="text-3xl font-bold text-orange-600">
+            <p className="text-xl font-semibold text-orange-600">
               {exceptions.filter((e) => e.severity === 'Critical' && e.exceptionStatus !== 'Resolved').length}
             </p>
           </div>
-          <div className="bg-white rounded-xl shadow-lg p-3 border border-blue-200">
+          <div className="bg-white rounded-lg p-3 border border-blue-200">
             <p className="text-sm text-gray-600 mb-1">Acknowledged / Escalated</p>
-            <p className="text-3xl font-bold text-blue-600">
+            <p className="text-xl font-semibold text-blue-600">
               {exceptions.filter((e) => e.exceptionStatus === 'Acknowledged' || e.exceptionStatus === 'Escalated').length}
             </p>
           </div>
-          <div className="bg-white rounded-xl shadow-lg p-3 border border-green-200">
+          <div className="bg-white rounded-lg p-3 border border-green-200">
             <p className="text-sm text-gray-600 mb-1">Resolved Today</p>
-            <p className="text-3xl font-bold text-green-600">
+            <p className="text-xl font-semibold text-green-600">
               {exceptions.filter((e) => e.exceptionStatus === 'Resolved' && String(e.resolvedAt ?? '').startsWith(today)).length}
             </p>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-3">
-          <h2 className="text-2xl font-bold text-gray-900 mb-3">Active Exceptions</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Active Exceptions</h2>
           {active.length === 0 && <p className="text-sm text-gray-500">No open exceptions.</p>}
           <div className="space-y-2">
             {active.map((exception) => (
               <div key={exception.id} className={`rounded-lg p-3 border-2 ${severityColor(exception.severity)}`}>
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-3">
-                    <AlertTriangle className="w-6 h-6 text-red-600" />
+                    <AlertTriangle className="w-4 h-4 text-red-600" />
                     <div>
                       <div className="flex items-center gap-2 mb-1">
                         <h3 className="font-semibold text-gray-900">{(exception.exceptionType ?? exception.eventType).toUpperCase()}</h3>
@@ -130,14 +131,14 @@ export default function ExceptionHandling() {
                       </p>
                     </div>
                   </div>
-                  <span className={`px-3 py-1 rounded-full text-sm font-medium ${statusColor(exception.exceptionStatus)}`}>
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${statusColor(exception.exceptionStatus)}`}>
                     {(exception.exceptionStatus ?? '').toUpperCase()}
                   </span>
                 </div>
 
-                <p className="text-gray-900 mb-3">{exception.description}</p>
+                <p className="text-gray-900 mb-2">{exception.description}</p>
 
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-2 text-sm mb-3">
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-2 text-sm mb-2">
                   <div className="flex items-center gap-2 text-gray-600">
                     <MapPin className="w-4 h-4" />
                     {exception.locationName ?? exception.city ?? '—'}
@@ -165,17 +166,17 @@ export default function ExceptionHandling() {
                 {exception.exceptionStatus !== 'Resolved' && (
                   <div className="flex gap-2 mt-3">
                     {exception.exceptionStatus === 'Open' && (
-                      <button disabled={busy === exception.id} onClick={() => act(exception, 'acknowledge')} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm disabled:opacity-50">
+                      <Button disabled={busy === exception.id} onClick={() => act(exception, 'acknowledge')}>
                         Acknowledge
-                      </button>
+                      </Button>
                     )}
-                    <button disabled={busy === exception.id} onClick={() => act(exception, 'resolve')} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm disabled:opacity-50">
+                    <Button disabled={busy === exception.id} onClick={() => act(exception, 'resolve')}>
                       Resolve
-                    </button>
+                    </Button>
                     {exception.exceptionStatus !== 'Escalated' && (
-                      <button disabled={busy === exception.id} onClick={() => act(exception, 'escalate')} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 text-sm disabled:opacity-50">
+                      <Button variant="outline" disabled={busy === exception.id} onClick={() => act(exception, 'escalate')}>
                         Escalate
-                      </button>
+                      </Button>
                     )}
                   </div>
                 )}

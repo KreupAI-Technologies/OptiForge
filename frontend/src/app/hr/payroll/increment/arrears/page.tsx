@@ -118,17 +118,17 @@ export default function IncrementArrearsPage() {
   }, [filteredArrears]);
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Increment Arrears</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Increment Arrears</h1>
         <p className="text-sm text-gray-600 mt-1">Backpay calculation for delayed increment implementation</p>
         {loadError && <div className="text-sm text-red-600 mt-1">{loadError}</div>}
       </div>
 
-      <div className="bg-gradient-to-r from-orange-50 to-amber-50 rounded-lg shadow-sm border border-orange-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-orange-200 p-3 mb-2">
         <div className="flex items-start justify-between mb-2">
           <div>
-            <h2 className="text-xl font-bold text-gray-900">FY 2025-26 Arrears</h2>
+            <h2 className="text-base font-semibold text-gray-900">FY 2025-26 Arrears</h2>
             <p className="text-sm text-gray-600 mt-1">Arrears for delayed annual increment implementation</p>
             <p className="text-xs text-gray-500 mt-1">Effective Date: 01-Apr-2025</p>
           </div>
@@ -139,9 +139,9 @@ export default function IncrementArrearsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-gray-600">Total Employees</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{totalStats.employees}</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{totalStats.employees}</p>
               </div>
-              <Users className="h-6 w-6 text-blue-600" />
+              <Users className="h-4 w-4 text-blue-600" />
             </div>
           </div>
 
@@ -149,9 +149,9 @@ export default function IncrementArrearsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-gray-600">Total Arrears</p>
-                <p className="text-lg font-bold text-gray-900 mt-1">{formatCurrency(totalStats.totalArrears)}</p>
+                <p className="text-base font-semibold text-gray-900 mt-1">{formatCurrency(totalStats.totalArrears)}</p>
               </div>
-              <DollarSign className="h-6 w-6 text-orange-600" />
+              <DollarSign className="h-4 w-4 text-orange-600" />
             </div>
           </div>
 
@@ -159,9 +159,9 @@ export default function IncrementArrearsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-gray-600">PF Arrears</p>
-                <p className="text-lg font-bold text-gray-900 mt-1">{formatCurrency(totalStats.totalPFArrears)}</p>
+                <p className="text-base font-semibold text-gray-900 mt-1">{formatCurrency(totalStats.totalPFArrears)}</p>
               </div>
-              <DollarSign className="h-6 w-6 text-red-600" />
+              <DollarSign className="h-4 w-4 text-red-600" />
             </div>
           </div>
 
@@ -169,9 +169,9 @@ export default function IncrementArrearsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-gray-600">Net Arrears</p>
-                <p className="text-lg font-bold text-gray-900 mt-1">{formatCurrency(totalStats.netArrears)}</p>
+                <p className="text-base font-semibold text-gray-900 mt-1">{formatCurrency(totalStats.netArrears)}</p>
               </div>
-              <Calculator className="h-6 w-6 text-green-600" />
+              <Calculator className="h-4 w-4 text-green-600" />
             </div>
           </div>
 
@@ -179,9 +179,9 @@ export default function IncrementArrearsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-gray-600">Approved</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{totalStats.approved}</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{totalStats.approved}</p>
               </div>
-              <CheckCircle className="h-6 w-6 text-green-600" />
+              <CheckCircle className="h-4 w-4 text-green-600" />
             </div>
           </div>
 
@@ -189,30 +189,30 @@ export default function IncrementArrearsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-gray-600">Paid</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{totalStats.paid}</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{totalStats.paid}</p>
               </div>
-              <TrendingUp className="h-6 w-6 text-teal-600" />
+              <TrendingUp className="h-4 w-4 text-teal-600" />
             </div>
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder="Search by employee name or ID..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <select
             value={selectedDepartment}
             onChange={(e) => setSelectedDepartment(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {departments.map(dept => (
               <option key={dept} value={dept}>
@@ -223,7 +223,7 @@ export default function IncrementArrearsPage() {
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {statuses.map(status => (
               <option key={status} value={status}>
@@ -236,19 +236,19 @@ export default function IncrementArrearsPage() {
 
       <div className="space-y-2">
         {filteredArrears.map(arr => (
-          <div key={arr.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={arr.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-lg font-bold text-gray-900">{arr.employeeName}</h3>
-                  <span className="px-3 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-700">
+                  <h3 className="text-sm font-semibold text-gray-900">{arr.employeeName}</h3>
+                  <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-gray-100 text-gray-700">
                     {arr.employeeId}
                   </span>
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[arr.status]}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[arr.status]}`}>
                     {(arr.status ?? '').toUpperCase()}
                   </span>
                   {arr.arrearMonths > 0 && (
-                    <span className="px-3 py-1 text-xs font-semibold rounded-full bg-orange-100 text-orange-700 flex items-center gap-1">
+                    <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-orange-100 text-orange-700 flex items-center gap-1">
                       <AlertCircle className="h-3 w-3" />
                       {arr.arrearMonths} MONTHS DELAY
                     </span>
@@ -264,14 +264,14 @@ export default function IncrementArrearsPage() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 mb-1">Net Arrears</p>
-                <p className="text-2xl font-bold text-orange-600">{formatCurrency(arr.netArrears)}</p>
+                <p className="text-xl font-semibold text-orange-600">{formatCurrency(arr.netArrears)}</p>
                 <p className="text-xs text-gray-500 mt-1">ID: {arr.id}</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
               <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                <h4 className="text-xs font-semibold text-gray-700 mb-3">Salary Details</h4>
+                <h4 className="text-sm font-semibold text-gray-700 mb-2">Salary Details</h4>
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs">
                     <span className="text-gray-600">Old Basic</span>
@@ -283,15 +283,15 @@ export default function IncrementArrearsPage() {
                   </div>
                   <div className="pt-2 border-t border-gray-300">
                     <div className="flex justify-between text-xs">
-                      <span className="font-bold text-green-900">Monthly Difference</span>
-                      <span className="font-bold text-green-900">{formatCurrency(arr.monthlyDifference)}</span>
+                      <span className="font-semibold text-green-900">Monthly Difference</span>
+                      <span className="font-semibold text-green-900">{formatCurrency(arr.monthlyDifference)}</span>
                     </div>
                   </div>
                 </div>
               </div>
 
               <div className="bg-orange-50 rounded-lg p-3 border border-orange-200">
-                <h4 className="text-xs font-semibold text-orange-900 mb-3">Delay Period</h4>
+                <h4 className="text-sm font-semibold text-orange-900 mb-2">Delay Period</h4>
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs">
                     <span className="text-orange-700">Effective Date</span>
@@ -303,15 +303,15 @@ export default function IncrementArrearsPage() {
                   </div>
                   <div className="pt-2 border-t border-orange-300">
                     <div className="flex justify-between text-xs">
-                      <span className="font-bold text-orange-900">Arrear Months</span>
-                      <span className="font-bold text-orange-900">{arr.arrearMonths} months</span>
+                      <span className="font-semibold text-orange-900">Arrear Months</span>
+                      <span className="font-semibold text-orange-900">{arr.arrearMonths} months</span>
                     </div>
                   </div>
                 </div>
               </div>
 
               <div className="bg-amber-50 rounded-lg p-3 border border-amber-200">
-                <h4 className="text-xs font-semibold text-amber-900 mb-3">Arrears Calculation</h4>
+                <h4 className="text-sm font-semibold text-amber-900 mb-2">Arrears Calculation</h4>
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs">
                     <span className="text-amber-700">Monthly Diff</span>
@@ -323,15 +323,15 @@ export default function IncrementArrearsPage() {
                   </div>
                   <div className="pt-2 border-t border-amber-300">
                     <div className="flex justify-between text-xs">
-                      <span className="font-bold text-amber-900">Total Arrears</span>
-                      <span className="font-bold text-amber-900">{formatCurrency(arr.totalArrears)}</span>
+                      <span className="font-semibold text-amber-900">Total Arrears</span>
+                      <span className="font-semibold text-amber-900">{formatCurrency(arr.totalArrears)}</span>
                     </div>
                   </div>
                 </div>
               </div>
 
               <div className="bg-red-50 rounded-lg p-3 border border-red-200">
-                <h4 className="text-xs font-semibold text-red-900 mb-3">Deductions</h4>
+                <h4 className="text-sm font-semibold text-red-900 mb-2">Deductions</h4>
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs">
                     <span className="text-red-700">PF Arrears (12%)</span>
@@ -343,15 +343,15 @@ export default function IncrementArrearsPage() {
                   </div>
                   <div className="pt-2 border-t border-red-300">
                     <div className="flex justify-between text-xs">
-                      <span className="font-bold text-red-900">Total Deductions</span>
-                      <span className="font-bold text-red-900">{formatCurrency(arr.pfArrears + arr.esiArrears)}</span>
+                      <span className="font-semibold text-red-900">Total Deductions</span>
+                      <span className="font-semibold text-red-900">{formatCurrency(arr.pfArrears + arr.esiArrears)}</span>
                     </div>
                   </div>
                 </div>
               </div>
 
               <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-                <h4 className="text-xs font-semibold text-green-900 mb-3">Net Payment</h4>
+                <h4 className="text-sm font-semibold text-green-900 mb-2">Net Payment</h4>
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs">
                     <span className="text-green-700">Total Arrears</span>
@@ -363,8 +363,8 @@ export default function IncrementArrearsPage() {
                   </div>
                   <div className="pt-2 border-t border-green-300">
                     <div className="flex justify-between text-xs mb-2">
-                      <span className="font-bold text-green-900">Net Arrears</span>
-                      <span className="font-bold text-green-900">{formatCurrency(arr.netArrears)}</span>
+                      <span className="font-semibold text-green-900">Net Arrears</span>
+                      <span className="font-semibold text-green-900">{formatCurrency(arr.netArrears)}</span>
                     </div>
                   </div>
                   {arr.paymentDate && (
@@ -377,7 +377,7 @@ export default function IncrementArrearsPage() {
             </div>
 
             {arr.approvedBy && (
-              <div className="mt-4 pt-4 border-t border-gray-200">
+              <div className="mt-3 pt-3 border-t border-gray-200">
                 <div className="flex items-center justify-between text-xs text-gray-600">
                   <div>
                     <span className="font-semibold">Approved by:</span> {arr.approvedBy} on {arr.approvedDate && dateText(arr.approvedDate, 'en-IN')}
@@ -392,11 +392,11 @@ export default function IncrementArrearsPage() {
         ))}
       </div>
 
-      <div className="mt-6 bg-orange-50 border border-orange-200 rounded-lg p-3">
+      <div className="mt-3 bg-orange-50 border border-orange-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-orange-900 mb-2">Arrears Payment Guidelines</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div>
-            <h4 className="text-xs font-bold text-orange-800 mb-2">Calculation Method:</h4>
+            <h4 className="text-sm font-semibold text-orange-800 mb-2">Calculation Method:</h4>
             <ul className="text-sm text-orange-800 space-y-1">
               <li>• <strong>Arrears Period:</strong> From effective date to implementation date</li>
               <li>• <strong>Monthly Difference:</strong> New Basic - Old Basic</li>
@@ -407,7 +407,7 @@ export default function IncrementArrearsPage() {
             </ul>
           </div>
           <div>
-            <h4 className="text-xs font-bold text-orange-800 mb-2">Important Points:</h4>
+            <h4 className="text-sm font-semibold text-orange-800 mb-2">Important Points:</h4>
             <ul className="text-sm text-orange-800 space-y-1">
               <li>• <strong>Payment:</strong> Arrears paid with next salary or separate payment</li>
               <li>• <strong>PF Contribution:</strong> Both employee and employer PF calculated on arrears</li>

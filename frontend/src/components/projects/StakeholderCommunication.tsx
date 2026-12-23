@@ -1,5 +1,6 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
 import { projectManagementService } from '@/services/ProjectManagementService'
 import { LiveTabShell, StatCard, useLoader } from '@/components/ui/LiveTabShell'
 
@@ -47,32 +48,32 @@ export default function StakeholderCommunication() {
       emptyText="No stakeholders yet. Add them on a project charter."
       onRetry={retry}
     >
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
         <StatCard label="Stakeholders" value={people.size} />
         <StatCard label="Projects with charters" value={projects.size} tone="text-blue-600" />
         <StatCard label="Sponsors" value={rows.filter((r) => r.role === 'Sponsor').length} tone="text-purple-600" />
       </div>
-      <div className="overflow-x-auto rounded-lg bg-white shadow-sm">
-        <table className="min-w-full text-sm">
-          <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
+      <div className="overflow-x-auto rounded-lg bg-white">
+        <DataGrid>
+          <thead className="text-gray-500">
             <tr>
-              <th className="px-3 py-2">Name</th>
-              <th className="px-3 py-2">Role</th>
-              <th className="px-3 py-2">Project</th>
-              <th className="px-3 py-2">Responsibility</th>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Project</th>
+              <th>Responsibility</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody>
             {rows.map((r) => (
               <tr key={r.key}>
-                <td className="px-3 py-2 font-medium text-gray-900">{r.name}</td>
-                <td className="px-3 py-2">{r.role || '—'}</td>
-                <td className="px-3 py-2">{r.project}</td>
-                <td className="px-3 py-2">{r.responsibility || '—'}</td>
+                <td className="font-medium text-gray-900">{r.name}</td>
+                <td>{r.role || '—'}</td>
+                <td>{r.project}</td>
+                <td>{r.responsibility || '—'}</td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
     </LiveTabShell>
   )

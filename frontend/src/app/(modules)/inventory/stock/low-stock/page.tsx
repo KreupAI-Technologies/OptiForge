@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useCallback } from 'react';
 import { inventoryService } from '@/services/InventoryService';
 import { currentActorEmail } from '@/lib/current-actor';
@@ -357,121 +359,121 @@ export default function LowStockPage() {
   };
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <AlertTriangle className="w-8 h-8 text-red-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
+            <AlertTriangle className="w-5 h-5 text-red-600" />
             <span>Low Stock Alerts</span>
           </h1>
           <p className="text-gray-600 mt-1">Items below reorder level requiring action</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button
+          <Button
+            variant="outline"
             onClick={handleManageAlerts}
-            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2"
           >
-            <Bell className="w-4 h-4" />
+            <Bell />
             <span>Manage Alerts</span>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={loadLowStock}
-            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2"
           >
-            <RefreshCw className="w-4 h-4" />
+            <RefreshCw />
             <span>Refresh</span>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={handleExport}
-            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             <span>Export</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {loadError && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
       {actionError && (
-        <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <span>{actionError}</span>
           <button onClick={() => setActionError(null)} className="text-red-500 hover:text-red-700">×</button>
         </div>
       )}
       {actionSuccess && (
-        <div className="flex items-center justify-between rounded-lg border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-700">
+        <div className="flex items-center justify-between rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
           <span>{actionSuccess}</span>
           <button onClick={() => setActionSuccess(null)} className="text-green-500 hover:text-green-700">×</button>
         </div>
       )}
       {isSubmitting && (
-        <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           Saving…
         </div>
       )}
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <AlertTriangle className="w-8 h-8 text-red-600" />
-            <span className="text-2xl font-bold text-red-900">{criticalCount}</span>
+            <AlertTriangle className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{criticalCount}</span>
           </div>
-          <div className="text-sm font-medium text-red-700">Critical Items</div>
-          <div className="text-xs text-red-600 mt-1">Below Safety Stock</div>
+          <div className="text-sm font-medium text-gray-600">Critical Items</div>
+          <div className="text-xs text-gray-600 mt-1">Below Safety Stock</div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <TrendingDown className="w-8 h-8 text-orange-600" />
-            <span className="text-2xl font-bold text-orange-900">{highCount}</span>
+            <TrendingDown className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{highCount}</span>
           </div>
-          <div className="text-sm font-medium text-orange-700">High Priority</div>
-          <div className="text-xs text-orange-600 mt-1">Below Reorder Level</div>
+          <div className="text-sm font-medium text-gray-600">High Priority</div>
+          <div className="text-xs text-gray-600 mt-1">Below Reorder Level</div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Clock className="w-8 h-8 text-yellow-600" />
-            <span className="text-2xl font-bold text-yellow-900">{pendingCount}</span>
+            <Clock className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{pendingCount}</span>
           </div>
-          <div className="text-sm font-medium text-yellow-700">Pending Action</div>
-          <div className="text-xs text-yellow-600 mt-1">Awaiting Order</div>
+          <div className="text-sm font-medium text-gray-600">Pending Action</div>
+          <div className="text-xs text-gray-600 mt-1">Awaiting Order</div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <ShoppingCart className="w-8 h-8 text-blue-600" />
-            <span className="text-2xl font-bold text-blue-900">{orderedCount}</span>
+            <ShoppingCart className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{orderedCount}</span>
           </div>
-          <div className="text-sm font-medium text-blue-700">Already Ordered</div>
-          <div className="text-xs text-blue-600 mt-1">In Process</div>
+          <div className="text-sm font-medium text-gray-600">Already Ordered</div>
+          <div className="text-xs text-gray-600 mt-1">In Process</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div className="relative">
-            <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search items..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           <select
             value={selectedPriority}
             onChange={(e) => setSelectedPriority(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Priorities</option>
             <option value="critical">Critical</option>
@@ -482,7 +484,7 @@ export default function LowStockPage() {
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="pending">Pending</option>
@@ -493,62 +495,62 @@ export default function LowStockPage() {
       </div>
 
       {/* Low Stock Items Table */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="bg-white rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Priority</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item Code</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item Name</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Current Stock</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reorder Level</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Suggested Qty</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Lead Time</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Preferred Supplier</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th>Priority</th>
+                <th>Item Code</th>
+                <th>Item Name</th>
+                <th>Current Stock</th>
+                <th>Reorder Level</th>
+                <th>Suggested Qty</th>
+                <th>Lead Time</th>
+                <th>Preferred Supplier</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredItems.map((item) => (
                 <tr
                   key={item.id}
-                  className="hover:bg-gray-50 cursor-pointer"
+                  className="cursor-pointer"
                   onClick={() => handleViewItem(item)}
                 >
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border flex items-center space-x-1 w-fit ${getPriorityColor(item.priority)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border flex items-center space-x-1 w-fit ${getPriorityColor(item.priority)}`}>
                       <AlertTriangle className="w-3 h-3" />
                       <span className="capitalize">{item.priority}</span>
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">{item.itemCode}</td>
-                  <td className="px-3 py-2 text-sm text-gray-900">
+                  <td className="font-medium text-gray-900">{item.itemCode}</td>
+                  <td className="text-gray-900">
                     <div>{item.itemName}</div>
                     <div className="text-xs text-gray-500">{item.category}</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm font-semibold text-red-600">{item.currentStock} {item.uom}</div>
+                  <td>
+                    <div className="font-semibold text-red-600">{item.currentStock} {item.uom}</div>
                     <div className="text-xs text-gray-500">Avg: {item.avgConsumption} {item.uom}/day</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">{item.reorderLevel} {item.uom}</td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm font-semibold text-green-600">{item.suggestedQty} {item.uom}</div>
+                  <td className="text-gray-600">{item.reorderLevel} {item.uom}</td>
+                  <td>
+                    <div className="font-semibold text-green-600">{item.suggestedQty} {item.uom}</div>
                     <div className="text-xs text-gray-500">Safety: {item.safetyStock} {item.uom}</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">{item.leadTimeDays} days</td>
-                  <td className="px-3 py-2 text-sm text-gray-600">
+                  <td className="text-gray-600">{item.leadTimeDays} days</td>
+                  <td className="text-gray-600">
                     <div>{item.preferredSupplier}</div>
                     <div className="text-xs text-gray-500">Last: {item.lastOrderDate}</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border flex items-center space-x-1 w-fit ${getStatusColor(item.status)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border flex items-center space-x-1 w-fit ${getStatusColor(item.status)}`}>
                       {getStatusIcon(item.status)}
                       <span className="capitalize">{item.status}</span>
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
+                  <td>
                     {item.status === 'pending' && (
                       <div className="flex items-center space-x-2" onClick={(e) => e.stopPropagation()}>
                         <button
@@ -579,60 +581,60 @@ export default function LowStockPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {filteredItems.length === 0 && (
-          <div className="text-center py-12">
-            <Package className="w-12 h-12 text-gray-400 mb-2" />
+          <div className="text-center py-6">
+            <Package className="w-5 h-5 text-gray-400 mb-2" />
             <p className="text-gray-500">No low stock items found matching your filters</p>
           </div>
         )}
       </div>
 
       {/* Quick Actions */}
-      <div className="bg-white rounded-lg shadow p-3">
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">Quick Actions</h3>
+      <div className="bg-white rounded-lg p-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Quick Actions</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-          <button
+          <Button
+            variant="ghost"
             onClick={handleManageAlerts}
-            className="px-3 py-2 border-2 border-blue-300 rounded-lg hover:bg-blue-50 flex items-center space-x-3 transition-colors"
           >
-            <ShoppingCart className="w-6 h-6 text-blue-600" />
+            <ShoppingCart />
             <div className="text-left">
               <div className="font-semibold text-gray-900">Manage Alerts</div>
               <div className="text-sm text-gray-600">Bulk manage low stock items</div>
             </div>
-          </button>
+          </Button>
 
-          <button
+          <Button
+            variant="ghost"
             onClick={openEmail}
-            className="px-3 py-2 border-2 border-orange-300 rounded-lg hover:bg-orange-50 flex items-center space-x-3 transition-colors"
           >
-            <Send className="w-6 h-6 text-orange-600" />
+            <Send />
             <div className="text-left">
               <div className="font-semibold text-gray-900">Send Email Alerts</div>
               <div className="text-sm text-gray-600">Email the current low-stock list</div>
             </div>
-          </button>
+          </Button>
 
-          <button
+          <Button
+            variant="ghost"
             onClick={handleExport}
-            className="px-3 py-2 border-2 border-green-300 rounded-lg hover:bg-green-50 flex items-center space-x-3 transition-colors"
           >
-            <Download className="w-6 h-6 text-green-600" />
+            <Download />
             <div className="text-left">
               <div className="font-semibold text-gray-900">Export Report</div>
               <div className="text-sm text-gray-600">Download detailed report</div>
             </div>
-          </button>
+          </Button>
         </div>
       </div>
 
       {emailOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-3 z-50">
-          <div className="bg-white rounded-lg shadow-2xl max-w-md w-full p-4 space-y-3">
-            <h3 className="text-lg font-semibold text-gray-900">Email low-stock list</h3>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
+          <div className="bg-white rounded-lg max-w-md w-full p-3 space-y-3">
+            <h3 className="text-sm font-semibold text-gray-900">Email low-stock list</h3>
             <p className="text-sm text-gray-600">
               Sends every item at or below its reorder level, out-of-stock items first.
             </p>
@@ -642,21 +644,20 @@ export default function LowStockPage() {
                 rows={3}
                 value={emailTo}
                 onChange={(e) => setEmailTo(e.target.value)}
-                className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="stores@yourcompany.com, purchase@yourcompany.com"
               />
             </label>
             <div className="flex justify-end gap-2">
-              <button onClick={() => setEmailOpen(false)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+              <Button variant="outline" onClick={() => setEmailOpen(false)}>
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSendEmail}
                 disabled={emailing}
-                className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:opacity-50"
               >
                 {emailing ? 'Sending…' : 'Send'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

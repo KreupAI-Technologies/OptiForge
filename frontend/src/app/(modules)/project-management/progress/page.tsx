@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
@@ -280,138 +281,130 @@ export default function DailyProgressPage() {
 
  return (
   <div className="w-full h-screen overflow-y-auto overflow-x-hidden">
-   <div className="px-3 py-2 space-y-3">
+   <div className="px-3 py-2 space-y-2">
     {/* Enhanced Header Section */}
-    <div className="bg-gradient-to-r from-blue-600 to-blue-700 rounded-lg shadow-lg p-3 mb-3">
+    <div className="rounded-lg p-3 mb-2 bg-white border border-gray-200 text-gray-900">
      <div className="flex items-center justify-between mb-2">
       <div>
-       <h1 className="text-2xl font-bold text-white mb-1">Daily Progress Tracking</h1>
-       <p className="text-blue-100">Monitor and manage daily project progress with comprehensive tracking</p>
+       <h1 className="text-xl font-semibold text-gray-900 mb-1">Daily Progress Tracking</h1>
+       <p className="text-gray-600">Monitor and manage daily project progress with comprehensive tracking</p>
       </div>
      </div>
 
      {/* Action Buttons */}
      <div className="flex flex-wrap gap-2">
-      <button
+      <Button
+       variant="ghost"
        onClick={() => setShowAddModal(true)}
-       className="flex items-center gap-2 px-4 py-2 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors shadow-sm"
       >
-       <Plus className="w-4 h-4" />
+       <Plus />
        <span className="text-sm font-medium">Add Entry</span>
-      </button>
-      <button
+      </Button>
+      <Button
        onClick={() => setShowAddMilestoneModal(true)}
-       className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors shadow-sm"
       >
-       <Target className="w-4 h-4" />
+       <Target />
        <span className="text-sm font-medium">Add Milestone</span>
-      </button>
-      <button
+      </Button>
+      <Button
        onClick={() => setShowLogActivityModal(true)}
-       className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors shadow-sm"
       >
-       <Edit3 className="w-4 h-4" />
+       <Edit3 />
        <span className="text-sm font-medium">Log Activity</span>
-      </button>
-      <button
+      </Button>
+      <Button
        onClick={() => setShowViewReportModal(true)}
-       className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors shadow-sm"
       >
-       <FileText className="w-4 h-4" />
+       <FileText />
        <span className="text-sm font-medium">View Report</span>
-      </button>
-      <button
+      </Button>
+      <Button
        onClick={() => setShowCompareModal(true)}
-       className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors shadow-sm"
       >
-       <BarChart className="w-4 h-4" />
+       <BarChart />
        <span className="text-sm font-medium">Compare</span>
-      </button>
-      <button
+      </Button>
+      <Button
        onClick={() => setShowSetKPIsModal(true)}
-       className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors shadow-sm"
       >
-       <Target className="w-4 h-4" />
+       <Target />
        <span className="text-sm font-medium">Set KPIs</span>
-      </button>
-      <button
+      </Button>
+      <Button
        onClick={() => setShowFilterModal(true)}
-       className="flex items-center gap-2 px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors shadow-sm"
       >
-       <Filter className="w-4 h-4" />
+       <Filter />
        <span className="text-sm font-medium">Filter</span>
-      </button>
-      <button
+      </Button>
+      <Button
        onClick={() => setShowExportModal(true)}
-       className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors shadow-sm"
       >
-       <Download className="w-4 h-4" />
+       <Download />
        <span className="text-sm font-medium">Export</span>
-      </button>
-      <button
+      </Button>
+      <Button
        onClick={() => setShowTimelineModal(true)}
-       className="flex items-center gap-2 px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 transition-colors shadow-sm"
       >
-       <TrendingUp className="w-4 h-4" />
+       <TrendingUp />
        <span className="text-sm font-medium">Timeline</span>
-      </button>
+      </Button>
      </div>
     </div>
 
     {/* Statistics Cards */}
     <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-2">
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <div className="flex items-center justify-between mb-2">
       <p className="text-sm text-gray-600">Total Entries</p>
-      <FileText className="w-5 h-5 text-blue-600" />
+      <FileText className="w-4 h-4 text-blue-600" />
      </div>
-     <p className="text-2xl font-bold text-gray-900">{stats.totalEntries}</p>
+     <p className="text-xl font-semibold text-gray-900">{stats.totalEntries}</p>
      <p className="text-xs text-gray-500 mt-1">{stats.todayEntries} today</p>
     </div>
 
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <div className="flex items-center justify-between mb-2">
       <p className="text-sm text-gray-600">Avg Completion</p>
-      <CheckCircle className="w-5 h-5 text-green-600" />
+      <CheckCircle className="w-4 h-4 text-green-600" />
      </div>
-     <p className="text-2xl font-bold text-green-900">{stats.avgCompletion}%</p>
+     <p className="text-xl font-semibold text-green-900">{stats.avgCompletion}%</p>
     </div>
 
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <div className="flex items-center justify-between mb-2">
       <p className="text-sm text-gray-600">Total Labor</p>
-      <Users className="w-5 h-5 text-purple-600" />
+      <Users className="w-4 h-4 text-purple-600" />
      </div>
-     <p className="text-2xl font-bold text-purple-900">{stats.totalLabor}</p>
+     <p className="text-xl font-semibold text-purple-900">{stats.totalLabor}</p>
      <p className="text-xs text-gray-500 mt-1">person-days</p>
     </div>
 
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <div className="flex items-center justify-between mb-2">
       <p className="text-sm text-gray-600">Total Hours</p>
-      <Clock className="w-5 h-5 text-orange-600" />
+      <Clock className="w-4 h-4 text-orange-600" />
      </div>
-     <p className="text-2xl font-bold text-orange-900">{stats.totalHours}</p>
+     <p className="text-xl font-semibold text-orange-900">{stats.totalHours}</p>
      <p className="text-xs text-gray-500 mt-1">manhours</p>
     </div>
 
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <div className="flex items-center justify-between mb-2">
       <p className="text-sm text-gray-600">Safety</p>
       <AlertCircle className={`w-5 h-5 ${stats.safetyIncidents === 0 ? 'text-green-600' : 'text-red-600'}`} />
      </div>
-     <p className={`text-2xl font-bold ${stats.safetyIncidents === 0 ? 'text-green-900' : 'text-red-900'}`}>
+     <p className={`text-xl font-semibold ${stats.safetyIncidents === 0 ? 'text-green-900' : 'text-red-900'}`}>
       {stats.safetyIncidents}
      </p>
      <p className="text-xs text-gray-500 mt-1">incidents</p>
     </div>
 
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <div className="flex items-center justify-between mb-2">
       <p className="text-sm text-gray-600">Photos</p>
-      <Camera className="w-5 h-5 text-blue-600" />
+      <Camera className="w-4 h-4 text-blue-600" />
      </div>
-     <p className="text-2xl font-bold text-blue-900">
+     <p className="text-xl font-semibold text-blue-900">
       {entries.reduce((sum, e) => sum + (Number(e.photos) || 0), 0)}
      </p>
      <p className="text-xs text-gray-500 mt-1">total photos</p>
@@ -419,14 +412,14 @@ export default function DailyProgressPage() {
    </div>
 
    {/* Date Filter */}
-   <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+   <div className="bg-white rounded-lg border border-gray-200 p-3">
     <div className="flex items-center gap-2">
-     <Calendar className="w-5 h-5 text-gray-400" />
+     <Calendar className="w-4 h-4 text-gray-400" />
      <input
       type="date"
       value={selectedDate}
       onChange={(e) => setSelectedDate(e.target.value)}
-      className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+      className="h-8 rounded border border-gray-300 px-2 text-sm"
      />
      <p className="text-sm text-gray-600">
       Showing entries for: <span className="font-medium text-gray-900">{formatDate(selectedDate)}</span>
@@ -448,12 +441,12 @@ export default function DailyProgressPage() {
     )}
     {visibleEntries
      .map((entry) => (
-      <div key={entry.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+      <div key={entry.id} className="bg-white rounded-lg border border-gray-200 p-3">
        <div className="flex items-start justify-between mb-2">
         <div className="flex-1">
          <div className="flex items-center gap-3 mb-2">
-          <h3 className="text-lg font-semibold text-gray-900">{entry.activity}</h3>
-          <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(entry.status)}`}>
+          <h3 className="text-sm font-semibold text-gray-900">{entry.activity}</h3>
+          <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(entry.status)}`}>
            {entry.status}
           </span>
           <span className="px-2.5 py-0.5 bg-gray-100 text-gray-700 rounded text-xs">
@@ -487,7 +480,7 @@ export default function DailyProgressPage() {
             style={{ width: `${entry.completionPercent}%` }}
            ></div>
           </div>
-          <span className="text-sm font-bold text-blue-900">{entry.completionPercent}%</span>
+          <span className="text-sm font-semibold text-blue-900">{entry.completionPercent}%</span>
          </div>
          <p className="text-xs text-gray-500">Progress</p>
         </div>
@@ -518,7 +511,7 @@ export default function DailyProgressPage() {
        {entry.issues && entry.issues !== 'None' && (
         <div className="bg-yellow-50 border-l-4 border-yellow-400 p-3 mb-2">
          <div className="flex items-start gap-2">
-          <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+          <AlertCircle className="w-4 h-4 text-yellow-600 flex-shrink-0 mt-0.5" />
           <div>
            <p className="text-xs font-medium text-yellow-900 mb-1">Issues Reported</p>
            <p className="text-sm text-yellow-800">{entry.issues}</p>
@@ -527,7 +520,7 @@ export default function DailyProgressPage() {
         </div>
        )}
 
-       <div className="pt-4 border-t border-gray-200">
+       <div className="pt-3 border-t border-gray-200">
         <div className="flex items-center gap-3 text-sm mb-2">
          <div>
           <span className="text-gray-600">Weather: </span>
@@ -547,66 +540,73 @@ export default function DailyProgressPage() {
 
         {/* Enhanced Action Buttons */}
         <div className="flex flex-wrap items-center gap-2">
-         <span className={`px-2 py-1 text-xs rounded-full ${getStatusColor(entry.status)}`}>{entry.status}</span>
+         <span className={`px-1.5 py-0.5 text-xs rounded ${getStatusColor(entry.status)}`}>{entry.status}</span>
          {entry.status === 'Draft' && (
-          <button onClick={() => runWorkflow(() => progressService.submit(entry.id))} className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-           <CheckCircle className="w-4 h-4" />
+          <Button size="sm" onClick={() => runWorkflow(() => progressService.submit(entry.id))}>
+           <CheckCircle />
            Submit
-          </button>
+          </Button>
          )}
          {entry.status === 'Submitted' && (
           <>
-           <button onClick={() => runWorkflow(() => progressService.approve(entry.id))} className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700">
-            <CheckCircle className="w-4 h-4" />
+           <Button size="sm" onClick={() => runWorkflow(() => progressService.approve(entry.id))}>
+            <CheckCircle />
             Approve
-           </button>
-           <button
+           </Button>
+           <Button
+            variant="outline"
+            size="sm"
             onClick={() => {
              const notes = window.prompt('Why is this entry being returned?') ?? undefined;
              if (notes !== undefined) runWorkflow(() => progressService.returnToDraft(entry.id, notes));
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-white text-red-700 border border-red-200 rounded-lg hover:bg-red-50"
+            className="text-red-700"
            >
-            <AlertCircle className="w-4 h-4" />
+            <AlertCircle />
             Return
-           </button>
+           </Button>
           </>
          )}
-         <button
+         <Button
+          variant="outline"
+          size="sm"
           onClick={() => openDetailsModal(entry)}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-blue-50 text-blue-700 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors"
          >
-          <Eye className="w-4 h-4" />
+          <Eye />
           View Details
-         </button>
-         <button
+         </Button>
+         <Button
+          variant="outline"
+          size="sm"
           onClick={() => openAddPhotoModal(entry)}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-purple-50 text-purple-700 border border-purple-200 rounded-lg hover:bg-purple-100 transition-colors"
          >
-          <Camera className="w-4 h-4" />
+          <Camera />
           View Photos
-         </button>
-         <button
+         </Button>
+         <Button
+          variant="outline"
+          size="sm"
           onClick={() => openUpdateModal(entry)}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-green-50 text-green-700 border border-green-200 rounded-lg hover:bg-green-100 transition-colors"
          >
-          <Edit3 className="w-4 h-4" />
+          <Edit3 />
           Edit
-         </button>
-         <button
+         </Button>
+         <Button
+          variant="outline"
+          size="sm"
           onClick={() => openAddPhotoModal(entry)}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-cyan-50 text-cyan-700 border border-cyan-200 rounded-lg hover:bg-cyan-100 transition-colors"
          >
-          <Image className="w-4 h-4" />
+          <Image />
           Add Photo
-         </button>
-         <button
+         </Button>
+         <Button
+          variant="outline"
+          size="sm"
           onClick={() => openShareModal(entry)}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-amber-50 text-amber-700 border border-amber-200 rounded-lg hover:bg-amber-100 transition-colors"
          >
-          <Share2 className="w-4 h-4" />
+          <Share2 />
           Share
-         </button>
+         </Button>
         </div>
        </div>
       </div>
@@ -615,19 +615,19 @@ export default function DailyProgressPage() {
 
    {/* Add Entry Modal */}
    {showAddModal && (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-     <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-y-auto">
-      <div className="p-6 border-b border-gray-200 sticky top-0 bg-white">
-       <h2 className="text-xl font-semibold text-gray-900">Add Daily Progress Entry</h2>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+     <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="p-3 border-b border-gray-200 sticky top-0 bg-white">
+       <h2 className="text-base font-semibold text-gray-900">Add Daily Progress Entry</h2>
       </div>
 
-      <div className="p-6 space-y-2">
+      <div className="p-3 space-y-2">
        <div className="grid grid-cols-2 gap-2">
         <div>
          <label className="block text-sm font-medium text-gray-700 mb-2">Date</label>
          <input
           type="date"
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
           value={selectedDate}
           onChange={(e) => setSelectedDate(e.target.value)}
          />
@@ -635,7 +635,7 @@ export default function DailyProgressPage() {
         <div>
          <label className="block text-sm font-medium text-gray-700 mb-2">Work Package</label>
          <select
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
           value={newEntry.workPackage}
           onChange={(e) => setNewEntry({ ...newEntry, workPackage: e.target.value })}
          >
@@ -651,7 +651,7 @@ export default function DailyProgressPage() {
         <label className="block text-sm font-medium text-gray-700 mb-2">Activity</label>
         <input
          type="text"
-         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+         className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
          placeholder="e.g., Cooking Equipment Installation"
          value={newEntry.activity}
          onChange={(e) => setNewEntry({ ...newEntry, activity: e.target.value })}
@@ -662,7 +662,7 @@ export default function DailyProgressPage() {
         <label className="block text-sm font-medium text-gray-700 mb-2">Planned Work</label>
         <textarea
          rows={3}
-         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+         className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
          placeholder="What was planned for today..."
          value={newEntry.plannedWork}
          onChange={(e) => setNewEntry({ ...newEntry, plannedWork: e.target.value })}
@@ -673,7 +673,7 @@ export default function DailyProgressPage() {
         <label className="block text-sm font-medium text-gray-700 mb-2">Actual Work Completed</label>
         <textarea
          rows={3}
-         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+         className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
          placeholder="What was actually completed..."
          value={newEntry.actualWork}
          onChange={(e) => setNewEntry({ ...newEntry, actualWork: e.target.value })}
@@ -685,7 +685,7 @@ export default function DailyProgressPage() {
          <label className="block text-sm font-medium text-gray-700 mb-2">Completion %</label>
          <input
           type="number"
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
           placeholder="0-100"
           min="0"
           max="100"
@@ -697,7 +697,7 @@ export default function DailyProgressPage() {
          <label className="block text-sm font-medium text-gray-700 mb-2">Labor Deployed</label>
          <input
           type="number"
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
           placeholder="Number of workers"
           value={newEntry.laborDeployed}
           onChange={(e) => setNewEntry({ ...newEntry, laborDeployed: Number(e.target.value) })}
@@ -707,7 +707,7 @@ export default function DailyProgressPage() {
          <label className="block text-sm font-medium text-gray-700 mb-2">Hours Worked</label>
          <input
           type="number"
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
           placeholder="Total manhours"
           value={newEntry.hoursWorked}
           onChange={(e) => setNewEntry({ ...newEntry, hoursWorked: Number(e.target.value) })}
@@ -719,7 +719,7 @@ export default function DailyProgressPage() {
         <label className="block text-sm font-medium text-gray-700 mb-2">Materials Used</label>
         <textarea
          rows={2}
-         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+         className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
          placeholder="List materials consumed..."
          value={newEntry.materialUsed}
          onChange={(e) => setNewEntry({ ...newEntry, materialUsed: e.target.value })}
@@ -730,7 +730,7 @@ export default function DailyProgressPage() {
         <label className="block text-sm font-medium text-gray-700 mb-2">Equipment Used</label>
         <textarea
          rows={2}
-         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+         className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
          placeholder="List equipment used..."
          value={newEntry.equipmentUsed}
          onChange={(e) => setNewEntry({ ...newEntry, equipmentUsed: e.target.value })}
@@ -741,7 +741,7 @@ export default function DailyProgressPage() {
         <label className="block text-sm font-medium text-gray-700 mb-2">Issues / Challenges</label>
         <textarea
          rows={2}
-         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+         className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
          placeholder="Any issues encountered..."
          value={newEntry.issues}
          onChange={(e) => setNewEntry({ ...newEntry, issues: e.target.value })}
@@ -752,7 +752,7 @@ export default function DailyProgressPage() {
         <div>
          <label className="block text-sm font-medium text-gray-700 mb-2">Weather Conditions</label>
          <select
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
           value={newEntry.weather}
           onChange={(e) => setNewEntry({ ...newEntry, weather: e.target.value })}
          >
@@ -766,7 +766,7 @@ export default function DailyProgressPage() {
          <label className="block text-sm font-medium text-gray-700 mb-2">Safety Incidents</label>
          <input
           type="number"
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
           placeholder="0"
           min="0"
           value={newEntry.safetyIncidents}
@@ -776,20 +776,19 @@ export default function DailyProgressPage() {
        </div>
       </div>
 
-      <div className="p-6 border-t border-gray-200 flex items-center justify-end gap-3 sticky bottom-0 bg-white">
-       <button
+      <div className="p-3 border-t border-gray-200 flex items-center justify-end gap-3 sticky bottom-0 bg-white">
+       <Button
+        variant="outline"
         onClick={() => setShowAddModal(false)}
-        className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
        >
         Cancel
-       </button>
-       <button
+       </Button>
+       <Button
         onClick={handleSaveEntry}
-        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
        >
-        <Save className="w-5 h-5" />
+        <Save />
         Save Entry
-       </button>
+       </Button>
       </div>
      </div>
     </div>

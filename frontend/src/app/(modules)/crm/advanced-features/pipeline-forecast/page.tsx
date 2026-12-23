@@ -102,16 +102,16 @@ export default function PipelineForecastPage() {
   ];
 
   return (
-    <div className="w-full h-full flex flex-col bg-gray-50">
+    <div className="w-full h-full flex flex-col">
       <div className="flex-1 px-3 py-2 overflow-auto">
         {isLoading && (
-          <div className="mb-3 flex items-center gap-2 rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
+          <div className="mb-2 flex items-center gap-2 rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
             <Loader2 className="h-4 w-4 animate-spin" />
             Loading forecast…
           </div>
         )}
         {loadError && (
-          <div className="mb-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          <div className="mb-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             {loadError}
           </div>
         )}
@@ -125,7 +125,7 @@ export default function PipelineForecastPage() {
         </button>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-2">AI Pipeline Forecasting</h2>
+          <h2 className="text-base font-semibold text-gray-900 mb-2">AI Pipeline Forecasting</h2>
           <p className="text-gray-600 mb-2">
             Advanced revenue predictions with confidence intervals, risk assessment, and scenario analysis
             powered by machine learning.

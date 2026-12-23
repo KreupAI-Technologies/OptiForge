@@ -1,5 +1,8 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { cn } from '@/lib/utils';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
@@ -14,7 +17,6 @@ import {
 import { procurementPagesService } from '@/services/procurement-pages.service'
 import { money, useLoader } from '@/components/ui/LiveTabShell'
 import {
-  Users,
   Building2,
   Award,
   TrendingUp,
@@ -24,7 +26,6 @@ import {
   Calendar,
   FileText,
   BarChart3,
-  Activity,
   AlertTriangle,
   AlertCircle,
   CheckCircle,
@@ -37,7 +38,7 @@ import {
   ClipboardCheck,
   BookOpen,
   HelpCircle,
-} from 'lucide-react'
+} from 'lucide-react';
 import {
   LineChart,
   Line,
@@ -281,99 +282,98 @@ export default function SupplierRelationshipManagement() {
   ]
 
   return (
-    <div className="p-6 space-y-3 bg-gray-50 min-h-screen">
+    <div className="p-3 space-y-2 bg-gray-50 min-h-screen">
       {/* Header */}
-      <div className="bg-white rounded-xl shadow-sm p-3 border border-gray-200">
-        <div className="flex items-center justify-between mb-3">
+      <div className="bg-white rounded-lg p-3 border border-gray-200">
+        <div className="flex items-center justify-between mb-2">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-              <Users className="w-8 h-8 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
               Supplier Relationship Management
             </h1>
             <p className="text-gray-600 mt-2">Tiers, health and engagement from purchase orders, contracts, evaluations and supplier meetings</p>
           </div>
           <div className="flex items-center gap-3">
-            <button onClick={handleScheduleQBR} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2">
-              <Calendar className="w-4 h-4" />
+            <Button onClick={handleScheduleQBR}>
+              <Calendar />
               Schedule QBR
-            </button>
-            <button onClick={handleLogMeetings} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition flex items-center gap-2">
-              <FileText className="w-4 h-4" />
+            </Button>
+            <Button onClick={handleLogMeetings}>
+              <FileText />
               Log Meeting
-            </button>
-            <button onClick={handleTrackActionItems} className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition flex items-center gap-2">
-              <ClipboardCheck className="w-4 h-4" />
+            </Button>
+            <Button onClick={handleTrackActionItems}>
+              <ClipboardCheck />
               Action Items
-            </button>
-            <button onClick={handleMeasureSatisfaction} className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition flex items-center gap-2">
-              <Heart className="w-4 h-4" />
+            </Button>
+            <Button onClick={handleMeasureSatisfaction}>
+              <Heart />
               Satisfaction
-            </button>
+            </Button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <button onClick={handlePerformanceReview} className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition flex items-center justify-center gap-2">
-            <BarChart3 className="w-4 h-4" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+          <Button onClick={handlePerformanceReview}>
+            <BarChart3 />
             <span>Performance Review</span>
-          </button>
-          <button onClick={handleSupplierDevelopment} className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition flex items-center justify-center gap-2">
-            <BookOpen className="w-4 h-4" />
+          </Button>
+          <Button onClick={handleSupplierDevelopment}>
+            <BookOpen />
             <span>Supplier Development</span>
-          </button>
+          </Button>
         </div>
 
         {insights.error && (
-          <div className="mt-4 text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2 flex items-center justify-between">
+          <div className="mt-3 text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2 flex items-center justify-between">
             <span>Could not load supplier relationships: {insights.error}</span>
             <button onClick={insights.retry} className="underline">Retry</button>
           </div>
         )}
 
         {/* Key Metrics */}
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mt-6">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-3 rounded-lg">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mt-3">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-blue-600 text-sm font-medium">Total Suppliers</span>
-              <Building2 className="w-5 h-5 text-blue-600" />
+              <span className="text-gray-600 text-sm font-medium">Total Suppliers</span>
+              <Building2 className="h-4 w-4 text-gray-400" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{insights.loading && !s ? '…' : s?.totalSuppliers ?? 0}</div>
+            <div className="text-xl font-semibold text-gray-900">{insights.loading && !s ? '…' : s?.totalSuppliers ?? 0}</div>
             <div className="text-sm text-gray-600 mt-2">{s?.activeSuppliers ?? 0} active · {s?.newThisQuarter ?? 0} added this quarter</div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-3 rounded-lg">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-purple-600 text-sm font-medium">Strategic Partners</span>
-              <Award className="w-5 h-5 text-purple-600" />
+              <span className="text-gray-600 text-sm font-medium">Strategic Partners</span>
+              <Award className="h-4 w-4 text-gray-400" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{s?.strategic ?? 0}</div>
+            <div className="text-xl font-semibold text-gray-900">{s?.strategic ?? 0}</div>
             <div className="text-sm text-gray-600">{pct(s?.strategic ?? 0, s?.totalSuppliers ?? 0)}% of suppliers</div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 p-3 rounded-lg">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-green-600 text-sm font-medium">Avg Performance</span>
-              <TrendingUp className="w-5 h-5 text-green-600" />
+              <span className="text-gray-600 text-sm font-medium">Avg Performance</span>
+              <TrendingUp className="h-4 w-4 text-gray-400" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{scoreText(s?.avgPerformance ?? null)}</div>
+            <div className="text-xl font-semibold text-gray-900">{scoreText(s?.avgPerformance ?? null)}</div>
             <div className="text-sm text-gray-600 mt-2">latest evaluation of {s?.evaluated ?? 0} supplier(s)</div>
           </div>
 
-          <div className="bg-gradient-to-br from-amber-50 to-amber-100 p-3 rounded-lg">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-amber-600 text-sm font-medium">At Risk</span>
-              <Shield className="w-5 h-5 text-amber-600" />
+              <span className="text-gray-600 text-sm font-medium">At Risk</span>
+              <Shield className="h-4 w-4 text-gray-400" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{s?.vendorsAtRisk ?? 0}</div>
+            <div className="text-xl font-semibold text-gray-900">{s?.vendorsAtRisk ?? 0}</div>
             <div className="text-sm text-gray-600">{s?.spendAtRiskShare ?? 0}% of committed spend</div>
           </div>
 
-          <div className="bg-gradient-to-br from-rose-50 to-rose-100 p-3 rounded-lg">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-rose-600 text-sm font-medium">Engagement Score</span>
-              <Heart className="w-5 h-5 text-rose-600" />
+              <span className="text-gray-600 text-sm font-medium">Engagement Score</span>
+              <Heart className="h-4 w-4 text-gray-400" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{scoreText(s?.engagementScore ?? null)}</div>
+            <div className="text-xl font-semibold text-gray-900">{scoreText(s?.engagementScore ?? null)}</div>
             <div className="text-sm text-gray-600">{s?.scoredEngagements ?? 0} scored review(s)/survey(s), last 12 months</div>
           </div>
         </div>
@@ -381,27 +381,23 @@ export default function SupplierRelationshipManagement() {
 
       {/* Supplier Health Dashboard */}
       {showHealthDashboard && (
-        <div className="bg-gradient-to-r from-teal-50 to-cyan-50 rounded-xl shadow-sm p-3 border border-teal-200">
+        <div className="bg-white rounded-lg p-3 border border-teal-200">
           <div className="flex items-start justify-between mb-2">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-teal-600 rounded-lg">
-                <Activity className="w-6 h-6 text-white" />
-              </div>
               <div>
-                <h2 className="text-lg font-bold text-gray-900">Supplier Health</h2>
+                <h2 className="text-base font-semibold text-gray-900">Supplier Health</h2>
                 <p className="text-sm text-gray-600">
                   Bands from each supplier&apos;s latest evaluation · {h?.unassessed ?? 0} supplier(s) not evaluated yet
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <button
+              <Button
                 onClick={() => setShowScorecards(!showScorecards)}
-                className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition flex items-center gap-2"
               >
-                <BarChart3 className="w-4 h-4" />
+                <BarChart3 />
                 {showScorecards ? 'Hide' : 'View'} Scorecards
-              </button>
+              </Button>
               <button onClick={() => setShowHealthDashboard(false)} className="text-gray-400 hover:text-gray-600">
                 ×
               </button>
@@ -419,7 +415,7 @@ export default function SupplierRelationshipManagement() {
                     <span className="text-sm font-medium text-gray-600">{c.label}</span>
                     <Icon className={`w-5 h-5 ${c.iconClass}`} />
                   </div>
-                  <div className="text-3xl font-bold text-gray-900">{count}</div>
+                  <div className="text-xl font-semibold text-gray-900">{count}</div>
                   <div className="text-xs text-gray-600 mt-1">{c.range}</div>
                   <div className="mt-2 flex items-center gap-1">
                     <div className="flex-1 bg-gray-200 rounded-full h-2">
@@ -433,7 +429,7 @@ export default function SupplierRelationshipManagement() {
           </div>
 
           {/* Alerts derived from evaluations, engagements and spend */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             {(data?.alerts ?? []).length === 0 && (
               <div className="bg-white rounded-lg p-3 text-sm text-gray-500 md:col-span-3">No supplier alerts.</div>
             )}
@@ -461,38 +457,37 @@ export default function SupplierRelationshipManagement() {
 
       {/* Supplier Scorecards */}
       {showScorecards && (
-        <div className="bg-white rounded-xl shadow-sm p-3 border border-gray-200">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-              <BarChart3 className="w-6 h-6 text-blue-600" />
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
+          <div className="flex items-center justify-between mb-2">
+            <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
               Supplier Scorecards (top spend, evaluated)
             </h2>
-            <button onClick={() => setShowScorecards(false)} className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">
+            <Button variant="outline" onClick={() => setShowScorecards(false)}>
               Close Scorecards
-            </button>
+            </Button>
           </div>
           {scorecardSuppliers.length === 0 && (
             <p className="text-sm text-gray-500">
               No supplier has been evaluated yet. <Link href="/procurement/supplier-scorecard" className="text-blue-600 underline">Evaluate a supplier</Link>.
             </p>
           )}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
             {scorecardSuppliers.map((supplier) => (
-              <div key={supplier.id} className="border border-gray-200 rounded-lg p-5 bg-gray-50">
+              <div key={supplier.id} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
                 <div className="flex items-start justify-between mb-2">
                   <div>
-                    <h3 className="text-lg font-bold text-gray-900">{supplier.name}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900">{supplier.name}</h3>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${TIER_CLASS[supplier.tier]}`}>{(supplier.tier ?? '').toUpperCase()}</span>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${TIER_CLASS[supplier.tier]}`}>{(supplier.tier ?? '').toUpperCase()}</span>
                       <span className="text-xs text-gray-600">{supplier.category}</span>
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-3xl font-bold text-blue-600">{scoreText(supplier.performanceScore)}</div>
+                    <div className="text-xl font-semibold text-blue-600">{scoreText(supplier.performanceScore)}</div>
                     <div className="text-xs text-gray-600">Evaluated {supplier.lastReview ?? '—'}</div>
                   </div>
                 </div>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   {([
                     ['Quality', supplier.scores!.quality, 'bg-green-500'],
                     ['Delivery', supplier.scores!.delivery, 'bg-blue-500'],
@@ -511,18 +506,18 @@ export default function SupplierRelationshipManagement() {
                     </div>
                   ))}
                 </div>
-                <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-gray-200">
+                <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-gray-200">
                   <div>
                     <div className="text-xs text-gray-600">Committed spend</div>
-                    <div className="text-sm font-bold text-gray-900">{money(supplier.spend)}</div>
+                    <div className="text-sm font-semibold text-gray-900">{money(supplier.spend)}</div>
                   </div>
                   <div>
                     <div className="text-xs text-gray-600">Active contracts</div>
-                    <div className="text-sm font-bold text-gray-900">{supplier.activeContracts}</div>
+                    <div className="text-sm font-semibold text-gray-900">{supplier.activeContracts}</div>
                   </div>
                   <div>
                     <div className="text-xs text-gray-600">Risk</div>
-                    <div className={`text-sm font-bold capitalize ${RISK_CLASS[supplier.riskLevel]}`}>{supplier.riskLevel}</div>
+                    <div className={`text-sm font-semibold capitalize ${RISK_CLASS[supplier.riskLevel]}`}>{supplier.riskLevel}</div>
                   </div>
                 </div>
               </div>
@@ -532,14 +527,14 @@ export default function SupplierRelationshipManagement() {
       )}
 
       {/* Tabs */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="flex gap-1 p-1 bg-gray-100 rounded-t-xl">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="flex gap-1 p-1 bg-gray-100 rounded-t-lg">
           {['overview', 'suppliers', 'risk', 'engagement'].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
-                activeTab === tab ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'
+                activeTab === tab ? 'bg-white text-blue-600' : 'text-gray-600 hover:text-gray-900'
               }`}
             >
               {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -547,12 +542,12 @@ export default function SupplierRelationshipManagement() {
           ))}
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           {activeTab === 'overview' && (
-            <div className="space-y-3">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900">Evaluation Scores by Tier</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">Evaluation Scores by Tier</h3>
                   <p className="text-xs text-gray-500 mb-2">Average overall score of evaluations made each month, by the supplier&apos;s current tier</p>
                   <ResponsiveContainer width="100%" height={300}>
                     <LineChart data={data?.performanceTrend ?? []}>
@@ -570,10 +565,10 @@ export default function SupplierRelationshipManagement() {
                 </div>
 
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900">Committed Spend by Supplier Category</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">Committed Spend by Supplier Category</h3>
                   <p className="text-xs text-gray-500 mb-2">Approved purchase orders onwards</p>
                   {(data?.categoryDistribution ?? []).length === 0 ? (
-                    <p className="text-sm text-gray-500 py-12 text-center">No committed purchase orders with a known supplier yet.</p>
+                    <p className="text-sm text-gray-500 py-6 text-center">No committed purchase orders with a known supplier yet.</p>
                   ) : (
                     <ResponsiveContainer width="100%" height={300}>
                       <RePieChart>
@@ -599,10 +594,10 @@ export default function SupplierRelationshipManagement() {
               </div>
 
               <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900">Relationship Health</h3>
+                <h3 className="text-sm font-semibold text-gray-900">Relationship Health</h3>
                 <p className="text-xs text-gray-500 mb-2">Average of the latest evaluation sub-scores; engagement = average review and survey score (last 12 months)</p>
                 {(data?.relationshipHealth ?? []).every((x) => x.score === null) ? (
-                  <p className="text-sm text-gray-500 py-12 text-center">No evaluations or scored engagements yet.</p>
+                  <p className="text-sm text-gray-500 py-6 text-center">No evaluations or scored engagements yet.</p>
                 ) : (
                   <ResponsiveContainer width="100%" height={350}>
                     <RadarChart data={(data?.relationshipHealth ?? []).map((x) => ({ ...x, score: x.score ?? 0 }))}>
@@ -619,10 +614,10 @@ export default function SupplierRelationshipManagement() {
 
               {/* Upcoming Activities */}
               <div className="bg-white border border-gray-200 rounded-lg">
-                <div className="p-4 border-b border-gray-200">
-                  <h3 className="text-lg font-semibold text-gray-900">Upcoming Engagement Activities</h3>
+                <div className="p-3 border-b border-gray-200">
+                  <h3 className="text-sm font-semibold text-gray-900">Upcoming Engagement Activities</h3>
                 </div>
-                <div className="p-4 space-y-3">
+                <div className="p-3 space-y-2">
                   {engagementActivities.length === 0 && (
                     <p className="text-sm text-gray-500">No engagements yet. Use Schedule QBR or Log Meeting to add one.</p>
                   )}
@@ -635,10 +630,10 @@ export default function SupplierRelationshipManagement() {
                           activity.type === 'training' ? 'bg-green-100 text-green-600' :
                           'bg-purple-100 text-purple-600'
                         }`}>
-                          {['meeting', 'qbr'].includes(activity.type) && <MessageSquare className="w-5 h-5" />}
-                          {activity.type === 'audit' && <Shield className="w-5 h-5" />}
-                          {['training', 'development', 'event'].includes(activity.type) && <Award className="w-5 h-5" />}
-                          {['review', 'survey'].includes(activity.type) && <Star className="w-5 h-5" />}
+                          {['meeting', 'qbr'].includes(activity.type) && <MessageSquare className="w-4 h-4" />}
+                          {activity.type === 'audit' && <Shield className="w-4 h-4" />}
+                          {['training', 'development', 'event'].includes(activity.type) && <Award className="w-4 h-4" />}
+                          {['review', 'survey'].includes(activity.type) && <Star className="w-4 h-4" />}
                         </div>
                         <div>
                           <div className="font-medium text-gray-900">{activity.subject}</div>
@@ -647,7 +642,7 @@ export default function SupplierRelationshipManagement() {
                       </div>
                       <div className="text-right">
                         <div className="text-sm font-medium text-gray-900">{activity.scheduledDate}</div>
-                        <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${
                           activity.status === 'completed' ? 'bg-green-100 text-green-700' :
                           activity.status === 'scheduled' ? 'bg-blue-100 text-blue-700' :
                           'bg-yellow-100 text-yellow-700'
@@ -666,12 +661,12 @@ export default function SupplierRelationshipManagement() {
             <div className="space-y-2">
               <div className="flex flex-col md:flex-row gap-2">
                 <input
-                  className="flex-1 px-3 py-2 border rounded-lg"
+                  className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                   placeholder="Search by name, code or category"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
-                <select className="px-3 py-2 border rounded-lg" value={filterTier} onChange={(e) => setFilterTier(e.target.value as 'all' | Tier)}>
+                <select className="h-8 rounded border border-gray-300 px-2 text-sm" value={filterTier} onChange={(e) => setFilterTier(e.target.value as 'all' | Tier)}>
                   <option value="all">All tiers</option>
                   <option value="strategic">Strategic</option>
                   <option value="preferred">Preferred</option>
@@ -683,16 +678,16 @@ export default function SupplierRelationshipManagement() {
               {visibleSuppliers.length === 0 && <p className="text-sm text-gray-500">No suppliers match.</p>}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {visibleSuppliers.map((supplier) => (
-                  <div key={supplier.id} className="bg-white border border-gray-200 rounded-lg p-3 hover:shadow-md transition">
-                    <div className="flex items-start justify-between mb-3">
+                  <div key={supplier.id} className="bg-white border border-gray-200 rounded-lg p-3 transition">
+                    <div className="flex items-start justify-between mb-2">
                       <div>
                         <div className="flex items-center gap-2">
                           <h4 className="font-semibold text-gray-900">{supplier.name}</h4>
-                          <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${TIER_CLASS[supplier.tier]}`}>{supplier.tier}</span>
+                          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${TIER_CLASS[supplier.tier]}`}>{supplier.tier}</span>
                         </div>
                         <div className="text-sm text-gray-600 mt-1">{supplier.category}{supplier.code ? ` · ${supplier.code}` : ''}</div>
                       </div>
-                      <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
+                      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${
                         supplier.status === 'active' ? 'bg-green-100 text-green-700' :
                         supplier.status === 'blacklisted' ? 'bg-red-100 text-red-700' :
                         'bg-gray-100 text-gray-700'
@@ -702,7 +697,7 @@ export default function SupplierRelationshipManagement() {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 mb-3">
+                    <div className="grid grid-cols-2 gap-2 mb-2">
                       <div>
                         <div className="text-xs text-gray-500">Latest evaluation</div>
                         {supplier.performanceScore === null ? (
@@ -727,7 +722,7 @@ export default function SupplierRelationshipManagement() {
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600 mb-3">
+                    <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600 mb-2">
                       <span>Spend {money(supplier.spend)} ({supplier.spendShare}%)</span>
                       <span className="flex items-center gap-1">
                         <FileText className="w-4 h-4" />
@@ -740,21 +735,21 @@ export default function SupplierRelationshipManagement() {
                         </span>
                       )}
                     </div>
-                    <div className="text-xs text-gray-500 mb-3">
+                    <div className="text-xs text-gray-500 mb-2">
                       Last engagement {supplier.lastEngagement ?? '—'} · next {supplier.nextEngagement ?? '—'}
                       {supplier.openActionItems ? ` · ${supplier.openActionItems} open action item(s)` : ''}
                       {supplier.overdueActionItems ? ` (${supplier.overdueActionItems} overdue)` : ''}
                     </div>
 
                     <div className="flex items-center gap-2 pt-3 border-t border-gray-200">
-                      <Link href={`/procurement/vendors/${supplier.id}`} className="flex-1 px-3 py-1 bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition flex items-center justify-center gap-1">
-                        <Eye className="w-4 h-4" />
+                      <Link href={`/procurement/vendors/${supplier.id}`} className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'flex-1')}>
+                        <Eye />
                         View
                       </Link>
-                      <button onClick={() => openSchedule('meeting', supplier)} className="flex-1 px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition flex items-center justify-center gap-1">
-                        <MessageSquare className="w-4 h-4" />
+                      <Button size="sm" onClick={() => openSchedule('meeting', supplier)} className="flex-1">
+                        <MessageSquare />
                         Engage
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 ))}
@@ -763,12 +758,12 @@ export default function SupplierRelationshipManagement() {
           )}
 
           {activeTab === 'risk' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900">Supplier Risk Matrix</h3>
+                <h3 className="text-sm font-semibold text-gray-900">Supplier Risk Matrix</h3>
                 <p className="text-xs text-gray-500 mb-2">Impact = share of committed spend; likelihood = 100 minus the latest evaluation score; bubble = spend</p>
                 {(data?.riskMatrix ?? []).length === 0 ? (
-                  <p className="text-sm text-gray-500 py-12 text-center">Needs suppliers that are both evaluated and have committed spend.</p>
+                  <p className="text-sm text-gray-500 py-6 text-center">Needs suppliers that are both evaluated and have committed spend.</p>
                 ) : (
                   <ResponsiveContainer width="100%" height={360}>
                     <ScatterChart>
@@ -795,10 +790,10 @@ export default function SupplierRelationshipManagement() {
                 )}
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <DataGrid search={false} emptyText={null}>
                   <thead>
-                    <tr className="text-left text-gray-500 border-b">
-                      <th className="py-2">Supplier</th>
+                    <tr className="text-gray-500">
+                      <th>Supplier</th>
                       <th>Risk</th>
                       <th>Evaluation</th>
                       <th>Open register risks</th>
@@ -809,8 +804,8 @@ export default function SupplierRelationshipManagement() {
                     {suppliers
                       .filter((x) => x.riskLevel !== 'unassessed' || x.openRisks > 0)
                       .map((x) => (
-                        <tr key={x.id} className="border-b">
-                          <td className="py-2">{x.name}</td>
+                        <tr key={x.id}>
+                          <td>{x.name}</td>
                           <td className={`capitalize ${RISK_CLASS[x.riskLevel]}`}>{x.riskLevel}</td>
                           <td>{scoreText(x.performanceScore)}</td>
                           <td>{x.openRisks}</td>
@@ -818,7 +813,7 @@ export default function SupplierRelationshipManagement() {
                         </tr>
                       ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             </div>
           )}
@@ -829,10 +824,10 @@ export default function SupplierRelationshipManagement() {
                 {s?.upcomingEngagements ?? 0} upcoming · {s?.openActionItems ?? 0} open action item(s)
               </p>
               {engagements.length === 0 && <p className="text-sm text-gray-500">No engagements yet.</p>}
-              <table className="w-full text-sm">
+              <DataGrid search={false} emptyText={null}>
                 <thead>
-                  <tr className="text-left text-gray-500 border-b">
-                    <th className="py-2">Date</th>
+                  <tr className="text-gray-500">
+                    <th>Date</th>
                     <th>Type</th>
                     <th>Supplier</th>
                     <th>Subject</th>
@@ -845,8 +840,8 @@ export default function SupplierRelationshipManagement() {
                   {[...engagements]
                     .sort((x, y) => (y.scheduledDate ?? '').localeCompare(x.scheduledDate ?? ''))
                     .map((e) => (
-                      <tr key={e.id} className="border-b hover:bg-gray-50 cursor-pointer" onClick={() => openEngagement(e)}>
-                        <td className="py-2">{e.scheduledDate}</td>
+                      <tr key={e.id} className="cursor-pointer" onClick={() => openEngagement(e)}>
+                        <td>{e.scheduledDate}</td>
                         <td>{ENGAGEMENT_TYPE_LABEL[e.type]}</td>
                         <td>{e.supplierName || 'All suppliers'}</td>
                         <td>{e.subject}</td>
@@ -856,31 +851,31 @@ export default function SupplierRelationshipManagement() {
                       </tr>
                     ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           )}
         </div>
       </div>
       {/* Schedule / log an engagement */}
       {scheduleForm.open && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setScheduleForm((f) => ({ ...f, open: false }))}>
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-xl p-5 space-y-3" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-lg font-semibold">Schedule {ENGAGEMENT_TYPE_LABEL[scheduleForm.type]}</h3>
+        <div className="fixed inset-0 bg-gray-950/40 z-50 flex items-center justify-center p-3" onClick={() => setScheduleForm((f) => ({ ...f, open: false }))}>
+          <div className="bg-white rounded-lg w-full max-w-xl p-3 space-y-3" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-sm font-semibold">Schedule {ENGAGEMENT_TYPE_LABEL[scheduleForm.type]}</h3>
             {engError && <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">{engError}</div>}
-            <select className="w-full px-3 py-2 border rounded-lg" value={scheduleForm.type} onChange={(e) => setScheduleForm({ ...scheduleForm, type: e.target.value as EngagementType })}>
+            <select className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={scheduleForm.type} onChange={(e) => setScheduleForm({ ...scheduleForm, type: e.target.value as EngagementType })}>
               {(Object.keys(ENGAGEMENT_TYPE_LABEL) as EngagementType[]).map((t) => <option key={t} value={t}>{ENGAGEMENT_TYPE_LABEL[t]}</option>)}
             </select>
-            <select className="w-full px-3 py-2 border rounded-lg" value={scheduleForm.supplierId} onChange={(e) => setScheduleForm({ ...scheduleForm, supplierId: e.target.value })}>
+            <select className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={scheduleForm.supplierId} onChange={(e) => setScheduleForm({ ...scheduleForm, supplierId: e.target.value })}>
               <option value="">{scheduleForm.type === 'event' ? 'All suppliers' : 'Supplier *'}</option>
               {suppliers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
             </select>
-            <input className="w-full px-3 py-2 border rounded-lg" placeholder="Subject *" value={scheduleForm.subject} onChange={(e) => setScheduleForm({ ...scheduleForm, subject: e.target.value })} />
-            <input type="date" className="w-full px-3 py-2 border rounded-lg" value={scheduleForm.scheduledDate} onChange={(e) => setScheduleForm({ ...scheduleForm, scheduledDate: e.target.value })} />
-            <input className="w-full px-3 py-2 border rounded-lg" placeholder="Attendees (comma separated)" value={scheduleForm.attendees} onChange={(e) => setScheduleForm({ ...scheduleForm, attendees: e.target.value })} />
-            <textarea rows={3} className="w-full px-3 py-2 border rounded-lg" placeholder="Agenda" value={scheduleForm.agenda} onChange={(e) => setScheduleForm({ ...scheduleForm, agenda: e.target.value })} />
+            <input className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="Subject *" value={scheduleForm.subject} onChange={(e) => setScheduleForm({ ...scheduleForm, subject: e.target.value })} />
+            <input type="date" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={scheduleForm.scheduledDate} onChange={(e) => setScheduleForm({ ...scheduleForm, scheduledDate: e.target.value })} />
+            <input className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="Attendees (comma separated)" value={scheduleForm.attendees} onChange={(e) => setScheduleForm({ ...scheduleForm, attendees: e.target.value })} />
+            <textarea rows={3} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" placeholder="Agenda" value={scheduleForm.agenda} onChange={(e) => setScheduleForm({ ...scheduleForm, agenda: e.target.value })} />
             <div className="flex justify-end gap-2">
-              <button onClick={() => setScheduleForm((f) => ({ ...f, open: false }))} className="px-4 py-2 border rounded-lg">Cancel</button>
-              <button onClick={saveSchedule} disabled={engBusy} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">{engBusy ? 'Saving…' : 'Schedule'}</button>
+              <Button variant="outline" onClick={() => setScheduleForm((f) => ({ ...f, open: false }))}>Cancel</Button>
+              <Button onClick={saveSchedule} disabled={engBusy}>{engBusy ? 'Saving…' : 'Schedule'}</Button>
             </div>
           </div>
         </div>
@@ -888,9 +883,9 @@ export default function SupplierRelationshipManagement() {
 
       {/* Engagement detail */}
       {openEng && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setOpenEng(null)}>
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl p-5 space-y-3 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-lg font-semibold">{openEng.subject}</h3>
+        <div className="fixed inset-0 bg-gray-950/40 z-50 flex items-center justify-center p-3" onClick={() => setOpenEng(null)}>
+          <div className="bg-white rounded-lg w-full max-w-2xl p-3 space-y-3 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-sm font-semibold">{openEng.subject}</h3>
             {engError && <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">{engError}</div>}
             <div className="grid grid-cols-2 gap-2 text-sm">
               <div><span className="text-gray-500">Type:</span> {ENGAGEMENT_TYPE_LABEL[openEng.type]}</div>
@@ -915,10 +910,12 @@ export default function SupplierRelationshipManagement() {
               ))}
               {openEng.status !== 'cancelled' && (
                 <div className="grid grid-cols-4 gap-2 mt-2">
-                  <input className="col-span-2 px-2 py-1 border rounded text-sm" placeholder="New action item" value={completeForm.itemText} onChange={(e) => setCompleteForm({ ...completeForm, itemText: e.target.value })} />
-                  <input className="px-2 py-1 border rounded text-sm" placeholder="Owner" value={completeForm.itemOwner} onChange={(e) => setCompleteForm({ ...completeForm, itemOwner: e.target.value })} />
-                  <input type="date" className="px-2 py-1 border rounded text-sm" value={completeForm.itemDue} onChange={(e) => setCompleteForm({ ...completeForm, itemDue: e.target.value })} />
-                  <button
+                  <input className="h-8 col-span-2 rounded border border-gray-300 px-2 text-sm" placeholder="New action item" value={completeForm.itemText} onChange={(e) => setCompleteForm({ ...completeForm, itemText: e.target.value })} />
+                  <input className="h-8 rounded border border-gray-300 px-2 text-sm" placeholder="Owner" value={completeForm.itemOwner} onChange={(e) => setCompleteForm({ ...completeForm, itemOwner: e.target.value })} />
+                  <input type="date" className="h-8 rounded border border-gray-300 px-2 text-sm" value={completeForm.itemDue} onChange={(e) => setCompleteForm({ ...completeForm, itemDue: e.target.value })} />
+                  <Button
+                    variant="outline"
+                    size="sm"
                     disabled={engBusy || !completeForm.itemText.trim()}
                     onClick={() =>
                       engAction(() =>
@@ -929,34 +926,34 @@ export default function SupplierRelationshipManagement() {
                         }),
                       )
                     }
-                    className="col-span-4 px-3 py-1 border rounded text-sm hover:bg-gray-50 disabled:opacity-50"
+                    className="col-span-4"
                   >
                     Add Action Item
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>
             {openEng.status === 'scheduled' && (
               <div className="border-t pt-2 space-y-2">
-                <textarea rows={2} className="w-full px-3 py-2 border rounded-lg text-sm" placeholder="Outcome / minutes (needed to complete)" value={completeForm.outcome} onChange={(e) => setCompleteForm({ ...completeForm, outcome: e.target.value })} />
+                <textarea rows={2} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" placeholder="Outcome / minutes (needed to complete)" value={completeForm.outcome} onChange={(e) => setCompleteForm({ ...completeForm, outcome: e.target.value })} />
                 {SCORED_ENGAGEMENTS.includes(openEng.type) && (
-                  <input type="number" min={0} max={100} className="w-full px-3 py-2 border rounded-lg text-sm" placeholder="Score 0-100 (needed)" value={completeForm.score} onChange={(e) => setCompleteForm({ ...completeForm, score: e.target.value })} />
+                  <input type="number" min={0} max={100} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="Score 0-100 (needed)" value={completeForm.score} onChange={(e) => setCompleteForm({ ...completeForm, score: e.target.value })} />
                 )}
-                <input className="w-full px-3 py-2 border rounded-lg text-sm" placeholder="Reason (to cancel)" value={completeForm.cancelReason} onChange={(e) => setCompleteForm({ ...completeForm, cancelReason: e.target.value })} />
+                <input className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="Reason (to cancel)" value={completeForm.cancelReason} onChange={(e) => setCompleteForm({ ...completeForm, cancelReason: e.target.value })} />
               </div>
             )}
             <div className="flex justify-end gap-2">
-              <button onClick={() => setOpenEng(null)} className="px-4 py-2 border rounded-lg">Close</button>
+              <Button variant="outline" onClick={() => setOpenEng(null)}>Close</Button>
               {openEng.status === 'scheduled' && (
                 <>
-                  <button
+                  <Button
+                    variant="outline"
                     disabled={engBusy || !completeForm.cancelReason.trim()}
                     onClick={() => engAction(() => supplierEngagementService.cancel(openEng.id, (completeForm.cancelReason ?? '').trim()))}
-                    className="px-4 py-2 bg-gray-600 text-white rounded-lg disabled:opacity-50"
                   >
                     Cancel Engagement
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     disabled={engBusy}
                     onClick={() =>
                       engAction(() =>
@@ -966,10 +963,9 @@ export default function SupplierRelationshipManagement() {
                         }),
                       )
                     }
-                    className="px-4 py-2 bg-green-600 text-white rounded-lg disabled:opacity-50"
                   >
                     Mark Completed
-                  </button>
+                  </Button>
                 </>
               )}
             </div>
@@ -979,9 +975,9 @@ export default function SupplierRelationshipManagement() {
 
       {/* Open action items across engagements */}
       {showActionItems && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setShowActionItems(false)}>
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl p-5 space-y-3 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-lg font-semibold">Supplier Action Items</h3>
+        <div className="fixed inset-0 bg-gray-950/40 z-50 flex items-center justify-center p-3" onClick={() => setShowActionItems(false)}>
+          <div className="bg-white rounded-lg w-full max-w-2xl p-3 space-y-3 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-sm font-semibold">Supplier Action Items</h3>
             {engError && <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">{engError}</div>}
             {engagements.flatMap((e) => e.actionItems.map((a) => ({ e, a }))).length === 0 && (
               <p className="text-sm text-gray-500">No action items. Add them on an engagement.</p>
@@ -1000,7 +996,7 @@ export default function SupplierRelationshipManagement() {
                 </label>
               ))}
             <div className="flex justify-end">
-              <button onClick={() => setShowActionItems(false)} className="px-4 py-2 border rounded-lg">Close</button>
+              <Button variant="outline" onClick={() => setShowActionItems(false)}>Close</Button>
             </div>
           </div>
         </div>

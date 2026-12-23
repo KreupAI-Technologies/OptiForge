@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { exportToCsv } from '@/lib/export';
@@ -75,8 +77,6 @@ export default function QualityInspectionPage() {
  const [filterType, setFilterType] = useState<string>('all');
  const [showAddModal, setShowAddModal] = useState(false);
  const [selectedInspection, setSelectedInspection] = useState<QualityInspection | null>(null);
- const [currentPage, setCurrentPage] = useState(1);
- const itemsPerPage = 10;
 
  // Modal states
  const [showScheduleModal, setShowScheduleModal] = useState(false);
@@ -127,9 +127,6 @@ export default function QualityInspectionPage() {
   return matchesSearch && matchesStatus && matchesType;
  });
 
- const totalPages = Math.ceil(filteredInspections.length / itemsPerPage);
- const startIndex = (currentPage - 1) * itemsPerPage;
- const paginatedInspections = filteredInspections.slice(startIndex, startIndex + itemsPerPage);
 
  const getStatusColor = (status: string) => {
   switch (status) {
@@ -164,11 +161,11 @@ export default function QualityInspectionPage() {
  const getResultIcon = (result: string) => {
   switch (result) {
    case 'Pass':
-    return <CheckCircle className="h-5 w-5 text-green-600" />;
+    return <CheckCircle className="h-4 w-4 text-green-600" />;
    case 'Fail':
-    return <XCircle className="h-5 w-5 text-red-600" />;
+    return <XCircle className="h-4 w-4 text-red-600" />;
    case 'Pending':
-    return <AlertTriangle className="h-5 w-5 text-blue-600" />;
+    return <AlertTriangle className="h-4 w-4 text-blue-600" />;
    default:
     return <span className="h-5 w-5 text-gray-400">N/A</span>;
   }
@@ -278,7 +275,6 @@ export default function QualityInspectionPage() {
  // Helper functions to open modals
  const openEditModal = (i: QualityInspection) => { setSelectedInspection(i); setShowEditModal(true); };
  const openChecklistModal = (i: QualityInspection) => { setSelectedInspection(i); setShowChecklistModal(true); };
- const openDefectModal = (i: QualityInspection) => { setSelectedInspection(i); setShowDefectModal(true); };
  const openPhotosModal = (i: QualityInspection) => { setSelectedInspection(i); setShowPhotosModal(true); };
  const openSignOffModal = (i: QualityInspection) => { setSelectedInspection(i); setShowSignOffModal(true); };
  const openStatusModal = (i: QualityInspection) => { setSelectedInspection(i); setShowStatusModal(true); };
@@ -286,45 +282,41 @@ export default function QualityInspectionPage() {
  const openAddItemModal = (i: QualityInspection) => { setSelectedInspection(i); setShowAddItemModal(true); };
  const openReportModal = (i: QualityInspection) => { setSelectedInspection(i); setShowReportModal(true); };
  const openReInspectionModal = (i: QualityInspection) => { setSelectedInspection(i); setShowReInspectionModal(true); };
- const openDetailsModal = (i: QualityInspection) => { setSelectedInspection(i); setShowDetailsModal(true); };
  const openCorrectiveModal = (i: QualityInspection) => { setSelectedInspection(i); setShowCorrectiveModal(true); };
  const openNextModal = (i: QualityInspection) => { setSelectedInspection(i); setShowNextInspectionModal(true); };
 
  return (
-  <div className="p-6 space-y-3">
+  <div className="p-3 space-y-2">
    {/* Header */}
    <div className="flex justify-between items-start">
     <div>
-     <h1 className="text-3xl font-bold text-gray-900">Quality Inspection Checklist</h1>
+     <h1 className="text-xl font-semibold text-gray-900">Quality Inspection Checklist</h1>
      <p className="text-gray-600 mt-1">Project quality assurance and compliance tracking</p>
     </div>
     <div className="flex items-center space-x-3">
-     <button
+     <Button
       onClick={() => setShowReportModal(true)}
-      className="flex items-center space-x-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
      >
-      <FileText className="h-5 w-5" />
+      <FileText />
       <span>Generate Report</span>
-     </button>
-     <button
+     </Button>
+     <Button
       onClick={() => setShowExportModal(true)}
-      className="flex items-center space-x-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700"
      >
-      <Download className="h-5 w-5" />
+      <Download />
       <span>Export</span>
-     </button>
-     <button
+     </Button>
+     <Button
       onClick={() => setShowAddModal(true)}
-      className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
      >
-      <Plus className="h-5 w-5" />
+      <Plus />
       <span>Schedule Inspection</span>
-     </button>
+     </Button>
     </div>
    </div>
 
    {pageNotice && (
-    <div className="bg-blue-50 border border-blue-200 text-blue-800 text-sm px-4 py-2 rounded-lg flex justify-between">
+    <div className="bg-blue-50 border border-blue-200 text-blue-800 text-sm px-3 py-2 rounded-lg flex justify-between">
      <span>{pageNotice}</span>
      <button onClick={() => setPageNotice(null)} aria-label="Dismiss">✕</button>
     </div>
@@ -336,63 +328,63 @@ export default function QualityInspectionPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Total</p>
-       <p className="text-2xl font-bold text-gray-900">{stats.totalInspections}</p>
+       <p className="text-xl font-semibold text-gray-900">{stats.totalInspections}</p>
       </div>
-      <ClipboardCheck className="h-8 w-8 text-blue-600" />
+      <ClipboardCheck className="h-5 w-5 text-blue-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Passed</p>
-       <p className="text-2xl font-bold text-green-600">{stats.passed}</p>
+       <p className="text-xl font-semibold text-green-600">{stats.passed}</p>
       </div>
-      <CheckCircle className="h-8 w-8 text-green-600" />
+      <CheckCircle className="h-5 w-5 text-green-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Failed</p>
-       <p className="text-2xl font-bold text-red-600">{stats.failed}</p>
+       <p className="text-xl font-semibold text-red-600">{stats.failed}</p>
       </div>
-      <XCircle className="h-8 w-8 text-red-600" />
+      <XCircle className="h-5 w-5 text-red-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Conditional</p>
-       <p className="text-2xl font-bold text-yellow-600">{stats.conditionalPass}</p>
+       <p className="text-xl font-semibold text-yellow-600">{stats.conditionalPass}</p>
       </div>
-      <AlertTriangle className="h-8 w-8 text-yellow-600" />
+      <AlertTriangle className="h-5 w-5 text-yellow-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Pending</p>
-       <p className="text-2xl font-bold text-blue-600">{stats.pending}</p>
+       <p className="text-xl font-semibold text-blue-600">{stats.pending}</p>
       </div>
-      <AlertTriangle className="h-8 w-8 text-blue-600" />
+      <AlertTriangle className="h-5 w-5 text-blue-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Defects</p>
-       <p className="text-2xl font-bold text-orange-600">{stats.totalDefects}</p>
+       <p className="text-xl font-semibold text-orange-600">{stats.totalDefects}</p>
       </div>
-      <AlertTriangle className="h-8 w-8 text-orange-600" />
+      <AlertTriangle className="h-5 w-5 text-orange-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Critical</p>
-       <p className="text-2xl font-bold text-red-600">{stats.criticalDefects}</p>
+       <p className="text-xl font-semibold text-red-600">{stats.criticalDefects}</p>
       </div>
-      <XCircle className="h-8 w-8 text-red-600" />
+      <XCircle className="h-5 w-5 text-red-600" />
      </div>
     </div>
    </div>
@@ -407,7 +399,7 @@ export default function QualityInspectionPage() {
        placeholder="Search by inspection number, project, work package..."
        value={searchQuery}
        onChange={(e) => setSearchQuery(e.target.value)}
-       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       />
      </div>
      <div>
@@ -415,7 +407,7 @@ export default function QualityInspectionPage() {
       <select
        value={filterStatus}
        onChange={(e) => setFilterStatus(e.target.value)}
-       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       >
        <option value="all">All Status</option>
        <option value="Passed">Passed</option>
@@ -429,7 +421,7 @@ export default function QualityInspectionPage() {
       <select
        value={filterType}
        onChange={(e) => setFilterType(e.target.value)}
-       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       >
        <option value="all">All Types</option>
        <option value="Pre-Installation">Pre-Installation</option>
@@ -445,58 +437,58 @@ export default function QualityInspectionPage() {
    {/* Inspections Table */}
    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
     <div className="overflow-x-auto">
-     <table className="w-full">
-      <thead className="bg-gray-50 border-b border-gray-200">
+     <DataGrid search={false}>
+      <thead>
        <tr>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Inspection Details
         </th>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Project / Phase
         </th>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Type
         </th>
-        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th className="text-center">
          Checkpoints
         </th>
-        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th className="text-center">
          Results
         </th>
-        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th className="text-center">
          Defects
         </th>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Status
         </th>
-        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th className="text-center">
          Actions
         </th>
        </tr>
       </thead>
-      <tbody className="bg-white divide-y divide-gray-200">
-       {paginatedInspections.map((inspection) => (
-        <tr key={inspection.id} className="hover:bg-gray-50">
-         <td className="px-4 py-4">
+      <tbody>
+       {filteredInspections.map((inspection) => (
+        <tr key={inspection.id}>
+         <td>
           <div>
-           <div className="text-sm font-medium text-gray-900">{inspection.inspectionNumber}</div>
-           <div className="text-sm text-gray-600">{inspection.inspectorName}</div>
+           <div className="font-medium text-gray-900">{inspection.inspectionNumber}</div>
+           <div className="text-gray-600">{inspection.inspectorName}</div>
            <div className="text-xs text-gray-500">{inspection.inspectionDate}</div>
           </div>
          </td>
-         <td className="px-4 py-4">
-          <div className="text-sm font-medium text-gray-900">{inspection.projectId}</div>
-          <div className="text-sm text-gray-600">{inspection.projectName}</div>
+         <td>
+          <div className="font-medium text-gray-900">{inspection.projectId}</div>
+          <div className="text-gray-600">{inspection.projectName}</div>
           <div className="text-xs text-gray-500">{inspection.phase}</div>
          </td>
-         <td className="px-4 py-4">
-          <div className="text-sm text-gray-900">{inspection.inspectionType}</div>
+         <td>
+          <div className="text-gray-900">{inspection.inspectionType}</div>
          </td>
-         <td className="px-4 py-4 text-center">
-          <div className="text-sm font-medium text-gray-900">{inspection.totalCheckPoints}</div>
+         <td className="text-center">
+          <div className="font-medium text-gray-900">{inspection.totalCheckPoints}</div>
           <div className="text-xs text-gray-500">checkpoints</div>
          </td>
-         <td className="px-4 py-4">
+         <td>
           <div className="flex justify-center space-x-2 text-xs">
            <span className="text-green-600 font-medium">✓ {inspection.passed}</span>
            <span className="text-red-600 font-medium">✗ {inspection.failed}</span>
@@ -506,16 +498,16 @@ export default function QualityInspectionPage() {
            )}
           </div>
          </td>
-         <td className="px-4 py-4 text-center">
-          <div className="text-sm font-medium text-gray-900">{inspection.defects}</div>
+         <td className="text-center">
+          <div className="font-medium text-gray-900">{inspection.defects}</div>
           {inspection.criticalDefects > 0 && (
            <div className="text-xs text-red-600 font-semibold">
             {inspection.criticalDefects} Critical
            </div>
           )}
          </td>
-         <td className="px-4 py-4">
-          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(inspection.overallStatus)}`}>
+         <td>
+          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(inspection.overallStatus)}`}>
            {inspection.overallStatus}
           </span>
           {inspection.signedOff && (
@@ -525,68 +517,30 @@ export default function QualityInspectionPage() {
            </div>
           )}
          </td>
-         <td className="px-4 py-4 text-center">
+         <td className="text-center">
           <button
            onClick={() => setSelectedInspection(inspection)}
            className="text-blue-600 hover:text-blue-800"
           >
-           <Eye className="h-5 w-5" />
+           <Eye className="h-4 w-4" />
           </button>
          </td>
         </tr>
        ))}
       </tbody>
-     </table>
+     </DataGrid>
     </div>
 
     {/* Pagination */}
-    <div className="bg-gray-50 px-4 py-3 border-t border-gray-200">
-     <div className="flex items-center justify-between">
-      <div className="text-sm text-gray-700">
-       Showing <span className="font-medium">{startIndex + 1}</span> to{' '}
-       <span className="font-medium">{Math.min(startIndex + itemsPerPage, filteredInspections.length)}</span> of{' '}
-       <span className="font-medium">{filteredInspections.length}</span> inspections
-      </div>
-      <div className="flex space-x-2">
-       <button
-        onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-        disabled={currentPage === 1}
-        className="px-3 py-1 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-       >
-        Previous
-       </button>
-       {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-        <button
-         key={page}
-         onClick={() => setCurrentPage(page)}
-         className={`px-3 py-1 border rounded-md text-sm font-medium ${
-          currentPage === page
-           ? 'bg-blue-600 text-white border-blue-600'
-           : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
-         }`}
-        >
-         {page}
-        </button>
-       ))}
-       <button
-        onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-        disabled={currentPage === totalPages}
-        className="px-3 py-1 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-       >
-        Next
-       </button>
-      </div>
-     </div>
-    </div>
    </div>
 
    {/* View Inspection Details Modal */}
    {selectedInspection && (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-     <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+     <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
       <div className="sticky top-0 bg-white border-b border-gray-200 px-3 py-2 flex justify-between items-center">
        <div>
-        <h2 className="text-xl font-bold text-gray-900">{selectedInspection.inspectionNumber}</h2>
+        <h2 className="text-base font-semibold text-gray-900">{selectedInspection.inspectionNumber}</h2>
         <p className="text-sm text-gray-600">{selectedInspection.projectName} - {selectedInspection.phase}</p>
        </div>
        <button
@@ -597,7 +551,7 @@ export default function QualityInspectionPage() {
        </button>
       </div>
 
-      <div className="p-6 space-y-3">
+      <div className="p-3 space-y-2">
        {/* Inspection Summary */}
        <div className="grid grid-cols-4 gap-2">
         <div className="bg-gray-50 p-3 rounded-lg">
@@ -615,7 +569,7 @@ export default function QualityInspectionPage() {
         </div>
         <div className="bg-gray-50 p-3 rounded-lg">
          <p className="text-sm text-gray-600">Status</p>
-         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(selectedInspection.overallStatus)}`}>
+         <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(selectedInspection.overallStatus)}`}>
           {selectedInspection.overallStatus}
          </span>
         </div>
@@ -623,8 +577,8 @@ export default function QualityInspectionPage() {
 
        {/* Checklist Items */}
        <div>
-        <h3 className="text-lg font-semibold text-gray-900 mb-3">Inspection Checklist</h3>
-        <div className="space-y-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Inspection Checklist</h3>
+        <div className="space-y-2">
          {selectedInspection.checklist.map((item, index) => (
           <div key={item.id} className="bg-gray-50 p-3 rounded-lg">
            <div className="flex items-start justify-between">
@@ -665,7 +619,7 @@ export default function QualityInspectionPage() {
        {selectedInspection.signedOff ? (
         <div className="bg-green-50 border border-green-200 p-3 rounded-lg">
          <div className="flex items-center space-x-2 text-green-800">
-          <CheckCircle className="h-5 w-5" />
+          <CheckCircle className="h-4 w-4" />
           <span className="font-semibold">Inspection Signed Off</span>
          </div>
          <p className="text-sm text-green-700 mt-1">
@@ -675,7 +629,7 @@ export default function QualityInspectionPage() {
        ) : (
         <div className="bg-yellow-50 border border-yellow-200 p-3 rounded-lg">
          <div className="flex items-center space-x-2 text-yellow-800">
-          <AlertTriangle className="h-5 w-5" />
+          <AlertTriangle className="h-4 w-4" />
           <span className="font-semibold">Awaiting Sign-off</span>
          </div>
          {selectedInspection.nextInspectionDate && (
@@ -687,21 +641,20 @@ export default function QualityInspectionPage() {
        )}
 
        {/* Actions */}
-       <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
-        <button onClick={() => downloadInspectionReport(selectedInspection as any)} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 flex items-center space-x-2">
-         <Download className="h-4 w-4" />
+       <div className="flex justify-end space-x-3 pt-3 border-t border-gray-200">
+        <Button variant="outline" onClick={() => downloadInspectionReport(selectedInspection as any)}>
+         <Download />
          <span>Download Report</span>
-        </button>
-        <button onClick={() => setShowPhotosModal(true)} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 flex items-center space-x-2">
-         <Camera className="h-4 w-4" />
+        </Button>
+        <Button variant="outline" onClick={() => setShowPhotosModal(true)}>
+         <Camera />
          <span>View Photos ({selectedInspection.photos})</span>
-        </button>
-        <button
+        </Button>
+        <Button
          onClick={() => setSelectedInspection(null)}
-         className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
         >
          Close
-        </button>
+        </Button>
        </div>
       </div>
      </div>
@@ -727,10 +680,10 @@ export default function QualityInspectionPage() {
 
    {/* Add Inspection Modal */}
    {showAddModal && (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-     <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+     <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
       <div className="sticky top-0 bg-white border-b border-gray-200 px-3 py-2 flex justify-between items-center">
-       <h2 className="text-xl font-bold text-gray-900">New Quality Inspection</h2>
+       <h2 className="text-base font-semibold text-gray-900">New Quality Inspection</h2>
        <button
         onClick={() => setShowAddModal(false)}
         className="text-gray-400 hover:text-gray-600"
@@ -739,11 +692,11 @@ export default function QualityInspectionPage() {
        </button>
       </div>
 
-      <div className="p-6">
+      <div className="p-3">
        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div>
          <label className="block text-sm font-medium text-gray-700 mb-1">Project</label>
-         <select value={newInspection.projectId} onChange={(e) => setNewInspection({ ...newInspection, projectId: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+         <select value={newInspection.projectId} onChange={(e) => setNewInspection({ ...newInspection, projectId: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
           <option value="">Select Project</option>
           {projects.map((p) => <option key={p.id} value={p.id}>{p.projectCode ? `${p.projectCode} - ` : ''}{p.name}</option>)}
          </select>
@@ -752,12 +705,12 @@ export default function QualityInspectionPage() {
          <label className="block text-sm font-medium text-gray-700 mb-1">Inspection Date</label>
          <input
           type="date"
-          value={newInspection.inspectionDate} onChange={(e) => setNewInspection({ ...newInspection, inspectionDate: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+          value={newInspection.inspectionDate} onChange={(e) => setNewInspection({ ...newInspection, inspectionDate: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
          />
         </div>
         <div>
          <label className="block text-sm font-medium text-gray-700 mb-1">Inspection Type</label>
-         <select value={newInspection.inspectionType} onChange={(e) => setNewInspection({ ...newInspection, inspectionType: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+         <select value={newInspection.inspectionType} onChange={(e) => setNewInspection({ ...newInspection, inspectionType: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
           <option>Pre-Installation</option>
           <option>During Installation</option>
           <option>Post-Installation</option>
@@ -770,7 +723,7 @@ export default function QualityInspectionPage() {
          <input
           type="text"
           placeholder="e.g., Equipment Installation"
-          value={newInspection.phase} onChange={(e) => setNewInspection({ ...newInspection, phase: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+          value={newInspection.phase} onChange={(e) => setNewInspection({ ...newInspection, phase: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
          />
         </div>
         <div className="md:col-span-2">
@@ -778,7 +731,7 @@ export default function QualityInspectionPage() {
          <input
           type="text"
           placeholder="e.g., WP-001 - Cooking Equipment"
-          value={newInspection.workPackage} onChange={(e) => setNewInspection({ ...newInspection, workPackage: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+          value={newInspection.workPackage} onChange={(e) => setNewInspection({ ...newInspection, workPackage: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
          />
         </div>
         <div>
@@ -786,7 +739,7 @@ export default function QualityInspectionPage() {
          <input
           type="text"
           placeholder="QC engineer name"
-          value={newInspection.inspectorName} onChange={(e) => setNewInspection({ ...newInspection, inspectorName: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+          value={newInspection.inspectorName} onChange={(e) => setNewInspection({ ...newInspection, inspectorName: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
          />
         </div>
         <div>
@@ -794,21 +747,21 @@ export default function QualityInspectionPage() {
          <input
           type="text"
           placeholder="e.g., EMP-QC-001"
-          value={newInspection.inspectorId} onChange={(e) => setNewInspection({ ...newInspection, inspectorId: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+          value={newInspection.inspectorId} onChange={(e) => setNewInspection({ ...newInspection, inspectorId: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
          />
         </div>
        </div>
 
-       <div className="flex justify-end space-x-3 mt-6">
-        <button
+       <div className="flex justify-end space-x-3 mt-3">
+        <Button
+         variant="outline"
          onClick={() => setShowAddModal(false)}
-         className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
         >
          Cancel
-        </button>
-        <button onClick={createInspection} disabled={savingInspection} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+        </Button>
+        <Button onClick={createInspection} disabled={savingInspection}>
          Create Inspection
-        </button>
+        </Button>
        </div>
       </div>
      </div>

@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText, timeText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
@@ -157,197 +159,204 @@ export default function EstimateWorkflowPendingPage() {
   const overdue = pendingEstimates.filter(e => e.pendingDays >= 5).length
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Action Buttons */}
-      <div className="mb-3 flex justify-end">
+      <div className="mb-2 flex justify-end">
         <div className="flex items-center gap-3">
-          <button
+          <Button
             onClick={handleExport}
-            className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             Export
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Pending Approval</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{totalPending}</p>
-              <p className="text-xs text-blue-700 mt-1">Total estimates</p>
+              <p className="text-sm font-medium text-gray-600">Pending Approval</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalPending}</p>
+              <p className="text-xs text-gray-600 mt-1">Total estimates</p>
             </div>
-            <Clock className="h-10 w-10 text-blue-600" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Total Value</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">₹{(totalValue / 10000000).toFixed(2)}Cr</p>
-              <p className="text-xs text-green-700 mt-1">Pending pipeline</p>
+              <p className="text-sm font-medium text-gray-600">Total Value</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalValue / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xs text-gray-600 mt-1">Pending pipeline</p>
             </div>
-            <DollarSign className="h-10 w-10 text-green-600" />
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-5 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">High Priority</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{highPriority}</p>
-              <p className="text-xs text-red-700 mt-1">Need urgent review</p>
+              <p className="text-sm font-medium text-gray-600">High Priority</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{highPriority}</p>
+              <p className="text-xs text-gray-600 mt-1">Need urgent review</p>
             </div>
-            <AlertCircle className="h-10 w-10 text-red-600" />
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Overdue (≥5 days)</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{overdue}</p>
-              <p className="text-xs text-orange-700 mt-1">Delayed approvals</p>
+              <p className="text-sm font-medium text-gray-600">Overdue (≥5 days)</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{overdue}</p>
+              <p className="text-xs text-gray-600 mt-1">Delayed approvals</p>
             </div>
-            <Clock className="h-10 w-10 text-orange-600" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Pending Estimates Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="p-6 border-b border-gray-200">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="p-3 border-b border-gray-200">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-gray-900">Pending Estimates</h2>
+            <h2 className="text-base font-semibold text-gray-900">Pending Estimates</h2>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="text"
                 placeholder="Search estimates..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Estimate</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Customer</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Value</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Submitted</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Pending Days</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Pending With</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Priority</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th>Estimate</th>
+                <th>Customer</th>
+                <th>Value</th>
+                <th>Submitted</th>
+                <th>Pending Days</th>
+                <th>Pending With</th>
+                <th>Priority</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {loading && (
                 <tr>
-                  <td colSpan={8} className="px-3 py-8 text-center text-sm text-gray-500">Loading pending estimates...</td>
+                  <td colSpan={8} className="text-center text-gray-500">Loading pending estimates...</td>
                 </tr>
               )}
               {!loading && error && (
                 <tr>
-                  <td colSpan={8} className="px-3 py-8 text-center text-sm text-red-600">{error}</td>
+                  <td colSpan={8} className="text-center text-red-600">{error}</td>
                 </tr>
               )}
               {!loading && !error && pendingEstimates.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-3 py-8 text-center text-sm text-gray-500">No pending estimates found.</td>
+                  <td colSpan={8} className="text-center text-gray-500">No pending estimates found.</td>
                 </tr>
               )}
               {!loading && !error && pendingEstimates.filter((r) => rowMatches(r, searchTerm)).map((estimate) => (
-                <tr key={estimate.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={estimate.id}>
+                  <td>
                     <div>
-                      <p className="font-medium text-gray-900 text-sm">{estimate.estimateNumber}</p>
-                      <p className="text-sm text-gray-900 mt-1">{estimate.projectName}</p>
+                      <p className="font-medium text-gray-900">{estimate.estimateNumber}</p>
+                      <p className="text-gray-900 mt-1">{estimate.projectName}</p>
                       <p className="text-xs text-gray-600 mt-1">{estimate.category} • {estimate.items} items</p>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm text-gray-900">{estimate.customerName}</p>
+                  <td>
+                    <p className="text-gray-900">{estimate.customerName}</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-bold text-green-600">₹{((Number(estimate.estimatedValue) || 0) / 100000).toFixed(2)}L</p>
+                  <td>
+                    <p className="font-semibold text-green-600">₹{((Number(estimate.estimatedValue) || 0) / 100000).toFixed(2)}L</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="flex items-center gap-1 text-sm text-gray-900">
+                  <td>
+                    <div className="flex items-center gap-1 text-gray-900">
                       <Calendar className="h-4 w-4 text-gray-400" />
                       <span>{estimate.submittedDate}</span>
                     </div>
                     <p className="text-xs text-gray-600 mt-1">{estimate.submittedTime}</p>
                     <p className="text-xs text-gray-600">by {estimate.submittedBy}</p>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center gap-1">
                       <Clock className={`h-4 w-4 ${getPendingDaysColor(estimate.pendingDays)}`} />
-                      <span className={`text-sm font-bold ${getPendingDaysColor(estimate.pendingDays)}`}>
+                      <span className={`font-semibold ${getPendingDaysColor(estimate.pendingDays)}`}>
                         {estimate.pendingDays} days
                       </span>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div>
-                      <p className="text-sm text-gray-900 font-medium">{estimate.pendingWith}</p>
+                      <p className="text-gray-900 font-medium">{estimate.pendingWith}</p>
                       <p className="text-xs text-gray-600 mt-1">{estimate.approvalLevel}</p>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getPriorityColor(estimate.priority)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getPriorityColor(estimate.priority)}`}>
                       {(estimate.priority ?? '').toUpperCase()}
                     </span>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center gap-2">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleViewEstimate(estimate.id)}
-                        className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg"
+                        className="h-7 w-7"
                         title="View Details"
                       >
-                        <Eye className="h-4 w-4" />
-                      </button>
-                      <button
+                        <Eye />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={() => handleViewComments(estimate.id)}
-                        className="p-2 text-gray-600 hover:bg-gray-50 rounded-lg relative"
+                        className="relative"
                         title="View Comments"
                       >
-                        <MessageSquare className="h-4 w-4" />
+                        <MessageSquare />
                         {estimate.comments > 0 && (
                           <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center">
                             {estimate.comments}
                           </span>
                         )}
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleApprove(estimate.id, estimate.projectName)}
-                        className="p-2 text-green-600 hover:bg-green-50 rounded-lg"
+                        className="h-7 w-7"
                         title="Approve"
                       >
-                        <CheckCircle className="h-4 w-4" />
-                      </button>
-                      <button
+                        <CheckCircle />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleReject(estimate.id, estimate.projectName)}
-                        className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                        className="text-red-700 h-7 w-7"
                         title="Reject"
                       >
-                        <XCircle className="h-4 w-4" />
-                      </button>
+                        <XCircle />
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
     </div>

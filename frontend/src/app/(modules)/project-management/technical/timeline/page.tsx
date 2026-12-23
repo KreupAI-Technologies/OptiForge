@@ -150,26 +150,26 @@ export default function DrawingTimelinePage() {
 
   if (!projectId) {
     return (
-      <div className="w-full py-2 space-y-6 px-3">
-        <div className="flex items-center gap-2 mb-3">
+      <div className="w-full py-2 space-y-2 px-3">
+        <div className="flex items-center gap-2 mb-2">
           <Button variant="ghost" onClick={() => router.back()} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Select Project for Timeline</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Select Project for Timeline</h1>
             <p className="text-sm text-gray-500">Step 3.3: Set technical drawing deadline</p>
           </div>
         </div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20">
+          <div className="flex flex-col items-center justify-center py-6">
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-            <p className="mt-4 text-gray-500">Loading projects...</p>
+            <p className="mt-3 text-gray-500">Loading projects...</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {projects.map((project) => (
-              <Card key={project.id} className="hover:shadow-md transition-shadow">
+              <Card key={project.id}>
                 <CardHeader className="pb-3">
                   <div className="flex justify-between items-start">
                     <Badge variant="outline" className="mb-2">{project.projectCode}</Badge>
@@ -194,7 +194,7 @@ export default function DrawingTimelinePage() {
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold"
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
                     onClick={() => router.push(`/project-management/technical/timeline?projectId=${project.id}`)}
                   >
                     Select Project
@@ -209,14 +209,14 @@ export default function DrawingTimelinePage() {
   }
 
   return (
-    <div className="w-full py-2 space-y-4 px-3">
-      <div className="flex items-center justify-between mb-3">
+    <div className="p-3 space-y-3">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <Button variant="ghost" onClick={() => router.push('/project-management/technical/timeline')} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Drawing Timeline Estimation</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Drawing Timeline Estimation</h1>
             <p className="text-sm text-gray-500">{selectedProject?.name} • Step 3.3</p>
           </div>
         </div>
@@ -226,25 +226,25 @@ export default function DrawingTimelinePage() {
       </div>
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-20">
+        <div className="flex flex-col items-center justify-center py-6">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-          <p className="mt-4 text-gray-500">Loading calculator...</p>
+          <p className="mt-3 text-gray-500">Loading calculator...</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-4">
-            <Card className="shadow-sm">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+          <div className="lg:col-span-2 space-y-3">
+            <Card>
               <CardHeader className="bg-gray-50/50 border-b">
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <Layers className="w-5 h-5 text-blue-600" />
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-blue-600" />
                   Project Complexity & Resources
                 </CardTitle>
                 <CardDescription>Adjust variables to generate a realistic technical schedule</CardDescription>
               </CardHeader>
-              <CardContent className="pt-6 space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <CardContent className="pt-3 space-y-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <Label className="text-xs uppercase font-bold text-gray-500">Design Complexity</Label>
+                    <Label className="text-xs font-semibold text-gray-500">Design Complexity</Label>
                     <Select value={complexity} onValueChange={(v: any) => setComplexity(v)} disabled={isConfirmed}>
                       <SelectTrigger className="h-11">
                         <SelectValue placeholder="Select complexity" />
@@ -258,7 +258,7 @@ export default function DrawingTimelinePage() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-xs uppercase font-bold text-gray-500">Assigned Drafters</Label>
+                    <Label className="text-xs font-semibold text-gray-500">Assigned Drafters</Label>
                     <div className="relative">
                       <Users className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                       <Input
@@ -273,7 +273,7 @@ export default function DrawingTimelinePage() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-xs uppercase font-bold text-gray-500">Timeline Start Date</Label>
+                    <Label className="text-xs font-semibold text-gray-500">Timeline Start Date</Label>
                     <div className="relative">
                       <Calendar className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                       <Input
@@ -287,10 +287,10 @@ export default function DrawingTimelinePage() {
                   </div>
                 </div>
 
-                <div className="bg-amber-50 rounded-xl p-4 border border-amber-100 flex gap-3">
-                  <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                <div className="bg-amber-50 rounded-lg p-3 border border-amber-100 flex gap-3">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                   <div className="space-y-1">
-                    <h4 className="text-sm font-bold text-amber-900">Important Consideration</h4>
+                    <h4 className="text-sm font-semibold text-amber-900">Important Consideration</h4>
                     <p className="text-xs text-amber-800 leading-relaxed">
                       This calculation assumes 8-hour working days and excludes weekends. It does not account for public holidays or delayed client approvals on concepts.
                     </p>
@@ -300,21 +300,21 @@ export default function DrawingTimelinePage() {
             </Card>
           </div>
 
-          <div className="space-y-4">
-            <Card className="border-none bg-gradient-to-br from-slate-800 to-slate-900 text-white shadow-xl">
+          <div className="space-y-2">
+            <Card className="border-none bg-gray-900 text-white">
               <CardHeader className="pb-2">
-                <CardTitle className="text-white flex items-center gap-2 text-lg">
-                  <Calculator className="w-5 h-5 text-blue-400" />
+                <CardTitle className="text-white flex items-center gap-2 text-base">
+                  <Calculator className="w-4 h-4 text-blue-400" />
                   Estimation Result
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-8 pt-6">
-                <div className="space-y-1 text-center py-4 bg-white/5 rounded-2xl border border-white/10">
-                  <p className="text-xs text-slate-400 uppercase tracking-widest font-bold">Planned Duration</p>
-                  <p className="text-4xl font-black text-white">{estimatedDays} <span className="text-lg font-normal text-slate-400 italic">Days</span></p>
+              <CardContent className="space-y-2 pt-3">
+                <div className="space-y-1 text-center py-3 bg-white/5 rounded-lg border border-white/10">
+                  <p className="text-xs text-slate-400 font-semibold">Planned Duration</p>
+                  <p className="text-xl font-semibold text-white">{estimatedDays} <span className="text-base font-normal text-slate-400 italic">Days</span></p>
                 </div>
 
-                <div className="space-y-4 px-2">
+                <div className="space-y-2 px-2">
                   <div className="flex items-center justify-between pb-3 border-b border-white/10">
                     <div className="flex items-center gap-2 text-slate-300">
                       <Calendar className="w-4 h-4" />
@@ -325,14 +325,14 @@ export default function DrawingTimelinePage() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-slate-300">
                       <Clock className="w-4 h-4" />
-                      <span className="text-sm italic font-bold text-blue-400">Target End:</span>
+                      <span className="text-sm italic font-semibold text-blue-400">Target End:</span>
                     </div>
-                    <span className="text-xl font-bold text-green-400 underline decoration-green-500/30 underline-offset-4">{completionDate}</span>
+                    <span className="text-xl font-semibold text-green-400 underline decoration-green-500/30 underline-offset-4">{completionDate}</span>
                   </div>
                 </div>
 
                 <Button
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-6 group"
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-6 group"
                   onClick={handleConfirm}
                   disabled={isConfirmed}
                 >
@@ -344,7 +344,7 @@ export default function DrawingTimelinePage() {
                   ) : (
                     <>
                       Confirm & Commit Schedule
-                      <ArrowLeft className="w-4 h-4 ml-2 rotate-180 group-hover:translate-x-1 transition-transform" />
+                      <ArrowLeft className="w-4 h-4 ml-2 rotate-180" />
                     </>
                   )}
                 </Button>
@@ -352,13 +352,13 @@ export default function DrawingTimelinePage() {
             </Card>
 
             {isConfirmed && (
-              <div className="p-4 rounded-xl border border-green-100 bg-green-50/50 flex flex-col items-center text-center space-y-2">
-                <div className="h-8 w-8 rounded-full bg-green-100 flex items-center justify-center">
-                  <CheckCircle className="w-4 h-4 text-green-600" />
+              <div className="p-3 rounded-lg border border-green-100 bg-green-50/50 flex flex-col items-center text-center space-y-2">
+                <div className="flex-shrink-0 text-gray-400">
+                  <CheckCircle className="h-4 w-4" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-green-900 uppercase">Status: Scheduled</h4>
-                  <p className="text-[10px] text-green-700">The technical team has been notified of this deadline.</p>
+                  <h4 className="text-sm font-semibold text-green-900">Status: Scheduled</h4>
+                  <p className="text-xs text-green-700">The technical team has been notified of this deadline.</p>
                 </div>
                 <Button variant="link" className="text-xs text-blue-600 h-6 p-0" onClick={() => router.push('/project-management/technical/drawings')}>
                   Go to Drawing Management

@@ -1,7 +1,8 @@
 "use client"
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
-import { X, Plus, Trash2, Warehouse, MapPin, Grid3x3, Package, Edit, CheckCircle, AlertTriangle, Map, Building2, User } from 'lucide-react'
+import { X, Plus, Trash2, Warehouse, Grid3x3, Package, Edit, CheckCircle, AlertTriangle, Map } from 'lucide-react';
 import { WarehouseOptions } from '@/components/ui/MasterOptions'
 
 // ==================== INTERFACES ====================
@@ -183,20 +184,20 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-500 to-indigo-500 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Warehouse className="w-6 h-6" />
+            <Warehouse className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Create Warehouse</h2>
+              <h2 className="text-base font-semibold">Create Warehouse</h2>
               <p className="text-sm opacity-90">{formData.warehouseId}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -204,7 +205,6 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
           {/* Basic Information */}
           <div className="mb-3">
             <h3 className="font-semibold text-gray-700 mb-2 flex items-center gap-2">
-              <Building2 className="w-5 h-5" />
               Basic Information
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
@@ -216,7 +216,7 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
                   type="text"
                   value={formData.warehouseName}
                   onChange={(e) => setFormData({ ...formData, warehouseName: e.target.value })}
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full px-3 py-2 border rounded-lg ${
                     errors.warehouseName ? 'border-red-500' : 'border-gray-300'
                   }`}
                   placeholder="Main Warehouse"
@@ -232,7 +232,7 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
                   type="text"
                   value={formData.warehouseCode}
                   onChange={(e) => setFormData({ ...formData, warehouseCode: e.target.value.toUpperCase() })}
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full px-3 py-2 border rounded-lg ${
                     errors.warehouseCode ? 'border-red-500' : 'border-gray-300'
                   }`}
                   placeholder="WH-001"
@@ -247,7 +247,7 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
                 <select
                   value={formData.warehouseType}
                   onChange={(e) => setFormData({ ...formData, warehouseType: e.target.value as any })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="main">Main Warehouse</option>
                   <option value="distribution">Distribution Center</option>
@@ -262,7 +262,6 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
           {/* Location */}
           <div className="mb-3">
             <h3 className="font-semibold text-gray-700 mb-2 flex items-center gap-2">
-              <MapPin className="w-5 h-5" />
               Location Details
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
@@ -274,7 +273,7 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
                   type="text"
                   value={formData.location.address}
                   onChange={(e) => setFormData({ ...formData, location: { ...formData.location, address: e.target.value } })}
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full px-3 py-2 border rounded-lg ${
                     errors.address ? 'border-red-500' : 'border-gray-300'
                   }`}
                   placeholder="123 Main Street"
@@ -288,7 +287,7 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
                   type="text"
                   value={formData.location.city}
                   onChange={(e) => setFormData({ ...formData, location: { ...formData.location, city: e.target.value } })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="New York"
                 />
               </div>
@@ -299,7 +298,7 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
                   type="text"
                   value={formData.location.state}
                   onChange={(e) => setFormData({ ...formData, location: { ...formData.location, state: e.target.value } })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="NY"
                 />
               </div>
@@ -310,7 +309,7 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
                   type="text"
                   value={formData.location.zipCode}
                   onChange={(e) => setFormData({ ...formData, location: { ...formData.location, zipCode: e.target.value } })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="10001"
                 />
               </div>
@@ -321,7 +320,7 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
                   type="text"
                   value={formData.location.country}
                   onChange={(e) => setFormData({ ...formData, location: { ...formData.location, country: e.target.value } })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="USA"
                 />
               </div>
@@ -331,7 +330,6 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
           {/* Contact Information */}
           <div className="mb-3">
             <h3 className="font-semibold text-gray-700 mb-2 flex items-center gap-2">
-              <User className="w-5 h-5" />
               Contact Information
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
@@ -343,7 +341,7 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
                   type="text"
                   value={formData.contact.managerName}
                   onChange={(e) => setFormData({ ...formData, contact: { ...formData.contact, managerName: e.target.value } })}
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full px-3 py-2 border rounded-lg ${
                     errors.managerName ? 'border-red-500' : 'border-gray-300'
                   }`}
                   placeholder="John Doe"
@@ -357,7 +355,7 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
                   type="tel"
                   value={formData.contact.phone}
                   onChange={(e) => setFormData({ ...formData, contact: { ...formData.contact, phone: e.target.value } })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="+1 (555) 123-4567"
                 />
               </div>
@@ -370,7 +368,7 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
                   type="email"
                   value={formData.contact.email}
                   onChange={(e) => setFormData({ ...formData, contact: { ...formData.contact, email: e.target.value } })}
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full px-3 py-2 border rounded-lg ${
                     errors.email ? 'border-red-500' : 'border-gray-300'
                   }`}
                   placeholder="manager@company.com"
@@ -383,7 +381,6 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
           {/* Capacity */}
           <div className="mb-3">
             <h3 className="font-semibold text-gray-700 mb-2 flex items-center gap-2">
-              <Package className="w-5 h-5" />
               Capacity Information
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
@@ -395,7 +392,7 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
                   type="number"
                   value={formData.capacity.totalArea}
                   onChange={(e) => setFormData({ ...formData, capacity: { ...formData.capacity, totalArea: parseFloat(e.target.value) || 0 } })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="10000"
                 />
               </div>
@@ -405,7 +402,7 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
                 <select
                   value={formData.capacity.unit}
                   onChange={(e) => setFormData({ ...formData, capacity: { ...formData.capacity, unit: e.target.value as any } })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="sqft">Square Feet</option>
                   <option value="sqm">Square Meters</option>
@@ -417,7 +414,7 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
                 <select
                   value={formData.status}
                   onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="active">Active</option>
                   <option value="inactive">Inactive</option>
@@ -434,27 +431,26 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
               <select
                 value={selectedFeature}
                 onChange={(e) => setSelectedFeature(e.target.value)}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Feature</option>
                 {availableFeatures.map((feature) => (
                   <option key={feature} value={feature}>{feature}</option>
                 ))}
               </select>
-              <button
+              <Button
                 type="button"
                 onClick={addFeature}
-                className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors flex items-center gap-2"
               >
-                <Plus className="w-4 h-4" />
+                <Plus />
                 Add
-              </button>
+              </Button>
             </div>
             <div className="flex flex-wrap gap-2">
               {(formData.features ?? []).map((feature) => (
                 <span
                   key={feature}
-                  className="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm"
+                  className="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded text-xs"
                 >
                   {feature}
                   <button
@@ -472,19 +468,18 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-end gap-3">
-          <button
+          <Button
+            variant="outline"
             type="button"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="bg-gradient-to-r from-blue-500 to-indigo-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all"
           >
             Create Warehouse
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -540,24 +535,24 @@ export const CreateZoneModal: React.FC<CreateZoneModalProps> = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl">
         {/* Header */}
-        <div className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+        <div className="px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Grid3x3 className="w-6 h-6" />
+            <Grid3x3 className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Create Zone</h2>
+              <h2 className="text-base font-semibold">Create Zone</h2>
               <p className="text-sm opacity-90">{formData.zoneId}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           {/* Basic Information */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <div>
@@ -568,7 +563,7 @@ export const CreateZoneModal: React.FC<CreateZoneModalProps> = ({
                 type="text"
                 value={formData.zoneName}
                 onChange={(e) => setFormData({ ...formData, zoneName: e.target.value })}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.zoneName ? 'border-red-500' : 'border-gray-300'
                 }`}
                 placeholder="Zone A"
@@ -584,7 +579,7 @@ export const CreateZoneModal: React.FC<CreateZoneModalProps> = ({
                 type="text"
                 value={formData.zoneCode}
                 onChange={(e) => setFormData({ ...formData, zoneCode: e.target.value.toUpperCase() })}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.zoneCode ? 'border-red-500' : 'border-gray-300'
                 }`}
                 placeholder="ZONE-A"
@@ -599,7 +594,7 @@ export const CreateZoneModal: React.FC<CreateZoneModalProps> = ({
               <select
                 value={formData.warehouseId}
                 onChange={(e) => setFormData({ ...formData, warehouseId: e.target.value })}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.warehouseId ? 'border-red-500' : 'border-gray-300'
                 }`}
                 disabled={!!warehouseId}
@@ -617,7 +612,7 @@ export const CreateZoneModal: React.FC<CreateZoneModalProps> = ({
               <select
                 value={formData.zoneType}
                 onChange={(e) => setFormData({ ...formData, zoneType: e.target.value as any })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="receiving">Receiving</option>
                 <option value="storage">Storage</option>
@@ -637,7 +632,7 @@ export const CreateZoneModal: React.FC<CreateZoneModalProps> = ({
               type="number"
               value={formData.capacity}
               onChange={(e) => setFormData({ ...formData, capacity: parseFloat(e.target.value) || 0 })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Number of pallets or units"
             />
           </div>
@@ -657,7 +652,7 @@ export const CreateZoneModal: React.FC<CreateZoneModalProps> = ({
                     setFormData({ ...formData, temperature: { min: 0, max: 0, controlled: true } })
                   }
                 }}
-                className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                className="w-4 h-4 text-green-600 border-gray-300 rounded"
               />
               <span className="text-sm font-medium text-gray-700">Temperature Controlled Zone</span>
             </label>
@@ -675,7 +670,7 @@ export const CreateZoneModal: React.FC<CreateZoneModalProps> = ({
                       ...formData,
                       temperature: { ...formData.temperature!, min: parseFloat(e.target.value) || 0 }
                     })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="32"
                   />
                 </div>
@@ -690,7 +685,7 @@ export const CreateZoneModal: React.FC<CreateZoneModalProps> = ({
                       ...formData,
                       temperature: { ...formData.temperature!, max: parseFloat(e.target.value) || 0 }
                     })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="75"
                   />
                 </div>
@@ -701,19 +696,18 @@ export const CreateZoneModal: React.FC<CreateZoneModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-end gap-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             type="button"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all"
           >
             Create Zone
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -771,24 +765,24 @@ export const CreateBinModal: React.FC<CreateBinModalProps> = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl">
         {/* Header */}
-        <div className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+        <div className="px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Package className="w-6 h-6" />
+            <Package className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Create Bin Location</h2>
+              <h2 className="text-base font-semibold">Create Bin Location</h2>
               <p className="text-sm opacity-90">{formData.binId}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-2">
           {/* Zone Selection */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -797,7 +791,7 @@ export const CreateBinModal: React.FC<CreateBinModalProps> = ({
             <select
               value={formData.zoneId}
               onChange={(e) => setFormData({ ...formData, zoneId: e.target.value })}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg ${
                 errors.zoneId ? 'border-red-500' : 'border-gray-300'
               }`}
               disabled={!!zoneId}
@@ -820,7 +814,7 @@ export const CreateBinModal: React.FC<CreateBinModalProps> = ({
                 type="text"
                 value={formData.row}
                 onChange={(e) => setFormData({ ...formData, row: e.target.value.toUpperCase() })}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.row ? 'border-red-500' : 'border-gray-300'
                 }`}
                 placeholder="A"
@@ -836,7 +830,7 @@ export const CreateBinModal: React.FC<CreateBinModalProps> = ({
                 type="text"
                 value={formData.rack}
                 onChange={(e) => setFormData({ ...formData, rack: e.target.value })}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.rack ? 'border-red-500' : 'border-gray-300'
                 }`}
                 placeholder="01"
@@ -852,7 +846,7 @@ export const CreateBinModal: React.FC<CreateBinModalProps> = ({
                 type="text"
                 value={formData.level}
                 onChange={(e) => setFormData({ ...formData, level: e.target.value })}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.level ? 'border-red-500' : 'border-gray-300'
                 }`}
                 placeholder="01"
@@ -868,7 +862,7 @@ export const CreateBinModal: React.FC<CreateBinModalProps> = ({
                 type="text"
                 value={formData.binCode || `${formData.row}-${formData.rack}-${formData.level}`}
                 onChange={(e) => setFormData({ ...formData, binCode: e.target.value.toUpperCase() })}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.binCode ? 'border-red-500' : 'border-gray-300'
                 }`}
                 placeholder="A-01-01"
@@ -887,7 +881,7 @@ export const CreateBinModal: React.FC<CreateBinModalProps> = ({
                 type="number"
                 value={formData.capacity}
                 onChange={(e) => setFormData({ ...formData, capacity: parseFloat(e.target.value) || 0 })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Max items"
               />
             </div>
@@ -897,7 +891,7 @@ export const CreateBinModal: React.FC<CreateBinModalProps> = ({
               <select
                 value={formData.status}
                 onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="available">Available</option>
                 <option value="occupied">Occupied</option>
@@ -922,7 +916,7 @@ export const CreateBinModal: React.FC<CreateBinModalProps> = ({
                     setFormData({ ...formData, dimensions: { length: 0, width: 0, height: 0, unit: 'in' } })
                   }
                 }}
-                className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                className="w-4 h-4 text-purple-600 border-gray-300 rounded"
               />
               <span className="text-sm font-medium text-gray-700">Specify Dimensions</span>
             </label>
@@ -938,7 +932,7 @@ export const CreateBinModal: React.FC<CreateBinModalProps> = ({
                       ...formData,
                       dimensions: { ...formData.dimensions!, length: parseFloat(e.target.value) || 0 }
                     })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -950,7 +944,7 @@ export const CreateBinModal: React.FC<CreateBinModalProps> = ({
                       ...formData,
                       dimensions: { ...formData.dimensions!, width: parseFloat(e.target.value) || 0 }
                     })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -962,7 +956,7 @@ export const CreateBinModal: React.FC<CreateBinModalProps> = ({
                       ...formData,
                       dimensions: { ...formData.dimensions!, height: parseFloat(e.target.value) || 0 }
                     })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -973,7 +967,7 @@ export const CreateBinModal: React.FC<CreateBinModalProps> = ({
                       ...formData,
                       dimensions: { ...formData.dimensions!, unit: e.target.value as any }
                     })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="in">Inches</option>
                     <option value="cm">CM</option>
@@ -986,19 +980,18 @@ export const CreateBinModal: React.FC<CreateBinModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-end gap-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             type="button"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all"
           >
             Create Bin
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1038,63 +1031,62 @@ export const ViewWarehouseDetailsModal: React.FC<ViewWarehouseDetailsModalProps>
     : 0
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Warehouse className="w-6 h-6" />
+            <Warehouse className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">{warehouse.warehouseName}</h2>
+              <h2 className="text-base font-semibold">{warehouse.warehouseName}</h2>
               <p className="text-sm opacity-90">{warehouse.warehouseCode}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-3">
           {/* Status & Type */}
-          <div className="flex items-center gap-3 mb-3">
-            <span className={`px-3 py-1 rounded-full text-sm font-semibold ${getStatusColor(warehouse.status)}`}>
+          <div className="flex items-center gap-3 mb-2">
+            <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${getStatusColor(warehouse.status)}`}>
               {(warehouse.status ?? '').toUpperCase()}
             </span>
-            <span className="px-3 py-1 rounded-full text-sm font-semibold bg-blue-100 text-blue-700">
+            <span className="px-1.5 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-700">
               {(warehouse.warehouseType ?? '').replace('-', ' ').toUpperCase()}
             </span>
           </div>
 
           {/* Capacity Card */}
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 mb-3">
-            <h3 className="font-semibold text-blue-900 mb-2">Capacity Utilization</h3>
-            <div className="space-y-3">
+          <div className="rounded-lg mb-2 px-3 py-2 bg-white border border-gray-200">
+            <h3 className="font-semibold text-gray-600 mb-2">Capacity Utilization</h3>
+            <div className="space-y-2">
               <div className="flex justify-between text-sm">
-                <span className="text-blue-700">Total Area:</span>
-                <span className="font-semibold text-blue-900">{warehouse.capacity.totalArea} {warehouse.capacity.unit}</span>
+                <span className="text-gray-600">Total Area:</span>
+                <span className="font-semibold text-gray-600">{warehouse.capacity.totalArea} {warehouse.capacity.unit}</span>
               </div>
               <div className="flex justify-between text-sm">
-                <span className="text-blue-700">Used Area:</span>
-                <span className="font-semibold text-blue-900">{warehouse.capacity.usedArea} {warehouse.capacity.unit}</span>
+                <span className="text-gray-600">Used Area:</span>
+                <span className="font-semibold text-gray-600">{warehouse.capacity.usedArea} {warehouse.capacity.unit}</span>
               </div>
-              <div className="w-full bg-blue-200 rounded-full h-3">
+              <div className="w-full bg-gray-100 rounded-full h-3">
                 <div
-                  className="bg-gradient-to-r from-blue-500 to-blue-600 h-3 rounded-full transition-all"
+                  className="bg-primary-600 h-3 rounded-full"
                   style={{ width: `${utilizationPercentage}%` }}
                 ></div>
               </div>
               <div className="text-center">
-                <span className="text-2xl font-bold text-blue-900">{utilizationPercentage.toFixed(1)}%</span>
-                <span className="text-sm text-blue-700 ml-2">Utilized</span>
+                <span className="text-xl font-semibold text-gray-900">{utilizationPercentage.toFixed(1)}%</span>
+                <span className="text-sm text-gray-600 ml-2">Utilized</span>
               </div>
             </div>
           </div>
 
           {/* Location */}
-          <div className="mb-3">
-            <h3 className="font-semibold text-gray-700 mb-3 flex items-center gap-2">
-              <MapPin className="w-5 h-5" />
+          <div className="mb-2">
+            <h3 className="font-semibold text-gray-700 mb-2 flex items-center gap-2">
               Location
             </h3>
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
@@ -1107,9 +1099,8 @@ export const ViewWarehouseDetailsModal: React.FC<ViewWarehouseDetailsModalProps>
           </div>
 
           {/* Contact */}
-          <div className="mb-3">
-            <h3 className="font-semibold text-gray-700 mb-3 flex items-center gap-2">
-              <User className="w-5 h-5" />
+          <div className="mb-2">
+            <h3 className="font-semibold text-gray-700 mb-2 flex items-center gap-2">
               Contact Information
             </h3>
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 space-y-2">
@@ -1130,13 +1121,13 @@ export const ViewWarehouseDetailsModal: React.FC<ViewWarehouseDetailsModalProps>
 
           {/* Features */}
           {(warehouse.features ?? []).length > 0 && (
-            <div className="mb-3">
-              <h3 className="font-semibold text-gray-700 mb-3">Features</h3>
+            <div className="mb-2">
+              <h3 className="font-semibold text-gray-700 mb-2">Features</h3>
               <div className="flex flex-wrap gap-2">
                 {(warehouse.features ?? []).map((feature, index) => (
                   <span
                     key={index}
-                    className="inline-flex items-center gap-2 bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-sm"
+                    className="inline-flex items-center gap-2 bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded text-xs"
                   >
                     <CheckCircle className="w-4 h-4" />
                     {feature}
@@ -1148,7 +1139,7 @@ export const ViewWarehouseDetailsModal: React.FC<ViewWarehouseDetailsModalProps>
 
           {/* Zones */}
           <div>
-            <div className="flex justify-between items-center mb-3">
+            <div className="flex justify-between items-center mb-2">
               <h3 className="font-semibold text-gray-700">Zones ({(warehouse.zones ?? []).length})</h3>
               {onAddZone && (
                 <button
@@ -1161,10 +1152,10 @@ export const ViewWarehouseDetailsModal: React.FC<ViewWarehouseDetailsModalProps>
               )}
             </div>
             {(warehouse.zones ?? []).length > 0 ? (
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-3 gap-2">
                 {(warehouse.zones ?? []).map((zone, index) => (
                   <div key={index} className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-center">
-                    <Grid3x3 className="w-5 h-5 text-gray-500 mb-2" />
+                    <Grid3x3 className="w-4 h-4 text-gray-500 mb-2" />
                     <p className="text-sm font-medium text-gray-800">{zone}</p>
                   </div>
                 ))}
@@ -1179,20 +1170,19 @@ export const ViewWarehouseDetailsModal: React.FC<ViewWarehouseDetailsModalProps>
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Close
-          </button>
+          </Button>
           {onEdit && (
-            <button
+            <Button
               onClick={onEdit}
-              className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors flex items-center gap-2"
             >
-              <Edit className="w-4 h-4" />
+              <Edit />
               Edit Warehouse
-            </button>
+            </Button>
           )}
         </div>
       </div>

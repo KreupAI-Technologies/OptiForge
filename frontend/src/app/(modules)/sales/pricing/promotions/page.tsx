@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { ArrowLeft, Plus, Search, Filter, Megaphone, Gift, Sparkles, Calendar, Package, Target, TrendingUp, Users } from 'lucide-react'
@@ -187,81 +189,81 @@ export default function PromotionsPage() {
   }
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Inline Header */}
-      <div className="flex items-center justify-end mb-3">
-        <button onClick={() => setDialog({})} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
-          <Plus className="h-5 w-5" />
+      <div className="flex items-center justify-end mb-2">
+        <Button onClick={() => setDialog({})}>
+          <Plus />
           Create Promotion
-        </button>
+        </Button>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-5 text-white shadow-lg">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
+        <div className="bg-green-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-green-100">Active Promotions</p>
-              <p className="text-3xl font-bold mt-1">{stats.activePromotions}</p>
+              <p className="text-xl font-semibold mt-1">{stats.activePromotions}</p>
               <p className="text-xs text-green-100 mt-1">Currently running</p>
             </div>
-            <Megaphone className="h-10 w-10 text-green-200" />
+            <Megaphone className="h-5 w-5 text-green-200" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-5 text-white shadow-lg">
+        <div className="bg-primary-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-purple-100">Total Revenue</p>
-              <p className="text-3xl font-bold mt-1">₹{((Number(stats.totalRevenue) || 0) / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold mt-1">₹{((Number(stats.totalRevenue) || 0) / 10000000).toFixed(2)}Cr</p>
               <p className="text-xs text-purple-100 mt-1">From promotions</p>
             </div>
-            <TrendingUp className="h-10 w-10 text-purple-200" />
+            <TrendingUp className="h-5 w-5 text-purple-200" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-5 text-white shadow-lg">
+        <div className="bg-primary-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-blue-100">Total Claims</p>
-              <p className="text-3xl font-bold mt-1">{stats.totalClaims}</p>
+              <p className="text-xl font-semibold mt-1">{stats.totalClaims}</p>
               <p className="text-xs text-blue-100 mt-1">Customers reached</p>
             </div>
-            <Users className="h-10 w-10 text-blue-200" />
+            <Users className="h-5 w-5 text-blue-200" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-5 text-white shadow-lg">
+        <div className="bg-orange-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-orange-100">Scheduled</p>
-              <p className="text-3xl font-bold mt-1">{stats.scheduledPromotions}</p>
+              <p className="text-xl font-semibold mt-1">{stats.scheduledPromotions}</p>
               <p className="text-xs text-orange-100 mt-1">Upcoming campaigns</p>
             </div>
-            <Calendar className="h-10 w-10 text-orange-200" />
+            <Calendar className="h-5 w-5 text-orange-200" />
           </div>
         </div>
       </div>
 
       {/* Filters and Search */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search by promotion name, code, or description..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div className="relative">
-            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white"
+              className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
             >
               {promotionTypes.map(type => (
                 <option key={type} value={type}>
@@ -274,55 +276,55 @@ export default function PromotionsPage() {
       </div>
 
       {/* Promotions Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {filteredPromotions.map((promo) => (
-          <div key={promo.id} className="bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow overflow-hidden">
+          <div key={promo.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
             {/* Promotional Banner */}
-            <div className="bg-gradient-to-r from-blue-500 to-purple-600 p-3 text-white">
-              <div className="flex items-start justify-between mb-3">
+            <div className="p-3 bg-white border-b border-gray-200 text-gray-900">
+              <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-3">
-                  <div className="p-3 bg-white/20 backdrop-blur-sm rounded-lg">
+                  <div className="p-3 bg-gray-100 rounded-lg">
                     {getTypeIcon(promo.type)}
                   </div>
                   <div>
-                    <h3 className="font-bold text-xl">{promo.name}</h3>
-                    <p className="text-sm text-blue-100 mt-1">Code: {promo.code}</p>
+                    <h3 className="font-semibold text-sm">{promo.name}</h3>
+                    <p className="text-sm text-gray-600 mt-1">Code: {promo.code}</p>
                   </div>
                 </div>
-                <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(promo.status)}`}>
+                <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(promo.status)}`}>
                   {(promo.status ?? '').toUpperCase()}
                 </span>
               </div>
-              <p className="text-sm text-white/90">{promo.description}</p>
+              <p className="text-sm text-gray-600">{promo.description}</p>
             </div>
 
-            <div className="p-6">
+            <div className="p-3">
               {/* Type and Category */}
               <div className="flex gap-2 mb-2">
-                <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium border ${getTypeColor(promo.type)}`}>
+                <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium border ${getTypeColor(promo.type)}`}>
                   {(promo.type ?? '').toUpperCase()}
                 </span>
-                <span className="inline-flex items-center gap-1 px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm border border-gray-200">
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-gray-100 text-gray-700 rounded text-xs border border-gray-200">
                   <Package className="h-3 w-3" />
                   {promo.category}
                 </span>
               </div>
 
               {/* Discount Info */}
-              <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-3 mb-2 border border-green-200">
+              <div className="rounded-lg mb-2 px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-green-700 font-medium">Discount Offer</p>
-                    <p className="text-2xl font-bold text-green-900 mt-1">
+                    <p className="text-sm text-gray-600 font-medium">Discount Offer</p>
+                    <p className="text-xl font-semibold text-gray-900 mt-1">
                       {promo.discountType === 'percentage' ? `${promo.discountValue}% OFF` :
                        promo.discountType === 'fixed' ? `₹${promo.discountValue} OFF` :
                        'Bundle Offer'}
                     </p>
                   </div>
-                  <Gift className="h-10 w-10 text-green-600" />
+                  <Gift className="h-4 w-4 text-gray-400" />
                 </div>
                 {promo.maxDiscount && (
-                  <p className="text-xs text-green-700 mt-2">Max discount: ₹{(promo.maxDiscount ?? 0).toLocaleString('en-IN')}</p>
+                  <p className="text-xs text-gray-600 mt-2">Max discount: ₹{(promo.maxDiscount ?? 0).toLocaleString('en-IN')}</p>
                 )}
               </div>
 
@@ -387,19 +389,19 @@ export default function PromotionsPage() {
                       <p className="text-xs text-purple-700 mb-1">Revenue Generated</p>
                       <p className="font-semibold text-purple-900">₹{((Number(promo.revenue) || 0) / 100000).toFixed(2)}L</p>
                     </div>
-                    <TrendingUp className="h-6 w-6 text-purple-600" />
+                    <TrendingUp className="h-4 w-4 text-purple-600" />
                   </div>
                 </div>
               )}
 
               {/* Actions */}
               <div className="flex gap-2">
-                <button onClick={() => openAnalytics(promo)} className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+                <Button variant="outline" onClick={() => openAnalytics(promo)} className="flex-1">
                   View Analytics
-                </button>
-                <button onClick={() => setDialog({ row: promo })} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                </Button>
+                <Button onClick={() => setDialog({ row: promo })} className="flex-1">
                   Edit Campaign
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -407,8 +409,8 @@ export default function PromotionsPage() {
       </div>
 
       {filteredPromotions.length === 0 && (
-        <div className="text-center py-12">
-          <Megaphone className="h-12 w-12 text-gray-400 mb-2" />
+        <div className="text-center py-6">
+          <Megaphone className="h-5 w-5 text-gray-400 mb-2" />
           <p className="text-gray-600">No promotions found matching your criteria</p>
         </div>
       )}
@@ -445,24 +447,24 @@ export default function PromotionsPage() {
                 ]}
               />
               {(analytics.data.products ?? []).length > 0 && (
-                <table className="w-full text-sm mt-4">
+                <DataGrid search={false} emptyText={null} className="mt-3">
                   <thead>
-                    <tr className="text-left text-gray-500">
-                      <th className="py-1">Product</th>
-                      <th className="py-1 text-right">Units</th>
-                      <th className="py-1 text-right">Net sales</th>
+                    <tr className="text-gray-500">
+                      <th>Product</th>
+                      <th className="text-right">Units</th>
+                      <th className="text-right">Net sales</th>
                     </tr>
                   </thead>
                   <tbody>
                     {(analytics.data.products ?? []).map((p) => (
                       <tr key={p.code} className="border-t">
-                        <td className="py-1">{p.code} {p.name}</td>
-                        <td className="py-1 text-right">{(p.units ?? 0).toLocaleString('en-IN')}</td>
-                        <td className="py-1 text-right">₹{(p.revenue ?? 0).toLocaleString('en-IN')}</td>
+                        <td>{p.code} {p.name}</td>
+                        <td className="text-right">{(p.units ?? 0).toLocaleString('en-IN')}</td>
+                        <td className="text-right">₹{(p.revenue ?? 0).toLocaleString('en-IN')}</td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               )}
             </>
           )}

@@ -8,13 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import {
-  ArrowLeft,
-  ArrowRight,
-  FoldVertical,
-  FileText,
-  CheckCircle
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, FileText, CheckCircle } from 'lucide-react';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import { ProductionJobService } from '@/services/ProductionJobService';
 
@@ -128,49 +122,49 @@ export default function BendingPage() {
   // View 1: Project Selection
   if (!projectId) {
     return (
-      <div className="w-full py-2 space-y-6 px-3">
-        <div className="flex items-center gap-2 mb-3">
+      <div className="w-full py-2 space-y-2 px-3">
+        <div className="flex items-center gap-2 mb-2">
           <Button variant="ghost" onClick={() => router.back()} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Select Project for Bending</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Select Project for Bending</h1>
             <p className="text-sm text-gray-500 font-medium">Step 5.2: Manage bending operations and view forming instructions</p>
           </div>
         </div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20">
+          <div className="flex flex-col items-center justify-center py-6">
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-            <p className="mt-4 text-gray-500 font-medium">Loading projects...</p>
+            <p className="mt-3 text-gray-500 font-medium">Loading projects...</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {projects.map((project) => (
-              <Card key={project.id} className="hover:shadow-md transition-shadow group border-none shadow-sm ring-1 ring-gray-200 overflow-hidden">
+              <Card key={project.id} className="group border-none ring-1 ring-gray-200 overflow-hidden">
                 <CardHeader className="pb-3 bg-gray-50/50 border-b">
                   <div className="flex justify-between items-start">
-                    <Badge variant="outline" className="mb-2 font-bold tracking-tighter bg-white">{project.projectCode}</Badge>
+                    <Badge variant="outline" className="mb-2 font-semibold bg-white">{project.projectCode}</Badge>
                     <Badge className={project.status === 'In Progress' ? 'bg-blue-100 text-blue-700' : ''}>{project.status}</Badge>
                   </div>
-                  <CardTitle className="text-xl line-clamp-1 font-bold">{project.name}</CardTitle>
+                  <CardTitle className="text-xl line-clamp-1 font-semibold">{project.name}</CardTitle>
                   <CardDescription className="font-medium">{project.clientName}</CardDescription>
                 </CardHeader>
-                <CardContent className="pt-4">
+                <CardContent className="pt-3">
                   <div className="space-y-2 text-sm text-gray-600">
                     <div className="flex justify-between">
-                      <span className="text-gray-400 uppercase text-[10px] tracking-widest pt-0.5">Type</span>
+                      <span className="text-gray-400 text-xs pt-0.5">Type</span>
                       <span className="font-medium">{project.projectType}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-400 uppercase text-[10px] tracking-widest pt-0.5">Location</span>
+                      <span className="text-gray-400 text-xs pt-0.5">Location</span>
                       <span className="font-medium truncate ml-2 text-right">{project.location}</span>
                     </div>
                   </div>
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold"
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
                     onClick={() => router.push(`${window.location.pathname}?projectId=${project.id}`)}
                   >
                     Select Project
@@ -186,15 +180,14 @@ export default function BendingPage() {
 
   // View 2: Main Content
   return (
-    <div className="w-full py-2 space-y-4 px-3 font-sans">
-      <div className="flex items-center justify-between mb-3">
+    <div className="p-3 space-y-2 font-sans">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <Button variant="ghost" onClick={() => router.push(window.location.pathname)} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight flex items-center gap-2">
-              <FoldVertical className="h-6 w-6 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
               5.2 Bending & Forming
             </h1>
             <p className="text-sm text-gray-500 font-medium">{selectedProject?.name}</p>
@@ -209,54 +202,54 @@ export default function BendingPage() {
       </div>
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-20">
+        <div className="flex flex-col items-center justify-center py-6">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-          <p className="mt-4 text-gray-500 font-medium">Loading bending jobs...</p>
+          <p className="mt-3 text-gray-500 font-medium">Loading bending jobs...</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           {jobs.map((job) => (
-            <Card key={job.id} className="hover:shadow-md transition-shadow border-none shadow-sm ring-1 ring-gray-200 overflow-hidden">
+            <Card key={job.id} className="border-none ring-1 ring-gray-200 overflow-hidden">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 bg-gray-50/50 border-b">
-                <CardTitle className="text-sm font-bold text-gray-900">{job.jobCode}</CardTitle>
+                <CardTitle className="text-sm font-semibold text-gray-900">{job.jobCode}</CardTitle>
                 <Badge variant={
                   job.status === 'Completed' ? 'default' :
                     job.status === 'In Progress' ? 'secondary' : 'outline'
-                } className={`text-[10px] font-bold ${job.status === 'Completed' ? 'bg-green-100 text-green-800' :
+                } className={`text-xs font-semibold ${job.status === 'Completed' ? 'bg-green-100 text-green-800' :
                     job.status === 'In Progress' ? 'bg-blue-100 text-blue-800' : ''
                   }`}>{job.status}</Badge>
               </CardHeader>
-              <CardContent className="pt-4">
-                <div className="space-y-3">
+              <CardContent className="pt-3">
+                <div className="space-y-2">
                   <div>
-                    <h3 className="text-lg font-bold text-gray-900">{job.partName}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900">{job.partName}</h3>
                     <p className="text-xs text-gray-500 font-medium">{job.material}</p>
                   </div>
 
                   <div className="bg-gray-50 p-3 rounded-lg text-xs">
-                    <div className="flex items-center gap-2 mb-1 font-bold text-gray-700 uppercase tracking-widest text-[10px]">
+                    <div className="flex items-center gap-2 mb-1 font-semibold text-gray-700 text-xs capitalize">
                       <FileText className="h-3 w-3" /> Instructions:
                     </div>
                     <p className="font-medium text-gray-600">{job.instructions}</p>
                   </div>
 
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-gray-500 font-medium">Bends: <span className="font-bold text-gray-900">{job.bends}</span></span>
+                    <span className="text-gray-500 font-medium">Bends: <span className="font-semibold text-gray-900">{job.bends}</span></span>
                   </div>
 
                   <div className="pt-2">
                     {job.status === 'Pending' && (
-                      <Button className="w-full bg-blue-600 hover:bg-blue-700 font-bold" onClick={() => handleStatusChange(job.id, 'In Progress')}>
+                      <Button className="w-full bg-blue-600 hover:bg-blue-700 font-semibold" onClick={() => handleStatusChange(job.id, 'In Progress')}>
                         Start Bending
                       </Button>
                     )}
                     {job.status === 'In Progress' && (
-                      <Button className="w-full font-bold" variant="outline" disabled={savingId === job.id} onClick={() => handleStatusChange(job.id, 'Completed')}>
+                      <Button className="w-full font-semibold" variant="outline" disabled={savingId === job.id} onClick={() => handleStatusChange(job.id, 'Completed')}>
                         {savingId === job.id ? 'Logging…' : 'Mark Complete'}
                       </Button>
                     )}
                     {job.status === 'Completed' && (
-                      <Button className="w-full font-bold" variant="outline" disabled>
+                      <Button className="w-full font-semibold" variant="outline" disabled>
                         <CheckCircle className="mr-2 h-4 w-4 text-green-500" /> Completed
                       </Button>
                     )}

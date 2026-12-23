@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useEffect, useMemo, useState } from 'react';
 import { BarChart3, Search, Filter, Download, ZoomIn, Calendar, AlertTriangle, Link2, Clock } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -188,10 +189,9 @@ export default function GanttChartPage() {
   const milestones = ganttTasks.filter(t => t.isMilestone).length;
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <BarChart3 className="h-8 w-8 text-teal-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Gantt Chart
         </h1>
         <p className="text-gray-600 mt-2">Visual timeline with task dependencies and progress</p>
@@ -199,90 +199,90 @@ export default function GanttChartPage() {
 
       {/* Status banners */}
       {isLoading && (
-        <div className="mb-3 rounded-lg border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-800 flex items-center gap-2">
+        <div className="mb-2 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-sm text-teal-800 flex items-center gap-2">
           <Clock className="h-4 w-4 animate-pulse" />
           Loading schedule...
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 flex items-center gap-2">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800 flex items-center gap-2">
           <AlertTriangle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Action Bar */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2 justify-between">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder="Search tasks..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div className="flex gap-2">
-            <button onClick={() => setZoom((z) => (z >= 3 ? 1 : z + 1))} title="Cycle timeline zoom (1x, 2x, 3x)" className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
-              <ZoomIn className="h-4 w-4" />
+            <Button variant="outline" onClick={() => setZoom((z) => (z >= 3 ? 1 : z + 1))} title="Cycle timeline zoom (1x, 2x, 3x)">
+              <ZoomIn />
               Zoom {zoom}x
-            </button>
-            <button onClick={() => setShowFilters((v) => !v)} aria-pressed={showFilters} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Filter className="h-4 w-4" />
+            </Button>
+            <Button variant="outline" onClick={() => setShowFilters((v) => !v)} aria-pressed={showFilters}>
+              <Filter />
               Filter
-            </button>
-            <button onClick={() => exportToCsv('gantt-chart', filtered)} className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">
-              <Download className="h-4 w-4" />
+            </Button>
+            <Button onClick={() => exportToCsv('gantt-chart', filtered)}>
+              <Download />
               Export
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3 border border-teal-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-teal-600 text-sm font-medium">Total Tasks</p>
-              <p className="text-3xl font-bold text-teal-900 mt-1">{totalTasks}</p>
+              <p className="text-gray-600 text-sm font-medium">Total Tasks</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalTasks}</p>
             </div>
-            <BarChart3 className="h-12 w-12 text-teal-600 opacity-50" />
+            <BarChart3 className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-green-600 text-sm font-medium">Completed</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">{completedTasks}</p>
+              <p className="text-gray-600 text-sm font-medium">Completed</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{completedTasks}</p>
             </div>
-            <BarChart3 className="h-12 w-12 text-green-600 opacity-50" />
+            <BarChart3 className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-blue-600 text-sm font-medium">In Progress</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">{inProgressTasks}</p>
+              <p className="text-gray-600 text-sm font-medium">In Progress</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{inProgressTasks}</p>
             </div>
-            <BarChart3 className="h-12 w-12 text-blue-600 opacity-50" />
+            <BarChart3 className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-purple-600 text-sm font-medium">Milestones</p>
-              <p className="text-3xl font-bold text-purple-900 mt-1">{milestones}</p>
+              <p className="text-gray-600 text-sm font-medium">Milestones</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{milestones}</p>
             </div>
-            <Calendar className="h-12 w-12 text-purple-600 opacity-50" />
+            <Calendar className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className={`bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-2 ${showFilters ? '' : 'hidden'}`}>
+      <div className={`bg-white rounded-lg border border-gray-200 p-3 mb-2 ${showFilters ? '' : 'hidden'}`}>
         <div className="flex flex-col md:flex-row items-center gap-3">
           <div className="flex items-center gap-2 mr-auto">
             <Filter className="h-4 w-4 text-gray-500" />
@@ -291,7 +291,7 @@ export default function GanttChartPage() {
           <select
             value={projectFilter}
             onChange={(e) => setProjectFilter(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {projects.map(p => (
               <option key={p} value={p}>{p === 'all' ? 'All Projects' : p}</option>
@@ -300,7 +300,7 @@ export default function GanttChartPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as any)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="not-started">Not Started</option>
@@ -312,28 +312,28 @@ export default function GanttChartPage() {
           <select
             value={phaseFilter}
             onChange={(e) => setPhaseFilter(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {phases.map(ph => (
               <option key={ph} value={ph}>{ph === 'all' ? 'All Phases' : ph}</option>
             ))}
           </select>
-          <button
+          <Button
+            variant="outline"
             onClick={() => {
               setSearchTerm('');
               setProjectFilter('all');
               setStatusFilter('all');
               setPhaseFilter('all');
             }}
-            className="px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50"
           >
             Reset
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Gantt Chart */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
           <div className="min-w-[1200px]" style={{ width: `${zoom * 100}%` }}>
             {/* Task List Column + Timeline */}
@@ -362,7 +362,7 @@ export default function GanttChartPage() {
                   </div>
                 ))}
                 {filtered.length === 0 && (
-                  <div className="p-8 text-center text-gray-500 text-sm">
+                  <div className="p-3 text-center text-gray-500 text-sm">
                     {isLoading
                       ? 'Loading schedule...'
                       : loadError
@@ -385,7 +385,7 @@ export default function GanttChartPage() {
                       style={{ minWidth: '40px' }}
                     >
                       <div className="font-semibold">{date.getDate()}</div>
-                      <div className="text-[10px] text-gray-500">
+                      <div className="text-xs text-gray-500">
                         {date.toLocaleDateString('en-US', { month: 'short' })}
                       </div>
                     </div>
@@ -424,7 +424,7 @@ export default function GanttChartPage() {
 
                         {/* Task Bar */}
                         <div
-                          className="absolute top-1/2 transform -translate-y-1/2 h-8"
+                          className="absolute top-1/2 -translate-y-1/2 h-8"
                           style={{
                             left: barStyle.left,
                             width: barStyle.width
@@ -433,11 +433,11 @@ export default function GanttChartPage() {
                           {task.isMilestone ? (
                             // Milestone diamond
                             <div className="h-8 flex items-center justify-center">
-                              <div className="w-4 h-4 bg-purple-600 transform rotate-45 shadow-md" />
+                              <div className="w-4 h-4 bg-purple-600 rotate-45" />
                             </div>
                           ) : (
                             // Regular task bar
-                            <div className={`h-full ${barColor} rounded shadow-sm flex items-center px-2 text-white text-xs font-medium overflow-hidden`}>
+                            <div className={`h-full ${barColor} rounded flex items-center px-2 text-white text-xs font-medium overflow-hidden`}>
                               {/* Progress bar */}
                               <div className="absolute inset-0 bg-white opacity-20 rounded" style={{ width: `${100 - task.progress}%`, right: 0 }} />
                               <span className="relative z-10 truncate">{task.progress}%</span>
@@ -462,7 +462,7 @@ export default function GanttChartPage() {
       </div>
 
       {/* Legend */}
-      <div className="mt-4 bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+      <div className="mt-3 bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-center gap-3 flex-wrap text-sm">
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 bg-gray-400 rounded" />
@@ -485,7 +485,7 @@ export default function GanttChartPage() {
             <span className="text-gray-700">On Hold</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 bg-purple-600 transform rotate-45" />
+            <div className="w-3 h-3 bg-purple-600 rotate-45" />
             <span className="text-gray-700">Milestone</span>
           </div>
           <div className="flex items-center gap-2">
@@ -496,9 +496,9 @@ export default function GanttChartPage() {
       </div>
 
       {/* Guidelines */}
-      <div className="mt-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-3 border border-blue-200">
-        <h3 className="text-lg font-semibold text-gray-800 mb-2 flex items-center gap-2">
-          <AlertTriangle className="h-5 w-5 text-blue-600" />
+      <div className="mt-3 bg-white rounded-lg p-3 border border-blue-200">
+        <h3 className="text-sm font-semibold text-gray-800 mb-2 flex items-center gap-2">
+          <AlertTriangle className="h-4 w-4 text-blue-600" />
           Gantt Chart Guidelines
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-700">

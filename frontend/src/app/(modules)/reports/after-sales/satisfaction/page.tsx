@@ -65,10 +65,10 @@ export default function CustomerSatisfactionReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
-            <div className="flex justify-between items-center mb-3">
+        <div className="p-3">
+            <div className="flex justify-between items-center mb-2">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Customer Satisfaction Report</h1>
+                    <h1 className="text-xl font-semibold mb-2">Customer Satisfaction Report</h1>
                     <p className="text-gray-600">Customer feedback and NPS scores</p>
                 </div>
                 <Button variant="outline" onClick={() => exportReport('Customer Satisfaction Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
@@ -77,7 +77,7 @@ export default function CustomerSatisfactionReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 <ClickableKPICard
                     title="Avg Rating"
                     value={`${data.avgRating} / 5.0`}
@@ -105,7 +105,7 @@ export default function CustomerSatisfactionReport() {
                 />
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
                 <Card>
                     <CardHeader><CardTitle>Rating by Category</CardTitle></CardHeader>
                     <CardContent>
@@ -128,7 +128,7 @@ export default function CustomerSatisfactionReport() {
                 <Card>
                     <CardHeader><CardTitle>Rating Distribution</CardTitle></CardHeader>
                     <CardContent>
-                        <div className="space-y-3">
+                        <div className="space-y-2">
                             {(data.ratingDistribution ?? []).map((rating, idx) => (
                                 <div key={idx} className="flex items-center gap-3 cursor-pointer hover:bg-gray-50 p-1 rounded" onClick={() => router.push(`/reports/after-sales/satisfaction/region?rating=${rating.stars}`)}>
                                     <div className="flex items-center gap-1 w-20">

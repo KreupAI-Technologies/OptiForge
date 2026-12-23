@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -172,32 +174,33 @@ export default function WebhooksPage() {
         });
 
     return (
-        <div className="min-h-screen bg-gray-50 px-3 py-2 w-full max-w-full">
+        <div className="p-3">
             {loadError && (
-                <div className="mb-3 rounded-lg bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-700">{loadError}</div>
+                <div className="mb-2 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{loadError}</div>
             )}
             {isLoading && (
-                <div className="mb-3 rounded-lg bg-blue-50 border border-blue-200 px-4 py-2 text-sm text-blue-700">Loading webhooks...</div>
+                <div className="mb-2 rounded-lg bg-blue-50 border border-blue-200 px-3 py-2 text-sm text-blue-700">Loading webhooks...</div>
             )}
             {actionError && (
-                <div className="mb-3 rounded-lg bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-700">{actionError}</div>
+                <div className="mb-2 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{actionError}</div>
             )}
             {notice && (
-                <div className="mb-3 rounded-lg bg-green-50 border border-green-200 px-4 py-2 text-sm text-green-700">{notice}</div>
+                <div className="mb-2 rounded-lg bg-green-50 border border-green-200 px-3 py-2 text-sm text-green-700">{notice}</div>
             )}
             {revealed && (
-                <div className="mb-3 rounded-lg bg-amber-50 border border-amber-300 px-4 py-3 text-sm text-amber-900">
+                <div className="mb-2 rounded-lg bg-amber-50 border border-amber-300 px-3 py-2 text-sm text-amber-900">
                     <p className="font-semibold">Signing secret for {revealed.name}</p>
                     <p className="mt-1">Copy it now and store it with the receiving system. It is not shown again.</p>
                     <div className="mt-2 flex items-center gap-2">
                         <code className="px-2 py-1 bg-white border border-amber-200 rounded font-mono break-all">{revealed.secret}</code>
-                        <button
+                        <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => navigator.clipboard?.writeText(revealed.secret)}
-                            className="p-2 text-amber-800 hover:bg-amber-100 rounded-lg"
                             title="Copy"
                         >
-                            <Copy className="w-4 h-4" />
-                        </button>
+                            <Copy />
+                        </Button>
                         <button onClick={() => setRevealed(null)} className="ml-auto text-xs underline">
                             I have stored it
                         </button>
@@ -205,42 +208,41 @@ export default function WebhooksPage() {
                 </div>
             )}
 
-            <div className="mb-3 flex items-center gap-2">
-                <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg">
-                    <ArrowLeft className="w-5 h-5 text-gray-600" />
-                </button>
+            <div className="mb-2 flex items-center gap-2">
+                <Button variant="ghost" size="icon" onClick={() => router.back()}>
+                    <ArrowLeft />
+                </Button>
                 <div className="flex-1">
-                    <h1 className="text-2xl font-bold text-gray-900">Webhooks</h1>
+                    <h1 className="text-xl font-semibold text-gray-900">Webhooks</h1>
                     <p className="text-sm text-gray-500 mt-1">Send business events to other systems as they happen</p>
                 </div>
-                <button onClick={load} className="p-2.5 border border-gray-300 rounded-lg hover:bg-gray-50" title="Refresh">
-                    <RefreshCw className="w-4 h-4" />
-                </button>
-                <button
+                <Button variant="ghost" size="icon" onClick={load} title="Refresh">
+                    <RefreshCw />
+                </Button>
+                <Button
                     onClick={() => setShowAdd(true)}
-                    className="px-6 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2"
                 >
-                    <Plus className="w-4 h-4" />
+                    <Plus />
                     Add Webhook
-                </button>
+                </Button>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
                 <div className="lg:col-span-2 space-y-2">
                     {!isLoading && webhooks.length === 0 && (
-                        <div className="bg-white rounded-xl border border-gray-200 p-6 text-center text-sm text-gray-500">
+                        <div className="bg-white rounded-lg border border-gray-200 p-3 text-center text-sm text-gray-500">
                             No webhooks yet. Add one to send events such as purchase_order.created to another system.
                         </div>
                     )}
                     {webhooks.map((w) => (
-                        <div key={w.id} className="bg-white rounded-xl border border-gray-200 p-3">
+                        <div key={w.id} className="bg-white rounded-lg border border-gray-200 p-3">
                             <div className="flex items-start justify-between mb-2">
                                 <div className="flex items-center gap-3 min-w-0">
-                                    <div className="p-2 rounded-lg bg-blue-50">
-                                        <Webhook className="w-6 h-6 text-blue-600" />
+                                    <div className="flex-shrink-0 text-gray-400">
+                                        <Webhook className="h-4 w-4" />
                                     </div>
                                     <div className="min-w-0">
-                                        <h3 className="text-lg font-bold text-gray-900">{w.name}</h3>
+                                        <h3 className="text-sm font-semibold text-gray-900">{w.name}</h3>
                                         <p className="text-sm text-gray-500 font-mono truncate max-w-md">{w.url}</p>
                                     </div>
                                 </div>
@@ -248,7 +250,7 @@ export default function WebhooksPage() {
                                     onClick={() => handleToggle(w)}
                                     disabled={busyId === w.id}
                                     title={w.status === 'active' ? 'Pause deliveries' : 'Resume deliveries'}
-                                    className={`px-3 py-1 rounded-full text-xs font-medium border ${
+                                    className={`px-1.5 py-0.5 rounded text-xs font-medium border ${
                                         w.status === 'active'
                                             ? 'bg-green-100 text-green-700 border-green-300'
                                             : 'bg-gray-100 text-gray-700 border-gray-300'
@@ -269,11 +271,11 @@ export default function WebhooksPage() {
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
                                 <div>
                                     <p className="text-gray-500 text-xs">Success rate</p>
-                                    <p className="font-bold text-gray-900">{successRate(w)}</p>
+                                    <p className="font-semibold text-gray-900">{successRate(w)}</p>
                                 </div>
                                 <div>
                                     <p className="text-gray-500 text-xs">Failed attempts</p>
-                                    <p className="font-bold text-gray-900">{w.failureCount ?? 0}</p>
+                                    <p className="font-semibold text-gray-900">{w.failureCount ?? 0}</p>
                                 </div>
                                 <div>
                                     <p className="text-gray-500 text-xs">Last call</p>
@@ -286,21 +288,21 @@ export default function WebhooksPage() {
                             </div>
 
                             <div className="flex flex-wrap justify-end gap-2 mt-2">
-                                <button onClick={() => handleTest(w)} disabled={busyId === w.id} className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-1">
-                                    <Send className="w-4 h-4" /> Send test
-                                </button>
-                                <button onClick={() => toggleLog(w.id)} className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-1">
-                                    <ListChecks className="w-4 h-4" /> {openLog === w.id ? 'Hide deliveries' : 'Deliveries'}
-                                </button>
-                                <button onClick={() => handleRotate(w)} disabled={busyId === w.id} className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-1">
-                                    <KeyRound className="w-4 h-4" /> New secret
-                                </button>
-                                <button onClick={() => setEditing(w)} className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg" title="Edit">
-                                    <Edit className="w-4 h-4" />
-                                </button>
-                                <button onClick={() => handleDelete(w.id)} disabled={busyId === w.id} className="p-2 text-red-600 hover:bg-red-50 rounded-lg" title="Delete">
-                                    <Trash2 className="w-4 h-4" />
-                                </button>
+                                <Button variant="outline" size="sm" onClick={() => handleTest(w)} disabled={busyId === w.id}>
+                                    <Send /> Send test
+                                </Button>
+                                <Button variant="outline" size="sm" onClick={() => toggleLog(w.id)}>
+                                    <ListChecks /> {openLog === w.id ? 'Hide deliveries' : 'Deliveries'}
+                                </Button>
+                                <Button variant="outline" size="sm" onClick={() => handleRotate(w)} disabled={busyId === w.id}>
+                                    <KeyRound /> New secret
+                                </Button>
+                                <Button variant="ghost" size="icon" onClick={() => setEditing(w)} title="Edit">
+                                    <Edit />
+                                </Button>
+                                <Button variant="ghost" size="icon" onClick={() => handleDelete(w.id)} disabled={busyId === w.id} className="text-red-700" title="Delete">
+                                    <Trash2 />
+                                </Button>
                             </div>
 
                             {openLog === w.id && (
@@ -308,34 +310,34 @@ export default function WebhooksPage() {
                                     {deliveries.length === 0 ? (
                                         <p className="text-sm text-gray-500">No deliveries yet.</p>
                                     ) : (
-                                        <table className="w-full text-sm">
+                                        <DataGrid emptyText={null}>
                                             <thead>
-                                                <tr className="text-left text-xs text-gray-500">
-                                                    <th className="py-1 pr-2">When</th>
-                                                    <th className="py-1 pr-2">Event</th>
-                                                    <th className="py-1 pr-2">Status</th>
-                                                    <th className="py-1 pr-2">Attempts</th>
-                                                    <th className="py-1 pr-2">Answer</th>
+                                                <tr className="text-gray-500">
+                                                    <th className="pr-2">When</th>
+                                                    <th className="pr-2">Event</th>
+                                                    <th className="pr-2">Status</th>
+                                                    <th className="pr-2">Attempts</th>
+                                                    <th className="pr-2">Answer</th>
                                                     <th />
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 {deliveries.map((d) => (
-                                                    <tr key={d.id} className="border-t border-gray-50 align-top">
-                                                        <td className="py-1 pr-2 whitespace-nowrap">{fmt(d.createdAt)}</td>
-                                                        <td className="py-1 pr-2 font-mono">{d.eventType}</td>
-                                                        <td className="py-1 pr-2">
+                                                    <tr key={d.id} className="border-t align-top">
+                                                        <td className="pr-2">{fmt(d.createdAt)}</td>
+                                                        <td className="pr-2 font-mono">{d.eventType}</td>
+                                                        <td className="pr-2">
                                                             <span className={`px-2 py-0.5 rounded text-xs ${DELIVERY_TONE[d.status] ?? ''}`}>{d.status}</span>
                                                             {d.status === 'pending' && d.attempts > 0 && (
                                                                 <span className="block text-xs text-gray-500">next try {fmt(d.nextAttemptAt)}</span>
                                                             )}
                                                         </td>
-                                                        <td className="py-1 pr-2">{d.attempts}</td>
-                                                        <td className="py-1 pr-2 text-gray-600">
+                                                        <td className="pr-2">{d.attempts}</td>
+                                                        <td className="pr-2 text-gray-600">
                                                             {d.responseStatus ? `HTTP ${d.responseStatus}` : ''}
                                                             {d.lastError ? <span className="block text-xs text-red-600">{d.lastError}</span> : null}
                                                         </td>
-                                                        <td className="py-1 text-right">
+                                                        <td className="text-right">
                                                             {d.status === 'failed' && d.eventType !== 'webhook.test' && (
                                                                 <button onClick={() => handleRetry(w.id, d)} disabled={busyId === w.id} className="text-xs text-blue-600 hover:underline">
                                                                     Retry
@@ -345,7 +347,7 @@ export default function WebhooksPage() {
                                                     </tr>
                                                 ))}
                                             </tbody>
-                                        </table>
+                                        </DataGrid>
                                     )}
                                 </div>
                             )}
@@ -353,9 +355,9 @@ export default function WebhooksPage() {
                     ))}
                 </div>
 
-                <div className="space-y-3">
-                    <div className="bg-white rounded-xl border border-gray-200 p-3 text-sm text-gray-600 space-y-2">
-                        <h2 className="text-lg font-bold text-gray-900">How deliveries work</h2>
+                <div className="space-y-2">
+                    <div className="bg-white rounded-lg border border-gray-200 p-3 text-sm text-gray-600 space-y-2">
+                        <h2 className="text-base font-semibold text-gray-900">How deliveries work</h2>
                         <p>Each event is POSTed as JSON: <code className="font-mono text-xs">{'{ id, type, createdAt, data }'}</code>.</p>
                         <p>
                             The <code className="font-mono text-xs">X-OptiForge-Signature</code> header is{' '}

@@ -1,12 +1,12 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   Play,
   Pause,
   RotateCcw,
   FastForward,
-  Sliders,
   TrendingUp,
   TrendingDown,
   Clock,
@@ -17,7 +17,6 @@ import {
   AlertTriangle,
   CheckCircle,
   BarChart3,
-  Settings,
   Save,
   Download,
   ArrowRight,
@@ -126,7 +125,7 @@ function ParameterSlider({
       <div className="relative">
         <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
           <div
-            className={`h-full transition-all duration-300 rounded-full ${
+            className={`h-full rounded-full ${
               highlight === 'increase' ? 'bg-green-500' :
               highlight === 'decrease' ? 'bg-red-500' : 'bg-blue-500'
             }`}
@@ -171,16 +170,16 @@ function ResultCard({
   color: string;
 }) {
   return (
-    <div className={`p-4 rounded-xl border-2 ${color}`}>
+    <div className={`p-3 rounded-lg border-2 ${color}`}>
       <div className="flex items-center justify-between mb-2">
-        <Icon className="w-5 h-5 text-gray-500" />
+        <Icon className="w-4 h-4 text-gray-500" />
         {trend && (
           trend === 'up' ?
             <TrendingUp className="w-4 h-4 text-green-500" /> :
             <TrendingDown className="w-4 h-4 text-red-500" />
         )}
       </div>
-      <p className="text-2xl font-bold text-gray-900 dark:text-white">
+      <p className="text-xl font-semibold text-gray-900 dark:text-white">
         {typeof value === 'number' ? value.toLocaleString() : value}{unit}
       </p>
       <p className="text-sm text-gray-500">{label}</p>
@@ -209,17 +208,17 @@ function TimelineChart({ data }: { data: TimelinePoint[] }) {
           <div key={index} className="flex-1 flex flex-col items-center gap-1">
             <div className="w-full flex items-end gap-0.5 h-40">
               <div
-                className="flex-1 bg-blue-500 rounded-t transition-all duration-300"
+                className="flex-1 bg-blue-500 rounded-t"
                 style={{ height: `${prodHeight}%` }}
                 title={`Production: ${point.production}`}
               />
               <div
-                className="flex-1 bg-purple-500 rounded-t transition-all duration-300"
+                className="flex-1 bg-purple-500 rounded-t"
                 style={{ height: `${demandHeight}%` }}
                 title={`Demand: ${point.demand}`}
               />
             </div>
-            <span className="text-[10px] text-gray-400">D{point.day}</span>
+            <span className="text-xs text-gray-400">D{point.day}</span>
           </div>
         );
       })}
@@ -356,42 +355,40 @@ export function ProductionSimulation({
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
       {/* Header */}
-      <div className="px-3 py-2 bg-gradient-to-r from-violet-600 to-purple-600 text-white">
+      <div className="px-3 py-2 bg-white border-b border-gray-200 text-gray-900">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Sliders className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-lg font-semibold">Virtual Production Simulation</h2>
-              <p className="text-sm text-violet-100">What-if scenario analysis</p>
+              <h2 className="text-base font-semibold">Virtual Production Simulation</h2>
+              <p className="text-sm text-gray-600">What-if scenario analysis</p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
             {/* Simulation Controls */}
-            <div className="flex items-center gap-2 bg-white/10 rounded-lg px-3 py-1.5">
-              <button
+            <div className="flex items-center gap-2 bg-gray-100 rounded-lg px-3 py-1.5">
+              <Button
+                variant="ghost"
                 onClick={() => setIsRunning(!isRunning)}
-                className="p-1.5 hover:bg-white/20 rounded transition-colors"
               >
                 {isRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={resetSimulation}
-                className="p-1.5 hover:bg-white/20 rounded transition-colors"
               >
-                <RotateCcw className="w-4 h-4" />
-              </button>
-              <button
+                <RotateCcw />
+              </Button>
+              <Button
+                variant="ghost"
                 onClick={() => setSpeed(speed === 1 ? 2 : speed === 2 ? 4 : 1)}
-                className="p-1.5 hover:bg-white/20 rounded transition-colors"
               >
-                <FastForward className="w-4 h-4" />
+                <FastForward />
                 <span className="text-xs ml-1">{speed}x</span>
-              </button>
+              </Button>
             </div>
 
             <span className="text-sm">Day {currentDay}/30</span>
@@ -404,19 +401,18 @@ export function ProductionSimulation({
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-              <Settings className="w-5 h-5 text-gray-400" />
               Simulation Parameters
             </h3>
             <input
               type="text"
               value={scenarioName}
               onChange={(e) => setScenarioName(e.target.value)}
-              className="text-sm px-2 py-1 border border-gray-300 rounded"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
               placeholder="Scenario name"
             />
           </div>
 
-          <div className="space-y-5">
+          <div className="space-y-2">
             <ParameterSlider
               label="Production Rate"
               value={params.productionRate}
@@ -510,17 +506,17 @@ export function ProductionSimulation({
               <Save className="w-4 h-4" />
               Save Scenario
             </button>
-            <button
+            <Button
+              variant="ghost"
               onClick={() => results && onExport?.(results)}
-              className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
             >
-              <Download className="w-4 h-4 text-gray-600 dark:text-gray-300" />
-            </button>
+              <Download className="dark:text-gray-300" />
+            </Button>
           </div>
         </div>
 
         {/* Results Panel */}
-        <div className="lg:col-span-2 space-y-3">
+        <div className="lg:col-span-2 space-y-2">
           {results && (
             <>
               {/* Key Metrics */}
@@ -557,10 +553,10 @@ export function ProductionSimulation({
               </div>
 
               {/* Timeline Chart */}
-              <div className="p-4 bg-gray-50 dark:bg-gray-700/50 rounded-xl">
+              <div className="p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
                 <div className="flex items-center justify-between mb-2">
                   <h4 className="font-medium text-gray-900 dark:text-white flex items-center gap-2">
-                    <Calendar className="w-5 h-5 text-gray-400" />
+                    <Calendar className="w-4 h-4 text-gray-400" />
                     30-Day Production vs Demand
                   </h4>
                   <div className="flex items-center gap-2 text-sm">
@@ -580,9 +576,9 @@ export function ProductionSimulation({
               {/* Bottlenecks & Recommendations */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {/* Bottlenecks */}
-                <div className="p-4 border border-red-200 bg-red-50 rounded-xl">
-                  <h4 className="font-medium text-red-800 mb-3 flex items-center gap-2">
-                    <AlertTriangle className="w-5 h-5" />
+                <div className="p-3 border border-red-200 bg-red-50 rounded-lg">
+                  <h4 className="font-medium text-red-800 mb-2 flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4" />
                     Identified Bottlenecks
                   </h4>
                   {(results.bottlenecks ?? []).length > 0 ? (
@@ -600,9 +596,9 @@ export function ProductionSimulation({
                 </div>
 
                 {/* Recommendations */}
-                <div className="p-4 border border-green-200 bg-green-50 rounded-xl">
-                  <h4 className="font-medium text-green-800 mb-3 flex items-center gap-2">
-                    <CheckCircle className="w-5 h-5" />
+                <div className="p-3 border border-green-200 bg-green-50 rounded-lg">
+                  <h4 className="font-medium text-green-800 mb-2 flex items-center gap-2">
+                    <CheckCircle className="w-4 h-4" />
                     Recommendations
                   </h4>
                   {(results.recommendations ?? []).length > 0 ? (

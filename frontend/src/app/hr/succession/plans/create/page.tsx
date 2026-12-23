@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, User, Briefcase, Target, Calendar, Save, AlertCircle } from 'lucide-react';
+import { User, Briefcase, Target, Calendar, Save, AlertCircle } from 'lucide-react';
 import { HrTalentService } from '@/services/hr-talent.service';
 
 interface SuccessionPlanForm {
@@ -144,19 +145,18 @@ export default function Page() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <Plus className="h-6 w-6 text-teal-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
           Create Succession Plan
         </h1>
         <p className="text-sm text-gray-600 mt-1">Create a new succession plan for critical positions</p>
       </div>
 
       {errors.length > 0 && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-3">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-2">
           <div className="flex items-start gap-2">
-            <AlertCircle className="h-5 w-5 text-red-600 mt-0.5" />
+            <AlertCircle className="h-4 w-4 text-red-600 mt-0.5" />
             <div>
               <p className="text-sm font-medium text-red-800 mb-1">Please fix the following errors:</p>
               <ul className="list-disc list-inside space-y-1">
@@ -169,12 +169,12 @@ export default function Page() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-3">
+      <form onSubmit={handleSubmit} className="space-y-2">
         {/* Position Information */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center gap-2 mb-2">
-            <Briefcase className="h-5 w-5 text-teal-600" />
-            <h2 className="text-lg font-bold text-gray-900">Position Information</h2>
+            <Briefcase className="h-4 w-4 text-teal-600" />
+            <h2 className="text-base font-semibold text-gray-900">Position Information</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <div>
@@ -183,7 +183,7 @@ export default function Page() {
                 type="text"
                 value={formData.positionTitle}
                 onChange={(e) => setFormData({ ...formData, positionTitle: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="e.g., Chief Technology Officer"
               />
             </div>
@@ -192,7 +192,7 @@ export default function Page() {
               <select
                 value={formData.department}
                 onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Department</option>
                 <option value="Executive">Executive</option>
@@ -212,7 +212,7 @@ export default function Page() {
                 type="text"
                 value={formData.currentHolder}
                 onChange={(e) => setFormData({ ...formData, currentHolder: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Employee name"
               />
             </div>
@@ -222,7 +222,7 @@ export default function Page() {
                 type="text"
                 value={formData.currentHolderCode}
                 onChange={(e) => setFormData({ ...formData, currentHolderCode: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="e.g., EMP001"
               />
             </div>
@@ -231,7 +231,7 @@ export default function Page() {
               <select
                 value={formData.location}
                 onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Location</option>
                 <option value="Mumbai Office">Mumbai Office</option>
@@ -247,7 +247,7 @@ export default function Page() {
               <select
                 value={formData.criticality}
                 onChange={(e) => setFormData({ ...formData, criticality: e.target.value as any })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
@@ -260,7 +260,7 @@ export default function Page() {
               <select
                 value={formData.reason}
                 onChange={(e) => setFormData({ ...formData, reason: e.target.value as any })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="retirement">Retirement</option>
                 <option value="resignation">Resignation</option>
@@ -275,41 +275,41 @@ export default function Page() {
                 type="date"
                 value={formData.retirementDate}
                 onChange={(e) => setFormData({ ...formData, retirementDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
         </div>
 
         {/* Successors */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center gap-2 mb-2">
-            <User className="h-5 w-5 text-teal-600" />
-            <h2 className="text-lg font-bold text-gray-900">Identified Successors *</h2>
+            <User className="h-4 w-4 text-teal-600" />
+            <h2 className="text-base font-semibold text-gray-900">Identified Successors *</h2>
           </div>
 
           {/* Add Successor Form */}
           <div className="bg-gray-50 rounded-lg p-3 mb-2">
-            <h3 className="text-sm font-semibold text-gray-700 mb-3">Add Successor</h3>
+            <h3 className="text-sm font-semibold text-gray-700 mb-2">Add Successor</h3>
             <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-3">
               <input
                 type="text"
                 value={newSuccessor.employeeName}
                 onChange={(e) => setNewSuccessor({ ...newSuccessor, employeeName: e.target.value })}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
                 placeholder="Employee Name"
               />
               <input
                 type="text"
                 value={newSuccessor.employeeCode}
                 onChange={(e) => setNewSuccessor({ ...newSuccessor, employeeCode: e.target.value })}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
                 placeholder="Employee Code"
               />
               <select
                 value={newSuccessor.readiness}
                 onChange={(e) => setNewSuccessor({ ...newSuccessor, readiness: e.target.value as any })}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="ready_now">Ready Now</option>
                 <option value="1_year">1 Year</option>
@@ -319,7 +319,7 @@ export default function Page() {
               <select
                 value={newSuccessor.risk}
                 onChange={(e) => setNewSuccessor({ ...newSuccessor, risk: e.target.value as any })}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="low">Low Risk</option>
                 <option value="medium">Medium Risk</option>
@@ -330,31 +330,30 @@ export default function Page() {
                 min="1"
                 value={newSuccessor.priority}
                 onChange={(e) => setNewSuccessor({ ...newSuccessor, priority: parseInt(e.target.value) })}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
                 placeholder="Priority"
               />
             </div>
-            <button
+            <Button
               type="button"
               onClick={addSuccessor}
-              className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 font-medium text-sm"
             >
               Add Successor
-            </button>
+            </Button>
           </div>
 
           {/* Successors List */}
           {(formData.successors ?? []).length > 0 ? (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {(formData.successors ?? []).map((successor, idx) => (
                 <div key={idx} className="bg-white rounded-lg border border-gray-200 p-3">
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
-                        <span className="px-2 py-1 bg-teal-100 text-teal-700 text-xs font-bold rounded">
+                        <span className="px-2 py-1 bg-teal-100 text-teal-700 text-xs font-semibold rounded">
                           #{successor.priority}
                         </span>
-                        <h4 className="text-sm font-bold text-gray-900">{successor.employeeName}</h4>
+                        <h4 className="text-sm font-semibold text-gray-900">{successor.employeeName}</h4>
                         <span className="text-xs text-gray-500">{successor.employeeCode}</span>
                       </div>
                       <div className="flex items-center gap-2">
@@ -383,10 +382,10 @@ export default function Page() {
         </div>
 
         {/* Development Needs */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center gap-2 mb-2">
-            <Target className="h-5 w-5 text-teal-600" />
-            <h2 className="text-lg font-bold text-gray-900">Development Needs</h2>
+            <Target className="h-4 w-4 text-teal-600" />
+            <h2 className="text-base font-semibold text-gray-900">Development Needs</h2>
           </div>
 
           <div className="flex gap-2 mb-2">
@@ -395,27 +394,26 @@ export default function Page() {
               value={newDevelopmentNeed}
               onChange={(e) => setNewDevelopmentNeed(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addDevelopmentNeed())}
-              className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
               placeholder="e.g., Leadership training, Technical certification, etc."
             />
-            <button
+            <Button
               type="button"
               onClick={addDevelopmentNeed}
-              className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 font-medium text-sm"
             >
               Add
-            </button>
+            </Button>
           </div>
 
           {(formData.developmentNeeds ?? []).length > 0 && (
             <div className="flex flex-wrap gap-2">
               {(formData.developmentNeeds ?? []).map((need, idx) => (
-                <div key={idx} className="flex items-center gap-2 px-3 py-1 bg-blue-50 text-blue-700 text-sm rounded-full border border-blue-200">
+                <div key={idx} className="flex items-center gap-2 px-1.5 py-0.5 bg-blue-50 text-blue-700 text-xs rounded border border-blue-200">
                   <span>{need}</span>
                   <button
                     type="button"
                     onClick={() => removeDevelopmentNeed(idx)}
-                    className="text-blue-600 hover:text-blue-800 font-bold"
+                    className="text-blue-600 hover:text-blue-800 font-semibold"
                   >
                     ×
                   </button>
@@ -426,10 +424,10 @@ export default function Page() {
         </div>
 
         {/* Timeline and Notes */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center gap-2 mb-2">
-            <Calendar className="h-5 w-5 text-teal-600" />
-            <h2 className="text-lg font-bold text-gray-900">Timeline & Additional Notes</h2>
+            <Calendar className="h-4 w-4 text-teal-600" />
+            <h2 className="text-base font-semibold text-gray-900">Timeline & Additional Notes</h2>
           </div>
           <div className="space-y-2">
             <div>
@@ -438,7 +436,7 @@ export default function Page() {
                 type="text"
                 value={formData.timeline}
                 onChange={(e) => setFormData({ ...formData, timeline: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="e.g., Q1 2025, 6 months, etc."
               />
             </div>
@@ -447,7 +445,7 @@ export default function Page() {
               <textarea
                 value={formData.notes}
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 rows={4}
                 placeholder="Any additional information about the succession plan..."
               />
@@ -457,22 +455,21 @@ export default function Page() {
 
         {/* Action Buttons */}
         <div className="flex gap-3">
-          <button
+          <Button
             type="submit"
             disabled={submitting}
-            className="px-6 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 font-medium flex items-center gap-2 disabled:opacity-60"
           >
-            <Save className="h-4 w-4" />
+            <Save />
             {submitting ? 'Saving…' : 'Create Succession Plan'}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             type="button"
             disabled={submitting}
             onClick={() => router.push('/hr/succession/plans/tracking')}
-            className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium disabled:opacity-50"
           >
             Cancel
-          </button>
+          </Button>
         </div>
       </form>
     </div>

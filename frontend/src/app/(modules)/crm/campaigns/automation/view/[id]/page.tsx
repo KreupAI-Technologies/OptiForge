@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { use } from 'react';
 
@@ -81,55 +82,51 @@ export default function AutomationViewPage({ params: paramsPromise }: { params: 
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex items-center justify-between">
-        <button
+        <Button
+          variant="outline"
           onClick={() => router.push('/crm/campaigns/automation')}
-          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft />
           <span>Back to Automations</span>
-        </button>
+        </Button>
         {automation && (
-          <button
+          <Button
             onClick={() => router.push(`/crm/campaigns/automation/edit/${automation.id}`)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
           >
-            <Edit className="w-4 h-4" />
+            <Edit />
             <span>Edit Automation</span>
-          </button>
+          </Button>
         )}
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading automation…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && !automation && (
-        <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           Automation not found.
         </div>
       )}
 
       {automation && (
         <>
-          <div className="bg-white rounded-lg border border-gray-200 p-6">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="p-3 bg-blue-50 rounded-xl">
-                <Workflow className="w-8 h-8 text-blue-600" />
-              </div>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center gap-3 mb-2">
               <div>
                 <div className="flex items-center gap-3">
-                  <h1 className="text-2xl font-bold text-gray-900">{automation.name}</h1>
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(automation.status)}`}>
+                  <h1 className="text-xl font-semibold text-gray-900">{automation.name}</h1>
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(automation.status)}`}>
                     {automation.status}
                   </span>
                 </div>
@@ -137,7 +134,7 @@ export default function AutomationViewPage({ params: paramsPromise }: { params: 
               </div>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm border-t border-gray-200 pt-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm border-t border-gray-200 pt-3">
               <div>
                 <p className="text-xs text-gray-500 flex items-center gap-1"><GitBranch className="w-3 h-3" /> Trigger</p>
                 <p className="font-medium text-gray-900">{automation.trigger || '—'}</p>
@@ -157,30 +154,30 @@ export default function AutomationViewPage({ params: paramsPromise }: { params: 
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-            <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
-              <Users className="w-8 h-8 opacity-80 mb-2" />
-              <div className="text-3xl font-bold mb-1">{(automation.activeContacts ?? 0).toLocaleString()}</div>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+            <div className="bg-primary-600 rounded-lg p-3 text-white">
+              <Users className="w-5 h-5 opacity-80 mb-2" />
+              <div className="text-xl font-semibold mb-1">{(automation.activeContacts ?? 0).toLocaleString()}</div>
               <div className="text-purple-100">In Progress</div>
             </div>
-            <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
-              <CheckCircle className="w-8 h-8 opacity-80 mb-2" />
-              <div className="text-3xl font-bold mb-1">{(automation.completedContacts ?? 0).toLocaleString()}</div>
+            <div className="bg-green-600 rounded-lg p-3 text-white">
+              <CheckCircle className="w-5 h-5 opacity-80 mb-2" />
+              <div className="text-xl font-semibold mb-1">{(automation.completedContacts ?? 0).toLocaleString()}</div>
               <div className="text-green-100">Completed</div>
             </div>
-            <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
-              <Target className="w-8 h-8 opacity-80 mb-2" />
-              <div className="text-3xl font-bold mb-1">{Number(automation.conversionRate ?? 0).toFixed(1)}%</div>
+            <div className="bg-orange-600 rounded-lg p-3 text-white">
+              <Target className="w-5 h-5 opacity-80 mb-2" />
+              <div className="text-xl font-semibold mb-1">{Number(automation.conversionRate ?? 0).toFixed(1)}%</div>
               <div className="text-orange-100">Conversion Rate</div>
             </div>
-            <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
-              <Workflow className="w-8 h-8 opacity-80 mb-2" />
-              <div className="text-3xl font-bold mb-1">{automation.avgCompletionTime || '—'}</div>
+            <div className="bg-primary-600 rounded-lg p-3 text-white">
+              <Workflow className="w-5 h-5 opacity-80 mb-2" />
+              <div className="text-xl font-semibold mb-1">{automation.avgCompletionTime || '—'}</div>
               <div className="text-blue-100">Avg Completion Time</div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg border border-gray-200 p-6 text-sm text-gray-600 flex items-center gap-4">
+          <div className="bg-white rounded-lg border border-gray-200 p-3 text-sm text-gray-600 flex items-center gap-3">
             <span>Created: <strong className="text-gray-900">{automation.createdDate ? dateText(automation.createdDate) : '—'}</strong></span>
             <span>•</span>
             <span>Last Triggered: <strong className="text-gray-900">{automation.lastTriggered ? dateText(automation.lastTriggered) : 'Never'}</strong></span>

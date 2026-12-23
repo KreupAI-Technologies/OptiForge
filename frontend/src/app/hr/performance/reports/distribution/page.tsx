@@ -1,7 +1,8 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import { useEffect, useMemo, useState } from 'react';
-import { PieChart, Info, Scale, Users, AlertCircle } from 'lucide-react';
+import { Info, AlertCircle } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
   ComposedChart, Line
@@ -55,11 +56,10 @@ export default function PerformanceDistributionPage() {
   }, []);
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <PieChart className="h-8 w-8 text-purple-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Rating Distribution
           </h1>
           <p className="text-gray-500 mt-1">Analyze performance spread and ensure grading fairness.</p>
@@ -67,7 +67,7 @@ export default function PerformanceDistributionPage() {
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading distribution…
         </div>
@@ -76,17 +76,17 @@ export default function PerformanceDistributionPage() {
         <p className="text-sm text-gray-500">No rated reviews yet.</p>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Bell Curve Section */}
-      <div className="bg-white p-3 rounded-xl shadow-sm border border-gray-200">
-        <div className="flex justify-between items-start mb-3">
+      <div className="bg-white p-3 rounded-lg border border-gray-200">
+        <div className="flex justify-between items-start mb-2">
           <div>
-            <h3 className="text-lg font-semibold text-gray-900">Organization Bell Curve</h3>
+            <h3 className="text-sm font-semibold text-gray-900">Organization Bell Curve</h3>
             <p className="text-sm text-gray-500">Distribution of employee ratings across the standard 5-point scale</p>
           </div>
           <div className="flex items-center gap-2 px-3 py-1 bg-blue-50 text-blue-700 rounded-lg text-sm">
@@ -112,11 +112,10 @@ export default function PerformanceDistributionPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {/* Department Breakdown */}
-        <div className="bg-white p-3 rounded-xl shadow-sm border border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-            <Users className="h-5 w-5 text-gray-500" />
+        <div className="bg-white p-3 rounded-lg border border-gray-200">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Distribution by Department
           </h3>
           <div className="h-80">
@@ -136,26 +135,25 @@ export default function PerformanceDistributionPage() {
         </div>
 
         {/* Role Analysis */}
-        <div className="bg-white p-3 rounded-xl shadow-sm border border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-            <Scale className="h-5 w-5 text-gray-500" />
+        <div className="bg-white p-3 rounded-lg border border-gray-200">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Average Score by Role Level
           </h3>
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <DataGrid emptyText={null}>
               <thead>
-                <tr className="border-b border-gray-100 text-left text-sm text-gray-500">
-                  <th className="pb-3 font-medium">Role Level</th>
-                  <th className="pb-3 font-medium">Employees</th>
-                  <th className="pb-3 font-medium">Avg Score</th>
+                <tr className="text-gray-500">
+                  <th className="pb-3">Role Level</th>
+                  <th className="pb-3">Employees</th>
+                  <th className="pb-3">Avg Score</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody>
                 {roles.map((role) => (
-                  <tr key={role.role} className="text-sm">
-                    <td className="py-3 font-medium text-gray-900">{role.role}</td>
-                    <td className="py-3 text-gray-600">{role.employees}</td>
-                    <td className="py-3">
+                  <tr key={role.role}>
+                    <td className="font-medium text-gray-900">{role.role}</td>
+                    <td className="text-gray-600">{role.employees}</td>
+                    <td>
                       <div className="flex items-center gap-2">
                         <div className="w-16 h-1.5 bg-gray-100 rounded-full overflow-hidden">
                           <div
@@ -171,7 +169,7 @@ export default function PerformanceDistributionPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
       </div>

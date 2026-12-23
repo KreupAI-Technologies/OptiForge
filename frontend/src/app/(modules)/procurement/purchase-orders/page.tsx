@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
@@ -85,8 +87,6 @@ export default function PurchaseOrdersPage() {
   const [dateRange, setDateRange] = useState<'today' | 'week' | 'month' | 'quarter' | 'all'>('month')
 
   const [error, setError] = useState<string | null>(null)
-  const [page, setPage] = useState(1)
-  const PAGE_SIZE = 20
   const [busyId, setBusyId] = useState<string | null>(null)
 
   const runRowAction = async (id: string, fn: () => Promise<unknown>) => {
@@ -283,7 +283,6 @@ export default function PurchaseOrdersPage() {
     })
 
     setFilteredOrders(filtered)
-    setPage(1)
   }, [purchaseOrders, searchTerm, selectedStatus, selectedPriority, selectedVendor, selectedTerms, selectedCategory, dateRange, sortBy, sortOrder])
 
   const getStatusColor = (status: string) => {
@@ -374,8 +373,6 @@ export default function PurchaseOrdersPage() {
     }
   }
 
-  const pageCount = Math.max(1, Math.ceil(filteredOrders.length / PAGE_SIZE))
-  const pagedOrders = filteredOrders.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
   const stats = {
     total: purchaseOrders.length,
@@ -387,34 +384,34 @@ export default function PurchaseOrdersPage() {
   }
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Purchase Orders</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Purchase Orders</h1>
           <p className="text-gray-500 mt-1">Manage and track all purchase orders</p>
         </div>
         <div className="flex gap-3">
           <Link
             href="/procurement/orders/add"
             title="Create a PO and use Bulk Import to load lines from Excel/CSV"
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
+            className={buttonVariants({ variant: 'outline' })}
           >
-            <Upload className="h-4 w-4" />
+            <Upload />
             Import
           </Link>
-          <button
+          <Button
+            variant="outline"
             onClick={() => exportToCsv('purchase-orders', filteredOrders as unknown as Record<string, unknown>[])}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             Export
-          </button>
+          </Button>
           <Link
             href="/procurement/purchase-orders/create"
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+            className={buttonVariants()}
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             Create PO
           </Link>
         </div>
@@ -426,9 +423,9 @@ export default function PurchaseOrdersPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Total POs</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
             </div>
-            <FileText className="h-8 w-8 text-gray-400" />
+            <FileText className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
@@ -436,9 +433,9 @@ export default function PurchaseOrdersPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Draft</p>
-              <p className="text-2xl font-bold text-gray-600">{stats.draft}</p>
+              <p className="text-xl font-semibold text-gray-600">{stats.draft}</p>
             </div>
-            <Edit className="h-8 w-8 text-gray-400" />
+            <Edit className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
@@ -446,9 +443,9 @@ export default function PurchaseOrdersPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Pending</p>
-              <p className="text-2xl font-bold text-yellow-600">{stats.pending}</p>
+              <p className="text-xl font-semibold text-yellow-600">{stats.pending}</p>
             </div>
-            <Clock className="h-8 w-8 text-yellow-400" />
+            <Clock className="h-5 w-5 text-yellow-400" />
           </div>
         </div>
 
@@ -456,9 +453,9 @@ export default function PurchaseOrdersPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Active</p>
-              <p className="text-2xl font-bold text-blue-600">{stats.active}</p>
+              <p className="text-xl font-semibold text-blue-600">{stats.active}</p>
             </div>
-            <Send className="h-8 w-8 text-blue-400" />
+            <Send className="h-5 w-5 text-blue-400" />
           </div>
         </div>
 
@@ -466,9 +463,9 @@ export default function PurchaseOrdersPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Delivered</p>
-              <p className="text-2xl font-bold text-green-600">{stats.delivered}</p>
+              <p className="text-xl font-semibold text-green-600">{stats.delivered}</p>
             </div>
-            <Package className="h-8 w-8 text-green-400" />
+            <Package className="h-5 w-5 text-green-400" />
           </div>
         </div>
 
@@ -476,11 +473,11 @@ export default function PurchaseOrdersPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Total Value</p>
-              <p className="text-2xl font-bold text-indigo-600">
+              <p className="text-xl font-semibold text-indigo-600">
                 ${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M
               </p>
             </div>
-            <DollarSign className="h-8 w-8 text-indigo-400" />
+            <DollarSign className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
       </div>
@@ -490,13 +487,13 @@ export default function PurchaseOrdersPage() {
         <div className="flex flex-col lg:flex-row gap-2">
           {/* Search */}
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search PO number, vendor, requisition..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -505,7 +502,7 @@ export default function PurchaseOrdersPage() {
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="draft">Draft</option>
@@ -523,7 +520,7 @@ export default function PurchaseOrdersPage() {
             <select
               value={selectedPriority}
               onChange={(e) => setSelectedPriority(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Priority</option>
               <option value="low">Low</option>
@@ -535,7 +532,7 @@ export default function PurchaseOrdersPage() {
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="px-3 py-2 bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 font-medium text-purple-900"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Categories</option>
               <option value="Accessories">🔧 Accessories</option>
@@ -549,7 +546,7 @@ export default function PurchaseOrdersPage() {
             <select
               value={dateRange}
               onChange={(e) => setDateRange(e.target.value as any)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="today">Today</option>
               <option value="week">This Week</option>
@@ -575,27 +572,27 @@ export default function PurchaseOrdersPage() {
               className={`p-2 rounded-lg ${viewMode === 'list' ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:bg-gray-100'
                 }`}
             >
-              <BarChart3 className="h-5 w-5" />
+              <BarChart3 className="h-4 w-4" />
             </button>
             <button
               onClick={() => setViewMode('grid')}
               className={`p-2 rounded-lg ${viewMode === 'grid' ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:bg-gray-100'
                 }`}
             >
-              <Package className="h-5 w-5" />
+              <Package className="h-4 w-4" />
             </button>
           </div>
         </div>
 
         {/* Expanded Filters */}
         {showFilters && (
-          <div className="mt-4 pt-4 border-t grid grid-cols-2 md:grid-cols-4 gap-2">
+          <div className="mt-3 pt-3 border-t grid grid-cols-2 md:grid-cols-4 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Vendor</label>
               <select
                 value={selectedVendor}
                 onChange={(e) => setSelectedVendor(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Vendors</option>
                 {[...new Map(purchaseOrders.map((o) => [o.vendorCode, o.vendorName]))].map(([code, name]) => (
@@ -607,7 +604,7 @@ export default function PurchaseOrdersPage() {
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Payment Terms</label>
-              <select value={selectedTerms} onChange={(e) => setSelectedTerms(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <select value={selectedTerms} onChange={(e) => setSelectedTerms(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 <option value="all">All Terms</option>
                 {[...new Set(purchaseOrders.map((o) => o.paymentTerms).filter(Boolean))].sort().map((t) => (
                   <option key={t} value={t}>{t}</option>
@@ -621,19 +618,20 @@ export default function PurchaseOrdersPage() {
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as any)}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="date">Date</option>
                   <option value="amount">Amount</option>
                   <option value="vendor">Vendor</option>
                   <option value="status">Status</option>
                 </select>
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-                  className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                 >
-                  <ArrowUpDown className="h-4 w-4" />
-                </button>
+                  <ArrowUpDown />
+                </Button>
               </div>
             </div>
           </div>
@@ -655,34 +653,36 @@ export default function PurchaseOrdersPage() {
             </button>
           </div>
           <div className="flex gap-2">
-            <button
+            <Button
+              size="sm"
               onClick={() => handleBulkAction('approve')}
-              className="px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm flex items-center gap-1"
             >
-              <CheckCircle className="h-4 w-4" />
+              <CheckCircle />
               Approve
-            </button>
-            <button
+            </Button>
+            <Button
+              size="sm"
               onClick={() => handleBulkAction('send')}
-              className="px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm flex items-center gap-1"
             >
-              <Send className="h-4 w-4" />
+              <Send />
               Submit
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => handleBulkAction('export')}
-              className="px-3 py-1.5 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm flex items-center gap-1"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               Export
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="destructive"
+              size="sm"
               onClick={() => handleBulkAction('delete')}
-              className="px-3 py-1.5 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm flex items-center gap-1"
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash2 />
               Cancel
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -690,31 +690,33 @@ export default function PurchaseOrdersPage() {
       {/* Error Display */}
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-center gap-3">
-          <AlertCircle className="h-5 w-5 text-red-600" />
+          <AlertCircle className="h-4 w-4 text-red-600" />
           <span className="text-red-700">{error}</span>
-          <button
+          <Button
+            variant="destructive"
+            size="sm"
             onClick={loadPurchaseOrders}
-            className="ml-auto px-3 py-1 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm"
+            className="ml-auto"
           >
             Retry
-          </button>
+          </Button>
         </div>
       )}
 
       {/* Purchase Orders List/Grid */}
       {isLoading ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-12">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex flex-col items-center justify-center">
-            <Loader2 className="h-10 w-10 text-blue-600 animate-spin" />
-            <p className="mt-4 text-gray-600">Loading purchase orders...</p>
+            <Loader2 className="h-5 w-5 text-blue-600 animate-spin" />
+            <p className="mt-3 text-gray-600">Loading purchase orders...</p>
           </div>
         </div>
       ) : viewMode === 'list' ? (
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-          <table className="min-w-full">
-            <thead className="bg-gray-50">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left">
+                <th>
                   <input
                     type="checkbox"
                     checked={selectedOrders.length === filteredOrders.length && filteredOrders.length > 0}
@@ -722,38 +724,38 @@ export default function PurchaseOrdersPage() {
                     className="rounded border-gray-300"
                   />
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   PO Number
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Vendor
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Status
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Priority
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Amount
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Delivery
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Created
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {pagedOrders.map((order) => {
+            <tbody>
+              {filteredOrders.map((order) => {
                 const StatusIcon = getStatusIcon(order.status)
                 return (
-                  <tr key={order.id} className="hover:bg-gray-50">
-                    <td className="px-3 py-2">
+                  <tr key={order.id}>
+                    <td>
                       <input
                         type="checkbox"
                         checked={selectedOrders.includes(order.id)}
@@ -761,42 +763,42 @@ export default function PurchaseOrdersPage() {
                         className="rounded border-gray-300"
                       />
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div>
-                        <div className="text-sm font-medium text-gray-900">{order.poNumber}</div>
+                        <div className="font-medium text-gray-900">{order.poNumber}</div>
                         {order.requisitionNumber && (
                           <div className="text-xs text-gray-500">{order.requisitionNumber}</div>
                         )}
                       </div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div>
-                        <div className="text-sm font-medium text-gray-900">{order.vendorName}</div>
+                        <div className="font-medium text-gray-900">{order.vendorName}</div>
                         <div className="text-xs text-gray-500">{order.vendorCode}</div>
                       </div>
                     </td>
-                    <td className="px-3 py-2">
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(order.status)}`}>
+                    <td>
+                      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(order.status)}`}>
                         <StatusIcon className="h-3 w-3" />
                         {(order.status ?? '').replace(/_/g, ' ')}
                       </span>
                     </td>
-                    <td className="px-3 py-2">
-                      <span className={`text-sm font-medium ${getPriorityColor(order.priority)}`}>
+                    <td>
+                      <span className={`font-medium ${getPriorityColor(order.priority)}`}>
                         {order.priority}
                       </span>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div>
-                        <div className="text-sm font-medium text-gray-900">
+                        <div className="font-medium text-gray-900">
                           ${(order.totalAmount ?? 0).toLocaleString()}
                         </div>
                         <div className="text-xs text-gray-500">{order.itemCount} items</div>
                       </div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div>
-                        <div className="text-sm text-gray-900">{order.deliveryDate}</div>
+                        <div className="text-gray-900">{order.deliveryDate}</div>
                         {order.deliveryStatus > 0 && (
                           <div className="w-20 bg-gray-200 rounded-full h-1.5 mt-1">
                             <div
@@ -807,41 +809,41 @@ export default function PurchaseOrdersPage() {
                         )}
                       </div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div>
-                        <div className="text-sm text-gray-900">{order.createdDate}</div>
+                        <div className="text-gray-900">{order.createdDate}</div>
                         <div className="text-xs text-gray-500">by {order.createdBy}</div>
                       </div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="flex items-center gap-2">
                         <Link
                           href={`/procurement/purchase-orders/view/${order.id}`}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                          className={buttonVariants({ variant: 'outline', size: 'sm' })}
                         >
-                          <Eye className="h-4 w-4 text-gray-600" />
+                          <Eye />
                           <span className="text-gray-700">View</span>
                         </Link>
 
                         {/* Submit for Approval - show for draft or approved orders */}
                         {(order.status === 'draft' || order.status === 'rejected') && (
-                          <button
+                          <Button
+                            size="sm"
                             disabled={busyId === order.id}
                             onClick={() => runRowAction(order.id, () => purchaseOrderService.submitPurchaseOrder(order.id))}
-                            className="inline-flex items-center gap-1.5 px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm"
                           >
-                            <CheckCircle className="h-4 w-4" />
+                            <CheckCircle />
                             <span>Submit for Approval</span>
-                          </button>
+                          </Button>
                         )}
 
                         {/* Show Approval Status - for pending_approval */}
                         {order.status === 'pending_approval' && (
                           <Link
                             href="/workflow/approvals"
-                            className="inline-flex items-center gap-1.5 px-3 py-2 bg-yellow-50 border border-yellow-300 text-yellow-700 rounded-lg hover:bg-yellow-100 text-sm font-medium"
+                            className={buttonVariants({ variant: 'outline', size: 'sm' })}
                           >
-                            <Clock className="h-4 w-4" />
+                            <Clock />
                             <span>View Approval Status</span>
                           </Link>
                         )}
@@ -849,27 +851,28 @@ export default function PurchaseOrdersPage() {
                         {(order.status === 'draft' || order.status === 'rejected') && (
                           <Link
                             href={`/procurement/orders/edit/${order.id}`}
-                            className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                            className={buttonVariants({ variant: 'outline', size: 'sm' })}
                           >
-                            <Edit className="h-4 w-4 text-gray-600" />
+                            <Edit />
                             <span className="text-gray-700">Edit</span>
                           </Link>
                         )}
-                        <button onClick={() => printCurrentView()} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                          <Printer className="h-4 w-4 text-gray-600" />
+                        <Button variant="outline" size="sm" onClick={() => printCurrentView()}>
+                          <Printer />
                           <span className="text-gray-700">Print</span>
-                        </button>
+                        </Button>
                         {(() => {
                           const next = nextAction(order)
                           return next ? (
-                            <button
+                            <Button
+                              variant="outline"
+                              size="sm"
                               disabled={busyId === order.id}
                               onClick={() => runRowAction(order.id, next.run)}
-                              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm disabled:opacity-50"
                             >
-                              <MoreVertical className="h-4 w-4 text-gray-600" />
+                              <MoreVertical />
                               <span className="text-gray-700">{next.label}</span>
-                            </button>
+                            </Button>
                           ) : null
                         })()}
                       </div>
@@ -878,15 +881,15 @@ export default function PurchaseOrdersPage() {
                 )
               })}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-          {pagedOrders.map((order) => {
+          {filteredOrders.map((order) => {
             const StatusIcon = getStatusIcon(order.status)
             return (
-              <div key={order.id} className="bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow">
-                <div className="p-4">
+              <div key={order.id} className="bg-white rounded-lg border border-gray-200">
+                <div className="p-3">
                   {/* Header */}
                   <div className="flex justify-between items-start mb-3">
                     <div>
@@ -904,7 +907,7 @@ export default function PurchaseOrdersPage() {
                   </div>
 
                   {/* Vendor */}
-                  <div className="flex items-center gap-2 mb-3">
+                  <div className="flex items-center gap-2 mb-2">
                     <Building2 className="h-4 w-4 text-gray-400" />
                     <div>
                       <p className="text-sm font-medium text-gray-900">{order.vendorName}</p>
@@ -913,8 +916,8 @@ export default function PurchaseOrdersPage() {
                   </div>
 
                   {/* Status and Priority */}
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(order.status)}`}>
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(order.status)}`}>
                       <StatusIcon className="h-3 w-3" />
                       {(order.status ?? '').replace(/_/g, ' ')}
                     </span>
@@ -924,22 +927,22 @@ export default function PurchaseOrdersPage() {
                   </div>
 
                   {/* Amount and Items */}
-                  <div className="grid grid-cols-2 gap-3 mb-3">
+                  <div className="grid grid-cols-2 gap-2 mb-2">
                     <div>
                       <p className="text-xs text-gray-500">Amount</p>
-                      <p className="text-lg font-semibold text-gray-900">
+                      <p className="text-base font-semibold text-gray-900">
                         ${((Number(order.totalAmount) || 0) / 1000).toFixed(0)}K
                       </p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Items</p>
-                      <p className="text-lg font-semibold text-gray-900">{order.itemCount}</p>
+                      <p className="text-base font-semibold text-gray-900">{order.itemCount}</p>
                     </div>
                   </div>
 
                   {/* Delivery Progress */}
                   {order.deliveryStatus > 0 && (
-                    <div className="mb-3">
+                    <div className="mb-2">
                       <div className="flex justify-between text-xs mb-1">
                         <span className="text-gray-500">Delivery Progress</span>
                         <span className="text-gray-700">{order.deliveryStatus}%</span>
@@ -954,16 +957,16 @@ export default function PurchaseOrdersPage() {
                   )}
 
                   {/* Dates */}
-                  <div className="flex justify-between text-xs text-gray-500 mb-3">
+                  <div className="flex justify-between text-xs text-gray-500 mb-2">
                     <span>Created: {order.createdDate}</span>
                     <span>Delivery: {order.deliveryDate}</span>
                   </div>
 
                   {/* Tags */}
                   {order.tags && (order.tags ?? []).length > 0 && (
-                    <div className="flex flex-wrap gap-1 mb-3">
+                    <div className="flex flex-wrap gap-1 mb-2">
                       {(order.tags ?? []).map((tag) => (
-                        <span key={tag} className="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded-full">
+                        <span key={tag} className="px-1.5 py-0.5 bg-blue-100 text-blue-700 text-xs rounded">
                           {tag}
                         </span>
                       ))}
@@ -975,43 +978,43 @@ export default function PurchaseOrdersPage() {
                     <div className="flex gap-2">
                       <Link
                         href={`/procurement/purchase-orders/view/${order.id}`}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                        className={buttonVariants({ variant: 'outline' })}
                       >
-                        <Eye className="h-4 w-4 text-gray-600" />
+                        <Eye />
                         <span className="text-gray-700">View</span>
                       </Link>
                       {(order.status === 'draft' || order.status === 'rejected') && (
                         <Link
                           href={`/procurement/orders/edit/${order.id}`}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                          className={buttonVariants({ variant: 'outline' })}
                         >
-                          <Edit className="h-4 w-4 text-gray-600" />
+                          <Edit />
                           <span className="text-gray-700">Edit</span>
                         </Link>
                       )}
-                      <button onClick={() => printCurrentView()} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                        <Printer className="h-4 w-4 text-gray-600" />
+                      <Button variant="outline" onClick={() => printCurrentView()}>
+                        <Printer />
                         <span className="text-gray-700">Print</span>
-                      </button>
+                      </Button>
                       <a
                         href={mailtoFor(order)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                        className={buttonVariants({ variant: 'outline' })}
                       >
-                        <Mail className="h-4 w-4 text-gray-600" />
+                        <Mail />
                         <span className="text-gray-700">Email</span>
                       </a>
                     </div>
                     {(() => {
                       const next = nextAction(order)
                       return next ? (
-                        <button
+                        <Button
+                          variant="outline"
                           disabled={busyId === order.id}
                           onClick={() => runRowAction(order.id, next.run)}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm disabled:opacity-50"
                         >
-                          <MoreVertical className="h-4 w-4 text-gray-600" />
+                          <MoreVertical />
                           <span className="text-gray-700">{next.label}</span>
-                        </button>
+                        </Button>
                       ) : null
                     })()}
                   </div>
@@ -1023,41 +1026,6 @@ export default function PurchaseOrdersPage() {
       )}
 
       {/* Pagination */}
-      {filteredOrders.length > 0 && (
-        <div className="bg-white rounded-lg border border-gray-200 px-3 py-2 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-700">
-              Showing <span className="font-medium">{pagedOrders.length}</span> of{' '}
-              <span className="font-medium">{purchaseOrders.length}</span> results
-            </span>
-          </div>
-          <div className="flex gap-2">
-            <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page <= 1}
-              className="px-3 py-1 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Previous
-            </button>
-            {Array.from({ length: pageCount }, (_, i) => i + 1).map((p) => (
-              <button
-                key={p}
-                onClick={() => setPage(p)}
-                className={p === page ? 'px-3 py-1 bg-blue-600 text-white rounded-lg text-sm' : 'px-3 py-1 border border-gray-300 rounded-lg text-sm hover:bg-gray-50'}
-              >
-                {p}
-              </button>
-            ))}
-            <button
-              onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-              disabled={page >= pageCount}
-              className="px-3 py-1 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Next
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   )
 }

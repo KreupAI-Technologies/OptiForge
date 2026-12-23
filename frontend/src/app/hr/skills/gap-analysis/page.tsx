@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import {
@@ -182,84 +183,83 @@ export default function SkillGapAnalysisPage() {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <TrendingUp className="h-8 w-8 text-pink-600" />
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Skill Gap Analysis
         </h1>
         <p className="text-gray-600 mt-2">Identify and address organizational skill gaps</p>
       </div>
 
       {loading && (
-        <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           Loading…
         </div>
       )}
       {loadError && !loading && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-blue-600 text-sm font-medium">Total Gaps</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{summary.totalGaps}</p>
+              <p className="text-gray-600 text-sm font-medium">Total Gaps</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{summary.totalGaps}</p>
             </div>
-            <Target className="h-10 w-10 text-blue-600 opacity-50" />
+            <Target className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-red-600 text-sm font-medium">Critical</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{summary.criticalGaps}</p>
+              <p className="text-gray-600 text-sm font-medium">Critical</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{summary.criticalGaps}</p>
             </div>
-            <AlertTriangle className="h-10 w-10 text-red-600 opacity-50" />
+            <AlertTriangle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-orange-600 text-sm font-medium">High Priority</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{summary.highPriorityGaps}</p>
+              <p className="text-gray-600 text-sm font-medium">High Priority</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{summary.highPriorityGaps}</p>
             </div>
-            <AlertCircle className="h-10 w-10 text-orange-600 opacity-50" />
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-purple-600 text-sm font-medium">Avg Gap %</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{Number(summary.averageGapPercentage ?? 0).toFixed(0)}%</p>
+              <p className="text-gray-600 text-sm font-medium">Avg Gap %</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{Number(summary.averageGapPercentage ?? 0).toFixed(0)}%</p>
             </div>
-            <TrendingUp className="h-10 w-10 text-purple-600 opacity-50" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-green-600 text-sm font-medium">Staff Needed</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{summary.totalEmployeesNeeded}</p>
+              <p className="text-gray-600 text-sm font-medium">Staff Needed</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{summary.totalEmployeesNeeded}</p>
             </div>
-            <Users className="h-10 w-10 text-green-600 opacity-50" />
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-2">
           <label className="text-sm font-medium text-gray-700">Filter by Priority:</label>
           <select
             value={filterPriority}
             onChange={(e) => setFilterPriority(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="">All Priorities</option>
             {Object.values(SkillGapPriority).map((priority) => (
@@ -282,11 +282,11 @@ export default function SkillGapAnalysisPage() {
           return (
             <div
               key={gap.id}
-              className={`bg-white rounded-lg shadow-sm border-l-4 ${priorityConfig.border} overflow-hidden`}
+              className={`bg-white rounded-lg border-l-4 ${priorityConfig.border} overflow-hidden`}
             >
               {/* Header */}
               <div
-                className="p-4 cursor-pointer hover:bg-gray-50 transition-colors"
+                className="p-3 cursor-pointer hover:bg-gray-50 transition-colors"
                 onClick={() => toggleExpand(gap.id)}
               >
                 <div className="flex items-start justify-between">
@@ -296,14 +296,14 @@ export default function SkillGapAnalysisPage() {
                       style={{ backgroundColor: `${gap.skill?.color || '#3B82F6'}20` }}
                     >
                       <SkillIcon
-                        className="h-6 w-6"
+                        className="h-4 w-4"
                         style={{ color: gap.skill?.color || '#3B82F6' }}
                       />
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center gap-3">
-                        <h3 className="text-lg font-semibold text-gray-900">{gap.name}</h3>
-                        <span className={`px-2 py-0.5 text-xs font-medium rounded-full flex items-center gap-1 ${priorityConfig.bg} ${priorityConfig.text}`}>
+                        <h3 className="text-sm font-semibold text-gray-900">{gap.name}</h3>
+                        <span className={`px-1.5 py-0.5 text-xs font-medium rounded flex items-center gap-1 ${priorityConfig.bg} ${priorityConfig.text}`}>
                           <PriorityIcon className="h-3 w-3" />
                           {gap.priority}
                         </span>
@@ -339,9 +339,9 @@ export default function SkillGapAnalysisPage() {
                       </div>
                     )}
                     {isExpanded ? (
-                      <ChevronUp className="h-5 w-5 text-gray-400" />
+                      <ChevronUp className="h-4 w-4 text-gray-400" />
                     ) : (
-                      <ChevronDown className="h-5 w-5 text-gray-400" />
+                      <ChevronDown className="h-4 w-4 text-gray-400" />
                     )}
                   </div>
                 </div>
@@ -349,8 +349,8 @@ export default function SkillGapAnalysisPage() {
 
               {/* Expanded Details */}
               {isExpanded && (
-                <div className="px-4 pb-4 pt-0 border-t border-gray-100">
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mt-4">
+                <div className="px-3 pb-3 pt-0 border-t border-gray-100">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mt-3">
                     {/* Description & Impact */}
                     <div className="space-y-2">
                       <div>
@@ -390,13 +390,13 @@ export default function SkillGapAnalysisPage() {
 
                   {/* Required Competencies */}
                   {gap.requiredCompetencies && (gap.requiredCompetencies ?? []).length > 0 && (
-                    <div className="mt-4">
+                    <div className="mt-3">
                       <h4 className="text-sm font-semibold text-gray-700 mb-2">Required Competencies</h4>
                       <div className="flex flex-wrap gap-2">
                         {(gap.requiredCompetencies ?? []).map((comp, index) => (
                           <span
                             key={index}
-                            className="px-3 py-1 text-sm bg-gray-100 text-gray-700 rounded-full"
+                            className="px-1.5 py-0.5 text-xs bg-gray-100 text-gray-700 rounded"
                           >
                             {comp}
                           </span>
@@ -406,51 +406,49 @@ export default function SkillGapAnalysisPage() {
                   )}
 
                   {/* Action Buttons */}
-                  <div className="mt-6 pt-4 border-t border-gray-100 flex items-center gap-3">
-                    <button onClick={() => openPanel(gap, 'plan')} className="px-4 py-2 bg-pink-600 text-white text-sm rounded-lg hover:bg-pink-700 transition-colors">
+                  <div className="mt-3 pt-3 border-t border-gray-100 flex items-center gap-3">
+                    <Button onClick={() => openPanel(gap, 'plan')}>
                       {gap.trainingPlan ? 'Edit Action Plan' : 'Create Action Plan'}
-                    </button>
-                    <button onClick={() => openPanel(gap, 'training')} className="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50 transition-colors">
+                    </Button>
+                    <Button variant="outline" onClick={() => openPanel(gap, 'training')}>
                       Assign Training{gap.relatedTrainingIds?.length ? ` (${(gap.relatedTrainingIds ?? []).length})` : ''}
-                    </button>
-                    <button onClick={() => openPanel(gap, 'candidates')} className="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50 transition-colors">
+                    </Button>
+                    <Button variant="outline" onClick={() => openPanel(gap, 'candidates')}>
                       View Candidates
-                    </button>
+                    </Button>
                   </div>
                   {panel?.gapId === gap.id && (
                     <div className="mt-3 rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm">
                       {actionError && <p className="mb-2 text-red-600">{actionError}</p>}
                       {panel.kind === 'plan' && (
                         <div className="space-y-2">
-                          <textarea value={planText} onChange={(e) => setPlanText(e.target.value)} rows={4} placeholder="Steps to close the gap" className="w-full rounded-lg border border-gray-300 px-3 py-2" />
+                          <textarea value={planText} onChange={(e) => setPlanText(e.target.value)} rows={4} placeholder="Steps to close the gap" className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
                           <label className="flex items-center gap-2 text-gray-700">
                             Target date
-                            <input type="date" value={planDate} onChange={(e) => setPlanDate(e.target.value)} className="rounded-lg border border-gray-300 px-3 py-1" />
+                            <input type="date" value={planDate} onChange={(e) => setPlanDate(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm" />
                           </label>
-                          <button
+                          <Button
                             disabled={busy || !planText.trim()}
                             onClick={() => saveGap(gap, { trainingPlan: planText.trim(), targetDate: planDate || undefined })}
-                            className="px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 disabled:opacity-50"
                           >
                             Save Plan
-                          </button>
+                          </Button>
                         </div>
                       )}
                       {panel.kind === 'training' && (
                         <div className="flex flex-wrap items-center gap-2">
-                          <select value={programId} onChange={(e) => setProgramId(e.target.value)} className="rounded-lg border border-gray-300 px-3 py-2">
+                          <select value={programId} onChange={(e) => setProgramId(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                             <option value="">Select a training programme</option>
                             {programs.filter((p) => !gap.relatedTrainingIds?.includes(p.id)).map((p) => (
                               <option key={p.id} value={p.id}>{p.title}</option>
                             ))}
                           </select>
-                          <button
+                          <Button
                             disabled={busy || !programId}
                             onClick={() => saveGap(gap, { relatedTrainingIds: [...(gap.relatedTrainingIds ?? []), programId] })}
-                            className="px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 disabled:opacity-50"
                           >
                             Assign
-                          </button>
+                          </Button>
                           {!!gap.relatedTrainingIds?.length && (
                             <p className="w-full text-gray-600">
                               Assigned: {(gap.relatedTrainingIds ?? []).map((id) => programs.find((p) => p.id === id)?.title ?? id).join(', ')}
@@ -483,9 +481,9 @@ export default function SkillGapAnalysisPage() {
         })}
 
         {filteredGaps.length === 0 && (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8 text-center">
-            <Target className="h-12 w-12 text-gray-400 mb-2" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No skill gaps found</h3>
+          <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+            <Target className="h-5 w-5 text-gray-400 mb-2" />
+            <h3 className="text-sm font-medium text-gray-900 mb-2">No skill gaps found</h3>
             <p className="text-gray-500">
               {filterPriority ? 'Try adjusting your filters' : 'All skill requirements are being met'}
             </p>

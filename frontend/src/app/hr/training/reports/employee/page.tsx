@@ -1,7 +1,9 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useMemo, useState } from 'react';
-import { User, Search, Download, Mail, Phone, Calendar, Award, Clock, Briefcase, AlertCircle, BookOpen } from 'lucide-react';
+import { Search, Download, Mail, Phone, Calendar, Award, Clock, Briefcase, AlertCircle, BookOpen } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
 import { exportToCsv } from '@/lib/export';
 
@@ -150,22 +152,21 @@ export default function EmployeeReportsPage() {
   };
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <User className="h-8 w-8 text-purple-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Employee Training Reports
           </h1>
           <p className="text-gray-500 mt-1">Individual training profiles and history</p>
         </div>
         <div className="flex gap-3">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
             <input
               type="text"
               placeholder="Search employee..."
-              className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm w-56 focus:ring-2 focus:ring-purple-500 outline-none"
+              className="h-8 pl-8 w-56 rounded border border-gray-300 px-2 text-sm"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
@@ -173,7 +174,7 @@ export default function EmployeeReportsPage() {
           <select
             value={selectedId}
             onChange={(e) => setSelectedId(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm w-64"
+            className="h-8 w-64 rounded border border-gray-300 px-2 text-sm"
             aria-label="Employee"
           >
             {matches.length === 0 && <option value="">No employees</option>}
@@ -184,44 +185,44 @@ export default function EmployeeReportsPage() {
               </option>
             ))}
           </select>
-          <button
+          <Button
+            variant="outline"
             onClick={handleExport}
             disabled={!employee || trainings.length === 0}
-            className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm disabled:opacity-50"
           >
-            <Download className="w-4 h-4 mr-2" />
+            <Download />
             Export Profile
-          </button>
+          </Button>
         </div>
       </div>
 
       {(isLoading || reportLoading) && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           {isLoading ? 'Loading employees…' : 'Loading training record…'}
         </div>
       )}
       {loadError && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {!isLoading && !employee && !loadError && (
-        <div className="rounded-xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">No employees found.</div>
+        <div className="rounded-lg border border-gray-200 bg-white p-3 text-center text-sm text-gray-500">No employees found.</div>
       )}
 
       {employee && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-          <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-3">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex flex-col items-center">
-              <div className="w-20 h-20 rounded-full bg-purple-100 flex items-center justify-center text-2xl font-bold text-purple-600 mb-2">
+              <div className="w-20 h-20 rounded-full flex items-center justify-center text-xl font-semibold text-gray-900 mb-2 px-3 py-2 bg-white border border-gray-200">
                 {initials(employee.name)}
               </div>
-              <h2 className="text-xl font-bold text-gray-900">{employee.name}</h2>
+              <h2 className="text-base font-semibold text-gray-900">{employee.name}</h2>
               <p className="text-purple-600 font-medium">{employee.role || '—'}</p>
-              <div className="w-full mt-4 space-y-2 text-sm text-gray-600">
+              <div className="w-full mt-3 space-y-2 text-sm text-gray-600">
                 <div className="flex items-center"><Briefcase className="w-4 h-4 mr-3 text-gray-400" />{employee.department || '—'}</div>
                 <div className="flex items-center"><Mail className="w-4 h-4 mr-3 text-gray-400" />{employee.email || '—'}</div>
                 <div className="flex items-center"><Phone className="w-4 h-4 mr-3 text-gray-400" />{employee.phone || '—'}</div>
@@ -230,7 +231,7 @@ export default function EmployeeReportsPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-2 grid grid-cols-2 md:grid-cols-3 gap-3 content-start">
+          <div className="lg:col-span-2 grid grid-cols-2 md:grid-cols-3 gap-2 content-start">
             {[
               { label: 'Trainings', value: report?.totalTrainings ?? 0, icon: BookOpen },
               { label: 'Completed', value: report?.completedTrainings ?? 0, icon: Award },
@@ -239,12 +240,12 @@ export default function EmployeeReportsPage() {
               { label: 'Certificates', value: report?.certifications ?? 0, icon: Award },
               { label: 'Average score', value: report && report.averageScore ? `${report.averageScore}%` : '—', icon: Award },
             ].map((k) => (
-              <div key={k.label} className="bg-white rounded-xl border border-gray-200 shadow-sm p-3">
-                <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-gray-500">
+              <div key={k.label} className="bg-white rounded-lg border border-gray-200 p-3">
+                <div className="flex items-center gap-2 text-xs text-gray-500 capitalize">
                   <k.icon className="w-4 h-4" />
                   {k.label}
                 </div>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{k.value}</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{k.value}</p>
               </div>
             ))}
           </div>
@@ -252,49 +253,49 @@ export default function EmployeeReportsPage() {
       )}
 
       {employee && (
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
+        <div className="bg-white rounded-lg border border-gray-200">
           <div className="p-3 border-b border-gray-200">
-            <h3 className="text-lg font-bold text-gray-900">Training History</h3>
+            <h3 className="text-sm font-semibold text-gray-900">Training History</h3>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-gray-600">
-              <thead className="bg-gray-50 text-xs uppercase font-semibold text-gray-500">
+            <DataGrid search={false}>
+              <thead className="font-semibold text-gray-500">
                 <tr>
-                  <th className="px-3 py-2">Course</th>
-                  <th className="px-3 py-2">Category</th>
-                  <th className="px-3 py-2">Started</th>
-                  <th className="px-3 py-2">Completed</th>
-                  <th className="px-3 py-2">Status</th>
-                  <th className="px-3 py-2">Score</th>
-                  <th className="px-3 py-2 text-right">Hours</th>
+                  <th>Course</th>
+                  <th>Category</th>
+                  <th>Started</th>
+                  <th>Completed</th>
+                  <th>Status</th>
+                  <th>Score</th>
+                  <th className="text-right">Hours</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody>
                 {trainings.length === 0 && !reportLoading && (
                   <tr>
-                    <td colSpan={7} className="px-3 py-6 text-center text-gray-500">No training enrolments for this employee.</td>
+                    <td colSpan={7} className="text-center text-gray-500">No training enrolments for this employee.</td>
                   </tr>
                 )}
                 {trainings.map((t, i) => (
-                  <tr key={`${t.programName}-${i}`} className="hover:bg-gray-50">
-                    <td className="px-3 py-2 font-medium text-gray-900">
+                  <tr key={`${t.programName}-${i}`}>
+                    <td className="font-medium text-gray-900">
                       {t.programName || '—'}
                       {t.certificateIssued && <Award className="inline w-4 h-4 ml-1 text-amber-500" aria-label="Certificate" />}
                     </td>
-                    <td className="px-3 py-2">{t.category || '—'}</td>
-                    <td className="px-3 py-2 text-gray-500">{t.startDate || '—'}</td>
-                    <td className="px-3 py-2 text-gray-500">{t.completionDate || '—'}</td>
-                    <td className="px-3 py-2">
+                    <td>{t.category || '—'}</td>
+                    <td className="text-gray-500">{t.startDate || '—'}</td>
+                    <td className="text-gray-500">{t.completionDate || '—'}</td>
+                    <td>
                       <span className={`inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset capitalize ${statusClass(t.status)}`}>
                         {t.status}
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-gray-900">{t.score === undefined ? '—' : `${t.score}%`}</td>
-                    <td className="px-3 py-2 text-right font-medium">{t.hours}</td>
+                    <td className="text-gray-900">{t.score === undefined ? '—' : `${t.score}%`}</td>
+                    <td className="text-right font-medium">{t.hours}</td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
       )}

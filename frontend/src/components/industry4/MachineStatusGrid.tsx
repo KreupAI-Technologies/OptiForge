@@ -1,9 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import {
   Cpu,
-  Activity,
   AlertTriangle,
   CheckCircle,
   XCircle,
@@ -134,11 +134,7 @@ function MachineCard({
   return (
     <div
       onClick={onClick}
-      className={`
-        relative p-3 rounded-xl border-2 ${config.borderColor} ${config.bgColor}
-        cursor-pointer transition-all duration-300 hover:shadow-lg hover:scale-[1.02]
-        dark:bg-gray-800 dark:border-opacity-50
-      `}
+      className={`relative p-3 rounded-lg border-2 ${config.borderColor} ${config.bgColor} cursor-pointer dark:bg-gray-800 dark:border-opacity-50`}
     >
       {/* Status Indicator with Pulse */}
       <div className="absolute top-3 right-3 flex items-center gap-2">
@@ -152,8 +148,8 @@ function MachineCard({
 
       {/* Header */}
       <div className="flex items-start gap-3 mb-2">
-        <div className={`w-12 h-12 rounded-lg ${config.bgColor} border ${config.borderColor} flex items-center justify-center`}>
-          <Cpu className={`w-6 h-6 ${config.color}`} />
+        <div className="flex-shrink-0 text-gray-400">
+          <Cpu className="h-4 w-4" />
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="font-semibold text-gray-900 dark:text-white truncate">{machine.name}</h3>
@@ -162,13 +158,13 @@ function MachineCard({
       </div>
 
       {/* Status Badge */}
-      <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${config.bgColor} ${config.color} border ${config.borderColor}`}>
+      <div className={`inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs font-medium ${config.bgColor} ${config.color} border ${config.borderColor}`}>
         <StatusIcon className="w-3.5 h-3.5" />
         {config.label}
       </div>
 
       {/* Metrics Grid */}
-      <div className="mt-4 grid grid-cols-2 gap-3">
+      <div className="mt-3 grid grid-cols-2 gap-2">
         <div className="flex items-center gap-2">
           <TrendingUp className="w-4 h-4 text-gray-400" />
           <div>
@@ -211,14 +207,14 @@ function MachineCard({
       </div>
 
       {/* Production Progress */}
-      <div className="mt-4">
+      <div className="mt-3">
         <div className="flex justify-between text-xs text-gray-500 mb-1">
           <span>Production</span>
           <span>{machine.partsProduced} / {machine.targetParts}</span>
         </div>
         <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
           <div
-            className={`h-full transition-all duration-500 rounded-full ${
+            className={`h-full rounded-full ${
               progressPercent >= 90 ? 'bg-green-500' :
               progressPercent >= 70 ? 'bg-yellow-500' : 'bg-red-500'
             }`}
@@ -229,7 +225,7 @@ function MachineCard({
 
       {/* Alerts */}
       {(machine.alerts ?? []).length > 0 && (
-        <div className="mt-4 pt-3 border-t border-gray-200 dark:border-gray-600">
+        <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-600">
           <div className="flex items-center gap-2 text-red-600 mb-2">
             <AlertTriangle className="w-4 h-4" />
             <span className="text-xs font-medium">{(machine.alerts ?? []).length} Alert(s)</span>
@@ -299,9 +295,9 @@ export function MachineStatusGrid({
 
   if (isLoading) {
     return (
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-8">
+      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
         <div className="flex items-center justify-center gap-3">
-          <RefreshCw className="w-6 h-6 animate-spin text-blue-600" />
+          <RefreshCw className="w-4 h-4 animate-spin text-blue-600" />
           <span className="text-gray-600 dark:text-gray-400">Loading machine data...</span>
         </div>
       </div>
@@ -309,33 +305,31 @@ export function MachineStatusGrid({
   }
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
       {/* Header */}
-      <div className="px-3 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white">
+      <div className="px-3 py-2 bg-white border-b border-gray-200 text-gray-900">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Activity className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-lg font-semibold">Machine Status Grid</h2>
-              <p className="text-sm text-indigo-100">{lineName}</p>
+              <h2 className="text-base font-semibold">Machine Status Grid</h2>
+              <p className="text-sm text-gray-600">{lineName}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="text-xs text-indigo-200" suppressHydrationWarning>
+            <span className="text-xs text-gray-600" suppressHydrationWarning>
               Updated: {lastUpdate.toLocaleTimeString()}
             </span>
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => {
                 onRefresh?.();
               }}
-              className="p-2 hover:bg-white/10 rounded-lg transition-colors"
               aria-label="Refresh machines"
             >
-              <RefreshCw className="w-5 h-5" />
-            </button>
+              <RefreshCw />
+            </Button>
           </div>
         </div>
       </div>
@@ -345,7 +339,7 @@ export function MachineStatusGrid({
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setStatusFilter('all')}
-            className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+            className={`px-1.5 py-0.5 rounded text-xs font-medium transition-colors ${
               statusFilter === 'all'
                 ? 'bg-gray-800 text-white dark:bg-gray-200 dark:text-gray-800'
                 : 'bg-gray-200 text-gray-700 dark:bg-gray-600 dark:text-gray-300 hover:bg-gray-300'
@@ -361,7 +355,7 @@ export function MachineStatusGrid({
               <button
                 key={status}
                 onClick={() => setStatusFilter(status)}
-                className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5 ${
+                className={`px-1.5 py-0.5 rounded text-xs font-medium transition-colors flex items-center gap-1.5 ${
                   statusFilter === status
                     ? `${config.bgColor} ${config.color} border ${config.borderColor}`
                     : 'bg-gray-200 text-gray-700 dark:bg-gray-600 dark:text-gray-300 hover:bg-gray-300'
@@ -376,7 +370,7 @@ export function MachineStatusGrid({
       </div>
 
       {/* Machine Grid */}
-      <div className="p-6">
+      <div className="p-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2">
           {filteredMachines.map(machine => (
             <MachineCard
@@ -389,8 +383,8 @@ export function MachineStatusGrid({
         </div>
 
         {filteredMachines.length === 0 && (
-          <div className="text-center py-12 text-gray-500">
-            <Cpu className="w-12 h-12 mb-3 text-gray-300" />
+          <div className="text-center py-6 text-gray-500">
+            <Cpu className="w-5 h-5 mb-3 text-gray-300" />
             <p>{machines.length === 0 ? 'No work centres set up yet. Add them under Production > Work Centres.' : 'No machines match the selected filter'}</p>
           </div>
         )}

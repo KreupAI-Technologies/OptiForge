@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { exportTemplatesJson, importTemplatesJson } from '@/components/project-management/template-transfer';
 import React, { useState, useMemo, useEffect } from 'react';
@@ -7,7 +8,6 @@ import { useRouter } from 'next/navigation';
 import { exportToCsv } from '@/lib/export';
 import {
   Building2,
-  User,
   Calendar,
   Users,
   Package,
@@ -21,12 +21,7 @@ import {
   Layers,
   FileUp,
   Settings,
-  FileDown,
-  Copy,
   Trash2,
-  Star,
-  Archive,
-  Share2,
 } from 'lucide-react';
 import { StepIndicator } from '@/components/ui/StepIndicator';
 import {
@@ -524,9 +519,9 @@ export default function CreateProjectEnhancedPage() {
   // Render all steps for preview mode
   const renderAllSteps = () => {
     return (
-      <div className="space-y-12">
+      <div className="space-y-2">
         {[0, 1, 2, 3, 4, 5].map((step) => (
-          <div key={step} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={step} className="bg-white rounded-lg border border-gray-200 p-3">
             {renderStepContent(step)}
           </div>
         ))}
@@ -543,7 +538,7 @@ export default function CreateProjectEnhancedPage() {
           <div className="space-y-3">
             <div className="flex items-center gap-2 mb-2">
               <Building2 className="w-5 h-5 text-blue-600" />
-              <h2 className="text-xl font-semibold text-gray-900">Basic Information</h2>
+              <h2 className="text-base font-semibold text-gray-900">Basic Information</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -556,7 +551,7 @@ export default function CreateProjectEnhancedPage() {
                   type="text"
                   value={formData.projectName}
                   onChange={(e) => updateFormData('projectName', e.target.value)}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.projectName ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2 border rounded-lg ${errors.projectName ? 'border-red-500' : 'border-gray-300'
                     }`}
                   placeholder="e.g., Taj Hotel Commercial Kitchen Installation"
                 />
@@ -608,7 +603,7 @@ export default function CreateProjectEnhancedPage() {
                   type="text"
                   value={formData.customerId}
                   onChange={(e) => updateFormData('customerId', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="CUST-XXX"
                 />
               </div>
@@ -644,7 +639,7 @@ export default function CreateProjectEnhancedPage() {
                   type="text"
                   value={formData.location}
                   onChange={(e) => updateFormData('location', e.target.value)}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.location ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2 border rounded-lg ${errors.location ? 'border-red-500' : 'border-gray-300'
                     }`}
                   placeholder="e.g., Mumbai, Maharashtra"
                 />
@@ -657,7 +652,7 @@ export default function CreateProjectEnhancedPage() {
                   value={formData.description}
                   onChange={(e) => updateFormData('description', e.target.value)}
                   rows={3}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Brief description of the project scope and objectives..."
                 />
               </div>
@@ -668,44 +663,44 @@ export default function CreateProjectEnhancedPage() {
       case 1:
         // Workflow Checklist Step
         return (
-          <div className="space-y-4">
+          <div className="space-y-2">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <GitBranch className="w-5 h-5 text-blue-600" />
-                <h2 className="text-xl font-semibold text-gray-900">Workflow Checklist</h2>
+                <GitBranch className="w-4 h-4 text-blue-600" />
+                <h2 className="text-base font-semibold text-gray-900">Workflow Checklist</h2>
               </div>
-              <button
+              <Button
+                variant="outline"
                 type="button"
                 onClick={() => setShowChecklistModal(true)}
-                className="px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors flex items-center gap-2"
               >
-                <ClipboardList className="w-4 h-4" />
+                <ClipboardList />
                 Edit Checklist
-              </button>
+              </Button>
             </div>
 
-            <p className="text-sm text-gray-600 mb-4">
+            <p className="text-sm text-gray-600 mb-2">
               Based on your selected project type <strong>({formData.projectType})</strong>, the following workflow phases and steps have been configured.
               You can customize which steps are required, optional, or not applicable for this project.
             </p>
 
             {formData.checklist ? (
-              <div className="bg-gray-50 rounded-lg border border-gray-200 p-4">
+              <div className="bg-gray-50 rounded-lg border border-gray-200 p-3">
                 <ChecklistConfirmation
                   checklist={formData.checklist}
                   onOpenModal={() => setShowChecklistModal(true)}
                 />
               </div>
             ) : (
-              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-center">
+              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-center">
                 <p className="text-yellow-800">
                   Please select a project type first to generate the workflow checklist.
                 </p>
               </div>
             )}
 
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mt-4">
-              <h4 className="font-medium text-blue-900 mb-2">💡 Tip</h4>
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-3">
+              <h4 className="font-medium text-blue-900 mb-2">Tip</h4>
               <p className="text-sm text-blue-800">
                 Steps marked as &quot;Not Applicable&quot; will be hidden from the workflow navigation.
                 You can always change these settings later from the project details page.
@@ -719,7 +714,7 @@ export default function CreateProjectEnhancedPage() {
           <div className="space-y-3">
             <div className="flex items-center gap-2 mb-2">
               <Calendar className="w-5 h-5 text-blue-600" />
-              <h2 className="text-xl font-semibold text-gray-900">Timeline & Budget</h2>
+              <h2 className="text-base font-semibold text-gray-900">Timeline & Budget</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -731,7 +726,7 @@ export default function CreateProjectEnhancedPage() {
                   type="date"
                   value={formData.startDate}
                   onChange={(e) => updateFormData('startDate', e.target.value)}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.startDate ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2 border rounded-lg ${errors.startDate ? 'border-red-500' : 'border-gray-300'
                     }`}
                 />
                 {errors.startDate && <p className="mt-1 text-sm text-red-500">{errors.startDate}</p>}
@@ -745,7 +740,7 @@ export default function CreateProjectEnhancedPage() {
                   type="date"
                   value={formData.endDate}
                   onChange={(e) => updateFormData('endDate', e.target.value)}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.endDate ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2 border rounded-lg ${errors.endDate ? 'border-red-500' : 'border-gray-300'
                     }`}
                 />
                 {errors.endDate && <p className="mt-1 text-sm text-red-500">{errors.endDate}</p>}
@@ -767,12 +762,12 @@ export default function CreateProjectEnhancedPage() {
                   <HelpIcon content={FIELD_HELP.estimatedBudget.content} title={FIELD_HELP.estimatedBudget.title} />
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">₹</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
                   <input
                     type="number"
                     value={formData.estimatedBudget}
                     onChange={(e) => updateFormData('estimatedBudget', e.target.value)}
-                    className={`w-full pl-8 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.estimatedBudget ? 'border-red-500' : 'border-gray-300'
+                    className={`w-full pl-8 pr-4 py-2 border rounded-lg ${errors.estimatedBudget ? 'border-red-500' : 'border-gray-300'
                       }`}
                     placeholder="0"
                   />
@@ -786,12 +781,12 @@ export default function CreateProjectEnhancedPage() {
                   <HelpIcon content={FIELD_HELP.contractValue.content} title={FIELD_HELP.contractValue.title} />
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">₹</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
                   <input
                     type="number"
                     value={formData.contractValue}
                     onChange={(e) => updateFormData('contractValue', e.target.value)}
-                    className={`w-full pl-8 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.contractValue ? 'border-red-500' : 'border-gray-300'
+                    className={`w-full pl-8 pr-4 py-2 border rounded-lg ${errors.contractValue ? 'border-red-500' : 'border-gray-300'
                       }`}
                     placeholder="0"
                   />
@@ -818,7 +813,7 @@ export default function CreateProjectEnhancedPage() {
           <div className="space-y-3">
             <div className="flex items-center gap-2 mb-2">
               <Users className="w-5 h-5 text-blue-600" />
-              <h2 className="text-xl font-semibold text-gray-900">Project Team</h2>
+              <h2 className="text-base font-semibold text-gray-900">Project Team</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
@@ -846,7 +841,7 @@ export default function CreateProjectEnhancedPage() {
                 <select
                   value={formData.priority}
                   onChange={(e) => updateFormData('priority', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="P1">P1 - Critical</option>
                   <option value="P2">P2 - High</option>
@@ -868,17 +863,18 @@ export default function CreateProjectEnhancedPage() {
               </div>
             </div>
 
-            <div className="border-t pt-6">
+            <div className="border-t pt-3">
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-lg font-medium text-gray-900">Team Members</h3>
-                <button
+                <h3 className="text-sm font-medium text-gray-900">Team Members</h3>
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   onClick={addTeamMember}
-                  className="flex items-center gap-2 px-3 py-1.5 text-sm bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200"
                 >
                   <Plus className="w-4 h-4" />
                   Add Member
-                </button>
+                </Button>
               </div>
 
               <div className="space-y-3">
@@ -891,7 +887,7 @@ export default function CreateProjectEnhancedPage() {
                           type="text"
                           value={member.role}
                           onChange={(e) => updateTeamMember(member.id, 'role', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="e.g., Site Supervisor"
                         />
                       </div>
@@ -916,20 +912,21 @@ export default function CreateProjectEnhancedPage() {
                           type="number"
                           value={member.allocation}
                           onChange={(e) => updateTeamMember(member.id, 'allocation', parseInt(e.target.value))}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           min="0"
                           max="100"
                         />
                       </div>
                     </div>
                     {(formData.teamMembers ?? []).length > 1 && (
-                      <button
+                      <Button
+                        variant="ghost"
                         type="button"
                         onClick={() => removeTeamMember(member.id)}
-                        className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                        className="text-red-700"
                       >
                         <Trash2 className="w-4 h-4" />
-                      </button>
+                      </Button>
                     )}
                   </div>
                 ))}
@@ -944,21 +941,22 @@ export default function CreateProjectEnhancedPage() {
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
                 <Package className="w-5 h-5 text-blue-600" />
-                <h2 className="text-xl font-semibold text-gray-900">Key Deliverables</h2>
+                <h2 className="text-base font-semibold text-gray-900">Key Deliverables</h2>
               </div>
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 onClick={addDeliverable}
-                className="flex items-center gap-2 px-3 py-1.5 text-sm bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200"
               >
                 <Plus className="w-4 h-4" />
                 Add Deliverable
-              </button>
+              </Button>
             </div>
 
             <div className="space-y-3">
               {(formData.deliverables ?? []).map((deliverable) => (
-                <div key={deliverable.id} className="p-4 bg-gray-50 rounded-lg space-y-2">
+                <div key={deliverable.id} className="p-3 bg-gray-50 rounded-lg space-y-2">
                   <div className="flex items-center gap-2">
                     <div className="flex-1 grid grid-cols-3 gap-2">
                       <div>
@@ -967,7 +965,7 @@ export default function CreateProjectEnhancedPage() {
                           type="text"
                           value={deliverable.name}
                           onChange={(e) => updateDeliverable(deliverable.id, 'name', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="e.g., Equipment Installation"
                         />
                       </div>
@@ -976,7 +974,7 @@ export default function CreateProjectEnhancedPage() {
                         <select
                           value={deliverable.type}
                           onChange={(e) => updateDeliverable(deliverable.id, 'type', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="Equipment">Equipment</option>
                           <option value="Installation">Installation</option>
@@ -991,18 +989,19 @@ export default function CreateProjectEnhancedPage() {
                           type="date"
                           value={deliverable.plannedDate}
                           onChange={(e) => updateDeliverable(deliverable.id, 'plannedDate', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                       </div>
                     </div>
                     {(formData.deliverables ?? []).length > 1 && (
-                      <button
+                      <Button
+                        variant="ghost"
                         type="button"
                         onClick={() => removeDeliverable(deliverable.id)}
-                        className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                        className="text-red-700"
                       >
                         <Trash2 className="w-4 h-4" />
-                      </button>
+                      </Button>
                     )}
                   </div>
                   <div>
@@ -1010,7 +1009,7 @@ export default function CreateProjectEnhancedPage() {
                     <textarea
                       value={deliverable.details}
                       onChange={(e) => updateDeliverable(deliverable.id, 'details', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                       rows={3}
                       placeholder="Enter additional details for this deliverable..."
                     />
@@ -1026,7 +1025,7 @@ export default function CreateProjectEnhancedPage() {
           <div className="space-y-3">
             <div className="flex items-center gap-2 mb-2">
               <FileText className="w-5 h-5 text-blue-600" />
-              <h2 className="text-xl font-semibold text-gray-900">Scope & Requirements</h2>
+              <h2 className="text-base font-semibold text-gray-900">Scope & Requirements</h2>
             </div>
 
             <div className="space-y-2">
@@ -1036,7 +1035,7 @@ export default function CreateProjectEnhancedPage() {
                   value={formData.scope}
                   onChange={(e) => updateFormData('scope', e.target.value)}
                   rows={4}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Define the project scope, inclusions, and exclusions..."
                 />
               </div>
@@ -1047,7 +1046,7 @@ export default function CreateProjectEnhancedPage() {
                   value={formData.specialRequirements}
                   onChange={(e) => updateFormData('specialRequirements', e.target.value)}
                   rows={3}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Any special client requirements, certifications needed, etc..."
                 />
               </div>
@@ -1058,7 +1057,7 @@ export default function CreateProjectEnhancedPage() {
                   value={formData.safetyRequirements}
                   onChange={(e) => updateFormData('safetyRequirements', e.target.value)}
                   rows={3}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Safety protocols, PPE requirements, site restrictions..."
                 />
               </div>
@@ -1068,12 +1067,12 @@ export default function CreateProjectEnhancedPage() {
 
       case 6:
         return (
-          <div className="space-y-3">
+          <div className="space-y-2">
             <div className="flex items-center gap-2 mb-2">
-              <Paperclip className="w-5 h-5 text-blue-600" />
-              <h2 className="text-xl font-semibold text-gray-900">Project Attachments</h2>
+              <Paperclip className="w-4 h-4 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900">Project Attachments</h2>
             </div>
-            <div className="bg-blue-50 border border-blue-100 rounded-lg p-3 mb-3">
+            <div className="bg-blue-50 border border-blue-100 rounded-lg p-3 mb-2">
               <p className="text-sm text-blue-800">
                 Upload relevant project documents such as contracts, engineering drawings, site photos, or technical specifications.
               </p>
@@ -1090,16 +1089,16 @@ export default function CreateProjectEnhancedPage() {
 
       case 7:
         return (
-          <div className="space-y-3">
+          <div className="space-y-2">
             <div className="flex items-center gap-2 mb-2">
               <CheckCircle className="w-5 h-5 text-green-600" />
-              <h2 className="text-xl font-semibold text-gray-900">Review & Create Project</h2>
+              <h2 className="text-base font-semibold text-gray-900">Review & Create Project</h2>
             </div>
 
-            <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+            <div className="bg-gray-50 rounded-lg p-3 space-y-2">
               {/* Basic Info Summary */}
               <div>
-                <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Basic Information</h3>
+                <h3 className="text-sm font-semibold text-gray-500 mb-2">Basic Information</h3>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <span className="text-gray-500">Project Name:</span>
@@ -1125,8 +1124,8 @@ export default function CreateProjectEnhancedPage() {
               </div>
 
               {/* Timeline & Budget Summary */}
-              <div className="border-t pt-4">
-                <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Timeline & Budget</h3>
+              <div className="border-t pt-3">
+                <h3 className="text-sm font-semibold text-gray-500 mb-2">Timeline & Budget</h3>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <span className="text-gray-500">Duration:</span>
@@ -1158,8 +1157,8 @@ export default function CreateProjectEnhancedPage() {
               </div>
 
               {/* Team Summary */}
-              <div className="border-t pt-4">
-                <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Team</h3>
+              <div className="border-t pt-3">
+                <h3 className="text-sm font-semibold text-gray-500 mb-2">Team</h3>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <span className="text-gray-500">Project Manager:</span>
@@ -1179,8 +1178,8 @@ export default function CreateProjectEnhancedPage() {
               </div>
 
               {/* Deliverables Summary */}
-              <div className="border-t pt-4">
-                <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Deliverables</h3>
+              <div className="border-t pt-3">
+                <h3 className="text-sm font-semibold text-gray-500 mb-2">Deliverables</h3>
                 {(formData.deliverables ?? []).filter(d => d.name).length > 0 ? (
                   <ul className="space-y-2">
                     {(formData.deliverables ?? []).filter(d => d.name).map((d) => (
@@ -1205,8 +1204,8 @@ export default function CreateProjectEnhancedPage() {
               </div>
 
               {/* Attachments Summary */}
-              <div className="border-t pt-4">
-                <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Attachments</h3>
+              <div className="border-t pt-3">
+                <h3 className="text-sm font-semibold text-gray-500 mb-2">Attachments</h3>
                 {(formData.attachments ?? []).length > 0 ? (
                   <div className="flex flex-wrap gap-3">
                     {(formData.attachments ?? []).map((file) => (
@@ -1222,8 +1221,8 @@ export default function CreateProjectEnhancedPage() {
               </div>
 
               {/* Workflow Checklist */}
-              <div className="border-t pt-4">
-                <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Workflow Checklist</h3>
+              <div className="border-t pt-3">
+                <h3 className="text-sm font-semibold text-gray-500 mb-2">Workflow Checklist</h3>
                 {formData.checklist ? (
                   <ChecklistConfirmation
                     checklist={formData.checklist}
@@ -1243,26 +1242,26 @@ export default function CreateProjectEnhancedPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <div className="w-full px-3 py-2">
         {/* Header */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Create New Project</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Create New Project</h1>
               <div className="flex items-center gap-2 mt-1">
                 <p className="text-sm text-gray-600">Phase 1: Project Initiation</p>
                 <div className="h-4 w-px bg-gray-300" />
                 <div className="flex bg-gray-100 p-0.5 rounded-lg border border-gray-200">
                   <button
                     onClick={() => setViewMode('wizard')}
-                    className={`px-3 py-1 text-xs font-medium rounded-md transition-all ${viewMode === 'wizard' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                    className={`px-3 py-1 text-xs font-medium rounded-md ${viewMode === 'wizard' ? 'bg-white text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
                   >
                     Wizard Mode
                   </button>
                   <button
                     onClick={() => setViewMode('preview')}
-                    className={`px-3 py-1 text-xs font-medium rounded-md transition-all ${viewMode === 'preview' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                    className={`px-3 py-1 text-xs font-medium rounded-md ${viewMode === 'preview' ? 'bg-white text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
                   >
                     Preview Mode
                   </button>
@@ -1282,7 +1281,7 @@ export default function CreateProjectEnhancedPage() {
 
           {/* Draft Recovery Banner */}
           {hasDraft && !draftRestored && (
-            <div className="mt-6">
+            <div className="mt-3">
               <DraftRecoveryBanner
                 hasDraft={hasDraft}
                 onRestore={handleRestoreDraft}
@@ -1292,45 +1291,45 @@ export default function CreateProjectEnhancedPage() {
           )}
 
           {/* Template Quick Actions */}
-          <div className="flex flex-wrap gap-3 mt-6 pt-6 border-t border-gray-100">
-            <button
+          <div className="flex flex-wrap gap-3 mt-3 pt-3 border-t border-gray-100">
+            <Button
+              variant="outline"
               type="button"
               onClick={() => setShowImportTemplateModal(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-50 to-blue-100 text-blue-700 rounded-lg hover:from-blue-100 hover:to-blue-200 transition-all border border-blue-200 text-sm font-medium"
             >
               <Layers className="w-4 h-4" />
               Use Template
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               type="button"
               onClick={() => setShowCreateTemplateModal(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-50 to-green-100 text-green-700 rounded-lg hover:from-green-100 hover:to-green-200 transition-all border border-green-200 text-sm font-medium"
             >
               <Plus className="w-4 h-4" />
               Create Template
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               type="button"
               onClick={() => setShowImportTemplateModal(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-indigo-50 to-indigo-100 text-indigo-700 rounded-lg hover:from-indigo-100 hover:to-indigo-200 transition-all border border-indigo-200 text-sm font-medium"
             >
               <FileUp className="w-4 h-4" />
               Import Template
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               type="button"
               onClick={() => setShowTemplateSettingsModal(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-orange-50 to-orange-100 text-orange-700 rounded-lg hover:from-orange-100 hover:to-orange-200 transition-all border border-orange-200 text-sm font-medium"
             >
               <Settings className="w-4 h-4" />
               Template Settings
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Step Indicator - Only in Wizard Mode */}
         {viewMode === 'wizard' && (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
             <StepIndicator
               steps={STEPS}
               currentStep={currentStep}
@@ -1342,26 +1341,26 @@ export default function CreateProjectEnhancedPage() {
 
         {/* Form Content */}
         {viewMode === 'wizard' ? (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
             {renderStepContent()}
           </div>
         ) : (
-          <div className="mb-3">
+          <div className="mb-2">
             {renderAllSteps()}
           </div>
         )}
 
         {/* Navigation */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
-            <button
+            <Button
+              variant="ghost"
               type="button"
               onClick={() => router.push('/project-management')}
-              className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg"
             >
               <X className="w-5 h-5" />
               Cancel
-            </button>
+            </Button>
 
             <div className="flex items-center gap-3">
               {viewMode === 'wizard' && (
@@ -1380,10 +1379,9 @@ export default function CreateProjectEnhancedPage() {
               )}
 
               {(viewMode === 'preview' || currentStep < STEPS.length - 1) ? (
-                <button
+                <Button
                   type="button"
                   onClick={viewMode === 'preview' ? handleSubmit : goToNextStep}
-                  className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 >
                   {viewMode === 'preview' ? (
                     <>
@@ -1396,13 +1394,12 @@ export default function CreateProjectEnhancedPage() {
                       <ArrowRight className="w-5 h-5" />
                     </>
                   )}
-                </button>
+                </Button>
               ) : (
-                <button
+                <Button
                   type="button"
                   onClick={handleSubmit}
                   disabled={isSubmitting}
-                  className="flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <>
@@ -1415,7 +1412,7 @@ export default function CreateProjectEnhancedPage() {
                       Create Project
                     </>
                   )}
-                </button>
+                </Button>
               )}
             </div>
           </div>

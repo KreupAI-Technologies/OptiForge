@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Award, FileText, Loader2, Trash2, Upload } from 'lucide-react';
@@ -70,14 +71,14 @@ export default function EmployeeDocuments({ employeeId }: { employeeId: string }
         {CATEGORIES.map((c) => (
           <button key={c.key} onClick={() => setFilter(c.key)}
             className={`p-3 rounded-lg border-2 text-left ${filter === c.key ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-200'}`}>
-            <c.icon className="w-5 h-5 text-gray-600 mb-1" />
+            <c.icon className="w-4 h-4 text-gray-600 mb-1" />
             <div className="font-semibold text-gray-900 text-sm">{c.label}</div>
             <div className="text-xs text-gray-600">{docs[c.key].length} files</div>
           </button>
         ))}
         <button onClick={() => setFilter('all')}
           className={`p-3 rounded-lg border-2 text-left ${filter === 'all' ? 'border-orange-500 ring-2 ring-orange-200' : 'border-gray-200'}`}>
-          <FileText className="w-5 h-5 text-gray-600 mb-1" />
+          <FileText className="w-4 h-4 text-gray-600 mb-1" />
           <div className="font-semibold text-gray-900 text-sm">All documents</div>
           <div className="text-xs text-gray-600">{total} files</div>
         </button>
@@ -86,7 +87,7 @@ export default function EmployeeDocuments({ employeeId }: { employeeId: string }
 
       {shown.map((c) => (
         <div key={c.key} className="border border-gray-200 rounded-lg p-3">
-          <div className="font-bold text-gray-900 mb-2">{c.label}</div>
+          <div className="font-semibold text-gray-900 mb-2">{c.label}</div>
           {!docs[c.key].length && <p className="text-sm text-gray-500">No files yet.</p>}
           <div className="space-y-2">
             {docs[c.key].map((a) => (
@@ -97,9 +98,9 @@ export default function EmployeeDocuments({ employeeId }: { employeeId: string }
                 </div>
                 <div className="flex gap-2">
                   <a href={`${API_URL}/attachments/${a.id}/download`} target="_blank" rel="noreferrer"
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium">View</a>
-                  <button onClick={() => remove(a)} disabled={busy} aria-label={`Delete ${a.fileName}`}
-                    className="px-3 py-2 border border-red-300 text-red-600 rounded-lg text-sm disabled:opacity-50"><Trash2 className="w-4 h-4" /></button>
+                    className={buttonVariants()}>View</a>
+                  <Button variant="ghost" onClick={() => remove(a)} disabled={busy} aria-label={`Delete ${a.fileName}`}
+                    className="text-red-700"><Trash2 /></Button>
                 </div>
               </div>
             ))}
@@ -113,11 +114,11 @@ export default function EmployeeDocuments({ employeeId }: { employeeId: string }
           e.preventDefault();
           upload(Array.from(e.dataTransfer.files ?? []));
         }}
-        className="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center hover:border-blue-400"
+        className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center hover:border-blue-400"
       >
         <div className="flex items-center justify-center gap-2 mb-2">
           <span className="text-sm text-gray-700">Upload to</span>
-          <select className="border rounded px-2 py-1 text-sm" value={uploadTo} onChange={(e) => setUploadTo(e.target.value as Category)}>
+          <select className="h-8 rounded border border-gray-300 px-2 text-sm" value={uploadTo} onChange={(e) => setUploadTo(e.target.value as Category)}>
             {CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
           </select>
         </div>

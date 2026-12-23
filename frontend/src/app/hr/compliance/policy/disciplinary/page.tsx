@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Scale, Search, FileText, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
@@ -163,85 +164,84 @@ export default function Page() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <Scale className="h-6 w-6 text-red-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
           Disciplinary Actions Management
         </h1>
         <p className="text-sm text-gray-600 mt-1">Track and manage disciplinary actions, warnings, and appeals</p>
       </div>
 
       {loading && (
-        <div className="mb-3 text-sm text-gray-500">Loading disciplinary actions…</div>
+        <div className="mb-2 text-sm text-gray-500">Loading disciplinary actions…</div>
       )}
       {error && (
-        <div className="mb-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+        <div className="mb-2 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
           {error} — showing sample data.
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow-sm border border-blue-200 p-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-blue-600 uppercase tracking-wide">Total Actions</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">{stats.total}</p>
+              <p className="text-xs font-semibold text-gray-600">Total Actions</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
             </div>
-            <FileText className="h-10 w-10 text-blue-600 opacity-60" />
+            <FileText className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg shadow-sm border border-orange-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-orange-600 uppercase tracking-wide">Active</p>
-              <p className="text-3xl font-bold text-orange-900 mt-1">{stats.active}</p>
+              <p className="text-xs font-semibold text-gray-600">Active</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.active}</p>
             </div>
-            <Clock className="h-10 w-10 text-orange-600 opacity-60" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg shadow-sm border border-red-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-red-600 uppercase tracking-wide">Suspended</p>
-              <p className="text-3xl font-bold text-red-900 mt-1">{stats.suspended}</p>
+              <p className="text-xs font-semibold text-gray-600">Suspended</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.suspended}</p>
             </div>
-            <AlertTriangle className="h-10 w-10 text-red-600 opacity-60" />
+            <AlertTriangle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg shadow-sm border border-yellow-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-yellow-600 uppercase tracking-wide">Under Appeal</p>
-              <p className="text-3xl font-bold text-yellow-900 mt-1">{stats.appealed}</p>
+              <p className="text-xs font-semibold text-gray-600">Under Appeal</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.appealed}</p>
             </div>
-            <Scale className="h-10 w-10 text-yellow-600 opacity-60" />
+            <Scale className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div className="relative">
             <label className="block text-sm font-medium text-gray-700 mb-1">Search</label>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search employee..."
-                className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Action Type</label>
-            <select value={selectedActionType} onChange={(e) => setSelectedActionType(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500">
+            <select value={selectedActionType} onChange={(e) => setSelectedActionType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Actions</option>
               <option value="verbal_warning">Verbal Warning</option>
               <option value="written_warning">Written Warning</option>
@@ -254,7 +254,7 @@ export default function Page() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Severity</label>
-            <select value={selectedSeverity} onChange={(e) => setSelectedSeverity(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500">
+            <select value={selectedSeverity} onChange={(e) => setSelectedSeverity(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Severity</option>
               <option value="minor">Minor</option>
               <option value="moderate">Moderate</option>
@@ -265,7 +265,7 @@ export default function Page() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500">
+            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Status</option>
               <option value="active">Active</option>
               <option value="served">Served</option>
@@ -279,12 +279,12 @@ export default function Page() {
 
       <div className="space-y-2">
         {filteredActions.map((action) => (
-          <div key={action.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={action.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-lg font-bold text-gray-900">{action.employeeName} ({action.employeeId})</h3>
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full border-2 ${actionTypeColors[action.actionType]}`}>
+                  <h3 className="text-sm font-semibold text-gray-900">{action.employeeName} ({action.employeeId})</h3>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded border-2 ${actionTypeColors[action.actionType]}`}>
                     {(action.actionType ?? '').replace('_', ' ').toUpperCase()}
                   </span>
                   <span className={`px-2 py-1 text-xs font-medium rounded ${statusColors[action.status]}`}>
@@ -301,47 +301,47 @@ export default function Page() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
               <div className="bg-gray-50 rounded-lg p-3">
-                <p className="text-xs text-gray-600 uppercase font-medium mb-1">Incident Date</p>
-                <p className="text-sm font-bold text-gray-900">
+                <p className="text-xs text-gray-600 font-medium mb-1">Incident Date</p>
+                <p className="text-sm font-semibold text-gray-900">
                   {dateText(action.incidentDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
               <div className="bg-gray-50 rounded-lg p-3">
-                <p className="text-xs text-gray-600 uppercase font-medium mb-1">Action Date</p>
-                <p className="text-sm font-bold text-gray-900">
+                <p className="text-xs text-gray-600 font-medium mb-1">Action Date</p>
+                <p className="text-sm font-semibold text-gray-900">
                   {dateText(action.actionDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
               <div className="bg-gray-50 rounded-lg p-3">
-                <p className="text-xs text-gray-600 uppercase font-medium mb-1">Issued By</p>
-                <p className="text-sm font-bold text-gray-900">{action.issuedBy}</p>
+                <p className="text-xs text-gray-600 font-medium mb-1">Issued By</p>
+                <p className="text-sm font-semibold text-gray-900">{action.issuedBy}</p>
               </div>
             </div>
 
             <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-2">
-              <p className="text-xs text-red-600 uppercase font-medium mb-1">Description</p>
+              <p className="text-xs text-red-600 font-medium mb-1">Description</p>
               <p className="text-sm text-red-900 mb-2">{action.description}</p>
-              <p className="text-xs text-red-600 uppercase font-medium mb-1 mt-3">Justification</p>
+              <p className="text-xs text-red-600 font-medium mb-1 mt-3">Justification</p>
               <p className="text-sm text-red-900">{action.justification}</p>
             </div>
 
             {action.suspensionDuration && (
               <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 mb-2">
-                <p className="text-xs text-orange-600 uppercase font-medium mb-2">Suspension Details</p>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <p className="text-xs text-orange-600 font-medium mb-2">Suspension Details</p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                   <div>
                     <p className="text-xs text-orange-600 font-medium">Duration</p>
-                    <p className="text-sm text-orange-900 font-bold">{action.suspensionDuration}</p>
+                    <p className="text-sm text-orange-900 font-semibold">{action.suspensionDuration}</p>
                   </div>
                   <div>
                     <p className="text-xs text-orange-600 font-medium">Period</p>
-                    <p className="text-sm text-orange-900 font-bold">
+                    <p className="text-sm text-orange-900 font-semibold">
                       {action.suspensionStartDate && dateText(action.suspensionStartDate, 'en-IN', { day: 'numeric', month: 'short' })} - {action.suspensionEndDate && dateText(action.suspensionEndDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                   <div>
                     <p className="text-xs text-orange-600 font-medium">Type</p>
-                    <p className="text-sm text-orange-900 font-bold">{action.isPaid ? 'Paid Suspension' : 'Unpaid Suspension'}</p>
+                    <p className="text-sm text-orange-900 font-semibold">{action.isPaid ? 'Paid Suspension' : 'Unpaid Suspension'}</p>
                   </div>
                 </div>
               </div>
@@ -349,14 +349,14 @@ export default function Page() {
 
             {action.witnessList && (action.witnessList ?? []).length > 0 && (
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2">
-                <p className="text-xs text-blue-600 uppercase font-medium mb-1">Witnesses</p>
+                <p className="text-xs text-blue-600 font-medium mb-1">Witnesses</p>
                 <p className="text-sm text-blue-900">{(action.witnessList ?? []).join(', ')}</p>
               </div>
             )}
 
             {action.employeeStatement && (
               <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 mb-2">
-                <p className="text-xs text-purple-600 uppercase font-medium mb-1">Employee Statement</p>
+                <p className="text-xs text-purple-600 font-medium mb-1">Employee Statement</p>
                 <p className="text-sm text-purple-900">{action.employeeStatement}</p>
               </div>
             )}
@@ -364,15 +364,15 @@ export default function Page() {
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 mb-2">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-gray-600 uppercase font-medium mb-1">Appeal Status</p>
+                  <p className="text-xs text-gray-600 font-medium mb-1">Appeal Status</p>
                   <span className={`px-2 py-1 text-xs font-medium rounded ${appealStatusColors[action.appealStatus]}`}>
                     {(action.appealStatus ?? '').replace('_', ' ').toUpperCase()}
                   </span>
                 </div>
                 {action.appealDeadline && action.appealStatus === 'not_filed' && (
                   <div className="text-right">
-                    <p className="text-xs text-gray-600 uppercase font-medium mb-1">Appeal Deadline</p>
-                    <p className="text-sm text-gray-900 font-bold">
+                    <p className="text-xs text-gray-600 font-medium mb-1">Appeal Deadline</p>
+                    <p className="text-sm text-gray-900 font-semibold">
                       {dateText(action.appealDeadline, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
@@ -380,7 +380,7 @@ export default function Page() {
               </div>
               {action.appealFiledDate && (
                 <div className="mt-3 pt-3 border-t border-gray-200">
-                  <p className="text-xs text-gray-600 uppercase font-medium mb-1">Appeal Filed</p>
+                  <p className="text-xs text-gray-600 font-medium mb-1">Appeal Filed</p>
                   <p className="text-sm text-gray-900">
                     {dateText(action.appealFiledDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
@@ -388,7 +388,7 @@ export default function Page() {
               )}
               {action.appealOutcome && (
                 <div className="mt-3 pt-3 border-t border-gray-200">
-                  <p className="text-xs text-gray-600 uppercase font-medium mb-1">Appeal Outcome</p>
+                  <p className="text-xs text-gray-600 font-medium mb-1">Appeal Outcome</p>
                   <p className="text-sm text-gray-900">{action.appealOutcome}</p>
                 </div>
               )}
@@ -396,8 +396,8 @@ export default function Page() {
 
             {action.effectiveUntil && action.status === 'active' && (
               <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-2">
-                <p className="text-xs text-yellow-600 uppercase font-medium mb-1">Effective Until</p>
-                <p className="text-sm text-yellow-900 font-bold">
+                <p className="text-xs text-yellow-600 font-medium mb-1">Effective Until</p>
+                <p className="text-sm text-yellow-900 font-semibold">
                   {dateText(action.effectiveUntil, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
@@ -405,30 +405,29 @@ export default function Page() {
 
             {action.remarks && (
               <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-2">
-                <p className="text-xs text-yellow-600 uppercase font-medium mb-1">Remarks</p>
+                <p className="text-xs text-yellow-600 font-medium mb-1">Remarks</p>
                 <p className="text-sm text-yellow-900">{action.remarks}</p>
               </div>
             )}
 
             <div className="flex gap-2">
-              <button onClick={() => setDetailAction(action)} className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm font-medium flex items-center gap-2">
-                <FileText className="h-4 w-4" />
+              <Button variant="destructive" onClick={() => setDetailAction(action)}>
+                <FileText />
                 View Full Record
-              </button>
+              </Button>
               {action.evidenceDocuments && (action.evidenceDocuments ?? []).length > 0 && (
-                <button onClick={() => setEvidenceAction(action)} className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm font-medium flex items-center gap-2">
-                  <FileText className="h-4 w-4" />
+                <Button variant="outline" onClick={() => setEvidenceAction(action)}>
+                  <FileText />
                   View Evidence ({(action.evidenceDocuments ?? []).length})
-                </button>
+                </Button>
               )}
               {action.appealStatus === 'not_filed' && action.status === 'active' && (
-                <button
+                <Button
                   onClick={() => handleFileAppeal(action.id)}
                   disabled={updatingId === action.id}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium disabled:opacity-50"
                 >
                   {updatingId === action.id ? 'Filing...' : 'File Appeal'}
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -436,13 +435,13 @@ export default function Page() {
       </div>
 
       {detailAction && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-lg font-bold text-gray-900">Disciplinary Record — {detailAction.employeeName}</h2>
-              <button onClick={() => setDetailAction(null)} className="text-gray-500 hover:text-gray-700 text-xl font-bold">&times;</button>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto p-3">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-base font-semibold text-gray-900">Disciplinary Record — {detailAction.employeeName}</h2>
+              <button onClick={() => setDetailAction(null)} className="text-gray-500 hover:text-gray-700 text-xl font-semibold">&times;</button>
             </div>
-            <div className="grid grid-cols-2 gap-3 text-sm mb-3">
+            <div className="grid grid-cols-2 gap-2 text-sm mb-2">
               <div><span className="text-gray-500">Employee ID:</span> <span className="font-medium text-gray-900">{detailAction.employeeId}</span></div>
               <div><span className="text-gray-500">Department:</span> <span className="font-medium text-gray-900">{detailAction.department}</span></div>
               <div><span className="text-gray-500">Designation:</span> <span className="font-medium text-gray-900">{detailAction.designation}</span></div>
@@ -456,45 +455,45 @@ export default function Page() {
               <div><span className="text-gray-500">Appeal Status:</span> <span className="font-medium text-gray-900">{(detailAction.appealStatus ?? '').replace(/_/g, ' ')}</span></div>
               {detailAction.effectiveUntil && <div><span className="text-gray-500">Effective Until:</span> <span className="font-medium text-gray-900">{detailAction.effectiveUntil}</span></div>}
             </div>
-            <div className="bg-red-50 rounded-lg p-3 border border-red-200 mb-3">
-              <p className="text-xs text-red-600 uppercase font-medium mb-1">Description</p>
+            <div className="bg-red-50 rounded-lg p-3 border border-red-200 mb-2">
+              <p className="text-xs text-red-600 font-medium mb-1">Description</p>
               <p className="text-sm text-red-900">{detailAction.description}</p>
             </div>
-            <div className="bg-gray-50 rounded-lg p-3 border border-gray-200 mb-3">
-              <p className="text-xs text-gray-500 uppercase font-medium mb-1">Justification</p>
+            <div className="bg-gray-50 rounded-lg p-3 border border-gray-200 mb-2">
+              <p className="text-xs text-gray-500 font-medium mb-1">Justification</p>
               <p className="text-sm text-gray-900">{detailAction.justification}</p>
             </div>
             {detailAction.witnessList && (detailAction.witnessList ?? []).length > 0 && (
-              <div className="bg-blue-50 rounded-lg p-3 border border-blue-200 mb-3">
-                <p className="text-xs text-blue-600 uppercase font-medium mb-1">Witnesses</p>
+              <div className="bg-blue-50 rounded-lg p-3 border border-blue-200 mb-2">
+                <p className="text-xs text-blue-600 font-medium mb-1">Witnesses</p>
                 <p className="text-sm text-blue-900">{(detailAction.witnessList ?? []).join(', ')}</p>
               </div>
             )}
             {detailAction.employeeStatement && (
-              <div className="bg-purple-50 rounded-lg p-3 border border-purple-200 mb-3">
-                <p className="text-xs text-purple-600 uppercase font-medium mb-1">Employee Statement</p>
+              <div className="bg-purple-50 rounded-lg p-3 border border-purple-200 mb-2">
+                <p className="text-xs text-purple-600 font-medium mb-1">Employee Statement</p>
                 <p className="text-sm text-purple-900">{detailAction.employeeStatement}</p>
               </div>
             )}
             {detailAction.remarks && (
-              <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200 mb-3">
-                <p className="text-xs text-yellow-600 uppercase font-medium mb-1">Remarks</p>
+              <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200 mb-2">
+                <p className="text-xs text-yellow-600 font-medium mb-1">Remarks</p>
                 <p className="text-sm text-yellow-900">{detailAction.remarks}</p>
               </div>
             )}
-            <div className="flex justify-end mt-4">
-              <button onClick={() => setDetailAction(null)} className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm font-medium">Close</button>
+            <div className="flex justify-end mt-3">
+              <Button variant="outline" onClick={() => setDetailAction(null)}>Close</Button>
             </div>
           </div>
         </div>
       )}
 
       {evidenceAction && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-lg w-full max-w-lg max-h-[90vh] overflow-y-auto p-5">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-lg font-bold text-gray-900">Evidence Documents — {evidenceAction.employeeName}</h2>
-              <button onClick={() => setEvidenceAction(null)} className="text-gray-500 hover:text-gray-700 text-xl font-bold">&times;</button>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto p-3">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-base font-semibold text-gray-900">Evidence Documents — {evidenceAction.employeeName}</h2>
+              <button onClick={() => setEvidenceAction(null)} className="text-gray-500 hover:text-gray-700 text-xl font-semibold">&times;</button>
             </div>
             <ul className="space-y-2">
               {evidenceAction.evidenceDocuments?.map((doc, i) => (
@@ -504,8 +503,8 @@ export default function Page() {
                 </li>
               ))}
             </ul>
-            <div className="flex justify-end mt-4">
-              <button onClick={() => setEvidenceAction(null)} className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm font-medium">Close</button>
+            <div className="flex justify-end mt-3">
+              <Button variant="outline" onClick={() => setEvidenceAction(null)}>Close</Button>
             </div>
           </div>
         </div>

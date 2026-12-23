@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { LogIn, LogOut, Shield, AlertTriangle, CheckCircle2, XCircle, Globe, MapPin, Monitor, Smartphone, Calendar, Filter, Download, Eye, Search, CheckCircle, AlertCircle } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -166,101 +168,98 @@ const LoginAuditLogsPage = () => {
   };
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-violet-50 to-purple-50">
+    <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
       {/* Toast Notification */}
       {toast && (
-        <div className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg ${
+        <div className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-3 py-2 rounded-lg shadow-xl ${
           toast.type === 'success' ? 'bg-green-50 text-green-800 border border-green-200' :
           toast.type === 'error' ? 'bg-red-50 text-red-800 border border-red-200' :
           'bg-blue-50 text-blue-800 border border-blue-200'
         }`}>
-          {toast.type === 'success' && <CheckCircle className="w-5 h-5" />}
-          {toast.type === 'error' && <XCircle className="w-5 h-5" />}
-          {toast.type === 'info' && <AlertCircle className="w-5 h-5" />}
+          {toast.type === 'success' && <CheckCircle className="w-4 h-4" />}
+          {toast.type === 'error' && <XCircle className="w-4 h-4" />}
+          {toast.type === 'info' && <AlertCircle className="w-4 h-4" />}
           <span className="font-medium">{toast.message}</span>
         </div>
       )}
 
       {/* Header Section */}
-      <div className="flex-none p-3 pb-4 space-y-2">
+      <div className="flex-none p-3 pb-3 space-y-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-violet-100 rounded-lg">
-              <LogIn className="w-6 h-6 text-violet-600" />
-            </div>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Login Audit Logs</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Login Audit Logs</h1>
               <p className="text-gray-600">Track and monitor all user login activities</p>
             </div>
           </div>
-          <button
+          <Button
+            variant="outline"
             onClick={handleExport}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-violet-300 text-violet-700 rounded-lg hover:bg-violet-50 transition-colors"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             Export Logs
-          </button>
+          </Button>
         </div>
 
       {/* Statistics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-2">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Total Events</span>
             <Shield className="w-4 h-4 text-blue-600" />
           </div>
-          <div className="text-2xl font-bold text-gray-900">{stats.totalLogins}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.totalLogins}</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Successful</span>
             <CheckCircle2 className="w-4 h-4 text-green-600" />
           </div>
-          <div className="text-2xl font-bold text-green-600">{stats.successfulLogins}</div>
+          <div className="text-xl font-semibold text-green-600">{stats.successfulLogins}</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Failed</span>
             <XCircle className="w-4 h-4 text-red-600" />
           </div>
-          <div className="text-2xl font-bold text-red-600">{stats.failedLogins}</div>
+          <div className="text-xl font-semibold text-red-600">{stats.failedLogins}</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Unique Users</span>
             <Globe className="w-4 h-4 text-purple-600" />
           </div>
-          <div className="text-2xl font-bold text-purple-600">{stats.uniqueUsers}</div>
+          <div className="text-xl font-semibold text-purple-600">{stats.uniqueUsers}</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Suspicious</span>
             <AlertTriangle className="w-4 h-4 text-orange-600" />
           </div>
-          <div className="text-2xl font-bold text-orange-600">{stats.suspiciousAttempts}</div>
+          <div className="text-xl font-semibold text-orange-600">{stats.suspiciousAttempts}</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">MFA Used</span>
             <Shield className="w-4 h-4 text-green-600" />
           </div>
-          <div className="text-2xl font-bold text-green-600">{stats.mfaLogins}</div>
+          <div className="text-xl font-semibold text-green-600">{stats.mfaLogins}</div>
         </div>
       </div>
     </div>
 
       {/* Scrollable Content Area */}
-      <div className="flex-1 overflow-hidden px-6">
+      <div className="flex-1 overflow-hidden px-3">
         <div className="h-full flex flex-col bg-white rounded-lg border border-gray-200">
       {/* Filters */}
       <div className="flex-none p-3 border-b border-gray-200">
         <div className="flex items-center gap-3 mb-2">
-          <Filter className="w-5 h-5 text-violet-600" />
+          <Filter className="w-4 h-4 text-violet-600" />
           <h3 className="font-semibold text-gray-900">Filters</h3>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -272,14 +271,14 @@ const LoginAuditLogsPage = () => {
                 placeholder="Search by user, email, or IP..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
           <select
             value={dateRange}
             onChange={(e) => setDateRange(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="today">Today</option>
             <option value="yesterday">Yesterday</option>
@@ -290,7 +289,7 @@ const LoginAuditLogsPage = () => {
           <select
             value={filterAction}
             onChange={(e) => setFilterAction(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Actions</option>
             <option value="login">Login</option>
@@ -301,7 +300,7 @@ const LoginAuditLogsPage = () => {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="success">Success</option>
@@ -312,7 +311,7 @@ const LoginAuditLogsPage = () => {
           <select
             value={filterDevice}
             onChange={(e) => setFilterDevice(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Devices</option>
             <option value="desktop">Desktop</option>
@@ -325,62 +324,62 @@ const LoginAuditLogsPage = () => {
 
       {/* Audit Logs Table */}
       <div className="flex-1 overflow-auto">
-        <table className="w-full">
-          <thead className="sticky top-0 bg-gray-50 z-10">
-              <tr className="border-b border-gray-200 bg-gray-50">
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Timestamp</th>
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">User</th>
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Action</th>
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Status</th>
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">IP Address</th>
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Location</th>
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Device</th>
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">MFA</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-900">Actions</th>
+        <DataGrid search={false} emptyText={null}>
+          <thead className="sticky top-0 z-10">
+              <tr className="bg-gray-50">
+                <th>Timestamp</th>
+                <th>User</th>
+                <th>Action</th>
+                <th>Status</th>
+                <th>IP Address</th>
+                <th>Location</th>
+                <th>Device</th>
+                <th>MFA</th>
+                <th className="text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
               {filteredLogs.map((log) => (
-                <tr key={log.id} className="border-b border-gray-100 hover:bg-gray-50">
-                  <td className="py-3 px-4">
-                    <div className="flex items-center gap-2 text-sm text-gray-900">
+                <tr key={log.id}>
+                  <td>
+                    <div className="flex items-center gap-2 text-gray-900">
                       <Calendar className="w-4 h-4 text-gray-400" />
                       {log.timestamp}
                     </div>
                   </td>
-                  <td className="py-3 px-4">
+                  <td>
                     <div>
                       <div className="font-medium text-gray-900">{log.userName}</div>
                       {log.email !== '-' && (
-                        <div className="text-sm text-gray-500">{log.email}</div>
+                        <div className="text-gray-500">{log.email}</div>
                       )}
                       {log.department !== '-' && (
                         <div className="text-xs text-gray-400">{log.department} - {log.role}</div>
                       )}
                     </div>
                   </td>
-                  <td className="py-3 px-4">
+                  <td>
                     <div className="flex items-center gap-2">
                       {getActionIcon(log.action)}
-                      <span className="text-sm text-gray-700">{log.action}</span>
+                      <span className="text-gray-700">{log.action}</span>
                     </div>
                   </td>
-                  <td className="py-3 px-4">
-                    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(log.status)}`}>
+                  <td>
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(log.status)}`}>
                       {log.status}
                     </span>
                   </td>
-                  <td className="py-3 px-4">
-                    <code className="text-sm bg-gray-100 px-2 py-1 rounded">{log.ipAddress}</code>
+                  <td>
+                    <code className="bg-gray-100 px-2 py-1 rounded">{log.ipAddress}</code>
                   </td>
-                  <td className="py-3 px-4">
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
+                  <td>
+                    <div className="flex items-center gap-2 text-gray-600">
                       <MapPin className="w-4 h-4" />
                       {log.location}
                     </div>
                   </td>
-                  <td className="py-3 px-4">
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
+                  <td>
+                    <div className="flex items-center gap-2 text-gray-600">
                       {getDeviceIcon(log.device)}
                       <div>
                         <div>{log.device}</div>
@@ -390,14 +389,14 @@ const LoginAuditLogsPage = () => {
                       </div>
                     </div>
                   </td>
-                  <td className="py-3 px-4">
+                  <td>
                     {log.mfaUsed ? (
-                      <CheckCircle2 className="w-5 h-5 text-green-600" />
+                      <CheckCircle2 className="w-4 h-4 text-green-600" />
                     ) : (
-                      <XCircle className="w-5 h-5 text-gray-400" />
+                      <XCircle className="w-4 h-4 text-gray-400" />
                     )}
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <button
                       onClick={() => handleViewDetails(log)}
                       className="text-violet-600 hover:text-violet-700 p-1"
@@ -408,12 +407,12 @@ const LoginAuditLogsPage = () => {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {filteredLogs.length === 0 && (
-          <div className="text-center py-12">
-            <LogIn className="w-12 h-12 text-gray-400 mb-3" />
+          <div className="text-center py-6">
+            <LogIn className="w-5 h-5 text-gray-400 mb-3" />
             <p className="text-gray-600">No login logs found matching your criteria</p>
           </div>
         )}
@@ -422,21 +421,21 @@ const LoginAuditLogsPage = () => {
 
       {/* Details Modal */}
       {selectedLog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl shadow-xl max-w-3xl w-full max-h-[90vh] overflow-auto">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-auto">
             <div className="flex items-center justify-between p-3 border-b border-gray-200">
-              <h3 className="text-xl font-bold text-gray-900">Login Event Details</h3>
-              <button
+              <h3 className="text-sm font-semibold text-gray-900">Login Event Details</h3>
+              <Button
+                variant="outline"
                 onClick={handleCloseDetails}
-                className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
               >
-                <XCircle className="w-6 h-6 text-gray-600" />
+                <XCircle />
                 <span className="text-gray-700">Close</span>
-              </button>
+              </Button>
             </div>
 
-            <div className="p-6">
-              <div className="grid grid-cols-2 gap-3">
+            <div className="p-3">
+              <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-sm font-medium text-gray-600 mb-1">User Information</label>
                   <div className="bg-gray-50 rounded-lg p-3">
@@ -453,7 +452,7 @@ const LoginAuditLogsPage = () => {
                       {getActionIcon(selectedLog.action)}
                       <span className="font-medium text-gray-900">{selectedLog.action}</span>
                     </div>
-                    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(selectedLog.status)}`}>
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(selectedLog.status)}`}>
                       {selectedLog.status}
                     </span>
                   </div>
@@ -524,7 +523,7 @@ const LoginAuditLogsPage = () => {
                     <label className="block text-sm font-medium text-gray-600 mb-1">Failure Reason</label>
                     <div className="bg-red-50 border border-red-200 rounded-lg p-3">
                       <div className="flex items-start gap-2">
-                        <AlertTriangle className="w-5 h-5 text-red-600 mt-0.5" />
+                        <AlertTriangle className="w-4 h-4 text-red-600 mt-0.5" />
                         <span className="text-sm text-red-800">{selectedLog.failureReason}</span>
                       </div>
                     </div>
@@ -534,12 +533,12 @@ const LoginAuditLogsPage = () => {
             </div>
 
             <div className="flex justify-end gap-3 p-3 border-t border-gray-200">
-              <button
+              <Button
+                variant="outline"
                 onClick={handleCloseDetails}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
@@ -194,7 +195,7 @@ export default function ContractEmployeesPage() {
       label: 'Contract Type',
       sortable: true,
       render: (v: string) => (
-        <span className={`px-2 py-1 rounded-full text-xs font-medium ${getContractTypeBadge(v)}`}>
+        <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getContractTypeBadge(v)}`}>
           {v.replace('_', ' ').toUpperCase()}
         </span>
       )
@@ -283,95 +284,94 @@ export default function ContractEmployeesPage() {
   ];
 
   return (
-    <div className="p-6">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <FileText className="h-8 w-8 text-purple-600" />
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Contract Employees
         </h1>
         <p className="text-gray-600 mt-2">Manage contract workers and temporary staff</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
           Loading contract employees…
         </div>
       )}
       {loadError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
         <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Contracts</p>
-              <p className="text-2xl font-bold text-purple-600">{stats.total}</p>
+              <p className="text-xl font-semibold text-purple-600">{stats.total}</p>
             </div>
-            <FileText className="w-8 h-8 text-purple-400" />
+            <FileText className="w-5 h-5 text-purple-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-green-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Active</p>
-              <p className="text-2xl font-bold text-green-600">{stats.active}</p>
+              <p className="text-xl font-semibold text-green-600">{stats.active}</p>
             </div>
-            <CheckCircle className="w-8 h-8 text-green-400" />
+            <CheckCircle className="w-5 h-5 text-green-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-orange-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Expiring Soon</p>
-              <p className="text-2xl font-bold text-orange-600">{stats.expiringSoon}</p>
+              <p className="text-xl font-semibold text-orange-600">{stats.expiringSoon}</p>
             </div>
-            <AlertCircle className="w-8 h-8 text-orange-400" />
+            <AlertCircle className="w-5 h-5 text-orange-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-red-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Expired</p>
-              <p className="text-2xl font-bold text-red-600">{stats.expired}</p>
+              <p className="text-xl font-semibold text-red-600">{stats.expired}</p>
             </div>
-            <Clock className="w-8 h-8 text-red-400" />
+            <Clock className="w-5 h-5 text-red-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Value</p>
-              <p className="text-xl font-bold text-blue-600">₹{((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</p>
+              <p className="text-xl font-semibold text-blue-600">₹{((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</p>
             </div>
-            <Building2 className="w-8 h-8 text-blue-400" />
+            <Building2 className="w-5 h-5 text-blue-400" />
           </div>
         </div>
       </div>
 
       {/* Action Bar */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold text-gray-700">Contract Employees List</h2>
+            <h2 className="text-base font-semibold text-gray-700">Contract Employees List</h2>
             <span className="text-sm text-gray-500">({filteredData.length} employees)</span>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={() => exportToCsv('contract-employees', filteredData as unknown as Record<string, unknown>[])} className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
-              <Download className="h-4 w-4" />
+            <Button variant="outline" onClick={() => exportToCsv('contract-employees', filteredData as unknown as Record<string, unknown>[])}>
+              <Download />
               Export
-            </button>
-            <button onClick={() => { setSelectedStatus('expiring_soon'); setShowFilters(true); }} className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700">
-              <RefreshCw className="h-4 w-4" />
+            </Button>
+            <Button onClick={() => { setSelectedStatus('expiring_soon'); setShowFilters(true); }}>
+              <RefreshCw />
               Renewal Queue
-            </button>
-            <Link href="/hr/employees/add" className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
-              <FileText className="h-4 w-4" />
+            </Button>
+            <Link href="/hr/employees/add" className={buttonVariants()}>
+              <FileText />
               New Contract
             </Link>
           </div>
@@ -379,16 +379,16 @@ export default function ContractEmployeesPage() {
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
             <input
               type="text"
               placeholder="Search by name, code, or vendor..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <button
@@ -397,7 +397,7 @@ export default function ContractEmployeesPage() {
               showFilters ? 'bg-purple-50 border-purple-300 text-purple-700' : 'border-gray-300 text-gray-700 hover:bg-gray-50'
             }`}
           >
-            <Filter className="w-5 h-5" />
+            <Filter className="w-4 h-4" />
             Filters
             {activeFilterCount > 0 && (
               <span className="bg-purple-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
@@ -408,13 +408,13 @@ export default function ContractEmployeesPage() {
         </div>
 
         {showFilters && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-4 pt-4 border-t">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3 pt-3 border-t">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
               <select
                 value={selectedDepartment}
                 onChange={(e) => setSelectedDepartment(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {departments.map(dept => (
                   <option key={dept} value={dept}>{dept === 'all' ? 'All Departments' : dept}</option>
@@ -426,7 +426,7 @@ export default function ContractEmployeesPage() {
               <select
                 value={selectedContractType}
                 onChange={(e) => setSelectedContractType(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {contractTypes.map(type => (
                   <option key={type} value={type}>{type === 'all' ? 'All Types' : type.replace('_', ' ').toUpperCase()}</option>
@@ -438,7 +438,7 @@ export default function ContractEmployeesPage() {
               <select
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="active">Active</option>
@@ -454,18 +454,18 @@ export default function ContractEmployeesPage() {
 
       {/* Expiring Soon Alert */}
       {stats.expiringSoon > 0 && (
-        <div className="bg-orange-50 border-l-4 border-orange-500 rounded-lg p-3 mb-3">
+        <div className="bg-orange-50 border-l-4 border-orange-500 rounded-lg p-3 mb-2">
           <div className="flex items-center gap-3">
-            <AlertCircle className="w-6 h-6 text-orange-600" />
+            <AlertCircle className="w-4 h-4 text-orange-600" />
             <div>
               <h3 className="font-semibold text-orange-900">Contracts Expiring Soon</h3>
               <p className="text-sm text-orange-700">
                 {stats.expiringSoon} contract{stats.expiringSoon > 1 ? 's are' : ' is'} expiring within 60 days. Review and initiate renewal process if needed.
               </p>
             </div>
-            <button onClick={() => { setSelectedStatus('expiring_soon'); setShowFilters(true); }} className="ml-auto px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 text-sm">
+            <Button onClick={() => { setSelectedStatus('expiring_soon'); setShowFilters(true); }} className="ml-auto">
               Review Now
-            </button>
+            </Button>
           </div>
         </div>
       )}

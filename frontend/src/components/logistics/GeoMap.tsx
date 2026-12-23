@@ -115,7 +115,7 @@ export default function GeoMap({ path = [], markers = [], geofence, height = 380
           );
         })}
       </svg>
-      <div className="flex justify-between border-t border-gray-200 bg-white px-3 py-1 text-[11px] text-gray-500">
+      <div className="flex justify-between border-t border-gray-200 bg-white px-3 py-1 text-xs text-gray-500">
         <span>
           {minLat.toFixed(3)}..{maxLat.toFixed(3)} N, {minLng.toFixed(3)}..{maxLng.toFixed(3)} E
         </span>

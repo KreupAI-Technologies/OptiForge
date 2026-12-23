@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText, dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -101,29 +103,29 @@ export default function DatabaseCleanupPage() {
   const duplicateRecords = reviewTasks.reduce((n, t) => n + Number(t.recordCount), 0);
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2 w-full max-w-full space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex items-center gap-2">
-        <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back">
-          <ArrowLeft className="w-5 h-5 text-gray-600" />
-        </button>
+        <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Back">
+          <ArrowLeft />
+        </Button>
         <div className="flex-1">
-          <h1 className="text-2xl font-bold text-gray-900">Database Cleanup</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Database Cleanup</h1>
           <p className="text-sm text-gray-500 mt-1">
             Counts are measured now for your company. Purges delete only rows that are safe to drop; duplicate checks
             only list records for you to review.
           </p>
         </div>
-        <button onClick={load} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Refresh">
+        <Button variant="ghost" size="icon" onClick={load} aria-label="Refresh">
           <RefreshCw className={`w-5 h-5 text-gray-600 ${loading ? 'animate-spin' : ''}`} />
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="destructive"
           onClick={() => setConfirming(true)}
           disabled={selected.length === 0}
-          className="px-5 py-2.5 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium flex items-center gap-2 disabled:bg-gray-300 disabled:cursor-not-allowed"
         >
-          <Play className="w-4 h-4" />
+          <Play />
           Run cleanup {selected.length > 0 && `(${selected.length})`}
-        </button>
+        </Button>
       </div>
 
       {error && (
@@ -140,16 +142,16 @@ export default function DatabaseCleanupPage() {
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-        <Stat icon={<Trash2 className="w-6 h-6 text-purple-600" />} label="Rows that can be purged" value={purgeRows.toLocaleString()} />
-        <Stat icon={<Copy className="w-6 h-6 text-orange-600" />} label="Records in duplicate groups" value={duplicateRecords.toLocaleString()} />
+        <Stat icon={<Trash2 className="w-4 h-4 text-purple-600" />} label="Rows that can be purged" value={purgeRows.toLocaleString()} />
+        <Stat icon={<Copy className="w-4 h-4 text-orange-600" />} label="Records in duplicate groups" value={duplicateRecords.toLocaleString()} />
         <Stat
-          icon={<Database className="w-6 h-6 text-blue-600" />}
+          icon={<Database className="w-4 h-4 text-blue-600" />}
           label="Last cleanup"
           value={history[0]?.completedAt ? dateText(history[0].completedAt) : 'Never'}
         />
       </div>
 
-      <section className="bg-white rounded-xl border border-gray-200 p-3">
+      <section className="bg-white rounded-lg border border-gray-200 p-3">
         <h2 className="font-semibold text-gray-900 mb-2">Purges</h2>
         {loading && !tasks.length ? (
           <p className="text-sm text-gray-500">Measuring…</p>
@@ -172,7 +174,7 @@ export default function DatabaseCleanupPage() {
                       <span className={`px-2 py-0.5 text-xs rounded ${impactStyle[task.impact] ?? impactStyle.low}`}>{task.impact} impact</span>
                     </div>
                     <p className="text-sm text-gray-600 mt-1">{task.description}</p>
-                    <div className="flex flex-wrap gap-4 text-xs text-gray-600 mt-2">
+                    <div className="flex flex-wrap gap-3 text-xs text-gray-600 mt-2">
                       <span>
                         Rows now: <strong>{Number(task.recordCount).toLocaleString()}</strong>
                       </span>
@@ -200,7 +202,7 @@ export default function DatabaseCleanupPage() {
         )}
       </section>
 
-      <section className="bg-white rounded-xl border border-gray-200 p-3">
+      <section className="bg-white rounded-lg border border-gray-200 p-3">
         <h2 className="font-semibold text-gray-900 mb-2">Duplicate checks</h2>
         <div className="space-y-2">
           {reviewTasks.map((task) => (
@@ -212,50 +214,51 @@ export default function DatabaseCleanupPage() {
                   Records involved: <strong>{Number(task.recordCount).toLocaleString()}</strong>
                 </p>
               </div>
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => openReport(task)}
                 disabled={Number(task.recordCount) === 0}
-                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
               >
                 Review
-              </button>
+              </Button>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="bg-white rounded-xl border border-gray-200 p-3">
+      <section className="bg-white rounded-lg border border-gray-200 p-3">
         <h2 className="font-semibold text-gray-900 mb-2">Cleanup history</h2>
         {history.length === 0 ? (
           <p className="text-sm text-gray-500">No cleanups run yet.</p>
         ) : (
-          <table className="min-w-full text-sm">
+          <DataGrid emptyText={null}>
             <thead>
-              <tr className="text-left text-xs text-gray-500">
-                <th className="py-1">Task</th>
-                <th className="py-1">Result</th>
-                <th className="py-1">Finished</th>
+              <tr className="text-gray-500">
+                <th>Task</th>
+                <th>Result</th>
+                <th>Finished</th>
               </tr>
             </thead>
             <tbody>
               {history.map((h) => (
-                <tr key={h.id} className="border-t border-gray-100">
-                  <td className="py-1">{h.name}</td>
-                  <td className="py-1">{h.size ?? ''}</td>
-                  <td className="py-1">{h.completedAt ? dateTimeText(h.completedAt) : ''}</td>
+                <tr key={h.id} className="border-t">
+                  <td>{h.name}</td>
+                  <td>{h.size ?? ''}</td>
+                  <td>{h.completedAt ? dateTimeText(h.completedAt) : ''}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         )}
       </section>
 
       {confirming && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl max-w-md w-full p-5">
-            <div className="flex items-center gap-2 mb-3">
-              <AlertTriangle className="w-6 h-6 text-red-600" />
-              <h2 className="text-lg font-semibold">Delete {selectedRows.toLocaleString()} rows?</h2>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-md w-full p-3">
+            <div className="flex items-center gap-2 mb-2">
+              <AlertTriangle className="w-4 h-4 text-red-600" />
+              <h2 className="text-base font-semibold">Delete {selectedRows.toLocaleString()} rows?</h2>
             </div>
             <ul className="text-sm text-gray-700 list-disc pl-5 mb-3">
               {selectedTasks.map((t) => (
@@ -264,31 +267,32 @@ export default function DatabaseCleanupPage() {
                 </li>
               ))}
             </ul>
-            <p className="text-sm text-gray-600 mb-4">This cannot be undone. Take a company export first if you may need these rows.</p>
+            <p className="text-sm text-gray-600 mb-2">This cannot be undone. Take a company export first if you may need these rows.</p>
             <div className="flex gap-2">
-              <button
+              <Button
+                variant="destructive"
                 onClick={runSelected}
                 disabled={running}
-                className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
+                className="flex-1"
               >
                 {running ? 'Deleting…' : 'Delete'}
-              </button>
-              <button onClick={() => setConfirming(false)} disabled={running} className="flex-1 px-4 py-2 border border-gray-300 rounded-lg">
+              </Button>
+              <Button variant="outline" onClick={() => setConfirming(false)} disabled={running} className="flex-1">
                 Cancel
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       )}
 
       {report && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl max-w-2xl w-full p-5 max-h-[85vh] flex flex-col">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-lg font-semibold">{report.task.name}</h2>
-              <button onClick={() => setReport(null)} className="p-1 hover:bg-gray-100 rounded" aria-label="Close">
-                <XCircle className="w-5 h-5 text-gray-500" />
-              </button>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-2xl w-full p-3 max-h-[85vh] flex flex-col">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-base font-semibold">{report.task.name}</h2>
+              <Button variant="ghost" size="icon" onClick={() => setReport(null)} aria-label="Close">
+                <XCircle />
+              </Button>
             </div>
             <div className="overflow-y-auto space-y-2">
               {(report.groups ?? []).length === 0 && <p className="text-sm text-gray-500">No duplicates now.</p>}
@@ -316,11 +320,11 @@ export default function DatabaseCleanupPage() {
 
 function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-3 flex items-center gap-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3 flex items-center gap-3">
       <div className="p-3 bg-gray-50 rounded-lg">{icon}</div>
       <div>
         <p className="text-sm text-gray-600">{label}</p>
-        <p className="text-2xl font-bold text-gray-900">{value}</p>
+        <p className="text-xl font-semibold text-gray-900">{value}</p>
       </div>
     </div>
   );

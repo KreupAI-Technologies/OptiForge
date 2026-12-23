@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText, dateTimeText, timeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { crmService } from '@/services/crm.service';
@@ -186,17 +187,16 @@ export default function EmailsPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
-      {error && (<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>)}
-      <div className="flex items-center justify-end gap-3 mb-3">
+    <div className="p-3">
+      {error && (<div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>)}
+      <div className="flex items-center justify-end gap-3 mb-2">
         {loading && <span className="text-sm text-gray-500">Loading…</span>}
-        <button
+        <Button
           onClick={() => setDialog({ mode: 'create' })}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
         >
-          <Plus className="w-4 h-4" />
+          <Plus />
           New Email
-        </button>
+        </Button>
       </div>
       {dialog && (
         <ActivityRecordDialog
@@ -207,62 +207,62 @@ export default function EmailsPage() {
           onSave={saveRecord}
         />
       )}
-      <div className="mb-8">
+      <div className="mb-3">
         {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-7 gap-3 mb-8">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
+        <div className="grid grid-cols-1 md:grid-cols-7 gap-2 mb-2">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <Mail className="w-8 h-8 opacity-80" />
+              <Mail className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.total}</div>
+            <div className="text-xl font-semibold mb-1">{stats.total}</div>
             <div className="text-blue-100">Total Emails</div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
+          <div className="bg-green-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <Send className="w-8 h-8 opacity-80" />
+              <Send className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.sent}</div>
+            <div className="text-xl font-semibold mb-1">{stats.sent}</div>
             <div className="text-green-100">Sent</div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <Inbox className="w-8 h-8 opacity-80" />
+              <Inbox className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.received}</div>
+            <div className="text-xl font-semibold mb-1">{stats.received}</div>
             <div className="text-purple-100">Received</div>
           </div>
 
-          <div className="bg-gradient-to-br from-gray-500 to-gray-600 rounded-lg p-3 text-white">
+          <div className="bg-gray-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <FileText className="w-8 h-8 opacity-80" />
+              <FileText className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.draft}</div>
+            <div className="text-xl font-semibold mb-1">{stats.draft}</div>
             <div className="text-gray-100">Drafts</div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
+          <div className="bg-orange-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <Eye className="w-8 h-8 opacity-80" />
+              <Eye className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.opened}</div>
+            <div className="text-xl font-semibold mb-1">{stats.opened}</div>
             <div className="text-orange-100">Opened</div>
           </div>
 
-          <div className="bg-gradient-to-br from-teal-500 to-teal-600 rounded-lg p-3 text-white">
+          <div className="bg-green-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <BarChart3 className="w-8 h-8 opacity-80" />
+              <BarChart3 className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.totalOpens}</div>
+            <div className="text-xl font-semibold mb-1">{stats.totalOpens}</div>
             <div className="text-teal-100">Total Opens</div>
           </div>
 
-          <div className="bg-gradient-to-br from-pink-500 to-pink-600 rounded-lg p-3 text-white">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <TrendingUp className="w-8 h-8 opacity-80" />
+              <TrendingUp className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.totalClicks}</div>
+            <div className="text-xl font-semibold mb-1">{stats.totalClicks}</div>
             <div className="text-pink-100">Total Clicks</div>
           </div>
         </div>
@@ -272,13 +272,13 @@ export default function EmailsPage() {
           <div className="flex flex-wrap gap-2">
             <div className="flex-1 min-w-[300px]">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
                   type="text"
                   placeholder="Search emails..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -287,7 +287,7 @@ export default function EmailsPage() {
               <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value as any)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
                 <option value="sent">Sent</option>
@@ -298,7 +298,7 @@ export default function EmailsPage() {
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value as any)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="sent">Sent</option>
@@ -312,7 +312,7 @@ export default function EmailsPage() {
               <select
                 value={filterPriority}
                 onChange={(e) => setFilterPriority(e.target.value as any)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Priority</option>
                 <option value="high">High</option>
@@ -323,7 +323,7 @@ export default function EmailsPage() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="date">Sort by Date</option>
                 <option value="opens">Sort by Opens</option>
@@ -337,12 +337,12 @@ export default function EmailsPage() {
       {/* Emails List */}
       <div className="space-y-2">
         {filteredEmails.map((email) => (
-          <div key={email.id} className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow">
+          <div key={email.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-xl font-semibold text-gray-900">{email.subject}</h3>
-                  <span className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(email.status)}`}>
+                  <h3 className="text-sm font-semibold text-gray-900">{email.subject}</h3>
+                  <span className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(email.status)}`}>
                     {getTypeIcon(email.type)}
                     {email.status}
                   </span>
@@ -357,10 +357,10 @@ export default function EmailsPage() {
                   )}
                 </div>
 
-                <p className="text-gray-600 text-sm mb-3 line-clamp-2">{email.body}</p>
+                <p className="text-gray-600 text-sm mb-2 line-clamp-2">{email.body}</p>
 
                 {/* Email Details Grid */}
-                <div className="grid grid-cols-4 gap-2 mb-3">
+                <div className="grid grid-cols-4 gap-2 mb-2">
                   <div>
                     <div className="flex items-center gap-1 text-gray-600 text-sm mb-1">
                       <User className="w-4 h-4" />
@@ -401,12 +401,12 @@ export default function EmailsPage() {
 
                 {/* Engagement Metrics */}
                 {(email.openCount || email.clickCount) && (
-                  <div className="flex items-center gap-3 mb-3 pt-3 border-t border-gray-100">
+                  <div className="flex items-center gap-3 mb-2 pt-3 border-t border-gray-100">
                     {email.openCount !== undefined && (
                       <div className="flex items-center gap-2">
                         <Eye className="w-4 h-4 text-purple-600" />
                         <span className="text-sm text-gray-600">
-                          <span className="font-bold text-purple-600">{email.openCount}</span> opens
+                          <span className="font-semibold text-purple-600">{email.openCount}</span> opens
                         </span>
                       </div>
                     )}
@@ -414,7 +414,7 @@ export default function EmailsPage() {
                       <div className="flex items-center gap-2">
                         <TrendingUp className="w-4 h-4 text-teal-600" />
                         <span className="text-sm text-gray-600">
-                          <span className="font-bold text-teal-600">{email.clickCount}</span> clicks
+                          <span className="font-semibold text-teal-600">{email.clickCount}</span> clicks
                         </span>
                       </div>
                     )}
@@ -452,27 +452,30 @@ export default function EmailsPage() {
               </div>
 
               <div className="flex gap-2 ml-4">
-                <button
-                  className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                <Button
+                  variant="ghost"
+                  size="icon"
                   aria-label="View"
                  onClick={() => setDialog({ mode: 'view', id: email.id })}
                 >
-                  <Eye className="w-4 h-4 text-gray-600" />
-                </button>
-                <button
-                  className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                  <Eye />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
                   aria-label="Edit"
                  onClick={() => setDialog({ mode: 'edit', id: email.id })}
                 >
-                  <Edit className="w-4 h-4 text-gray-600" />
-                </button>
-                <button
-                  className="p-2 border border-red-300 rounded-lg hover:bg-red-50"
+                  <Edit />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
                   aria-label="Delete"
                  onClick={() => deleteRecord(email.id, email.subject)} disabled={busyId === email.id}
                 >
-                  <Trash2 className="w-4 h-4 text-red-600" />
-                </button>
+                  <Trash2 />
+                </Button>
               </div>
             </div>
           </div>
@@ -480,9 +483,9 @@ export default function EmailsPage() {
       </div>
 
       {filteredEmails.length === 0 && (
-        <div className="text-center py-12">
-          <Mail className="w-16 h-16 text-gray-400 mb-2" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No emails found</h3>
+        <div className="text-center py-6">
+          <Mail className="w-5 h-5 text-gray-400 mb-2" />
+          <h3 className="text-sm font-medium text-gray-900 mb-2">No emails found</h3>
           <p className="text-gray-600">Try adjusting your search or filters</p>
         </div>
       )}

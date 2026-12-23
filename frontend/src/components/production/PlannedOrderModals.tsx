@@ -1,9 +1,10 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useEffect, useState } from 'react'
 import { bomService, type BomItemOption } from '@/services/bom.service'
-import { X, Plus, Eye, CheckCircle, FileText, Calendar, Package, DollarSign, Truck, AlertCircle, Clock, ShoppingCart } from 'lucide-react'
+import { X, Plus, CheckCircle, AlertCircle, Clock } from 'lucide-react';
 
 // Interfaces
 export interface PlannedOrder {
@@ -131,28 +132,24 @@ export function CreatePlannedOrderModal({ isOpen, onClose, onCreate, vendors }: 
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden">
-        <div className="bg-gradient-to-r from-green-600 to-green-700 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-hidden">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="bg-white/20 p-2 rounded-lg">
-              <Plus className="h-6 w-6 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Create Planned Order</h2>
-              <p className="text-sm text-green-100">Manually create a new planned order</p>
+              <h2 className="text-base font-semibold text-gray-900">Create Planned Order</h2>
+              <p className="text-sm text-gray-600">Manually create a new planned order</p>
             </div>
           </div>
-          <button onClick={handleClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="h-5 w-5" />
+          <button onClick={handleClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]">
+        <div className="p-3 overflow-y-auto max-h-[calc(90vh-180px)]">
           {/* Material Selection */}
           <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Package className="h-5 w-5 text-green-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Material Information
             </h3>
             <div className="grid grid-cols-2 gap-2">
@@ -172,7 +169,7 @@ export function CreatePlannedOrderModal({ isOpen, onClose, onCreate, vendors }: 
                       uom: selected?.baseUOM || ''
                     })
                   }}
-                  className={`w-full px-3 py-2 border ${errors.materialCode ? 'border-red-500' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500`}
+                  className={`w-full px-3 py-2 border ${errors.materialCode ? 'border-red-500' : 'border-gray-300'} rounded-lg`}
                 >
                   <option value="">Select Material</option>
                   {materials.map(mat => (
@@ -191,7 +188,7 @@ export function CreatePlannedOrderModal({ isOpen, onClose, onCreate, vendors }: 
                 <select
                   value={formData.orderType}
                   onChange={(e) => setFormData({ ...formData, orderType: e.target.value as any })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="purchase">Purchase Order</option>
                   <option value="production">Production Order</option>
@@ -214,7 +211,7 @@ export function CreatePlannedOrderModal({ isOpen, onClose, onCreate, vendors }: 
                   onChange={(e) => setFormData({ ...formData, quantity: parseFloat(e.target.value) || 0 })}
                   min={0}
                   step="0.01"
-                  className={`w-full px-3 py-2 border ${errors.quantity ? 'border-red-500' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500`}
+                  className={`w-full px-3 py-2 border ${errors.quantity ? 'border-red-500' : 'border-gray-300'} rounded-lg`}
                 />
                 {errors.quantity && <p className="text-xs text-red-500 mt-1">{errors.quantity}</p>}
               </div>
@@ -227,7 +224,7 @@ export function CreatePlannedOrderModal({ isOpen, onClose, onCreate, vendors }: 
                   type="text"
                   value={formData.uom}
                   onChange={(e) => setFormData({ ...formData, uom: e.target.value })}
-                  className={`w-full px-3 py-2 border ${errors.uom ? 'border-red-500' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500`}
+                  className={`w-full px-3 py-2 border ${errors.uom ? 'border-red-500' : 'border-gray-300'} rounded-lg`}
                   placeholder="e.g., kg, pcs"
                 />
                 {errors.uom && <p className="text-xs text-red-500 mt-1">{errors.uom}</p>}
@@ -237,8 +234,7 @@ export function CreatePlannedOrderModal({ isOpen, onClose, onCreate, vendors }: 
 
           {/* Dates */}
           <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-green-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Planning Dates
             </h3>
             <div className="grid grid-cols-2 gap-2">
@@ -250,7 +246,7 @@ export function CreatePlannedOrderModal({ isOpen, onClose, onCreate, vendors }: 
                   type="date"
                   value={formData.plannedReleaseDate}
                   onChange={(e) => setFormData({ ...formData, plannedReleaseDate: e.target.value })}
-                  className={`w-full px-3 py-2 border ${errors.plannedReleaseDate ? 'border-red-500' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500`}
+                  className={`w-full px-3 py-2 border ${errors.plannedReleaseDate ? 'border-red-500' : 'border-gray-300'} rounded-lg`}
                 />
                 {errors.plannedReleaseDate && <p className="text-xs text-red-500 mt-1">{errors.plannedReleaseDate}</p>}
               </div>
@@ -263,7 +259,7 @@ export function CreatePlannedOrderModal({ isOpen, onClose, onCreate, vendors }: 
                   type="date"
                   value={formData.plannedReceiptDate}
                   onChange={(e) => setFormData({ ...formData, plannedReceiptDate: e.target.value })}
-                  className={`w-full px-3 py-2 border ${errors.plannedReceiptDate ? 'border-red-500' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500`}
+                  className={`w-full px-3 py-2 border ${errors.plannedReceiptDate ? 'border-red-500' : 'border-gray-300'} rounded-lg`}
                 />
                 {errors.plannedReceiptDate && <p className="text-xs text-red-500 mt-1">{errors.plannedReceiptDate}</p>}
               </div>
@@ -272,8 +268,7 @@ export function CreatePlannedOrderModal({ isOpen, onClose, onCreate, vendors }: 
 
           {/* Supplier and Priority */}
           <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Truck className="h-5 w-5 text-green-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Source & Priority
             </h3>
             <div className="grid grid-cols-2 gap-2">
@@ -284,7 +279,7 @@ export function CreatePlannedOrderModal({ isOpen, onClose, onCreate, vendors }: 
                 <select
                   value={formData.supplier}
                   onChange={(e) => setFormData({ ...formData, supplier: e.target.value })}
-                  className={`w-full px-3 py-2 border ${errors.supplier ? 'border-red-500' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500`}
+                  className={`w-full px-3 py-2 border ${errors.supplier ? 'border-red-500' : 'border-gray-300'} rounded-lg`}
                 >
                   <option value="">Not decided yet</option>
                   {vendors.map(v => (
@@ -301,7 +296,7 @@ export function CreatePlannedOrderModal({ isOpen, onClose, onCreate, vendors }: 
                 <select
                   value={formData.priority}
                   onChange={(e) => setFormData({ ...formData, priority: e.target.value as any })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="urgent">Urgent</option>
                   <option value="high">High</option>
@@ -321,7 +316,7 @@ export function CreatePlannedOrderModal({ isOpen, onClose, onCreate, vendors }: 
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Add any additional notes or instructions..."
             />
           </div>
@@ -329,7 +324,7 @@ export function CreatePlannedOrderModal({ isOpen, onClose, onCreate, vendors }: 
           {/* Info Box */}
           <div className="bg-green-50 border border-green-200 rounded-lg p-3">
             <div className="flex items-start gap-2">
-              <AlertCircle className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="h-4 w-4 text-green-600 flex-shrink-0 mt-0.5" />
               <div className="text-sm text-green-800">
                 <p className="font-semibold mb-1">Creating Planned Order</p>
                 <p className="text-xs">Ensure all details are accurate before creating the order. The order will be submitted for approval based on your organization's approval workflow.</p>
@@ -339,19 +334,18 @@ export function CreatePlannedOrderModal({ isOpen, onClose, onCreate, vendors }: 
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end gap-3 border-t border-gray-200">
-          <button
+          <Button
+            variant="outline"
             onClick={handleClose}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2"
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             Create Order
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -389,44 +383,41 @@ export function ViewPlannedOrderModal({ isOpen, onClose, order }: ViewPlannedOrd
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl  w-full max-h-[90vh] overflow-hidden">
-        <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="bg-white/20 p-2 rounded-lg">
-              <Eye className="h-6 w-6 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Planned Order Details</h2>
-              <p className="text-sm text-indigo-100">{order.plannedOrderNumber}</p>
+              <h2 className="text-base font-semibold text-gray-900">Planned Order Details</h2>
+              <p className="text-sm text-gray-600">{order.plannedOrderNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]">
+        <div className="p-3 overflow-y-auto max-h-[calc(90vh-180px)]">
           {/* Summary Header */}
-          <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg p-3 mb-3">
+          <div className="bg-white border border-gray-200 rounded-lg p-3 mb-2">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               <div>
                 <p className="text-sm text-indigo-600 mb-1">Order Number</p>
-                <p className="font-bold text-indigo-900">{order.plannedOrderNumber}</p>
+                <p className="font-semibold text-indigo-900">{order.plannedOrderNumber}</p>
               </div>
               <div>
                 <p className="text-sm text-indigo-600 mb-1">Order Type</p>
-                <p className="font-bold text-indigo-900 capitalize">{order.orderType}</p>
+                <p className="font-semibold text-indigo-900 capitalize">{order.orderType}</p>
               </div>
               <div>
                 <p className="text-sm text-indigo-600 mb-1">Priority</p>
-                <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium capitalize ${getPriorityColor(order.priority)}`}>
+                <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium capitalize ${getPriorityColor(order.priority)}`}>
                   {order.priority}
                 </span>
               </div>
               <div>
                 <p className="text-sm text-indigo-600 mb-1">Status</p>
-                <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(order.status)}`}>
+                <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(order.status)}`}>
                   {order.status}
                 </span>
               </div>
@@ -434,12 +425,11 @@ export function ViewPlannedOrderModal({ isOpen, onClose, order }: ViewPlannedOrd
           </div>
 
           {/* Material Information */}
-          <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Package className="h-5 w-5 text-indigo-600" />
+          <div className="mb-2">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Material Details
             </h3>
-            <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+            <div className="bg-gray-50 rounded-lg p-3 space-y-2">
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <p className="text-sm text-gray-600">Material Code</p>
@@ -462,31 +452,29 @@ export function ViewPlannedOrderModal({ isOpen, onClose, order }: ViewPlannedOrd
           </div>
 
           {/* Dates & Timeline */}
-          <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-indigo-600" />
+          <div className="mb-2">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Dates & Timeline
             </h3>
             <div className="grid grid-cols-3 gap-2">
               <div className="bg-blue-50 rounded-lg p-3">
                 <p className="text-sm text-blue-600 mb-1">Planned Release Date</p>
-                <p className="text-lg font-bold text-blue-900">{order.plannedReleaseDate}</p>
+                <p className="text-base font-semibold text-blue-900">{order.plannedReleaseDate}</p>
               </div>
               <div className="bg-green-50 rounded-lg p-3">
                 <p className="text-sm text-green-600 mb-1">Planned Receipt Date</p>
-                <p className="text-lg font-bold text-green-900">{order.plannedReceiptDate}</p>
+                <p className="text-base font-semibold text-green-900">{order.plannedReceiptDate}</p>
               </div>
               <div className="bg-purple-50 rounded-lg p-3">
                 <p className="text-sm text-purple-600 mb-1">Lead Time</p>
-                <p className="text-lg font-bold text-purple-900">{order.leadTimeDays} days</p>
+                <p className="text-base font-semibold text-purple-900">{order.leadTimeDays} days</p>
               </div>
             </div>
           </div>
 
           {/* Source Requirements */}
-          <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Truck className="h-5 w-5 text-indigo-600" />
+          <div className="mb-2">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Source Information
             </h3>
             <div className="bg-gray-50 rounded-lg p-3">
@@ -510,27 +498,26 @@ export function ViewPlannedOrderModal({ isOpen, onClose, order }: ViewPlannedOrd
           </div>
 
           {/* Cost Breakdown */}
-          <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <DollarSign className="h-5 w-5 text-indigo-600" />
+          <div className="mb-2">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Cost Breakdown
             </h3>
             <div className="grid grid-cols-3 gap-2">
-              <div className="bg-green-50 rounded-lg p-3">
-                <p className="text-sm text-green-600 mb-1">Unit Cost</p>
-                <p className="text-xl font-bold text-green-900">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-sm text-gray-600 mb-1">Unit Cost</p>
+                <p className="text-xl font-semibold text-gray-900">
                   {order.estimatedCost > 0 ? `₹${(order.estimatedCost / order.quantity).toFixed(2)}` : '-'}
                 </p>
               </div>
-              <div className="bg-blue-50 rounded-lg p-3">
-                <p className="text-sm text-blue-600 mb-1">Total Estimated Cost</p>
-                <p className="text-xl font-bold text-blue-900">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-sm text-gray-600 mb-1">Total Estimated Cost</p>
+                <p className="text-xl font-semibold text-gray-900">
                   {order.estimatedCost > 0 ? `₹${(order.estimatedCost ?? 0).toLocaleString()}` : '-'}
                 </p>
               </div>
-              <div className="bg-purple-50 rounded-lg p-3">
-                <p className="text-sm text-purple-600 mb-1">Order Type</p>
-                <p className="text-xl font-bold text-purple-900 capitalize">{order.orderType}</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-sm text-gray-600 mb-1">Order Type</p>
+                <p className="text-xl font-semibold text-gray-900 capitalize">{order.orderType}</p>
               </div>
             </div>
           </div>
@@ -538,8 +525,7 @@ export function ViewPlannedOrderModal({ isOpen, onClose, order }: ViewPlannedOrd
           {/* Notes */}
           {order.notes && (
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <FileText className="h-5 w-5 text-indigo-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Notes
               </h3>
               <div className="bg-gray-50 rounded-lg p-3">
@@ -550,12 +536,12 @@ export function ViewPlannedOrderModal({ isOpen, onClose, order }: ViewPlannedOrd
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end border-t border-gray-200">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -610,28 +596,25 @@ export function ApproveOrderModal({ isOpen, onClose, order, onApprove }: Approve
   if (!isOpen || !order) return null
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden">
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="bg-white/20 p-2 rounded-lg">
-              <CheckCircle className="h-6 w-6 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Approve Planned Order</h2>
-              <p className="text-sm text-blue-100">Review and approve order for processing</p>
+              <h2 className="text-base font-semibold text-gray-900">Approve Planned Order</h2>
+              <p className="text-sm text-gray-600">Review and approve order for processing</p>
             </div>
           </div>
-          <button onClick={handleClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="h-5 w-5" />
+          <button onClick={handleClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]">
+        <div className="p-3 overflow-y-auto max-h-[calc(90vh-180px)]">
           {/* Order Summary */}
-          <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Order Summary</h3>
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 space-y-3">
+          <div className="mb-2">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Order Summary</h3>
+            <div className="bg-white border border-gray-200 rounded-lg p-3 space-y-2">
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <p className="text-sm text-blue-600">Order Number</p>
@@ -672,7 +655,7 @@ export function ApproveOrderModal({ isOpen, onClose, order, onApprove }: Approve
               value={approvalData.comments}
               onChange={(e) => setApprovalData({ ...approvalData, comments: e.target.value })}
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Add any comments or notes for this approval..."
             />
           </div>
@@ -686,7 +669,7 @@ export function ApproveOrderModal({ isOpen, onClose, order, onApprove }: Approve
               value={approvalData.conditions}
               onChange={(e) => setApprovalData({ ...approvalData, conditions: e.target.value })}
               rows={2}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Any special conditions or requirements for this order..."
             />
           </div>
@@ -698,7 +681,7 @@ export function ApproveOrderModal({ isOpen, onClose, order, onApprove }: Approve
                 type="checkbox"
                 checked={approvalData.termsAccepted}
                 onChange={(e) => setApprovalData({ ...approvalData, termsAccepted: e.target.checked })}
-                className="w-5 h-5 text-blue-600 rounded focus:ring-blue-500 mt-0.5"
+                className="w-5 h-5 text-blue-600 rounded mt-0.5"
               />
               <div>
                 <span className="text-sm font-medium text-gray-900">I confirm that I have reviewed the order details</span>
@@ -713,7 +696,7 @@ export function ApproveOrderModal({ isOpen, onClose, order, onApprove }: Approve
           {/* Info Box */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <div className="flex items-start gap-2">
-              <AlertCircle className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="h-4 w-4 text-blue-600 flex-shrink-0 mt-0.5" />
               <div className="text-sm text-blue-800">
                 <p className="font-semibold mb-1">Approval Notice</p>
                 <ul className="list-disc list-inside space-y-1 text-xs">
@@ -728,19 +711,18 @@ export function ApproveOrderModal({ isOpen, onClose, order, onApprove }: Approve
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end gap-3 border-t border-gray-200">
-          <button
+          <Button
+            variant="outline"
             onClick={handleClose}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
           >
-            <CheckCircle className="h-4 w-4" />
+            <CheckCircle />
             Approve Order
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -790,23 +772,20 @@ export function ConvertToPOModal({ isOpen, onClose, order, onConvert }: ConvertT
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full overflow-hidden">
-        <div className="bg-gradient-to-r from-purple-600 to-purple-700 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-lg w-full overflow-hidden">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="bg-white/20 p-2 rounded-lg">
-              <ShoppingCart className="h-6 w-6 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Release planned order</h2>
-              <p className="text-purple-100 text-sm">{order.plannedOrderNumber}</p>
+              <h2 className="text-base font-semibold text-gray-900">Release planned order</h2>
+              <p className="text-gray-600 text-sm">{order.plannedOrderNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="p-4 space-y-3 text-sm">
+        <div className="p-3 space-y-2 text-sm">
           <div className="grid grid-cols-2 gap-2">
             <div className="text-gray-500">Item</div>
             <div className="text-gray-900">{order.materialCode} · {order.materialName}</div>
@@ -822,15 +801,14 @@ export function ConvertToPOModal({ isOpen, onClose, order, onConvert }: ConvertT
           )}
           {error && <p className="text-red-600">{error}</p>}
         </div>
-        <div className="px-4 py-3 border-t border-gray-200 flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-sm">Cancel</button>
-          <button
+        <div className="px-3 py-2 border-t border-gray-200 flex justify-end gap-2">
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button
             onClick={release}
             disabled={!target || busy}
-            className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm disabled:opacity-50"
           >
             {busy ? 'Releasing…' : 'Release'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

@@ -123,26 +123,26 @@ export default function ShareDocumentsPage() {
 
   if (!projectId) {
     return (
-      <div className="w-full py-2 space-y-6 px-3">
-        <div className="flex items-center gap-2 mb-3">
+      <div className="w-full py-2 space-y-2 px-3">
+        <div className="flex items-center gap-2 mb-2">
           <Button variant="ghost" onClick={() => router.back()} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Select Project for Handover</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Select Project for Handover</h1>
             <p className="text-sm text-gray-500">Step 3.1: Technical Team hand-over</p>
           </div>
         </div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20">
+          <div className="flex flex-col items-center justify-center py-6">
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-            <p className="mt-4 text-gray-500">Loading projects...</p>
+            <p className="mt-3 text-gray-500">Loading projects...</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {projects.map((project) => (
-              <Card key={project.id} className="hover:shadow-md transition-shadow">
+              <Card key={project.id}>
                 <CardHeader className="pb-3">
                   <div className="flex justify-between items-start">
                     <Badge variant="outline" className="mb-2">{project.projectCode}</Badge>
@@ -167,7 +167,7 @@ export default function ShareDocumentsPage() {
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold"
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
                     onClick={() => router.push(`/project-management/technical/share?projectId=${project.id}`)}
                   >
                     Select Project
@@ -182,14 +182,14 @@ export default function ShareDocumentsPage() {
   }
 
   return (
-    <div className="w-full py-2 space-y-3 px-3">
-      <div className="flex items-center justify-between mb-3">
+    <div className="p-3 space-y-2">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <Button variant="ghost" onClick={() => router.push('/project-management/technical/share')} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Share Documents to Technical</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Share Documents to Technical</h1>
             <p className="text-sm text-gray-500">{selectedProject?.name} • Handover assets</p>
           </div>
         </div>
@@ -199,18 +199,18 @@ export default function ShareDocumentsPage() {
       </div>
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-20">
+        <div className="flex flex-col items-center justify-center py-6">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-          <p className="mt-4 text-gray-500">Loading documents...</p>
+          <p className="mt-3 text-gray-500">Loading documents...</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
+          <div className="lg:col-span-2 space-y-2">
             <Card>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
                   <div>
-                    <CardTitle className="text-lg">Required Handover Package</CardTitle>
+                    <CardTitle className="text-base">Required Handover Package</CardTitle>
                     <CardDescription>Verify and select all documents for technical design</CardDescription>
                   </div>
                   {documents.length > 0 && (
@@ -223,8 +223,8 @@ export default function ShareDocumentsPage() {
               <CardContent className="space-y-2">
                 {documents.length > 0 ? (
                   documents.map((doc) => (
-                    <div key={doc.id} className={`flex items-center justify-between p-4 border rounded-xl transition-all ${selectedDocs.includes(doc.id) ? 'border-blue-200 bg-blue-50/30 shadow-sm' : 'hover:bg-gray-50'}`}>
-                      <div className="flex items-center gap-4">
+                    <div key={doc.id} className={`flex items-center justify-between p-3 border rounded-lg ${selectedDocs.includes(doc.id) ? 'border-blue-200 bg-blue-50/30' : 'hover:bg-gray-50'}`}>
+                      <div className="flex items-center gap-3">
                         <Checkbox
                           id={doc.id}
                           checked={selectedDocs.includes(doc.id)}
@@ -239,8 +239,8 @@ export default function ShareDocumentsPage() {
                             {doc.name}
                           </label>
                           <div className="flex items-center gap-2 mt-0.5">
-                            <Badge variant="secondary" className="text-[10px] h-4 py-0">{doc.type}</Badge>
-                            <span className="text-[10px] text-gray-500">Updated: {doc.date || '—'}</span>
+                            <Badge variant="secondary" className="text-xs h-4 py-0">{doc.type}</Badge>
+                            <span className="text-xs text-gray-500">Updated: {doc.date || '—'}</span>
                           </div>
                         </div>
                       </div>
@@ -250,7 +250,7 @@ export default function ShareDocumentsPage() {
                     </div>
                   ))
                 ) : (
-                  <div className="py-12 text-center text-gray-500 border border-dashed rounded-xl">
+                  <div className="py-6 text-center text-gray-500 border border-dashed rounded-lg">
                     No documents found for this project hand-over.
                   </div>
                 )}
@@ -258,32 +258,32 @@ export default function ShareDocumentsPage() {
             </Card>
           </div>
 
-          <div className="space-y-4">
-            <Card className="bg-gradient-to-br from-blue-600 to-blue-700 text-white shadow-lg border-none">
+          <div className="space-y-2">
+            <Card className="bg-primary-600 text-white border-none">
               <CardHeader className="pb-2">
                 <CardTitle className="text-white flex items-center gap-2">
-                  <Share2 className="w-5 h-5" />
+                  <Share2 className="w-4 h-4" />
                   Handover Dashboard
                 </CardTitle>
                 <CardDescription className="text-blue-100">Hand off to Technical Design Team</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-6 pt-4">
+              <CardContent className="space-y-2 pt-3">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-blue-100">Package Completion</span>
-                    <span className="font-bold">{selectedDocs.length}/{documents.length} Items</span>
+                    <span className="font-semibold">{selectedDocs.length}/{documents.length} Items</span>
                   </div>
                   <div className="w-full bg-blue-900/40 rounded-full h-3">
                     <div
-                      className="bg-white h-3 rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(255,255,255,0.5)]"
+                      className="bg-white h-3 rounded-full shadow-[0_0_10px_rgba(255,255,255,0.5)]"
                       style={{ width: `${documents.length > 0 ? (selectedDocs.length / documents.length) * 100 : 0}%` }}
                     ></div>
                   </div>
                 </div>
 
-                <div className="p-4 bg-white/10 rounded-xl backdrop-blur-sm border border-white/10 space-y-3">
+                <div className="p-3 bg-white/10 rounded-lg border border-white/10 space-y-2">
                   <div className="flex gap-3">
-                    <Info className="w-5 h-5 text-blue-200 shrink-0" />
+                    <Info className="w-4 h-4 text-blue-200 shrink-0" />
                     <p className="text-xs text-blue-50 leading-relaxed">
                       Handing over these documents confirms the project is ready for detailed technical specification. Ensure all dimensions are verified.
                     </p>
@@ -291,18 +291,18 @@ export default function ShareDocumentsPage() {
                 </div>
 
                 <Button
-                  className="w-full bg-white text-blue-600 hover:bg-blue-50 font-bold py-6 text-base"
+                  className="w-full bg-white text-blue-600 hover:bg-blue-50 font-semibold py-6 text-base"
                   onClick={handleShare}
                   disabled={isShared || sharing || selectedDocs.length === 0}
                 >
                   {isShared ? (
                     <>
-                      <FileCheck className="w-5 h-5 mr-2" />
+                      <FileCheck className="w-4 h-4 mr-2" />
                       Handover Complete
                     </>
                   ) : (
                     <>
-                      <Share2 className="w-5 h-5 mr-2" />
+                      <Share2 className="w-4 h-4 mr-2" />
                       Share Package
                     </>
                   )}
@@ -310,9 +310,9 @@ export default function ShareDocumentsPage() {
               </CardContent>
             </Card>
 
-            <div className="p-4 rounded-xl border border-blue-100 bg-blue-50/50">
-              <h4 className="text-xs font-bold text-blue-800 uppercase tracking-widest mb-3">Validation Rules</h4>
-              <ul className="space-y-2 text-[11px] text-blue-700">
+            <div className="p-3 rounded-lg border border-blue-100 bg-blue-50/50">
+              <h4 className="text-sm font-semibold text-blue-800 mb-2">Validation Rules</h4>
+              <ul className="space-y-2 text-xs text-blue-700">
                 <li className="flex items-center gap-2">
                   <CheckCircle className="w-3 h-3 text-blue-500" />
                   All 4 required documents must be attached

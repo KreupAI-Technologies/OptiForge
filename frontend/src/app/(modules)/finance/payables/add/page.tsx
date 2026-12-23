@@ -1,22 +1,11 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { MasterDataService, MDVendor, mdLabel } from '@/services/master-data.service';
 import { InvoiceService, InvoiceType } from '@/services/invoice.service';
-import {
-  ArrowLeft,
-  Save,
-  FileText,
-  Building2,
-  Package,
-  Plus,
-  Trash2,
-  Calculator,
-  IndianRupee,
-  Upload,
-  FileCheck,
-} from 'lucide-react';
+import { ArrowLeft, Save, Plus, Trash2, IndianRupee, Upload, FileCheck } from 'lucide-react';
 
 // TypeScript Interfaces
 interface BillLineItem {
@@ -343,30 +332,29 @@ export default function AddPayablePage() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={() => router.push('/finance/payables')}
           className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" />
           <span className="font-medium">Back to Payables</span>
         </button>
 
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Create New Payable</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Create New Payable</h1>
             <p className="text-sm text-gray-600 mt-1">Add vendor bill and payment details</p>
           </div>
         </div>
       </div>
 
-      <form className="space-y-3">
+      <form className="space-y-2">
         {/* Vendor & Bill Details */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-2 flex items-center">
-            <Building2 className="h-5 w-5 mr-2 text-orange-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
             Vendor & Bill Information
           </h2>
 
@@ -387,7 +375,7 @@ export default function AddPayablePage() {
                     vendorName,
                   }));
                 }}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
                 disabled={vendorsLoading}
               >
@@ -408,7 +396,7 @@ export default function AddPayablePage() {
               <select
                 value={formData.billType}
                 onChange={(e) => setFormData({ ...formData, billType: e.target.value as any })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               >
                 {billTypes.map((type) => (
@@ -428,7 +416,7 @@ export default function AddPayablePage() {
                 type="text"
                 value={formData.billNumber}
                 onChange={(e) => setFormData({ ...formData, billNumber: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="As printed on the supplier's invoice"
                 required
               />
@@ -450,7 +438,7 @@ export default function AddPayablePage() {
                     dueDate: newDueDate,
                   });
                 }}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               />
             </div>
@@ -472,7 +460,7 @@ export default function AddPayablePage() {
                     dueDate: newDueDate,
                   });
                 }}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="30"
                 min="0"
                 required
@@ -488,7 +476,7 @@ export default function AddPayablePage() {
                 type="date"
                 value={formData.dueDate}
                 onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               />
             </div>
@@ -502,7 +490,7 @@ export default function AddPayablePage() {
                 type="text"
                 value={formData.poReference}
                 onChange={(e) => setFormData({ ...formData, poReference: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="PO-2025-XXXX"
               />
             </div>
@@ -512,18 +500,16 @@ export default function AddPayablePage() {
         {/* Line Items */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-xl font-bold text-gray-900 flex items-center">
-              <Package className="h-5 w-5 mr-2 text-orange-600" />
+            <h2 className="text-base font-semibold text-gray-900 flex items-center">
               Line Items
             </h2>
-            <button
+            <Button
               type="button"
               onClick={addLineItem}
-              className="flex items-center space-x-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               <span>Add Item</span>
-            </button>
+            </Button>
           </div>
 
           <div className="space-y-2">
@@ -537,7 +523,7 @@ export default function AddPayablePage() {
                       onClick={() => removeLineItem(index)}
                       className="text-red-600 hover:text-red-800"
                     >
-                      <Trash2 className="h-5 w-5" />
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   )}
                 </div>
@@ -552,7 +538,7 @@ export default function AddPayablePage() {
                       type="text"
                       value={item.productService}
                       onChange={(e) => handleLineItemChange(index, 'productService', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Enter product/service name"
                       required
                     />
@@ -567,7 +553,7 @@ export default function AddPayablePage() {
                       type="text"
                       value={item.hsnSac}
                       onChange={(e) => handleLineItemChange(index, 'hsnSac', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="HSN/SAC"
                     />
                   </div>
@@ -581,7 +567,7 @@ export default function AddPayablePage() {
                       type="number"
                       value={item.quantity}
                       onChange={(e) => handleLineItemChange(index, 'quantity', parseFloat(e.target.value) || 0)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="0"
                       min="0"
                       step="0.01"
@@ -597,7 +583,7 @@ export default function AddPayablePage() {
                     <select
                       value={item.unit}
                       onChange={(e) => handleLineItemChange(index, 'unit', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       required
                     >
                       {units.map((unit) => (
@@ -615,7 +601,7 @@ export default function AddPayablePage() {
                       type="number"
                       value={item.unitPrice}
                       onChange={(e) => handleLineItemChange(index, 'unitPrice', parseFloat(e.target.value) || 0)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="0.00"
                       min="0"
                       step="0.01"
@@ -632,7 +618,7 @@ export default function AddPayablePage() {
                       type="number"
                       value={item.discount}
                       onChange={(e) => handleLineItemChange(index, 'discount', parseFloat(e.target.value) || 0)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="0"
                       min="0"
                       max="100"
@@ -648,7 +634,7 @@ export default function AddPayablePage() {
                     <select
                       value={item.gstRate}
                       onChange={(e) => handleLineItemChange(index, 'gstRate', parseFloat(e.target.value))}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       required
                     >
                       {gstRates.map((rate) => (
@@ -665,7 +651,7 @@ export default function AddPayablePage() {
                     <textarea
                       value={item.description}
                       onChange={(e) => handleLineItemChange(index, 'description', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Enter item description"
                       rows={2}
                     />
@@ -676,19 +662,19 @@ export default function AddPayablePage() {
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
                       <div>
                         <p className="text-gray-600">Taxable Amount:</p>
-                        <p className="font-bold text-gray-900">{formatCurrency(item.taxableAmount)}</p>
+                        <p className="font-semibold text-gray-900">{formatCurrency(item.taxableAmount)}</p>
                       </div>
                       <div>
                         <p className="text-gray-600">CGST ({item.gstRate / 2}%):</p>
-                        <p className="font-bold text-gray-900">{formatCurrency(item.cgst)}</p>
+                        <p className="font-semibold text-gray-900">{formatCurrency(item.cgst)}</p>
                       </div>
                       <div>
                         <p className="text-gray-600">SGST ({item.gstRate / 2}%):</p>
-                        <p className="font-bold text-gray-900">{formatCurrency(item.sgst)}</p>
+                        <p className="font-semibold text-gray-900">{formatCurrency(item.sgst)}</p>
                       </div>
                       <div>
                         <p className="text-gray-600">Total Amount:</p>
-                        <p className="font-bold text-green-600 text-lg">{formatCurrency(item.totalAmount)}</p>
+                        <p className="font-semibold text-green-600 text-base">{formatCurrency(item.totalAmount)}</p>
                       </div>
                     </div>
                   </div>
@@ -700,12 +686,11 @@ export default function AddPayablePage() {
 
         {/* Bill Summary */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-2 flex items-center">
-            <Calculator className="h-5 w-5 mr-2 text-orange-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
             Bill Summary
           </h2>
 
-          <div className="max-w-md ml-auto space-y-3">
+          <div className="max-w-md ml-auto space-y-2">
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Subtotal:</span>
               <span className="font-semibold text-gray-900">{formatCurrency(formData.subtotal)}</span>
@@ -739,16 +724,15 @@ export default function AddPayablePage() {
               </div>
             )}
             <div className="flex justify-between text-xl border-t-2 border-gray-300 pt-3">
-              <span className="font-bold text-gray-900">Grand Total:</span>
-              <span className="font-bold text-green-600">{formatCurrency(formData.grandTotal)}</span>
+              <span className="font-semibold text-gray-900">Grand Total:</span>
+              <span className="font-semibold text-green-600">{formatCurrency(formData.grandTotal)}</span>
             </div>
           </div>
         </div>
 
         {/* Additional Information */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-2 flex items-center">
-            <FileText className="h-5 w-5 mr-2 text-orange-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
             Additional Information
           </h2>
 
@@ -761,7 +745,7 @@ export default function AddPayablePage() {
               <textarea
                 value={formData.paymentTerms}
                 onChange={(e) => setFormData({ ...formData, paymentTerms: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Enter payment terms"
                 rows={2}
               />
@@ -775,7 +759,7 @@ export default function AddPayablePage() {
               <textarea
                 value={formData.notes}
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Enter any additional notes, delivery instructions, or special terms"
                 rows={3}
               />
@@ -784,32 +768,30 @@ export default function AddPayablePage() {
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-end space-x-4">
-          <button
+        <div className="flex items-center justify-end space-x-3">
+          <Button
+            variant="outline"
             type="button"
             onClick={() => router.push('/finance/payables')}
-            className="px-3 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={(e) => handleSubmit(e, true)}
             disabled={isSubmitting}
-            className="flex items-center space-x-2 px-3 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <FileCheck className="h-5 w-5" />
+            <FileCheck />
             <span>{isSubmitting && saveAsDraft ? 'Saving...' : 'Save as Draft'}</span>
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={(e) => handleSubmit(e, false)}
             disabled={isSubmitting}
-            className="flex items-center space-x-2 px-3 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Save className="h-5 w-5" />
+            <Save />
             <span>{isSubmitting && !saveAsDraft ? 'Submitting...' : 'Submit'}</span>
-          </button>
+          </Button>
         </div>
       </form>
     </div>

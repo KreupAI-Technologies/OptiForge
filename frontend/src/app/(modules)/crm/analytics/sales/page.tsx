@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Activity, ArrowDownRight, ArrowUpRight, Award, BarChart3, Calendar, DollarSign, Percent, Target, Users } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Award, Calendar, DollarSign, Percent, Target } from 'lucide-react';
 import { crmService, type SalesDashboard, type SalesDashboardMetric } from '@/services/crm.service';
 
 type Range = SalesDashboard['range'];
@@ -31,7 +31,7 @@ function Tile({ label, icon, value, children }: { label: string; icon: React.Rea
         <span className="text-sm font-medium text-gray-600">{label}</span>
         {icon}
       </div>
-      <div className="text-2xl font-bold text-gray-900 mb-2">{value}</div>
+      <div className="text-xl font-semibold text-gray-900 mb-2">{value}</div>
       {children}
     </div>
   );
@@ -72,9 +72,9 @@ export default function SalesAnalyticsPage() {
   const quotaPct = data?.quota.attainment;
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      {error && <div className="mb-3 bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700">{error}</div>}
-      <div className="flex flex-wrap items-center gap-2 mb-3">
+    <div className="p-3">
+      {error && <div className="mb-2 bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700">{error}</div>}
+      <div className="flex flex-wrap items-center gap-2 mb-2">
         {(['week', 'month', 'quarter', 'year'] as const).map((range) => (
           <button
             key={range}
@@ -92,25 +92,25 @@ export default function SalesAnalyticsPage() {
 
       {data && (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-2 mb-6">
-            <Tile label="Revenue won" icon={<DollarSign className="w-5 h-5 text-green-600" />} value={inr(data.metrics.revenue.value)}>
+          <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-2 mb-2">
+            <Tile label="Revenue won" icon={<DollarSign className="w-4 h-4 text-green-600" />} value={inr(data.metrics.revenue.value)}>
               <Change m={data.metrics.revenue} />
             </Tile>
-            <Tile label="Deals won" icon={<Target className="w-5 h-5 text-blue-600" />} value={data.metrics.deals.value}>
+            <Tile label="Deals won" icon={<Target className="w-4 h-4 text-blue-600" />} value={data.metrics.deals.value}>
               <Change m={data.metrics.deals} />
             </Tile>
-            <Tile label="Avg deal size" icon={<DollarSign className="w-5 h-5 text-purple-600" />} value={inr(data.metrics.avgDealSize.value)}>
+            <Tile label="Avg deal size" icon={<DollarSign className="w-4 h-4 text-purple-600" />} value={inr(data.metrics.avgDealSize.value)}>
               <Change m={data.metrics.avgDealSize} />
             </Tile>
-            <Tile label="Win rate" icon={<Award className="w-5 h-5 text-yellow-600" />} value={`${data.metrics.winRate.value}%`}>
+            <Tile label="Win rate" icon={<Award className="w-4 h-4 text-yellow-600" />} value={`${data.metrics.winRate.value}%`}>
               <Change m={data.metrics.winRate} />
             </Tile>
-            <Tile label="Sales cycle" icon={<Calendar className="w-5 h-5 text-orange-600" />} value={`${data.metrics.salesCycle.value}d`}>
+            <Tile label="Sales cycle" icon={<Calendar className="w-4 h-4 text-orange-600" />} value={`${data.metrics.salesCycle.value}d`}>
               <Change m={data.metrics.salesCycle} lowerIsBetter />
             </Tile>
             <Tile
               label="Against team quota"
-              icon={<Percent className="w-5 h-5 text-teal-600" />}
+              icon={<Percent className="w-4 h-4 text-teal-600" />}
               value={quotaPct === null ? '—' : `${quotaPct}%`}
             >
               <div className="text-xs text-gray-500">
@@ -123,11 +123,10 @@ export default function SalesAnalyticsPage() {
             </Tile>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <div className="flex items-center justify-between mb-3">
-                <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                  <BarChart3 className="w-5 h-5" />
+              <div className="flex items-center justify-between mb-2">
+                <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
                   Last 12 months
                 </h2>
                 <div className="flex gap-2">
@@ -151,7 +150,7 @@ export default function SalesAnalyticsPage() {
                         {row.month} {String(row.year).slice(2)}
                       </span>
                       <div className="flex-1 bg-gray-100 rounded-full h-6 relative overflow-hidden">
-                        <div className="bg-gradient-to-r from-blue-500 to-purple-500 h-full rounded-full" style={{ width: `${(v / maxTrend) * 100}%` }} />
+                        <div className="bg-primary-600 h-full rounded-full" style={{ width: `${(v / maxTrend) * 100}%` }} />
                         <span className="absolute inset-y-0 right-2 flex items-center text-xs font-semibold text-gray-700">
                           {selectedMetric === 'revenue' ? inr(v) : v}
                         </span>
@@ -163,8 +162,7 @@ export default function SalesAnalyticsPage() {
             </div>
 
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                <Target className="w-5 h-5" />
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Deal size ({data.metrics.deals.value} deals won)
               </h2>
               <div className="space-y-2">
@@ -185,9 +183,8 @@ export default function SalesAnalyticsPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-lg border border-gray-200 p-3 mb-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <Users className="w-5 h-5" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Sales team ({data.period.label})
             </h2>
             {(data.team ?? []).length === 0 ? (
@@ -201,7 +198,7 @@ export default function SalesAnalyticsPage() {
                   <div key={rep.id} className="p-3 rounded-lg border border-gray-100 bg-gray-50">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold bg-blue-600">{initials(rep.name)}</div>
+                        <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold bg-blue-600">{initials(rep.name)}</div>
                         <div>
                           <div className="font-semibold text-gray-900">{rep.name}</div>
                           <div className="text-xs text-gray-600">
@@ -210,7 +207,7 @@ export default function SalesAnalyticsPage() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="font-bold text-gray-900">{inr(rep.revenue)}</div>
+                        <div className="font-semibold text-gray-900">{inr(rep.revenue)}</div>
                         <div className="text-xs text-gray-600">{rep.quotaAttainment === null ? 'No quota' : `${rep.quotaAttainment}% of quota`}</div>
                       </div>
                     </div>
@@ -236,19 +233,18 @@ export default function SalesAnalyticsPage() {
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-1 flex items-center gap-2">
-              <Activity className="w-5 h-5" />
+            <h2 className="text-base font-semibold text-gray-900 mb-1 flex items-center gap-2">
               Revenue by product interest
             </h2>
-            <p className="text-xs text-gray-500 mb-3">A deal interested in several products splits its value evenly between them.</p>
+            <p className="text-xs text-gray-500 mb-2">A deal interested in several products splits its value evenly between them.</p>
             {(data.productMix ?? []).length === 0 ? (
               <p className="text-sm text-gray-500">No deals won in this period.</p>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
                 {(data.productMix ?? []).map((p) => (
-                  <div key={p.product} className="p-3 bg-blue-50 rounded-lg border border-blue-100">
+                  <div key={p.product} className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                     <h3 className="font-semibold text-gray-900 mb-1">{p.product}</h3>
-                    <div className="text-xl font-bold text-blue-900">{inr(p.revenue)}</div>
+                    <div className="text-xl font-semibold text-gray-900">{inr(p.revenue)}</div>
                     <div className="text-xs text-gray-600">
                       {p.deals} deals · avg {inr(p.avgDeal)}
                     </div>

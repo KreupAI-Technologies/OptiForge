@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
@@ -466,27 +467,27 @@ export default function ApprovalsPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading approval requests…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && approvals.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No approval requests found.
         </div>
       )}
       {actionFeedback && (
         <div
-          className={`mb-3 flex items-center justify-between gap-2 rounded-lg border px-4 py-3 text-sm ${
+          className={`mb-2 flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm ${
             actionFeedback.kind === 'success'
               ? 'border-green-200 bg-green-50 text-green-700'
               : 'border-red-200 bg-red-50 text-red-700'
@@ -510,69 +511,69 @@ export default function ApprovalsPage() {
         </div>
       )}
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Requests</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+              <p className="text-sm font-medium text-gray-600">Total Requests</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
             </div>
-            <FileText className="h-8 w-8 text-blue-600" />
+            <FileText className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600">Pending</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.pending}</p>
+              <p className="text-sm font-medium text-gray-600">Pending</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.pending}</p>
             </div>
-            <Clock className="h-8 w-8 text-yellow-600" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Approved</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.approved}</p>
+              <p className="text-sm font-medium text-gray-600">Approved</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.approved}</p>
             </div>
-            <CheckCircle className="h-8 w-8 text-green-600" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">Rejected</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{stats.rejected}</p>
+              <p className="text-sm font-medium text-gray-600">Rejected</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.rejected}</p>
             </div>
-            <XCircle className="h-8 w-8 text-red-600" />
+            <XCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Urgent</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{stats.urgent}</p>
+              <p className="text-sm font-medium text-gray-600">Urgent</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.urgent}</p>
             </div>
-            <AlertCircle className="h-8 w-8 text-orange-600" />
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Pending Value</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">${((Number(stats.totalAmount) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-sm font-medium text-gray-600">Pending Value</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.totalAmount) || 0) / 1000).toFixed(0)}K</p>
             </div>
-            <DollarSign className="h-8 w-8 text-purple-600" />
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
-      <div className="flex justify-end mb-3">
+      <div className="flex justify-end mb-2">
         <button
           onClick={() => setViewMode(viewMode === 'pending' ? 'all' : 'pending')}
           className={`px-4 py-2 rounded-lg transition-colors ${viewMode === 'pending'
@@ -588,13 +589,13 @@ export default function ApprovalsPage() {
       <div className="mb-3 space-y-2">
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search approvals by title, reference, or requester..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <button
@@ -602,7 +603,7 @@ export default function ApprovalsPage() {
             className={`flex items-center space-x-2 px-4 py-2 border rounded-lg transition-colors ${showFilters ? 'bg-blue-50 border-blue-300 text-blue-700' : 'border-gray-300 text-gray-700 hover:bg-gray-50'
               }`}
           >
-            <Filter className="h-5 w-5" />
+            <Filter className="h-4 w-4" />
             <span>Filters</span>
           </button>
         </div>
@@ -612,7 +613,7 @@ export default function ApprovalsPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="pending">Pending</option>
@@ -623,7 +624,7 @@ export default function ApprovalsPage() {
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
               <option value="purchase_order">Purchase Order</option>
@@ -637,7 +638,7 @@ export default function ApprovalsPage() {
             <select
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Priorities</option>
               <option value="low">Low</option>
@@ -650,23 +651,23 @@ export default function ApprovalsPage() {
       </div>
 
       {/* Approval Requests Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
         {paginatedApprovals.map((approval) => (
           <div
             key={approval.id}
-            className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:shadow-lg transition-all"
+            className="bg-white rounded-lg border-2 border-gray-200 p-3"
           >
             {/* Approval Header */}
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center space-x-2 mb-1">
-                  <h3 className="text-lg font-semibold text-gray-900">{approval.title}</h3>
-                  <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${statusColors[approval.status]}`}>
+                  <h3 className="text-sm font-semibold text-gray-900">{approval.title}</h3>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[approval.status]}`}>
                     {approval.status}
                   </span>
                   {/* Show resubmission badge if there's a rejection in history */}
                   {(approval.history ?? []).some(h => h.action === 'rejected') && approval.status === 'pending' && (
-                    <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-700 border border-amber-300 flex items-center space-x-1">
+                    <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-amber-100 text-amber-700 border border-amber-300 flex items-center space-x-1">
                       <AlertCircle className="h-3 w-3" />
                       <span>Resubmitted</span>
                     </span>
@@ -674,11 +675,11 @@ export default function ApprovalsPage() {
                 </div>
                 <p className="text-sm text-gray-600 mb-2">{approval.description}</p>
                 <div className="flex items-center space-x-2 mb-2">
-                  <span className={`flex items-center space-x-1 px-2 py-0.5 text-xs font-semibold rounded-full ${typeColors[approval.type]}`}>
+                  <span className={`flex items-center space-x-1 px-1.5 py-0.5 text-xs font-semibold rounded ${typeColors[approval.type]}`}>
                     {getTypeIcon(approval.type)}
                     <span>{(approval.type ?? '').replace('_', ' ')}</span>
                   </span>
-                  <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${priorityColors[approval.priority]}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${priorityColors[approval.priority]}`}>
                     {approval.priority}
                   </span>
                   <span className="text-xs text-gray-500">{approval.referenceId}</span>
@@ -687,7 +688,7 @@ export default function ApprovalsPage() {
             </div>
 
             {/* Request Details */}
-            <div className="grid grid-cols-2 gap-3 mb-2 p-3 bg-gray-50 rounded-lg">
+            <div className="grid grid-cols-2 gap-2 mb-2 p-3 bg-gray-50 rounded-lg">
               <div>
                 <p className="text-xs text-gray-500 mb-1">Requested By</p>
                 <div className="flex items-center space-x-1">
@@ -718,7 +719,7 @@ export default function ApprovalsPage() {
             </div>
 
             {/* Timeline and Status */}
-            <div className="grid grid-cols-3 gap-3 mb-2 p-3 bg-blue-50 rounded-lg">
+            <div className="grid grid-cols-3 gap-2 mb-2 p-3 bg-blue-50 rounded-lg">
               <div>
                 <p className="text-xs text-gray-500 mb-1">Requested</p>
                 <div className="flex items-center space-x-1">
@@ -785,46 +786,48 @@ export default function ApprovalsPage() {
 
             {/* Action Buttons */}
             <div className="flex items-center space-x-2">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setExpandedCard(expandedCard === approval.id ? null : approval.id)}
-                className="flex-1 flex items-center justify-center space-x-1 px-3 py-2 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors text-sm font-medium"
+                className="flex-1"
               >
-                <Eye className="h-4 w-4" />
+                <Eye />
                 <span>{expandedCard === approval.id ? 'Hide Details' : 'View Details'}</span>
-              </button>
+              </Button>
               {approval.status === 'pending' && (
                 <>
-                  <button
+                  <Button
+                    variant="ghost"
                     onClick={() => handleDelegate(approval)}
-                    className="flex items-center justify-center px-3 py-2 text-purple-600 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors"
                     title="Delegate to another user"
                   >
-                    <Users className="h-4 w-4" />
-                  </button>
-                  <button
+                    <Users />
+                  </Button>
+                  <Button
+                    variant="ghost"
                     onClick={() => handleApprove(approval)}
-                    className="flex items-center justify-center px-3 py-2 text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors"
                   >
-                    <ThumbsUp className="h-4 w-4" />
-                  </button>
-                  <button
+                    <ThumbsUp />
+                  </Button>
+                  <Button
+                    variant="ghost"
                     onClick={() => handleReject(approval)}
-                    className="flex items-center justify-center px-3 py-2 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
+                    className="text-red-700"
                   >
-                    <ThumbsDown className="h-4 w-4" />
-                  </button>
+                    <ThumbsDown />
+                  </Button>
                 </>
               )}
             </div>
 
             {/* Expanded Details Section */}
             {expandedCard === approval.id && (
-              <div className="mt-4 pt-4 border-t border-gray-200 space-y-2">
+              <div className="mt-3 pt-3 border-t border-gray-200 space-y-2">
                 {/* Previous Rejection Alert */}
                 {(approval.history ?? []).some(h => h.action === 'rejected') && approval.status === 'pending' && (
                   <div className="bg-amber-50 border-l-4 border-amber-500 p-3 rounded-r-lg">
                     <div className="flex items-start space-x-3">
-                      <AlertCircle className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                      <AlertCircle className="h-4 w-4 text-amber-600 flex-shrink-0 mt-0.5" />
                       <div>
                         <h4 className="font-semibold text-amber-900 mb-1">Previously Rejected Request</h4>
                         <p className="text-sm text-amber-800 mb-2">
@@ -853,7 +856,7 @@ export default function ApprovalsPage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <h4 className="font-semibold text-blue-900 mb-1 flex items-center space-x-2">
-                        <FileText className="h-5 w-5" />
+                        <FileText className="h-4 w-4" />
                         <span>Original Document</span>
                       </h4>
                       <p className="text-sm text-blue-700">
@@ -885,15 +888,16 @@ export default function ApprovalsPage() {
                       className="hidden"
                       onChange={handleUploadAttachment}
                     />
-                    <button
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => attachmentInputRef.current?.click()}
                       disabled={isUploadingAttachment}
                       title="Upload an attachment"
-                      className="flex items-center space-x-1 px-3 py-1.5 text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      <Upload className="h-3.5 w-3.5" />
+                      <Upload />
                       <span>{isUploadingAttachment ? 'Uploading…' : 'Upload'}</span>
-                    </button>
+                    </Button>
                   </div>
                   {isDocViewLoading ? (
                     <p className="text-sm text-gray-500">Loading attachments…</p>
@@ -960,41 +964,40 @@ export default function ApprovalsPage() {
                       onChange={(e) => setNewComment(e.target.value)}
                       placeholder="Add a comment…"
                       rows={2}
-                      className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                      className="py-1.5 flex-1 resize-none rounded border border-gray-300 px-2 text-sm"
                       disabled={isPostingComment}
                     />
-                    <button
+                    <Button
                       onClick={handlePostComment}
                       disabled={isPostingComment || !newComment.trim()}
-                      className="px-3 py-2 rounded-lg text-white text-sm bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed"
                     >
                       {isPostingComment ? 'Posting…' : 'Post'}
-                    </button>
+                    </Button>
                   </div>
                 </div>
 
                 {/* Approval History */}
                 <div>
-                  <h4 className="font-semibold text-gray-900 mb-3 flex items-center space-x-2">
+                  <h4 className="font-semibold text-gray-900 mb-2 flex items-center space-x-2">
                     <Activity className="h-4 w-4" />
                     <span>Approval History</span>
                   </h4>
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {(approval.history ?? []).map((event, idx) => (
                       <div key={idx} className="flex items-start space-x-3">
                         <div className="flex-shrink-0 mt-1">
                           {event.action === 'approved' ? (
-                            <CheckCircle className="h-5 w-5 text-green-600" />
+                            <CheckCircle className="h-4 w-4 text-green-600" />
                           ) : event.action === 'rejected' ? (
-                            <XCircle className="h-5 w-5 text-red-600" />
+                            <XCircle className="h-4 w-4 text-red-600" />
                           ) : (
-                            <Clock className="h-5 w-5 text-yellow-600" />
+                            <Clock className="h-4 w-4 text-yellow-600" />
                           )}
                         </div>
                         <div className="flex-1">
                           <div className="flex items-center space-x-2">
                             <span className="font-medium text-gray-900">{event.approver}</span>
-                            <span className={`px-2 py-0.5 text-xs rounded-full ${event.action === 'approved' ? 'bg-green-100 text-green-700' :
+                            <span className={`px-1.5 py-0.5 text-xs rounded ${event.action === 'approved' ? 'bg-green-100 text-green-700' :
                               event.action === 'rejected' ? 'bg-red-100 text-red-700' :
                                 'bg-yellow-100 text-yellow-700'
                               }`}>
@@ -1022,13 +1025,14 @@ export default function ApprovalsPage() {
           Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredApprovals.length)} of {filteredApprovals.length} approval requests
         </div>
         <div className="flex items-center space-x-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
             disabled={currentPage === 1}
-            className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
+            <ChevronLeft />
+          </Button>
           <div className="flex items-center space-x-1">
             {Array.from({ length: totalPages }, (_, i) => i + 1)
               .filter(page => {
@@ -1051,31 +1055,32 @@ export default function ApprovalsPage() {
                 </div>
               ))}
           </div>
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
             disabled={currentPage === totalPages}
-            className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <ChevronRight className="h-4 w-4" />
-          </button>
+            <ChevronRight />
+          </Button>
         </div>
       </div>
 
       {/* Approval/Rejection Modal */}
       {showModal && selectedApproval && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
             <div className={`px-3 py-2 border-b ${modalAction === 'approve' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'
               }`}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   {modalAction === 'approve' ? (
-                    <CheckCircle className="h-6 w-6 text-green-600" />
+                    <CheckCircle className="h-4 w-4 text-green-600" />
                   ) : (
-                    <XCircle className="h-6 w-6 text-red-600" />
+                    <XCircle className="h-4 w-4 text-red-600" />
                   )}
-                  <h2 className={`text-xl font-bold ${modalAction === 'approve' ? 'text-green-900' : 'text-red-900'
+                  <h2 className={`text-base font-semibold ${modalAction === 'approve' ? 'text-green-900' : 'text-red-900'
                     }`}>
                     {modalAction === 'approve' ? 'Approve Request' : 'Reject Request'}
                   </h2>
@@ -1085,7 +1090,7 @@ export default function ApprovalsPage() {
                   className="text-gray-400 hover:text-gray-600 transition-colors"
                   disabled={isSubmitting}
                 >
-                  <XCircle className="h-6 w-6" />
+                  <XCircle className="h-4 w-4" />
                 </button>
               </div>
             </div>
@@ -1093,7 +1098,7 @@ export default function ApprovalsPage() {
             {/* Modal Body */}
             <div className="px-3 py-2">
               {/* Request Details */}
-              <div className="mb-3">
+              <div className="mb-2">
                 <h3 className="font-semibold text-gray-900 mb-2">Request Details</h3>
                 <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                   <div className="flex justify-between">
@@ -1111,7 +1116,7 @@ export default function ApprovalsPage() {
                   {selectedApproval.amount && (
                     <div className="flex justify-between">
                       <span className="text-sm text-gray-600">Amount:</span>
-                      <span className="text-sm font-bold text-gray-900">
+                      <span className="text-sm font-semibold text-gray-900">
                         ₹{(selectedApproval.amount ?? 0).toLocaleString()}
                       </span>
                     </div>
@@ -1138,14 +1143,14 @@ export default function ApprovalsPage() {
                     ? 'Add any comments or notes...'
                     : 'Please provide a reason for rejection...'}
                   rows={4}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                  className="py-1.5 w-full resize-none rounded border border-gray-300 px-2 text-sm"
                   disabled={isSubmitting}
                 />
               </div>
 
               {modalAction === 'reject' && !actionComment && (
                 <div className="mb-2 p-3 bg-amber-50 border border-amber-200 rounded-lg flex items-start space-x-2">
-                  <AlertCircle className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                  <AlertCircle className="h-4 w-4 text-amber-600 flex-shrink-0 mt-0.5" />
                   <p className="text-sm text-amber-800">
                     A reason is required when rejecting an approval request.
                   </p>
@@ -1155,13 +1160,13 @@ export default function ApprovalsPage() {
 
             {/* Modal Footer */}
             <div className="px-3 py-2 bg-gray-50 border-t border-gray-200 flex justify-end space-x-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={closeModal}
-                className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
                 disabled={isSubmitting}
               >
                 Cancel
-              </button>
+              </Button>
               <button
                 onClick={handleSubmitAction}
                 disabled={isSubmitting || (modalAction === 'reject' && !actionComment.trim())}
@@ -1192,20 +1197,20 @@ export default function ApprovalsPage() {
 
       {/* Delegation Modal */}
       {showDelegationModal && delegationApproval && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-md w-full">
             {/* Modal Header */}
             <div className="px-3 py-2 border-b bg-purple-50 border-purple-200">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
-                  <Users className="h-6 w-6 text-purple-600" />
-                  <h2 className="text-xl font-bold text-purple-900">Delegate Task</h2>
+                  <Users className="h-4 w-4 text-purple-600" />
+                  <h2 className="text-base font-semibold text-purple-900">Delegate Task</h2>
                 </div>
                 <button
                   onClick={() => setShowDelegationModal(false)}
                   className="text-gray-400 hover:text-gray-600 transition-colors"
                 >
-                  <XCircle className="h-6 w-6" />
+                  <XCircle className="h-4 w-4" />
                 </button>
               </div>
             </div>
@@ -1218,7 +1223,7 @@ export default function ApprovalsPage() {
                   <p className="text-sm font-medium text-gray-900">{delegationApproval.title}</p>
                   <p className="text-xs text-gray-600">{delegationApproval.referenceId}</p>
                   {delegationApproval.amount && (
-                    <p className="text-sm font-bold text-gray-900">₹{(delegationApproval.amount ?? 0).toLocaleString()}</p>
+                    <p className="text-sm font-semibold text-gray-900">₹{(delegationApproval.amount ?? 0).toLocaleString()}</p>
                   )}
                 </div>
               </div>
@@ -1230,7 +1235,7 @@ export default function ApprovalsPage() {
                 <select
                   value={delegateTo}
                   onChange={(e) => setDelegateTo(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select a user...</option>
                   <option value="john_doe">John Doe - Finance Manager</option>
@@ -1251,21 +1256,20 @@ export default function ApprovalsPage() {
 
             {/* Modal Footer */}
             <div className="px-3 py-2 bg-gray-50 border-t border-gray-200 flex justify-end space-x-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setShowDelegationModal(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSubmitDelegation}
                 disabled={!delegateTo}
                 title="Delegate this approval to the selected user"
-                className="px-4 py-2 rounded-lg text-white transition-colors flex items-center space-x-2 bg-purple-600 hover:bg-purple-700 disabled:bg-purple-300 disabled:cursor-not-allowed"
               >
-                <Users className="h-4 w-4" />
+                <Users />
                 <span>Delegate Task</span>
-              </button>
+              </Button>
             </div>
           </div>
         </div>

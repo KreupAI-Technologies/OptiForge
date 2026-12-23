@@ -179,49 +179,49 @@ export default function GeneratePRPage() {
   // View 1: Project Selection
   if (!projectId) {
     return (
-      <div className="w-full py-2 space-y-6 px-3">
-        <div className="flex items-center gap-2 mb-3">
+      <div className="w-full py-2 space-y-2 px-3">
+        <div className="flex items-center gap-2 mb-2">
           <Button variant="ghost" onClick={() => router.back()} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Select Project for PR Generation</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Select Project for PR Generation</h1>
             <p className="text-sm text-gray-500 font-medium">Step 4.3: Create PR for shortfall items</p>
           </div>
         </div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20">
+          <div className="flex flex-col items-center justify-center py-6">
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-            <p className="mt-4 text-gray-500 font-medium">Loading projects...</p>
+            <p className="mt-3 text-gray-500 font-medium">Loading projects...</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {projects.map((project) => (
-              <Card key={project.id} className="hover:shadow-md transition-shadow group border-none shadow-sm ring-1 ring-gray-200 overflow-hidden">
+              <Card key={project.id} className="group border-none ring-1 ring-gray-200 overflow-hidden">
                 <CardHeader className="pb-3 bg-gray-50/50 border-b">
                   <div className="flex justify-between items-start">
-                    <Badge variant="outline" className="mb-2 font-bold tracking-tighter bg-white">{project.projectCode}</Badge>
+                    <Badge variant="outline" className="mb-2 font-semibold bg-white">{project.projectCode}</Badge>
                     <Badge className={project.status === 'In Progress' ? 'bg-blue-100 text-blue-700' : ''}>{project.status}</Badge>
                   </div>
-                  <CardTitle className="text-xl line-clamp-1 font-bold">{project.name}</CardTitle>
+                  <CardTitle className="text-xl line-clamp-1 font-semibold">{project.name}</CardTitle>
                   <CardDescription className="font-medium">{project.clientName}</CardDescription>
                 </CardHeader>
-                <CardContent className="pt-4">
+                <CardContent className="pt-3">
                   <div className="space-y-2 text-sm text-gray-600">
                     <div className="flex justify-between">
-                      <span className="text-gray-400 uppercase text-[10px] tracking-widest pt-0.5">Type</span>
+                      <span className="text-gray-400 text-xs pt-0.5">Type</span>
                       <span className="font-medium">{project.projectType}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-400 uppercase text-[10px] tracking-widest pt-0.5">Location</span>
+                      <span className="text-gray-400 text-xs pt-0.5">Location</span>
                       <span className="font-medium truncate ml-2 text-right">{project.location}</span>
                     </div>
                   </div>
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold"
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
                     onClick={() => router.push(`${window.location.pathname}?projectId=${project.id}`)}
                   >
                     Select Project
@@ -237,14 +237,14 @@ export default function GeneratePRPage() {
 
   // View 2: Main Content
   return (
-    <div className="w-full py-2 space-y-4 px-3 font-sans">
-      <div className="flex items-center justify-between mb-3">
+    <div className="p-3 space-y-3 font-sans">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <Button variant="ghost" onClick={() => router.push(window.location.pathname)} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Generate Purchase Requisition</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Generate Purchase Requisition</h1>
             <p className="text-sm text-gray-500 font-medium">{selectedProject?.name} • Step 4.3</p>
           </div>
         </div>
@@ -258,45 +258,45 @@ export default function GeneratePRPage() {
       </div>
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-20">
+        <div className="flex flex-col items-center justify-center py-6">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-          <p className="mt-4 text-gray-500 font-medium">Loading requisition data...</p>
+          <p className="mt-3 text-gray-500 font-medium">Loading requisition data...</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 space-y-4">
-            <Card className="border-none shadow-sm ring-1 ring-gray-200 overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+          <div className="lg:col-span-2 space-y-3">
+            <Card className="border-none ring-1 ring-gray-200 overflow-hidden">
               <CardHeader className="bg-gray-50/50 border-b py-4">
                 <div className="flex items-center gap-3">
-                  <div className="bg-blue-100 p-2 rounded-lg">
-                    <FilePlus className="w-5 h-5 text-blue-600" />
+                  <div className="flex-shrink-0 text-gray-400">
+                    <FilePlus className="h-4 w-4" />
                   </div>
                   <div>
-                    <CardTitle className="text-lg font-bold tracking-tight">Requisition Items</CardTitle>
+                    <CardTitle className="text-base font-semibold">Requisition Items</CardTitle>
                     <CardDescription className="text-xs font-medium">Review and adjust quantities before submission</CardDescription>
                   </div>
                 </div>
               </CardHeader>
               <CardContent className="p-0">
                 <Table>
-                  <TableHeader className="bg-gray-50/30">
+                  <TableHeader>
                     <TableRow>
-                      <TableHead className="text-[10px] font-bold uppercase tracking-widest">Item Name</TableHead>
-                      <TableHead className="text-[10px] font-bold uppercase tracking-widest">Shortfall</TableHead>
-                      <TableHead className="text-[10px] font-bold uppercase tracking-widest w-[100px]">Order Qty</TableHead>
-                      <TableHead className="text-[10px] font-bold uppercase tracking-widest">Unit</TableHead>
-                      <TableHead className="text-[10px] font-bold uppercase tracking-widest">Preferred Vendor</TableHead>
-                      <TableHead className="text-right text-[10px] font-bold uppercase tracking-widest pr-6">Action</TableHead>
+                      <TableHead>Item Name</TableHead>
+                      <TableHead>Shortfall</TableHead>
+                      <TableHead className="w-[100px]">Order Qty</TableHead>
+                      <TableHead>Unit</TableHead>
+                      <TableHead>Preferred Vendor</TableHead>
+                      <TableHead className="text-right pr-6">Action</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {items.map((item) => (
-                      <TableRow key={item.id} className="hover:bg-blue-50/20 transition-colors">
-                        <TableCell className="font-bold text-gray-900">
+                      <TableRow key={item.id}>
+                        <TableCell className="font-semibold text-gray-900">
                           {item.name}
                           <div className="text-xs text-gray-500 font-medium">{item.category}</div>
                         </TableCell>
-                        <TableCell className="text-red-600 font-bold">{item.shortfallQty}</TableCell>
+                        <TableCell className="text-red-600 font-semibold">{item.shortfallQty}</TableCell>
                         <TableCell>
                           <Input
                             type="number"
@@ -305,7 +305,7 @@ export default function GeneratePRPage() {
                             className="w-20 h-8"
                           />
                         </TableCell>
-                        <TableCell className="text-sm font-medium">{item.unit}</TableCell>
+                        <TableCell className="font-medium">{item.unit}</TableCell>
                         <TableCell>
                           <Select value={item.preferredVendor} onValueChange={(val) => handleVendorChange(item.id, val)}>
                             <SelectTrigger className="h-8 w-[140px]">
@@ -334,18 +334,18 @@ export default function GeneratePRPage() {
             </Card>
           </div>
 
-          <div className="space-y-4">
-            <Card className="border-none shadow-sm ring-1 ring-gray-200">
+          <div className="space-y-3">
+            <Card className="border-none ring-1 ring-gray-200">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-bold uppercase tracking-widest text-gray-500">Requisition Details</CardTitle>
+                <CardTitle className="text-sm font-semibold text-gray-500">Requisition Details</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="space-y-2">
-                  <Label className="text-xs font-bold uppercase tracking-widest text-gray-500">Project Reference</Label>
+                  <Label className="text-xs font-semibold text-gray-500">Project Reference</Label>
                   <Input value={selectedProject?.name || ''} readOnly className="bg-gray-50 font-medium" />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-xs font-bold uppercase tracking-widest text-gray-500">Required By Date</Label>
+                  <Label className="text-xs font-semibold text-gray-500">Required By Date</Label>
                   <Input
                     type="date"
                     min={new Date().toISOString().slice(0, 10)}
@@ -354,7 +354,7 @@ export default function GeneratePRPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-xs font-bold uppercase tracking-widest text-gray-500">Priority</Label>
+                  <Label className="text-xs font-semibold text-gray-500">Priority</Label>
                   <Select value={priority} onValueChange={(v) => setPriority(v as typeof priority)}>
                     <SelectTrigger>
                       <SelectValue />
@@ -367,7 +367,7 @@ export default function GeneratePRPage() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-xs font-bold uppercase tracking-widest text-gray-500">Notes / Justification</Label>
+                  <Label className="text-xs font-semibold text-gray-500">Notes / Justification</Label>
                   <Textarea
                     placeholder="Reason for purchase..."
                     value={notes}

@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, Filter, Edit, Trash2, Eye, Warehouse, MapPin, Phone, Mail, Package, Truck, Grid, List, Download, Upload, BarChart3, ThermometerSun } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
@@ -299,53 +301,51 @@ export default function WarehouseMaster() {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-3">
       {viewingRecord && (
         <RecordDetailsDialog title={String(viewingRecord.warehouseName ?? 'Warehouse')} record={viewingRecord} onClose={() => setViewingRecord(null)} />
       )}
       <div className="mb-3">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <Warehouse className="w-8 h-8 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
               Warehouse Master
             </h1>
             <p className="text-gray-600">Manage warehouse locations and facilities</p>
           </div>
           <div className="flex gap-2">
-            <button onClick={handleBulkImport} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Upload className="w-4 h-4" />
+            <Button variant="outline" onClick={handleBulkImport}>
+              <Upload />
               Import
-            </button>
-            <button onClick={() => exportReport('Warehouses', filteredWarehouses)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Download className="w-4 h-4" />
+            </Button>
+            <Button variant="outline" onClick={() => exportReport('Warehouses', filteredWarehouses)}>
+              <Download />
               Export
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleAddWarehouse}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               Add Warehouse
-            </button>
+            </Button>
           </div>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-2 mb-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search warehouses..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Types</option>
             {warehouseTypes.map(type => (
@@ -355,7 +355,7 @@ export default function WarehouseMaster() {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
@@ -380,101 +380,103 @@ export default function WarehouseMaster() {
       </div>
 
       {viewMode === 'list' ? (
-        <div className="bg-white rounded-lg shadow overflow-hidden">
+        <div className="bg-white rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+            <DataGrid search={false}>
+              <thead>
                 <tr>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Warehouse</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Capacity</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Operations</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Inventory</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                  <th>Warehouse</th>
+                  <th>Location</th>
+                  <th>Capacity</th>
+                  <th>Operations</th>
+                  <th>Inventory</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody>
                 {filteredWarehouses.map((warehouse) => (
-                  <tr key={warehouse.id} className="hover:bg-gray-50">
-                    <td className="px-3 py-2 whitespace-nowrap">
+                  <tr key={warehouse.id}>
+                    <td>
                       <div>
-                        <div className="text-sm font-medium text-gray-900">{warehouse.warehouseName}</div>
-                        <div className="text-sm text-gray-500">{warehouse.warehouseCode}</div>
+                        <div className="font-medium text-gray-900">{warehouse.warehouseName}</div>
+                        <div className="text-gray-500">{warehouse.warehouseCode}</div>
                         <span className={getTypeBadge(warehouse.warehouseType)}>
                           {(warehouse.warehouseType ?? '').replace('_', ' ')}
                         </span>
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{warehouse.address.city}, {warehouse.address.state}</div>
-                      <div className="text-sm text-gray-500">{warehouse.address.country}</div>
-                      <div className="text-sm text-gray-500 flex items-center gap-1">
+                    <td>
+                      <div className="text-gray-900">{warehouse.address.city}, {warehouse.address.state}</div>
+                      <div className="text-gray-500">{warehouse.address.country}</div>
+                      <div className="text-gray-500 flex items-center gap-1">
                         <Phone className="w-3 h-3" />
                         {warehouse.contact.phone}
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">
+                    <td>
+                      <div className="text-gray-900">
                         {(warehouse.capacity.totalArea ?? 0).toLocaleString()} {warehouse.capacity.areaUnit}
                       </div>
-                      <div className="text-sm text-gray-500">
+                      <div className="text-gray-500">
                         {(warehouse.capacity.storageCapacity ?? 0).toLocaleString()} {warehouse.capacity.capacityUnit}
                       </div>
-                      <div className={`text-sm font-medium ${getUtilizationColor(warehouse.capacity.currentUtilization)}`}>
+                      <div className={`font-medium ${getUtilizationColor(warehouse.capacity.currentUtilization)}`}>
                         {warehouse.capacity.currentUtilization}% utilized
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{warehouse.operations.operatingHours}</div>
-                      <div className="text-sm text-gray-500">{warehouse.operations.staffCount} staff</div>
-                      <div className="text-sm text-gray-500">{(warehouse.operations.pickingMethod ?? '').toUpperCase()}</div>
+                    <td>
+                      <div className="text-gray-900">{warehouse.operations.operatingHours}</div>
+                      <div className="text-gray-500">{warehouse.operations.staffCount} staff</div>
+                      <div className="text-gray-500">{(warehouse.operations.pickingMethod ?? '').toUpperCase()}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{(warehouse.inventory.totalItems ?? 0).toLocaleString()} items</div>
-                      <div className="text-sm text-gray-500">${(warehouse.inventory.totalValue ?? 0).toLocaleString()}</div>
-                      <div className="text-sm text-gray-500">Count: {warehouse.inventory.cycleCountFrequency}</div>
+                    <td>
+                      <div className="text-gray-900">{(warehouse.inventory.totalItems ?? 0).toLocaleString()} items</div>
+                      <div className="text-gray-500">${(warehouse.inventory.totalValue ?? 0).toLocaleString()}</div>
+                      <div className="text-gray-500">Count: {warehouse.inventory.cycleCountFrequency}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
+                    <td>
                       <span className={getStatusBadge(warehouse.status)}>
                         {(warehouse.status ?? '').replace('_', ' ')}
                       </span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm font-medium">
+                    <td className="font-medium">
                       <div className="flex items-center gap-2">
-                        <button
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => handleEditWarehouse(warehouse)}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                         >
-                          <Edit className="w-4 h-4 text-gray-600" />
+                          <Edit />
                           <span className="text-gray-700">Edit</span>
-                        </button>
-                        <button onClick={() => setViewingRecord(warehouse as unknown as Record<string, unknown>)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                          <Eye className="w-4 h-4 text-gray-600" />
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => setViewingRecord(warehouse as unknown as Record<string, unknown>)}>
+                          <Eye />
                           <span className="text-gray-700">View</span>
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => handleDeleteWarehouse(warehouse.id)}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm"
                         >
-                          <Trash2 className="w-4 h-4 text-red-600" />
+                          <Trash2 />
                           <span className="text-red-600">Delete</span>
-                        </button>
+                        </Button>
                       </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
           {filteredWarehouses.map((warehouse) => (
-            <div key={warehouse.id} className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow p-3">
+            <div key={warehouse.id} className="bg-white rounded-lg p-3">
               <div className="flex justify-between items-start mb-2">
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900">{warehouse.warehouseName}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{warehouse.warehouseName}</h3>
                   <p className="text-sm text-gray-500">{warehouse.warehouseCode}</p>
                   <span className={getTypeBadge(warehouse.warehouseType)}>
                     {(warehouse.warehouseType ?? '').replace('_', ' ')}
@@ -649,10 +651,10 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
   const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
         <div className="px-3 py-2 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">
             {warehouse ? 'Edit Warehouse' : 'Add New Warehouse'}
           </h2>
         </div>
@@ -689,7 +691,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                     type="text"
                     value={formData.warehouseCode}
                     onChange={(e) => setFormData({...formData, warehouseCode: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -699,7 +701,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                     type="text"
                     value={formData.warehouseName}
                     onChange={(e) => setFormData({...formData, warehouseName: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -708,7 +710,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                   <select
                     value={formData.warehouseType}
                     onChange={(e) => setFormData({...formData, warehouseType: e.target.value as any})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {warehouseTypes.map(type => (
                       <option key={type} value={type}>{type.replace('_', ' ')}</option>
@@ -720,7 +722,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData({...formData, status: e.target.value as any})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
@@ -733,7 +735,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                     type="text"
                     value={formData.contact.manager}
                     onChange={(e) => setFormData({...formData, contact: {...formData.contact, manager: e.target.value}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -742,7 +744,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                     type="email"
                     value={formData.contact.email}
                     onChange={(e) => setFormData({...formData, contact: {...formData.contact, email: e.target.value}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -751,7 +753,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                     type="tel"
                     value={formData.contact.phone}
                     onChange={(e) => setFormData({...formData, contact: {...formData.contact, phone: e.target.value}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -760,7 +762,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                     type="tel"
                     value={formData.contact.alternatePhone}
                     onChange={(e) => setFormData({...formData, contact: {...formData.contact, alternatePhone: e.target.value}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -774,7 +776,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                     type="text"
                     value={formData.address.line1}
                     onChange={(e) => setFormData({...formData, address: {...formData.address, line1: e.target.value}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div className="md:col-span-2">
@@ -783,7 +785,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                     type="text"
                     value={formData.address.line2}
                     onChange={(e) => setFormData({...formData, address: {...formData.address, line2: e.target.value}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -792,7 +794,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                     type="text"
                     value={formData.address.city}
                     onChange={(e) => setFormData({...formData, address: {...formData.address, city: e.target.value}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -801,7 +803,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                     type="text"
                     value={formData.address.state}
                     onChange={(e) => setFormData({...formData, address: {...formData.address, state: e.target.value}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -810,7 +812,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                     type="text"
                     value={formData.address.country}
                     onChange={(e) => setFormData({...formData, address: {...formData.address, country: e.target.value}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -819,7 +821,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                     type="text"
                     value={formData.address.postalCode}
                     onChange={(e) => setFormData({...formData, address: {...formData.address, postalCode: e.target.value}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -833,7 +835,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                     type="number"
                     value={formData.capacity.totalArea}
                     onChange={(e) => setFormData({...formData, capacity: {...formData.capacity, totalArea: Number(e.target.value)}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -841,7 +843,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                   <select
                     value={formData.capacity.areaUnit}
                     onChange={(e) => setFormData({...formData, capacity: {...formData.capacity, areaUnit: e.target.value as any}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="sqft">Square Feet</option>
                     <option value="sqm">Square Meters</option>
@@ -853,7 +855,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                     type="number"
                     value={formData.capacity.storageCapacity}
                     onChange={(e) => setFormData({...formData, capacity: {...formData.capacity, storageCapacity: Number(e.target.value)}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -861,7 +863,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                   <select
                     value={formData.capacity.capacityUnit}
                     onChange={(e) => setFormData({...formData, capacity: {...formData.capacity, capacityUnit: e.target.value as any}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="pallets">Pallets</option>
                     <option value="cubic_ft">Cubic Feet</option>
@@ -876,7 +878,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                     max="100"
                     value={formData.capacity.currentUtilization}
                     onChange={(e) => setFormData({...formData, capacity: {...formData.capacity, currentUtilization: Number(e.target.value)}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -885,7 +887,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                     type="number"
                     value={formData.capacity.numberOfBays}
                     onChange={(e) => setFormData({...formData, capacity: {...formData.capacity, numberOfBays: Number(e.target.value)}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -894,7 +896,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                     type="number"
                     value={formData.capacity.numberOfDocks}
                     onChange={(e) => setFormData({...formData, capacity: {...formData.capacity, numberOfDocks: Number(e.target.value)}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -920,7 +922,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                       type="text"
                       value={formData.operations.operatingHours}
                       onChange={(e) => setFormData({...formData, operations: {...formData.operations, operatingHours: e.target.value}})}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="e.g., 8:00 AM - 6:00 PM"
                     />
                   </div>
@@ -930,7 +932,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                       type="text"
                       value={formData.operations.shiftPattern}
                       onChange={(e) => setFormData({...formData, operations: {...formData.operations, shiftPattern: e.target.value}})}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="e.g., 2 Shifts"
                     />
                   </div>
@@ -940,7 +942,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                       type="number"
                       value={formData.operations.staffCount}
                       onChange={(e) => setFormData({...formData, operations: {...formData.operations, staffCount: Number(e.target.value)}})}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div>
@@ -948,7 +950,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                     <select
                       value={formData.operations.pickingMethod}
                       onChange={(e) => setFormData({...formData, operations: {...formData.operations, pickingMethod: e.target.value as any}})}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       {pickingMethods.map(method => (
                         <option key={method} value={method}>{method.toUpperCase()}</option>
@@ -1068,7 +1070,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                         type="number"
                         value={formData.facilities.temperatureRange?.min}
                         onChange={(e) => setFormData({...formData, facilities: {...formData.facilities, temperatureRange: {...formData.facilities.temperatureRange!, min: Number(e.target.value)}}})}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -1077,7 +1079,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                         type="number"
                         value={formData.facilities.temperatureRange?.max}
                         onChange={(e) => setFormData({...formData, facilities: {...formData.facilities, temperatureRange: {...formData.facilities.temperatureRange!, max: Number(e.target.value)}}})}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -1085,7 +1087,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                       <select
                         value={formData.facilities.temperatureRange?.unit}
                         onChange={(e) => setFormData({...formData, facilities: {...formData.facilities, temperatureRange: {...formData.facilities.temperatureRange!, unit: e.target.value as any}}})}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="C">Celsius</option>
                         <option value="F">Fahrenheit</option>
@@ -1100,7 +1102,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                     type="number"
                     value={formData.facilities.forkliftsAvailable}
                     onChange={(e) => setFormData({...formData, facilities: {...formData.facilities, forkliftsAvailable: Number(e.target.value)}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -1143,7 +1145,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                   <select
                     value={formData.integration.automationLevel}
                     onChange={(e) => setFormData({...formData, integration: {...formData.integration, automationLevel: e.target.value as any}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {automationLevels.map(level => (
                       <option key={level} value={level}>{level.replace('_', ' ')}</option>
@@ -1156,7 +1158,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                   <select
                     value={formData.inventory.cycleCountFrequency}
                     onChange={(e) => setFormData({...formData, inventory: {...formData.inventory, cycleCountFrequency: e.target.value as any}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {cycleCountFrequencies.map(freq => (
                       <option key={freq} value={freq}>{freq}</option>
@@ -1171,7 +1173,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                       type="text"
                       value={formData.costCenter.code}
                       onChange={(e) => setFormData({...formData, costCenter: {...formData.costCenter, code: e.target.value}})}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div>
@@ -1180,7 +1182,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                       type="number"
                       value={formData.costCenter.budgetAllocated}
                       onChange={(e) => setFormData({...formData, costCenter: {...formData.costCenter, budgetAllocated: Number(e.target.value)}})}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -1190,18 +1192,17 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
         </form>
 
         <div className="px-3 py-2 border-t border-gray-200 flex justify-end gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             {warehouse ? 'Update Warehouse' : 'Create Warehouse'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

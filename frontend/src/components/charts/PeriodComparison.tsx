@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useCallback, useMemo } from 'react';
 import {
   Calendar,
@@ -201,9 +202,9 @@ export function PeriodComparison({
   const trendColor = stats.trend === 'up' ? 'text-green-500' : stats.trend === 'down' ? 'text-red-500' : 'text-gray-400';
 
   return (
-    <div className={`bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden ${className}`}>
+    <div className={`bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden ${className}`}>
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+      <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
         <div>
           {title && (
             <h3 className="font-medium text-gray-900 dark:text-white">{title}</h3>
@@ -216,14 +217,15 @@ export function PeriodComparison({
         <div className="flex items-center gap-2">
           {/* Comparison Period Selector */}
           <div className="relative">
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => setShowPresetMenu(!showPresetMenu)}
-              className="flex items-center gap-2 px-3 py-1.5 text-sm bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
             >
-              <ArrowLeftRight className="w-4 h-4 text-gray-500" />
+              <ArrowLeftRight />
               <span className="text-gray-700 dark:text-gray-300">{presetLabels[selectedPreset]}</span>
-              <ChevronDown className="w-3 h-3 text-gray-400" />
-            </button>
+              <ChevronDown />
+            </Button>
 
             {showPresetMenu && (
               <>
@@ -261,25 +263,26 @@ export function PeriodComparison({
           </button>
 
           {/* Settings */}
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => setShowSettings(!showSettings)}
-            className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 rounded transition-colors"
             title="Settings"
           >
-            <Settings className="w-4 h-4" />
-          </button>
+            <Settings />
+          </Button>
         </div>
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-4 gap-2 px-4 py-3 border-b border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
+      <div className="grid grid-cols-4 gap-2 px-3 py-2 border-b border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
         {/* Current Period */}
         <div>
           <div className="flex items-center gap-2 mb-1">
             <div className="w-2 h-2 rounded-full" style={{ backgroundColor: currentColor }} />
             <span className="text-xs text-gray-500">Current</span>
           </div>
-          <p className="text-lg font-semibold text-gray-900 dark:text-white">
+          <p className="text-base font-semibold text-gray-900 dark:text-white">
             {valueFormatter(stats.currentTotal)}
           </p>
         </div>
@@ -290,7 +293,7 @@ export function PeriodComparison({
             <div className="w-2 h-2 rounded-full" style={{ backgroundColor: comparisonColor }} />
             <span className="text-xs text-gray-500">Previous</span>
           </div>
-          <p className="text-lg font-semibold text-gray-600 dark:text-gray-400">
+          <p className="text-base font-semibold text-gray-600 dark:text-gray-400">
             {valueFormatter(stats.comparisonTotal)}
           </p>
         </div>
@@ -298,7 +301,7 @@ export function PeriodComparison({
         {/* Absolute Change */}
         <div>
           <span className="text-xs text-gray-500">Change</span>
-          <p className={`text-lg font-semibold ${trendColor}`}>
+          <p className={`text-base font-semibold ${trendColor}`}>
             {stats.absoluteChange >= 0 ? '+' : ''}{valueFormatter(stats.absoluteChange)}
           </p>
         </div>
@@ -307,7 +310,7 @@ export function PeriodComparison({
         {showPercentChange && (
           <div>
             <span className="text-xs text-gray-500">% Change</span>
-            <div className={`flex items-center gap-1 text-lg font-semibold ${trendColor}`}>
+            <div className={`flex items-center gap-1 text-base font-semibold ${trendColor}`}>
               <TrendIcon className="w-4 h-4" />
               {stats.percentChange >= 0 ? '+' : ''}{Number(stats.percentChange ?? 0).toFixed(1)}%
             </div>
@@ -317,7 +320,7 @@ export function PeriodComparison({
 
       {/* Settings Panel */}
       {showSettings && (
-        <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 space-y-3">
+        <div className="px-3 py-2 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 space-y-3">
           <div className="flex items-center justify-between">
             <label className="text-sm text-gray-600 dark:text-gray-400">
               Overlay Opacity
@@ -362,12 +365,12 @@ export function PeriodComparison({
       )}
 
       {/* Chart */}
-      <div className="p-4">
+      <div className="p-3">
         {renderChart(series, { showOverlay, overlayOpacity })}
       </div>
 
       {/* Legend */}
-      <div className="flex items-center justify-center gap-3 px-4 py-3 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+      <div className="flex items-center justify-center gap-3 px-3 py-2 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
         <div className="flex items-center gap-2">
           <div className="w-3 h-3 rounded-full" style={{ backgroundColor: currentColor }} />
           <span className="text-sm text-gray-600 dark:text-gray-400">
@@ -417,11 +420,11 @@ export function ComparisonCard({
   const trendBg = change > 0 ? 'bg-green-50 dark:bg-green-900/20' : change < 0 ? 'bg-red-50 dark:bg-red-900/20' : 'bg-gray-50 dark:bg-gray-800';
 
   return (
-    <div className={`p-4 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 ${className}`}>
-      <div className="flex items-start justify-between mb-3">
+    <div className={`p-3 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 ${className}`}>
+      <div className="flex items-start justify-between mb-2">
         <div>
           <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
-          <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+          <p className="text-xl font-semibold text-gray-900 dark:text-white mt-1">
             {valueFormatter(currentValue)}
           </p>
         </div>
@@ -436,7 +439,7 @@ export function ComparisonCard({
         <span className="text-sm text-gray-500">
           vs {valueFormatter(previousValue)}
         </span>
-        <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-sm ${trendBg} ${trendColor}`}>
+        <div className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-xs ${trendBg} ${trendColor}`}>
           <TrendIcon className="w-3 h-3" />
           {change >= 0 ? '+' : ''}{change.toFixed(1)}%
         </div>

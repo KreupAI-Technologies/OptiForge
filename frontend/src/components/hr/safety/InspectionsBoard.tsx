@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ClipboardCheck, Download, Plus, RefreshCw, Search } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -148,25 +150,25 @@ export default function InspectionsBoard({ view, title, subtitle }: { view: Insp
   const btn = 'px-2 py-1 text-xs rounded border disabled:opacity-50';
 
   return (
-    <div className="w-full h-full px-3 py-2 space-y-3">
+    <div className="w-full h-full px-3 py-2 space-y-2">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <ClipboardCheck className="h-6 w-6 text-blue-600" /> {title}
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
+            <ClipboardCheck className="h-4 w-4 text-blue-600" /> {title}
           </h1>
           <p className="text-sm text-gray-600">{subtitle}</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={load} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1">
-            <RefreshCw className="h-4 w-4" /> Refresh
-          </button>
-          <button onClick={handleExport} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1">
-            <Download className="h-4 w-4" /> Export
-          </button>
+          <Button variant="outline" onClick={load}>
+            <RefreshCw /> Refresh
+          </Button>
+          <Button variant="outline" onClick={handleExport}>
+            <Download /> Export
+          </Button>
           {!findingsView && (
-            <button onClick={() => setDialog({ kind: 'schedule' })} className="px-3 py-2 text-sm rounded-lg bg-blue-600 text-white flex items-center gap-1">
-              <Plus className="h-4 w-4" /> Schedule inspection
-            </button>
+            <Button onClick={() => setDialog({ kind: 'schedule' })}>
+              <Plus /> Schedule inspection
+            </Button>
           )}
         </div>
       </div>
@@ -182,69 +184,69 @@ export default function InspectionsBoard({ view, title, subtitle }: { view: Insp
 
       <div className="relative w-80">
         <Search className="h-4 w-4 absolute left-2 top-2.5 text-gray-400" />
-        <input className="pl-8 pr-3 py-2 border rounded-lg text-sm w-full" placeholder="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
 
       {error && <div className="p-2 text-sm rounded bg-red-50 text-red-700 border border-red-200">{error}</div>}
       {notice && <div className="p-2 text-sm rounded bg-green-50 text-green-700 border border-green-200">{notice}</div>}
 
       <div className="bg-white border rounded-lg overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-gray-600">
+        <DataGrid search={false}>
+          <thead className="text-gray-600">
             {findingsView ? (
               <tr>
-                <th className="px-3 py-2">Finding</th>
-                <th className="px-3 py-2">Severity</th>
-                <th className="px-3 py-2">Owner / due</th>
-                <th className="px-3 py-2">Correction</th>
-                <th className="px-3 py-2">Status</th>
-                <th className="px-3 py-2">Actions</th>
+                <th>Finding</th>
+                <th>Severity</th>
+                <th>Owner / due</th>
+                <th>Correction</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             ) : (
               <tr>
-                <th className="px-3 py-2">Inspection</th>
-                <th className="px-3 py-2">Type / area</th>
-                <th className="px-3 py-2">Auditor</th>
-                <th className="px-3 py-2">Date</th>
-                <th className="px-3 py-2">Result</th>
-                <th className="px-3 py-2">Actions</th>
+                <th>Inspection</th>
+                <th>Type / area</th>
+                <th>Auditor</th>
+                <th>Date</th>
+                <th>Result</th>
+                <th>Actions</th>
               </tr>
             )}
           </thead>
           <tbody>
             {loading && (
               <tr>
-                <td colSpan={6} className="px-3 py-6 text-center text-gray-500">Loading…</td>
+                <td colSpan={6} className="text-center text-gray-500">Loading…</td>
               </tr>
             )}
             {!loading && shown.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-3 py-6 text-center text-gray-500">Nothing here.</td>
+                <td colSpan={6} className="text-center text-gray-500">Nothing here.</td>
               </tr>
             )}
             {shown.map((r) =>
               findingsView ? (
                 <tr key={r.id} className="border-t align-top">
-                  <td className="px-3 py-2 max-w-sm">
+                  <td className="max-w-sm">
                     <div className="font-medium">{r.title}</div>
                     <div className="text-xs text-gray-500">
                       {r.code} {r.meta?.inspectionCode ? `· from ${r.meta.inspectionCode}` : ''} · {r.area ?? ''}
                     </div>
                   </td>
-                  <td className="px-3 py-2">{r.severity ?? '—'}</td>
-                  <td className="px-3 py-2">
+                  <td>{r.severity ?? '—'}</td>
+                  <td>
                     {r.assignedTo ?? '—'}
                     <div className={`text-xs ${r.status === 'open' && (r.dueDate ?? '9') < today() ? 'text-red-600' : 'text-gray-500'}`}>due {r.dueDate ?? '—'}</div>
                   </td>
-                  <td className="px-3 py-2 text-xs max-w-xs">
+                  <td className="max-w-xs">
                     {r.meta?.correction ?? '—'}
                     {r.meta?.verificationNote && <div className="text-amber-700">Check: {r.meta.verificationNote}</div>}
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2 py-0.5 rounded-full text-xs ${TONE[r.status] ?? 'bg-gray-100'}`}>{r.status}</span>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs ${TONE[r.status] ?? 'bg-gray-100'}`}>{r.status}</span>
                     {r.meta?.verifiedBy && <div className="text-xs text-gray-500">verified by {r.meta.verifiedBy}</div>}
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex flex-wrap gap-1">
                       {r.status === 'open' && (
                         <button className={`${btn} bg-blue-600 text-white border-blue-600`} onClick={() => setDialog({ kind: 'resolve', row: r })}>
@@ -266,23 +268,23 @@ export default function InspectionsBoard({ view, title, subtitle }: { view: Insp
                 </tr>
               ) : (
                 <tr key={r.id} className="border-t align-top">
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="font-medium">{r.title}</div>
                     <div className="text-xs text-gray-500">
                       {r.code} {r.frequency ? `· ${r.frequency}` : ''} {r.priority ? `· ${r.priority} priority` : ''}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     {r.auditType ?? '—'}
                     <div className="text-xs text-gray-500">{r.area ?? ''}</div>
                   </td>
-                  <td className="px-3 py-2">{r.auditor ?? '—'}</td>
-                  <td className="px-3 py-2">
+                  <td>{r.auditor ?? '—'}</td>
+                  <td>
                     {r.completedDate ?? r.scheduledDate ?? '—'}
                     {r.status === 'scheduled' && (r.scheduledDate ?? '9') < today() && <div className="text-xs text-red-600">overdue</div>}
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2 py-0.5 rounded-full text-xs ${TONE[r.status] ?? 'bg-gray-100'}`}>{r.status}</span>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs ${TONE[r.status] ?? 'bg-gray-100'}`}>{r.status}</span>
                     {r.status === 'completed' && (
                       <div className="text-xs text-gray-600 mt-1">
                         Score {Number(r.score ?? 0)} · {r.findingsCount ?? 0} finding(s)
@@ -290,7 +292,7 @@ export default function InspectionsBoard({ view, title, subtitle }: { view: Insp
                     )}
                     {r.remarks && <div className="text-xs text-gray-500">{r.remarks}</div>}
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     {r.status === 'scheduled' && (
                       <div className="flex flex-wrap gap-1">
                         <button className={`${btn} bg-green-600 text-white border-green-600`} onClick={() => setDialog({ kind: 'complete', row: r })}>
@@ -309,7 +311,7 @@ export default function InspectionsBoard({ view, title, subtitle }: { view: Insp
               ),
             )}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       {dialog?.kind === 'schedule' && <ScheduleDialog onClose={() => setDialog(null)} onDone={(r) => done(`${r.code} scheduled for ${r.scheduledDate}`)} />}
@@ -477,14 +479,14 @@ function CompleteDialog({ row, onClose, onDone }: { row: InspectionRecord; onClo
         {findings.length === 0 && <p className="text-sm text-gray-500">No findings; add one for each non-conformity seen.</p>}
         {findings.map((f, i) => (
           <div key={i} className="grid grid-cols-12 gap-2">
-            <input className="col-span-5 border rounded px-2 py-1.5 text-sm" placeholder="Finding" value={f.title} onChange={(e) => setFinding(i, 'title', e.target.value)} />
-            <select className="col-span-2 border rounded px-2 py-1.5 text-sm" value={f.severity} onChange={(e) => setFinding(i, 'severity', e.target.value)}>
+            <input className="h-8 col-span-5 rounded border border-gray-300 px-2 text-sm" placeholder="Finding" value={f.title} onChange={(e) => setFinding(i, 'title', e.target.value)} />
+            <select className="h-8 col-span-2 rounded border border-gray-300 px-2 text-sm" value={f.severity} onChange={(e) => setFinding(i, 'severity', e.target.value)}>
               {LEVELS.map((l) => (
                 <option key={l}>{l}</option>
               ))}
             </select>
-            <input className="col-span-3 border rounded px-2 py-1.5 text-sm" placeholder="Owner" value={f.assignedTo} onChange={(e) => setFinding(i, 'assignedTo', e.target.value)} />
-            <input type="date" className="col-span-2 border rounded px-2 py-1.5 text-sm" value={f.dueDate} onChange={(e) => setFinding(i, 'dueDate', e.target.value)} />
+            <input className="h-8 col-span-3 rounded border border-gray-300 px-2 text-sm" placeholder="Owner" value={f.assignedTo} onChange={(e) => setFinding(i, 'assignedTo', e.target.value)} />
+            <input type="date" className="h-8 col-span-2 rounded border border-gray-300 px-2 text-sm" value={f.dueDate} onChange={(e) => setFinding(i, 'dueDate', e.target.value)} />
           </div>
         ))}
         <button type="button" className="text-sm text-blue-600" onClick={() => setFindings((l) => [...l, { ...blank }])}>

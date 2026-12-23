@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -217,102 +219,97 @@ export default function InventoryPage() {
 
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className=" px-3 py-8">
+    <div className="min-h-screen">
+      <div className="px-3 py-6">
         {/* Header */}
-        <div className="mb-3">
+        <div className="mb-2">
           <Link href="/" className="inline-flex items-center text-sm text-blue-600 hover:text-blue-800">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Dashboard
           </Link>
         </div>
 
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center justify-between mb-2">
           <div className="flex items-center">
-            <div className="h-12 w-12 bg-orange-500 rounded-lg flex items-center justify-center mr-4">
-              <Package className="h-6 w-6 text-white" />
-            </div>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Inventory Dashboard</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Inventory Dashboard</h1>
               <p className="text-gray-600">Real-time stock and warehouse management</p>
             </div>
           </div>
           <div className="flex items-center space-x-2">
-            <button
+            <Button
               onClick={() => router.push('/inventory/stock/add')}
-              className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
-              <Package className="h-4 w-4" />
+              <Package />
               <span>Add Stock</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => router.push('/inventory/movements/add')}
-              className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
             >
-              <RefreshCw className="h-4 w-4" />
+              <RefreshCw />
               <span>New Movement</span>
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Key Metrics */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Total Items</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{totalItems.toLocaleString()}</p>
-                <p className="text-xs text-blue-600 mt-1">Across all warehouses</p>
+                <p className="text-sm font-medium text-gray-600">Total Items</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{totalItems.toLocaleString()}</p>
+                <p className="text-xs text-gray-600 mt-1">Across all warehouses</p>
               </div>
-              <Boxes className="h-8 w-8 text-blue-600" />
+              <Boxes className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Inventory Value</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">${(totalValue / 1000).toFixed(1)}K</p>
-                <p className="text-xs text-green-600 mt-1 flex items-center">
-                  <TrendingUp className="h-3 w-3 mr-1" />
+                <p className="text-sm font-medium text-gray-600">Inventory Value</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">${(totalValue / 1000).toFixed(1)}K</p>
+                <p className="text-xs text-gray-600 mt-1 flex items-center">
+                  <TrendingUp className="h-4 w-4 text-gray-400" />
                   +5.2% from last month
                 </p>
               </div>
-              <DollarSign className="h-8 w-8 text-green-600" />
+              <DollarSign className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-red-600">Critical Stock</p>
-                <p className="text-2xl font-bold text-red-900 mt-1">{criticalItems}</p>
-                <p className="text-xs text-red-600 mt-1">Requires immediate attention</p>
+                <p className="text-sm font-medium text-gray-600">Critical Stock</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{criticalItems}</p>
+                <p className="text-xs text-gray-600 mt-1">Requires immediate attention</p>
               </div>
-              <AlertTriangle className="h-8 w-8 text-red-600" />
+              <AlertTriangle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">Warehouses</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">
+                <p className="text-sm font-medium text-gray-600">Warehouses</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">
                   {loadingWarehouses ? '—' : warehouses.length}
                 </p>
-                <p className="text-xs text-purple-600 mt-1">Active warehouses</p>
+                <p className="text-xs text-gray-600 mt-1">Active warehouses</p>
               </div>
-              <Warehouse className="h-8 w-8 text-purple-600" />
+              <Warehouse className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
 
         {/* Stock Health Overview */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-3">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 mb-2">
           {/* Stock Status Distribution */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Stock Status</h3>
-            <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Stock Status</h3>
+            <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
                   <CheckCircle className="h-4 w-4 text-green-600" />
@@ -344,7 +341,7 @@ export default function InventoryPage() {
             </div>
             <button
               onClick={() => router.push('/inventory/stock/levels')}
-              className="mt-4 w-full text-center text-sm text-blue-600 hover:text-blue-700 font-medium"
+              className="mt-3 w-full text-center text-sm text-blue-600 hover:text-blue-700 font-medium"
             >
               View All Stock Levels →
             </button>
@@ -352,7 +349,7 @@ export default function InventoryPage() {
 
           {/* Warehouse Capacity */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Warehouse Capacity</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Warehouse Capacity</h3>
             <div className="space-y-2">
               {loadingWarehouses ? (
                 [1, 2, 3].map((i) => (
@@ -366,7 +363,7 @@ export default function InventoryPage() {
                   </div>
                 ))
               ) : warehouses.length === 0 ? (
-                <p className="text-sm text-gray-500 py-4 text-center">No warehouse capacity data available</p>
+                <p className="text-sm text-gray-500 py-3 text-center">No warehouse capacity data available</p>
               ) : (
                 warehouses.map(warehouse => {
                   const utilization = warehouse.capacity > 0 ? (warehouse.used / warehouse.capacity) * 100 : 0;
@@ -393,7 +390,7 @@ export default function InventoryPage() {
             </div>
             <button
               onClick={() => router.push('/inventory/warehouse')}
-              className="mt-4 w-full text-center text-sm text-blue-600 hover:text-blue-700 font-medium"
+              className="mt-3 w-full text-center text-sm text-blue-600 hover:text-blue-700 font-medium"
             >
               Manage Warehouses →
             </button>
@@ -401,8 +398,8 @@ export default function InventoryPage() {
 
           {/* Recent Movements */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Recent Movements</h3>
-            <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Recent Movements</h3>
+            <div className="space-y-2">
               {loadingMovements ? (
                 [1, 2, 3, 4].map((i) => (
                   <div key={i} className="flex items-start space-x-2 animate-pulse">
@@ -414,7 +411,7 @@ export default function InventoryPage() {
                   </div>
                 ))
               ) : recentMovements.length === 0 ? (
-                <p className="text-sm text-gray-500 py-4 text-center">No recent movements</p>
+                <p className="text-sm text-gray-500 py-3 text-center">No recent movements</p>
               ) : (
                 recentMovements.slice(0, 5).map(movement => {
                   const config = movementTypeConfig[movement.type] || movementTypeConfig.receipt;
@@ -438,7 +435,7 @@ export default function InventoryPage() {
             </div>
             <button
               onClick={() => router.push('/inventory/movements')}
-              className="mt-4 w-full text-center text-sm text-blue-600 hover:text-blue-700 font-medium"
+              className="mt-3 w-full text-center text-sm text-blue-600 hover:text-blue-700 font-medium"
             >
               View All Movements →
             </button>
@@ -446,49 +443,49 @@ export default function InventoryPage() {
         </div>
 
         {/* Quick Actions */}
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 mb-3">
-          <button
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 mb-2">
+          <Button
+            variant="outline"
             onClick={() => router.push('/inventory/stock')}
-            className="bg-white rounded-lg border border-gray-200 p-3 hover:bg-gray-50 transition-colors"
           >
-            <Box className="h-6 w-6 text-blue-600 mb-2" />
+            <Box />
             <p className="text-sm font-medium text-gray-900">Stock Items</p>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={() => router.push('/inventory/movements')}
-            className="bg-white rounded-lg border border-gray-200 p-3 hover:bg-gray-50 transition-colors"
           >
-            <RefreshCw className="h-6 w-6 text-green-600 mb-2" />
+            <RefreshCw />
             <p className="text-sm font-medium text-gray-900">Movements</p>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={() => router.push('/inventory/transfers')}
-            className="bg-white rounded-lg border border-gray-200 p-3 hover:bg-gray-50 transition-colors"
           >
-            <ArrowUpRight className="h-6 w-6 text-purple-600 mb-2" />
+            <ArrowUpRight />
             <p className="text-sm font-medium text-gray-900">Transfers</p>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={() => router.push('/inventory/adjustments')}
-            className="bg-white rounded-lg border border-gray-200 p-3 hover:bg-gray-50 transition-colors"
           >
-            <Settings className="h-6 w-6 text-orange-600 mb-2" />
+            <Settings />
             <p className="text-sm font-medium text-gray-900">Adjustments</p>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={() => router.push('/inventory/analytics/reports')}
-            className="bg-white rounded-lg border border-gray-200 p-3 hover:bg-gray-50 transition-colors"
           >
-            <BarChart3 className="h-6 w-6 text-indigo-600 mb-2" />
+            <BarChart3 />
             <p className="text-sm font-medium text-gray-900">Reports</p>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={() => router.push('/inventory/cycle-count')}
-            className="bg-white rounded-lg border border-gray-200 p-3 hover:bg-gray-50 transition-colors"
           >
-            <FileText className="h-6 w-6 text-teal-600 mb-2" />
+            <FileText />
             <p className="text-sm font-medium text-gray-900">Cycle Count</p>
-          </button>
+          </Button>
         </div>
 
         {/* Critical & Low Stock Items */}
@@ -496,24 +493,24 @@ export default function InventoryPage() {
           <div className="px-3 py-2 border-b border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-semibold text-gray-900">Critical & Low Stock Items</h2>
+                <h2 className="text-base font-semibold text-gray-900">Critical & Low Stock Items</h2>
                 <p className="text-sm text-gray-600">Items requiring immediate attention</p>
               </div>
               <div className="flex items-center space-x-2">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
                     type="text"
                     placeholder="Search items..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                    className="h-8 pl-8 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <select
                   value={filterCategory}
                   onChange={(e) => setFilterCategory(e.target.value)}
-                  className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Categories</option>
                   {categories.map(cat => (
@@ -523,7 +520,7 @@ export default function InventoryPage() {
                 <select
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value)}
-                  className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Status</option>
                   <option value="critical">Critical</option>
@@ -536,88 +533,92 @@ export default function InventoryPage() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
+            <DataGrid search={false} emptyText={null}>
+              <thead>
                 <tr>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Item Code</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Item Name</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Warehouse</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Current Stock</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Min/Max</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                  <th>Item Code</th>
+                  <th>Item Name</th>
+                  <th>Category</th>
+                  <th>Warehouse</th>
+                  <th>Current Stock</th>
+                  <th>Min/Max</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody>
                 {filteredItems.map((item) => {
                   const config = statusConfig[item.status] || statusConfig.optimal;
                   const StatusIcon = config.icon;
                   return (
-                    <tr key={item.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-3 py-2">
-                        <span className="text-sm font-mono font-medium text-gray-900">{item.itemCode}</span>
+                    <tr key={item.id}>
+                      <td>
+                        <span className="font-mono font-medium text-gray-900">{item.itemCode}</span>
                       </td>
-                      <td className="px-3 py-2">
-                        <span className="text-sm text-gray-900">{item.itemName}</span>
+                      <td>
+                        <span className="text-gray-900">{item.itemName}</span>
                       </td>
-                      <td className="px-3 py-2">
-                        <span className="text-sm text-gray-600">{item.category}</span>
+                      <td>
+                        <span className="text-gray-600">{item.category}</span>
                       </td>
-                      <td className="px-3 py-2">
-                        <div className="flex items-center space-x-1 text-sm text-gray-600">
+                      <td>
+                        <div className="flex items-center space-x-1 text-gray-600">
                           <MapPin className="h-3 w-3" />
                           <span>{item.warehouse}</span>
                         </div>
                       </td>
-                      <td className="px-3 py-2">
-                        <span className="text-sm font-semibold text-gray-900">{item.currentStock}</span>
+                      <td>
+                        <span className="font-semibold text-gray-900">{item.currentStock}</span>
                       </td>
-                      <td className="px-3 py-2">
-                        <span className="text-sm text-gray-600">{item.minLevel} / {item.maxLevel}</span>
+                      <td>
+                        <span className="text-gray-600">{item.minLevel} / {item.maxLevel}</span>
                       </td>
-                      <td className="px-3 py-2">
-                        <span className={`inline-flex items-center space-x-1 px-2 py-1 text-xs font-semibold rounded-full border ${config.color}`}>
+                      <td>
+                        <span className={`inline-flex items-center space-x-1 px-1.5 py-0.5 text-xs font-semibold rounded border ${config.color}`}>
                           <StatusIcon className="h-3 w-3" />
                           <span className="capitalize">{item.status}</span>
                         </span>
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <div className="flex items-center space-x-1">
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => router.push(`/inventory/stock/view/${item.id}`)}
-                            className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                            className="h-7 w-7"
                             title="View Details"
                           >
-                            <Eye className="h-4 w-4" />
-                          </button>
-                          <button
+                            <Eye />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => router.push(`/inventory/movements/add?item=${item.id}`)}
-                            className="p-1.5 text-green-600 hover:bg-green-50 rounded transition-colors"
+                            className="h-7 w-7"
                             title="Add Movement"
                           >
-                            <RefreshCw className="h-4 w-4" />
-                          </button>
+                            <RefreshCw />
+                          </Button>
                         </div>
                       </td>
                     </tr>
                   );
                 })}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
 
           {loadingStock && (
-            <div className="px-6 py-12 text-center text-gray-500">
-              <RefreshCw className="h-6 w-6 text-gray-400 mb-2 mx-auto animate-spin" />
+            <div className="px-3 py-6 text-center text-gray-500">
+              <RefreshCw className="h-4 w-4 text-gray-400 mb-2 mx-auto animate-spin" />
               Loading stock items…
             </div>
           )}
 
           {!loadingStock && filteredItems.length === 0 && (
-            <div className="px-6 py-12 text-center">
-              <Package className="h-12 w-12 text-gray-400 mb-2" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">No items found</h3>
+            <div className="px-3 py-6 text-center">
+              <Package className="h-5 w-5 text-gray-400 mb-2" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">No items found</h3>
               <p className="text-gray-600">Try adjusting your search or filters</p>
             </div>
           )}

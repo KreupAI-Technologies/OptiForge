@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
@@ -26,7 +28,6 @@ import {
   Play,
   CheckCircle2,
   Circle,
-  Factory,
   Wrench,
   UserCheck,
   Sunrise,
@@ -552,13 +553,13 @@ export default function ProductionSchedulingViewPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3">
+    <div className="p-3">
       {scheduleError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{scheduleError}</div>
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{scheduleError}</div>
       )}
       {actionMessage && (
         <div
-          className={`mb-3 rounded-lg border px-4 py-3 text-sm ${
+          className={`mb-2 rounded-lg border px-3 py-2 text-sm ${
             actionMessage.type === 'success'
               ? 'border-green-200 bg-green-50 text-green-700'
               : 'border-red-200 bg-red-50 text-red-700'
@@ -568,7 +569,7 @@ export default function ProductionSchedulingViewPage() {
         </div>
       )}
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={() => router.push('/production/scheduling')}
           className="flex items-center text-gray-600 hover:text-gray-900 mb-2"
@@ -580,16 +581,16 @@ export default function ProductionSchedulingViewPage() {
         <div className="flex items-start justify-between">
           <div>
             <div className="flex items-center gap-3 mb-2">
-              <h1 className="text-3xl font-bold text-gray-900">{schedule.scheduleNumber}</h1>
+              <h1 className="text-xl font-semibold text-gray-900">{schedule.scheduleNumber}</h1>
               <span
-                className={`px-3 py-1 rounded-full text-sm font-medium border ${getStatusColor(
+                className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(
                   schedule.status
                 )}`}
               >
                 {(schedule.status ?? '').replace('_', ' ').toUpperCase()}
               </span>
             </div>
-            <p className="text-gray-600 text-lg mb-1">{schedule.name}</p>
+            <p className="text-gray-600 text-base mb-1">{schedule.name}</p>
             <div className="flex items-center gap-2 text-sm text-gray-500">
               <span className="flex items-center gap-1">
                 <Calendar className="w-4 h-4" />
@@ -607,92 +608,90 @@ export default function ProductionSchedulingViewPage() {
           </div>
 
           <div className="flex gap-2">
-            <button
+            <Button
+              variant="outline"
               onClick={() => router.push(`/production/scheduling/edit/${scheduleId}`)}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              <Edit className="w-4 h-4" />
+              <Edit />
               Edit Schedule
-            </button>
+            </Button>
             {schedule.status === 'draft' && (
-              <button
+              <Button
                 onClick={handleConfirmSchedule}
                 disabled={actionSubmitting}
-                className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
               >
-                <CheckCircle className="w-4 h-4" />
+                <CheckCircle />
                 {actionSubmitting ? 'Confirming…' : 'Confirm'}
-              </button>
+              </Button>
             )}
-            <button
+            <Button
               onClick={handleReschedule}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
             >
-              <RotateCw className="w-4 h-4" />
+              <RotateCw />
               Reschedule
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleExport}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              <Download className="w-4 h-4" />
+              <Download />
               Export
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handlePrintGantt}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              <Printer className="w-4 h-4" />
+              <Printer />
               Print Gantt
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-4 gap-3 mb-3">
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+      <div className="grid grid-cols-4 gap-2 mb-2">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600 text-sm">Total Work Orders</span>
-            <Layers className="w-5 h-5 text-blue-600" />
+            <Layers className="w-4 h-4 text-blue-600" />
           </div>
-          <div className="text-3xl font-bold text-gray-900">{schedule.totalWorkOrders}</div>
+          <div className="text-xl font-semibold text-gray-900">{schedule.totalWorkOrders}</div>
           <div className="text-sm text-gray-500 mt-1">Across {resourceAllocations.length} work centers</div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600 text-sm">Scheduled Hours</span>
-            <Clock className="w-5 h-5 text-purple-600" />
+            <Clock className="w-4 h-4 text-purple-600" />
           </div>
-          <div className="text-3xl font-bold text-gray-900">{(schedule.scheduledHours ?? 0).toLocaleString()}</div>
+          <div className="text-xl font-semibold text-gray-900">{(schedule.scheduledHours ?? 0).toLocaleString()}</div>
           <div className="text-sm text-gray-500 mt-1">Total production time</div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600 text-sm">Resource Utilization</span>
-            <TrendingUp className="w-5 h-5 text-green-600" />
+            <TrendingUp className="w-4 h-4 text-green-600" />
           </div>
-          <div className="text-3xl font-bold text-gray-900">{schedule.resourceUtilization}%</div>
+          <div className="text-xl font-semibold text-gray-900">{schedule.resourceUtilization}%</div>
           <div className="text-sm text-green-600 mt-1 flex items-center gap-1">
             <TrendingUp className="w-3 h-3" />
             Optimal range (75-90%)
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600 text-sm">Critical Path Duration</span>
-            <Zap className="w-5 h-5 text-orange-600" />
+            <Zap className="w-4 h-4 text-orange-600" />
           </div>
-          <div className="text-3xl font-bold text-gray-900">{schedule.criticalPathDuration} hrs</div>
+          <div className="text-xl font-semibold text-gray-900">{schedule.criticalPathDuration} hrs</div>
           <div className="text-sm text-gray-500 mt-1">Minimum completion time</div>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+      <div className="bg-white rounded-lg border border-gray-200">
         <div className="border-b border-gray-200">
           <div className="flex gap-1 p-1">
             <button
@@ -737,17 +736,16 @@ export default function ProductionSchedulingViewPage() {
           </div>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           {/* Schedule Details Tab */}
           {activeTab === 'details' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Schedule Information */}
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  <Settings className="w-5 h-5 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Schedule Information
                 </h3>
-                <div className="grid grid-cols-3 gap-3 bg-gray-50 rounded-lg p-3">
+                <div className="grid grid-cols-3 gap-2 bg-gray-50 rounded-lg p-3">
                   <div>
                     <label className="text-sm text-gray-600">Schedule ID</label>
                     <p className="text-gray-900 font-medium mt-1">{schedule.scheduleNumber}</p>
@@ -780,7 +778,7 @@ export default function ProductionSchedulingViewPage() {
                       {(schedule.optimizationCriteria ?? []).map((criteria, idx) => (
                         <span
                           key={idx}
-                          className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium"
+                          className="px-1.5 py-0.5 bg-blue-100 text-blue-800 rounded text-xs font-medium"
                         >
                           {criteria}
                         </span>
@@ -792,50 +790,49 @@ export default function ProductionSchedulingViewPage() {
 
               {/* Work Orders Included */}
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  <Layers className="w-5 h-5 text-purple-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Work Orders Included ({(schedule.workOrders ?? []).length})
                 </h3>
                 <div className="overflow-x-auto">
-                  <table className="w-full">
+                  <DataGrid emptyText={null}>
                     <thead>
-                      <tr className="bg-gray-50 border-b border-gray-200">
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">
+                      <tr className="bg-gray-50">
+                        <th>
                           WO Number
                         </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">
+                        <th>
                           Product
                         </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">
+                        <th>
                           Quantity
                         </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">
+                        <th>
                           Work Center
                         </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">
+                        <th>
                           Planned Start
                         </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">
+                        <th>
                           Planned End
                         </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">
+                        <th>
                           Actual Start
                         </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">
+                        <th>
                           Status
                         </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">
+                        <th>
                           Slack
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200 bg-white">
+                    <tbody>
                       {(schedule.workOrders ?? []).map((wo) => (
                         <tr
                           key={wo.id}
                           className={`hover:bg-gray-50 ${wo.isCriticalPath ? 'bg-blue-50' : ''}`}
                         >
-                          <td className="px-4 py-3">
+                          <td>
                             <div className="flex items-center gap-2">
                               {wo.isCriticalPath && (
                                 <Zap className="w-4 h-4 text-blue-600" />
@@ -843,26 +840,26 @@ export default function ProductionSchedulingViewPage() {
                               <span className="font-medium text-gray-900">{wo.woNumber}</span>
                             </div>
                           </td>
-                          <td className="px-4 py-3">
+                          <td>
                             <div>
                               <div className="font-medium text-gray-900">{wo.productName}</div>
-                              <div className="text-sm text-gray-500">{wo.productCode}</div>
+                              <div className="text-gray-500">{wo.productCode}</div>
                             </div>
                           </td>
-                          <td className="px-4 py-3 text-gray-900">{(wo.quantity ?? 0).toLocaleString()}</td>
-                          <td className="px-4 py-3 text-gray-900">{wo.workCenter}</td>
-                          <td className="px-4 py-3 text-sm text-gray-600">
+                          <td className="text-gray-900">{(wo.quantity ?? 0).toLocaleString()}</td>
+                          <td className="text-gray-900">{wo.workCenter}</td>
+                          <td className="text-gray-600">
                             {formatDateTime(wo.plannedStartDate)}
                           </td>
-                          <td className="px-4 py-3 text-sm text-gray-600">
+                          <td className="text-gray-600">
                             {formatDateTime(wo.plannedEndDate)}
                           </td>
-                          <td className="px-4 py-3 text-sm text-gray-600">
+                          <td className="text-gray-600">
                             {wo.actualStartDate ? formatDateTime(wo.actualStartDate) : '-'}
                           </td>
-                          <td className="px-4 py-3">
+                          <td>
                             <span
-                              className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(
+                              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(
                                 wo.status
                               )}`}
                             >
@@ -870,9 +867,9 @@ export default function ProductionSchedulingViewPage() {
                               {(wo.status ?? '').replace('_', ' ')}
                             </span>
                           </td>
-                          <td className="px-4 py-3">
+                          <td>
                             <span
-                              className={`px-2 py-1 rounded text-sm font-medium ${
+                              className={`px-2 py-1 rounded font-medium ${
                                 wo.slackTime === 0
                                   ? 'bg-red-100 text-red-800'
                                   : wo.slackTime < 8
@@ -886,21 +883,20 @@ export default function ProductionSchedulingViewPage() {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </DataGrid>
                 </div>
               </div>
 
               {/* Constraints Applied */}
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  <Target className="w-5 h-5 text-orange-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Constraints Applied
                 </h3>
                 <div className="grid grid-cols-2 gap-2">
                   {(schedule.constraints ?? []).map((constraint, idx) => (
                     <div
                       key={idx}
-                      className={`p-4 rounded-lg border-2 ${
+                      className={`p-3 rounded-lg border-2 ${
                         constraint.applied
                           ? 'bg-green-50 border-green-200'
                           : 'bg-gray-50 border-gray-200'
@@ -908,9 +904,9 @@ export default function ProductionSchedulingViewPage() {
                     >
                       <div className="flex items-start gap-3">
                         {constraint.applied ? (
-                          <CheckCircle2 className="w-5 h-5 text-green-600 mt-0.5" />
+                          <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5" />
                         ) : (
-                          <Circle className="w-5 h-5 text-gray-400 mt-0.5" />
+                          <Circle className="w-4 h-4 text-gray-400 mt-0.5" />
                         )}
                         <div>
                           <h4 className="font-medium text-gray-900">{constraint.type}</h4>
@@ -926,43 +922,42 @@ export default function ProductionSchedulingViewPage() {
 
           {/* Resource Allocation Tab */}
           {activeTab === 'resources' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Resource Allocation Summary */}
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  <Factory className="w-5 h-5 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Work Center Allocation
                 </h3>
 
                 {isLoading && (
-                  <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+                  <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
                     <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
                     Loading resource allocations…
                   </div>
                 )}
                 {loadError && !isLoading && (
-                  <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                  <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                     <AlertCircle className="h-4 w-4" />
                     {loadError}
                   </div>
                 )}
                 {!isLoading && !loadError && resourceAllocations.length === 0 && (
-                  <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+                  <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
                     No resource allocations found.
                   </div>
                 )}
 
                 {resourceAllocations.map((resource, idx) => (
-                  <div key={idx} className="mb-3 bg-white border border-gray-200 rounded-lg overflow-hidden">
+                  <div key={idx} className="mb-2 bg-white border border-gray-200 rounded-lg overflow-hidden">
                     {/* Work Center Header */}
                     <div
-                      className={`p-4 ${
+                      className={`p-3 ${
                         resource.overloaded ? 'bg-red-50 border-b border-red-200' : 'bg-gray-50 border-b border-gray-200'
                       }`}
                     >
                       <div className="flex items-center justify-between">
                         <div>
-                          <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                          <h4 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
                             {resource.workCenter}
                             <span className="text-sm font-normal text-gray-500">({resource.workCenterCode})</span>
                           </h4>
@@ -974,7 +969,7 @@ export default function ProductionSchedulingViewPage() {
                           )}
                         </div>
                         <div className="text-right">
-                          <div className="text-2xl font-bold text-gray-900">
+                          <div className="text-xl font-semibold text-gray-900">
                             {Number(resource.utilization ?? 0).toFixed(1)}%
                           </div>
                           <div className="text-sm text-gray-500">
@@ -987,7 +982,7 @@ export default function ProductionSchedulingViewPage() {
                       <div className="mt-3">
                         <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
                           <div
-                            className={`h-full transition-all ${
+                            className={`h-full ${
                               resource.utilization > 100
                                 ? 'bg-red-600'
                                 : resource.utilization >= 90
@@ -1015,12 +1010,12 @@ export default function ProductionSchedulingViewPage() {
                     </div>
 
                     {/* Machine Assignments */}
-                    <div className="p-4 border-b border-gray-200">
+                    <div className="p-3 border-b border-gray-200">
                       <h5 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
                         <Wrench className="w-4 h-4 text-gray-600" />
                         Machine Assignments
                       </h5>
-                      <div className="space-y-3">
+                      <div className="space-y-2">
                         {(resource.machineAssignments ?? []).map((machine, mIdx) => (
                           <div key={mIdx} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                             <div className="flex-1">
@@ -1031,7 +1026,7 @@ export default function ProductionSchedulingViewPage() {
                             </div>
                             <div className="flex items-center gap-3">
                               <span
-                                className={`px-3 py-1 rounded-full text-sm font-medium ${
+                                className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                                   machine.status === 'overloaded'
                                     ? 'bg-red-100 text-red-800'
                                     : machine.status === 'allocated'
@@ -1048,67 +1043,67 @@ export default function ProductionSchedulingViewPage() {
                     </div>
 
                     {/* Labor Assignments */}
-                    <div className="p-4 border-b border-gray-200">
+                    <div className="p-3 border-b border-gray-200">
                       <h5 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
                         <UserCheck className="w-4 h-4 text-gray-600" />
                         Labor Assignments
                       </h5>
                       <div className="overflow-x-auto">
-                        <table className="w-full">
+                        <DataGrid emptyText={null}>
                           <thead>
-                            <tr className="border-b border-gray-200">
-                              <th className="px-3 py-2 text-left text-xs font-medium text-gray-600 uppercase">
+                            <tr>
+                              <th>
                                 Employee
                               </th>
-                              <th className="px-3 py-2 text-left text-xs font-medium text-gray-600 uppercase">
+                              <th>
                                 Role
                               </th>
-                              <th className="px-3 py-2 text-left text-xs font-medium text-gray-600 uppercase">
+                              <th>
                                 Shift
                               </th>
-                              <th className="px-3 py-2 text-left text-xs font-medium text-gray-600 uppercase">
+                              <th>
                                 Hours
                               </th>
-                              <th className="px-3 py-2 text-left text-xs font-medium text-gray-600 uppercase">
+                              <th>
                                 Work Orders
                               </th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-gray-200">
+                          <tbody>
                             {(resource.laborAssignments ?? []).map((labor, lIdx) => (
-                              <tr key={lIdx} className="hover:bg-gray-50">
-                                <td className="px-3 py-2 text-gray-900">{labor.employeeName}</td>
-                                <td className="px-3 py-2 text-gray-600">{labor.role}</td>
-                                <td className="px-3 py-2">
+                              <tr key={lIdx}>
+                                <td className="text-gray-900">{labor.employeeName}</td>
+                                <td className="text-gray-600">{labor.role}</td>
+                                <td>
                                   <div className="flex items-center gap-1">
                                     {getShiftIcon(labor.shift)}
                                     <span className="text-gray-700">{labor.shift}</span>
                                   </div>
                                 </td>
-                                <td className="px-3 py-2 text-gray-900 font-medium">{labor.assignedHours}h</td>
-                                <td className="px-3 py-2 text-sm text-gray-600">
+                                <td className="text-gray-900 font-medium">{labor.assignedHours}h</td>
+                                <td className="text-gray-600">
                                   {(labor.workOrders ?? []).join(', ')}
                                 </td>
                               </tr>
                             ))}
                           </tbody>
-                        </table>
+                        </DataGrid>
                       </div>
                     </div>
 
                     {/* Shift Allocation */}
-                    <div className="p-4">
+                    <div className="p-3">
                       <h5 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
                         <Clock className="w-4 h-4 text-gray-600" />
                         Shift Allocation
                       </h5>
                       <div className="grid grid-cols-3 gap-2">
-                        <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                           <div className="flex items-center gap-2 mb-2">
-                            <Sunrise className="w-4 h-4 text-yellow-600" />
+                            <Sunrise className="h-4 w-4 text-gray-400" />
                             <span className="font-medium text-gray-900">Morning Shift</span>
                           </div>
-                          <div className="text-2xl font-bold text-gray-900">
+                          <div className="text-xl font-semibold text-gray-900">
                             {resource.shiftAllocation.morning.hours}h
                           </div>
                           <div className="text-sm text-gray-600 mt-1">
@@ -1116,12 +1111,12 @@ export default function ProductionSchedulingViewPage() {
                           </div>
                         </div>
 
-                        <div className="p-3 bg-orange-50 border border-orange-200 rounded-lg">
+                        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                           <div className="flex items-center gap-2 mb-2">
-                            <Sun className="w-4 h-4 text-orange-600" />
+                            <Sun className="h-4 w-4 text-gray-400" />
                             <span className="font-medium text-gray-900">Afternoon Shift</span>
                           </div>
-                          <div className="text-2xl font-bold text-gray-900">
+                          <div className="text-xl font-semibold text-gray-900">
                             {resource.shiftAllocation.afternoon.hours}h
                           </div>
                           <div className="text-sm text-gray-600 mt-1">
@@ -1129,12 +1124,12 @@ export default function ProductionSchedulingViewPage() {
                           </div>
                         </div>
 
-                        <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-lg">
+                        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                           <div className="flex items-center gap-2 mb-2">
-                            <Moon className="w-4 h-4 text-indigo-600" />
+                            <Moon className="h-4 w-4 text-gray-400" />
                             <span className="font-medium text-gray-900">Night Shift</span>
                           </div>
-                          <div className="text-2xl font-bold text-gray-900">
+                          <div className="text-xl font-semibold text-gray-900">
                             {resource.shiftAllocation.night.hours}h
                           </div>
                           <div className="text-sm text-gray-600 mt-1">
@@ -1151,7 +1146,7 @@ export default function ProductionSchedulingViewPage() {
 
           {/* Timeline View Tab */}
           {activeTab === 'timeline' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Gantt Controls */}
               <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                 <div className="flex items-center gap-2">
@@ -1186,7 +1181,7 @@ export default function ProductionSchedulingViewPage() {
                   <select
                     value={ganttZoom}
                     onChange={(e) => setGanttZoom(e.target.value as 'day' | 'week' | 'month')}
-                    className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm"
+                    className="h-8 rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="day">Day</option>
                     <option value="week">Week</option>
@@ -1304,7 +1299,7 @@ export default function ProductionSchedulingViewPage() {
                             className="absolute top-0 bottom-0 w-0.5 bg-red-500 z-10"
                             style={{ left: `calc(16rem + ${left}%)` }}
                           >
-                            <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 bg-red-500 text-white px-2 py-0.5 rounded text-xs font-medium whitespace-nowrap">
+                            <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-red-500 text-white px-2 py-0.5 rounded text-xs font-medium whitespace-nowrap">
                               Today
                             </div>
                           </div>
@@ -1317,15 +1312,15 @@ export default function ProductionSchedulingViewPage() {
               </div>
 
               {/* Milestones & Bottlenecks */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2">
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                    <Flag className="w-5 h-5 text-green-600" />
+                    <Flag className="w-4 h-4 text-green-600" />
                     Key Milestones
                   </h4>
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     <div className="flex items-start gap-3 p-3 bg-green-50 border border-green-200 rounded-lg">
-                      <CheckCircle2 className="w-5 h-5 text-green-600 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5" />
                       <div>
                         <div className="font-medium text-gray-900">Phase 1 Complete</div>
                         <div className="text-sm text-gray-600">6 work orders completed</div>
@@ -1333,7 +1328,7 @@ export default function ProductionSchedulingViewPage() {
                       </div>
                     </div>
                     <div className="flex items-start gap-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                      <Activity className="w-5 h-5 text-blue-600 mt-0.5" />
+                      <Activity className="w-4 h-4 text-blue-600 mt-0.5" />
                       <div>
                         <div className="font-medium text-gray-900">Phase 2 In Progress</div>
                         <div className="text-sm text-gray-600">12 work orders active</div>
@@ -1341,7 +1336,7 @@ export default function ProductionSchedulingViewPage() {
                       </div>
                     </div>
                     <div className="flex items-start gap-3 p-3 bg-gray-50 border border-gray-200 rounded-lg">
-                      <Circle className="w-5 h-5 text-gray-400 mt-0.5" />
+                      <Circle className="w-4 h-4 text-gray-400 mt-0.5" />
                       <div>
                         <div className="font-medium text-gray-900">Final Delivery</div>
                         <div className="text-sm text-gray-600">All orders shipped</div>
@@ -1353,12 +1348,12 @@ export default function ProductionSchedulingViewPage() {
 
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                    <AlertTriangle className="w-5 h-5 text-orange-600" />
+                    <AlertTriangle className="w-4 h-4 text-orange-600" />
                     Bottleneck Identification
                   </h4>
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     <div className="flex items-start gap-3 p-3 bg-red-50 border border-red-200 rounded-lg">
-                      <TrendingDown className="w-5 h-5 text-red-600 mt-0.5" />
+                      <TrendingDown className="w-4 h-4 text-red-600 mt-0.5" />
                       <div>
                         <div className="font-medium text-gray-900">Assembly Line 3 Overloaded</div>
                         <div className="text-sm text-gray-600">104.8% capacity utilization</div>
@@ -1366,7 +1361,7 @@ export default function ProductionSchedulingViewPage() {
                       </div>
                     </div>
                     <div className="flex items-start gap-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                      <AlertCircle className="w-5 h-5 text-yellow-600 mt-0.5" />
+                      <AlertCircle className="w-4 h-4 text-yellow-600 mt-0.5" />
                       <div>
                         <div className="font-medium text-gray-900">Material Constraint</div>
                         <div className="text-sm text-gray-600">3 work orders waiting for raw material</div>
@@ -1374,7 +1369,7 @@ export default function ProductionSchedulingViewPage() {
                       </div>
                     </div>
                     <div className="flex items-start gap-3 p-3 bg-orange-50 border border-orange-200 rounded-lg">
-                      <Wrench className="w-5 h-5 text-orange-600 mt-0.5" />
+                      <Wrench className="w-4 h-4 text-orange-600 mt-0.5" />
                       <div>
                         <div className="font-medium text-gray-900">Equipment Maintenance</div>
                         <div className="text-sm text-gray-600">Machine M-003 scheduled maintenance</div>

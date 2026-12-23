@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
@@ -234,37 +235,36 @@ export default function FAQs() {
   }
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Frequently Asked Questions</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Frequently Asked Questions</h1>
           <p className="text-gray-600 mt-1">Quick answers to common questions</p>
         </div>
-        <button
+        <Button
           onClick={openCreate}
-          className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg hover:from-purple-700 hover:to-indigo-700"
         >
-          <Plus className="h-4 w-4 inline mr-2" />
+          <Plus />
           Add FAQ
-        </button>
+        </Button>
       </div>
 
       {actionError && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {actionError}
         </div>
       )}
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading FAQs…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
@@ -272,85 +272,85 @@ export default function FAQs() {
 
       {/* Statistics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2">
-        <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white shadow-lg">
+        <div className="bg-primary-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-purple-100 text-sm">Total FAQs</p>
-              <p className="text-2xl font-bold mt-1">{stats.totalFAQs}</p>
+              <p className="text-xl font-semibold mt-1">{stats.totalFAQs}</p>
             </div>
-            <HelpCircle className="h-8 w-8 text-purple-200" />
+            <HelpCircle className="h-5 w-5 text-purple-200" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-lg p-3 text-white shadow-lg">
+        <div className="bg-amber-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-yellow-100 text-sm">Featured</p>
-              <p className="text-2xl font-bold mt-1">{stats.featured}</p>
+              <p className="text-xl font-semibold mt-1">{stats.featured}</p>
             </div>
-            <Star className="h-8 w-8 text-yellow-200" />
+            <Star className="h-5 w-5 text-yellow-200" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white shadow-lg">
+        <div className="bg-primary-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-blue-100 text-sm">Avg Views</p>
-              <p className="text-2xl font-bold mt-1">{stats.avgViews}</p>
+              <p className="text-xl font-semibold mt-1">{stats.avgViews}</p>
             </div>
-            <Eye className="h-8 w-8 text-blue-200" />
+            <Eye className="h-5 w-5 text-blue-200" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white shadow-lg">
+        <div className="bg-green-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-green-100 text-sm">Avg Helpful</p>
-              <p className="text-2xl font-bold mt-1">{stats.avgHelpful}%</p>
+              <p className="text-xl font-semibold mt-1">{stats.avgHelpful}%</p>
             </div>
-            <ThumbsUp className="h-8 w-8 text-green-200" />
+            <ThumbsUp className="h-5 w-5 text-green-200" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg p-3 text-white shadow-lg">
+        <div className="bg-primary-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-indigo-100 text-sm">Categories</p>
-              <p className="text-2xl font-bold mt-1">{stats.categoriesCount}</p>
+              <p className="text-xl font-semibold mt-1">{stats.categoriesCount}</p>
             </div>
-            <Tag className="h-8 w-8 text-indigo-200" />
+            <Tag className="h-5 w-5 text-indigo-200" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white shadow-lg">
+        <div className="bg-orange-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-orange-100 text-sm">Updated</p>
-              <p className="text-2xl font-bold mt-1">{stats.updatedThisWeek}</p>
+              <p className="text-xl font-semibold mt-1">{stats.updatedThisWeek}</p>
             </div>
-            <Calendar className="h-8 w-8 text-orange-200" />
+            <Calendar className="h-5 w-5 text-orange-200" />
           </div>
         </div>
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search FAQs..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {categories.map(cat => (
               <option key={cat} value={cat}>
@@ -362,7 +362,7 @@ export default function FAQs() {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="popular">Most Popular</option>
             <option value="helpful">Most Helpful</option>
@@ -373,16 +373,16 @@ export default function FAQs() {
 
       {/* Featured FAQs */}
       {categoryFilter === 'all' && !searchQuery && (
-        <div className="bg-gradient-to-r from-yellow-50 to-orange-50 border border-yellow-200 rounded-lg p-3">
+        <div className="bg-white border border-yellow-200 rounded-lg p-3">
           <div className="flex items-center gap-2 mb-2">
-            <Star className="h-5 w-5 text-yellow-600" />
-            <h2 className="text-lg font-semibold text-gray-900">Featured FAQs</h2>
+            <Star className="h-4 w-4 text-yellow-600" />
+            <h2 className="text-base font-semibold text-gray-900">Featured FAQs</h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             {faqs.filter(f => f.featured).slice(0, 4).map(faq => (
               <div
                 key={faq.id}
-                className="bg-white rounded-lg p-3 border border-yellow-200 hover:shadow-md transition-shadow cursor-pointer"
+                className="bg-white rounded-lg p-3 border border-yellow-200 cursor-pointer"
                 onClick={() => toggleExpand(faq.id)}
               >
                 <h3 className="font-medium text-gray-900 mb-2">{faq.question}</h3>
@@ -403,11 +403,11 @@ export default function FAQs() {
       )}
 
       {/* FAQ List */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         {filteredFAQs.map((faq) => (
-          <div key={faq.id} className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+          <div key={faq.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
             <div
-              className="p-5 cursor-pointer hover:bg-gray-50 transition-colors"
+              className="p-3 cursor-pointer hover:bg-gray-50 transition-colors"
               onClick={() => toggleExpand(faq.id)}
             >
               <div className="flex items-start justify-between">
@@ -419,12 +419,11 @@ export default function FAQs() {
                     <code className="text-xs font-mono text-purple-600 bg-purple-50 px-2 py-1 rounded">
                       {faq.faqId}
                     </code>
-                    <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full border border-blue-200">
+                    <span className="px-1.5 py-0.5 bg-blue-100 text-blue-800 text-xs rounded border border-blue-200">
                       {faq.category}
                     </span>
                   </div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                    <HelpCircle className="h-5 w-5 text-purple-600" />
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                     {faq.question}
                   </h3>
                   <div className="flex items-center gap-2 text-sm text-gray-600">
@@ -446,36 +445,39 @@ export default function FAQs() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={(e) => {
                       e.stopPropagation()
                       openEdit(faq)
                     }}
-                    className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                   >
-                    <Edit className="h-4 w-4" />
-                  </button>
-                  <button
+                    <Edit />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={(e) => {
                       e.stopPropagation()
                       deleteFaq(faq)
                     }}
                     disabled={busyId === faq.id}
-                    className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="text-red-700"
                   >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                    <Trash2 />
+                  </Button>
                   {expandedFAQ === faq.id ? (
-                    <ChevronUp className="h-5 w-5 text-gray-400" />
+                    <ChevronUp className="h-4 w-4 text-gray-400" />
                   ) : (
-                    <ChevronDown className="h-5 w-5 text-gray-400" />
+                    <ChevronDown className="h-4 w-4 text-gray-400" />
                   )}
                 </div>
               </div>
             </div>
 
             {expandedFAQ === faq.id && (
-              <div className="border-t border-gray-200 bg-gray-50 p-5">
+              <div className="border-t border-gray-200 bg-gray-50 p-3">
                 <div className="prose prose-sm max-w-none">
                   <div className="whitespace-pre-line text-gray-700 mb-2">
                     {faq.answer}
@@ -486,36 +488,37 @@ export default function FAQs() {
                   {(faq.tags ?? []).map((tag, idx) => (
                     <span
                       key={idx}
-                      className="px-3 py-1 bg-purple-100 text-purple-800 text-xs rounded-full border border-purple-200"
+                      className="px-1.5 py-0.5 bg-purple-100 text-purple-800 text-xs rounded border border-purple-200"
                     >
                       {tag}
                     </span>
                   ))}
                 </div>
 
-                <div className="flex items-center justify-between pt-4 border-t border-gray-200">
+                <div className="flex items-center justify-between pt-3 border-t border-gray-200">
                   <div className="flex items-center gap-2 text-xs text-gray-500">
                     <span>By {faq.author}</span>
                     <span>Updated: {faq.lastUpdated}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-gray-600 mr-2">Was this helpful?</span>
-                    <button
+                    <Button
+                      variant="outline"
                       onClick={() => rateFaq(faq, true)}
                       disabled={busyId === faq.id}
-                      className="px-4 py-2 text-sm font-medium text-green-700 bg-green-50 border border-green-200 rounded-lg hover:bg-green-100 transition-colors flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      <ThumbsUp className="h-4 w-4" />
+                      <ThumbsUp />
                       Yes
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="outline"
                       onClick={() => rateFaq(faq, false)}
                       disabled={busyId === faq.id}
-                      className="px-4 py-2 text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="text-red-700"
                     >
-                      <ThumbsDown className="h-4 w-4" />
+                      <ThumbsDown />
                       No
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -527,61 +530,61 @@ export default function FAQs() {
       {/* Info Box */}
       <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
         <div className="flex items-start gap-3">
-          <BookOpen className="h-5 w-5 text-purple-600 mt-0.5 flex-shrink-0" />
+          <BookOpen className="h-4 w-4 text-purple-600 mt-0.5 flex-shrink-0" />
           <div>
             <h3 className="text-sm font-semibold text-purple-900 mb-2">Can't find what you're looking for?</h3>
-            <p className="text-sm text-purple-800 mb-3">
+            <p className="text-sm text-purple-800 mb-2">
               If you couldn't find the answer to your question, try searching our guides and troubleshooting articles, or contact our support team.
             </p>
             <div className="flex items-center gap-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => router.push('/support/knowledge/guides')}
-                className="px-4 py-2 text-sm font-medium text-purple-700 bg-purple-100 rounded-lg hover:bg-purple-200 transition-colors"
               >
                 Browse Guides
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => router.push('/support/tickets/create')}
-                className="px-4 py-2 text-sm font-medium text-purple-700 bg-purple-100 rounded-lg hover:bg-purple-200 transition-colors flex items-center gap-2"
               >
-                <MessageCircle className="h-4 w-4" />
+                <MessageCircle />
                 Contact Support
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       </div>
 
       {!isLoading && filteredFAQs.length === 0 && (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
-          <HelpCircle className="h-12 w-12 text-gray-400 mb-2" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+          <HelpCircle className="h-5 w-5 text-gray-400 mb-2" />
           <p className="text-gray-600">No FAQs found matching your search.</p>
         </div>
       )}
 
       {/* Create / Edit Modal */}
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-auto rounded-xl bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-gray-200 p-4">
-              <h3 className="text-lg font-semibold text-gray-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-auto rounded-lg bg-white">
+            <div className="flex items-center justify-between border-b border-gray-200 p-3">
+              <h3 className="text-sm font-semibold text-gray-900">
                 {form.id ? 'Edit FAQ' : 'Add FAQ'}
               </h3>
               <button
                 onClick={() => setShowForm(false)}
                 className="text-gray-400 hover:text-gray-600"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="space-y-3 p-4">
+            <div className="space-y-3 p-3">
               <div>
                 <label className="mb-1 block text-sm font-medium text-gray-700">Question *</label>
                 <input
                   type="text"
                   value={form.question}
                   onChange={(e) => setForm({ ...form, question: e.target.value })}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter the question"
                 />
               </div>
@@ -591,7 +594,7 @@ export default function FAQs() {
                   value={form.answer}
                   onChange={(e) => setForm({ ...form, answer: e.target.value })}
                   rows={5}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-purple-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter the answer"
                 />
               </div>
@@ -601,7 +604,7 @@ export default function FAQs() {
                   <select
                     value={form.category}
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-purple-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {categories.filter(c => c !== 'all').map(cat => (
                       <option key={cat} value={cat}>{cat}</option>
@@ -614,7 +617,7 @@ export default function FAQs() {
                     type="text"
                     value={form.author}
                     onChange={(e) => setForm({ ...form, author: e.target.value })}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-purple-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="Author name"
                   />
                 </div>
@@ -625,7 +628,7 @@ export default function FAQs() {
                   type="text"
                   value={form.tags}
                   onChange={(e) => setForm({ ...form, tags: e.target.value })}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g. account, login, billing"
                 />
               </div>
@@ -640,20 +643,19 @@ export default function FAQs() {
               </label>
               {actionError && <p className="text-sm text-red-600">{actionError}</p>}
             </div>
-            <div className="flex justify-end gap-3 border-t border-gray-200 p-4">
-              <button
+            <div className="flex justify-end gap-3 border-t border-gray-200 p-3">
+              <Button
+                variant="outline"
                 onClick={() => setShowForm(false)}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={saveForm}
                 disabled={saving}
-                className="rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 px-4 py-2 text-sm font-medium text-white hover:from-purple-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {saving ? 'Saving…' : form.id ? 'Save Changes' : 'Add FAQ'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 
 import React, { useEffect, useState } from 'react';
@@ -115,45 +116,46 @@ export default function EditUserPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-3">
+    <div className="p-3">
       <div className="max-w-2xl mx-auto">
         {/* Header */}
-        <div className="flex items-center gap-2 mb-8">
-          <button
+        <div className="flex items-center gap-2 mb-2">
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-slate-200 rounded-lg text-slate-600"
           >
-            <ArrowLeft className="w-6 h-6" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-3xl font-bold text-slate-900">Edit User</h1>
+            <h1 className="text-xl font-semibold text-slate-900">Edit User</h1>
             <p className="text-slate-600 mt-1">Update account information</p>
           </div>
         </div>
 
         {loading && (
-          <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
             Loading user…
           </div>
         )}
         {!loading && loadError && (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             {loadError}
           </div>
         )}
 
         {!loading && !loadError && (
-          <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-sm border border-slate-200 p-8 space-y-6">
+          <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-slate-200 p-3 space-y-3">
             {errors.submit && (
-              <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+              <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 {errors.submit}
               </div>
             )}
 
             {/* Personal Information */}
             <div>
-              <h2 className="text-xl font-semibold text-slate-900 mb-3">Personal Information</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <h2 className="text-base font-semibold text-slate-900 mb-2">Personal Information</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-2">First Name *</label>
                   <input
@@ -161,7 +163,7 @@ export default function EditUserPage() {
                     name="firstName"
                     value={formData.firstName}
                     onChange={handleChange}
-                    className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 ${errors.firstName ? 'border-red-500' : 'border-slate-300'}`}
+                    className={`w-full px-4 py-2 border rounded-lg ${errors.firstName ? 'border-red-500' : 'border-slate-300'}`}
                   />
                   {errors.firstName && <p className="text-red-600 text-sm mt-1">{errors.firstName}</p>}
                 </div>
@@ -172,7 +174,7 @@ export default function EditUserPage() {
                     name="lastName"
                     value={formData.lastName}
                     onChange={handleChange}
-                    className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 ${errors.lastName ? 'border-red-500' : 'border-slate-300'}`}
+                    className={`w-full px-4 py-2 border rounded-lg ${errors.lastName ? 'border-red-500' : 'border-slate-300'}`}
                   />
                   {errors.lastName && <p className="text-red-600 text-sm mt-1">{errors.lastName}</p>}
                 </div>
@@ -185,7 +187,7 @@ export default function EditUserPage() {
                     type="email"
                     value={email}
                     disabled
-                    className="w-full px-4 py-2 border border-slate-300 rounded-lg bg-slate-100 text-slate-500"
+                    className="h-8 w-full bg-slate-100 rounded border border-gray-300 px-2 text-sm"
                   />
                   <p className="text-xs text-slate-500 mt-1">Email cannot be changed</p>
                 </div>
@@ -199,7 +201,7 @@ export default function EditUserPage() {
                     name="phone"
                     value={formData.phone}
                     onChange={handleChange}
-                    className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -207,8 +209,8 @@ export default function EditUserPage() {
 
             {/* Work Information */}
             <div>
-              <h2 className="text-xl font-semibold text-slate-900 mb-3">Work Information</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <h2 className="text-base font-semibold text-slate-900 mb-2">Work Information</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label className="flex text-sm font-medium text-slate-700 mb-2 items-center gap-2">
                     <Building2 className="w-4 h-4" />
@@ -218,7 +220,7 @@ export default function EditUserPage() {
                     name="department"
                     value={formData.department}
                     onChange={handleChange}
-                    className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 ${errors.department ? 'border-red-500' : 'border-slate-300'}`}
+                    className={`w-full px-4 py-2 border rounded-lg ${errors.department ? 'border-red-500' : 'border-slate-300'}`}
                   >
                     <option value="">Select Department</option>
                     {(formData.department && !departments.includes(formData.department)
@@ -240,7 +242,7 @@ export default function EditUserPage() {
                     name="jobTitle"
                     value={formData.jobTitle}
                     onChange={handleChange}
-                    className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 ${errors.jobTitle ? 'border-red-500' : 'border-slate-300'}`}
+                    className={`w-full px-4 py-2 border rounded-lg ${errors.jobTitle ? 'border-red-500' : 'border-slate-300'}`}
                   />
                   {errors.jobTitle && <p className="text-red-600 text-sm mt-1">{errors.jobTitle}</p>}
                 </div>
@@ -253,7 +255,7 @@ export default function EditUserPage() {
                     name="roleId"
                     value={formData.roleId}
                     onChange={handleChange}
-                    className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select Role</option>
                     {(formData.roleId && !roles.includes(formData.roleId)
@@ -270,7 +272,7 @@ export default function EditUserPage() {
                     name="status"
                     value={formData.status}
                     onChange={handleChange}
-                    className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {Object.values(UserStatus).map((s) => (
                       <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>
@@ -291,23 +293,24 @@ export default function EditUserPage() {
             </div>
 
             {/* Buttons */}
-            <div className="flex gap-2 pt-6 border-t border-slate-200">
-              <button
+            <div className="flex gap-2 pt-3 border-t border-slate-200">
+              <Button
+                variant="outline"
                 type="button"
                 onClick={() => router.back()}
-                className="flex-1 px-3 py-2 bg-slate-200 text-slate-900 rounded-lg hover:bg-slate-300 font-medium flex items-center justify-center gap-2"
+                className="flex-1"
               >
-                <X className="w-5 h-5" />
+                <X />
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-1 px-3 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium flex items-center justify-center gap-2 disabled:opacity-50"
+                className="flex-1"
               >
-                <Save className="w-5 h-5" />
+                <Save />
                 {isSubmitting ? 'Saving...' : 'Save Changes'}
-              </button>
+              </Button>
             </div>
           </form>
         )}

@@ -107,21 +107,21 @@ export default function InteractionsTimelinePage() {
   const getEventIcon = (type: string) => {
     switch (type) {
       case 'call':
-        return <Phone className="w-5 h-5" />;
+        return <Phone className="w-4 h-4" />;
       case 'email':
-        return <Mail className="w-5 h-5" />;
+        return <Mail className="w-4 h-4" />;
       case 'meeting':
-        return <Users className="w-5 h-5" />;
+        return <Users className="w-4 h-4" />;
       case 'note':
-        return <MessageSquare className="w-5 h-5" />;
+        return <MessageSquare className="w-4 h-4" />;
       case 'task':
-        return <CheckCircle className="w-5 h-5" />;
+        return <CheckCircle className="w-4 h-4" />;
       case 'deal':
-        return <DollarSign className="w-5 h-5" />;
+        return <DollarSign className="w-4 h-4" />;
       case 'status_change':
-        return <AlertCircle className="w-5 h-5" />;
+        return <AlertCircle className="w-4 h-4" />;
       default:
-        return <Clock className="w-5 h-5" />;
+        return <Clock className="w-4 h-4" />;
     }
   };
 
@@ -193,72 +193,72 @@ export default function InteractionsTimelinePage() {
   const groupedEvents = groupEventsByDate(filteredEvents);
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading interaction timeline…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && events.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No interactions found.
         </div>
       )}
-      <div className="mb-8">
+      <div className="mb-3">
         {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-3 mb-8">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <Clock className="w-8 h-8 opacity-80" />
+              <Clock className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.totalEvents}</div>
+            <div className="text-xl font-semibold mb-1">{stats.totalEvents}</div>
             <div className="text-blue-100">Total Events</div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
+          <div className="bg-green-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <Phone className="w-8 h-8 opacity-80" />
+              <Phone className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.calls}</div>
+            <div className="text-xl font-semibold mb-1">{stats.calls}</div>
             <div className="text-green-100">Calls</div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
+          <div className="bg-orange-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <Mail className="w-8 h-8 opacity-80" />
+              <Mail className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.emails}</div>
+            <div className="text-xl font-semibold mb-1">{stats.emails}</div>
             <div className="text-orange-100">Emails</div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <Users className="w-8 h-8 opacity-80" />
+              <Users className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.meetings}</div>
+            <div className="text-xl font-semibold mb-1">{stats.meetings}</div>
             <div className="text-purple-100">Meetings</div>
           </div>
 
-          <div className="bg-gradient-to-br from-teal-500 to-teal-600 rounded-lg p-3 text-white">
+          <div className="bg-green-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <MessageSquare className="w-8 h-8 opacity-80" />
+              <MessageSquare className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.notes}</div>
+            <div className="text-xl font-semibold mb-1">{stats.notes}</div>
             <div className="text-teal-100">Notes</div>
           </div>
 
-          <div className="bg-gradient-to-br from-pink-500 to-pink-600 rounded-lg p-3 text-white">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <CheckCircle className="w-8 h-8 opacity-80" />
+              <CheckCircle className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.tasks}</div>
+            <div className="text-xl font-semibold mb-1">{stats.tasks}</div>
             <div className="text-pink-100">Tasks</div>
           </div>
         </div>
@@ -268,13 +268,13 @@ export default function InteractionsTimelinePage() {
           <div className="flex flex-wrap gap-2">
             <div className="flex-1 min-w-[300px]">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
                   type="text"
                   placeholder="Search interactions..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -283,7 +283,7 @@ export default function InteractionsTimelinePage() {
               <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value as any)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
                 <option value="call">Calls</option>
@@ -298,7 +298,7 @@ export default function InteractionsTimelinePage() {
               <select
                 value={filterRelatedType}
                 onChange={(e) => setFilterRelatedType(e.target.value as any)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Related</option>
                 <option value="lead">Leads</option>
@@ -310,7 +310,7 @@ export default function InteractionsTimelinePage() {
               <select
                 value={filterUser}
                 onChange={(e) => setFilterUser(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 {users.map(user => (
                   <option key={user} value={user}>
@@ -324,12 +324,12 @@ export default function InteractionsTimelinePage() {
       </div>
 
       {/* Timeline */}
-      <div className="space-y-8">
+      <div className="space-y-2">
         {Object.entries(groupedEvents).map(([date, dateEvents]) => (
           <div key={date}>
             <div className="flex items-center gap-2 mb-2">
               <div className="flex-1 h-px bg-gray-300"></div>
-              <div className="text-sm font-semibold text-gray-600 px-4 py-2 bg-gray-100 rounded-full">
+              <div className="text-xs font-semibold text-gray-600 px-1.5 py-0.5 bg-gray-100 rounded">
                 {date}
               </div>
               <div className="flex-1 h-px bg-gray-300"></div>
@@ -349,11 +349,11 @@ export default function InteractionsTimelinePage() {
                   </div>
 
                   {/* Event Card */}
-                  <div className="flex-1 bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow mb-2">
-                    <div className="flex justify-between items-start mb-3">
+                  <div className="flex-1 bg-white rounded-lg border border-gray-200 p-3 mb-2">
+                    <div className="flex justify-between items-start mb-2">
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
-                          <h3 className="text-lg font-semibold text-gray-900">{event.title}</h3>
+                          <h3 className="text-sm font-semibold text-gray-900">{event.title}</h3>
                           <span className={`px-2 py-1 rounded text-xs font-medium ${getEventColor(event.type)}`}>
                             {event.type.replace('_', ' ')}
                           </span>
@@ -361,10 +361,10 @@ export default function InteractionsTimelinePage() {
                             {event.relatedType}
                           </span>
                         </div>
-                        <p className="text-gray-600 text-sm mb-3">{event.description}</p>
+                        <p className="text-gray-600 text-sm mb-2">{event.description}</p>
 
                         {/* Metadata */}
-                        <div className="flex flex-wrap gap-2 text-sm text-gray-600 mb-3">
+                        <div className="flex flex-wrap gap-2 text-sm text-gray-600 mb-2">
                           <div className="flex items-center gap-1">
                             <User className="w-4 h-4" />
                             <span className="font-medium">{event.user}</span>
@@ -396,7 +396,7 @@ export default function InteractionsTimelinePage() {
                         {event.metadata?.dealValue && (
                           <div className="mb-2">
                             <span className="text-xs text-gray-600 font-medium">Deal Value: </span>
-                            <span className="text-xs font-bold text-green-600">
+                            <span className="text-xs font-semibold text-green-600">
                               ${((Number(event.metadata.dealValue) || 0) / 1000).toFixed(0)}K
                             </span>
                           </div>
@@ -406,7 +406,7 @@ export default function InteractionsTimelinePage() {
                           <div className="mb-2">
                             <span className="text-xs text-gray-600">{event.metadata.oldStatus}</span>
                             <span className="text-xs text-gray-600 mx-2">→</span>
-                            <span className="text-xs font-bold text-blue-600">{event.metadata.newStatus}</span>
+                            <span className="text-xs font-semibold text-blue-600">{event.metadata.newStatus}</span>
                           </div>
                         )}
 
@@ -442,9 +442,9 @@ export default function InteractionsTimelinePage() {
       </div>
 
       {filteredEvents.length === 0 && (
-        <div className="text-center py-12">
-          <Clock className="w-16 h-16 text-gray-400 mb-2" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No interactions found</h3>
+        <div className="text-center py-6">
+          <Clock className="w-5 h-5 text-gray-400 mb-2" />
+          <h3 className="text-sm font-medium text-gray-900 mb-2">No interactions found</h3>
           <p className="text-gray-600">Try adjusting your search or filters</p>
         </div>
       )}

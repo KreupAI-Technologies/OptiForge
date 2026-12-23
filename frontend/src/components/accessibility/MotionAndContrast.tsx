@@ -267,7 +267,7 @@ export function ContrastChecker({
 
   if (!fgRgb || !bgRgb) {
     return (
-      <div className={`p-4 bg-red-50 dark:bg-red-900/20 rounded-lg ${className}`}>
+      <div className={`p-3 bg-red-50 dark:bg-red-900/20 rounded-lg ${className}`}>
         <p className="text-red-600">Invalid color format. Use hex colors (e.g., #ffffff)</p>
       </div>
     );
@@ -280,19 +280,19 @@ export function ContrastChecker({
   const passesAAALarge = meetsWCAGContrast(ratio, 'AAA', 'large');
 
   return (
-    <div className={`p-4 border border-gray-200 dark:border-gray-700 rounded-lg ${className}`}>
+    <div className={`p-3 border border-gray-200 dark:border-gray-700 rounded-lg ${className}`}>
       {/* Preview */}
       <div
-        className="p-4 rounded-lg mb-2 text-center"
+        className="p-3 rounded-lg mb-2 text-center"
         style={{ backgroundColor: background, color: foreground }}
       >
-        <p className="text-lg font-medium">Sample Text</p>
+        <p className="text-base font-medium">Sample Text</p>
         <p className="text-sm">The quick brown fox jumps over the lazy dog</p>
       </div>
 
       {/* Contrast ratio */}
       <div className="text-center mb-2">
-        <span className="text-3xl font-bold text-gray-900 dark:text-white">
+        <span className="text-xl font-semibold text-gray-900 dark:text-white">
           {ratio.toFixed(2)}
         </span>
         <span className="text-gray-500 ml-1">: 1</span>
@@ -511,13 +511,13 @@ export function AccessibilitySettings({ className = '' }: AccessibilitySettingsP
   const { isHighContrast, setHighContrast, contrastLevel, setContrastLevel } = useHighContrast();
 
   return (
-    <div className={`space-y-3 ${className}`}>
-      <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+    <div className={`space-y-2 ${className}`}>
+      <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
         Accessibility Settings
       </h3>
 
       {/* Reduced Motion */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
           Motion Preference
         </label>
@@ -526,9 +526,7 @@ export function AccessibilitySettings({ className = '' }: AccessibilitySettingsP
             <button
               key={pref}
               onClick={() => setUserPreference(pref)}
-              className={`
-                px-4 py-2 rounded-lg text-sm font-medium
-                ${userPreference === pref
+              className={`px-4 py-2 rounded-lg text-sm font-medium ${userPreference === pref
                   ? 'bg-blue-600 text-white'
                   : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
                 }
@@ -544,15 +542,13 @@ export function AccessibilitySettings({ className = '' }: AccessibilitySettingsP
       </div>
 
       {/* High Contrast */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
           High Contrast Mode
         </label>
         <button
           onClick={() => setHighContrast(!isHighContrast)}
-          className={`
-            px-4 py-2 rounded-lg text-sm font-medium
-            ${isHighContrast
+          className={`px-4 py-2 rounded-lg text-sm font-medium ${isHighContrast
               ? 'bg-blue-600 text-white'
               : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
             }
@@ -567,9 +563,7 @@ export function AccessibilitySettings({ className = '' }: AccessibilitySettingsP
               <button
                 key={level}
                 onClick={() => setContrastLevel(level)}
-                className={`
-                  px-3 py-1.5 rounded text-sm
-                  ${contrastLevel === level
+                className={`px-3 py-1.5 rounded text-sm ${contrastLevel === level
                     ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900'
                     : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300'
                   }

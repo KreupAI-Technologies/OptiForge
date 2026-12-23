@@ -18,10 +18,10 @@ export function CarbonFootprintTracker({ className = '' }: CarbonFootprintTracke
   const v = useMemo(() => carbonView(rows, today()), [rows]);
 
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div className={`space-y-2 ${className}`}>
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-white">Carbon footprint</h2>
+          <h2 className="text-base font-semibold text-white">Carbon footprint</h2>
           <p className="text-sm text-gray-400">{loading ? 'Loading…' : `${v.records} emission records. Figures cover the last 12 months in ${v.unit}.`}</p>
         </div>
         <RecordForm
@@ -50,7 +50,7 @@ export function CarbonFootprintTracker({ className = '' }: CarbonFootprintTracke
         <Panel title="No emissions recorded"><p className="text-sm text-gray-400">Record scope 1, 2 and 3 emissions to track the footprint against targets.</p></Panel>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-6">
             <Stat title="Total (12 m)" value={fmt(v.total12, 1)} hint={v.unit} />
             <Stat title="Scope 1" value={fmt(v.scope1, 1)} tone="text-orange-400" hint="direct" />
             <Stat title="Scope 2" value={fmt(v.scope2, 1)} tone="text-yellow-400" hint="purchased energy" />
@@ -58,7 +58,7 @@ export function CarbonFootprintTracker({ className = '' }: CarbonFootprintTracke
             <Stat title="Offsets / net" value={`${fmt(v.offsets12, 1)} / ${fmt(v.net12, 1)}`} tone="text-green-400" />
             <Stat title="Verified records" value={v.verifiedShare === null ? '—' : `${v.verifiedShare}%`} hint={v.estimatedShare ? `${v.estimatedShare}% estimated or projected` : undefined} />
           </div>
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
             <Panel title="Monthly emissions by scope">
               <Trend data={v.trend} bars={[
                 { key: 'scope1', name: 'Scope 1', color: '#f97316', stack: 's' },

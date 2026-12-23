@@ -180,16 +180,13 @@ export function MilestoneTimeline({
   // Horizontal Timeline View
   if (variant === 'horizontal') {
     return (
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
         {/* Header */}
-        <div className="p-6 border-b border-gray-200 dark:border-gray-700">
+        <div className="p-3 border-b border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
-                <Flag className="w-5 h-5 text-purple-600" />
-              </div>
               <div>
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Milestone Timeline</h2>
+                <h2 className="text-base font-semibold text-gray-900 dark:text-white">Milestone Timeline</h2>
                 <p className="text-sm text-gray-500 dark:text-gray-400">
                   {stats.completed} of {stats.total} milestones completed
                 </p>
@@ -198,8 +195,8 @@ export function MilestoneTimeline({
 
             {/* Next Milestone Highlight */}
             {nextMilestone && highlightUpcoming && (
-              <div className="flex items-center gap-3 px-4 py-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-                <Zap className="w-5 h-5 text-blue-500" />
+              <div className="flex items-center gap-3 px-3 py-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                <Zap className="w-4 h-4 text-blue-500" />
                 <div>
                   <p className="text-sm font-medium text-blue-900 dark:text-blue-100">Next: {nextMilestone.name}</p>
                   <p className="text-xs text-blue-600 dark:text-blue-400">
@@ -212,31 +209,31 @@ export function MilestoneTimeline({
 
           {/* Stats Row */}
           <div className="grid grid-cols-5 gap-2">
-            <div className="text-center p-2 bg-green-50 dark:bg-green-900/20 rounded-lg">
-              <div className="text-xl font-bold text-green-600">{stats.completed}</div>
-              <div className="text-xs text-green-700 dark:text-green-400">Completed</div>
+            <div className="text-center dark:bg-green-900/20 rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-xl font-semibold text-gray-900">{stats.completed}</div>
+              <div className="text-xs text-gray-600 dark:text-gray-600">Completed</div>
             </div>
-            <div className="text-center p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-              <div className="text-xl font-bold text-blue-600">{stats.onTrack}</div>
-              <div className="text-xs text-blue-700 dark:text-blue-400">On Track</div>
+            <div className="text-center dark:bg-blue-900/20 rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-xl font-semibold text-gray-900">{stats.onTrack}</div>
+              <div className="text-xs text-gray-600 dark:text-gray-600">On Track</div>
             </div>
-            <div className="text-center p-2 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
-              <div className="text-xl font-bold text-orange-600">{stats.atRisk}</div>
-              <div className="text-xs text-orange-700 dark:text-orange-400">At Risk</div>
+            <div className="text-center dark:bg-orange-900/20 rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-xl font-semibold text-gray-900">{stats.atRisk}</div>
+              <div className="text-xs text-gray-600 dark:text-gray-600">At Risk</div>
             </div>
-            <div className="text-center p-2 bg-red-50 dark:bg-red-900/20 rounded-lg">
-              <div className="text-xl font-bold text-red-600">{stats.delayed}</div>
-              <div className="text-xs text-red-700 dark:text-red-400">Delayed</div>
+            <div className="text-center dark:bg-red-900/20 rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-xl font-semibold text-gray-900">{stats.delayed}</div>
+              <div className="text-xs text-gray-600 dark:text-gray-600">Delayed</div>
             </div>
             <div className="text-center p-2 bg-gray-50 dark:bg-gray-700 rounded-lg">
-              <div className="text-xl font-bold text-gray-600 dark:text-gray-300">{stats.upcoming}</div>
+              <div className="text-xl font-semibold text-gray-600 dark:text-gray-300">{stats.upcoming}</div>
               <div className="text-xs text-gray-600 dark:text-gray-400">Upcoming</div>
             </div>
           </div>
         </div>
 
         {/* Timeline */}
-        <div className="p-6 overflow-x-auto">
+        <div className="p-3 overflow-x-auto">
           <div className="min-w-[900px]">
             {/* Phase Headers */}
             {showPhases && (
@@ -247,7 +244,7 @@ export function MilestoneTimeline({
                     className="flex-1 text-center px-2"
                     style={{ flexBasis: `${(phaseMilestones.length / milestones.length) * 100}%` }}
                   >
-                    <span className="text-xs font-medium text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-full">
+                    <span className="text-xs font-medium text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded">
                       Phase {phase}
                     </span>
                   </div>
@@ -262,7 +259,7 @@ export function MilestoneTimeline({
 
               {/* Progress Track */}
               <div
-                className="absolute top-6 left-0 h-1 bg-gradient-to-r from-green-500 to-blue-500 rounded-full transition-all duration-500"
+                className="absolute top-6 left-0 h-1 bg-green-600 rounded-full"
                 style={{ width: `${(stats.completed / stats.total) * 100}%` }}
               />
 
@@ -283,17 +280,17 @@ export function MilestoneTimeline({
                       {/* Milestone Point */}
                       <button
                         onClick={() => handleMilestoneClick(milestone.id)}
-                        className={`relative z-10 w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 ${milestone.status === 'completed'
+                        className={`relative z-10 w-12 h-12 rounded-full flex items-center justify-center ${milestone.status === 'completed'
                             ? 'bg-green-500 text-white'
                             : isNext
                               ? `${styles.bg} text-white ring-4 ${styles.ring} scale-110`
                               : `bg-white dark:bg-gray-700 border-2 ${styles.border} ${styles.text}`
-                          } hover:scale-110 cursor-pointer shadow-md`}
+                          } cursor-pointer`}
                       >
                         {milestone.status === 'completed' ? (
-                          <CheckCircle2 className="w-6 h-6" />
+                          <CheckCircle2 className="w-4 h-4" />
                         ) : (
-                          <Icon className="w-5 h-5" />
+                          <Icon className="w-4 h-4" />
                         )}
 
                         {/* Type indicator for major milestones */}
@@ -329,7 +326,7 @@ export function MilestoneTimeline({
 
         {/* Selected Milestone Details */}
         {selectedMilestone && (
-          <div className="px-6 pb-6">
+          <div className="px-3 pb-3">
             {milestones.filter(m => m.id === selectedMilestone).map(milestone => {
               const styles = getStatusStyles(milestone.status);
               const Icon = getMilestoneIcon(milestone.type);
@@ -337,24 +334,24 @@ export function MilestoneTimeline({
               return (
                 <div
                   key={milestone.id}
-                  className={`p-4 rounded-lg border-l-4 ${styles.border} ${styles.light}`}
+                  className={`p-3 rounded-lg border-l-4 ${styles.border} ${styles.light}`}
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 rounded-lg ${styles.bg} text-white flex items-center justify-center`}>
-                        <Icon className="w-5 h-5" />
+                      <div className="flex-shrink-0 text-gray-400">
+                        <Icon className="h-4 w-4" />
                       </div>
                       <div>
                         <h3 className="font-semibold text-gray-900 dark:text-white">{milestone.name}</h3>
                         <p className="text-sm text-gray-600 dark:text-gray-400">{milestone.description}</p>
                       </div>
                     </div>
-                    <span className={`px-3 py-1 rounded-full text-sm font-medium ${styles.light} ${styles.text}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${styles.light} ${styles.text}`}>
                       {(milestone.status ?? '').replace('-', ' ')}
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-4">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3">
                     <div>
                       <p className="text-xs text-gray-500">Target Date</p>
                       <p className="text-sm font-medium text-gray-900 dark:text-white">
@@ -380,7 +377,7 @@ export function MilestoneTimeline({
                   </div>
 
                   {milestone.deliverables && (milestone.deliverables ?? []).length > 0 && (
-                    <div className="mt-4">
+                    <div className="mt-3">
                       <p className="text-xs text-gray-500 mb-2">Deliverables</p>
                       <div className="flex flex-wrap gap-2">
                         {(milestone.deliverables ?? []).map((d, idx) => (
@@ -396,7 +393,7 @@ export function MilestoneTimeline({
                   )}
 
                   {milestone.percentComplete !== undefined && milestone.status !== 'completed' && (
-                    <div className="mt-4">
+                    <div className="mt-3">
                       <div className="flex items-center justify-between text-xs mb-1">
                         <span className="text-gray-500">Progress</span>
                         <span className="font-medium text-gray-700 dark:text-gray-300">{milestone.percentComplete}%</span>
@@ -416,7 +413,7 @@ export function MilestoneTimeline({
         )}
 
         {/* Legend */}
-        <div className="px-6 pb-6">
+        <div className="px-3 pb-3">
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="text-gray-500 font-medium">Type:</span>
             <div className="flex items-center gap-1">
@@ -443,17 +440,16 @@ export function MilestoneTimeline({
 
   // Vertical Timeline View
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-3">
+    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-          <Flag className="w-5 h-5 text-purple-500" />
+        <h2 className="text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2">
           Milestone Timeline
         </h2>
         <div className="flex items-center gap-2">
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700"
+            className="h-8 dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="completed">Completed</option>
@@ -470,7 +466,7 @@ export function MilestoneTimeline({
         <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-gray-200 dark:bg-gray-700" />
 
         {/* Milestones */}
-        <div className="space-y-3">
+        <div className="space-y-2">
           {filteredMilestones.map((milestone, index) => {
             const styles = getStatusStyles(milestone.status);
             const Icon = getMilestoneIcon(milestone.type);
@@ -483,21 +479,21 @@ export function MilestoneTimeline({
                 className={`relative flex gap-2 cursor-pointer group`}
               >
                 {/* Milestone Point */}
-                <div className={`relative z-10 w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110 ${milestone.status === 'completed'
+                <div className={`relative z-10 w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 ${milestone.status === 'completed'
                     ? 'bg-green-500 text-white'
                     : isNext
                       ? `${styles.bg} text-white ring-4 ${styles.ring}`
                       : `bg-white dark:bg-gray-700 border-2 ${styles.border} ${styles.text}`
-                  } shadow-md`}>
+                  } `}>
                   {milestone.status === 'completed' ? (
-                    <CheckCircle2 className="w-6 h-6" />
+                    <CheckCircle2 className="w-4 h-4" />
                   ) : (
-                    <Icon className="w-5 h-5" />
+                    <Icon className="w-4 h-4" />
                   )}
                 </div>
 
                 {/* Content */}
-                <div className={`flex-1 pb-6 border-b border-gray-100 dark:border-gray-700 ${index === filteredMilestones.length - 1 ? 'border-b-0' : ''
+                <div className={`flex-1 pb-3 border-b border-gray-100 dark:border-gray-700 ${index === filteredMilestones.length - 1 ? 'border-b-0' : ''
                   }`}>
                   <div className="flex items-start justify-between">
                     <div>
@@ -510,7 +506,7 @@ export function MilestoneTimeline({
                       <p className="text-sm font-medium text-gray-900 dark:text-white">
                         {milestone.date.toLocaleDateString()}
                       </p>
-                      <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-medium ${styles.light} ${styles.text}`}>
+                      <span className={`inline-block mt-1 px-1.5 py-0.5 rounded text-xs font-medium ${styles.light} ${styles.text}`}>
                         {(milestone.status ?? '').replace('-', ' ')}
                       </span>
                     </div>

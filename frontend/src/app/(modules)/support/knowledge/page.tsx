@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -67,10 +69,8 @@ export default function KnowledgePage() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [difficultyFilter, setDifficultyFilter] = useState<string>('all');
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
   const [sortField, setSortField] = useState<keyof KnowledgeArticle | null>('views');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
-  const itemsPerPage = 10;
 
   useEffect(() => {
     let cancelled = false;
@@ -169,9 +169,6 @@ export default function KnowledgePage() {
     });
   }
 
-  const totalPages = Math.ceil(filteredArticles.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedArticles = filteredArticles.slice(startIndex, startIndex + itemsPerPage);
 
   const stats = {
     total: articles.length,
@@ -206,105 +203,104 @@ export default function KnowledgePage() {
   };
 
   return (
-    <div className="w-full min-h-screen px-3 py-2 w-full max-w-full">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading knowledge articles…
         </div>
       )}
       {actionError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{actionError}</div>
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && articles.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No knowledge articles found.
         </div>
       )}
-      <div className="mb-3 flex items-start gap-2">
+      <div className="mb-2 flex items-start gap-2">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 flex-1">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Total Articles</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+                <p className="text-sm font-medium text-gray-600">Total Articles</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
               </div>
-              <BookOpen className="h-8 w-8 text-blue-600" />
+              <BookOpen className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Published</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">{stats.published}</p>
+                <p className="text-sm font-medium text-gray-600">Published</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.published}</p>
               </div>
-              <FileText className="h-8 w-8 text-green-600" />
+              <FileText className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">Total Views</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">{(stats.totalViews ?? 0).toLocaleString()}</p>
+                <p className="text-sm font-medium text-gray-600">Total Views</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{(stats.totalViews ?? 0).toLocaleString()}</p>
               </div>
-              <Eye className="h-8 w-8 text-purple-600" />
+              <Eye className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-yellow-600">Avg Helpful</p>
-                <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.avgHelpful}%</p>
+                <p className="text-sm font-medium text-gray-600">Avg Helpful</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgHelpful}%</p>
               </div>
-              <ThumbsUp className="h-8 w-8 text-yellow-600" />
+              <ThumbsUp className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
 
-        <button
+        <Button
           onClick={() => router.push('/support/knowledge/create')}
-          className="flex items-center space-x-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors h-fit flex-shrink-0"
+          className="flex-shrink-0"
         >
-          <Plus className="h-5 w-5" />
+          <Plus />
           <span>New Article</span>
-        </button>
+        </Button>
       </div>
 
       <div className="mb-3">
         <div className="flex gap-2 mb-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search articles by title, summary, tags, or ID..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <button
+          <Button
+            variant="outline"
             onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-            className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
           >
-            <Filter className="h-5 w-5" />
+            <Filter />
             <span>Filters</span>
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleExport}
-            className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
           >
-            <Download className="h-5 w-5" />
+            <Download />
             <span>Export</span>
-          </button>
+          </Button>
         </div>
 
         {showAdvancedFilters && (
@@ -314,7 +310,7 @@ export default function KnowledgePage() {
               <select
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Categories</option>
                 <option value="how_to">How To</option>
@@ -331,7 +327,7 @@ export default function KnowledgePage() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="draft">Draft</option>
@@ -346,7 +342,7 @@ export default function KnowledgePage() {
               <select
                 value={difficultyFilter}
                 onChange={(e) => setDifficultyFilter(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Levels</option>
                 <option value="beginner">Beginner</option>
@@ -373,43 +369,43 @@ export default function KnowledgePage() {
 
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto max-h-[calc(100vh-400px)] overflow-y-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200 sticky top-0">
+          <DataGrid search={false} emptyText={null}>
+            <thead className="sticky top-0">
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase cursor-pointer hover:bg-gray-100" onClick={() => handleSort('articleId')}>
+                <th className="cursor-pointer hover:bg-gray-100" onClick={() => handleSort('articleId')}>
                   <div className="flex items-center space-x-1">
                     <span>Article #</span>
                     <ArrowUpDown className="h-3 w-3" />
                   </div>
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Title</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Difficulty</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase cursor-pointer hover:bg-gray-100" onClick={() => handleSort('views')}>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Difficulty</th>
+                <th className="cursor-pointer hover:bg-gray-100" onClick={() => handleSort('views')}>
                   <div className="flex items-center space-x-1">
                     <span>Views</span>
                     <ArrowUpDown className="h-3 w-3" />
                   </div>
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Engagement</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase cursor-pointer hover:bg-gray-100" onClick={() => handleSort('updatedDate')}>
+                <th>Engagement</th>
+                <th className="cursor-pointer hover:bg-gray-100" onClick={() => handleSort('updatedDate')}>
                   <div className="flex items-center space-x-1">
                     <span>Updated</span>
                     <ArrowUpDown className="h-3 w-3" />
                   </div>
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
-              {paginatedArticles.map((article) => (
-                <tr key={article.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3">
+            <tbody>
+              {filteredArticles.map((article) => (
+                <tr key={article.id}>
+                  <td>
                     <div className="font-medium text-blue-600">{article.articleId}</div>
                     <div className="text-xs text-gray-500">{article.author}</div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="font-medium text-gray-900 max-w-xs">{article.title}</div>
                     <div className="text-xs text-gray-500 mt-1 max-w-xs truncate">{article.summary}</div>
                     <div className="flex items-center gap-1 mt-1">
@@ -420,25 +416,25 @@ export default function KnowledgePage() {
                       ))}
                     </div>
                   </td>
-                  <td className="px-4 py-3">
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full ${categoryColors[article.category]}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${categoryColors[article.category]}`}>
                       {(article.category ?? '').split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
                     </span>
                     <div className="text-xs text-gray-500 mt-1">{article.subcategory}</div>
                   </td>
-                  <td className="px-4 py-3">
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full ${statusColors[article.status]}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[article.status]}`}>
                       {(article.status ?? '').split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full ${difficultyColors[article.difficulty]}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${difficultyColors[article.difficulty]}`}>
                       {(article.difficulty ?? '').charAt(0).toUpperCase() + (article.difficulty ?? '').slice(1)}
                     </span>
                     <div className="text-xs text-gray-500 mt-1">{article.estimatedReadTime} min read</div>
                   </td>
-                  <td className="px-4 py-3 text-sm font-medium text-gray-900">{(article.views ?? 0).toLocaleString()}</td>
-                  <td className="px-4 py-3">
+                  <td className="font-medium text-gray-900">{(article.views ?? 0).toLocaleString()}</td>
+                  <td>
                     <div className="text-xs text-gray-700 flex items-center gap-2">
                       <span className="flex items-center gap-1">
                         <ThumbsUp className="h-3 w-3" />
@@ -453,86 +449,46 @@ export default function KnowledgePage() {
                       {getHelpfulPercentage(article.helpful, article.notHelpful)}% helpful
                     </div>
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="text-sm text-gray-700">{article.updatedDate}</div>
+                  <td>
+                    <div className="text-gray-700">{article.updatedDate}</div>
                     {article.publishedDate && (
                       <div className="text-xs text-gray-500 mt-1">Pub: {article.publishedDate}</div>
                     )}
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="flex items-center space-x-1">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => router.push(`/support/knowledge/view/${article.id}`)}
-                        className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors"
-
+                        className="h-7 w-7"
                       >
-                        <Eye className="h-4 w-4" />
-                      </button>
-                      <button
+                        <Eye />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => router.push(`/support/knowledge/edit/${article.id}`)}
-                        className="p-1.5 text-green-600 hover:bg-green-50 rounded transition-colors"
-
+                        className="h-7 w-7"
                       >
-                        <Edit className="h-4 w-4" />
-                      </button>
-                      <button
+                        <Edit />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleDeleteArticle(article.id)}
-                        className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
-
+                        className="text-red-700 h-7 w-7"
                       >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                        <Trash2 />
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
-        <div className="px-3 py-2 border-t border-gray-200 flex items-center justify-between">
-          <div className="text-sm text-gray-700">
-            Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredArticles.length)} of {filteredArticles.length} articles
-          </div>
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <div className="flex items-center space-x-1">
-              {Array.from({ length: totalPages }, (_, i) => i + 1)
-                .filter(page => {
-                  return page === 1 || page === totalPages || (page >= currentPage - 1 && page <= currentPage + 1);
-                })
-                .map((page, index, array) => (
-                  <div key={page} className="flex items-center">
-                    {index > 0 && array[index - 1] !== page - 1 && (
-                      <span className="px-2 text-gray-400">...</span>
-                    )}
-                    <button
-                      onClick={() => setCurrentPage(page)}
-                      className={`px-3 py-1 rounded-lg ${currentPage === page
-                          ? 'bg-blue-600 text-white'
-                          : 'border border-gray-300 hover:bg-gray-50'
-                        }`}
-                    >
-                      {page}
-                    </button>
-                  </div>
-                ))}
-            </div>
-            <button
-              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-              disabled={currentPage === totalPages}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );

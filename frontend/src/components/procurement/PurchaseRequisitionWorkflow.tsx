@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import {
@@ -209,40 +211,39 @@ export default function PurchaseRequisitionWorkflow() {
   }
 
   return (
-    <div className="p-6 space-y-3 bg-gray-50 min-h-screen">
+    <div className="p-3 space-y-2 bg-gray-50 min-h-screen">
       {actionError && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {actionError}
         </div>
       )}
       {actionMessage && (
-        <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+        <div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
           {actionMessage}
         </div>
       )}
       {/* Header */}
-      <div className="bg-white rounded-xl shadow-sm p-3 border border-gray-200">
-        <div className="flex items-center justify-between mb-3">
+      <div className="bg-white rounded-lg p-3 border border-gray-200">
+        <div className="flex items-center justify-between mb-2">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-              <FileText className="w-8 h-8 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
               Purchase Requisition Workflow
             </h1>
             <p className="text-gray-600 mt-2">Streamlined approval process for procurement requests</p>
           </div>
           <div className="flex items-center gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={handleExport}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition flex items-center gap-2"
             >
-              <Download className="w-4 h-4" />
+              <Download />
               Export
-            </button>
+            </Button>
             <Link
               href="/procurement/requisitions/add"
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2"
+              className={buttonVariants()}
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               New Requisition
             </Link>
           </div>
@@ -250,67 +251,67 @@ export default function PurchaseRequisitionWorkflow() {
 
         {/* Key Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-3 rounded-lg">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-blue-600 text-sm font-medium">Total Requisitions</span>
-              <FileText className="w-5 h-5 text-blue-600" />
+              <span className="text-gray-600 text-sm font-medium">Total Requisitions</span>
+              <FileText className="h-4 w-4 text-gray-400" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{kpi.total}</div>
+            <div className="text-xl font-semibold text-gray-900">{kpi.total}</div>
             <div className="text-sm text-gray-600">{kpi.raisedThisMonth} raised this month</div>
           </div>
 
-          <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 p-3 rounded-lg">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-yellow-600 text-sm font-medium">Pending Approval</span>
-              <Clock className="w-5 h-5 text-yellow-600" />
+              <span className="text-gray-600 text-sm font-medium">Pending Approval</span>
+              <Clock className="h-4 w-4 text-gray-400" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{kpi.pending}</div>
-            <div className={`text-sm ${kpi.urgentPending || kpi.overduePending ? 'text-red-600' : 'text-gray-600'}`}>
+            <div className="text-xl font-semibold text-gray-900">{kpi.pending}</div>
+            <div className={`text-sm ${kpi.urgentPending || kpi.overduePending ? 'text-gray-600' : 'text-gray-600'}`}>
               {kpi.urgentPending} urgent · {kpi.overduePending} past required date
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 p-3 rounded-lg">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-green-600 text-sm font-medium">Approved</span>
-              <CheckCircle className="w-5 h-5 text-green-600" />
+              <span className="text-gray-600 text-sm font-medium">Approved</span>
+              <CheckCircle className="h-4 w-4 text-gray-400" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{kpi.approved}</div>
+            <div className="text-xl font-semibold text-gray-900">{kpi.approved}</div>
             <div className="text-sm text-gray-600">
               {kpi.approvalRate === null ? 'No decisions yet' : `${kpi.approvalRate}% approval rate`}
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-3 rounded-lg">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-purple-600 text-sm font-medium">Avg Decision Time</span>
-              <Activity className="w-5 h-5 text-purple-600" />
+              <span className="text-gray-600 text-sm font-medium">Avg Decision Time</span>
+              <Activity className="h-4 w-4 text-gray-400" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{kpi.avgDecisionDays === null ? '—' : `${kpi.avgDecisionDays}d`}</div>
+            <div className="text-xl font-semibold text-gray-900">{kpi.avgDecisionDays === null ? '—' : `${kpi.avgDecisionDays}d`}</div>
             <div className="text-sm text-gray-600">Raised to approved or rejected</div>
           </div>
 
-          <div className="bg-gradient-to-br from-rose-50 to-rose-100 p-3 rounded-lg">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-rose-600 text-sm font-medium">Approved Value</span>
-              <DollarSign className="w-5 h-5 text-rose-600" />
+              <span className="text-gray-600 text-sm font-medium">Approved Value</span>
+              <DollarSign className="h-4 w-4 text-gray-400" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{money(kpi.approvedValueThisMonth)}</div>
+            <div className="text-xl font-semibold text-gray-900">{money(kpi.approvedValueThisMonth)}</div>
             <div className="text-sm text-gray-600">This month · {money(kpi.pendingValue)} awaiting</div>
           </div>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="flex gap-1 p-1 bg-gray-100 rounded-t-xl">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="flex gap-1 p-1 bg-gray-100 rounded-t-lg">
           {['requisitions', 'workflow', 'analytics', 'approvals', 'settings'].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
                 activeTab === tab
-                  ? 'bg-white text-blue-600 shadow-sm'
+                  ? 'bg-white text-blue-600'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -319,25 +320,25 @@ export default function PurchaseRequisitionWorkflow() {
           ))}
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           {activeTab === 'requisitions' && (
             <div className="space-y-2">
               {/* Filters */}
               <div className="flex items-center gap-2 mb-2">
                 <div className="flex items-center gap-2 flex-1">
-                  <Search className="w-5 h-5 text-gray-400" />
+                  <Search className="w-4 h-4 text-gray-400" />
                   <input
                     type="text"
                     placeholder="Search requisitions..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <select
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Status</option>
                   <option value="draft">Draft</option>
@@ -350,7 +351,7 @@ export default function PurchaseRequisitionWorkflow() {
                   <select
                     value={filterPriority}
                     onChange={(e) => setFilterPriority(e.target.value)}
-                    className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Priorities</option>
                     <option value="low">Low</option>
@@ -359,56 +360,56 @@ export default function PurchaseRequisitionWorkflow() {
                     <option value="urgent">Urgent</option>
                   </select>
                 )}
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => {
                     setShowMoreFilters((v) => !v)
                     if (showMoreFilters) setFilterPriority('all')
                   }}
-                  className="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition flex items-center gap-2"
                 >
-                  <Filter className="w-4 h-4" />
+                  <Filter />
                   {showMoreFilters ? 'Fewer Filters' : 'More Filters'}
-                </button>
+                </Button>
               </div>
 
               {/* Requisitions Table */}
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gray-50 border-y border-gray-200">
+                <DataGrid search={false} emptyText={null}>
+                  <thead>
                     <tr>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Requisition ID</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Title</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Requestor</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Amount</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Priority</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Status</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Due Date</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Actions</th>
+                      <th>Requisition ID</th>
+                      <th>Title</th>
+                      <th>Requestor</th>
+                      <th>Amount</th>
+                      <th>Priority</th>
+                      <th>Status</th>
+                      <th>Due Date</th>
+                      <th>Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody>
                     {filteredRequisitions.map((req) => (
-                      <tr key={req.id} className="hover:bg-gray-50">
-                        <td className="px-4 py-3">
+                      <tr key={req.id}>
+                        <td>
                           <span className="font-medium text-blue-600">{req.prNumber}</span>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <div>
                             <div className="font-medium text-gray-900">{req.title}</div>
-                            <div className="text-sm text-gray-500">{req.category} • {req.items} items</div>
+                            <div className="text-gray-500">{req.category} • {req.items} items</div>
                           </div>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <div>
                             <div className="font-medium text-gray-900">{req.requestor}</div>
-                            <div className="text-sm text-gray-500">{req.department}</div>
+                            <div className="text-gray-500">{req.department}</div>
                           </div>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <span className="font-medium text-gray-900">{money(req.totalAmount)}</span>
                         </td>
-                        <td className="px-4 py-3">
-                          <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                        <td>
+                          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${
                             req.priority === 'urgent' ? 'bg-red-100 text-red-700' :
                             req.priority === 'high' ? 'bg-orange-100 text-orange-700' :
                             req.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
@@ -418,8 +419,8 @@ export default function PurchaseRequisitionWorkflow() {
                             {req.priority}
                           </span>
                         </td>
-                        <td className="px-4 py-3">
-                          <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
+                        <td>
+                          <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${
                             req.status === 'approved' ? 'bg-green-100 text-green-700' :
                             req.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
                             req.status === 'rejected' ? 'bg-red-100 text-red-700' :
@@ -434,55 +435,57 @@ export default function PurchaseRequisitionWorkflow() {
                             {req.status}
                           </span>
                         </td>
-                        <td className="px-4 py-3">
-                          <span className="text-sm text-gray-900">{req.dueDate}</span>
+                        <td>
+                          <span className="text-gray-900">{req.dueDate}</span>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <div className="flex items-center gap-2">
-                            <button
+                            <Button
+                              variant="outline"
+                              size="sm"
                               onClick={() => {
                                 setSelectedRequisition(req)
                                 setIsTrackStatusModalOpen(true)
                               }}
-                              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                             >
-                              <Eye className="w-4 h-4 text-gray-600" />
+                              <Eye />
                               <span className="text-gray-700">Track</span>
-                            </button>
+                            </Button>
                             {req.status === 'approved' && (
-                              <button
+                              <Button
+                                variant="outline"
+                                size="sm"
                                 onClick={() => {
                                   setSelectedRequisition(req)
                                   setIsConvertToPOModalOpen(true)
                                 }}
-                                className="inline-flex items-center gap-1.5 px-3 py-2 border border-green-300 rounded-lg hover:bg-green-50 text-sm"
                               >
-                                <ShoppingCart className="w-4 h-4 text-green-600" />
+                                <ShoppingCart />
                                 <span className="text-green-700">Create PO</span>
-                              </button>
+                              </Button>
                             )}
                             <Link
                               href={`/procurement/requisitions/view/${req.id}`}
                               title="Open requisition"
-                              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                              className={buttonVariants({ variant: 'ghost', size: 'sm' })}
                             >
-                              <MoreVertical className="w-4 h-4 text-gray-600" />
+                              <MoreVertical />
                             </Link>
                           </div>
                         </td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             </div>
           )}
 
           {activeTab === 'workflow' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Requisition lifecycle as it is enforced by the API */}
               <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Approval Workflow Process</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Approval Workflow Process</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                   {[
                     { label: 'Draft', hint: 'Raised by the requester', status: 'Draft' },
@@ -492,13 +495,13 @@ export default function PurchaseRequisitionWorkflow() {
                   ].map((step, index) => (
                     <div key={step.label} className="bg-white border border-gray-200 rounded-lg p-3">
                       <div className="flex items-center gap-2 text-sm text-gray-500">
-                        <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold">
+                        <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-semibold">
                           {index + 1}
                         </span>
                         {step.hint}
                       </div>
                       <div className="mt-2 font-medium text-gray-900">{step.label}</div>
-                      <div className="text-2xl font-bold text-gray-900">
+                      <div className="text-xl font-semibold text-gray-900">
                         {statuses.find((s) => s.name === step.status)?.value ?? 0}
                       </div>
                     </div>
@@ -509,11 +512,11 @@ export default function PurchaseRequisitionWorkflow() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Average Time per Step</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Average Time per Step</h3>
                   {stages.every((st) => st.days === null) ? (
-                    <p className="text-sm text-gray-500 py-12 text-center">No requisition has been decided yet.</p>
+                    <p className="text-sm text-gray-500 py-6 text-center">No requisition has been decided yet.</p>
                   ) : (
                     <ResponsiveContainer width="100%" height={300}>
                       <BarChart data={stages.map((st) => ({ ...st, days: st.days ?? 0 }))} layout="vertical">
@@ -531,9 +534,9 @@ export default function PurchaseRequisitionWorkflow() {
                 </div>
 
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Requisition Status Distribution</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Requisition Status Distribution</h3>
                   {statuses.length === 0 ? (
-                    <p className="text-sm text-gray-500 py-12 text-center">{loaded ? 'No requisitions yet.' : 'Loading…'}</p>
+                    <p className="text-sm text-gray-500 py-6 text-center">{loaded ? 'No requisitions yet.' : 'Loading…'}</p>
                   ) : (
                     <ResponsiveContainer width="100%" height={300}>
                       <RePieChart>
@@ -560,9 +563,9 @@ export default function PurchaseRequisitionWorkflow() {
           )}
 
           {activeTab === 'analytics' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Requisitions in the Last 6 Months</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Requisitions in the Last 6 Months</h3>
                 <ResponsiveContainer width="100%" height={300}>
                   <AreaChart data={trend}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
@@ -577,11 +580,11 @@ export default function PurchaseRequisitionWorkflow() {
                 </ResponsiveContainer>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Requisition Value by Department</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Requisition Value by Department</h3>
                   {byDepartment.length === 0 ? (
-                    <p className="text-sm text-gray-500 py-12 text-center">No submitted requisitions yet.</p>
+                    <p className="text-sm text-gray-500 py-6 text-center">No submitted requisitions yet.</p>
                   ) : (
                     <ResponsiveContainer width="100%" height={300}>
                       <BarChart data={byDepartment}>
@@ -599,8 +602,8 @@ export default function PurchaseRequisitionWorkflow() {
                 </div>
 
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Performance Metrics</h3>
-                  <div className="space-y-3">
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Performance Metrics</h3>
+                  <div className="space-y-2">
                     {perf.map((m, i) => (
                       <div key={m.label}>
                         <div className="flex items-center justify-between mb-1">
@@ -621,35 +624,35 @@ export default function PurchaseRequisitionWorkflow() {
               </div>
 
               <div className="bg-white border border-gray-200 rounded-lg">
-                <div className="p-4 border-b border-gray-200">
-                  <h3 className="text-lg font-semibold text-gray-900">Top Requestors</h3>
+                <div className="p-3 border-b border-gray-200">
+                  <h3 className="text-sm font-semibold text-gray-900">Top Requestors</h3>
                 </div>
-                <div className="p-4">
+                <div className="p-3">
                   {requesters.length === 0 ? (
                     <p className="text-sm text-gray-500">No submitted requisitions yet.</p>
                   ) : (
-                    <table className="w-full">
-                      <thead className="bg-gray-50">
+                    <DataGrid search={false} emptyText={null}>
+                      <thead>
                         <tr>
-                          <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Requestor</th>
-                          <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Department</th>
-                          <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Requisitions</th>
-                          <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Total Value</th>
-                          <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Avg Decision Time</th>
+                          <th>Requestor</th>
+                          <th>Department</th>
+                          <th>Requisitions</th>
+                          <th>Total Value</th>
+                          <th>Avg Decision Time</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-200">
+                      <tbody>
                         {requesters.map((r) => (
                           <tr key={r.name}>
-                            <td className="px-4 py-2 font-medium">{r.name}</td>
-                            <td className="px-4 py-2">{r.department}</td>
-                            <td className="px-4 py-2">{r.count}</td>
-                            <td className="px-4 py-2">{money(r.value)}</td>
-                            <td className="px-4 py-2">{r.avgDecisionDays === null ? '—' : `${r.avgDecisionDays} days`}</td>
+                            <td className="font-medium">{r.name}</td>
+                            <td>{r.department}</td>
+                            <td>{r.count}</td>
+                            <td>{money(r.value)}</td>
+                            <td>{r.avgDecisionDays === null ? '—' : `${r.avgDecisionDays} days`}</td>
                           </tr>
                         ))}
                       </tbody>
-                    </table>
+                    </DataGrid>
                   )}
                 </div>
               </div>
@@ -658,17 +661,17 @@ export default function PurchaseRequisitionWorkflow() {
 
           {activeTab === 'approvals' && (
             <div className="space-y-2">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Pending Approvals</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Pending Approvals</h3>
 
               {/* Approval Queue */}
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {requisitions.filter(req => req.status === 'pending').map((req) => (
-                  <div key={req.id} className="bg-white border border-gray-200 rounded-lg p-3 hover:shadow-md transition">
+                  <div key={req.id} className="bg-white border border-gray-200 rounded-lg p-3 transition">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
                           <span className="text-sm font-medium text-gray-500">{req.prNumber}</span>
-                          <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${
                             req.priority === 'urgent' ? 'bg-red-100 text-red-700' :
                             req.priority === 'high' ? 'bg-orange-100 text-orange-700' :
                             req.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
@@ -678,7 +681,7 @@ export default function PurchaseRequisitionWorkflow() {
                             {req.priority} priority
                           </span>
                         </div>
-                        <h4 className="text-lg font-semibold text-gray-900">{req.title}</h4>
+                        <h4 className="text-sm font-semibold text-gray-900">{req.title}</h4>
                         <div className="flex items-center gap-2 text-sm text-gray-600 mt-2">
                           <span className="flex items-center gap-1">
                             <User className="w-4 h-4" />
@@ -717,44 +720,43 @@ export default function PurchaseRequisitionWorkflow() {
                       </div>
 
                       <div className="ml-6">
-                        <div className="text-right mb-3">
-                          <div className="text-2xl font-bold text-gray-900">{money(req.totalAmount)}</div>
+                        <div className="text-right mb-2">
+                          <div className="text-xl font-semibold text-gray-900">{money(req.totalAmount)}</div>
                           <div className="text-sm text-gray-500">Total Amount</div>
                         </div>
                         <div className="flex flex-col gap-2">
-                          <button
+                          <Button
                             onClick={() => {
                               setSelectedRequisition(req)
                               setApprovalAction('approve')
                               setIsApproveRejectModalOpen(true)
                             }}
-                            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition flex items-center justify-center gap-2"
                           >
-                            <CheckCircle className="w-4 h-4" />
+                            <CheckCircle />
                             Approve
-                          </button>
-                          <button
+                          </Button>
+                          <Button
+                            variant="destructive"
                             onClick={() => {
                               setSelectedRequisition(req)
                               setApprovalAction('reject')
                               setIsApproveRejectModalOpen(true)
                             }}
-                            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition flex items-center justify-center gap-2"
                           >
-                            <XCircle className="w-4 h-4" />
+                            <XCircle />
                             Reject
-                          </button>
-                          <button
+                          </Button>
+                          <Button
+                            variant="outline"
                             onClick={() => {
                               setSelectedRequisition(req)
                               setApprovalAction('request_info')
                               setIsApproveRejectModalOpen(true)
                             }}
-                            className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition flex items-center justify-center gap-2"
                           >
-                            <MessageSquare className="w-4 h-4" />
+                            <MessageSquare />
                             Request Info
-                          </button>
+                          </Button>
                         </div>
                       </div>
                     </div>
@@ -765,9 +767,9 @@ export default function PurchaseRequisitionWorkflow() {
           )}
 
           {activeTab === 'settings' && (
-            <div className="space-y-3">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">How requisitions are approved</h3>
-              <div className="bg-white border border-gray-200 rounded-lg p-4 space-y-2 text-sm text-gray-700">
+            <div className="space-y-2">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">How requisitions are approved</h3>
+              <div className="bg-white border border-gray-200 rounded-lg p-3 space-y-2 text-sm text-gray-700">
                 <p>A requisition is raised as a draft and submitted for approval. Any user with procurement approval rights can approve it, except the person who raised it.</p>
                 <p>The approver can approve, reject with a reason, or send it back for information; the requester edits and resubmits.</p>
                 <p>An approved requisition becomes a draft purchase order for the vendor the buyer picks. When that PO is approved it is checked against, and committed to, its department&apos;s budget.</p>

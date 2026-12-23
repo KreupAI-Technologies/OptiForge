@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ui/button';
 import { use } from 'react';
 
 import { useState, useEffect } from 'react';
@@ -81,72 +82,72 @@ export default function ViewCommissioningPage({ params: paramsPromise }: { param
   const handoverDate = record?.handoverDate ?? record?.actualDate ?? '';
 
   return (
-    <div className="w-full min-h-screen px-4 py-4 max-w-5xl mx-auto">
-      <div className="mb-4 flex items-center justify-between">
+    <div className="p-3">
+      <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             type="button"
             onClick={() => router.push('/projects/commissioning')}
-            className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
           >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
+            <ChevronLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{projectName || 'Commissioning Record'}</h1>
+            <h1 className="text-xl font-semibold text-gray-900">{projectName || 'Commissioning Record'}</h1>
             <p className="text-sm text-gray-600">{projectCode || params.id}</p>
           </div>
         </div>
         {record && (
           <div className="flex items-center gap-2">
-            <button
+            <Button
+              variant="outline"
               onClick={() => router.push(`/projects/commissioning/docs/${params.id}`)}
-              className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
             >
-              <FileText className="h-4 w-4" />
+              <FileText />
               <span>Documents</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => router.push(`/projects/commissioning/edit/${params.id}`)}
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
             >
-              <Edit className="h-4 w-4" />
+              <Edit />
               <span>Edit</span>
-            </button>
+            </Button>
           </div>
         )}
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <Loader2 className="h-4 w-4 animate-spin" /> Loading commissioning record...
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" /> {loadError}
         </div>
       )}
       {!isLoading && !loadError && !record && (
-        <div className="mb-3 rounded-lg border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm text-yellow-700">
+        <div className="mb-2 rounded-lg border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm text-yellow-700">
           Commissioning record not found.
         </div>
       )}
 
       {record && (
-        <div className="space-y-4">
+        <div className="space-y-2">
           {status && (
-            <span className={`inline-block px-2 py-1 text-xs font-semibold rounded-full ${statusColors[status] ?? 'bg-gray-100 text-gray-700'}`}>
+            <span className={`inline-block px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[status] ?? 'bg-gray-100 text-gray-700'}`}>
               {titleCase(status)}
             </span>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-sm text-gray-600">Tests Passed</p>
-                <CheckCircle className="w-5 h-5 text-green-600" />
+                <CheckCircle className="w-4 h-4 text-green-600" />
               </div>
-              <p className="text-2xl font-bold text-gray-900">{testsPassed}/{totalTests}</p>
+              <p className="text-xl font-semibold text-gray-900">{testsPassed}/{totalTests}</p>
               <div className="w-full bg-gray-200 rounded-full h-2 mt-2">
                 <div className="h-2 rounded-full bg-green-500" style={{ width: `${totalTests ? Math.min((testsPassed / totalTests) * 100, 100) : 0}%` }} />
               </div>
@@ -154,24 +155,24 @@ export default function ViewCommissioningPage({ params: paramsPromise }: { param
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-sm text-gray-600">Equipment</p>
-                <Wrench className="w-5 h-5 text-blue-600" />
+                <Wrench className="w-4 h-4 text-blue-600" />
               </div>
-              <p className="text-2xl font-bold text-gray-900">{commissionedEquipment}/{equipmentCount}</p>
+              <p className="text-xl font-semibold text-gray-900">{commissionedEquipment}/{equipmentCount}</p>
               <p className="text-xs text-gray-500 mt-1">commissioned</p>
             </div>
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-sm text-gray-600">Issues</p>
-                <AlertCircle className="w-5 h-5 text-orange-600" />
+                <AlertCircle className="w-4 h-4 text-orange-600" />
               </div>
-              <p className="text-2xl font-bold text-gray-900">{resolvedIssues}/{issuesFound}</p>
+              <p className="text-xl font-semibold text-gray-900">{resolvedIssues}/{issuesFound}</p>
               <p className="text-xs text-gray-500 mt-1">{Math.max(issuesFound - resolvedIssues, 0)} pending</p>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg border border-gray-200 p-5">
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">Commissioning Details</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Commissioning Details</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
                 <p className="text-sm text-gray-500">Site Location</p>
                 <div className="flex items-center gap-1.5 mt-1">

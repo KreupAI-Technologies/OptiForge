@@ -5,6 +5,8 @@
  * that type stored in /cpq/settings/integrations, a server-side connection
  * test, and the sync log for the system. Secrets are write-only.
  */
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, PlugZap, RefreshCw } from 'lucide-react';
@@ -89,14 +91,16 @@ function SyncLog({ system, refreshKey }: { system: string; refreshKey: number })
   }, [load, refreshKey]);
 
   return (
-    <div className="mx-3 mb-3 rounded-lg border border-gray-200 bg-white">
+    <div className="mx-3 mb-2 rounded-lg border border-gray-200 bg-white">
       <div className="flex items-center justify-between border-b px-3 py-2">
         <h2 className="font-semibold text-gray-900">Sync log</h2>
         <div className="flex gap-2">
-          <button type="button" onClick={load} className="flex items-center gap-1 rounded border px-2 py-1 text-sm text-gray-700 hover:bg-gray-50">
-            <RefreshCw className="h-4 w-4" /> Refresh
-          </button>
-          <button
+          <Button variant="outline" size="sm" type="button" onClick={load}>
+            <RefreshCw /> Refresh
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             onClick={() =>
               exportToCsv(
@@ -111,50 +115,49 @@ function SyncLog({ system, refreshKey }: { system: string; refreshKey: number })
                 })),
               )
             }
-            className="flex items-center gap-1 rounded border px-2 py-1 text-sm text-gray-700 hover:bg-gray-50"
           >
-            <Download className="h-4 w-4" /> Export CSV
-          </button>
+            <Download /> Export CSV
+          </Button>
         </div>
       </div>
       {error && <p className="px-3 py-2 text-sm text-red-700">{error}</p>}
       {loading ? (
-        <p className="px-3 py-4 text-sm text-gray-500">Loading…</p>
+        <p className="px-3 py-3 text-sm text-gray-500">Loading…</p>
       ) : rows.length === 0 ? (
-        <p className="px-3 py-4 text-sm text-gray-500">Nothing logged for this system yet. Connection tests are recorded here.</p>
+        <p className="px-3 py-3 text-sm text-gray-500">Nothing logged for this system yet. Connection tests are recorded here.</p>
       ) : (
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-gray-600">
+        <DataGrid emptyText={null}>
+          <thead className="text-gray-600">
             <tr>
-              <th className="px-3 py-2 font-medium">When</th>
-              <th className="px-3 py-2 font-medium">Operation</th>
-              <th className="px-3 py-2 font-medium">Records</th>
-              <th className="px-3 py-2 font-medium">Status</th>
-              <th className="px-3 py-2 font-medium">Duration</th>
-              <th className="px-3 py-2 font-medium">Message</th>
+              <th>When</th>
+              <th>Operation</th>
+              <th>Records</th>
+              <th>Status</th>
+              <th>Duration</th>
+              <th>Message</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className="border-t">
-                <td className="px-3 py-2 whitespace-nowrap">{r.createdAt ? dateTimeText(r.createdAt) : ''}</td>
-                <td className="px-3 py-2">{r.operation}</td>
-                <td className="px-3 py-2">{r.records}</td>
-                <td className="px-3 py-2">
+                <td>{r.createdAt ? dateTimeText(r.createdAt) : ''}</td>
+                <td>{r.operation}</td>
+                <td>{r.records}</td>
+                <td>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                    className={`rounded px-1.5 py-0.5 text-xs font-medium ${
                       r.status === 'success' ? 'bg-green-100 text-green-700' : r.status === 'warning' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'
                     }`}
                   >
                     {r.status}
                   </span>
                 </td>
-                <td className="px-3 py-2">{r.duration}</td>
-                <td className="px-3 py-2 text-gray-700">{r.message}</td>
+                <td>{r.duration}</td>
+                <td className="text-gray-700">{r.message}</td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       )}
     </div>
   );

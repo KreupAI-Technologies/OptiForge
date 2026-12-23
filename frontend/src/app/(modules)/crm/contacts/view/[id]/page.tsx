@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
@@ -8,7 +9,6 @@ import {
   Edit,
   Mail,
   Phone,
-  Building2,
   User,
   Calendar,
   Globe,
@@ -25,7 +25,7 @@ import {
   Linkedin,
   Twitter,
   Facebook,
-  MoreVertical
+  MoreVertical,
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { useRecordActivity, useLinkedActivities, openMailTo, openTel } from '@/components/crm/use-record-activity';
@@ -223,46 +223,43 @@ export default function ViewContactPage() {
   ];
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={() => router.push('/crm/contacts')}
           className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" />
           <span className="font-medium">Back to Contacts</span>
         </button>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           {/* Contact Header Info */}
-          <div className="flex items-start justify-between mb-3">
-            <div className="flex items-start space-x-4">
-              <div className="h-16 w-16 bg-gradient-to-br from-purple-500 to-pink-600 rounded-full flex items-center justify-center">
-                <User className="h-8 w-8 text-white" />
-              </div>
+          <div className="flex items-start justify-between mb-2">
+            <div className="flex items-start space-x-3">
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">
+                <h1 className="text-xl font-semibold text-gray-900">
                   {contact.salutation} {contact.firstName} {contact.lastName}
                 </h1>
-                <p className="text-lg text-gray-600 mt-1">{contact.title}</p>
+                <p className="text-base text-gray-600 mt-1">{contact.title}</p>
                 <p className="text-base text-gray-500">{contact.company}</p>
-                <div className="flex items-center space-x-4 mt-2">
-                  <span className={`px-3 py-1 text-sm font-semibold rounded-full ${contactTypeColors[contact.contactType]}`}>
+                <div className="flex items-center space-x-3 mt-2">
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${contactTypeColors[contact.contactType]}`}>
                     {(contact.contactType ?? '').charAt(0).toUpperCase() + (contact.contactType ?? '').slice(1)} Contact
                   </span>
-                  <span className={`px-3 py-1 text-sm font-semibold rounded-full ${statusColors[contact.status]}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[contact.status]}`}>
                     {(contact.status ?? '').charAt(0).toUpperCase() + (contact.status ?? '').slice(1)}
                   </span>
                 </div>
@@ -270,50 +267,47 @@ export default function ViewContactPage() {
             </div>
 
             <div className="flex items-center space-x-2">
-              <button
+              <Button
                 onClick={() => router.push(`/crm/contacts/edit/${contactId}`)}
-                className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
               >
-                <Edit className="h-4 w-4" />
+                <Edit />
                 <span>Edit</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSendEmail}
-                className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
-                <Mail className="h-4 w-4" />
+                <Mail />
                 <span>Send Email</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleCall}
-                className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
               >
-                <PhoneCall className="h-4 w-4" />
+                <PhoneCall />
                 <span>Call</span>
-              </button>
+              </Button>
             </div>
           </div>
 
           {/* Quick Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-              <p className="text-xs font-medium text-blue-600 uppercase mb-1">Email</p>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+            <div className="bg-white rounded-lg p-3 border border-blue-200">
+              <p className="text-xs font-medium text-blue-600 mb-1">Email</p>
               <a href={`mailto:${contact.email}`} className="text-sm font-semibold text-blue-900 hover:underline break-all">
                 {contact.email}
               </a>
             </div>
-            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
-              <p className="text-xs font-medium text-purple-600 uppercase mb-1">Phone</p>
+            <div className="bg-white rounded-lg p-3 border border-purple-200">
+              <p className="text-xs font-medium text-purple-600 mb-1">Phone</p>
               <a href={`tel:${contact.phone}`} className="text-sm font-semibold text-purple-900 hover:underline">
                 {contact.phone}
               </a>
             </div>
-            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-              <p className="text-xs font-medium text-green-600 uppercase mb-1">Type</p>
+            <div className="bg-white rounded-lg p-3 border border-green-200">
+              <p className="text-xs font-medium text-green-600 mb-1">Type</p>
               <p className="text-sm font-semibold text-green-900 capitalize">{contact.contactType}</p>
             </div>
-            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
-              <p className="text-xs font-medium text-orange-600 uppercase mb-1">Status</p>
+            <div className="bg-white rounded-lg p-3 border border-orange-200">
+              <p className="text-xs font-medium text-orange-600 mb-1">Status</p>
               <p className="text-sm font-semibold text-orange-900 capitalize">{contact.status}</p>
             </div>
           </div>
@@ -321,9 +315,9 @@ export default function ViewContactPage() {
       </div>
 
       {/* Tabs */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="border-b border-gray-200 bg-white rounded-t-lg">
-          <nav className="flex space-x-8 px-6">
+          <nav className="flex space-x-3 px-3">
             {tabs.map((tab) => {
               const TabIcon = tab.icon;
               return (
@@ -336,7 +330,7 @@ export default function ViewContactPage() {
                       : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                   }`}
                 >
-                  <TabIcon className="h-5 w-5" />
+                  <TabIcon className="h-4 w-4" />
                   <span>{tab.name}</span>
                 </button>
               );
@@ -349,39 +343,38 @@ export default function ViewContactPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         {/* Overview Tab */}
         {activeTab === 'overview' && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
             {/* Contact Information */}
             <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <Phone className="h-5 w-5 mr-2 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                 Contact Information
               </h3>
-              <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+              <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                 <div className="flex items-start space-x-3">
-                  <Mail className="h-5 w-5 text-gray-400 mt-0.5" />
+                  <Mail className="h-4 w-4 text-gray-400 mt-0.5" />
                   <div className="flex-1">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Email</p>
+                    <p className="text-xs font-medium text-gray-500">Email</p>
                     <a href={`mailto:${contact.email}`} className="text-sm text-blue-600 hover:underline break-all">{contact.email}</a>
                   </div>
                 </div>
                 <div className="flex items-start space-x-3">
-                  <Phone className="h-5 w-5 text-gray-400 mt-0.5" />
+                  <Phone className="h-4 w-4 text-gray-400 mt-0.5" />
                   <div className="flex-1">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Phone</p>
+                    <p className="text-xs font-medium text-gray-500">Phone</p>
                     <a href={`tel:${contact.phone}`} className="text-sm text-blue-600 hover:underline">{contact.phone}</a>
                   </div>
                 </div>
                 <div className="flex items-start space-x-3">
-                  <Phone className="h-5 w-5 text-gray-400 mt-0.5" />
+                  <Phone className="h-4 w-4 text-gray-400 mt-0.5" />
                   <div className="flex-1">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Mobile</p>
+                    <p className="text-xs font-medium text-gray-500">Mobile</p>
                     <a href={`tel:${contact.mobile}`} className="text-sm text-blue-600 hover:underline">{contact.mobile}</a>
                   </div>
                 </div>
                 <div className="flex items-start space-x-3">
-                  <MapPin className="h-5 w-5 text-gray-400 mt-0.5" />
+                  <MapPin className="h-4 w-4 text-gray-400 mt-0.5" />
                   <div className="flex-1">
-                    <p className="text-xs font-medium text-gray-500 uppercase">Address</p>
+                    <p className="text-xs font-medium text-gray-500">Address</p>
                     <p className="text-sm text-gray-900">456 Business Park Drive, Suite 200</p>
                     <p className="text-sm text-gray-900">San Francisco, CA 94105</p>
                   </div>
@@ -391,25 +384,24 @@ export default function ViewContactPage() {
 
             {/* Company Information */}
             <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <Building2 className="h-5 w-5 mr-2 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                 Company Information
               </h3>
-              <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+              <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Company Name</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Company Name</p>
                   <p className="text-sm font-semibold text-gray-900">{contact.company}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Department</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Department</p>
                   <p className="text-sm text-gray-900">{contact.department}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Industry</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Industry</p>
                   <p className="text-sm text-gray-900">Kitchen Design & Manufacturing</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Website</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Website</p>
                   <a href="https://www.premierkitchen.com" target="_blank" rel="noopener noreferrer" className="text-sm text-blue-600 hover:underline">
                     www.premierkitchen.com
                   </a>
@@ -419,14 +411,14 @@ export default function ViewContactPage() {
 
             {/* Contact Details */}
             <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <UserCheck className="h-5 w-5 mr-2 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
+                <UserCheck className="h-4 w-4 mr-2 text-blue-600" />
                 Contact Details
               </h3>
-              <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+              <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Contact Type</p>
-                  <span className={`inline-block px-3 py-1 text-sm font-semibold rounded-full ${contactTypeColors[contact.contactType]}`}>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Contact Type</p>
+                  <span className={`inline-block px-1.5 py-0.5 text-xs font-semibold rounded ${contactTypeColors[contact.contactType]}`}>
                     {(contact.contactType ?? '').charAt(0).toUpperCase() + (contact.contactType ?? '').slice(1)} Contact
                   </span>
                 </div>
@@ -435,21 +427,20 @@ export default function ViewContactPage() {
 
             {/* Key Dates */}
             <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <Clock className="h-5 w-5 mr-2 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                 Key Dates
               </h3>
-              <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+              <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Created</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Created</p>
                   <p className="text-sm font-semibold text-gray-900">{contact.createdAt}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Last Contact</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Last Contact</p>
                   <p className="text-sm font-semibold text-gray-900">{contact.lastContact}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Birthday</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Birthday</p>
                   <p className="text-sm text-gray-900">June 15, 1985</p>
                 </div>
               </div>
@@ -460,37 +451,41 @@ export default function ViewContactPage() {
         {/* Communication History Tab */}
         {activeTab === 'communication' && (
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xl font-bold text-gray-900">Communication Timeline</h3>
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-sm font-semibold text-gray-900">Communication Timeline</h3>
               <div className="flex flex-wrap gap-2">
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={handleLogCall}
-                  className="flex items-center space-x-1 px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors text-sm font-medium"
                 >
-                  <PhoneCall className="h-4 w-4" />
+                  <PhoneCall />
                   <span>Log Call</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={handleSendEmail}
-                  className="flex items-center space-x-1 px-3 py-1.5 bg-purple-50 text-purple-600 hover:bg-purple-100 rounded-lg transition-colors text-sm font-medium"
                 >
-                  <Mail className="h-4 w-4" />
+                  <Mail />
                   <span>Send Email</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={handleScheduleMeeting}
-                  className="flex items-center space-x-1 px-3 py-1.5 bg-green-50 text-green-600 hover:bg-green-100 rounded-lg transition-colors text-sm font-medium"
                 >
-                  <Calendar className="h-4 w-4" />
+                  <Calendar />
                   <span>Schedule Meeting</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={handleAddNote}
-                  className="flex items-center space-x-1 px-3 py-1.5 bg-yellow-50 text-yellow-600 hover:bg-yellow-100 rounded-lg transition-colors text-sm font-medium"
                 >
-                  <FileText className="h-4 w-4" />
+                  <FileText />
                   <span>Add Note</span>
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -509,17 +504,17 @@ export default function ViewContactPage() {
                         <div className="absolute left-5 top-12 bottom-0 w-0.5 bg-gray-300"></div>
                       )}
 
-                      <div className="flex items-start space-x-4">
+                      <div className="flex items-start space-x-3">
                         {/* Activity Icon */}
-                        <div className={`h-10 w-10 rounded-full flex items-center justify-center border-2 flex-shrink-0 ${activityColors[activity.type]}`}>
-                          <ActivityIcon className="h-5 w-5" />
+                        <div className="flex-shrink-0 text-gray-400">
+                          <ActivityIcon className="h-4 w-4" />
                         </div>
 
                         {/* Activity Content */}
-                        <div className="flex-1 bg-gray-50 rounded-lg p-3 border border-gray-200 hover:shadow-md transition-shadow">
+                        <div className="flex-1 bg-gray-50 rounded-lg p-3 border border-gray-200">
                           <div className="flex items-start justify-between mb-2">
                             <div>
-                              <h4 className="text-base font-bold text-gray-900">{activity.title}</h4>
+                              <h4 className="text-sm font-semibold text-gray-900">{activity.title}</h4>
                               <p className="text-sm text-gray-500 mt-1">
                                 by {activity.performedBy} • {activity.timestamp}
                               </p>
@@ -537,7 +532,7 @@ export default function ViewContactPage() {
                             )}
                           </div>
 
-                          <p className="text-sm text-gray-700 mb-3">{activity.description}</p>
+                          <p className="text-sm text-gray-700 mb-2">{activity.description}</p>
 
                           {/* Activity Metadata */}
                           {activity.metadata && (
@@ -567,45 +562,45 @@ export default function ViewContactPage() {
 
         {/* Details Tab */}
         {activeTab === 'details' && (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* All detailed sections */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2">Basic Information</h3>
-                <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Basic Information</h3>
+                <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Full Name</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Full Name</p>
                     <p className="text-sm font-semibold text-gray-900">
                       {contact.salutation} {contact.firstName} {contact.lastName}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Title/Position</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Title/Position</p>
                     <p className="text-sm text-gray-900">{contact.title}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Department</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Department</p>
                     <p className="text-sm text-gray-900">{contact.department}</p>
                   </div>
                 </div>
               </div>
 
               <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2">Assistant Information</h3>
-                <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Assistant Information</h3>
+                <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Assistant Name</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Assistant Name</p>
                     <p className="text-sm font-semibold text-gray-900">Emily Rodriguez</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Assistant Phone</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Assistant Phone</p>
                     <a href="tel:+15552345678" className="text-sm text-blue-600 hover:underline">+1 (555) 234-5678</a>
                   </div>
                 </div>
               </div>
 
               <div className="md:col-span-2">
-                <h3 className="text-lg font-bold text-gray-900 mb-2">Social Media Profiles</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Social Media Profiles</h3>
                 <div className="bg-gray-50 rounded-lg p-3">
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                     <a
@@ -614,7 +609,7 @@ export default function ViewContactPage() {
                       rel="noopener noreferrer"
                       className="flex items-center space-x-2 text-blue-600 hover:text-blue-800"
                     >
-                      <Linkedin className="h-5 w-5" />
+                      <Linkedin className="h-4 w-4" />
                       <span className="text-sm font-medium">LinkedIn Profile</span>
                     </a>
                     <a
@@ -623,7 +618,7 @@ export default function ViewContactPage() {
                       rel="noopener noreferrer"
                       className="flex items-center space-x-2 text-blue-400 hover:text-blue-600"
                     >
-                      <Twitter className="h-5 w-5" />
+                      <Twitter className="h-4 w-4" />
                       <span className="text-sm font-medium">Twitter Profile</span>
                     </a>
                     <a
@@ -632,7 +627,7 @@ export default function ViewContactPage() {
                       rel="noopener noreferrer"
                       className="flex items-center space-x-2 text-blue-700 hover:text-blue-900"
                     >
-                      <Facebook className="h-5 w-5" />
+                      <Facebook className="h-4 w-4" />
                       <span className="text-sm font-medium">Facebook Profile</span>
                     </a>
                   </div>
@@ -640,32 +635,32 @@ export default function ViewContactPage() {
               </div>
 
               <div className="md:col-span-2">
-                <h3 className="text-lg font-bold text-gray-900 mb-2">Preferences</h3>
-                <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Preferences</h3>
+                <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Preferred Contact Method</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Preferred Contact Method</p>
                     <p className="text-sm font-semibold text-gray-900">Email</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Best Time to Contact</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Best Time to Contact</p>
                     <p className="text-sm text-gray-900">Weekdays, 9 AM - 5 PM PST</p>
                   </div>
                 </div>
               </div>
 
               <div className="md:col-span-2">
-                <h3 className="text-lg font-bold text-gray-900 mb-2">Tags</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Tags</h3>
                 <div className="bg-gray-50 rounded-lg p-3">
                   <div className="flex flex-wrap gap-2">
-                    <span className="inline-flex items-center px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">
+                    <span className="inline-flex items-center px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-medium">
                       <Tag className="h-3 w-3 mr-1" />
                       VIP
                     </span>
-                    <span className="inline-flex items-center px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm font-medium">
+                    <span className="inline-flex items-center px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded text-xs font-medium">
                       <Tag className="h-3 w-3 mr-1" />
                       Decision Maker
                     </span>
-                    <span className="inline-flex items-center px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium">
+                    <span className="inline-flex items-center px-1.5 py-0.5 bg-green-100 text-green-700 rounded text-xs font-medium">
                       <Tag className="h-3 w-3 mr-1" />
                       Procurement
                     </span>
@@ -674,7 +669,7 @@ export default function ViewContactPage() {
               </div>
 
               <div className="md:col-span-2">
-                <h3 className="text-lg font-bold text-gray-900 mb-2">Notes</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Notes</h3>
                 <div className="bg-gray-50 rounded-lg p-3">
                   <p className="text-sm text-gray-700 leading-relaxed">
                     Key decision maker for kitchen procurement. Prefers detailed product specifications and competitive pricing.

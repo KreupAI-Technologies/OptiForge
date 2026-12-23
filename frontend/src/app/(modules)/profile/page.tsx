@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { User, Mail, Phone, MapPin, Calendar, Briefcase, Shield, Key, Bell, Eye, EyeOff, Save, Edit2, Loader2, AlertCircle } from 'lucide-react';
 import { authService, AuthProfile } from '@/services/auth.service';
@@ -112,7 +113,7 @@ export default function UserProfilePage() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-3">
         <div className="flex items-center gap-3 text-gray-600">
-          <Loader2 className="w-6 h-6 animate-spin" />
+          <Loader2 className="w-4 h-4 animate-spin" />
           <span>Loading profile...</span>
         </div>
       </div>
@@ -122,16 +123,15 @@ export default function UserProfilePage() {
   if (error) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-3">
-        <div className="bg-white rounded-lg shadow border border-red-200 p-6 max-w-md w-full text-center">
-          <AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-3" />
-          <h2 className="text-lg font-semibold text-gray-900 mb-1">Unable to load profile</h2>
-          <p className="text-sm text-gray-600 mb-4">{error}</p>
-          <button
+        <div className="bg-white rounded-lg border border-red-200 p-3 max-w-md w-full text-center">
+          <AlertCircle className="w-5 h-5 text-red-500 mx-auto mb-3" />
+          <h2 className="text-base font-semibold text-gray-900 mb-1">Unable to load profile</h2>
+          <p className="text-sm text-gray-600 mb-2">{error}</p>
+          <Button
             onClick={() => window.location.reload()}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
             Retry
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -140,9 +140,9 @@ export default function UserProfilePage() {
   if (!loaded || (!profileData.firstName && !profileData.lastName && !profileData.email)) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-3">
-        <div className="bg-white rounded-lg shadow border border-gray-200 p-6 max-w-md w-full text-center">
-          <User className="w-10 h-10 text-gray-400 mx-auto mb-3" />
-          <h2 className="text-lg font-semibold text-gray-900 mb-1">No profile data</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 max-w-md w-full text-center">
+          <User className="w-5 h-5 text-gray-400 mx-auto mb-3" />
+          <h2 className="text-base font-semibold text-gray-900 mb-1">No profile data</h2>
           <p className="text-sm text-gray-600">Your profile could not be found.</p>
         </div>
       </div>
@@ -150,10 +150,10 @@ export default function UserProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3">
+    <div className="p-3">
       <div className="w-full">
         {saveNotice && (
-          <div className="mb-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+          <div className="mb-2 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
             <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
             <span>{saveNotice}</span>
             <button
@@ -166,44 +166,43 @@ export default function UserProfilePage() {
           </div>
         )}
         {/* Header Card */}
-        <div className="bg-white rounded-lg shadow-lg border border-gray-200 overflow-hidden mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden mb-2">
           {/* Cover Image */}
-          <div className="h-32 bg-gradient-to-r from-blue-500 to-purple-600"></div>
+          <div className="h-32 bg-primary-600"></div>
 
           {/* Profile Info */}
-          <div className="px-6 pb-6">
+          <div className="px-3 pb-3">
             <div className="flex items-end gap-3 -mt-16">
               {/* Avatar */}
-              <div className="w-32 h-32 rounded-full border-4 border-white bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-4xl font-bold shadow-lg">
+              <div className="w-32 h-32 rounded-full border-4 border-white flex items-center justify-center text-xl font-semibold bg-primary-100 text-primary-800">
                 {profileData.firstName[0]}{profileData.lastName[0]}
               </div>
 
               {/* Name and Actions */}
-              <div className="flex-1 pt-4 flex items-end justify-between">
+              <div className="flex-1 pt-3 flex items-end justify-between">
                 <div>
-                  <h1 className="text-3xl font-bold text-gray-900">
+                  <h1 className="text-xl font-semibold text-gray-900">
                     {profileData.firstName} {profileData.lastName}
                   </h1>
-                  <p className="text-gray-600 text-lg">{profileData.designation}</p>
+                  <p className="text-gray-600 text-base">{profileData.designation}</p>
                   <p className="text-gray-500 text-sm">{profileData.department} Department</p>
                 </div>
 
-                <button
+                <Button
                   onClick={() => setIsEditing(!isEditing)}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                 >
-                  <Edit2 className="w-4 h-4" />
+                  <Edit2 />
                   {isEditing ? 'Cancel' : 'Edit Profile'}
-                </button>
+                </Button>
               </div>
             </div>
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="bg-white rounded-lg shadow border border-gray-200 mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 mb-2">
           <div className="border-b border-gray-200">
-            <nav className="flex gap-8 px-6">
+            <nav className="flex gap-3 px-3">
               {[
                 { id: 'personal', name: 'Personal Info', icon: User },
                 { id: 'security', name: 'Security', icon: Shield },
@@ -229,10 +228,10 @@ export default function UserProfilePage() {
           </div>
 
           {/* Tab Content */}
-          <div className="p-6">
+          <div className="p-3">
             {activeTab === 'personal' && (
               <div className="space-y-3">
-                <h2 className="text-xl font-semibold text-gray-900">Personal Information</h2>
+                <h2 className="text-base font-semibold text-gray-900">Personal Information</h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
@@ -240,13 +239,13 @@ export default function UserProfilePage() {
                       First Name
                     </label>
                     <div className="relative">
-                      <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                       <input
                         type="text"
                         value={profileData.firstName}
                         onChange={(e) => setProfileData({ ...profileData, firstName: e.target.value })}
                         disabled={!isEditing}
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-600"
+                        className="h-8 w-full pl-8 disabled:bg-gray-50 disabled:text-gray-600 rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -256,13 +255,13 @@ export default function UserProfilePage() {
                       Last Name
                     </label>
                     <div className="relative">
-                      <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                       <input
                         type="text"
                         value={profileData.lastName}
                         onChange={(e) => setProfileData({ ...profileData, lastName: e.target.value })}
                         disabled={!isEditing}
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-600"
+                        className="h-8 w-full pl-8 disabled:bg-gray-50 disabled:text-gray-600 rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -272,12 +271,12 @@ export default function UserProfilePage() {
                       Email
                     </label>
                     <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                       <input
                         type="email"
                         value={profileData.email}
                         disabled
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-600"
+                        className="h-8 w-full pl-8 bg-gray-50 text-gray-600 rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <p className="text-xs text-gray-500 mt-1">Email cannot be changed. Contact IT Admin.</p>
@@ -288,13 +287,13 @@ export default function UserProfilePage() {
                       Phone
                     </label>
                     <div className="relative">
-                      <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                       <input
                         type="tel"
                         value={profileData.phone}
                         onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })}
                         disabled={!isEditing}
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-600"
+                        className="h-8 w-full pl-8 disabled:bg-gray-50 disabled:text-gray-600 rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -304,12 +303,12 @@ export default function UserProfilePage() {
                       Designation
                     </label>
                     <div className="relative">
-                      <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                       <input
                         type="text"
                         value={profileData.designation}
                         disabled
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-600"
+                        className="h-8 w-full pl-8 bg-gray-50 text-gray-600 rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -319,13 +318,13 @@ export default function UserProfilePage() {
                       Location
                     </label>
                     <div className="relative">
-                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                       <input
                         type="text"
                         value={profileData.location}
                         onChange={(e) => setProfileData({ ...profileData, location: e.target.value })}
                         disabled={!isEditing}
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-600"
+                        className="h-8 w-full pl-8 disabled:bg-gray-50 disabled:text-gray-600 rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -338,7 +337,7 @@ export default function UserProfilePage() {
                       type="text"
                       value={profileData.employeeId}
                       disabled
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-600"
+                      className="h-8 w-full bg-gray-50 text-gray-600 rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
@@ -347,51 +346,50 @@ export default function UserProfilePage() {
                       Date of Joining
                     </label>
                     <div className="relative">
-                      <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                       <input
                         type="text"
                         value={profileData.dateOfJoining}
                         disabled
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-600"
+                        className="h-8 w-full pl-8 bg-gray-50 text-gray-600 rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
                 </div>
 
                 {isEditing && (
-                  <div className="flex justify-end gap-3 pt-4">
-                    <button
+                  <div className="flex justify-end gap-3 pt-3">
+                    <Button
+                      variant="outline"
                       onClick={() => setIsEditing(false)}
-                      className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
                     >
                       Cancel
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       onClick={handleSave}
                       disabled={saving}
-                      className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
                     >
-                      <Save className="w-4 h-4" />
+                      <Save />
                       {saving ? 'Saving…' : 'Save Changes'}
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>
             )}
 
             {activeTab === 'security' && (
-              <div className="space-y-3">
-                <h2 className="text-xl font-semibold text-gray-900">Security Settings</h2>
+              <div className="space-y-2">
+                <h2 className="text-base font-semibold text-gray-900">Security Settings</h2>
 
                 <SecurityPanel />
               </div>
             )}
 
             {activeTab === 'preferences' && (
-              <div className="space-y-3">
-                <h2 className="text-xl font-semibold text-gray-900">Notification Preferences</h2>
+              <div className="space-y-2">
+                <h2 className="text-base font-semibold text-gray-900">Notification Preferences</h2>
                 <p className="text-sm text-gray-600">Choose which notifications reach you, and whether by email, push or sound.</p>
-                <Link href="/notifications/preferences" className="inline-block px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                <Link href="/notifications/preferences" className={buttonVariants()}>
                   Open notification preferences
                 </Link>
               </div>

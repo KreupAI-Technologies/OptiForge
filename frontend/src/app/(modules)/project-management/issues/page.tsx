@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -306,7 +307,7 @@ export default function IssuesRisksPage() {
  };
 
  return (
-  <div className="p-6 space-y-3">
+  <div className="p-3 space-y-2">
    {loading && (
     <div className="text-sm text-gray-500">Loading issues…</div>
    )}
@@ -322,61 +323,59 @@ export default function IssuesRisksPage() {
    {/* Header */}
    <div className="flex justify-between items-center">
     <div>
-     <h1 className="text-3xl font-bold text-gray-900">Issues & Risks</h1>
+     <h1 className="text-xl font-semibold text-gray-900">Issues & Risks</h1>
      <p className="text-gray-600 mt-1">Track and manage project issues and risks</p>
     </div>
     <div className="flex gap-2">
      {selectedIssues.length > 0 && (
       <>
-       <button
+       <Button
         onClick={() => openModal('bulkUpdate')}
-        className="flex items-center gap-2 bg-pink-600 text-white px-4 py-2 rounded-lg hover:bg-pink-700 transition-colors"
        >
-        <CheckCircle className="w-5 h-5" />
+        <CheckCircle />
         Bulk Update ({selectedIssues.length})
-       </button>
-       <button
+       </Button>
+       <Button
+        variant="outline"
         onClick={() => setSelectedIssues([])}
-        className="flex items-center gap-2 bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors"
        >
         Clear
-       </button>
+       </Button>
       </>
      )}
-     <button
+     <Button
+      variant="outline"
       onClick={() => openModal('issueBoard')}
-      className="flex items-center gap-2 bg-slate-600 text-white px-4 py-2 rounded-lg hover:bg-slate-700 transition-colors"
      >
-      <BarChart3 className="w-5 h-5" />
+      <BarChart3 />
       Board View
-     </button>
-     <button
+     </Button>
+     <Button
       onClick={() => openModal('issueReport')}
-      className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
      >
-      <FileText className="w-5 h-5" />
+      <FileText />
       Generate Report
-     </button>
-     <button
+     </Button>
+     <Button
+      variant="destructive"
       onClick={() => openModal('logIssue')}
-      className="flex items-center gap-2 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors"
      >
-      <Plus className="w-5 h-5" />
+      <Plus />
       Log Issue
-     </button>
+     </Button>
     </div>
    </div>
 
    {/* Statistics Cards */}
-   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Total Items</p>
-       <p className="text-3xl font-bold text-gray-900 mt-1">{stats.total}</p>
+       <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
       </div>
-      <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
-       <AlertTriangle className="w-6 h-6 text-gray-600" />
+      <div className="flex-shrink-0 text-gray-400">
+       <AlertTriangle className="h-4 w-4" />
       </div>
      </div>
      <div className="mt-2">
@@ -386,14 +385,14 @@ export default function IssuesRisksPage() {
      </div>
     </div>
 
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Critical Items</p>
-       <p className="text-3xl font-bold text-red-900 mt-1">{stats.critical}</p>
+       <p className="text-xl font-semibold text-red-900 mt-1">{stats.critical}</p>
       </div>
-      <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
-       <AlertCircle className="w-6 h-6 text-red-600" />
+      <div className="flex-shrink-0 text-gray-400">
+       <AlertCircle className="h-4 w-4" />
       </div>
      </div>
      <div className="mt-2">
@@ -401,14 +400,14 @@ export default function IssuesRisksPage() {
      </div>
     </div>
 
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Active Items</p>
-       <p className="text-3xl font-bold text-blue-900 mt-1">{stats.open + stats.inProgress}</p>
+       <p className="text-xl font-semibold text-blue-900 mt-1">{stats.open + stats.inProgress}</p>
       </div>
-      <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-       <Clock className="w-6 h-6 text-blue-600" />
+      <div className="flex-shrink-0 text-gray-400">
+       <Clock className="h-4 w-4" />
       </div>
      </div>
      <div className="mt-2">
@@ -416,14 +415,14 @@ export default function IssuesRisksPage() {
      </div>
     </div>
 
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Cost Impact</p>
-       <p className="text-2xl font-bold text-orange-900 mt-1">{formatCurrency(stats.totalCostImpact)}</p>
+       <p className="text-xl font-semibold text-orange-900 mt-1">{formatCurrency(stats.totalCostImpact)}</p>
       </div>
-      <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
-       <TrendingUp className="w-6 h-6 text-orange-600" />
+      <div className="flex-shrink-0 text-gray-400">
+       <TrendingUp className="h-4 w-4" />
       </div>
      </div>
      <div className="mt-2">
@@ -433,18 +432,18 @@ export default function IssuesRisksPage() {
    </div>
 
    {/* Filters */}
-   <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+   <div className="bg-white rounded-lg border border-gray-200 p-3">
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2">
      {/* Search */}
      <div className="lg:col-span-2">
       <div className="relative">
-       <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+       <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
        <input
         type="text"
         placeholder="Search issues and risks..."
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
-        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
        />
       </div>
      </div>
@@ -453,7 +452,7 @@ export default function IssuesRisksPage() {
      <select
       value={typeFilter}
       onChange={(e) => setTypeFilter(e.target.value)}
-      className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+      className="h-8 rounded border border-gray-300 px-2 text-sm"
      >
       <option value="All">All Types</option>
       <option value="Issue">Issues</option>
@@ -464,7 +463,7 @@ export default function IssuesRisksPage() {
      <select
       value={statusFilter}
       onChange={(e) => setStatusFilter(e.target.value)}
-      className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+      className="h-8 rounded border border-gray-300 px-2 text-sm"
      >
       <option value="All">All Status</option>
       <option value="Open">Open</option>
@@ -478,7 +477,7 @@ export default function IssuesRisksPage() {
      <select
       value={impactFilter}
       onChange={(e) => setImpactFilter(e.target.value)}
-      className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+      className="h-8 rounded border border-gray-300 px-2 text-sm"
      >
       <option value="All">All Impact</option>
       <option value="Critical">Critical</option>
@@ -490,13 +489,13 @@ export default function IssuesRisksPage() {
    </div>
 
    {/* Issues & Risks List */}
-   <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+   <div className="bg-white rounded-lg border border-gray-200">
     <div className="divide-y divide-gray-200">
      {paginatedItems.map((item) => {
       const overdue = isOverdue(item.targetDate, item.status);
 
       return (
-       <div key={item.id} className="p-6 hover:bg-gray-50 transition-colors">
+       <div key={item.id} className="p-3 hover:bg-gray-50 transition-colors">
         <div className="flex items-start justify-between">
          <div className="flex items-start gap-2 flex-1">
           {/* Icon */}
@@ -523,30 +522,30 @@ export default function IssuesRisksPage() {
           {/* Details */}
           <div className="flex-1">
            <div className="flex items-center gap-3 mb-2">
-            <h3 className="text-lg font-semibold text-gray-900">{item.title}</h3>
-            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getTypeColor(item.type)}`}>
+            <h3 className="text-sm font-semibold text-gray-900">{item.title}</h3>
+            <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getTypeColor(item.type)}`}>
              {item.type}
             </span>
-            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(item.status)}`}>
+            <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(item.status)}`}>
              {item.status}
             </span>
-            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getImpactColor(item.impact)}`}>
+            <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getImpactColor(item.impact)}`}>
              {item.impact} Impact
             </span>
-            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getPriorityColor(item.priority)}`}>
+            <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getPriorityColor(item.priority)}`}>
              {item.priority}
             </span>
             {overdue && (
-             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700">
+             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium bg-red-100 text-red-700">
               <AlertCircle className="w-3 h-3" />
               Overdue
              </span>
             )}
            </div>
 
-           <p className="text-sm text-gray-600 mb-3">{item.description}</p>
+           <p className="text-sm text-gray-600 mb-2">{item.description}</p>
 
-           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
+           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
             <div>
              <p className="text-xs text-gray-500">ID</p>
              <p className="text-sm font-medium text-gray-900">{item.number}</p>
@@ -569,7 +568,7 @@ export default function IssuesRisksPage() {
            </div>
 
            {/* Impact */}
-           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3 bg-gray-50 rounded-lg p-3">
+           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-2 bg-gray-50 rounded-lg p-3">
             <div>
              <p className="text-xs text-gray-500">Cost Impact</p>
              <p className="text-sm font-semibold text-orange-900">{formatCurrency(item.costImpact)}</p>
@@ -595,7 +594,7 @@ export default function IssuesRisksPage() {
            </div>
 
            {/* Dates */}
-           <div className="flex items-center gap-3 text-sm mb-3">
+           <div className="flex items-center gap-3 text-sm mb-2">
             <div className="flex items-center gap-2">
              <Calendar className="w-4 h-4 text-gray-400" />
              <span className="text-gray-600">Raised:</span>
@@ -637,17 +636,18 @@ export default function IssuesRisksPage() {
              setSelectedIssues(selectedIssues.filter(i => i.id !== item.id));
             }
            }}
-           className="w-5 h-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+           className="w-5 h-5 text-blue-600 rounded"
           />
           <div className="relative">
-           <button
+           <Button
+            variant="ghost"
+            size="icon"
             onClick={() => setShowIssueMenu(showIssueMenu === item.id ? null : item.id)}
-            className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
            >
-            <MoreVertical className="w-4 h-4" />
-           </button>
+            <MoreVertical />
+           </Button>
            {showIssueMenu === item.id && (
-            <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-10">
+            <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl border border-gray-200 z-10">
              <div className="py-1">
               <button
                onClick={() => {
@@ -777,20 +777,20 @@ export default function IssuesRisksPage() {
       {filteredItems.length} items
      </div>
      <div className="flex gap-2">
-      <button
+      <Button
+       variant="outline"
        onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
        disabled={currentPage === 1}
-       className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed"
       >
        Previous
-      </button>
-      <button
+      </Button>
+      <Button
+       variant="outline"
        onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
        disabled={currentPage === totalPages}
-       className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed"
       >
        Next
-      </button>
+      </Button>
      </div>
     </div>
    </div>

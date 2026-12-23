@@ -1,5 +1,7 @@
 'use client';
 
+import { cn } from '@/lib/utils';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Network, Users, Calendar, MessageCircle, Heart, Eye, TrendingUp, Award, Briefcase, MapPin, X, UserPlus, AlertCircle, Send } from 'lucide-react';
@@ -356,71 +358,71 @@ export default function Page() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Alumni Network</h1>
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Alumni Network</h1>
         <p className="text-sm text-gray-600 mt-1">Stay connected, share experiences, and grow together</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading the alumni network…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Network Size</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.totalMembers}</p>
+              <p className="text-sm font-medium text-gray-600">Network Size</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalMembers}</p>
             </div>
-            <Users className="h-8 w-8 text-blue-600" />
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Active Members</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.activeMembers}</p>
+              <p className="text-sm font-medium text-gray-600">Active Members</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.activeMembers}</p>
             </div>
-            <TrendingUp className="h-8 w-8 text-green-600" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Upcoming Events</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{stats.upcomingEvents}</p>
+              <p className="text-sm font-medium text-gray-600">Upcoming Events</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.upcomingEvents}</p>
             </div>
-            <Calendar className="h-8 w-8 text-purple-600" />
+            <Calendar className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Opportunities</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{stats.openOpportunities}</p>
+              <p className="text-sm font-medium text-gray-600">Opportunities</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.openOpportunities}</p>
             </div>
-            <Briefcase className="h-8 w-8 text-orange-600" />
+            <Briefcase className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 mb-2">
         <div className="flex border-b border-gray-200">
           <button
             onClick={() => setSelectedTab('feed')}
@@ -459,19 +461,19 @@ export default function Page() {
       {selectedTab === 'feed' && (
         <div className="space-y-2">
           {/* Create Post */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <textarea
               value={postContent}
               onChange={(e) => setPostContent(e.target.value)}
               placeholder="Share an update with the alumni network..."
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              className="py-1.5 w-full resize-none rounded border border-gray-300 px-2 text-sm"
               rows={3}
             />
             <div className="flex justify-end gap-2 mt-3">
               <select
                 value={postType}
                 onChange={(e) => setPostType(e.target.value as AlumniPost['type'])}
-                className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
                 aria-label="Post type"
               >
                 <option value="update">Update</option>
@@ -479,13 +481,12 @@ export default function Page() {
                 <option value="opportunity">Opportunity</option>
                 <option value="question">Question</option>
               </select>
-              <button
+              <Button
                 onClick={handlePostUpdate}
                 disabled={busy}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
                 Post Update
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -498,11 +499,11 @@ export default function Page() {
             />
           )}
           {posts.map(post => (
-            <div key={post.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+            <div key={post.id} className="bg-white rounded-lg border border-gray-200 p-3">
               {/* Post Header */}
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-start gap-3">
-                  <div className="h-12 w-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white font-bold">
+                  <div className="h-12 w-12 rounded-full flex items-center justify-center font-semibold bg-primary-100 text-primary-800">
                     {(post.author ?? '').split(' ').map(n => n[0]).join('')}
                   </div>
                   <div>
@@ -511,7 +512,7 @@ export default function Page() {
                     <p className="text-xs text-gray-500 mt-1">{post.timestamp}</p>
                   </div>
                 </div>
-                <span className={`px-3 py-1 text-xs font-semibold rounded-full ${typeColors[post.type]}`}>
+                <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${typeColors[post.type]}`}>
                   {(post.type ?? '').charAt(0).toUpperCase() + (post.type ?? '').slice(1)}
                 </span>
               </div>
@@ -520,7 +521,7 @@ export default function Page() {
               <p className="text-gray-800 mb-2">{post.content}</p>
 
               {/* Post Actions */}
-              <div className="flex items-center gap-3 pt-4 border-t border-gray-200">
+              <div className="flex items-center gap-3 pt-3 border-t border-gray-200">
                 <button
                   onClick={() => handleLikePost(post.id)}
                   className={`flex items-center gap-2 transition-colors ${post.likedByMe ? 'text-red-600' : 'text-gray-600 hover:text-red-600'}`}
@@ -535,7 +536,7 @@ export default function Page() {
                     openComments === post.id ? 'text-blue-600' : 'text-gray-600 hover:text-blue-600'
                   }`}
                 >
-                  <MessageCircle className="h-5 w-5" />
+                  <MessageCircle className="h-4 w-4" />
                   <span className="text-sm font-medium">
                     {commentsByPost[post.id] !== undefined
                       ? commentsByPost[post.id].length
@@ -566,7 +567,7 @@ export default function Page() {
                     )}
                   {(commentsByPost[post.id] || []).map((c) => (
                     <div key={c.id} className="flex items-start gap-3">
-                      <div className="h-8 w-8 flex-shrink-0 bg-gradient-to-br from-gray-400 to-gray-600 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                      <div className="h-8 w-8 flex-shrink-0 rounded-full flex items-center justify-center text-xs font-semibold bg-primary-100 text-primary-800">
                         {(c.authorName || 'A').charAt(0).toUpperCase()}
                       </div>
                       <div className="flex-1 bg-gray-50 rounded-lg px-3 py-2 border border-gray-100">
@@ -594,16 +595,15 @@ export default function Page() {
                       }
                       placeholder="Write a comment…"
                       rows={2}
-                      className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                      className="py-1.5 flex-1 resize-none rounded border border-gray-300 px-2 text-sm"
                     />
-                    <button
+                    <Button
                       onClick={() => handleSubmitComment(post.id)}
                       disabled={commentSubmitting[post.id]}
-                      className="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center gap-1 text-sm"
                     >
-                      <Send className="h-4 w-4" />
+                      <Send />
                       {commentSubmitting[post.id] ? 'Posting…' : 'Post'}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               )}
@@ -621,14 +621,14 @@ export default function Page() {
       )}
 
       {selectedTab === 'events' && events.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
           {events.map(event => (
-            <div key={event.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+            <div key={event.id} className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-start justify-between mb-2">
-                <span className={`px-3 py-1 text-xs font-semibold rounded-full ${eventTypeColors[event.type]}`}>
+                <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${eventTypeColors[event.type]}`}>
                   {event.type.charAt(0).toUpperCase() + event.type.slice(1)}
                 </span>
-                <span className={`px-3 py-1 text-xs font-semibold rounded-full ${
+                <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${
                   event.mode === 'online' ? 'bg-blue-100 text-blue-700' :
                   event.mode === 'offline' ? 'bg-green-100 text-green-700' :
                   'bg-purple-100 text-purple-700'
@@ -637,7 +637,7 @@ export default function Page() {
                 </span>
               </div>
 
-              <h3 className="text-lg font-bold text-gray-900 mb-2">{event.title}</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">{event.title}</h3>
               <p className="text-sm text-gray-600 mb-2">{event.description}</p>
 
               <div className="space-y-2 mb-2">
@@ -663,20 +663,21 @@ export default function Page() {
               </div>
 
               <div className="flex gap-2">
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => handleViewEventDetails(event)}
-                  className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium flex items-center justify-center gap-2"
+                  className="flex-1"
                 >
-                  <Eye className="h-4 w-4" />
+                  <Eye />
                   View Details
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => handleRegisterEvent(event)}
                   disabled={busy || event.registeredByMe || event.status === 'completed' || (event.capacity > 0 && event.registrations >= event.capacity)}
-                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-50"
+                  className="flex-1"
                 >
                   {event.registeredByMe ? 'Registered' : event.capacity > 0 && event.registrations >= event.capacity ? 'Full' : 'Register Now'}
-                </button>
+                </Button>
               </div>
             </div>
           ))}
@@ -687,19 +688,18 @@ export default function Page() {
         <div className="space-y-2">
           <div className="flex justify-between items-center">
             <p className="text-sm text-gray-600">Job opportunities shared within the alumni network</p>
-            <button
+            <Button
               onClick={() => setShowPostJobModal(true)}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2"
             >
-              <UserPlus className="h-4 w-4" />
+              <UserPlus />
               Post an Opportunity
-            </button>
+            </Button>
           </div>
           {opportunityRows.length === 0 && !isLoading && (
             <EmptyState icon={Briefcase} title="No opportunities yet" description="Post a role your team is hiring for." />
           )}
           {opportunityRows.map((o) => (
-            <div key={o.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+            <div key={o.id} className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex justify-between items-start gap-2">
                 <div>
                   <h3 className="font-semibold text-gray-900">{o.title}</h3>
@@ -708,7 +708,7 @@ export default function Page() {
                   </p>
                 </div>
                 {o.applyLink && (
-                  <a href={o.applyLink} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 whitespace-nowrap">
+                  <a href={o.applyLink} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ size: 'sm' }), 'whitespace-nowrap')}>
                     Apply
                   </a>
                 )}
@@ -727,37 +727,37 @@ export default function Page() {
 
       {/* Event Details Modal */}
       {showEventDetailsModal && selectedEvent && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
-            <div className="sticky top-0 bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-3 py-2 flex items-center justify-between rounded-t-lg">
+            <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
               <div>
-                <h2 className="text-xl font-bold">{selectedEvent.title}</h2>
-                <p className="text-sm text-purple-100 mt-1">Event Details</p>
+                <h2 className="text-base font-semibold">{selectedEvent.title}</h2>
+                <p className="text-sm text-gray-600 mt-1">Event Details</p>
               </div>
               <button
                 onClick={() => setShowEventDetailsModal(false)}
-                className="text-white hover:bg-white/20 rounded-lg p-2"
+                className="text-gray-900 hover:bg-gray-100 rounded-lg p-2"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 space-y-3">
+            <div className="p-3 space-y-2">
               {/* Event Type and Mode */}
               <div className="flex items-center gap-3">
-                <span className={`px-4 py-2 text-sm font-semibold rounded-full ${eventTypeColors[selectedEvent.type]}`}>
+                <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${eventTypeColors[selectedEvent.type]}`}>
                   {(selectedEvent.type ?? '').charAt(0).toUpperCase() + (selectedEvent.type ?? '').slice(1)}
                 </span>
-                <span className={`px-4 py-2 text-sm font-semibold rounded-full ${
+                <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${
                   selectedEvent.mode === 'online' ? 'bg-blue-100 text-blue-700' :
                   selectedEvent.mode === 'offline' ? 'bg-green-100 text-green-700' :
                   'bg-purple-100 text-purple-700'
                 }`}>
                   {(selectedEvent.mode ?? '').charAt(0).toUpperCase() + (selectedEvent.mode ?? '').slice(1)}
                 </span>
-                <span className={`px-4 py-2 text-sm font-semibold rounded-full ${
+                <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${
                   selectedEvent.status === 'upcoming' ? 'bg-yellow-100 text-yellow-700' :
                   selectedEvent.status === 'ongoing' ? 'bg-green-100 text-green-700' :
                   'bg-gray-100 text-gray-700'
@@ -768,7 +768,7 @@ export default function Page() {
 
               {/* Event Description */}
               <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                <h3 className="font-bold text-gray-900 mb-2">About This Event</h3>
+                <h3 className="font-semibold text-gray-900 mb-2">About This Event</h3>
                 <p className="text-gray-700">{selectedEvent.description}</p>
               </div>
 
@@ -776,7 +776,7 @@ export default function Page() {
               <div className="grid grid-cols-2 gap-2">
                 <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
                   <div className="flex items-start gap-3">
-                    <Calendar className="h-5 w-5 text-blue-600 mt-0.5" />
+                    <Calendar className="h-4 w-4 text-blue-600 mt-0.5" />
                     <div>
                       <p className="text-sm font-medium text-blue-600">Date & Time</p>
                       <p className="font-semibold text-blue-900">{selectedEvent.date}</p>
@@ -787,7 +787,7 @@ export default function Page() {
 
                 <div className="bg-green-50 rounded-lg p-3 border border-green-200">
                   <div className="flex items-start gap-3">
-                    <MapPin className="h-5 w-5 text-green-600 mt-0.5" />
+                    <MapPin className="h-4 w-4 text-green-600 mt-0.5" />
                     <div>
                       <p className="text-sm font-medium text-green-600">Location</p>
                       <p className="font-semibold text-green-900">{selectedEvent.location}</p>
@@ -797,7 +797,7 @@ export default function Page() {
 
                 <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
                   <div className="flex items-start gap-3">
-                    <Users className="h-5 w-5 text-purple-600 mt-0.5" />
+                    <Users className="h-4 w-4 text-purple-600 mt-0.5" />
                     <div>
                       <p className="text-sm font-medium text-purple-600">Registrations</p>
                       <p className="font-semibold text-purple-900">
@@ -815,7 +815,7 @@ export default function Page() {
 
                 <div className="bg-orange-50 rounded-lg p-3 border border-orange-200">
                   <div className="flex items-start gap-3">
-                    <Briefcase className="h-5 w-5 text-orange-600 mt-0.5" />
+                    <Briefcase className="h-4 w-4 text-orange-600 mt-0.5" />
                     <div>
                       <p className="text-sm font-medium text-orange-600">Organized By</p>
                       <p className="font-semibold text-orange-900">{selectedEvent.organizer}</p>
@@ -828,7 +828,7 @@ export default function Page() {
               {(selectedEvent.capacity === 0 || selectedEvent.registrations < selectedEvent.capacity) && (
                 <div className="bg-green-50 border border-green-200 rounded-lg p-3">
                   <div className="flex items-start gap-3">
-                    <Users className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" />
+                    <Users className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
                     <div>
                       <p className="text-sm font-semibold text-green-900 mb-1">Seats Available</p>
                       <p className="text-sm text-green-800">
@@ -842,7 +842,7 @@ export default function Page() {
               {selectedEvent.capacity > 0 && selectedEvent.registrations >= selectedEvent.capacity && (
                 <div className="bg-red-50 border border-red-200 rounded-lg p-3">
                   <div className="flex items-start gap-3">
-                    <Users className="h-5 w-5 text-red-600 mt-0.5 flex-shrink-0" />
+                    <Users className="h-4 w-4 text-red-600 mt-0.5 flex-shrink-0" />
                     <div>
                       <p className="text-sm font-semibold text-red-900 mb-1">Event Full</p>
                       <p className="text-sm text-red-800">
@@ -856,22 +856,21 @@ export default function Page() {
 
             {/* Modal Footer */}
             <div className="sticky bottom-0 bg-gray-50 px-3 py-2 flex justify-end gap-3 rounded-b-lg border-t">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setShowEventDetailsModal(false)}
-                className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium"
               >
                 Close
-              </button>
+              </Button>
               {!selectedEvent.registeredByMe && selectedEvent.status !== 'completed' &&
                 (selectedEvent.capacity === 0 || selectedEvent.registrations < selectedEvent.capacity) && (
-                <button
+                <Button
                   onClick={() => handleRegisterEvent(selectedEvent)}
                   disabled={busy}
-                  className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2 disabled:opacity-50"
                 >
-                  <UserPlus className="h-4 w-4" />
+                  <UserPlus />
                   Register for Event
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -880,24 +879,24 @@ export default function Page() {
 
       {/* Post Job Modal */}
       {showPostJobModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
-            <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-3 py-2 flex items-center justify-between rounded-t-lg">
+            <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
               <div>
-                <h2 className="text-xl font-bold">Post Job Opportunity</h2>
-                <p className="text-sm text-blue-100 mt-1">Share opportunities with the alumni network</p>
+                <h2 className="text-base font-semibold">Post Job Opportunity</h2>
+                <p className="text-sm text-gray-600 mt-1">Share opportunities with the alumni network</p>
               </div>
               <button
                 onClick={() => setShowPostJobModal(false)}
-                className="text-white hover:bg-white/20 rounded-lg p-2"
+                className="text-gray-900 hover:bg-gray-100 rounded-lg p-2"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 space-y-2">
+            <div className="p-3 space-y-2">
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -907,7 +906,7 @@ export default function Page() {
                     type="text"
                     value={jobFormData.title}
                     onChange={(e) => setJobFormData({...jobFormData, title: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="e.g., Senior Production Manager"
                     required
                   />
@@ -921,7 +920,7 @@ export default function Page() {
                     type="text"
                     value={jobFormData.company}
                     onChange={(e) => setJobFormData({...jobFormData, company: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="e.g., Tata Motors"
                     required
                   />
@@ -937,7 +936,7 @@ export default function Page() {
                     type="text"
                     value={jobFormData.location}
                     onChange={(e) => setJobFormData({...jobFormData, location: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="e.g., Pune, Maharashtra"
                     required
                   />
@@ -950,7 +949,7 @@ export default function Page() {
                   <select
                     value={jobFormData.jobType}
                     onChange={(e) => setJobFormData({...jobFormData, jobType: e.target.value as any})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   >
                     <option value="full_time">Full Time</option>
@@ -969,7 +968,7 @@ export default function Page() {
                   type="text"
                   value={jobFormData.experience}
                   onChange={(e) => setJobFormData({...jobFormData, experience: e.target.value})}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g., 5-7 years"
                   required
                 />
@@ -982,7 +981,7 @@ export default function Page() {
                 <textarea
                   value={jobFormData.description}
                   onChange={(e) => setJobFormData({...jobFormData, description: e.target.value})}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   rows={4}
                   placeholder="Describe the role, responsibilities, and requirements..."
                   required
@@ -997,7 +996,7 @@ export default function Page() {
                   type="text"
                   value={jobFormData.skills}
                   onChange={(e) => setJobFormData({...jobFormData, skills: e.target.value})}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g., Lean Manufacturing, Six Sigma, AutoCAD"
                   required
                 />
@@ -1012,7 +1011,7 @@ export default function Page() {
                   type="url"
                   value={jobFormData.applyLink}
                   onChange={(e) => setJobFormData({...jobFormData, applyLink: e.target.value})}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="https://..."
                   required
                 />
@@ -1022,7 +1021,7 @@ export default function Page() {
               {/* Info Box */}
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                 <div className="flex items-start gap-3">
-                  <Briefcase className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                  <Briefcase className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
                   <div>
                     <p className="text-sm font-semibold text-blue-900 mb-1">Posting Guidelines</p>
                     <ul className="text-sm text-blue-800 space-y-1">
@@ -1038,20 +1037,19 @@ export default function Page() {
 
             {/* Modal Footer */}
             <div className="sticky bottom-0 bg-gray-50 px-3 py-2 flex justify-end gap-3 rounded-b-lg border-t">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setShowPostJobModal(false)}
-                className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handlePostJob}
                 disabled={busy}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2"
               >
-                <UserPlus className="h-4 w-4" />
+                <UserPlus />
                 Post Opportunity
-              </button>
+              </Button>
             </div>
           </div>
         </div>

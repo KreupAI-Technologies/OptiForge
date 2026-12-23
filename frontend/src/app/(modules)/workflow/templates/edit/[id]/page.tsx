@@ -191,16 +191,16 @@ export default function TemplateEditorPage({ params: paramsPromise }: { params: 
     }
 
     return (
-        <div className="w-full p-3 ">
+        <div className="p-3">
             {/* Header */}
-            <div className="mb-3">
+            <div className="mb-2">
                 <Link href="/workflow/templates">
                     <Button variant="ghost" size="sm" className="mb-2">
                         <ArrowLeft className="mr-2 h-4 w-4" />
                         Back to Templates
                     </Button>
                 </Link>
-                <h1 className="text-3xl font-bold">
+                <h1 className="text-xl font-semibold">
                     {isEditMode ? 'Edit Template' : 'Create New Template'}
                 </h1>
                 <p className="text-gray-600 mt-2">
@@ -306,9 +306,9 @@ export default function TemplateEditorPage({ params: paramsPromise }: { params: 
                 </CardHeader>
                 <CardContent>
                     {(template.steps ?? []).length === 0 ? (
-                        <div className="text-center py-8 text-gray-500">
+                        <div className="text-center py-6 text-gray-500">
                             <p>No steps defined yet.</p>
-                            <Button onClick={addStep} variant="outline" className="mt-4">
+                            <Button onClick={addStep} variant="outline" className="mt-3">
                                 <Plus className="mr-2 h-4 w-4" />
                                 Add First Step
                             </Button>
@@ -317,11 +317,11 @@ export default function TemplateEditorPage({ params: paramsPromise }: { params: 
                         <div className="space-y-2">
                             {(template.steps ?? []).map((step, index) => (
                                 <Card key={index} className="border-2">
-                                    <CardContent className="pt-6">
+                                    <CardContent className="pt-3">
                                         <div className="flex gap-2">
                                             {/* Drag Handle & Step Number */}
                                             <div className="flex flex-col items-center gap-2">
-                                                <GripVertical className="h-5 w-5 text-gray-400 cursor-move" />
+                                                <GripVertical className="h-4 w-4 text-gray-400 cursor-move" />
                                                 <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-semibold">
                                                     {step.stepNumber}
                                                 </div>

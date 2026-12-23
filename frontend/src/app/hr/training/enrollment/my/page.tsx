@@ -2,7 +2,7 @@
 
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { User, BookOpen, Calendar, Clock, Award, CheckCircle, AlertCircle, TrendingUp } from 'lucide-react';
+import { BookOpen, Calendar, Clock, Award, CheckCircle, AlertCircle, TrendingUp } from 'lucide-react';
 import DataTable from '@/components/DataTable';
 import { HrPagesService } from '@/services/hr-pages.service';
 import { escapeHtml as esc } from '@/lib/html';
@@ -178,7 +178,7 @@ h2{font-size:26px;margin:24px 0}
     },
     { key: 'status', label: 'Status', sortable: true,
       render: (v: string) => (
-        <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(v)}`}>
+        <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded ${getStatusColor(v)}`}>
           {getStatusLabel(v)}
         </span>
       )
@@ -186,91 +186,90 @@ h2{font-size:26px;margin:24px 0}
   ];
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <User className="h-8 w-8 text-purple-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           My Trainings
         </h1>
         <p className="text-gray-600 mt-2">Track your enrolled training programs and progress</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading trainings…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
         <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Trainings</p>
-              <p className="text-2xl font-bold text-purple-600">{stats.total}</p>
+              <p className="text-xl font-semibold text-purple-600">{stats.total}</p>
             </div>
-            <BookOpen className="h-10 w-10 text-purple-400" />
+            <BookOpen className="h-5 w-5 text-purple-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-yellow-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">In Progress</p>
-              <p className="text-2xl font-bold text-yellow-600">{stats.ongoing}</p>
+              <p className="text-xl font-semibold text-yellow-600">{stats.ongoing}</p>
             </div>
-            <TrendingUp className="h-10 w-10 text-yellow-400" />
+            <TrendingUp className="h-5 w-5 text-yellow-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-green-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Completed</p>
-              <p className="text-2xl font-bold text-green-600">{stats.completed}</p>
+              <p className="text-xl font-semibold text-green-600">{stats.completed}</p>
             </div>
-            <CheckCircle className="h-10 w-10 text-green-400" />
+            <CheckCircle className="h-5 w-5 text-green-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Upcoming</p>
-              <p className="text-2xl font-bold text-blue-600">{stats.upcoming}</p>
+              <p className="text-xl font-semibold text-blue-600">{stats.upcoming}</p>
             </div>
-            <Calendar className="h-10 w-10 text-blue-400" />
+            <Calendar className="h-5 w-5 text-blue-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Training Hours</p>
-              <p className="text-2xl font-bold text-indigo-600">{stats.totalHours}h</p>
+              <p className="text-xl font-semibold text-indigo-600">{stats.totalHours}h</p>
             </div>
-            <Clock className="h-10 w-10 text-indigo-400" />
+            <Clock className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-orange-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Certifications</p>
-              <p className="text-2xl font-bold text-orange-600">{stats.certifications}</p>
+              <p className="text-xl font-semibold text-orange-600">{stats.certifications}</p>
             </div>
-            <Award className="h-10 w-10 text-orange-400" />
+            <Award className="h-5 w-5 text-orange-400" />
           </div>
         </div>
       </div>
 
       {/* Alert for ongoing trainings */}
       {stats.ongoing > 0 && (
-        <div className="bg-yellow-50 border-l-4 border-yellow-500 rounded-lg p-3 mb-3">
+        <div className="bg-yellow-50 border-l-4 border-yellow-500 rounded-lg p-3 mb-2">
           <div className="flex items-center gap-3">
-            <AlertCircle className="w-6 h-6 text-yellow-600" />
+            <AlertCircle className="w-4 h-4 text-yellow-600" />
             <div>
               <h3 className="font-semibold text-yellow-900">Active Trainings</h3>
               <p className="text-sm text-yellow-700">
@@ -282,13 +281,13 @@ h2{font-size:26px;margin:24px 0}
       )}
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-2">
           <label className="text-sm font-medium text-gray-700">Filter by Status:</label>
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Statuses</option>
             <option value="upcoming">Upcoming</option>
@@ -300,18 +299,17 @@ h2{font-size:26px;margin:24px 0}
       </div>
 
       {/* Trainings Table */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="px-3 py-2 border-b border-gray-200 bg-gray-50">
-          <h3 className="text-lg font-semibold text-gray-900">Enrolled Programs</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Enrolled Programs</h3>
         </div>
         <DataTable data={filteredTrainings} columns={columns} />
       </div>
 
       {/* Completed Certifications */}
       {stats.certifications > 0 && (
-        <div className="mt-6 bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-            <Award className="h-5 w-5 text-purple-600" />
+        <div className="mt-3 bg-white rounded-lg border border-gray-200 p-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Earned Certifications
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
@@ -320,7 +318,7 @@ h2{font-size:26px;margin:24px 0}
               .map(training => (
                 <div key={training.id} className="border-2 border-purple-200 rounded-lg p-3 bg-purple-50">
                   <div className="flex items-start gap-3">
-                    <Award className="h-8 w-8 text-purple-600 flex-shrink-0" />
+                    <Award className="h-5 w-5 text-purple-600 flex-shrink-0" />
                     <div>
                       <h3 className="font-semibold text-gray-900 text-sm">{training.programTitle}</h3>
                       <p className="text-xs text-gray-600 mt-1">
@@ -342,7 +340,7 @@ h2{font-size:26px;margin:24px 0}
       )}
 
       {/* Info Box */}
-      <div className="mt-6 bg-purple-50 border border-purple-200 rounded-lg p-3">
+      <div className="mt-3 bg-purple-50 border border-purple-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-purple-900 mb-2">Training Participation Guidelines</h3>
         <ul className="text-sm text-purple-800 space-y-1">
           <li>• Maintain at least 80% attendance to be eligible for certification</li>

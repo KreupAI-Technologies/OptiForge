@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useRef } from 'react';
 import {
   Clock,
@@ -195,18 +196,19 @@ export function MachineTimeline({
   };
 
   return (
-    <div className={`bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden ${className}`}>
+    <div className={`bg-white rounded-lg border border-gray-200 overflow-hidden ${className}`}>
       {/* Header */}
       <div className="flex items-center justify-between p-3 border-b border-gray-200 bg-gray-50">
         <div className="flex items-center gap-2">
-          <h3 className="text-lg font-semibold text-gray-900">Machine Utilization Timeline</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Machine Utilization Timeline</h3>
           <div className="flex items-center gap-2">
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => navigateDate('prev')}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-100"
             >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
+              <ChevronLeft />
+            </Button>
             <span className="text-sm font-medium text-gray-700 min-w-[140px] text-center">
               {currentDate.toLocaleDateString('en-US', {
                 weekday: 'short',
@@ -214,12 +216,13 @@ export function MachineTimeline({
                 day: 'numeric'
               })}
             </span>
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => navigateDate('next')}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-100"
             >
-              <ChevronRight className="w-4 h-4" />
-            </button>
+              <ChevronRight />
+            </Button>
           </div>
         </div>
 
@@ -230,7 +233,7 @@ export function MachineTimeline({
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
-              className="text-sm border border-gray-300 rounded-lg px-3 py-1.5"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Events</option>
               <option value="production">Production</option>
@@ -243,19 +246,21 @@ export function MachineTimeline({
 
           {/* Zoom */}
           <div className="flex items-center gap-1">
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => setZoom(prev => Math.max(0.5, prev - 0.25))}
-              className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
             >
-              <ZoomOut className="w-4 h-4" />
-            </button>
+              <ZoomOut />
+            </Button>
             <span className="text-sm text-gray-600 w-12 text-center">{Math.round(zoom * 100)}%</span>
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => setZoom(prev => Math.min(2, prev + 0.25))}
-              className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
             >
-              <ZoomIn className="w-4 h-4" />
-            </button>
+              <ZoomIn />
+            </Button>
           </div>
         </div>
       </div>
@@ -325,7 +330,7 @@ export function MachineTimeline({
                     </div>
                     <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
                       <div
-                        className={`h-full transition-all ${
+                        className={`h-full ${
                           utilization >= 80 ? 'bg-green-500' :
                           utilization >= 60 ? 'bg-yellow-500' :
                           'bg-red-500'
@@ -358,8 +363,8 @@ export function MachineTimeline({
                     return (
                       <div
                         key={event.id}
-                        className={`absolute top-3 h-14 rounded-lg ${colors.bg} cursor-pointer transition-all border-2 ${
-                          isHovered ? `${colors.border} shadow-lg scale-[1.02]` : 'border-transparent'
+                        className={`absolute top-3 h-14 rounded-lg ${colors.bg} cursor-pointer border-2 ${
+                          isHovered ? `${colors.border} scale-[1.02]` : 'border-transparent'
                         }`}
                         style={{
                           left: pos.left,
@@ -382,7 +387,7 @@ export function MachineTimeline({
                         {/* Tooltip */}
                         {isHovered && (
                           <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-20 pointer-events-none">
-                            <div className="bg-gray-900 text-white text-xs rounded-lg p-3 shadow-lg whitespace-nowrap">
+                            <div className="bg-gray-900 text-white text-xs rounded-lg p-3 whitespace-nowrap">
                               <div className="font-semibold mb-1 capitalize">{event.type.replace('-', ' ')}</div>
                               <div className="text-gray-300">
                                 {event.startTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -431,7 +436,7 @@ export function MachineTimeline({
 
       {/* Legend */}
       {showLegend && (
-        <div className="p-4 border-t border-gray-200 bg-gray-50">
+        <div className="p-3 border-t border-gray-200 bg-gray-50">
           <div className="flex flex-wrap items-center gap-3 text-xs">
             {Object.entries(eventColors).map(([type, colors]) => (
               <div key={type} className="flex items-center gap-2">
@@ -444,7 +449,7 @@ export function MachineTimeline({
       )}
 
       {/* Summary Footer */}
-      <div className="p-4 border-t border-gray-200">
+      <div className="p-3 border-t border-gray-200">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
           <div className="flex items-center gap-2">
             <Zap className="w-4 h-4 text-green-500" />

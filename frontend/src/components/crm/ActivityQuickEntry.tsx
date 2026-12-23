@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   Phone,
@@ -311,7 +312,7 @@ export function ActivityQuickEntry({
 
   return (
     <div
-      className={`bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden ${
+      className={`bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden ${
         isFloating ? 'fixed z-50' : ''
       }`}
       style={isFloating && position ? { top: position.y, left: position.x } : undefined}
@@ -320,23 +321,24 @@ export function ActivityQuickEntry({
       {showSuccess && (
         <div className="absolute inset-0 bg-green-500/90 flex items-center justify-center z-20">
           <div className="text-center text-white">
-            <Check className="w-12 h-12 mb-2" />
+            <Check className="w-5 h-5 mb-2" />
             <p className="font-medium">Activity Logged!</p>
           </div>
         </div>
       )}
 
       {/* Header */}
-      <div className="p-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50">
-        <div className="flex items-center justify-between mb-3">
+      <div className="p-3 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50">
+        <div className="flex items-center justify-between mb-2">
           <h3 className="font-semibold text-gray-900 dark:text-white">Quick Activity</h3>
           {onCancel && (
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={onCancel}
-              className="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded"
             >
-              <X className="w-4 h-4 text-gray-500" />
-            </button>
+              <X />
+            </Button>
           )}
         </div>
 
@@ -346,7 +348,7 @@ export function ActivityQuickEntry({
             <button
               key={type.id}
               onClick={() => setSelectedType(type.id)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+              className={`flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs font-medium transition-colors ${
                 selectedType === type.id
                   ? `${type.color} text-white`
                   : 'bg-gray-200 dark:bg-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-500'
@@ -360,7 +362,7 @@ export function ActivityQuickEntry({
       </div>
 
       {/* Content */}
-      <div className="p-4 space-y-2">
+      <div className="p-3 space-y-2">
         {/* Contact Selection */}
         <div className="relative">
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -394,7 +396,7 @@ export function ActivityQuickEntry({
 
           {/* Contact Search Dropdown */}
           {showContactSearch && (
-            <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-10 max-h-64 overflow-hidden">
+            <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 z-10 max-h-64 overflow-hidden">
               <div className="p-2 border-b border-gray-200 dark:border-gray-700">
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -404,7 +406,7 @@ export function ActivityQuickEntry({
                     placeholder="Search contacts..."
                     value={contactSearchQuery}
                     onChange={e => setContactSearchQuery(e.target.value)}
-                    className="w-full pl-9 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-sm"
+                    className="h-8 w-full pl-9 dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -437,16 +439,16 @@ export function ActivityQuickEntry({
                 {showNewContact ? (
                   <div className="space-y-2">
                     <div className="grid grid-cols-2 gap-2">
-                      <input placeholder="First name" value={newContact.firstName} onChange={(e) => setNewContact({ ...newContact, firstName: e.target.value })} className="px-2 py-1 border border-gray-300 rounded text-sm" />
-                      <input placeholder="Last name" value={newContact.lastName} onChange={(e) => setNewContact({ ...newContact, lastName: e.target.value })} className="px-2 py-1 border border-gray-300 rounded text-sm" />
-                      <input placeholder="Email" type="email" value={newContact.email} onChange={(e) => setNewContact({ ...newContact, email: e.target.value })} className="px-2 py-1 border border-gray-300 rounded text-sm" />
-                      <input placeholder="Phone" value={newContact.phone} onChange={(e) => setNewContact({ ...newContact, phone: e.target.value })} className="px-2 py-1 border border-gray-300 rounded text-sm" />
+                      <input placeholder="First name" value={newContact.firstName} onChange={(e) => setNewContact({ ...newContact, firstName: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
+                      <input placeholder="Last name" value={newContact.lastName} onChange={(e) => setNewContact({ ...newContact, lastName: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
+                      <input placeholder="Email" type="email" value={newContact.email} onChange={(e) => setNewContact({ ...newContact, email: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
+                      <input placeholder="Phone" value={newContact.phone} onChange={(e) => setNewContact({ ...newContact, phone: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
                     </div>
                     <div className="flex justify-end gap-2">
                       <button onClick={() => setShowNewContact(false)} className="px-2 py-1 text-sm text-gray-600">Cancel</button>
-                      <button onClick={createContact} disabled={savingContact} className="px-3 py-1 text-sm bg-blue-600 text-white rounded disabled:opacity-50">
+                      <Button size="sm" onClick={createContact} disabled={savingContact}>
                         {savingContact ? 'Saving…' : 'Create'}
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 ) : (
@@ -493,8 +495,8 @@ export function ActivityQuickEntry({
               </label>
               <div className="flex items-center gap-3">
                 <div className="flex-1 flex items-center gap-2 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                  <Timer className="w-5 h-5 text-gray-400" />
-                  <span className="text-2xl font-mono font-medium text-gray-900 dark:text-white">
+                  <Timer className="w-4 h-4 text-gray-400" />
+                  <span className="text-xl font-mono font-medium text-gray-900 dark:text-white">
                     {formatDuration(duration)}
                   </span>
                 </div>
@@ -507,20 +509,20 @@ export function ActivityQuickEntry({
                   }`}
                 >
                   {isTimerRunning ? (
-                    <MicOff className="w-5 h-5" />
+                    <MicOff className="w-4 h-4" />
                   ) : (
-                    <Mic className="w-5 h-5" />
+                    <Mic className="w-4 h-4" />
                   )}
                 </button>
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => {
                     setDuration(0);
                     setIsTimerRunning(false);
                   }}
-                  className="p-3 bg-gray-100 dark:bg-gray-600 text-gray-600 dark:text-gray-300 rounded-lg hover:bg-gray-200"
                 >
                   Reset
-                </button>
+                </Button>
               </div>
             </div>
           </>
@@ -537,7 +539,7 @@ export function ActivityQuickEntry({
               value={subject}
               onChange={e => setSubject(e.target.value)}
               placeholder={`Enter ${selectedType === 'email' ? 'subject' : selectedType === 'meeting' ? 'meeting title' : 'task name'}...`}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-sm"
+              className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
         )}
@@ -553,7 +555,7 @@ export function ActivityQuickEntry({
                 type="date"
                 value={scheduledDate}
                 onChange={e => setScheduledDate(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-sm"
+                className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             {selectedType === 'meeting' && (
@@ -565,7 +567,7 @@ export function ActivityQuickEntry({
                   type="time"
                   value={scheduledTime}
                   onChange={e => setScheduledTime(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-sm"
+                  className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             )}
@@ -577,7 +579,7 @@ export function ActivityQuickEntry({
                 <select
                   value={priority}
                   onChange={e => setPriority(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-sm"
+                  className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="low">Low</option>
                   <option value="medium">Medium</option>
@@ -598,17 +600,17 @@ export function ActivityQuickEntry({
             onChange={e => setNotes(e.target.value)}
             placeholder="Add notes..."
             rows={3}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-sm resize-none"
+            className="py-1.5 w-full dark:bg-gray-700 resize-none rounded border border-gray-300 px-2 text-sm"
           />
         </div>
       </div>
 
       {/* Footer */}
-      <div className="p-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50 flex items-center justify-between">
+      <div className="p-3 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <button onClick={() => fileInputRef.current?.click()} className="p-2 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg" title="Attach file">
-            <Paperclip className="w-4 h-4 text-gray-500" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={() => fileInputRef.current?.click()} title="Attach file">
+            <Paperclip />
+          </Button>
           <input
             ref={fileInputRef}
             type="file"
@@ -631,12 +633,12 @@ export function ActivityQuickEntry({
 
         <div className="flex items-center gap-2">
           {onCancel && (
-            <button
+            <Button
+              variant="ghost"
               onClick={onCancel}
-              className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg"
             >
               Cancel
-            </button>
+            </Button>
           )}
           <button
             onClick={handleSubmit}
@@ -693,7 +695,7 @@ export function ActivityQuickEntryButton({
                 onOpenEntry(action.type);
                 setIsExpanded(false);
               }}
-              className={`flex items-center gap-2 px-4 py-2 ${action.color} text-white rounded-full shadow-lg whitespace-nowrap transform transition-all hover:scale-105`}
+              className={`flex items-center gap-2 px-4 py-2 ${action.color} text-white rounded-full whitespace-nowrap`}
             >
               <action.icon className="w-4 h-4" />
               {action.label}
@@ -705,11 +707,11 @@ export function ActivityQuickEntryButton({
       {/* Main Button */}
       <button
         onClick={() => setIsExpanded(!isExpanded)}
-        className={`w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-all transform hover:scale-105 ${
+        className={`w-14 h-14 rounded-full flex items-center justify-center ${
           isExpanded ? 'bg-gray-700 rotate-45' : 'bg-blue-600 hover:bg-blue-700'
         } text-white`}
       >
-        <Plus className="w-6 h-6" />
+        <Plus className="w-4 h-4" />
       </button>
     </div>
   );

@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -100,8 +101,8 @@ export default function AccountLedgerPage() {
     }, [accountId]);
 
     return (
-        <div className="w-full p-3">
-            <div className="flex items-center justify-between mb-3">
+        <div className="p-3">
+            <div className="flex items-center justify-between mb-2">
                 <div>
                     <Button
                         variant="ghost"
@@ -111,7 +112,7 @@ export default function AccountLedgerPage() {
                         <ArrowLeft className="mr-2 h-4 w-4" />
                         Back
                     </Button>
-                    <h1 className="text-3xl font-bold">{account.code} - {account.name}</h1>
+                    <h1 className="text-xl font-semibold">{account.code} - {account.name}</h1>
                     <p className="text-gray-600">Account Ledger View</p>
                     {isLoading && (
                         <p className="mt-1 text-sm text-blue-600">Loading account ledger…</p>
@@ -136,23 +137,23 @@ export default function AccountLedgerPage() {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
                 <Card>
-                    <CardContent className="pt-6">
+                    <CardContent className="pt-3">
                         <p className="text-sm text-gray-600">Current Balance</p>
-                        <p className="text-2xl font-bold text-blue-600">₹{(account.balance ?? 0).toLocaleString()}</p>
+                        <p className="text-xl font-semibold text-blue-600">₹{(account.balance ?? 0).toLocaleString()}</p>
                     </CardContent>
                 </Card>
                 <Card>
-                    <CardContent className="pt-6">
+                    <CardContent className="pt-3">
                         <p className="text-sm text-gray-600">Total Debits (This Month)</p>
-                        <p className="text-2xl font-bold text-green-600">₹{totalDebits.toLocaleString()}</p>
+                        <p className="text-xl font-semibold text-green-600">₹{totalDebits.toLocaleString()}</p>
                     </CardContent>
                 </Card>
                 <Card>
-                    <CardContent className="pt-6">
+                    <CardContent className="pt-3">
                         <p className="text-sm text-gray-600">Total Credits (This Month)</p>
-                        <p className="text-2xl font-bold text-red-600">₹{totalCredits.toLocaleString()}</p>
+                        <p className="text-xl font-semibold text-red-600">₹{totalCredits.toLocaleString()}</p>
                     </CardContent>
                 </Card>
             </div>
@@ -160,39 +161,39 @@ export default function AccountLedgerPage() {
             <Card>
                 <CardHeader><CardTitle>Transactions</CardTitle></CardHeader>
                 <CardContent className="p-0">
-                    <table className="w-full">
-                        <thead className="bg-gray-50">
+                    <DataGrid>
+                        <thead>
                             <tr>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Date</th>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Ref #</th>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Description</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Debit</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Credit</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Balance</th>
+                                <th>Date</th>
+                                <th>Ref #</th>
+                                <th>Description</th>
+                                <th className="text-right">Debit</th>
+                                <th className="text-right">Credit</th>
+                                <th className="text-right">Balance</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y">
+                        <tbody>
                             {transactions.map((tx) => (
                                 <ClickableTableRow
                                     key={tx.id}
                                     onClick={() => router.push(`/finance/journal/${tx.id}`)}
                                 >
-                                    <td className="px-4 py-3 text-sm">{tx.date}</td>
-                                    <td className="px-4 py-3 text-sm font-medium text-blue-600">{tx.id}</td>
-                                    <td className="px-4 py-3 text-sm">{tx.description}</td>
-                                    <td className="px-4 py-3 text-sm text-right text-green-600">
+                                    <td>{tx.date}</td>
+                                    <td className="font-medium text-blue-600">{tx.id}</td>
+                                    <td>{tx.description}</td>
+                                    <td className="text-right text-green-600">
                                         {tx.debit > 0 ? `₹${(tx.debit ?? 0).toLocaleString()}` : '-'}
                                     </td>
-                                    <td className="px-4 py-3 text-sm text-right text-red-600">
+                                    <td className="text-right text-red-600">
                                         {tx.credit > 0 ? `₹${(tx.credit ?? 0).toLocaleString()}` : '-'}
                                     </td>
-                                    <td className="px-4 py-3 text-sm text-right font-semibold">
+                                    <td className="text-right font-semibold">
                                         ₹{(tx.balance ?? 0).toLocaleString()}
                                     </td>
                                 </ClickableTableRow>
                             ))}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </CardContent>
             </Card>
         </div>

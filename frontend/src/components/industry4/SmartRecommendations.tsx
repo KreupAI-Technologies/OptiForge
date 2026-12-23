@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import {
   Lightbulb,
@@ -156,29 +157,26 @@ function RecommendationCard({
 
   return (
     <div
-      className={`
-        bg-white dark:bg-gray-800 rounded-xl border-2 transition-all duration-300
-        ${recommendation.impact === 'high' ? 'border-red-200 shadow-red-100/50' :
-          recommendation.impact === 'medium' ? 'border-yellow-200' : 'border-gray-200 dark:border-gray-700'}
-        hover:shadow-lg ${isExpired ? 'opacity-50' : ''}
+      className={`bg-white dark:bg-gray-800 rounded-lg border-2 ${recommendation.impact === 'high' ? 'border-red-200' :
+          recommendation.impact === 'medium' ? 'border-yellow-200' : 'border-gray-200 dark:border-gray-700'}  ${isExpired ? 'opacity-50' : ''}
       `}
     >
       {/* Header */}
-      <div className="p-4 border-b border-gray-100 dark:border-gray-700">
+      <div className="p-3 border-b border-gray-100 dark:border-gray-700">
         <div className="flex items-start gap-3">
-          <div className={`w-12 h-12 rounded-xl ${type.bgColor} flex items-center justify-center flex-shrink-0`}>
-            <TypeIcon className={`w-6 h-6 ${type.color}`} />
+          <div className="flex-shrink-0 text-gray-400">
+            <TypeIcon className="h-4 w-4" />
           </div>
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1 flex-wrap">
-              <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${type.bgColor} ${type.color}`}>
+              <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${type.bgColor} ${type.color}`}>
                 {type.label}
               </span>
-              <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${impact.bgColor} ${impact.color}`}>
+              <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${impact.bgColor} ${impact.color}`}>
                 {impact.label}
               </span>
-              <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${status.bgColor} ${status.color} flex items-center gap-1`}>
+              <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${status.bgColor} ${status.color} flex items-center gap-1`}>
                 <StatusIcon className="w-3 h-3" />
                 {status.label}
               </span>
@@ -197,7 +195,7 @@ function RecommendationCard({
       </div>
 
       {/* Content */}
-      <div className="p-4">
+      <div className="p-3">
         <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{recommendation.description}</p>
 
         {/* Rationale */}
@@ -210,21 +208,21 @@ function RecommendationCard({
         </div>
 
         {/* Metrics Grid */}
-        <div className="grid grid-cols-3 gap-3 mb-2">
+        <div className="grid grid-cols-3 gap-2 mb-2">
           {recommendation.estimatedSavings && (
             <div className="p-2 bg-green-50 dark:bg-green-900/20 rounded-lg text-center">
-              <p className="text-lg font-bold text-green-600">${(recommendation.estimatedSavings ?? 0).toLocaleString()}</p>
+              <p className="text-base font-semibold text-green-600">${(recommendation.estimatedSavings ?? 0).toLocaleString()}</p>
               <p className="text-xs text-gray-500">Est. Savings</p>
             </div>
           )}
           {recommendation.estimatedROI && (
             <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-center">
-              <p className="text-lg font-bold text-blue-600">{recommendation.estimatedROI}%</p>
+              <p className="text-base font-semibold text-blue-600">{recommendation.estimatedROI}%</p>
               <p className="text-xs text-gray-500">Est. ROI</p>
             </div>
           )}
           <div className="p-2 bg-purple-50 dark:bg-purple-900/20 rounded-lg text-center">
-            <p className="text-lg font-bold text-purple-600">{recommendation.timeToImplement}</p>
+            <p className="text-base font-semibold text-purple-600">{recommendation.timeToImplement}</p>
             <p className="text-xs text-gray-500">To Implement</p>
           </div>
         </div>
@@ -253,10 +251,7 @@ function RecommendationCard({
               <button
                 key={index}
                 onClick={() => onAction?.(action.label)}
-                className={`
-                  flex-1 py-2 px-4 rounded-lg font-medium text-sm transition-colors
-                  flex items-center justify-center gap-2
-                  ${action.primary
+                className={`flex-1 py-2 px-4 rounded-lg font-medium text-sm transition-colors flex items-center justify-center gap-2 ${action.primary
                     ? 'bg-indigo-600 text-white hover:bg-indigo-700'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300'
                   }
@@ -271,7 +266,7 @@ function RecommendationCard({
       </div>
 
       {/* Footer */}
-      <div className="px-4 py-3 bg-gray-50 dark:bg-gray-700/50 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between">
+      <div className="px-3 py-2 bg-gray-50 dark:bg-gray-700/50 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between">
         <span className="text-xs text-gray-500">
           Generated {recommendation.generatedAt.toLocaleDateString()}
           {recommendation.expiresAt && !isExpired && (
@@ -283,20 +278,22 @@ function RecommendationCard({
         {/* Feedback */}
         <div className="flex items-center gap-2">
           <span className="text-xs text-gray-500">Helpful?</span>
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => onFeedback?.(true)}
-            className="p-1.5 hover:bg-green-100 rounded-lg transition-colors"
             title="Yes, helpful"
           >
-            <ThumbsUp className="w-4 h-4 text-gray-400 hover:text-green-600" />
-          </button>
-          <button
+            <ThumbsUp className="hover:text-green-600" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => onFeedback?.(false)}
-            className="p-1.5 hover:bg-red-100 rounded-lg transition-colors"
             title="Not helpful"
           >
-            <ThumbsDown className="w-4 h-4 text-gray-400 hover:text-red-600" />
-          </button>
+            <ThumbsDown className="hover:text-red-600" />
+          </Button>
         </div>
       </div>
     </div>
@@ -317,21 +314,21 @@ function SummaryStats({ recommendations }: { recommendations: Recommendation[] }
   );
 
   return (
-    <div className="grid grid-cols-4 gap-2 mb-3">
-      <div className="p-4 bg-indigo-50 dark:bg-indigo-900/20 rounded-xl">
-        <p className="text-2xl font-bold text-indigo-600">{recommendations.length}</p>
+    <div className="grid grid-cols-4 gap-2 mb-2">
+      <div className="dark:bg-indigo-900/20 rounded-lg px-3 py-2 bg-white border border-gray-200">
+        <p className="text-xl font-semibold text-gray-900">{recommendations.length}</p>
         <p className="text-sm text-gray-600">Total Suggestions</p>
       </div>
-      <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-xl">
-        <p className="text-2xl font-bold text-yellow-600">{pending}</p>
+      <div className="dark:bg-yellow-900/20 rounded-lg px-3 py-2 bg-white border border-gray-200">
+        <p className="text-xl font-semibold text-gray-900">{pending}</p>
         <p className="text-sm text-gray-600">Awaiting Action</p>
       </div>
-      <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-xl">
-        <p className="text-2xl font-bold text-green-600">${totalSavings.toLocaleString()}</p>
+      <div className="dark:bg-green-900/20 rounded-lg px-3 py-2 bg-white border border-gray-200">
+        <p className="text-xl font-semibold text-gray-900">${totalSavings.toLocaleString()}</p>
         <p className="text-sm text-gray-600">Realized Savings</p>
       </div>
-      <div className="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-xl">
-        <p className="text-2xl font-bold text-purple-600">{avgConfidence}%</p>
+      <div className="dark:bg-purple-900/20 rounded-lg px-3 py-2 bg-white border border-gray-200">
+        <p className="text-xl font-semibold text-gray-900">{avgConfidence}%</p>
         <p className="text-sm text-gray-600">Avg Confidence</p>
       </div>
     </div>
@@ -379,42 +376,39 @@ export function SmartRecommendations({
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <RefreshCw className="w-8 h-8 animate-spin text-indigo-600" />
+        <RefreshCw className="w-5 h-5 animate-spin text-indigo-600" />
       </div>
     );
   }
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
       {/* Header */}
-      <div className="px-3 py-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white">
+      <div className="px-3 py-2 bg-white border-b border-gray-200 text-gray-900">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Lightbulb className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-lg font-semibold">Smart Recommendations</h2>
-              <p className="text-sm text-amber-100">AI-powered optimization suggestions</p>
+              <h2 className="text-base font-semibold">Smart Recommendations</h2>
+              <p className="text-sm text-gray-600">AI-powered optimization suggestions</p>
             </div>
           </div>
 
-          <button onClick={onRefresh} disabled={!onRefresh} className="p-2 hover:bg-white/10 rounded-lg transition-colors disabled:opacity-50" aria-label="Refresh recommendations">
-            <RefreshCw className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onRefresh} disabled={!onRefresh} aria-label="Refresh recommendations">
+            <RefreshCw />
+          </Button>
         </div>
       </div>
 
-      <div className="p-6">
+      <div className="p-3">
         {/* Summary Stats */}
         <SummaryStats recommendations={recommendations} />
 
         {/* Filter Bar */}
-        <div className="flex flex-wrap items-center gap-2 mb-3">
+        <div className="flex flex-wrap items-center gap-2 mb-2">
           <Filter className="w-4 h-4 text-gray-400" />
           <button
             onClick={() => setFilter('all')}
-            className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+            className={`px-1.5 py-0.5 rounded text-xs font-medium transition-colors ${
               filter === 'all'
                 ? 'bg-gray-800 text-white'
                 : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
@@ -428,7 +422,7 @@ export function SmartRecommendations({
               <button
                 key={type}
                 onClick={() => setFilter(type)}
-                className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                className={`px-1.5 py-0.5 rounded text-xs font-medium transition-colors ${
                   filter === type
                     ? `${config.bgColor} ${config.color}`
                     : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
@@ -452,8 +446,8 @@ export function SmartRecommendations({
           ))}
 
           {filteredRecommendations.length === 0 && (
-            <div className="text-center py-12 text-gray-500">
-              <Lightbulb className="w-12 h-12 mb-3 text-gray-300" />
+            <div className="text-center py-6 text-gray-500">
+              <Lightbulb className="w-5 h-5 mb-3 text-gray-300" />
               <p>No recommendations for this category</p>
             </div>
           )}

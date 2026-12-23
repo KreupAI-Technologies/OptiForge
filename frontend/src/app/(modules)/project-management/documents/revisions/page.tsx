@@ -8,7 +8,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import {
   ArrowLeft,
@@ -106,11 +106,11 @@ export default function DrawingRevisionsPage() {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'Approved':
-        return <CheckCircle className="w-5 h-5 text-green-600" />;
+        return <CheckCircle className="w-4 h-4 text-green-600" />;
       case 'Under Review':
-        return <AlertCircle className="w-5 h-5 text-yellow-600" />;
+        return <AlertCircle className="w-4 h-4 text-yellow-600" />;
       default:
-        return <FileText className="w-5 h-5 text-gray-600" />;
+        return <FileText className="w-4 h-4 text-gray-600" />;
     }
   };
 
@@ -123,31 +123,31 @@ export default function DrawingRevisionsPage() {
   };
 
   return (
-    <div className="w-full h-screen overflow-y-auto overflow-x-hidden bg-gray-50">
+    <div className="w-full h-screen overflow-y-auto overflow-x-hidden">
       {!projectId ? (
         <div className="flex flex-col">
-          <div className="px-3 py-2 space-y-3">
+          <div className="px-3 py-2 space-y-2">
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-center gap-2">
                 <Button variant="ghost" onClick={() => router.back()} className="p-0 hover:bg-transparent">
-                  <ArrowLeft className="w-6 h-6 text-gray-600" />
+                  <ArrowLeft className="w-4 h-4 text-gray-600" />
                 </Button>
                 <div>
-                  <h1 className="text-2xl font-bold text-gray-900">Select Project for Revisions</h1>
+                  <h1 className="text-xl font-semibold text-gray-900">Select Project for Revisions</h1>
                   <p className="text-sm text-gray-500">Track and compare drawing revisions</p>
                 </div>
               </div>
             </div>
 
             {loading ? (
-              <div className="flex flex-col items-center justify-center py-20">
+              <div className="flex flex-col items-center justify-center py-6">
                 <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-                <p className="mt-4 text-gray-500">Loading projects...</p>
+                <p className="mt-3 text-gray-500">Loading projects...</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                 {projects.map((project) => (
-                  <Card key={project.id} className="hover:shadow-md transition-shadow">
+                  <Card key={project.id}>
                     <CardHeader className="pb-3">
                       <div className="flex justify-between items-start">
                         <Badge variant="outline" className="mb-2">{project.projectCode}</Badge>
@@ -170,7 +170,7 @@ export default function DrawingRevisionsPage() {
                         </div>
                       </div>
                     </CardContent>
-                    <div className="p-6 pt-0">
+                    <div className="p-3 pt-0">
                       <Button
                         className="w-full"
                         onClick={() => router.push(`/project-management/documents/revisions?projectId=${project.id}`)}
@@ -185,7 +185,7 @@ export default function DrawingRevisionsPage() {
           </div>
         </div>
       ) : (
-        <div className="px-3 py-2 space-y-3">
+        <div className="px-3 py-2 space-y-2">
           {/* Header */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
@@ -195,10 +195,10 @@ export default function DrawingRevisionsPage() {
                   onClick={() => router.push('/project-management/documents/revisions')}
                   className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
                 >
-                  <ArrowLeft className="w-5 h-5" />
+                  <ArrowLeft className="w-4 h-4" />
                 </Button>
                 <div>
-                  <h1 className="text-3xl font-bold text-gray-900">
+                  <h1 className="text-xl font-semibold text-gray-900">
                     Drawing Revisions
                   </h1>
                   <p className="text-sm text-gray-600 mt-1">
@@ -213,13 +213,12 @@ export default function DrawingRevisionsPage() {
                 >
                   Change Project
                 </Button>
-                <button
+                <Button
                   onClick={() => selectedProject && router.push(`/project-management/${selectedProject.id}/design-assets`)}
-                  className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
                 >
-                  <Upload className="w-4 h-4" />
+                  <Upload />
                   Upload Revision
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -230,45 +229,45 @@ export default function DrawingRevisionsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-gray-600">Total Revisions</p>
-                  <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+                  <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
                 </div>
-                <FileText className="w-8 h-8 text-gray-600" />
+                <FileText className="w-5 h-5 text-gray-600" />
               </div>
             </div>
             <div className="bg-white p-3 rounded-lg border border-gray-200">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-gray-600">Draft</p>
-                  <p className="text-2xl font-bold text-gray-600">{stats.draft}</p>
+                  <p className="text-xl font-semibold text-gray-600">{stats.draft}</p>
                 </div>
-                <FileText className="w-8 h-8 text-gray-600" />
+                <FileText className="w-5 h-5 text-gray-600" />
               </div>
             </div>
             <div className="bg-white p-3 rounded-lg border border-gray-200">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-gray-600">Under Review</p>
-                  <p className="text-2xl font-bold text-yellow-600">{stats.underReview}</p>
+                  <p className="text-xl font-semibold text-yellow-600">{stats.underReview}</p>
                 </div>
-                <AlertCircle className="w-8 h-8 text-yellow-600" />
+                <AlertCircle className="w-5 h-5 text-yellow-600" />
               </div>
             </div>
             <div className="bg-white p-3 rounded-lg border border-gray-200">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-gray-600">Approved</p>
-                  <p className="text-2xl font-bold text-green-600">{stats.approved}</p>
+                  <p className="text-xl font-semibold text-green-600">{stats.approved}</p>
                 </div>
-                <CheckCircle className="w-8 h-8 text-green-600" />
+                <CheckCircle className="w-5 h-5 text-green-600" />
               </div>
             </div>
             <div className="bg-white p-3 rounded-lg border border-gray-200">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-gray-600">Superseded</p>
-                  <p className="text-2xl font-bold text-red-600">{stats.superseded}</p>
+                  <p className="text-xl font-semibold text-red-600">{stats.superseded}</p>
                 </div>
-                <FileText className="w-8 h-8 text-red-600" />
+                <FileText className="w-5 h-5 text-red-600" />
               </div>
             </div>
           </div>
@@ -280,7 +279,7 @@ export default function DrawingRevisionsPage() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Status</option>
                 <option value="Draft">Draft</option>
@@ -294,24 +293,24 @@ export default function DrawingRevisionsPage() {
           {/* Revisions List */}
           <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
             <div className="px-3 py-2 border-b border-gray-200 bg-gray-50">
-              <h2 className="text-lg font-semibold text-gray-900">Drawing Revisions</h2>
+              <h2 className="text-base font-semibold text-gray-900">Drawing Revisions</h2>
             </div>
             <div className="divide-y divide-gray-200">
               {filteredRevisions.map((revision) => (
-                <div key={revision.id} className="p-6 hover:bg-gray-50">
+                <div key={revision.id} className="p-3 hover:bg-gray-50">
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
                         {getStatusIcon(revision.status)}
                         <div>
-                          <h3 className="text-lg font-semibold text-gray-900">
+                          <h3 className="text-sm font-semibold text-gray-900">
                             {revision.documentName} - v{revision.version}
                           </h3>
                           <p className="text-sm text-gray-600">{revision.documentNumber}</p>
                         </div>
                       </div>
 
-                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-3">
+                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2">
                         <div className="flex items-start gap-2">
                           <MessageSquare className="w-4 h-4 text-blue-600 mt-0.5" />
                           <div className="flex-1">
@@ -353,40 +352,41 @@ export default function DrawingRevisionsPage() {
 
                     <div className="ml-6 flex flex-col items-end gap-3">
                       <span
-                        className={`px-3 py-1 text-xs font-medium rounded-full ${getStatusColor(revision.status)}`}
+                        className={`px-1.5 py-0.5 text-xs font-medium rounded ${getStatusColor(revision.status)}`}
                       >
                         {revision.status}
                       </span>
                       <div className="flex items-center gap-2">
                         {revision.fileUrl && (
                           <a
-                            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                            className={buttonVariants({ variant: 'ghost', size: 'icon' })}
                             title="View Drawing"
                             href={AttachmentsService.resolveUrl(revision.fileUrl)}
                             target="_blank"
                             rel="noopener noreferrer"
                           >
-                            <Eye className="w-4 h-4 text-gray-600" />
+                            <Eye />
                           </a>
                         )}
                         {revision.previousVersion && (
-                          <button
-                            className="flex items-center gap-1 px-3 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors text-xs font-medium"
+                          <Button
+                            variant="outline"
+                            size="sm"
                             title="Compare Versions"
                             onClick={() => setSelectedRevision(revision)}
                           >
-                            <GitCompare className="w-4 h-4" />
+                            <GitCompare />
                             Compare
-                          </button>
+                          </Button>
                         )}
                         {revision.fileUrl && (
                           <a
-                            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                            className={buttonVariants({ variant: 'ghost', size: 'icon' })}
                             title="Download"
                             href={AttachmentsService.resolveUrl(revision.fileUrl)}
                             download={revision.documentName}
                           >
-                            <Download className="w-4 h-4 text-gray-600" />
+                            <Download />
                           </a>
                         )}
                       </div>
@@ -399,16 +399,16 @@ export default function DrawingRevisionsPage() {
 
           {/* Comparison Modal (when selectedRevision is set) */}
           {selectedRevision && (
-            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-              <div className="bg-white rounded-lg p-3  w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+              <div className="bg-white rounded-lg p-3 w-full mx-3 max-h-[90vh] overflow-y-auto">
                 <div className="flex items-center justify-between mb-2">
-                  <h2 className="text-2xl font-bold text-gray-900">Version Comparison</h2>
-                  <button
+                  <h2 className="text-base font-semibold text-gray-900">Version Comparison</h2>
+                  <Button
+                    variant="ghost"
                     onClick={() => setSelectedRevision(null)}
-                    className="p-2 hover:bg-gray-100 rounded-lg"
                   >
                     ✕
-                  </button>
+                  </Button>
                 </div>
 
                 {(() => {
@@ -439,15 +439,15 @@ export default function DrawingRevisionsPage() {
                   );
                 })()}
 
-                <div className="mt-6 flex justify-end gap-3">
-                  <button
+                <div className="mt-3 flex justify-end gap-3">
+                  <Button
+                    variant="outline"
                     onClick={() => setSelectedRevision(null)}
-                    className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                   >
                     Close
-                  </button>
+                  </Button>
                   {selectedRevision.status === 'Under Review' && (
-                    <button
+                    <Button
                       onClick={async () => {
                         try {
                           await projectManagementService.approveDrawingRevision(selectedRevision.id);
@@ -458,10 +458,9 @@ export default function DrawingRevisionsPage() {
                           toast({ variant: "destructive", title: "Error", description: error?.message || 'Could not approve the revision.' });
                         }
                       }}
-                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                     >
                       Approve Revision
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -471,7 +470,7 @@ export default function DrawingRevisionsPage() {
           {/* Info Box */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <div className="flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-blue-600 mt-0.5" />
               <div>
                 <h3 className="text-sm font-medium text-blue-900">About Drawing Revisions</h3>
                 <p className="text-sm text-blue-700 mt-1">

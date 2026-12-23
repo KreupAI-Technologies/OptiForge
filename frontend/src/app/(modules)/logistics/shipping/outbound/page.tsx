@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Search, Package, Truck, MapPin, Calendar, CheckCircle, Clock, AlertTriangle, Download, User, AlertCircle } from 'lucide-react';
@@ -136,119 +138,119 @@ export default function OutboundShippingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+    <div className="p-3">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={() => router.back()}>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Outbound Shipping</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Outbound Shipping</h1>
             <p className="text-sm text-gray-500 mt-1">Manage and track customer order shipments</p>
           </div>
         </div>
-        <button onClick={() => exportToCsv('outbound-shipments', filteredShipments)} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
-          <Download className="w-4 h-4" />
+        <Button onClick={() => exportToCsv('outbound-shipments', filteredShipments)}>
+          <Download />
           <span>Export Report</span>
-        </button>
+        </Button>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading outbound shipments…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && outboundShipments.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No outbound shipments found.
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-3 border border-gray-200">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Pending</p>
-              <p className="text-3xl font-bold text-gray-900 mt-1">
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {outboundShipments.filter(s => s.status === 'pending').length}
               </p>
             </div>
-            <Clock className="w-6 h-6 text-gray-700" />
+            <Clock className="w-4 h-4 text-gray-700" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-xl p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600">Ready/Packed</p>
-              <p className="text-3xl font-bold text-yellow-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Ready/Packed</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {outboundShipments.filter(s => s.status === 'ready' || s.status === 'packed').length}
               </p>
             </div>
-            <Package className="w-6 h-6 text-yellow-700" />
+            <Package className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">In Transit</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">In Transit</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {outboundShipments.filter(s => s.status === 'in-transit' || s.status === 'dispatched').length}
               </p>
             </div>
-            <Truck className="w-6 h-6 text-blue-700" />
+            <Truck className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Delivered</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Delivered</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {outboundShipments.filter(s => s.status === 'delivered').length}
               </p>
             </div>
-            <CheckCircle className="w-6 h-6 text-green-700" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Total Value</p>
-              <p className="text-3xl font-bold text-purple-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Total Value</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 Rs.{(outboundShipments.reduce((sum, s) => sum + (Number(s.totalValue) || 0), 0) / 1000).toFixed(0)}K
               </p>
             </div>
-            <Package className="w-6 h-6 text-purple-700" />
+            <Package className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div className="relative">
-            <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search shipments..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="pending">Pending</option>
@@ -262,7 +264,7 @@ export default function OutboundShippingPage() {
           <select
             value={filterPriority}
             onChange={(e) => setFilterPriority(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Priorities</option>
             <option value="express">Express</option>
@@ -272,37 +274,37 @@ export default function OutboundShippingPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Shipment Details</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Customer</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Route</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Vehicle/Driver</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Items/Qty</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Value</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ship/Delivery</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Priority</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Status</th>
+                <th>Shipment Details</th>
+                <th>Customer</th>
+                <th>Route</th>
+                <th>Vehicle/Driver</th>
+                <th className="text-center">Items/Qty</th>
+                <th className="text-right">Value</th>
+                <th>Ship/Delivery</th>
+                <th className="text-center">Priority</th>
+                <th className="text-center">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {filteredShipments.map((shipment) => (
-                <tr key={shipment.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3">
-                    <div className="text-sm font-semibold text-gray-900">{shipment.shipmentNo}</div>
+                <tr key={shipment.id}>
+                  <td>
+                    <div className="font-semibold text-gray-900">{shipment.shipmentNo}</div>
                     <div className="text-xs text-gray-500">SO: {shipment.soNumber}</div>
                     <div className="text-xs text-gray-400 mt-1">
                       <span className="font-mono">{shipment.trackingNumber}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="text-sm font-semibold text-gray-900">{shipment.customer}</div>
+                  <td>
+                    <div className="font-semibold text-gray-900">{shipment.customer}</div>
                     <div className="text-xs text-gray-500">{shipment.carrier}</div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="flex items-start gap-2">
                       <MapPin className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
                       <div>
@@ -312,7 +314,7 @@ export default function OutboundShippingPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="flex items-center gap-1 text-xs text-gray-700">
                       <Truck className="w-3 h-3 text-blue-500" />
                       <span className="font-mono">{shipment.vehicleNo}</span>
@@ -322,16 +324,16 @@ export default function OutboundShippingPage() {
                       <span>{shipment.driverName}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-center">
-                    <div className="text-sm font-semibold text-gray-900">{shipment.items} items</div>
+                  <td className="text-center">
+                    <div className="font-semibold text-gray-900">{shipment.items} items</div>
                     <div className="text-xs text-gray-500">{(shipment.totalQty ?? 0).toLocaleString()} units</div>
                   </td>
-                  <td className="px-4 py-3 text-right">
-                    <div className="text-sm font-bold text-blue-600">
+                  <td className="text-right">
+                    <div className="font-semibold text-blue-600">
                       Rs.{(shipment.totalValue ?? 0).toLocaleString()}
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="text-xs">
                       <div className="flex items-center gap-1">
                         <Calendar className="w-3 h-3 text-gray-400" />
@@ -343,13 +345,13 @@ export default function OutboundShippingPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-center">
-                    <span className={`inline-flex px-2 py-1 rounded-full text-xs font-medium border ${getPriorityColor(shipment.priority)}`}>
+                  <td className="text-center">
+                    <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium border ${getPriorityColor(shipment.priority)}`}>
                       {shipment.priority}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-center">
-                    <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(shipment.status)}`}>
+                  <td className="text-center">
+                    <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(shipment.status)}`}>
                       {getStatusIcon(shipment.status)}
                       {shipment.status}
                     </span>
@@ -357,18 +359,18 @@ export default function OutboundShippingPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {filteredShipments.length === 0 && (
-          <div className="text-center py-12">
-            <Package className="w-12 h-12 text-gray-400 mb-3" />
+          <div className="text-center py-6">
+            <Package className="w-5 h-5 text-gray-400 mb-3" />
             <p className="text-gray-500">No outbound shipments found</p>
           </div>
         )}
       </div>
 
-      <div className="mt-6 bg-blue-50 border border-blue-200 rounded-xl p-3">
+      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-blue-900 mb-2">Outbound Shipping Process:</h3>
         <ul className="text-sm text-blue-700 space-y-1 list-disc list-inside">
           <li><strong>Pending:</strong> Sales order confirmed, awaiting picking and packing</li>

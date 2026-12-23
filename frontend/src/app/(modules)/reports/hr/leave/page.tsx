@@ -66,14 +66,14 @@ export default function LeaveReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
+        <div className="p-3">
             <div className="flex justify-between items-center mb-3">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Leave Report</h1>
+                    <h1 className="text-xl font-semibold mb-2">Leave Report</h1>
                     <p className="text-gray-600">Employee leave tracking and analysis</p>
                 </div>
                 <div className="flex gap-2">
-                    <select value={period} onChange={(e) => setPeriod(e.target.value)} className="px-4 py-2 border rounded-lg">
+                    <select value={period} onChange={(e) => setPeriod(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                         <option value="this-month">This Month</option>
                         <option value="this-quarter">This Quarter</option>
                     </select>
@@ -84,19 +84,19 @@ export default function LeaveReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-3">
-                <Card><CardContent className="pt-6"><p className="text-sm text-gray-600">Total Requests</p><p className="text-2xl font-bold">{data.totalRequests}</p></CardContent></Card>
-                <Card><CardContent className="pt-6"><p className="text-sm text-gray-600">Approved</p><p className="text-2xl font-bold text-green-600">{data.approved}</p></CardContent></Card>
-                <Card><CardContent className="pt-6"><p className="text-sm text-gray-600">Pending</p><p className="text-2xl font-bold text-orange-600">{data.pending}</p></CardContent></Card>
-                <Card><CardContent className="pt-6"><p className="text-sm text-gray-600">Rejected</p><p className="text-2xl font-bold text-red-600">{data.rejected}</p></CardContent></Card>
-                <Card><CardContent className="pt-6"><p className="text-sm text-gray-600">Approval Rate</p><p className="text-2xl font-bold text-blue-600">{data.approvalRate}%</p></CardContent></Card>
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+                <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Total Requests</p><p className="text-xl font-semibold">{data.totalRequests}</p></CardContent></Card>
+                <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Approved</p><p className="text-xl font-semibold text-green-600">{data.approved}</p></CardContent></Card>
+                <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Pending</p><p className="text-xl font-semibold text-orange-600">{data.pending}</p></CardContent></Card>
+                <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Rejected</p><p className="text-xl font-semibold text-red-600">{data.rejected}</p></CardContent></Card>
+                <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Approval Rate</p><p className="text-xl font-semibold text-blue-600">{data.approvalRate}%</p></CardContent></Card>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
                 <Card>
                     <CardHeader><CardTitle>Leave by Type</CardTitle></CardHeader>
                     <CardContent>
-                        <div className="space-y-3">
+                        <div className="space-y-2">
                             {(data.byType ?? []).map((item, idx) => (
                                 <div key={idx}>
                                     <div className="flex justify-between mb-2">
@@ -115,7 +115,7 @@ export default function LeaveReport() {
                 <Card>
                     <CardHeader><CardTitle>Leave by Department</CardTitle></CardHeader>
                     <CardContent>
-                        <div className="space-y-3">
+                        <div className="space-y-2">
                             {(data.byDepartment ?? []).map((dept, idx) => (
                                 <div key={idx} className="flex items-center justify-between">
                                     <span className="font-medium">{dept.dept}</span>

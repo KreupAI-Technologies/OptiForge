@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import {
@@ -121,94 +123,94 @@ export default function CompletedTransfersPage() {
   });
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <CheckCircle className="w-8 h-8 text-green-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
+            <CheckCircle className="w-5 h-5 text-green-600" />
             <span>Completed Transfers</span>
           </h1>
           <p className="text-gray-600 mt-1">View history of completed stock transfers</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button onClick={() => exportToCsv('completed-transfers', filteredTransfers)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
-            <Download className="w-4 h-4" />
+          <Button variant="outline" onClick={() => exportToCsv('completed-transfers', filteredTransfers)}>
+            <Download />
             <span>Export</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading completed transfers…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-8 h-8 text-green-600" />
-            <span className="text-2xl font-bold text-green-900">{totalCompleted}</span>
+            <CheckCircle className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{totalCompleted}</span>
           </div>
-          <div className="text-sm font-medium text-green-700">Total Completed</div>
-          <div className="text-xs text-green-600 mt-1">This Month</div>
+          <div className="text-sm font-medium text-gray-600">Total Completed</div>
+          <div className="text-xs text-gray-600 mt-1">This Month</div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <TruckIcon className="w-8 h-8 text-blue-600" />
-            <span className="text-2xl font-bold text-blue-900">{fullyReceived}</span>
+            <TruckIcon className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{fullyReceived}</span>
           </div>
-          <div className="text-sm font-medium text-blue-700">Fully Received</div>
-          <div className="text-xs text-blue-600 mt-1">100% Complete</div>
+          <div className="text-sm font-medium text-gray-600">Fully Received</div>
+          <div className="text-xs text-gray-600 mt-1">100% Complete</div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-8 h-8 text-yellow-600" />
-            <span className="text-2xl font-bold text-yellow-900">{partiallyReceived}</span>
+            <Package className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{partiallyReceived}</span>
           </div>
-          <div className="text-sm font-medium text-yellow-700">Partial Receipt</div>
-          <div className="text-xs text-yellow-600 mt-1">Pending Items</div>
+          <div className="text-sm font-medium text-gray-600">Partial Receipt</div>
+          <div className="text-xs text-gray-600 mt-1">Pending Items</div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <BarChart3 className="w-8 h-8 text-purple-600" />
-            <span className="text-2xl font-bold text-purple-900">{totalItems}</span>
+            <BarChart3 className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{totalItems}</span>
           </div>
-          <div className="text-sm font-medium text-purple-700">Total Units</div>
-          <div className="text-xs text-purple-600 mt-1">Transferred</div>
+          <div className="text-sm font-medium text-gray-600">Total Units</div>
+          <div className="text-xs text-gray-600 mt-1">Transferred</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div className="relative">
-            <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search transfers..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           <select
             value={selectedPeriod}
             onChange={(e) => setSelectedPeriod(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="today">Today</option>
             <option value="this-week">This Week</option>
@@ -221,7 +223,7 @@ export default function CompletedTransfersPage() {
           <select
             value={selectedWarehouse}
             onChange={(e) => setSelectedWarehouse(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Warehouses</option>
             <WarehouseOptions valueKey="name" />
@@ -230,29 +232,29 @@ export default function CompletedTransfersPage() {
       </div>
 
       {/* Completed Transfers Table */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="bg-white rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Transfer #</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">From → To</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Request Date</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Completed Date</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Items Transferred</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Received By</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Transport Mode</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th>Transfer #</th>
+                <th>From → To</th>
+                <th>Request Date</th>
+                <th>Completed Date</th>
+                <th>Items Transferred</th>
+                <th>Received By</th>
+                <th>Transport Mode</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredTransfers.map((transfer) => (
-                <tr key={transfer.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                <tr key={transfer.id}>
+                  <td className="font-medium text-gray-900">
                     {transfer.transferNumber}
                   </td>
-                  <td className="px-3 py-2 text-sm text-gray-900">
+                  <td className="text-gray-900">
                     <div className="flex items-center space-x-2">
                       <div>
                         <div className="font-medium">{transfer.fromWarehouse}</div>
@@ -261,44 +263,44 @@ export default function CompletedTransfersPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
+                  <td className="text-gray-600">
                     <div className="flex items-center space-x-1">
                       <Calendar className="w-4 h-4 text-gray-400" />
                       <span>{transfer.requestDate}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                  <td className="text-gray-900">
                     <div className="flex items-center space-x-1">
                       <CheckCircle className="w-4 h-4 text-green-600" />
                       <span>{transfer.completedDate}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                  <td className="text-gray-900">
                     <div className="flex items-center space-x-2">
                       <Package className="w-4 h-4 text-gray-400" />
                       <span>{transfer.itemCount} items</span>
                     </div>
                     <div className="text-xs text-gray-500">{transfer.totalQuantity} units</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                  <td className="text-gray-900">
                     <div className="flex items-center space-x-2">
                       <User className="w-4 h-4 text-gray-400" />
                       <span>{transfer.receivedBy}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
+                  <td className="text-gray-600">
                     <div className="flex items-center space-x-2">
                       <TruckIcon className="w-4 h-4 text-gray-400" />
                       <span>{transfer.transportMode}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border flex items-center space-x-1 w-fit ${getStatusColor(transfer.status)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border flex items-center space-x-1 w-fit ${getStatusColor(transfer.status)}`}>
                       <CheckCircle className="w-4 h-4" />
                       <span className="capitalize">{(transfer.status ?? '').replace('-', ' ')}</span>
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
+                  <td>
                     <button onClick={() => router.push(`/inventory/transfers/view/${transfer.id}`)} className="text-blue-600 hover:text-blue-800 flex items-center space-x-1">
                       <Eye className="w-4 h-4" />
                       <span>View Details</span>
@@ -307,12 +309,12 @@ export default function CompletedTransfersPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {filteredTransfers.length === 0 && (
-          <div className="text-center py-12">
-            <TruckIcon className="w-12 h-12 text-gray-400 mb-2" />
+          <div className="text-center py-6">
+            <TruckIcon className="w-5 h-5 text-gray-400 mb-2" />
             <p className="text-gray-500">No completed transfers found matching your filters</p>
           </div>
         )}

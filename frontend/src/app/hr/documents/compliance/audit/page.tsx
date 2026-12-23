@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { History, Eye, Download, Upload, Edit, Trash2, FileText, AlertCircle } from 'lucide-react';
@@ -148,85 +150,85 @@ export default function AuditTrailPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Document Audit Trail</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Document Audit Trail</h1>
         <p className="text-sm text-gray-600 mt-1">Complete audit log of all document activities</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading audit logs…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Activities</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+              <p className="text-sm font-medium text-gray-600">Total Activities</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
             </div>
-            <History className="h-8 w-8 text-blue-600" />
+            <History className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Uploads</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.uploads}</p>
+              <p className="text-sm font-medium text-gray-600">Uploads</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.uploads}</p>
             </div>
-            <Upload className="h-8 w-8 text-green-600" />
+            <Upload className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Views</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.views}</p>
+              <p className="text-sm font-medium text-gray-600">Views</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.views}</p>
             </div>
-            <Eye className="h-8 w-8 text-blue-600" />
+            <Eye className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Downloads</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{stats.downloads}</p>
+              <p className="text-sm font-medium text-gray-600">Downloads</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.downloads}</p>
             </div>
-            <Download className="h-8 w-8 text-purple-600" />
+            <Download className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600">Modifications</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.modifications}</p>
+              <p className="text-sm font-medium text-gray-600">Modifications</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.modifications}</p>
             </div>
-            <Edit className="h-8 w-8 text-yellow-600" />
+            <Edit className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1">
             <label className="block text-sm font-medium text-gray-700 mb-1">Action Type</label>
             <select
               value={selectedAction}
               onChange={(e) => setSelectedAction(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Actions</option>
               <option value="upload">Upload</option>
@@ -243,7 +245,7 @@ export default function AuditTrailPage() {
             <select
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="24hours">Last 24 Hours</option>
               <option value="7days">Last 7 Days</option>
@@ -253,36 +255,36 @@ export default function AuditTrailPage() {
             </select>
           </div>
           <div className="flex items-end">
-            <button onClick={handleExport} className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
+            <Button onClick={handleExport}>
               Export Audit Log
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Timestamp</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Document</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Employee</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Performed By</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">IP Address</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Remarks</th>
+                <th>Timestamp</th>
+                <th>Action</th>
+                <th>Document</th>
+                <th>Employee</th>
+                <th>Performed By</th>
+                <th>IP Address</th>
+                <th>Remarks</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {filteredLogs.map(log => {
                 const ActionIcon = lookup(actionIcons, log.action);
                 return (
-                  <tr key={log.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 text-sm text-gray-900 whitespace-nowrap">
+                  <tr key={log.id}>
+                    <td className="text-gray-900">
                       {dateTimeText(log.timestamp, 'en-IN')}
                     </td>
-                    <td className="px-4 py-3 text-sm whitespace-nowrap">
+                    <td>
                       <div className="flex items-center gap-2">
                         <ActionIcon className="h-4 w-4" />
                         <span className={`px-2 py-1 text-xs font-semibold rounded ${actionColors[log.action]}`}>
@@ -290,49 +292,49 @@ export default function AuditTrailPage() {
                         </span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-900">
+                    <td className="text-gray-900">
                       <div>
                         <p className="font-medium">{log.documentType}</p>
                         <p className="text-xs text-gray-500">{log.documentId}</p>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-900">
+                    <td className="text-gray-900">
                       <div>
                         <p className="font-medium">{log.employeeName}</p>
                         <p className="text-xs text-gray-500">{log.employeeId}</p>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-900">
+                    <td className="text-gray-900">
                       <div>
                         <p className="font-medium">{log.performedBy}</p>
                         <p className="text-xs text-gray-500">{log.performedByRole}</p>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-500 whitespace-nowrap font-mono">
+                    <td className="text-gray-500 font-mono">
                       {log.ipAddress}
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-600">
+                    <td className="text-gray-600">
                       {log.remarks || '-'}
                     </td>
                   </tr>
                 );
               })}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {filteredLogs.length === 0 && (
-        <div className="text-center py-12 bg-white rounded-lg shadow-sm border border-gray-200 mt-4">
-          <History className="h-12 w-12 text-gray-400 mb-2" />
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">No audit logs found</h3>
+        <div className="text-center py-6 bg-white rounded-lg border border-gray-200 mt-3">
+          <History className="h-5 w-5 text-gray-400 mb-2" />
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">No audit logs found</h3>
           <p className="text-gray-600">No activities match the selected filters</p>
         </div>
       )}
 
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-6">
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-3">
         <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          <AlertCircle className="h-5 w-5" />
+          <AlertCircle className="h-4 w-4" />
           Audit Trail Information
         </h3>
         <ul className="text-sm text-blue-800 space-y-1 ml-7">

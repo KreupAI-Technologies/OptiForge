@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -146,10 +147,10 @@ export default function EditSLAPolicyPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       <div className="w-full">
         {/* Header */}
-        <div className="mb-8">
+        <div className="mb-2">
           <button
             onClick={() => router.back()}
             className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-2"
@@ -157,36 +158,36 @@ export default function EditSLAPolicyPage() {
             <ArrowLeft className="w-4 h-4" />
             Back to SLA Management
           </button>
-          <h1 className="text-3xl font-bold text-gray-900">Edit SLA Policy</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Edit SLA Policy</h1>
           <p className="text-gray-600 mt-2">Update service level agreement targets and response times</p>
         </div>
 
         {isLoading && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
             <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
             Loading SLA policy…
           </div>
         )}
         {loadError && !isLoading && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertCircle className="h-4 w-4" />
             {loadError}
           </div>
         )}
         {submitError && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertCircle className="h-4 w-4" />
             {submitError}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <form onSubmit={handleSubmit} className="space-y-2">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
             {/* Main Form */}
-            <div className="lg:col-span-2 space-y-3">
+            <div className="lg:col-span-2 space-y-2">
               {/* Basic Information */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Basic Information</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Basic Information</h2>
                 <div className="space-y-2">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -196,7 +197,7 @@ export default function EditSLAPolicyPage() {
                       type="text"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                      className={`w-full px-3 py-2 border rounded-lg ${
                         errors.name ? 'border-red-500' : 'border-gray-300'
                       }`}
                       placeholder="e.g., Critical Issues - Enterprise"
@@ -212,7 +213,7 @@ export default function EditSLAPolicyPage() {
                       value={formData.description}
                       onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                       rows={3}
-                      className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                      className={`w-full px-3 py-2 border rounded-lg ${
                         errors.description ? 'border-red-500' : 'border-gray-300'
                       }`}
                       placeholder="Describe when this SLA policy applies and its purpose"
@@ -228,7 +229,7 @@ export default function EditSLAPolicyPage() {
                       <select
                         value={formData.priority}
                         onChange={(e) => setFormData({ ...formData, priority: e.target.value as any })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="critical">Critical</option>
                         <option value="high">High</option>
@@ -244,7 +245,7 @@ export default function EditSLAPolicyPage() {
                       <select
                         value={formData.category}
                         onChange={(e) => setFormData({ ...formData, category: e.target.value as any })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="all">All Categories</option>
                         <option value="technical">Technical</option>
@@ -258,7 +259,7 @@ export default function EditSLAPolicyPage() {
 
               {/* SLA Targets */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">SLA Targets</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">SLA Targets</h2>
                 <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-2">
                     <div>
@@ -270,7 +271,7 @@ export default function EditSLAPolicyPage() {
                         value={formData.firstResponseTime}
                         onChange={(e) => setFormData({ ...formData, firstResponseTime: e.target.value })}
                         min="1"
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                        className={`w-full px-3 py-2 border rounded-lg ${
                           errors.firstResponseTime ? 'border-red-500' : 'border-gray-300'
                         }`}
                         placeholder="15"
@@ -289,7 +290,7 @@ export default function EditSLAPolicyPage() {
                         onChange={(e) => setFormData({ ...formData, resolutionTime: e.target.value })}
                         min="1"
                         step="0.5"
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                        className={`w-full px-3 py-2 border rounded-lg ${
                           errors.resolutionTime ? 'border-red-500' : 'border-gray-300'
                         }`}
                         placeholder="4"
@@ -305,7 +306,7 @@ export default function EditSLAPolicyPage() {
                         type="checkbox"
                         checked={formData.businessHoursOnly}
                         onChange={(e) => setFormData({ ...formData, businessHoursOnly: e.target.checked })}
-                        className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                        className="w-4 h-4 text-blue-600 rounded"
                       />
                       <div>
                         <span className="text-sm font-medium text-blue-900">Business Hours Only</span>
@@ -319,7 +320,7 @@ export default function EditSLAPolicyPage() {
               {/* Applies To */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <h2 className="text-lg font-semibold text-gray-900">Applies To *</h2>
+                  <h2 className="text-base font-semibold text-gray-900">Applies To *</h2>
                   <button
                     type="button"
                     onClick={addAppliesTo}
@@ -336,17 +337,19 @@ export default function EditSLAPolicyPage() {
                         type="text"
                         value={item}
                         onChange={(e) => updateAppliesTo(index, e.target.value)}
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., Enterprise Plan, Premium Support"
                       />
                       {appliesTo.length > 1 && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           type="button"
                           onClick={() => removeAppliesTo(index)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                          className="text-red-700"
                         >
-                          <X className="w-5 h-5" />
-                        </button>
+                          <X />
+                        </Button>
                       )}
                     </div>
                   ))}
@@ -357,13 +360,13 @@ export default function EditSLAPolicyPage() {
 
               {/* Status */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Policy Status</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Policy Status</h2>
                 <label className="flex items-center gap-3 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formData.isActive}
                     onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                    className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                    className="w-4 h-4 text-blue-600 rounded"
                   />
                   <div>
                     <span className="text-sm font-medium text-gray-700">Active Policy</span>
@@ -374,46 +377,47 @@ export default function EditSLAPolicyPage() {
 
               {/* Action Buttons */}
               <div className="flex gap-2">
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={() => router.back()}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 font-medium"
+                  className="flex-1"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex-1 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="flex-1"
                 >
                   {isSubmitting ? 'Saving…' : 'Save Changes'}
-                </button>
+                </Button>
               </div>
             </div>
 
             {/* Sidebar */}
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Current Performance */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Current Performance</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Current Performance</h3>
                 <div className="space-y-2">
-                  <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3">
-                    <div className="flex items-center gap-2 text-green-700 mb-1">
-                      <TrendingUp className="w-4 h-4" />
+                  <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                    <div className="flex items-center gap-2 text-gray-600 mb-1">
+                      <TrendingUp className="h-4 w-4 text-gray-400" />
                       <span className="text-sm font-medium">Response Compliance</span>
                     </div>
-                    <div className="text-2xl font-bold text-green-900">{stats.firstResponseCompliance}%</div>
+                    <div className="text-xl font-semibold text-gray-900">{stats.firstResponseCompliance}%</div>
                   </div>
 
-                  <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3">
-                    <div className="flex items-center gap-2 text-blue-700 mb-1">
-                      <Target className="w-4 h-4" />
+                  <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                    <div className="flex items-center gap-2 text-gray-600 mb-1">
+                      <Target className="h-4 w-4 text-gray-400" />
                       <span className="text-sm font-medium">Resolution Compliance</span>
                     </div>
-                    <div className="text-2xl font-bold text-blue-900">{stats.resolutionCompliance}%</div>
+                    <div className="text-xl font-semibold text-gray-900">{stats.resolutionCompliance}%</div>
                   </div>
 
-                  <div className="pt-4 border-t border-gray-200 space-y-2 text-sm">
+                  <div className="pt-3 border-t border-gray-200 space-y-2 text-sm">
                     <div className="flex justify-between">
                       <span className="text-gray-600">Avg Response Time</span>
                       <span className="font-medium text-gray-900">{stats.avgFirstResponseTime}m</span>
@@ -432,7 +436,7 @@ export default function EditSLAPolicyPage() {
 
               {/* Policy Summary */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Policy Summary</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Policy Summary</h3>
                 <div className="space-y-2">
                   <div>
                     <div className="text-sm text-gray-600 mb-1">Priority</div>
@@ -480,7 +484,7 @@ export default function EditSLAPolicyPage() {
                     </span>
                   </div>
 
-                  <div className="pt-4 border-t border-gray-200">
+                  <div className="pt-3 border-t border-gray-200">
                     <div className="text-sm text-gray-600 mb-1">Created</div>
                     <div className="text-gray-900">
                       {stats.createdDate ? dateText(stats.createdDate) : '—'}
@@ -492,7 +496,7 @@ export default function EditSLAPolicyPage() {
               {/* Alert */}
               <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
                 <div className="flex items-start gap-2">
-                  <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+                  <AlertCircle className="w-4 h-4 text-yellow-600 flex-shrink-0 mt-0.5" />
                   <div>
                     <h4 className="text-sm font-semibold text-yellow-900 mb-1">Note</h4>
                     <p className="text-xs text-yellow-700">

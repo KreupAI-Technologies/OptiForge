@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Save, Settings } from 'lucide-react'
@@ -42,7 +43,7 @@ const input = 'mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm'
 
 function Section({ title, note, children }: { title: string; note: string; children: React.ReactNode }) {
   return (
-    <section className="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
+    <section className="bg-white rounded-lg border border-gray-200 p-3 space-y-2">
       <div>
         <h2 className="font-semibold text-gray-900">{title}</h2>
         <p className="text-sm text-gray-600">{note}</p>
@@ -116,25 +117,24 @@ export default function CpqGeneralSettingsPage() {
   const changed = !!form && !!saved && JSON.stringify(form) !== JSON.stringify(saved)
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 px-3 py-2 space-y-3 max-w-4xl">
+    <div className="p-3 space-y-3 max-w-4xl">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Settings className="w-6 h-6 text-gray-600" />
+          <Settings className="w-4 h-4 text-gray-600" />
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">CPQ settings</h1>
+            <h1 className="text-xl font-semibold text-gray-900">CPQ settings</h1>
             <p className="text-sm text-gray-600">
               Rules for this company&apos;s quotes, proposals and contracts. Document numbers are set under{' '}
               <Link href="/cpq/settings/numbering" className="text-blue-600 hover:underline">numbering</Link>.
             </p>
           </div>
         </div>
-        <button
+        <Button
           onClick={() => void save()}
           disabled={!changed || saving}
-          className="inline-flex items-center gap-1 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm disabled:opacity-50"
         >
-          <Save className="w-4 h-4" /> {saving ? 'Saving…' : 'Save'}
-        </button>
+          <Save /> {saving ? 'Saving…' : 'Save'}
+        </Button>
       </div>
 
       {error && <div className="p-3 rounded-lg border border-red-200 bg-red-50 text-sm text-red-700">{error}</div>}

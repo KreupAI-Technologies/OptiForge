@@ -1,8 +1,9 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Image as ImageIcon, Palette, RotateCcw, Save } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Save } from 'lucide-react';
 import { ItAdminService } from '@/services/it-admin.service';
 import { CompanyProfileService } from '@/services/company-profile.service';
 import { AttachmentsService } from '@/services/attachments.service';
@@ -112,7 +113,7 @@ export default function BrandingPage() {
               update({ [key]: /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : v ? settings[key] : null } as Partial<BrandingSettings>);
             }}
             placeholder={`${PRODUCT_DEFAULTS[key]} (product default)`}
-            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg font-mono text-sm"
+            className="h-8 flex-1 font-mono rounded border border-gray-300 px-2 text-sm"
           />
           {settings[key] && (
             <button
@@ -134,41 +135,40 @@ export default function BrandingPage() {
   }
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 p-3">
-      <div className="mb-4 flex items-center justify-between gap-2">
+    <div className="p-3">
+      <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Link href="/it-admin" className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
+          <Link href="/it-admin" className={buttonVariants({ variant: 'outline' })}>
+            <ArrowLeft />
             <span className="text-gray-700">Back</span>
           </Link>
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Branding</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Branding</h1>
             <p className="text-gray-600 mt-1">Your company&apos;s colours and logo in the app, for everyone in your company</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="outline"
             onClick={discard}
             disabled={!dirty}
-            className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm flex items-center gap-1.5 disabled:opacity-50"
           >
-            <RotateCcw className="w-4 h-4" />
+            <RotateCcw />
             Discard
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => void save()}
             disabled={!dirty || saving}
-            className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm flex items-center gap-1.5 disabled:opacity-50"
           >
-            <Save className="w-4 h-4" />
+            <Save />
             {saving ? 'Saving…' : 'Save'}
-          </button>
+          </Button>
         </div>
       </div>
 
       {banner && (
         <div
-          className={`mb-3 rounded-lg p-3 text-sm border ${banner.ok ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}
+          className={`mb-2 rounded-lg p-3 text-sm border ${banner.ok ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}
         >
           {banner.text}
         </div>
@@ -176,18 +176,16 @@ export default function BrandingPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <div className="lg:col-span-2 space-y-3">
-          <div className="bg-white rounded-xl border border-gray-200 p-3 space-y-3">
-            <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-              <Palette className="w-5 h-5 text-pink-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3 space-y-2">
+            <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
               Colours
             </h2>
             {colorField('primaryColor', 'Primary colour', 'The menu, links and buttons. Shades are worked out from it. People who picked their own colours keep them.')}
             {colorField('accentColor', 'Accent colour', 'The marker on the current menu entry.')}
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 p-3">
-            <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 mb-2">
-              <ImageIcon className="w-5 h-5 text-purple-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2 mb-2">
               Logo
             </h2>
             <label className="flex items-start gap-3 cursor-pointer">
@@ -214,8 +212,8 @@ export default function BrandingPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-3 h-fit">
-          <h2 className="text-lg font-bold text-gray-900 mb-2">Preview</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 h-fit">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Preview</h2>
           <div className="rounded-lg border border-gray-200 overflow-hidden">
             <div className="h-10 px-3 flex items-center gap-2 border-b border-gray-200">
               {settings.showLogoInHeader && logo ? (

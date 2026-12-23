@@ -1,7 +1,17 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Activity, TrendingUp, TrendingDown, AlertCircle, CheckCircle, Clock, DollarSign, Users, Target, Gauge } from 'lucide-react'
+import {
+  Activity,
+  TrendingUp,
+  TrendingDown,
+  AlertCircle,
+  CheckCircle,
+  Clock,
+  DollarSign,
+  Users,
+  Target,
+} from 'lucide-react';
 import { projectManagementService, PmProjectPlan } from '@/services/ProjectManagementService'
 
 export type HealthStatus = 'excellent' | 'good' | 'warning' | 'critical' | 'at-risk';
@@ -197,17 +207,17 @@ export default function ProjectHealthScoring() {
   const getCategoryIcon = (category: HealthCategory) => {
     switch (category) {
       case 'schedule':
-        return <Clock className="h-5 w-5" />;
+        return <Clock className="h-4 w-4" />;
       case 'budget':
-        return <DollarSign className="h-5 w-5" />;
+        return <DollarSign className="h-4 w-4" />;
       case 'scope':
-        return <Target className="h-5 w-5" />;
+        return <Target className="h-4 w-4" />;
       case 'quality':
-        return <CheckCircle className="h-5 w-5" />;
+        return <CheckCircle className="h-4 w-4" />;
       case 'resources':
-        return <Users className="h-5 w-5" />;
+        return <Users className="h-4 w-4" />;
       case 'risks':
-        return <AlertCircle className="h-5 w-5" />;
+        return <AlertCircle className="h-4 w-4" />;
     }
   };
 
@@ -224,11 +234,10 @@ export default function ProjectHealthScoring() {
   return (
     <div className="space-y-3">
       {/* Header */}
-      <div className="bg-white shadow-lg p-3">
+      <div className="bg-white p-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-              <Gauge className="h-8 w-8 text-blue-600" />
+            <h2 className="text-base font-semibold text-gray-900 flex items-center gap-3">
               Real-Time Project Health Scoring
             </h2>
             <p className="text-gray-600 mt-1">AI-powered health monitoring with predictive analytics</p>
@@ -249,17 +258,17 @@ export default function ProjectHealthScoring() {
         <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
       )}
       {!isLoading && !loadError && projectHealthData.length === 0 && (
-        <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-4 text-sm text-gray-600 text-center">No project plans available to score yet.</div>
+        <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-3 text-sm text-gray-600 text-center">No project plans available to score yet.</div>
       )}
 
       {/* Project Filter */}
-      <div className="bg-white shadow-md p-3">
+      <div className="bg-white p-3">
         <div className="flex items-center gap-2">
           <label className="text-sm font-medium text-gray-700">Filter by Project:</label>
           <select
             value={selectedProject}
             onChange={(e) => setSelectedProject(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Projects</option>
             {projectHealthData.map((project) => (
@@ -272,44 +281,44 @@ export default function ProjectHealthScoring() {
       </div>
 
       {/* Project Health Cards */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         {filteredProjects.map((project) => (
-          <div key={project.projectId} className="bg-white shadow-lg border border-gray-200">
+          <div key={project.projectId} className="bg-white border border-gray-200">
             {/* Project Header */}
-            <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-purple-50">
+            <div className="p-3 border-b border-gray-200 bg-white">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-xl font-bold text-gray-900">{project.projectName}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{project.projectName}</h3>
                   <p className="text-sm text-gray-600 mt-1">{project.projectId}</p>
                 </div>
                 <div className="text-right">
                   <div className="flex items-center gap-2 justify-end mb-2">
-                    <span className={`text-4xl font-bold ${getScoreColor(project.overallScore)}`}>
+                    <span className={`text-xl font-semibold ${getScoreColor(project.overallScore)}`}>
                       {project.overallScore}
                     </span>
                     <span className="text-gray-500">/100</span>
                   </div>
-                  <span className={`px-3 py-1 rounded-full text-sm font-medium border ${getHealthStatusColor(project.overallStatus)}`}>
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getHealthStatusColor(project.overallStatus)}`}>
                     {(project.overallStatus ?? '').toUpperCase()}
                   </span>
                 </div>
               </div>
 
               {/* Overall Health Bar */}
-              <div className="mt-4">
+              <div className="mt-3">
                 <div className="w-full bg-gray-200 rounded-full h-3">
                   <div
-                    className={`h-3 rounded-full transition-all duration-500 ${getScoreBarColor(project.overallScore)}`}
+                    className={`h-3 rounded-full ${getScoreBarColor(project.overallScore)}`}
                     style={{ width: `${project.overallScore}%` }}
                   />
                 </div>
               </div>
 
               {/* Quick Stats */}
-              <div className="grid grid-cols-3 gap-2 mt-4">
+              <div className="grid grid-cols-3 gap-2 mt-3">
                 <div className="text-center">
                   <p className="text-xs text-gray-600">Risk Level</p>
-                  <p className={`text-sm font-bold mt-1 ${
+                  <p className={`text-sm font-semibold mt-1 ${
                     project.riskLevel === 'critical' ? 'text-red-600' :
                     project.riskLevel === 'high' ? 'text-orange-600' :
                     project.riskLevel === 'medium' ? 'text-yellow-600' :
@@ -320,22 +329,22 @@ export default function ProjectHealthScoring() {
                 </div>
                 <div className="text-center">
                   <p className="text-xs text-gray-600">Confidence</p>
-                  <p className="text-sm font-bold text-blue-600 mt-1">{project.confidence}%</p>
+                  <p className="text-sm font-semibold text-blue-600 mt-1">{project.confidence}%</p>
                 </div>
                 <div className="text-center">
                   <p className="text-xs text-gray-600">Predicted Completion</p>
-                  <p className="text-sm font-bold text-gray-900 mt-1">{project.predictedCompletion}</p>
+                  <p className="text-sm font-semibold text-gray-900 mt-1">{project.predictedCompletion}</p>
                 </div>
               </div>
             </div>
 
             {/* Health Metrics Grid */}
-            <div className="p-6">
-              <h4 className="text-lg font-semibold text-gray-900 mb-2">Health Metrics Breakdown</h4>
+            <div className="p-3">
+              <h4 className="text-sm font-semibold text-gray-900 mb-2">Health Metrics Breakdown</h4>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                 {(project.metrics ?? []).map((metric) => (
-                  <div key={metric.category} className="p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow">
-                    <div className="flex items-start justify-between mb-3">
+                  <div key={metric.category} className="p-3 border border-gray-200 rounded-lg">
+                    <div className="flex items-start justify-between mb-2">
                       <div className="flex items-center gap-3">
                         <div className={`p-2 rounded-lg ${getHealthStatusColor(metric.status)}`}>
                           {getCategoryIcon(metric.category)}
@@ -347,23 +356,23 @@ export default function ProjectHealthScoring() {
                       </div>
                       <div className="flex items-center gap-2">
                         {getTrendIcon(metric.trend)}
-                        <span className={`text-xl font-bold ${getScoreColor(metric.score)}`}>
+                        <span className={`text-xl font-semibold ${getScoreColor(metric.score)}`}>
                           {metric.score}
                         </span>
                       </div>
                     </div>
 
                     {/* Score Bar */}
-                    <div className="w-full bg-gray-200 rounded-full h-2 mb-3">
+                    <div className="w-full bg-gray-200 rounded-full h-2 mb-2">
                       <div
-                        className={`h-2 rounded-full transition-all duration-500 ${getScoreBarColor(metric.score)}`}
+                        className={`h-2 rounded-full ${getScoreBarColor(metric.score)}`}
                         style={{ width: `${metric.score}%` }}
                       />
                     </div>
 
                     {/* Issues */}
                     {(metric.issues ?? []).length > 0 && (
-                      <div className="mb-3">
+                      <div className="mb-2">
                         <p className="text-xs font-semibold text-red-600 mb-1">Issues:</p>
                         <ul className="space-y-1">
                           {(metric.issues ?? []).map((issue, idx) => (

@@ -161,9 +161,9 @@ export default function RiskBoard({ view, title, subtitle }: { view: RiskView; t
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 space-y-3">
+    <div className="w-full h-full px-3 py-2 space-y-2">
       <BoardHeader
-        icon={<AlertTriangle className="h-6 w-6 text-orange-600" />}
+        icon={<AlertTriangle className="h-4 w-4 text-orange-600" />}
         title={title}
         subtitle={subtitle}
         onRefresh={load}
@@ -176,7 +176,7 @@ export default function RiskBoard({ view, title, subtitle }: { view: RiskView; t
       {view === 'evaluation' && (
         <div className="bg-white border rounded-lg p-3 overflow-x-auto">
           <div className="text-sm font-medium mb-2">Risk matrix (initial risk, hazards assessed)</div>
-          <table className="text-xs">
+          <table className="of-table">
             <tbody>
               {[5, 4, 3, 2, 1].map((s) => (
                 <tr key={s}>
@@ -184,7 +184,7 @@ export default function RiskBoard({ view, title, subtitle }: { view: RiskView; t
                   {[1, 2, 3, 4, 5].map((l) => (
                     <td key={l} className={`w-20 h-10 text-center border ${cellTone(s * l)}`}>
                       <div className="font-semibold">{matrix[`${s}-${l}`] ?? ''}</div>
-                      <div className="text-[10px] text-gray-600">{s * l}</div>
+                      <div className="text-xs text-gray-600">{s * l}</div>
                     </td>
                   ))}
                 </tr>
@@ -209,26 +209,26 @@ export default function RiskBoard({ view, title, subtitle }: { view: RiskView; t
         <TableShell head={['Hazard', 'Control', 'Hierarchy', 'Owner / due', 'Status', 'Actions']} loading={loading} empty={!controls.length}>
           {controls.map(({ h, c, index }) => (
             <tr key={`${h.id}-${index}`} className="border-t align-top">
-              <td className="px-3 py-2">
+              <td>
                 <div className="font-medium">{h.title}</div>
                 <div className="text-xs text-gray-500">
                   {h.code} · <Pill value={h.riskLevel} />
                 </div>
               </td>
-              <td className="px-3 py-2 max-w-sm">
+              <td className="max-w-sm">
                 {c.control}
                 {c.note && <div className="text-xs text-gray-500">{c.note}</div>}
               </td>
-              <td className="px-3 py-2">{c.hierarchy}</td>
-              <td className="px-3 py-2">
+              <td>{c.hierarchy}</td>
+              <td>
                 {c.owner}
                 <div className={`text-xs ${!c.implemented && c.dueDate < today() ? 'text-red-600' : 'text-gray-500'}`}>due {c.dueDate}</div>
               </td>
-              <td className="px-3 py-2">
+              <td>
                 {c.implemented ? <Pill value="In place" /> : <Pill value="Pending" />}
                 {c.implementedBy && <div className="text-xs text-gray-500">by {c.implementedBy}</div>}
               </td>
-              <td className="px-3 py-2">
+              <td>
                 {!c.implemented && h.status === 'assessed' && (
                   <button className={btnGood} disabled={act.busy} onClick={() => act.run(() => SafetyRiskService.implementControl(h.id, index), 'Control marked as in place')}>
                     Mark in place
@@ -248,19 +248,19 @@ export default function RiskBoard({ view, title, subtitle }: { view: RiskView; t
             const ctrls = r.meta?.controls ?? [];
             return (
               <tr key={r.id} className="border-t align-top">
-                <td className="px-3 py-2 max-w-sm">
+                <td className="max-w-sm">
                   <div className="font-medium">{r.title}</div>
                   <div className="text-xs text-gray-500">{r.code}</div>
                 </td>
                 {view === 'register' ? (
                   <>
-                    <td className="px-3 py-2">
+                    <td>
                       <Pill value={r.riskLevel} /> <span className="text-xs text-gray-500">{r.riskScore}</span>
                     </td>
-                    <td className="px-3 py-2 text-xs">
+                    <td>
                       {ctrls.filter((c) => c.implemented).length}/{ctrls.length} in place
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       {r.meta?.residual ? (
                         <>
                           <Pill value={r.meta.residual.level} /> <span className="text-xs text-gray-500">{r.meta.residual.score}</span>
@@ -272,15 +272,15 @@ export default function RiskBoard({ view, title, subtitle }: { view: RiskView; t
                   </>
                 ) : (
                   <>
-                    <td className="px-3 py-2">
+                    <td>
                       {r.category}
                       <div className="text-xs text-gray-500">{r.location}</div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       {r.date}
                       <div className="text-xs text-gray-500">by {r.identifiedBy}</div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       {r.riskScore ? (
                         <>
                           <Pill value={r.riskLevel} /> <span className="text-xs text-gray-500">{r.riskScore}</span>
@@ -291,11 +291,11 @@ export default function RiskBoard({ view, title, subtitle }: { view: RiskView; t
                     </td>
                   </>
                 )}
-                <td className="px-3 py-2">{r.owner ?? '—'}</td>
-                <td className="px-3 py-2">
+                <td>{r.owner ?? '—'}</td>
+                <td>
                   <Pill value={r.status} />
                 </td>
-                <td className="px-3 py-2">{rowActions(r)}</td>
+                <td>{rowActions(r)}</td>
               </tr>
             );
           })}

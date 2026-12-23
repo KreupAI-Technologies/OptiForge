@@ -1,11 +1,11 @@
 "use client";
 
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ProductionOrphanService } from "@/services/production/production-orphan.service";
 import {
-  Calendar,
   Clock,
   Save,
   X,
@@ -13,29 +13,23 @@ import {
   CheckCircle,
   Users,
   Settings,
-  Package,
   Plus,
   Search,
   Filter,
   Zap,
-  Target,
   Database,
-  Box,
   RefreshCw,
   Send,
   Activity,
   Timer,
-  TrendingUp,
   AlertCircle,
   FileText,
-  BarChart3,
   Layers,
   CheckSquare,
   ArrowRight,
-  Gauge,
   Wrench,
   Play,
-} from "lucide-react";
+} from 'lucide-react';
 
 // TypeScript Interfaces
 interface WorkOrder {
@@ -443,10 +437,10 @@ const ProductionSchedulingAddPage = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-3">
       {/* Header */}
-      <div className="bg-white rounded-lg shadow-md p-3 mb-3">
+      <div className="bg-white rounded-lg p-3 mb-2">
         <div className="flex justify-between items-start mb-2">
           <div>
-            <h1 className="text-3xl font-bold text-gray-800 mb-2">
+            <h1 className="text-xl font-semibold text-gray-800 mb-2">
               Create Production Schedule
             </h1>
             <div className="flex items-center gap-3">
@@ -454,17 +448,16 @@ const ProductionSchedulingAddPage = () => {
             </div>
           </div>
           <div className="flex gap-2">
-            <button
+            <Button
+              variant="outline"
               onClick={() => router.back()}
-              className="flex items-center gap-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
             >
-              <X className="w-4 h-4" />
+              <X />
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleSaveDraft}
               disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:bg-blue-400"
             >
               {saving ? (
                 <RefreshCw className="w-4 h-4 animate-spin" />
@@ -472,22 +465,21 @@ const ProductionSchedulingAddPage = () => {
                 <Save className="w-4 h-4" />
               )}
               Save as Draft
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handlePublish}
               disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:bg-green-400"
             >
-              <Send className="w-4 h-4" />
+              <Send />
               Publish
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {formMessage && (
         <div
-          className={`mb-3 rounded-lg border px-4 py-3 text-sm ${
+          className={`mb-2 rounded-lg border px-3 py-2 text-sm ${
             formMessage.type === "success"
               ? "border-green-200 bg-green-50 text-green-700"
               : "border-red-200 bg-red-50 text-red-700"
@@ -497,20 +489,19 @@ const ProductionSchedulingAddPage = () => {
         </div>
       )}
 
-      <div className="grid grid-cols-12 gap-3">
+      <div className="grid grid-cols-12 gap-2">
         {/* Left Panel - Configuration */}
         <div className="col-span-3 space-y-3">
           {/* Planning Period */}
-          <div className="bg-white rounded-lg shadow-md p-3">
-            <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-              <Calendar className="w-4 h-4" />
+          <div className="bg-white rounded-lg p-3">
+            <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
               Planning Period
             </h3>
             <div className="space-y-3">
               <select
                 value={planningPeriod}
                 onChange={(e) => setPlanningPeriod(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="this_week">This Week</option>
                 <option value="next_week">Next Week</option>
@@ -528,7 +519,7 @@ const ProductionSchedulingAddPage = () => {
                       type="date"
                       value={customStartDate}
                       onChange={(e) => setCustomStartDate(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div>
@@ -539,7 +530,7 @@ const ProductionSchedulingAddPage = () => {
                       type="date"
                       value={customEndDate}
                       onChange={(e) => setCustomEndDate(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </>
@@ -559,8 +550,8 @@ const ProductionSchedulingAddPage = () => {
           </div>
 
           {/* Scheduling Constraints */}
-          <div className="bg-white rounded-lg shadow-md p-3">
-            <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+          <div className="bg-white rounded-lg p-3">
+            <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
               <AlertCircle className="w-4 h-4" />
               Scheduling Constraints
             </h3>
@@ -590,9 +581,8 @@ const ProductionSchedulingAddPage = () => {
           </div>
 
           {/* Scheduling Method */}
-          <div className="bg-white rounded-lg shadow-md p-3">
-            <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-              <Target className="w-4 h-4" />
+          <div className="bg-white rounded-lg p-3">
+            <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
               Scheduling Method
             </h3>
             <div className="space-y-2">
@@ -679,32 +669,31 @@ const ProductionSchedulingAddPage = () => {
           </div>
 
           {/* Auto Schedule Button */}
-          <button
+          <Button
             onClick={handleAutoSchedule}
             disabled={autoScheduling || selectedWOs.length === 0}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-lg hover:from-purple-700 hover:to-blue-700 transition-all disabled:from-gray-400 disabled:to-gray-400 shadow-lg"
+            className="w-full"
           >
             {autoScheduling ? (
               <>
-                <RefreshCw className="w-5 h-5 animate-spin" />
+                <RefreshCw className="w-4 h-4 animate-spin" />
                 <span className="font-semibold">Generating Schedule...</span>
               </>
             ) : (
               <>
-                <Zap className="w-5 h-5" />
+                <Zap className="w-4 h-4" />
                 <span className="font-semibold">Auto-Schedule</span>
               </>
             )}
-          </button>
+          </Button>
         </div>
 
         {/* Middle Panel - Work Order Selection */}
-        <div className="col-span-6 space-y-3">
+        <div className="col-span-6 space-y-2">
           {/* Work Order Selection */}
-          <div className="bg-white rounded-lg shadow-md p-3">
+          <div className="bg-white rounded-lg p-3">
             <div className="flex justify-between items-center mb-2">
               <h3 className="font-semibold text-gray-800 flex items-center gap-2">
-                <Package className="w-5 h-5" />
                 Select Work Orders
               </h3>
               <span className="text-sm text-gray-600">
@@ -715,19 +704,19 @@ const ProductionSchedulingAddPage = () => {
             {/* Filters */}
             <div className="grid grid-cols-4 gap-3 mb-2">
               <div className="relative">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
                   type="text"
                   placeholder="Search WO..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="released">Released</option>
@@ -736,7 +725,7 @@ const ProductionSchedulingAddPage = () => {
               <select
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Priority</option>
                 <option value="1">Priority 1</option>
@@ -746,7 +735,7 @@ const ProductionSchedulingAddPage = () => {
               <select
                 value={dueDateFilter}
                 onChange={(e) => setDueDateFilter(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Due Dates</option>
                 <option value="urgent">Urgent (Within 7 days)</option>
@@ -775,24 +764,24 @@ const ProductionSchedulingAddPage = () => {
             {/* Work Orders List */}
             <div className="space-y-2 max-h-96 overflow-y-auto">
               {woLoading && (
-                <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+                <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
                   Loading work orders…
                 </div>
               )}
               {woError && !woLoading && (
-                <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                   {woError}
                 </div>
               )}
               {!woLoading && !woError && filteredWOs.length === 0 && (
-                <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+                <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
                   No work orders available.
                 </div>
               )}
               {filteredWOs.map((wo) => (
                 <label
                   key={wo.id}
-                  className={`flex items-start gap-3 p-3 border rounded-lg cursor-pointer transition-all ${
+                  className={`flex items-start gap-3 p-3 border rounded-lg cursor-pointer ${
                     selectedWOs.includes(wo.id)
                       ? "border-blue-500 bg-blue-50"
                       : "border-gray-300 bg-white hover:bg-gray-50"
@@ -839,7 +828,7 @@ const ProductionSchedulingAddPage = () => {
                     <div className="text-sm text-gray-700 mb-1">
                       {wo.product} ({wo.productCode})
                     </div>
-                    <div className="grid grid-cols-4 gap-3 text-xs text-gray-600">
+                    <div className="grid grid-cols-4 gap-2 text-xs text-gray-600">
                       <div>
                         <span className="font-medium">Qty:</span> {wo.quantity}
                       </div>
@@ -863,14 +852,13 @@ const ProductionSchedulingAddPage = () => {
 
           {/* Schedule Preview */}
           {scheduleGenerated && (
-            <div className="bg-white rounded-lg shadow-md p-3">
+            <div className="bg-white rounded-lg p-3">
               <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
-                <BarChart3 className="w-5 h-5" />
                 Schedule Preview (Gantt Chart)
               </h3>
 
               {/* Gantt Chart Placeholder */}
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {schedulePreview.map((preview) => (
                   <div key={preview.workCenter}>
                     <div className="flex items-center justify-between mb-2">
@@ -911,14 +899,13 @@ const ProductionSchedulingAddPage = () => {
         </div>
 
         {/* Right Panel - Results & Analysis */}
-        <div className="col-span-3 space-y-3">
+        <div className="col-span-3 space-y-2">
           {/* Statistics */}
-          <div className="bg-white rounded-lg shadow-md p-3">
-            <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-              <TrendingUp className="w-4 h-4" />
+          <div className="bg-white rounded-lg p-3">
+            <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
               Selection Statistics
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-700">Work Orders:</span>
                 <span className="font-semibold text-gray-900">
@@ -962,12 +949,11 @@ const ProductionSchedulingAddPage = () => {
 
           {/* Resource Utilization */}
           {scheduleGenerated && (
-            <div className="bg-white rounded-lg shadow-md p-3">
-              <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-                <Gauge className="w-4 h-4" />
+            <div className="bg-white rounded-lg p-3">
+              <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
                 Resource Utilization
               </h3>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {resourceUtilization.map((resource) => (
                   <div key={resource.workCenter}>
                     <div className="flex justify-between items-center mb-1">
@@ -999,8 +985,8 @@ const ProductionSchedulingAddPage = () => {
           {/* Conflicts */}
           {scheduleGenerated && conflicts.length > 0 && (
             <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-              <div className="flex items-center gap-2 mb-3">
-                <AlertTriangle className="w-5 h-5 text-red-600" />
+              <div className="flex items-center gap-2 mb-2">
+                <AlertTriangle className="w-4 h-4 text-red-600" />
                 <h3 className="font-semibold text-red-900">
                   Conflicts Detected
                 </h3>
@@ -1017,9 +1003,8 @@ const ProductionSchedulingAddPage = () => {
 
           {/* Material Projection */}
           {scheduleGenerated && (
-            <div className="bg-white rounded-lg shadow-md p-3">
-              <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-                <Box className="w-4 h-4" />
+            <div className="bg-white rounded-lg p-3">
+              <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
                 Material Requirements
               </h3>
               <div className="space-y-2">
@@ -1070,7 +1055,7 @@ const ProductionSchedulingAddPage = () => {
           {scheduleGenerated && conflicts.length === 0 && (
             <div className="bg-green-50 border border-green-200 rounded-lg p-3">
               <div className="flex items-center gap-2 mb-2">
-                <CheckCircle className="w-5 h-5 text-green-600" />
+                <CheckCircle className="w-4 h-4 text-green-600" />
                 <h3 className="font-semibold text-green-900">
                   Schedule Optimized
                 </h3>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useMemo } from 'react';
 import {
   ChevronUp,
@@ -243,23 +244,23 @@ export function ResponsiveDataTable<T extends Record<string, any>>({
                 onClick={() => setViewMode('table')}
                 className={`p-2 rounded-md transition-colors touch-target ${
                   viewMode === 'table'
-                    ? 'bg-white text-blue-600 shadow-sm'
+                    ? 'bg-white text-blue-600'
                     : 'text-gray-500 hover:text-gray-700'
                 }`}
                 aria-label="Table view"
               >
-                <List className="w-5 h-5" />
+                <List className="w-4 h-4" />
               </button>
               <button
                 onClick={() => setViewMode('card')}
                 className={`p-2 rounded-md transition-colors touch-target ${
                   viewMode === 'card'
-                    ? 'bg-white text-blue-600 shadow-sm'
+                    ? 'bg-white text-blue-600'
                     : 'text-gray-500 hover:text-gray-700'
                 }`}
                 aria-label="Card view"
               >
-                <Grid3X3 className="w-5 h-5" />
+                <Grid3X3 className="w-4 h-4" />
               </button>
             </div>
           )}
@@ -270,10 +271,10 @@ export function ResponsiveDataTable<T extends Record<string, any>>({
       <div className={`${viewMode === 'card' ? 'hidden md:block' : 'hidden sm:block'}`}>
         <div className="overflow-x-auto rounded-lg border border-gray-200">
           <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+            <thead>
               <tr>
                 {selectable && (
-                  <th className="w-12 px-4 py-3 text-left">
+                  <th className="w-12">
                     <input
                       type="checkbox"
                       checked={allSelected}
@@ -281,7 +282,7 @@ export function ResponsiveDataTable<T extends Record<string, any>>({
                         if (input) input.indeterminate = someSelected;
                       }}
                       onChange={(e) => handleSelectAll(e.target.checked)}
-                      className="rounded border-gray-300 text-blue-600 focus:ring-blue-500 w-5 h-5"
+                      className="rounded border-gray-300 text-blue-600 w-5 h-5"
                     />
                   </th>
                 )}
@@ -295,7 +296,7 @@ export function ResponsiveDataTable<T extends Record<string, any>>({
                   return (
                     <th
                       key={columnId || column.label || (typeof column.header === 'string' ? column.header : '')}
-                      className={`px-4 py-3 text-${column.align || 'left'} text-xs font-medium text-gray-700 uppercase tracking-wider ${column.width || ''}`}
+                      className={`px-4 py-3 text-${column.align || 'left'} text-xs font-medium text-gray-700 uppercase ${column.width || ''}`}
                     >
                       {column.sortable && sorting?.enabled ? (
                         <button
@@ -323,14 +324,14 @@ export function ResponsiveDataTable<T extends Record<string, any>>({
                 })}
 
                 {cardActions && (
-                  <th className="w-16 px-4 py-3 text-right text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  <th className="w-16 text-right">
                     Actions
                   </th>
                 )}
               </tr>
             </thead>
 
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {paginatedData.map((row, rowIndex) => (
                 <tr
                   key={rowIndex}
@@ -338,7 +339,7 @@ export function ResponsiveDataTable<T extends Record<string, any>>({
                   onClick={() => onRowClick?.(row, rowIndex)}
                 >
                   {selectable && (
-                    <td className="px-4 py-3">
+                    <td>
                       <input
                         type="checkbox"
                         checked={selectedRows.has(rowIndex)}
@@ -346,7 +347,7 @@ export function ResponsiveDataTable<T extends Record<string, any>>({
                           e.stopPropagation();
                           handleSelectRow(rowIndex, e.target.checked);
                         }}
-                        className="rounded border-gray-300 text-blue-600 focus:ring-blue-500 w-5 h-5"
+                        className="rounded border-gray-300 text-blue-600 w-5 h-5"
                       />
                     </td>
                   )}
@@ -366,7 +367,7 @@ export function ResponsiveDataTable<T extends Record<string, any>>({
                   })}
 
                   {cardActions && (
-                    <td className="px-4 py-3 text-right">
+                    <td className="text-right">
                       <div className="flex items-center justify-end gap-2">
                         {cardActions.onView && (
                           <button
@@ -417,13 +418,13 @@ export function ResponsiveDataTable<T extends Record<string, any>>({
             return (
               <div
                 key={rowIndex}
-                className={`bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden ${
+                className={`bg-white rounded-lg border border-gray-200 overflow-hidden ${
                   onRowClick ? 'cursor-pointer active:bg-gray-50' : ''
                 } ${selectedRows.has(rowIndex) ? 'ring-2 ring-blue-500' : ''}`}
                 onClick={() => onRowClick?.(row, rowIndex)}
               >
                 {/* Card Header */}
-                <div className="p-4 border-b border-gray-100">
+                <div className="p-3 border-b border-gray-100">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3 flex-1 min-w-0">
                       {selectable && (
@@ -434,7 +435,7 @@ export function ResponsiveDataTable<T extends Record<string, any>>({
                             e.stopPropagation();
                             handleSelectRow(rowIndex, e.target.checked);
                           }}
-                          className="rounded border-gray-300 text-blue-600 focus:ring-blue-500 w-5 h-5 mt-1 flex-shrink-0"
+                          className="rounded border-gray-300 text-blue-600 w-5 h-5 mt-1 flex-shrink-0"
                         />
                       )}
 
@@ -449,7 +450,7 @@ export function ResponsiveDataTable<T extends Record<string, any>>({
                       )}
 
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold text-gray-900 truncate text-base">
+                        <h3 className="font-semibold text-gray-900 truncate text-sm">
                           {primaryColumn.render
                             ? primaryColumn.render(primaryValue, row, rowIndex)
                             : primaryValue}
@@ -466,23 +467,25 @@ export function ResponsiveDataTable<T extends Record<string, any>>({
 
                     <div className="flex items-center gap-2 flex-shrink-0">
                       {status && (
-                        <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${statusColors[status.color]}`}>
+                        <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${statusColors[status.color]}`}>
                           {status.label}
                         </span>
                       )}
 
                       {cardActions && (
                         <div className="relative">
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={(e) => {
                               e.stopPropagation();
                               setActiveCardMenu(activeCardMenu === rowIndex ? null : rowIndex);
                             }}
-                            className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-colors touch-target"
+                            className="touch-target"
                             aria-label="More actions"
                           >
-                            <MoreVertical className="w-5 h-5" />
-                          </button>
+                            <MoreVertical />
+                          </Button>
 
                           {activeCardMenu === rowIndex && (
                             <>
@@ -490,43 +493,47 @@ export function ResponsiveDataTable<T extends Record<string, any>>({
                                 className="fixed inset-0 z-10"
                                 onClick={(e) => { e.stopPropagation(); setActiveCardMenu(null); }}
                               />
-                              <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-20">
+                              <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-lg shadow-xl border border-gray-200 py-1 z-20">
                                 {cardActions.onView && (
-                                  <button
+                                  <Button
+                                    variant="ghost"
                                     onClick={(e) => { e.stopPropagation(); cardActions.onView?.(row); setActiveCardMenu(null); }}
-                                    className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors touch-target"
+                                    className="w-full touch-target"
                                   >
-                                    <Eye className="w-4 h-4" />
+                                    <Eye />
                                     View Details
-                                  </button>
+                                  </Button>
                                 )}
                                 {cardActions.onEdit && (
-                                  <button
+                                  <Button
+                                    variant="ghost"
                                     onClick={(e) => { e.stopPropagation(); cardActions.onEdit?.(row); setActiveCardMenu(null); }}
-                                    className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors touch-target"
+                                    className="w-full touch-target"
                                   >
-                                    <Edit className="w-4 h-4" />
+                                    <Edit />
                                     Edit
-                                  </button>
+                                  </Button>
                                 )}
                                 {cardActions.custom?.map((action, i) => (
-                                  <button
+                                  <Button
+                                    variant="ghost"
                                     key={i}
                                     onClick={(e) => { e.stopPropagation(); action.onClick(row); setActiveCardMenu(null); }}
-                                    className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors touch-target"
+                                    className="w-full touch-target"
                                   >
                                     {action.icon}
                                     {action.label}
-                                  </button>
+                                  </Button>
                                 ))}
                                 {cardActions.onDelete && (
-                                  <button
+                                  <Button
+                                    variant="ghost"
                                     onClick={(e) => { e.stopPropagation(); cardActions.onDelete?.(row); setActiveCardMenu(null); }}
-                                    className="w-full flex items-center gap-3 px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors touch-target"
+                                    className="text-red-700 w-full touch-target"
                                   >
-                                    <Trash2 className="w-4 h-4" />
+                                    <Trash2 />
                                     Delete
-                                  </button>
+                                  </Button>
                                 )}
                               </div>
                             </>
@@ -539,7 +546,7 @@ export function ResponsiveDataTable<T extends Record<string, any>>({
 
                 {/* Card Body - Additional Fields */}
                 {visibleMobileColumns.length > 0 && (
-                  <div className="px-4 py-3 space-y-2 bg-gray-50">
+                  <div className="px-3 py-2 space-y-2 bg-gray-50">
                     {visibleMobileColumns.slice(0, 4).map((column) => {
                       const value = getCellValue(row, column);
                       const header = getColumnHeader(column);
@@ -563,7 +570,7 @@ export function ResponsiveDataTable<T extends Record<string, any>>({
 
       {/* Pagination - Touch-friendly */}
       {pagination?.enabled && totalPages > 1 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 px-4 py-4 border-t border-gray-200 bg-white mt-4 rounded-lg">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 px-3 py-3 border-t border-gray-200 bg-white mt-3 rounded-lg">
           <div className="text-sm text-gray-600 text-center sm:text-left">
             Showing {((currentPage - 1) * pageSize) + 1} to {Math.min(currentPage * pageSize, sortedData.length)} of {sortedData.length}
           </div>

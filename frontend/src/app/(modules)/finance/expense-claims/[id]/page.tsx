@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -95,7 +96,7 @@ export default function ExpenseClaimDetailPage() {
     if (loading) {
         return (
             <div className="w-full p-3 flex items-center justify-center min-h-[40vh]">
-                <Loader2 className="h-6 w-6 animate-spin text-gray-400 mr-2" />
+                <Loader2 className="h-4 w-4 animate-spin text-gray-400 mr-2" />
                 <span className="text-gray-600">Loading expense claim…</span>
             </div>
         );
@@ -110,7 +111,7 @@ export default function ExpenseClaimDetailPage() {
                 </Button>
                 <Card>
                     <CardContent className="py-10 text-center">
-                        <XCircle className="h-8 w-8 text-red-500 mx-auto mb-2" />
+                        <XCircle className="h-5 w-5 text-red-500 mx-auto mb-2" />
                         <p className="font-medium">{error || 'Expense claim not found'}</p>
                         <p className="text-sm text-gray-500 mt-1">Claim ID: {claimId}</p>
                     </CardContent>
@@ -130,16 +131,16 @@ export default function ExpenseClaimDetailPage() {
     ];
 
     return (
-        <div className="w-full p-3">
+        <div className="p-3">
             {/* Header */}
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between mb-2">
                 <div>
                     <Button variant="ghost" onClick={() => router.back()} className="mb-2">
                         <ArrowLeft className="mr-2 h-4 w-4" />
                         Back
                     </Button>
                     <div className="flex items-center gap-3">
-                        <h1 className="text-3xl font-bold">Expense Claim {claim.claimNumber || claim.id}</h1>
+                        <h1 className="text-xl font-semibold">Expense Claim {claim.claimNumber || claim.id}</h1>
                         {getStatusBadge()}
                     </div>
                     <p className="text-gray-600 mt-1">
@@ -168,10 +169,10 @@ export default function ExpenseClaimDetailPage() {
             </div>
 
             {actionError && (
-                <div className="mb-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
+                <div className="mb-2 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
             )}
             {/* Claim Content */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
                 {/* Main Claim Details */}
                 <div className="lg:col-span-2">
                     <Card>
@@ -180,42 +181,42 @@ export default function ExpenseClaimDetailPage() {
                         </CardHeader>
                         <CardContent>
                             {/* Employee Info */}
-                            <div className="mb-3 pb-6 border-b">
+                            <div className="mb-2 pb-3 border-b">
                                 <h3 className="font-semibold mb-2">Employee Information:</h3>
                                 <p className="font-medium">{claim.employeeName || '—'}</p>
                                 <p className="text-sm text-gray-600">ID: {claim.employeeId || '—'}</p>
                             </div>
 
                             {/* Expense Items */}
-                            <table className="w-full mb-3">
-                                <thead className="bg-gray-50">
+                            <DataGrid className="mb-3">
+                                <thead>
                                     <tr>
-                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Date</th>
-                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Description</th>
-                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Category</th>
-                                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Amount</th>
+                                        <th>Date</th>
+                                        <th>Description</th>
+                                        <th>Category</th>
+                                        <th className="text-right">Amount</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y">
+                                <tbody>
                                     {items.map((item, idx) => (
                                         <tr key={idx}>
-                                            <td className="px-4 py-3 text-sm">{item.date}</td>
-                                            <td className="px-4 py-3 text-sm">{item.description}</td>
-                                            <td className="px-4 py-3 text-sm">
+                                            <td>{item.date}</td>
+                                            <td>{item.description}</td>
+                                            <td>
                                                 <Badge variant="outline">{item.category}</Badge>
                                             </td>
-                                            <td className="px-4 py-3 text-right text-sm font-semibold">₹{(item.amount ?? 0).toLocaleString()}</td>
+                                            <td className="text-right font-semibold">₹{(item.amount ?? 0).toLocaleString()}</td>
                                         </tr>
                                     ))}
                                 </tbody>
-                            </table>
+                            </DataGrid>
 
                             {/* Total */}
                             <div className="flex justify-end">
                                 <div className="w-64">
-                                    <div className="flex justify-between py-3 border-t-2 border-gray-300">
-                                        <span className="text-lg font-bold">Total Amount:</span>
-                                        <span className="text-lg font-bold text-green-600">₹{amount.toLocaleString()}</span>
+                                    <div className="flex justify-between py-2 border-t-2 border-gray-300">
+                                        <span className="text-base font-semibold">Total Amount:</span>
+                                        <span className="text-base font-semibold text-green-600">₹{amount.toLocaleString()}</span>
                                     </div>
                                 </div>
                             </div>
@@ -224,7 +225,7 @@ export default function ExpenseClaimDetailPage() {
                 </div>
 
                 {/* Sidebar */}
-                <div className="space-y-3">
+                <div className="space-y-2">
                     {/* Approval Status */}
                     <Card>
                         <CardHeader>
@@ -234,7 +235,7 @@ export default function ExpenseClaimDetailPage() {
                             {(status.toLowerCase() === 'approved' || status.toLowerCase() === 'paid') ? (
                                 <>
                                     <div className="flex items-center gap-2 mb-2">
-                                        <CheckCircle className="h-5 w-5 text-green-600" />
+                                        <CheckCircle className="h-4 w-4 text-green-600" />
                                         <span className="font-semibold text-green-600">{normalizedStatus}</span>
                                     </div>
                                     <div className="space-y-2 text-sm">
@@ -255,14 +256,14 @@ export default function ExpenseClaimDetailPage() {
                             ) : status.toLowerCase() === 'rejected' ? (
                                 <div className="text-sm">
                                     <div className="flex items-center gap-2 mb-2">
-                                        <XCircle className="h-5 w-5 text-red-600" />
+                                        <XCircle className="h-4 w-4 text-red-600" />
                                         <span className="font-semibold text-red-600">Rejected</span>
                                     </div>
                                     <p className="text-gray-600">{claim.rejectionReason || 'No reason provided'}</p>
                                 </div>
                             ) : (
                                 <div className="flex items-center gap-2 text-sm text-gray-600">
-                                    <Clock className="h-5 w-5 text-orange-500" />
+                                    <Clock className="h-4 w-4 text-orange-500" />
                                     <span>{normalizedStatus || 'Draft'}</span>
                                 </div>
                             )}

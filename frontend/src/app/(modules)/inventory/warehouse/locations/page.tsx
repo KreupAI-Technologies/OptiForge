@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -268,41 +270,40 @@ export default function WarehouseLocationsPage() {
         type={type}
         value={String(form?.[key] ?? '')}
         onChange={(e) => form && setForm({ ...form, [key]: e.target.value })}
-        className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+        className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
       />
     </label>
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+    <div className="p-3">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={() => router.back()}>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Warehouse Locations</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Warehouse Locations</h1>
             <p className="text-sm text-gray-500 mt-1">Bins, racks and handling areas, with capacity and putaway rules</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="outline"
             onClick={handleExport}
-            className="px-4 py-2 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 flex items-center gap-2"
           >
-            <Download className="w-4 h-4" /> Export
-          </button>
-          <button
+            <Download /> Export
+          </Button>
+          <Button
             onClick={() => setForm(emptyForm(filterWarehouse !== 'all' ? filterWarehouse : warehouses[0]?.id ?? ''))}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             <span>Add Location</span>
-          </button>
+          </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
         {[
           { label: 'Total Locations', value: filtered.length, icon: MapPin, c: 'blue' },
           { label: 'Empty', value: filtered.filter((l) => num(l.currentCapacity) <= 0).length, icon: Grid, c: 'green' },
@@ -322,31 +323,31 @@ export default function WarehouseLocationsPage() {
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading warehouse locations…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
           <div className="relative">
-            <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search code, name, zone..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <select value={filterWarehouse} onChange={(e) => setFilterWarehouse(e.target.value)} className="px-4 py-2 border border-gray-300 rounded-lg">
+          <select value={filterWarehouse} onChange={(e) => setFilterWarehouse(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="all">All Warehouses</option>
             {warehouses.map((w) => (
               <option key={w.id} value={w.id}>
@@ -354,7 +355,7 @@ export default function WarehouseLocationsPage() {
               </option>
             ))}
           </select>
-          <select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="px-4 py-2 border border-gray-300 rounded-lg">
+          <select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="all">All Types</option>
             {STOCK_LOCATION_TYPES.map((t) => (
               <option key={t} value={t}>
@@ -362,7 +363,7 @@ export default function WarehouseLocationsPage() {
               </option>
             ))}
           </select>
-          <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="px-4 py-2 border border-gray-300 rounded-lg">
+          <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="all">All Status</option>
             {['Active', 'Full', 'Blocked', 'Inactive', 'Under Maintenance'].map((s) => (
               <option key={s} value={s}>
@@ -373,90 +374,94 @@ export default function WarehouseLocationsPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden mb-2">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
                 {['Location Code', 'Warehouse', 'Zone/Aisle', 'Rack/Shelf/Bin', 'Type', 'Capacity', 'Used', 'Utilization', 'Items', 'Status', 'Actions'].map((h) => (
-                  <th key={h} className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                  <th key={h}>
                     {h}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {filtered.map((l) => {
                 const util = num(l.utilizationPercentage);
                 return (
-                  <tr key={l.id} className="hover:bg-gray-100 cursor-pointer" onClick={() => setSelected(l)}>
-                    <td className="px-4 py-3">
-                      <div className="text-sm font-mono font-bold text-gray-900">{l.locationCode}</div>
+                  <tr key={l.id} className="cursor-pointer" onClick={() => setSelected(l)}>
+                    <td>
+                      <div className="font-mono font-semibold text-gray-900">{l.locationCode}</div>
                       <div className="text-xs text-gray-500">{l.locationName}</div>
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-700">{warehouseName(l.warehouseId)}</td>
-                    <td className="px-4 py-3 text-sm">
+                    <td className="text-gray-700">{warehouseName(l.warehouseId)}</td>
+                    <td>
                       <div className="font-semibold text-gray-900">{l.zone ?? '-'}</div>
                       <div className="text-xs text-gray-500">{l.aisle ?? '-'}</div>
                     </td>
-                    <td className="px-4 py-3 text-xs text-gray-600">
+                    <td className="text-gray-600">
                       {l.rack ?? '-'} / {l.shelf ?? '-'} / {l.bin ?? '-'}
                     </td>
-                    <td className="px-4 py-3 text-xs">{l.locationType}</td>
-                    <td className="px-4 py-3 text-sm text-right font-semibold">{l.maxCapacity == null ? '-' : num(l.maxCapacity)}</td>
-                    <td className="px-4 py-3 text-sm text-right">{num(l.currentCapacity)}</td>
-                    <td className={`px-4 py-3 text-sm font-bold ${utilColor(util)}`}>{l.maxCapacity == null ? '-' : `${util}%`}</td>
-                    <td className="px-4 py-3 text-sm text-center">{itemCount(l.id)}</td>
-                    <td className="px-4 py-3">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColor[l.status] ?? 'bg-gray-100'}`}>{l.status}</span>
+                    <td>{l.locationType}</td>
+                    <td className="text-right font-semibold">{l.maxCapacity == null ? '-' : num(l.maxCapacity)}</td>
+                    <td className="text-right">{num(l.currentCapacity)}</td>
+                    <td className={`px-4 py-3 font-semibold ${utilColor(util)}`}>{l.maxCapacity == null ? '-' : `${util}%`}</td>
+                    <td className="text-center">{itemCount(l.id)}</td>
+                    <td>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${statusColor[l.status] ?? 'bg-gray-100'}`}>{l.status}</span>
                     </td>
-                    <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                    <td onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center gap-1">
-                        <button onClick={() => openEdit(l)} className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50" title="Edit">
-                          <Edit2 className="w-4 h-4 text-gray-600" />
-                        </button>
+                        <Button variant="ghost" size="icon" onClick={() => openEdit(l)} className="h-7 w-7" title="Edit">
+                          <Edit2 />
+                        </Button>
                         {l.status === 'Blocked' ? (
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => act(`${l.locationCode} unblocked`, () => stockLocationService.unblock(l.id))}
-                            className="p-2 border border-green-300 rounded-lg hover:bg-green-50"
+                            className="h-7 w-7"
                             title="Unblock"
                           >
-                            <CheckCircle className="w-4 h-4 text-green-600" />
-                          </button>
+                            <CheckCircle />
+                          </Button>
                         ) : (
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => act(`${l.locationCode} blocked`, () => stockLocationService.block(l.id))}
-                            className="p-2 border border-yellow-300 rounded-lg hover:bg-yellow-50"
+                            className="h-7 w-7"
                             title="Block (no putaway or picking)"
                           >
-                            <Ban className="w-4 h-4 text-yellow-600" />
-                          </button>
+                            <Ban />
+                          </Button>
                         )}
-                        <button onClick={() => handleDelete(l)} className="p-2 border border-red-300 rounded-lg hover:bg-red-50" title="Delete">
-                          <Trash2 className="w-4 h-4 text-red-600" />
-                        </button>
+                        <Button variant="ghost" size="icon" onClick={() => handleDelete(l)} className="h-7 w-7" title="Delete">
+                          <Trash2 />
+                        </Button>
                       </div>
                     </td>
                   </tr>
                 );
               })}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
         {!isLoading && filtered.length === 0 && (
-          <div className="text-center py-12 text-gray-500">No locations found. Add bins, a receiving area and a staging area to start putaway.</div>
+          <div className="text-center py-6 text-gray-500">No locations found. Add bins, a receiving area and a staging area to start putaway.</div>
         )}
       </div>
 
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3" onClick={() => setSelected(null)}>
-          <div className="w-full max-w-lg rounded-xl bg-white p-4" onClick={(e) => e.stopPropagation()}>
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-lg font-bold">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setSelected(null)}>
+          <div className="w-full max-w-lg rounded-lg bg-white p-3" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-2 flex items-center justify-between">
+              <h2 className="text-base font-semibold">
                 {selected.locationCode} <span className="text-sm font-normal text-gray-500">{selected.locationType}</span>
               </h2>
               <button onClick={() => setSelected(null)} aria-label="Close">
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
             <p className="mb-2 text-sm text-gray-600">
@@ -473,13 +478,13 @@ export default function WarehouseLocationsPage() {
             ) : (contents.rows ?? []).length === 0 ? (
               <p className="text-sm text-gray-500">Empty.</p>
             ) : (
-              <table className="w-full text-sm">
+              <table className="of-table">
                 <tbody>
                   {(contents.rows ?? []).map((r) => (
                     <tr key={r.id} className="border-t">
-                      <td className="py-1">{r.itemCode ?? r.itemId}</td>
-                      <td className="py-1">{r.itemName}</td>
-                      <td className="py-1 text-right">
+                      <td>{r.itemCode ?? r.itemId}</td>
+                      <td>{r.itemName}</td>
+                      <td className="text-right">
                         {num(r.quantity)} {r.uom ?? ''}
                       </td>
                     </tr>
@@ -492,12 +497,12 @@ export default function WarehouseLocationsPage() {
       )}
 
       {form && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3">
-          <form onSubmit={handleSave} className="w-full max-w-2xl rounded-xl bg-white p-4 max-h-[90vh] overflow-y-auto">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-lg font-bold">{form.id ? `Edit ${form.locationCode}` : 'Add Location'}</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <form onSubmit={handleSave} className="w-full max-w-2xl rounded-lg bg-white p-3 max-h-[90vh] overflow-y-auto">
+            <div className="mb-2 flex items-center justify-between">
+              <h2 className="text-base font-semibold">{form.id ? `Edit ${form.locationCode}` : 'Add Location'}</h2>
               <button type="button" onClick={() => setForm(null)} aria-label="Close">
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -507,7 +512,7 @@ export default function WarehouseLocationsPage() {
                   value={form.warehouseId}
                   disabled={!!form.id}
                   onChange={(e) => setForm({ ...form, warehouseId: e.target.value })}
-                  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Choose warehouse</option>
                   {warehouses.map((w) => (
@@ -522,7 +527,7 @@ export default function WarehouseLocationsPage() {
                 <select
                   value={form.locationType}
                   onChange={(e) => setForm({ ...form, locationType: e.target.value as StockLocationType })}
-                  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   {STOCK_LOCATION_TYPES.map((t) => (
                     <option key={t} value={t}>
@@ -552,13 +557,13 @@ export default function WarehouseLocationsPage() {
               {form.isFixedLocation && field('Dedicated item ID', 'fixedItemId')}
               {form.isFixedLocation && field('Dedicated item name', 'fixedItemName')}
             </div>
-            <div className="mt-4 flex justify-end gap-2">
-              <button type="button" onClick={() => setForm(null)} className="px-4 py-2 border border-gray-300 rounded-lg">
+            <div className="mt-3 flex justify-end gap-2">
+              <Button variant="outline" type="button" onClick={() => setForm(null)}>
                 Cancel
-              </button>
-              <button type="submit" disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+              </Button>
+              <Button type="submit" disabled={saving}>
                 {saving ? 'Saving…' : 'Save'}
-              </button>
+              </Button>
             </div>
           </form>
         </div>

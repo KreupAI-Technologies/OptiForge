@@ -94,16 +94,16 @@ export default function StockTransferDetailPage() {
         );
 
     return (
-        <div className="w-full p-3">
+        <div className="p-3">
             {/* Header */}
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between mb-2">
                 <div>
                     <Button variant="ghost" onClick={() => router.back()} className="mb-2">
                         <ArrowLeft className="mr-2 h-4 w-4" />
                         Back
                     </Button>
                     <div className="flex items-center gap-3">
-                        <h1 className="text-3xl font-bold">Transfer {transfer?.transferNumber ?? id}</h1>
+                        <h1 className="text-xl font-semibold">Transfer {transfer?.transferNumber ?? id}</h1>
                         <Badge className="bg-green-600">{status || 'Unknown'}</Badge>
                     </div>
                     <p className="text-gray-600 mt-1">
@@ -154,68 +154,68 @@ export default function StockTransferDetailPage() {
             </div>
 
             {error && (
-                <div className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>
+                <div className="mb-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
                 <div className="lg:col-span-2">
                     <Card>
                         <CardHeader>
                             <CardTitle>Transfer Details</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <div className="flex items-center justify-between bg-gray-50 p-3 rounded-lg mb-3">
+                            <div className="flex items-center justify-between bg-gray-50 p-3 rounded-lg mb-2">
                                 <div>
                                     <p className="text-sm text-gray-500">From Location</p>
-                                    <p className="font-semibold text-lg">{transfer?.fromWarehouseName ?? transfer?.fromWarehouseId ?? '-'}</p>
+                                    <p className="font-semibold text-base">{transfer?.fromWarehouseName ?? transfer?.fromWarehouseId ?? '-'}</p>
                                 </div>
-                                <ArrowRight className="text-gray-400 w-6 h-6" />
+                                <ArrowRight className="text-gray-400 w-4 h-4" />
                                 <div className="text-right">
                                     <p className="text-sm text-gray-500">To Location</p>
-                                    <p className="font-semibold text-lg">{transfer?.toWarehouseName ?? transfer?.toWarehouseId ?? '-'}</p>
+                                    <p className="font-semibold text-base">{transfer?.toWarehouseName ?? transfer?.toWarehouseId ?? '-'}</p>
                                 </div>
                             </div>
 
-                            <table className="w-full mb-3">
-                                <thead className="bg-gray-50">
+                            <table className="of-table mb-3">
+                                <thead>
                                     <tr>
-                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Item Code</th>
-                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Description</th>
-                                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Requested</th>
-                                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Dispatched</th>
-                                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Received</th>
-                                        {receiving && <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Damaged</th>}
-                                        {!receiving && <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Short / Damaged</th>}
-                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 pl-2">UOM</th>
+                                        <th>Item Code</th>
+                                        <th>Description</th>
+                                        <th className="text-right">Requested</th>
+                                        <th className="text-right">Dispatched</th>
+                                        <th className="text-right">Received</th>
+                                        {receiving && <th className="text-right">Damaged</th>}
+                                        {!receiving && <th className="text-right">Short / Damaged</th>}
+                                        <th className="pl-2">UOM</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y">
+                                <tbody>
                                     {lines.map((item: any) => (
                                         <tr key={item.id}>
-                                            <td className="px-4 py-3 text-sm font-medium text-blue-600">{item?.itemCode ?? '-'}</td>
-                                            <td className="px-4 py-3 text-sm">{item?.itemName ?? '-'}</td>
-                                            <td className="px-4 py-3 text-right text-sm font-bold">{Number(item?.requestedQuantity ?? 0)}</td>
-                                            <td className="px-4 py-3 text-right text-sm">{Number(item?.dispatchedQuantity ?? 0)}</td>
+                                            <td className="font-medium text-blue-600">{item?.itemCode ?? '-'}</td>
+                                            <td>{item?.itemName ?? '-'}</td>
+                                            <td className="text-right font-semibold">{Number(item?.requestedQuantity ?? 0)}</td>
+                                            <td className="text-right">{Number(item?.dispatchedQuantity ?? 0)}</td>
                                             {receiving ? (
                                                 <>
-                                                    <td className="px-4 py-3 text-right text-sm">
+                                                    <td className="text-right">
                                                         <input
                                                             type="number"
                                                             min={0}
                                                             aria-label={`Received quantity of ${item?.itemCode}`}
-                                                            className="w-24 rounded border px-2 py-1 text-right"
+                                                            className="h-8 w-24 text-right rounded border border-gray-300 px-2 text-sm"
                                                             value={receipt[item.id]?.received ?? ''}
                                                             onChange={(e) =>
                                                                 setReceipt((r) => ({ ...r, [item.id]: { ...r[item.id], received: e.target.value } }))
                                                             }
                                                         />
                                                     </td>
-                                                    <td className="px-4 py-3 text-right text-sm">
+                                                    <td className="text-right">
                                                         <input
                                                             type="number"
                                                             min={0}
                                                             aria-label={`Damaged quantity of ${item?.itemCode}`}
-                                                            className="w-24 rounded border px-2 py-1 text-right"
+                                                            className="h-8 w-24 text-right rounded border border-gray-300 px-2 text-sm"
                                                             value={receipt[item.id]?.damaged ?? ''}
                                                             onChange={(e) =>
                                                                 setReceipt((r) => ({ ...r, [item.id]: { ...r[item.id], damaged: e.target.value } }))
@@ -225,19 +225,19 @@ export default function StockTransferDetailPage() {
                                                 </>
                                             ) : (
                                                 <>
-                                                    <td className="px-4 py-3 text-right text-sm">{Number(item?.receivedQuantity ?? 0)}</td>
-                                                    <td className="px-4 py-3 text-right text-sm">
+                                                    <td className="text-right">{Number(item?.receivedQuantity ?? 0)}</td>
+                                                    <td className="text-right">
                                                         {Number(item?.shortageQuantity ?? 0)} / {Number(item?.damageQuantity ?? 0)}
                                                     </td>
                                                 </>
                                             )}
-                                            <td className="px-4 py-3 text-sm text-gray-600 pl-2">{item?.uom ?? '-'}</td>
+                                            <td className="text-gray-600 pl-2">{item?.uom ?? '-'}</td>
                                         </tr>
                                     ))}
                                 </tbody>
                             </table>
 
-                            <div className="border-t pt-4">
+                            <div className="border-t pt-3">
                                 <p className="text-sm text-gray-600"><span className="font-medium">Notes:</span> {transfer?.remarks ?? '-'}</p>
                                 {receiving && (
                                     <p className="mt-1 text-xs text-gray-500">
@@ -249,7 +249,7 @@ export default function StockTransferDetailPage() {
                     </Card>
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-2">
                     <Card>
                         <CardHeader>
                             <CardTitle>Workflow</CardTitle>
@@ -270,7 +270,7 @@ export default function StockTransferDetailPage() {
                                                     step.done ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-400'
                                                 }`}
                                             >
-                                                {i === 2 ? <Truck className="w-5 h-5" /> : <CheckCircle className="w-5 h-5" />}
+                                                {i === 2 ? <Truck className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />}
                                             </div>
                                             <div>
                                                 <p className="text-sm font-medium">{step.label}</p>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { DollarSign, TrendingUp, Target, BarChart3, Activity, PieChart } from 'lucide-react';
+import { DollarSign, TrendingUp, Target, BarChart3, Activity } from 'lucide-react';
 import crmService from '@/services/crm.service';
 
 export default function RevenueAnalyticsPage() {
@@ -69,18 +69,18 @@ export default function RevenueAnalyticsPage() {
   const maxRevenue = monthlyRevenue.length ? Math.max(...monthlyRevenue.map((m) => m.total)) : 0;
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading analytics…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
       )}
-      <div className="mb-8">
-        <div className="flex gap-2 mb-3">
+      <div className="mb-2">
+        <div className="flex gap-2 mb-2">
           {(['week', 'month', 'quarter', 'year'] as const).map((range) => (
             <button
               key={range}
@@ -97,13 +97,13 @@ export default function RevenueAnalyticsPage() {
         </div>
 
         {/* Key Metrics */}
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-600">Realized Revenue</span>
-              <DollarSign className="w-5 h-5 text-green-600" />
+              <DollarSign className="w-4 h-4 text-green-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900 mb-2">
+            <div className="text-xl font-semibold text-gray-900 mb-2">
               ${(realizedRevenue / 1000000).toFixed(2)}M
             </div>
             <div className="text-xs text-gray-500">Recognized to date</div>
@@ -112,9 +112,9 @@ export default function RevenueAnalyticsPage() {
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-600">Won Revenue</span>
-              <TrendingUp className="w-5 h-5 text-blue-600" />
+              <TrendingUp className="w-4 h-4 text-blue-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900 mb-2">
+            <div className="text-xl font-semibold text-gray-900 mb-2">
               ${(wonRevenue / 1000000).toFixed(2)}M
             </div>
             <div className="text-xs text-gray-500">{wonCount} deals won</div>
@@ -123,9 +123,9 @@ export default function RevenueAnalyticsPage() {
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-600">Pipeline Value</span>
-              <BarChart3 className="w-5 h-5 text-purple-600" />
+              <BarChart3 className="w-4 h-4 text-purple-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900 mb-2">
+            <div className="text-xl font-semibold text-gray-900 mb-2">
               ${(pipelineValue / 1000000).toFixed(2)}M
             </div>
             <div className="text-xs text-gray-500">{openCount} open deals</div>
@@ -134,9 +134,9 @@ export default function RevenueAnalyticsPage() {
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-600">Weighted Pipeline</span>
-              <Target className="w-5 h-5 text-teal-600" />
+              <Target className="w-4 h-4 text-teal-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900 mb-2">
+            <div className="text-xl font-semibold text-gray-900 mb-2">
               ${(weightedPipeline / 1000000).toFixed(2)}M
             </div>
             <div className="text-xs text-gray-500">Probability-adjusted</div>
@@ -145,9 +145,9 @@ export default function RevenueAnalyticsPage() {
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-600">Open Deals</span>
-              <Activity className="w-5 h-5 text-orange-600" />
+              <Activity className="w-4 h-4 text-orange-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900 mb-2">
+            <div className="text-xl font-semibold text-gray-900 mb-2">
               {openCount}
             </div>
             <div className="text-xs text-gray-500">In pipeline</div>
@@ -156,9 +156,9 @@ export default function RevenueAnalyticsPage() {
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-600">Avg Won Value</span>
-              <DollarSign className="w-5 h-5 text-green-600" />
+              <DollarSign className="w-4 h-4 text-green-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900 mb-2">
+            <div className="text-xl font-semibold text-gray-900 mb-2">
               ${(avgWonValue / 1000).toFixed(0)}K
             </div>
             <div className="text-xs text-gray-500">Per won deal</div>
@@ -166,10 +166,9 @@ export default function RevenueAnalyticsPage() {
         </div>
 
         {/* Revenue Breakdown Chart */}
-        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-8">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <BarChart3 className="w-5 h-5" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+          <div className="flex items-center justify-between mb-2">
+            <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
               Monthly Revenue Breakdown
             </h2>
             <div className="flex gap-2">
@@ -193,9 +192,9 @@ export default function RevenueAnalyticsPage() {
           </div>
 
           {monthlyRevenue.length === 0 ? (
-            <div className="text-sm text-gray-500 py-8 text-center">No monthly revenue data available.</div>
+            <div className="text-sm text-gray-500 py-6 text-center">No monthly revenue data available.</div>
           ) : selectedView === 'stacked' ? (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {monthlyRevenue.map((data, index) => (
                 <div key={index}>
                   <div className="flex justify-between text-sm mb-2">
@@ -204,7 +203,7 @@ export default function RevenueAnalyticsPage() {
                   </div>
                   <div className="flex w-full bg-gray-100 rounded-full h-8 overflow-hidden">
                     <div
-                      className="bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-end pr-3 text-xs text-white font-semibold"
+                      className="bg-primary-600 flex items-center justify-end pr-3 text-xs text-white font-semibold"
                       style={{ width: `${maxRevenue > 0 ? (data.total / maxRevenue) * 100 : 0}%` }}
                       title={`Revenue: $${((Number(data.total) || 0) / 1000).toFixed(0)}K`}
                     >
@@ -221,7 +220,7 @@ export default function RevenueAnalyticsPage() {
                   <span className="text-xs font-medium text-gray-600 w-8">{data.month}</span>
                   <div className="flex-1 bg-gray-100 rounded-full h-8 relative overflow-hidden">
                     <div
-                      className="bg-gradient-to-r from-green-500 to-blue-500 h-full rounded-full flex items-center justify-end pr-3"
+                      className="bg-green-600 h-full rounded-full flex items-center justify-end pr-3"
                       style={{ width: `${maxRevenue > 0 ? (data.total / maxRevenue) * 100 : 0}%` }}
                     >
                       <span className="text-xs font-semibold text-white">
@@ -236,15 +235,14 @@ export default function RevenueAnalyticsPage() {
         </div>
 
         {/* Revenue by Segment & Pipeline Summary */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
           {/* Revenue by Customer Segment */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <PieChart className="w-5 h-5" />
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Revenue by Segment
             </h2>
             {revenueBySegment.length === 0 ? (
-              <div className="text-sm text-gray-500 py-8 text-center">No segment data available.</div>
+              <div className="text-sm text-gray-500 py-6 text-center">No segment data available.</div>
             ) : (
               <div className="space-y-2">
                 {revenueBySegment.map((segment, index) => (
@@ -252,7 +250,7 @@ export default function RevenueAnalyticsPage() {
                     <div className="flex justify-between text-sm mb-2">
                       <span className="font-medium text-gray-900">{segment.segment}</span>
                       <div className="text-right">
-                        <span className="font-bold text-gray-900">${((Number(segment.revenue) || 0) / 1000).toFixed(0)}K</span>
+                        <span className="font-semibold text-gray-900">${((Number(segment.revenue) || 0) / 1000).toFixed(0)}K</span>
                         <span className="text-gray-600 ml-2">({Number(segment.percentage ?? 0).toFixed(1)}%)</span>
                       </div>
                     </div>
@@ -270,26 +268,25 @@ export default function RevenueAnalyticsPage() {
 
           {/* Pipeline Summary */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <Activity className="w-5 h-5" />
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Pipeline Summary
             </h2>
             <div className="space-y-2">
-              <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-100 flex items-center justify-between">
+              <div className="p-3 bg-white rounded-lg border border-blue-100 flex items-center justify-between">
                 <span className="text-sm font-medium text-gray-900">Pipeline Value</span>
-                <span className="font-bold text-gray-900">${(pipelineValue / 1000000).toFixed(2)}M</span>
+                <span className="font-semibold text-gray-900">${(pipelineValue / 1000000).toFixed(2)}M</span>
               </div>
-              <div className="p-4 bg-gradient-to-r from-teal-50 to-blue-50 rounded-lg border border-teal-100 flex items-center justify-between">
+              <div className="p-3 bg-white rounded-lg border border-teal-100 flex items-center justify-between">
                 <span className="text-sm font-medium text-gray-900">Weighted Pipeline</span>
-                <span className="font-bold text-gray-900">${(weightedPipeline / 1000000).toFixed(2)}M</span>
+                <span className="font-semibold text-gray-900">${(weightedPipeline / 1000000).toFixed(2)}M</span>
               </div>
-              <div className="p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg border border-green-100 flex items-center justify-between">
+              <div className="p-3 bg-white rounded-lg border border-green-100 flex items-center justify-between">
                 <span className="text-sm font-medium text-gray-900">Won Revenue</span>
-                <span className="font-bold text-gray-900">${(wonRevenue / 1000000).toFixed(2)}M</span>
+                <span className="font-semibold text-gray-900">${(wonRevenue / 1000000).toFixed(2)}M</span>
               </div>
-              <div className="p-4 bg-gray-50 rounded-lg border border-gray-200 flex items-center justify-between">
+              <div className="p-3 bg-gray-50 rounded-lg border border-gray-200 flex items-center justify-between">
                 <span className="text-sm font-medium text-gray-900">Deals (Won / Open)</span>
-                <span className="font-bold text-gray-900">{wonCount} / {openCount}</span>
+                <span className="font-semibold text-gray-900">{wonCount} / {openCount}</span>
               </div>
             </div>
           </div>

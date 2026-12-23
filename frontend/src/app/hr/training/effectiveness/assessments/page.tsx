@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import {
   FileCheck,
@@ -200,48 +202,47 @@ export default function AssessmentsPage() {
   }, []);
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <FileCheck className="h-8 w-8 text-purple-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
+            <FileCheck className="h-5 w-5 text-purple-600" />
             Assessments & Tests
           </h1>
           <p className="text-gray-500 mt-1">Evaluate learning outcomes and test results</p>
         </div>
         <div className="flex gap-3">
-          <button
+          <Button
             onClick={() => setShowCreate(true)}
-            className="inline-flex items-center px-4 py-2 bg-purple-600 border border-transparent rounded-lg text-sm font-medium text-white hover:bg-purple-700 shadow-sm transition-colors"
           >
             Create Test
-          </button>
+          </Button>
         </div>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading assessment results…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {actionError && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{actionError}</div>
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
       )}
       {actionSuccess && (
-        <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{actionSuccess}</div>
+        <div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{actionSuccess}</div>
       )}
       {attemptId && attemptRow && (
-        <div className="rounded-xl border border-purple-200 bg-white p-4 shadow-sm space-y-3">
+        <div className="rounded-lg border border-purple-200 bg-white p-3 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-gray-900">{attemptRow.title}</h2>
+            <h2 className="text-base font-semibold text-gray-900">{attemptRow.title}</h2>
             <span className="text-xs text-gray-500">Pass mark {attemptRow.passingMarks} / {attemptRow.totalMarks}</span>
           </div>
           {(attemptRow.questions ?? []).length === 0 ? (
@@ -272,7 +273,7 @@ export default function AssessmentsPage() {
                       rows={2}
                       value={answers[i] ?? ''}
                       onChange={(e) => setAnswers({ ...answers, [i]: e.target.value })}
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   )}
                 </li>
@@ -280,27 +281,26 @@ export default function AssessmentsPage() {
             </ol>
           )}
           <div className="flex justify-end gap-2">
-            <button
+            <Button
+              variant="outline"
               onClick={() => { setAttemptId(null); setAttemptRow(null); setAnswers({}); }}
-              className="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50"
             >
               Close
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleSubmitAttempt}
               disabled={(attemptRow.questions ?? []).length === 0}
-              className="px-4 py-2 rounded-lg bg-purple-600 text-sm font-medium text-white hover:bg-purple-700 disabled:opacity-50"
             >
               Submit answers
-            </button>
+            </Button>
           </div>
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-3">
+      <div className="grid grid-cols-1 gap-2">
         {/* Score Distribution Chart */}
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-3">
-          <h2 className="text-lg font-bold text-gray-900 mb-3">Passing Threshold Distribution</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Passing Threshold Distribution</h2>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={scoreDistribution} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
@@ -329,7 +329,7 @@ export default function AssessmentsPage() {
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-4 flex items-center justify-center gap-3 text-sm text-gray-500">
+          <div className="mt-3 flex items-center justify-center gap-3 text-sm text-gray-500">
             <div className="flex items-center gap-2">
               <div className="w-3 h-3 bg-red-500 rounded-full"></div>
               <span>Needs Attention</span>
@@ -343,9 +343,9 @@ export default function AssessmentsPage() {
       </div>
 
       {/* Recent Results Table */}
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
-        <div className="p-6 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <h2 className="text-lg font-bold text-gray-900">Assessments</h2>
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="p-3 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h2 className="text-base font-semibold text-gray-900">Assessments</h2>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
@@ -353,33 +353,33 @@ export default function AssessmentsPage() {
               placeholder="Search tests..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 w-full sm:w-64"
+              className="h-8 pl-8 w-full sm:w-64 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-gray-600">
-            <thead className="bg-gray-50 text-xs uppercase font-semibold text-gray-500">
+          <DataGrid search={false}>
+            <thead className="font-semibold text-gray-500">
               <tr>
-                <th className="px-3 py-2">Test Name</th>
-                <th className="px-3 py-2">Type</th>
-                <th className="px-3 py-2">Passing / Total</th>
-                <th className="px-3 py-2">Status</th>
-                <th className="px-3 py-2 text-right">Actions</th>
+                <th>Test Name</th>
+                <th>Type</th>
+                <th>Passing / Total</th>
+                <th>Status</th>
+                <th className="text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody>
               {assessments.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-3 py-8 text-center text-gray-500">No assessments yet.</td>
+                  <td colSpan={5} className="text-center text-gray-500">No assessments yet.</td>
                 </tr>
               ) : (
                 assessments.filter((r) => rowMatches(r, searchTerm)).map((row) => (
-                  <tr key={row.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-3 py-2 font-medium text-gray-900">{row.title}</td>
-                    <td className="px-3 py-2 capitalize">{row.assessmentType}</td>
-                    <td className="px-3 py-2 font-semibold">{row.passingMarks} / {row.totalMarks}</td>
-                    <td className="px-3 py-2">
+                  <tr key={row.id}>
+                    <td className="font-medium text-gray-900">{row.title}</td>
+                    <td className="capitalize">{row.assessmentType}</td>
+                    <td className="font-semibold">{row.passingMarks} / {row.totalMarks}</td>
+                    <td>
                       <span className={`inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset ${row.isActive ? 'text-green-700 bg-green-50 ring-green-600/20' :
                           'text-gray-700 bg-gray-50 ring-gray-600/20'
                         }`}>
@@ -387,7 +387,7 @@ export default function AssessmentsPage() {
                         {row.isActive ? 'Active' : 'Inactive'}
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-right">
+                    <td className="text-right">
                       <div className="flex items-center justify-end gap-3">
                         <button
                           onClick={() => handleStartAttempt(row)}
@@ -407,16 +407,16 @@ export default function AssessmentsPage() {
                 ))
               )}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
-            <h3 className="text-lg font-bold text-gray-900 mb-4">Create Test</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-lg bg-white p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Create Test</h3>
             {saveError && (
-              <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{saveError}</div>
+              <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{saveError}</div>
             )}
             <div className="space-y-3">
               <div>
@@ -425,7 +425,7 @@ export default function AssessmentsPage() {
                   type="text"
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -433,7 +433,7 @@ export default function AssessmentsPage() {
                 <select
                   value={form.assessmentType}
                   onChange={(e) => setForm({ ...form, assessmentType: e.target.value })}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="quiz">Quiz</option>
                   <option value="exam">Exam</option>
@@ -447,7 +447,7 @@ export default function AssessmentsPage() {
                     type="number"
                     value={form.passingMarks}
                     onChange={(e) => setForm({ ...form, passingMarks: Number(e.target.value) })}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -459,7 +459,7 @@ export default function AssessmentsPage() {
                       : form.totalMarks}
                     disabled={draftQuestions.some((d) => (d.question ?? '').trim())}
                     onChange={(e) => setForm({ ...form, totalMarks: Number(e.target.value) })}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500 disabled:bg-gray-50"
+                    className="h-8 w-full disabled:bg-gray-50 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -488,14 +488,14 @@ export default function AssessmentsPage() {
                           placeholder={`Question ${i + 1}`}
                           value={d.question}
                           onChange={(e) => set({ question: e.target.value })}
-                          className="flex-1 rounded-lg border border-gray-300 px-2 py-1 text-sm"
+                          className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                         />
                         <input
                           type="number"
                           aria-label="Marks"
                           value={d.marks}
                           onChange={(e) => set({ marks: Number(e.target.value) })}
-                          className="w-16 rounded-lg border border-gray-300 px-2 py-1 text-sm"
+                          className="h-8 w-16 rounded border border-gray-300 px-2 text-sm"
                         />
                         <button
                           type="button"
@@ -511,14 +511,14 @@ export default function AssessmentsPage() {
                           placeholder="Options, comma separated (optional)"
                           value={d.options}
                           onChange={(e) => set({ options: e.target.value })}
-                          className="flex-1 rounded-lg border border-gray-300 px-2 py-1 text-sm"
+                          className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                         />
                         <input
                           type="text"
                           placeholder="Correct answer (optional)"
                           value={d.correctAnswer}
                           onChange={(e) => set({ correctAnswer: e.target.value })}
-                          className="flex-1 rounded-lg border border-gray-300 px-2 py-1 text-sm"
+                          className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                         />
                       </div>
                     </div>
@@ -526,32 +526,31 @@ export default function AssessmentsPage() {
                 })}
               </div>
             </div>
-            <div className="mt-5 flex justify-end gap-2">
-              <button
+            <div className="mt-3 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setShowCreate(false)}
-                className="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleCreateTest}
                 disabled={saving || !form.title}
-                className="px-4 py-2 rounded-lg bg-purple-600 text-sm font-medium text-white hover:bg-purple-700 disabled:opacity-50"
               >
                 {saving ? 'Saving…' : 'Create Test'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       )}
 
       {selectedResult && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold text-gray-900">Assessment Details</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-md rounded-lg bg-white p-3">
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-sm font-semibold text-gray-900">Assessment Details</h3>
               <button onClick={() => setSelectedResult(null)} className="text-gray-400 hover:text-gray-600">
-                <XCircle className="h-5 w-5" />
+                <XCircle className="h-4 w-4" />
               </button>
             </div>
             <dl className="space-y-2 text-sm">

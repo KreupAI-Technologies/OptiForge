@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useMemo } from 'react';
 import { Folder, File, Download, Eye, FolderOpen, AlertCircle } from 'lucide-react';
@@ -114,26 +115,26 @@ export default function BrowseRepositoryPage() {
     : files;
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Browse Repository</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Browse Repository</h1>
         <p className="text-sm text-gray-600 mt-1">Browse and access document repository</p>
       </div>
 
       {loading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading files…
         </div>
       )}
       {loadError && !loading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-center gap-2 text-sm text-gray-600">
           {currentPath.map((path, index) => (
             <div key={index} className="flex items-center gap-2">
@@ -149,8 +150,8 @@ export default function BrowseRepositoryPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-        <h2 className="text-lg font-semibold text-gray-900 mb-2">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <h2 className="text-base font-semibold text-gray-900 mb-2">
           Folders
           {!loading && (
             <span className="ml-2 text-sm font-normal text-gray-500">
@@ -163,9 +164,9 @@ export default function BrowseRepositoryPage() {
             <div
               key={folder.id}
               onClick={() => navigateToFolder(folder.name)}
-              className="flex items-center gap-3 p-3 bg-blue-50 rounded-lg border border-blue-200 hover:border-blue-400 hover:shadow-md cursor-pointer transition-all"
+              className="flex items-center gap-3 p-3 bg-blue-50 rounded-lg border border-blue-200 hover:border-blue-400 cursor-pointer"
             >
-              <FolderOpen className="h-8 w-8 text-blue-600 flex-shrink-0" />
+              <FolderOpen className="h-5 w-5 text-blue-600 flex-shrink-0" />
               <div className="flex-1 min-w-0">
                 <h3 className="font-semibold text-gray-900 truncate capitalize">{(folder.name ?? '').replace(/_/g, ' ')}</h3>
                 <p className="text-sm text-gray-600">{folder.fileCount} {folder.fileCount === 1 ? 'file' : 'files'}</p>
@@ -175,41 +176,43 @@ export default function BrowseRepositoryPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-        <h2 className="text-lg font-semibold text-gray-900 mb-2">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <h2 className="text-base font-semibold text-gray-900 mb-2">
           Files
           {activeFolder && (
             <span className="ml-2 text-sm font-normal text-gray-500">in &quot;{activeFolder.replace(/_/g, ' ')}&quot;</span>
           )}
         </h2>
-        <div className="space-y-3">
+        <div className="space-y-2">
           {visibleFiles.map((file) => (
             <div key={file.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200 hover:border-blue-300 transition-colors">
               <div className="flex items-center gap-3 flex-1">
-                <File className="h-6 w-6 text-gray-600" />
+                <File className="h-4 w-4 text-gray-600" />
                 <div className="flex-1 min-w-0">
                   <h3 className="font-semibold text-gray-900 truncate">{file.name}</h3>
                   <p className="text-sm text-gray-600">{file.size} • {file.type} • Modified: {dateText(file.lastModified, 'en-IN')}</p>
                 </div>
               </div>
               <div className="flex gap-2 ml-4">
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => handleView(file.id, file.fileUrl)}
-                  className="p-2 text-blue-600 hover:bg-blue-100 rounded-lg"
                 >
-                  <Eye className="h-4 w-4" />
-                </button>
-                <button
+                  <Eye />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => handleDownload(file.id, file.fileUrl)}
-                  className="p-2 text-blue-600 hover:bg-blue-100 rounded-lg"
                 >
-                  <Download className="h-4 w-4" />
-                </button>
+                  <Download />
+                </Button>
               </div>
             </div>
           ))}
           {visibleFiles.length === 0 && !loading && (
-            <p className="text-sm text-gray-500 py-4 text-center">No files{activeFolder ? ` in "${activeFolder.replace(/_/g, ' ')}"` : ''}</p>
+            <p className="text-sm text-gray-500 py-3 text-center">No files{activeFolder ? ` in "${activeFolder.replace(/_/g, ' ')}"` : ''}</p>
           )}
         </div>
       </div>

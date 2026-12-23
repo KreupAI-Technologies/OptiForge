@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React from 'react';
 import { AlertCircle, CheckCircle, Info, AlertTriangle, X } from 'lucide-react';
 import { lookup } from '@/lib/lookup';
@@ -65,13 +66,15 @@ export function Alert({
       )}
       <div className="flex-1">{children}</div>
       {onClose && (
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={onClose}
-          className="flex-shrink-0 p-1 hover:bg-black/5 rounded"
+          className="flex-shrink-0"
           aria-label="Close alert"
         >
-          <X className="w-4 h-4" />
-        </button>
+          <X />
+        </Button>
       )}
     </div>
   );

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
@@ -159,7 +160,7 @@ export default function AnalyticsPage() {
       title: 'Total Revenue',
       value: m('revenue').value.toLocaleString(undefined, { maximumFractionDigits: 0 }),
       ...trend('revenue'),
-      icon: <DollarSign className="w-6 h-6" />,
+      icon: <DollarSign className="w-4 h-4" />,
       color: 'bg-green-500',
       href: '/reports/finance/revenue-analysis',
     },
@@ -168,7 +169,7 @@ export default function AnalyticsPage() {
       title: 'Total Orders',
       value: m('orders').value.toLocaleString(),
       ...trend('orders'),
-      icon: <ShoppingCart className="w-6 h-6" />,
+      icon: <ShoppingCart className="w-4 h-4" />,
       color: 'bg-blue-500',
       href: '/reports/sales/orders/status',
     },
@@ -177,7 +178,7 @@ export default function AnalyticsPage() {
       title: 'Production Output',
       value: m('production').value.toLocaleString(),
       ...trend('production'),
-      icon: <Package className="w-6 h-6" />,
+      icon: <Package className="w-4 h-4" />,
       color: 'bg-purple-500',
       href: '/reports/production/performance',
     },
@@ -186,7 +187,7 @@ export default function AnalyticsPage() {
       title: 'Active Customers',
       value: m('customers').value.toLocaleString(),
       ...trend('customers'),
-      icon: <Users className="w-6 h-6" />,
+      icon: <Users className="w-4 h-4" />,
       color: 'bg-orange-500',
       href: '/reports/crm/customers/acquisition',
     },
@@ -195,7 +196,7 @@ export default function AnalyticsPage() {
       title: 'Efficiency Rate',
       value: `${m('efficiency').value}%`,
       ...trend('efficiency'),
-      icon: <Zap className="w-6 h-6" />,
+      icon: <Zap className="w-4 h-4" />,
       color: 'bg-yellow-500',
       href: '/reports/production/performance',
     },
@@ -204,7 +205,7 @@ export default function AnalyticsPage() {
       title: 'Order Fulfillment',
       value: `${m('fulfillment').value}%`,
       ...trend('fulfillment'),
-      icon: <CheckCircle className="w-6 h-6" />,
+      icon: <CheckCircle className="w-4 h-4" />,
       color: 'bg-teal-500',
       href: '/reports/sales/orders/status',
     },
@@ -254,27 +255,26 @@ export default function AnalyticsPage() {
   }, [selectedPeriod, selectedMetric]);
 
   return (
-    <div className="w-full min-h-screen px-3 py-2">
-      <div className="w-full space-y-3">
+    <div className="p-3">
+      <div className="w-full space-y-2">
         {/* Header */}
-        <div className="bg-white rounded-lg shadow-sm p-3">
+        <div className="bg-white rounded-lg p-3">
           <div className="flex justify-between items-start mb-2">
             <div className="flex gap-2">
-              <button
+              <Button
+                variant="outline"
                 onClick={handleRefresh}
                 disabled={isLoading}
-                className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-2 disabled:opacity-50"
               >
                 <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
                 Refresh
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleExport}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
               >
-                <Download className="w-4 h-4" />
+                <Download />
                 Export
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -287,7 +287,7 @@ export default function AnalyticsPage() {
               <select
                 value={selectedPeriod}
                 onChange={(e) => setSelectedPeriod(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="7d">Last 7 Days</option>
                 <option value="30d">Last 30 Days</option>
@@ -301,7 +301,7 @@ export default function AnalyticsPage() {
               <select
                 value={selectedMetric}
                 onChange={(e) => setSelectedMetric(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Metrics</option>
                 <option value="financial">Financial</option>
@@ -314,7 +314,7 @@ export default function AnalyticsPage() {
               <select
                 value={activeChart}
                 onChange={(e) => setActiveChart(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="overview">Overview</option>
                 <option value="detailed">Detailed</option>
@@ -325,10 +325,10 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Key Metrics Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
           {metrics.map((metric) => (
             <Link key={metric.id} href={metric.href} className="block">
-              <div className="bg-white rounded-lg shadow-sm p-3 hover:shadow-md transition-shadow cursor-pointer hover:border-blue-500 border border-transparent">
+              <div className="bg-white rounded-lg p-3 cursor-pointer hover:border-blue-500 border border-transparent">
                 <div className="flex justify-between items-start mb-2">
                   <div className={`${metric.color} p-3 rounded-lg text-white`}>
                     {metric.icon}
@@ -348,16 +348,16 @@ export default function AnalyticsPage() {
                   </div>
                 </div>
                 <h3 className="text-gray-600 text-sm font-medium mb-1">{metric.title}</h3>
-                <p className="text-3xl font-bold text-gray-900">{metric.value}</p>
+                <p className="text-xl font-semibold text-gray-900">{metric.value}</p>
               </div>
             </Link>
           ))}
         </div>
 
         {/* Revenue & Orders Trend */}
-        <div className="bg-white rounded-lg shadow-sm p-3">
-          <div className="flex justify-between items-center mb-3">
-            <h2 className="text-xl font-bold text-gray-900">Revenue & Orders Trend</h2>
+        <div className="bg-white rounded-lg p-3">
+          <div className="flex justify-between items-center mb-2">
+            <h2 className="text-base font-semibold text-gray-900">Revenue & Orders Trend</h2>
             <div className="flex gap-2">
               {(['revenue', 'orders'] as const).map((k) => (
                 <button
@@ -403,10 +403,10 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Charts Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
           {/* Product Category Distribution */}
-          <div className="bg-white rounded-lg shadow-sm p-3">
-            <h2 className="text-xl font-bold text-gray-900 mb-3">Product Category Distribution</h2>
+          <div className="bg-white rounded-lg p-3">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Product Category Distribution</h2>
             <ResponsiveContainer width="100%" height={300}>
               <PieChart>
                 <Pie
@@ -429,8 +429,8 @@ export default function AnalyticsPage() {
           </div>
 
           {/* Performance Radar */}
-          <div className="bg-white rounded-lg shadow-sm p-3">
-            <h2 className="text-xl font-bold text-gray-900 mb-3">Performance Metrics</h2>
+          <div className="bg-white rounded-lg p-3">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Performance Metrics</h2>
             <ResponsiveContainer width="100%" height={300}>
               <RadarChart data={performanceData}>
                 <PolarGrid />
@@ -457,8 +457,8 @@ export default function AnalyticsPage() {
           </div>
 
           {/* Regional Sales */}
-          <div className="bg-white rounded-lg shadow-sm p-3">
-            <h2 className="text-xl font-bold text-gray-900 mb-3">Regional Sales Performance</h2>
+          <div className="bg-white rounded-lg p-3">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Regional Sales Performance</h2>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={regionalData}>
                 <CartesianGrid strokeDasharray="3 3" />
@@ -472,8 +472,8 @@ export default function AnalyticsPage() {
           </div>
 
           {/* Production Efficiency */}
-          <div className="bg-white rounded-lg shadow-sm p-3">
-            <h2 className="text-xl font-bold text-gray-900 mb-3">Production Efficiency (24h)</h2>
+          <div className="bg-white rounded-lg p-3">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Production Efficiency (24h)</h2>
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={productionMetrics}>
                 <CartesianGrid strokeDasharray="3 3" />
@@ -489,23 +489,23 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Summary Statistics */}
-        <div className="bg-white rounded-lg shadow-sm p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-3">Quick Statistics</h2>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <div className="bg-white rounded-lg p-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Quick Statistics</h2>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
             <div className="text-center">
-              <div className="text-3xl font-bold text-blue-600">98.5%</div>
+              <div className="text-xl font-semibold text-blue-600">98.5%</div>
               <div className="text-gray-600 mt-1">System Uptime</div>
             </div>
             <div className="text-center">
-              <div className="text-3xl font-bold text-green-600">2.4h</div>
+              <div className="text-xl font-semibold text-green-600">2.4h</div>
               <div className="text-gray-600 mt-1">Avg Response Time</div>
             </div>
             <div className="text-center">
-              <div className="text-3xl font-bold text-purple-600">$8.5M</div>
+              <div className="text-xl font-semibold text-purple-600">$8.5M</div>
               <div className="text-gray-600 mt-1">Annual Revenue</div>
             </div>
             <div className="text-center">
-              <div className="text-3xl font-bold text-orange-600">156</div>
+              <div className="text-xl font-semibold text-orange-600">156</div>
               <div className="text-gray-600 mt-1">Active Projects</div>
             </div>
           </div>

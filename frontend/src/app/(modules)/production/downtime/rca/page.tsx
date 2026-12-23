@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Download, Filter, AlertTriangle, CheckCircle, Clock, FileText, Users, Plus } from 'lucide-react';
@@ -430,100 +431,100 @@ export default function DowntimeRCAPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
-      {isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
-      {loadError && !isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>)}
+    <div className="p-3">
+      {isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
+      {loadError && !isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
       {/* Inline Header */}
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Root Cause Analysis (RCA)</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Root Cause Analysis (RCA)</h1>
             <p className="text-sm text-gray-500 mt-1">Investigate and prevent recurring downtime events</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="outline"
             onClick={handleExport}
-            className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             <span>Export</span>
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleCreateRCA}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             <span>New RCA</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total RCAs</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{totalRCAs}</p>
+              <p className="text-sm font-medium text-gray-600">Total RCAs</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalRCAs}</p>
             </div>
-            <div className="p-3 bg-blue-200 rounded-lg">
-              <FileText className="w-6 h-6 text-blue-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <FileText className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Open / Investigating</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{openRCAs}</p>
+              <p className="text-sm font-medium text-gray-600">Open / Investigating</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{openRCAs}</p>
             </div>
-            <div className="p-3 bg-orange-200 rounded-lg">
-              <Clock className="w-6 h-6 text-orange-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Clock className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Completed</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{completedRCAs}</p>
+              <p className="text-sm font-medium text-gray-600">Completed</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{completedRCAs}</p>
             </div>
-            <div className="p-3 bg-green-200 rounded-lg">
-              <CheckCircle className="w-6 h-6 text-green-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <CheckCircle className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Total Est. Cost</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">₹{(totalEstimatedCost / 100000).toFixed(1)}L</p>
+              <p className="text-sm font-medium text-gray-600">Total Est. Cost</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalEstimatedCost / 100000).toFixed(1)}L</p>
             </div>
-            <div className="p-3 bg-purple-200 rounded-lg">
-              <AlertTriangle className="w-6 h-6 text-purple-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <AlertTriangle className="h-4 w-4" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-2">
-          <Filter className="w-5 h-5 text-gray-400" />
+          <Filter className="w-4 h-4 text-gray-400" />
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="open">Open</option>
@@ -535,37 +536,36 @@ export default function DowntimeRCAPage() {
       </div>
 
       {/* RCA Investigations */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         {filteredInvestigations.map((rca) => (
           <div
             key={rca.id}
-            className={`bg-white rounded-xl border-2 p-3 cursor-pointer hover:shadow-lg transition-shadow ${getSeverityColor(rca.severity)}`}
+            className={`bg-white rounded-lg border-2 p-3 cursor-pointer ${getSeverityColor(rca.severity)}`}
             onClick={() => handleViewRCA(rca)}
           >
             {/* Header */}
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-xl font-bold text-gray-900">{rca.rcaNumber}</h3>
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium ${getSeverityColor(rca.severity)}`}>
+                  <h3 className="text-sm font-semibold text-gray-900">{rca.rcaNumber}</h3>
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getSeverityColor(rca.severity)}`}>
                     {rca.severity}
                   </span>
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(rca.status)}`}>
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(rca.status)}`}>
                     {rca.status}
                   </span>
                 </div>
                 <p className="text-gray-700 font-medium mb-2">{rca.equipment}</p>
                 <p className="text-sm text-gray-600">Event: {rca.downtimeEvent} | Date: {rca.incidentDate}</p>
               </div>
-              <button
+              <Button
                 onClick={(e) => {
                   e.stopPropagation();
                   setSelectedRCAId(selectedRCAId === rca.id ? null : rca.id);
                 }}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
               >
                 {selectedRCAId === rca.id ? 'Hide Details' : 'Toggle Inline Details'}
-              </button>
+              </Button>
             </div>
 
             {/* Problem Statement */}
@@ -575,7 +575,7 @@ export default function DowntimeRCAPage() {
             </div>
 
             {/* Quick Stats */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-2">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
               <div className="p-3 bg-gray-50 rounded-lg">
                 <p className="text-xs text-gray-500">Investigation Lead</p>
                 <p className="text-sm font-semibold text-gray-900">{rca.investigationLead}</p>
@@ -596,10 +596,10 @@ export default function DowntimeRCAPage() {
 
             {/* Expanded Details */}
             {selectedRCAId === rca.id && (
-              <div className="space-y-2 pt-4 border-t border-gray-200">
+              <div className="space-y-2 pt-3 border-t border-gray-200">
                 {/* Root Causes */}
                 <div>
-                  <h4 className="text-md font-bold text-gray-900 mb-3">Root Causes (5 Whys Analysis)</h4>
+                  <h4 className="text-md font-semibold text-gray-900 mb-2">Root Causes (5 Whys Analysis)</h4>
                   <div className="space-y-2">
                     {(rca.rootCauses ?? []).map((cause) => (
                       <div key={cause.id} className="p-3 bg-gray-50 rounded-lg">
@@ -614,7 +614,7 @@ export default function DowntimeRCAPage() {
                             <p className="text-sm text-gray-900">{cause.cause}</p>
                           </div>
                           <div className="text-right ml-4">
-                            <p className="text-lg font-bold text-red-600">{cause.contribution}%</p>
+                            <p className="text-base font-semibold text-red-600">{cause.contribution}%</p>
                             <p className="text-xs text-gray-500">contribution</p>
                           </div>
                         </div>
@@ -625,7 +625,7 @@ export default function DowntimeRCAPage() {
 
                 {/* Corrective Actions */}
                 <div>
-                  <h4 className="text-md font-bold text-gray-900 mb-3">Corrective Actions</h4>
+                  <h4 className="text-md font-semibold text-gray-900 mb-2">Corrective Actions</h4>
                   <div className="space-y-2">
                     {(rca.correctiveActions ?? []).map((action) => (
                       <div key={action.id} className="p-3 bg-blue-50 rounded-lg">
@@ -649,7 +649,7 @@ export default function DowntimeRCAPage() {
 
                 {/* Preventive Actions */}
                 <div>
-                  <h4 className="text-md font-bold text-gray-900 mb-3">Preventive Actions</h4>
+                  <h4 className="text-md font-semibold text-gray-900 mb-2">Preventive Actions</h4>
                   <div className="space-y-2">
                     {(rca.preventiveActions ?? []).map((action) => (
                       <div key={action.id} className="p-3 bg-green-50 rounded-lg">
@@ -673,9 +673,9 @@ export default function DowntimeRCAPage() {
 
                 {/* Verification */}
                 {rca.verifiedBy && (
-                  <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                  <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
                     <div className="flex items-center gap-2">
-                      <CheckCircle className="w-5 h-5 text-green-600" />
+                      <CheckCircle className="w-4 h-4 text-green-600" />
                       <p className="text-sm font-semibold text-green-800">
                         Verified by {rca.verifiedBy} on {rca.verificationDate}
                       </p>

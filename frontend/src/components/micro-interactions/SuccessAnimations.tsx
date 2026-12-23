@@ -675,7 +675,7 @@ export function SuccessFeedback({
       </div>
       {message && (
         <p
-          className="text-lg font-medium animate-fadeIn"
+          className="text-base font-medium animate-fadeIn"
           style={{ color, animationDelay: `${duration * 0.4}ms` }}
         >
           {message}

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Barcode, Loader2, MapPin, Package, Scan } from 'lucide-react';
@@ -66,7 +67,7 @@ export default function BarcodeScanningWorkflows() {
   return (
     <div className="space-y-3">
       <div>
-        <h2 className="text-xl font-semibold text-gray-900">Barcode Lookup</h2>
+        <h2 className="text-base font-semibold text-gray-900">Barcode Lookup</h2>
         <p className="text-sm text-gray-600">Scan or type a barcode, SKU or item code to see the item and where it is stocked.</p>
       </div>
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -76,7 +77,7 @@ export default function BarcodeScanningWorkflows() {
             <button
               key={w.key}
               onClick={() => setMode(w.key)}
-              className={`rounded-xl border-2 p-4 text-left ${mode === w.key ? 'border-blue-600 bg-blue-50' : 'border-gray-200 bg-white hover:border-gray-300'}`}
+              className={`rounded-lg border-2 p-4 text-left ${mode === w.key ? 'border-blue-600 bg-blue-50' : 'border-gray-200 bg-white hover:border-gray-300'}`}
             >
               <Icon className={`mb-1 h-6 w-6 ${mode === w.key ? 'text-blue-600' : 'text-gray-400'}`} />
               <p className="text-sm font-medium text-gray-800">{w.label}</p>
@@ -84,7 +85,7 @@ export default function BarcodeScanningWorkflows() {
           );
         })}
       </div>
-      <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
+      <div className="rounded-lg border border-gray-200 bg-white p-3">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -98,14 +99,14 @@ export default function BarcodeScanningWorkflows() {
             onChange={(e) => setCode(e.target.value)}
             placeholder="Scan or enter barcode…"
             aria-label="Barcode"
-            className="flex-1 rounded-lg border-2 border-gray-300 px-4 py-2 font-mono focus:border-blue-500 focus:outline-none"
+            className="h-8 flex-1 font-mono rounded border border-gray-300 px-2 text-sm"
           />
-          <button type="submit" disabled={busy || !code.trim()} className="rounded-lg bg-blue-600 px-4 py-2 text-white disabled:opacity-50">
+          <Button type="submit" disabled={busy || !code.trim()}>
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Look up'}
-          </button>
+          </Button>
         </form>
         <div className="mt-3 space-y-2">
-          {results.length === 0 && <p className="py-6 text-center text-sm text-gray-400">Nothing scanned yet.</p>}
+          {results.length === 0 && <p className="py-3 text-center text-sm text-gray-400">Nothing scanned yet.</p>}
           {results.map((r, i) => (
             <div key={`${r.code}-${i}`} className={`rounded-lg border p-3 ${r.item ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">

@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -60,10 +61,10 @@ export default function FleetUtilizationReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
-            <div className="flex justify-between items-center mb-3">
+        <div className="p-3">
+            <div className="flex justify-between items-center mb-2">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Fleet Utilization Report</h1>
+                    <h1 className="text-xl font-semibold mb-2">Fleet Utilization Report</h1>
                     <p className="text-gray-600">Vehicle fleet performance tracking</p>
                 </div>
                 <Button variant="outline" onClick={() => exportReport('Fleet Utilization Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
@@ -72,7 +73,7 @@ export default function FleetUtilizationReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 <ClickableKPICard
                     title="Total Vehicles"
                     value={data.totalVehicles.toString()}
@@ -100,38 +101,38 @@ export default function FleetUtilizationReport() {
             <Card>
                 <CardHeader><CardTitle>Fleet Performance</CardTitle></CardHeader>
                 <CardContent className="p-0">
-                    <table className="w-full">
-                        <thead className="bg-gray-50">
+                    <DataGrid>
+                        <thead>
                             <tr>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Vehicle</th>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Type</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Utilization</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Mileage</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Fuel Cost</th>
+                                <th>Vehicle</th>
+                                <th>Type</th>
+                                <th className="text-center">Utilization</th>
+                                <th className="text-right">Mileage</th>
+                                <th className="text-right">Fuel Cost</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y">
+                        <tbody>
                             {(data.vehicles ?? []).map((vehicle) => (
                                 <ClickableTableRow
                                     key={vehicle.id}
                                     onClick={() => router.push(`/logistics/vehicle-master`)}
                                 >
-                                    <td className="px-4 py-3 text-sm font-medium text-blue-600">{vehicle.vehicle}</td>
-                                    <td className="px-4 py-3 text-sm">{vehicle.type}</td>
-                                    <td className="px-4 py-3 text-center">
+                                    <td className="font-medium text-blue-600">{vehicle.vehicle}</td>
+                                    <td>{vehicle.type}</td>
+                                    <td className="text-center">
                                         <div className="flex items-center justify-center gap-2">
                                             <div className="w-16 bg-gray-200 rounded-full h-2">
                                                 <div className={`h-2 rounded-full ${vehicle.utilization >= 80 ? 'bg-green-600' : 'bg-orange-600'}`} style={{ width: `${vehicle.utilization}%` }} />
                                             </div>
-                                            <span className="text-sm font-semibold">{vehicle.utilization}%</span>
+                                            <span className="font-semibold">{vehicle.utilization}%</span>
                                         </div>
                                     </td>
-                                    <td className="px-4 py-3 text-sm text-right">{(vehicle.mileage ?? 0).toLocaleString()}</td>
-                                    <td className="px-4 py-3 text-sm text-right font-semibold">${vehicle.fuel}</td>
+                                    <td className="text-right">{(vehicle.mileage ?? 0).toLocaleString()}</td>
+                                    <td className="text-right font-semibold">${vehicle.fuel}</td>
                                 </ClickableTableRow>
                             ))}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </CardContent>
             </Card>
         </div>

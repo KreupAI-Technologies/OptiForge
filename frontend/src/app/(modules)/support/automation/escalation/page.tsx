@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { Plus, AlertTriangle, ArrowUp, BarChart, Edit2, Trash2, Pause, Play, Loader2, Settings } from 'lucide-react'
@@ -122,19 +123,19 @@ export default function AutoEscalation() {
   }`
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Auto-Escalation Rules</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Auto-Escalation Rules</h1>
           <p className="text-gray-600 mt-1">
             Who each escalation level goes to and, optionally, at what share of the resolution time it fires.
             Levels without a rule use the <Link href="/support/sla/settings" className="text-blue-600 hover:underline">SLA settings</Link>.
           </p>
         </div>
-        <button onClick={() => openEdit()} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
-          <Plus className="h-4 w-4" />
+        <Button onClick={() => openEdit()}>
+          <Plus />
           Create Rule
-        </button>
+        </Button>
       </div>
 
       {loadError && (
@@ -149,19 +150,19 @@ export default function AutoEscalation() {
         {stats.map(stat => {
           const Icon = stat.icon
           return (
-            <div key={stat.label} className="bg-white rounded-lg shadow-sm border p-3">
+            <div key={stat.label} className="bg-white rounded-lg border p-3">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-gray-600 text-sm">{stat.label}</span>
-                <div className={`${stat.color} p-2 rounded-lg`}><Icon className="h-4 w-4 text-white" /></div>
+                <div className="flex-shrink-0 text-gray-400"><Icon className="h-4 w-4" /></div>
               </div>
-              <div className="text-2xl font-bold text-gray-900">{isLoading ? '…' : stat.value}</div>
+              <div className="text-xl font-semibold text-gray-900">{isLoading ? '…' : stat.value}</div>
               <div className="text-xs text-gray-500 mt-1">{stat.change}</div>
             </div>
           )
         })}
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border">
+      <div className="bg-white rounded-lg border">
         <div className="border-b">
           <nav className="flex">
             <button onClick={() => setActiveTab('rules')} className={tabClass('rules')}>Escalation Rules</button>
@@ -169,12 +170,12 @@ export default function AutoEscalation() {
           </nav>
         </div>
 
-        {isLoading && <div className="p-10 flex items-center justify-center gap-2 text-gray-500"><Loader2 className="h-5 w-5 animate-spin" /> Loading…</div>}
+        {isLoading && <div className="p-3 flex items-center justify-center gap-2 text-gray-500"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</div>}
 
         {!isLoading && activeTab === 'rules' && (
-          <div className="p-6 space-y-2">
+          <div className="p-3 space-y-2">
             {rules.length === 0 && (
-              <p className="text-center text-gray-500 py-8">No escalation rules yet: escalations follow the SLA settings.</p>
+              <p className="text-center text-gray-500 py-6">No escalation rules yet: escalations follow the SLA settings.</p>
             )}
             {rules.map(rule => (
               <div key={rule.id} className="bg-gray-50 rounded-lg p-3 border border-gray-200">
@@ -182,32 +183,33 @@ export default function AutoEscalation() {
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
                       <span className={`px-3 py-1 rounded border font-medium text-sm ${getLevelColor(rule.level)}`}>Level {rule.level}</span>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${rule.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${rule.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
                         {rule.active ? 'Active' : 'Inactive'}
                       </span>
                     </div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-1">{rule.name}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900 mb-1">{rule.name}</h3>
                     {rule.description && <p className="text-sm text-gray-600">{rule.description}</p>}
                   </div>
                   <div className="flex gap-1">
-                    <button
+                    <Button
+                      variant="ghost"
                       disabled={busyId === rule.id}
                       onClick={() => act(rule, () => supportAutomation.escalationRules.update(rule.id, { active: !rule.active }), 'Could not change the rule')}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 hover:bg-gray-200 rounded-lg text-sm disabled:opacity-50"
                     >
                       {rule.active ? <Pause className="h-4 w-4 text-orange-600" /> : <Play className="h-4 w-4 text-green-600" />}
                       {rule.active ? 'Pause' : 'Activate'}
-                    </button>
-                    <button onClick={() => openEdit(rule)} className="inline-flex items-center gap-1.5 px-3 py-2 hover:bg-gray-200 rounded-lg text-sm">
-                      <Edit2 className="h-4 w-4 text-gray-600" /> Edit
-                    </button>
-                    <button
+                    </Button>
+                    <Button variant="ghost" onClick={() => openEdit(rule)}>
+                      <Edit2 /> Edit
+                    </Button>
+                    <Button
+                      variant="ghost"
                       disabled={busyId === rule.id}
                       onClick={() => window.confirm(`Delete the escalation rule "${rule.name}"?`) && act(rule, () => supportAutomation.escalationRules.remove(rule.id), 'Could not delete the rule')}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 hover:bg-gray-200 rounded-lg text-sm text-red-700 disabled:opacity-50"
+                      className="text-red-700"
                     >
-                      <Trash2 className="h-4 w-4 text-red-600" /> Delete
-                    </button>
+                      <Trash2 /> Delete
+                    </Button>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2 pt-3 border-t border-gray-300 text-sm">
@@ -230,8 +232,8 @@ export default function AutoEscalation() {
         )}
 
         {!isLoading && activeTab === 'paths' && (
-          <div className="p-6 space-y-2">
-            {escalated.length === 0 && <p className="text-center text-gray-500 py-8">No open ticket is escalated.</p>}
+          <div className="p-3 space-y-2">
+            {escalated.length === 0 && <p className="text-center text-gray-500 py-6">No open ticket is escalated.</p>}
             {escalated.map(t => (
               <div key={t.id} className="bg-gray-50 rounded-lg p-3 border border-gray-200 flex items-start justify-between">
                 <div>
@@ -258,10 +260,10 @@ export default function AutoEscalation() {
           title={form.id ? 'Edit Escalation Rule' : 'Create Escalation Rule'}
           onClose={() => setForm(null)}
           footer={<>
-            <button onClick={() => setForm(null)} className="px-4 py-2 border rounded-lg text-sm">Cancel</button>
-            <button onClick={save} disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm disabled:opacity-50 inline-flex items-center gap-2">
+            <Button variant="outline" onClick={() => setForm(null)}>Cancel</Button>
+            <Button onClick={save} disabled={saving}>
               {saving && <Loader2 className="h-4 w-4 animate-spin" />} Save Rule
-            </button>
+            </Button>
           </>}
         >
           <div className="space-y-3">

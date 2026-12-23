@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Search } from 'lucide-react';
@@ -48,7 +49,7 @@ export default function TrialBalanceReportPage() {
           <PeriodControls period={period} onPeriod={setPeriod} custom={custom} onCustom={setCustom} />
           <label className="text-sm">
             <span className="mb-1 block text-xs text-gray-500">Account type</span>
-            <select value={type} onChange={(e) => setType(e.target.value)} className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm">
+            <select value={type} onChange={(e) => setType(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
               <option value="all">All</option>
               {TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -64,7 +65,7 @@ export default function TrialBalanceReportPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Code or name"
-              className="rounded-lg border border-gray-300 py-1.5 pl-8 pr-3 text-sm"
+              className="h-8 pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </label>
           <label className="flex items-center gap-2 text-sm">
@@ -75,7 +76,7 @@ export default function TrialBalanceReportPage() {
     >
       {tb && (
         <>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
             <Figure label="Accounts" value={(tb.data ?? []).length} />
             <Figure label="Closing debits" value={formatAmount(tb.totals.closingDebit, cur)} />
             <Figure label="Closing credits" value={formatAmount(tb.totals.closingCredit, cur)} />
@@ -83,65 +84,65 @@ export default function TrialBalanceReportPage() {
               label="Balance check"
               value={
                 tb.isBalanced ? (
-                  <span className="inline-flex items-center gap-1 text-green-700"><CheckCircle2 className="h-6 w-6" /> Balanced</span>
+                  <span className="inline-flex items-center gap-1 text-green-700"><CheckCircle2 className="h-4 w-4" /> Balanced</span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-red-600"><AlertTriangle className="h-6 w-6" /> Off</span>
+                  <span className="inline-flex items-center gap-1 text-red-600"><AlertTriangle className="h-4 w-4" /> Off</span>
                 )
               }
               note={tb.isBalanced ? 'Debits = credits' : `Difference ${formatAmount(tb.difference, cur)}`}
             />
           </div>
-          <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-100 text-xs uppercase text-gray-600">
+          <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+            <DataGrid>
+              <thead className="text-gray-600">
                 <tr>
-                  <th className="px-3 py-2 text-left" rowSpan={2}>Account</th>
-                  <th className="px-3 py-1 text-center" colSpan={2}>Opening</th>
-                  <th className="px-3 py-1 text-center" colSpan={2}>This period</th>
-                  <th className="px-3 py-1 text-center" colSpan={2}>Closing</th>
+                  <th rowSpan={2}>Account</th>
+                  <th className="text-center" colSpan={2}>Opening</th>
+                  <th className="text-center" colSpan={2}>This period</th>
+                  <th className="text-center" colSpan={2}>Closing</th>
                 </tr>
                 <tr>
                   {['Debit', 'Credit', 'Debit', 'Credit', 'Debit', 'Credit'].map((h, i) => (
-                    <th key={i} className="px-3 py-1 text-right">{h}</th>
+                    <th key={i} className="text-right">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {rows.map((r: TrialBalanceRow) => (
-                  <tr key={r.accountId} className="border-t border-gray-100">
-                    <td className="px-3 py-1.5">
+                  <tr key={r.accountId} className="border-t">
+                    <td>
                       <span className="mr-2 font-mono text-xs text-gray-400">{r.accountCode}</span>
                       <Link href={`/reports/finance/trial-balance/ledger?code=${encodeURIComponent(r.accountCode)}`} className="text-blue-700 hover:underline">{r.accountName}</Link>
                       <span className="ml-2 text-xs text-gray-400">{r.accountType}</span>
                     </td>
-                    <td className="px-3 py-1.5 text-right tabular-nums">{amt(r.openingDebit, cur)}</td>
-                    <td className="px-3 py-1.5 text-right tabular-nums">{amt(r.openingCredit, cur)}</td>
-                    <td className="px-3 py-1.5 text-right tabular-nums">{amt(r.periodDebit, cur)}</td>
-                    <td className="px-3 py-1.5 text-right tabular-nums">{amt(r.periodCredit, cur)}</td>
-                    <td className="px-3 py-1.5 text-right font-medium tabular-nums">{amt(r.closingDebit, cur)}</td>
-                    <td className="px-3 py-1.5 text-right font-medium tabular-nums">{amt(r.closingCredit, cur)}</td>
+                    <td className="text-right tabular-nums">{amt(r.openingDebit, cur)}</td>
+                    <td className="text-right tabular-nums">{amt(r.openingCredit, cur)}</td>
+                    <td className="text-right tabular-nums">{amt(r.periodDebit, cur)}</td>
+                    <td className="text-right tabular-nums">{amt(r.periodCredit, cur)}</td>
+                    <td className="text-right font-medium tabular-nums">{amt(r.closingDebit, cur)}</td>
+                    <td className="text-right font-medium tabular-nums">{amt(r.closingCredit, cur)}</td>
                   </tr>
                 ))}
                 {!rows.length && (
                   <tr>
-                    <td colSpan={7} className="px-3 py-4 text-center text-gray-500">
+                    <td colSpan={7} className="text-center text-gray-500">
                       {(tb.data ?? []).length ? 'No account matches the filter.' : 'Nothing has been posted in this period.'}
                     </td>
                   </tr>
                 )}
                 {!filtered && rows.length > 0 && (
-                  <tr className="border-t-2 border-gray-300 bg-blue-50 font-bold">
-                    <td className="px-3 py-2">Total</td>
-                    <td className="px-3 py-2 text-right tabular-nums">{formatAmount(tb.totals.openingDebit, cur)}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">{formatAmount(tb.totals.openingCredit, cur)}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">{formatAmount(tb.totals.periodDebit, cur)}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">{formatAmount(tb.totals.periodCredit, cur)}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">{formatAmount(tb.totals.closingDebit, cur)}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">{formatAmount(tb.totals.closingCredit, cur)}</td>
+                  <tr className="border-t-2 bg-blue-50 font-semibold">
+                    <td>Total</td>
+                    <td className="text-right tabular-nums">{formatAmount(tb.totals.openingDebit, cur)}</td>
+                    <td className="text-right tabular-nums">{formatAmount(tb.totals.openingCredit, cur)}</td>
+                    <td className="text-right tabular-nums">{formatAmount(tb.totals.periodDebit, cur)}</td>
+                    <td className="text-right tabular-nums">{formatAmount(tb.totals.periodCredit, cur)}</td>
+                    <td className="text-right tabular-nums">{formatAmount(tb.totals.closingDebit, cur)}</td>
+                    <td className="text-right tabular-nums">{formatAmount(tb.totals.closingCredit, cur)}</td>
                   </tr>
                 )}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
           {filtered && <p className="text-xs text-gray-500">Totals are hidden while a filter is on; clear it to see them.</p>}
         </>

@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ReportDetailPage } from '@/components/reports/ReportDetailPage';
@@ -212,37 +213,37 @@ export function ReportRowsView(props: ReportRowsViewProps) {
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0 overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50">
+          <DataGrid>
+            <thead>
               <tr>
                 {(props.columns ?? []).map((c) => (
                   <th
                     key={c.key}
-                    className={`px-3 py-2 text-xs font-medium text-gray-500 uppercase tracking-wider ${numeric(c.kind) ? 'text-right' : 'text-left'}`}
+                    className={`px-3 py-2 text-xs font-medium text-gray-500 uppercase ${numeric(c.kind) ? 'text-right' : 'text-left'}`}
                   >
                     {c.label}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {isLoading && (
                 <tr>
-                  <td colSpan={span} className="px-3 py-6 text-center text-sm text-gray-500">
+                  <td colSpan={span} className="text-center text-gray-500">
                     Loading…
                   </td>
                 </tr>
               )}
               {!isLoading && loadError && (
                 <tr>
-                  <td colSpan={span} className="px-3 py-6 text-center text-sm text-red-600">
+                  <td colSpan={span} className="text-center text-red-600">
                     {loadError}
                   </td>
                 </tr>
               )}
               {!isLoading && !loadError && shown.length === 0 && (
                 <tr>
-                  <td colSpan={span} className="px-3 py-6 text-center text-sm text-gray-500">
+                  <td colSpan={span} className="text-center text-gray-500">
                     {props.emptyText ?? 'Nothing to show for this selection.'}
                   </td>
                 </tr>
@@ -259,11 +260,11 @@ export function ReportRowsView(props: ReportRowsViewProps) {
                       {(props.columns ?? []).map((c, ci) => (
                         <td
                           key={c.key}
-                          className={`px-3 py-2 whitespace-nowrap text-sm ${numeric(c.kind) ? 'text-right font-medium' : ''} ${ci === 0 && link ? 'text-blue-600 font-medium' : 'text-gray-900'}`}
+                          className={`px-3 py-2 whitespace-nowrap ${numeric(c.kind) ? 'text-right font-medium' : ''} ${ci === 0 && link ? 'text-blue-600 font-medium' : 'text-gray-900'}`}
                         >
                           {c.kind === 'status' && row[c.key] ? (
                             <span
-                              className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${badgeClass(String(row[c.key]))}`}
+                              className={`px-1.5 inline-flex text-xs leading-5 font-semibold rounded ${badgeClass(String(row[c.key]))}`}
                             >
                               {String(row[c.key])}
                             </span>
@@ -281,7 +282,7 @@ export function ReportRowsView(props: ReportRowsViewProps) {
                   );
                 })}
             </tbody>
-          </table>
+          </DataGrid>
         </CardContent>
       </Card>
     </ReportDetailPage>

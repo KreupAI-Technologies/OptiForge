@@ -1,17 +1,10 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
-import {
-    Wallet,
-    Calendar,
-    TrendingUp,
-    TrendingDown,
-    Clock,
-    Info,
-    Download,
-    RefreshCw
-} from 'lucide-react';
+import { Calendar, TrendingUp, TrendingDown, Clock, Info, Download, RefreshCw } from 'lucide-react';
 import { LeaveService } from '@/services/leave.service';
 import apiClient from '@/lib/api-client';
 import { exportToCsv } from '@/lib/export';
@@ -138,14 +131,13 @@ export default function MyBalancePage() {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 p-3">
-            <div className="w-full space-y-3">
-                {isLoading && (<div className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-4 py-3 text-sm text-blue-300">Loading…</div>)}
-                {loadError && !isLoading && (<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{loadError}</div>)}
+        <div className="p-3 bg-gray-900">
+            <div className="w-full space-y-2">
+                {isLoading && (<div className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm text-blue-300">Loading…</div>)}
+                {loadError && !isLoading && (<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{loadError}</div>)}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                     <div>
-                        <h1 className="text-3xl font-bold text-white flex items-center gap-3">
-                            <Wallet className="w-8 h-8 text-green-500" />
+                        <h1 className="text-xl font-semibold text-white flex items-center gap-3">
                             My Leave Balance
                         </h1>
                         <p className="text-gray-400 mt-1">View your leave balances and transactions</p>
@@ -154,7 +146,7 @@ export default function MyBalancePage() {
                         <select
                             value={employeeId}
                             onChange={(e) => setEmployeeId(e.target.value)}
-                            className="px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                            className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
                         >
                             {employees.length === 0 && <option value="">No balances</option>}
                             {employees.map((e) => (
@@ -164,47 +156,47 @@ export default function MyBalancePage() {
                         <select
                             value={selectedYear}
                             onChange={(e) => setSelectedYear(e.target.value)}
-                            className="px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                            className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
                         >
                             {[0, 1, 2].map((d) => new Date().getFullYear() + 1 - d).map((y) => (
                                 <option key={y} value={String(y)}>{y}</option>
                             ))}
                         </select>
-                        <button
+                        <Button
+                            variant="outline"
                             type="button"
                             disabled={!leaveBalances.length}
                             onClick={() => exportToCsv(`leave-balance-${selectedYear}.csv`, leaveBalances.map(({ employeeId: _e, ...b }) => b))}
-                            className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 disabled:opacity-50 text-white rounded-lg transition-colors"
                         >
-                            <Download className="w-4 h-4" />
+                            <Download />
                             Export
-                        </button>
+                        </Button>
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                    <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+                    <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-3">
                         <p className="text-green-400 text-sm">Total Available</p>
-                        <p className="text-3xl font-bold text-white">{totalAvailable} days</p>
+                        <p className="text-xl font-semibold text-white">{totalAvailable} days</p>
                     </div>
-                    <div className="bg-blue-500/10 border border-blue-500/30 rounded-xl p-4">
+                    <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3">
                         <p className="text-blue-400 text-sm">Total Used</p>
-                        <p className="text-3xl font-bold text-white">{totalUsed} days</p>
+                        <p className="text-xl font-semibold text-white">{totalUsed} days</p>
                     </div>
-                    <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4">
+                    <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3">
                         <p className="text-yellow-400 text-sm">Pending Approval</p>
-                        <p className="text-3xl font-bold text-white">{totalPending} days</p>
+                        <p className="text-xl font-semibold text-white">{totalPending} days</p>
                     </div>
-                    <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-4">
+                    <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-3">
                         <p className="text-purple-400 text-sm">Last Updated</p>
-                        <p className="text-xl font-bold text-white">{loadedAt ? loadedAt.toLocaleString() : '—'}</p>
+                        <p className="text-xl font-semibold text-white">{loadedAt ? loadedAt.toLocaleString() : '—'}</p>
                         <button type="button" onClick={() => setReloadKey((k) => k + 1)} className="flex items-center gap-1 text-xs text-purple-400 mt-1 hover:text-purple-300">
                             <RefreshCw className="w-3 h-3" /> Refresh
                         </button>
                     </div>
                 </div>
 
-                <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl border border-gray-700">
+                <div className="bg-gray-800/50 rounded-lg border border-gray-700">
                     <div className="flex border-b border-gray-700">
                         <button
                             onClick={() => setActiveTab('balances')}
@@ -229,24 +221,24 @@ export default function MyBalancePage() {
                     </div>
 
                     {activeTab === 'balances' && (
-                        <div className="p-4">
+                        <div className="p-3">
                             <div className="overflow-x-auto">
-                                <table className="w-full">
+                                <DataGrid emptyText={null}>
                                     <thead>
-                                        <tr className="border-b border-gray-700">
-                                            <th className="text-left p-3 text-gray-400 font-medium">Leave Type</th>
-                                            <th className="text-center p-3 text-gray-400 font-medium">Opening</th>
-                                            <th className="text-center p-3 text-gray-400 font-medium">Accrued</th>
-                                            <th className="text-center p-3 text-gray-400 font-medium">Used</th>
-                                            <th className="text-center p-3 text-gray-400 font-medium">Pending</th>
-                                            <th className="text-center p-3 text-gray-400 font-medium">Available</th>
-                                            <th className="text-center p-3 text-gray-400 font-medium">Max</th>
+                                        <tr>
+                                            <th>Leave Type</th>
+                                            <th className="text-center">Opening</th>
+                                            <th className="text-center">Accrued</th>
+                                            <th className="text-center">Used</th>
+                                            <th className="text-center">Pending</th>
+                                            <th className="text-center">Available</th>
+                                            <th className="text-center">Max</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {leaveBalances.map((balance) => (
-                                            <tr key={balance.code} className="border-b border-gray-700/50 hover:bg-gray-700/30">
-                                                <td className="p-3">
+                                            <tr key={balance.code} className="hover:bg-gray-700/30">
+                                                <td>
                                                     <div className="flex items-center gap-2">
                                                         <span className="px-2 py-1 bg-gray-700 text-gray-300 rounded text-xs font-mono">
                                                             {balance.code}
@@ -254,43 +246,43 @@ export default function MyBalancePage() {
                                                         <span className="text-white font-medium">{balance.type}</span>
                                                     </div>
                                                 </td>
-                                                <td className="p-3 text-center text-gray-300">{balance.openingBalance}</td>
-                                                <td className="p-3 text-center">
+                                                <td className="text-center text-gray-300">{balance.openingBalance}</td>
+                                                <td className="text-center">
                                                     <span className="text-green-400">+{balance.accrued}</span>
                                                 </td>
-                                                <td className="p-3 text-center">
+                                                <td className="text-center">
                                                     <span className="text-red-400">-{balance.used}</span>
                                                 </td>
-                                                <td className="p-3 text-center">
+                                                <td className="text-center">
                                                     <span className="text-yellow-400">{balance.pending}</span>
                                                 </td>
-                                                <td className="p-3 text-center">
-                                                    <span className={`text-xl font-bold ${getBalanceColor(balance.available, balance.maxAccumulation)}`}>
+                                                <td className="text-center">
+                                                    <span className={`text-xl font-semibold ${getBalanceColor(balance.available, balance.maxAccumulation)}`}>
                                                         {balance.available}
                                                     </span>
                                                 </td>
-                                                <td className="p-3 text-center text-gray-500">{balance.maxAccumulation}</td>
+                                                <td className="text-center text-gray-500">{balance.maxAccumulation}</td>
                                             </tr>
                                         ))}
                                     </tbody>
-                                </table>
+                                </DataGrid>
                             </div>
                         </div>
                     )}
 
                     {activeTab === 'transactions' && (
-                        <div className="p-4">
+                        <div className="p-3">
                             <div className="space-y-2">
                                 {transactions.map((tx) => (
                                     <div key={tx.id} className="flex items-center justify-between p-3 bg-gray-700/30 rounded-lg">
-                                        <div className="flex items-center gap-4">
+                                        <div className="flex items-center gap-3">
                                             <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
                                                 tx.credit > 0 ? 'bg-green-500/20' : 'bg-red-500/20'
                                             }`}>
                                                 {tx.credit > 0 ? (
-                                                    <TrendingUp className="w-5 h-5 text-green-400" />
+                                                    <TrendingUp className="w-4 h-4 text-green-400" />
                                                 ) : (
-                                                    <TrendingDown className="w-5 h-5 text-red-400" />
+                                                    <TrendingDown className="w-4 h-4 text-red-400" />
                                                 )}
                                             </div>
                                             <div>
@@ -325,9 +317,9 @@ export default function MyBalancePage() {
                     )}
                 </div>
 
-                <div className="bg-blue-500/10 border border-blue-500/30 rounded-xl p-4">
+                <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3">
                     <div className="flex items-start gap-3">
-                        <Info className="w-5 h-5 text-blue-400 mt-0.5" />
+                        <Info className="w-4 h-4 text-blue-400 mt-0.5" />
                         <div>
                             <p className="text-blue-400 font-medium">Leave Accrual Information</p>
                             <p className="text-sm text-gray-400 mt-1">

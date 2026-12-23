@@ -1,7 +1,20 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Search, Download, Filter, X, GitBranch, Clock, AlertTriangle, Users, CheckCircle, XCircle, AlertCircle as AlertCircleIcon } from 'lucide-react';
+import {
+  Plus,
+  Search,
+  Download,
+  Filter,
+  X,
+  Clock,
+  AlertTriangle,
+  Users,
+  CheckCircle,
+  XCircle,
+  AlertCircle as AlertCircleIcon,
+} from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Operation, getOperationStats } from '@/data/common-masters/operations';
@@ -185,7 +198,6 @@ export default function OperationMasterPage() {
     });
   }, [operations, searchTerm, filterType, filterCategory, filterRisk]);
 
-
   const getTypeColor = (type: string) => {
     const colors = {
       'cutting': 'bg-blue-100 text-blue-800',
@@ -239,7 +251,7 @@ export default function OperationMasterPage() {
       accessor: 'operationType',
       sortable: true,
       render: (value) => (
-        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${getTypeColor(value)}`}>
+        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium capitalize ${getTypeColor(value)}`}>
           {value}
         </span>
       )
@@ -301,7 +313,7 @@ export default function OperationMasterPage() {
       sortable: true,
       render: (value, row) => (
         <div className="text-sm">
-          <div className={`font-bold ${getDefectColor(value)}`}>{value}%</div>
+          <div className={`font-semibold ${getDefectColor(value)}`}>{value}%</div>
           <div className="text-xs text-gray-500">
             {row.requiresInspection ? `✓ ${row.inspectionType}` : '✗ No QC'}
           </div>
@@ -328,7 +340,7 @@ export default function OperationMasterPage() {
       sortable: true,
       render: (value, row) => (
         <div>
-          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${getRiskColor(value)}`}>
+          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium capitalize ${getRiskColor(value)}`}>
             {value === 'high' || value === 'critical' ? '⚠ ' : ''}{value}
           </span>
           {(row.safetyGear ?? []).length > 0 && (
@@ -407,18 +419,18 @@ export default function OperationMasterPage() {
   const stats = useMemo(() => getOperationStats(operations), [operations]);
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-indigo-50 to-purple-50">
+    <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
       <div className="flex-1 overflow-y-auto">
-        <div className="px-3 py-2 space-y-3">
+        <div className="px-3 py-2 space-y-2">
           {/* Toast Notification */}
           {toast && (
-            <div className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg ${toast.type === 'success' ? 'bg-green-50 text-green-800 border border-green-200' :
+            <div className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-3 py-2 rounded-lg shadow-xl ${toast.type === 'success' ? 'bg-green-50 text-green-800 border border-green-200' :
                 toast.type === 'error' ? 'bg-red-50 text-red-800 border border-red-200' :
                   'bg-blue-50 text-blue-800 border border-blue-200'
               }`}>
-              {toast.type === 'success' && <CheckCircle className="w-5 h-5" />}
-              {toast.type === 'error' && <XCircle className="w-5 h-5" />}
-              {toast.type === 'info' && <AlertCircleIcon className="w-5 h-5" />}
+              {toast.type === 'success' && <CheckCircle className="w-4 h-4" />}
+              {toast.type === 'error' && <XCircle className="w-4 h-4" />}
+              {toast.type === 'info' && <AlertCircleIcon className="w-4 h-4" />}
               <span className="font-medium">{toast.message}</span>
             </div>
           )}
@@ -426,27 +438,25 @@ export default function OperationMasterPage() {
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                <GitBranch className="w-7 h-7 text-blue-600" />
+              <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
                 Operation Master
               </h1>
               <p className="text-gray-600 mt-1">Manage production operations, routing, and process standards</p>
             </div>
             <div className="flex items-center gap-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={handleExport}
-                className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
               >
-                <Download className="w-4 h-4" />
+                <Download />
                 <span>Export</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleAddOperation}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
-                <Plus className="w-4 h-4" />
+                <Plus />
                 <span>Add Operation</span>
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -454,31 +464,31 @@ export default function OperationMasterPage() {
           <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="text-sm text-gray-600 mb-1">Total Operations</div>
-              <div className="text-2xl font-bold text-gray-900">{stats.total}</div>
+              <div className="text-xl font-semibold text-gray-900">{stats.total}</div>
             </div>
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="text-sm text-gray-600 mb-1">Manufacturing</div>
-              <div className="text-2xl font-bold text-blue-600">{stats.manufacturing}</div>
+              <div className="text-xl font-semibold text-blue-600">{stats.manufacturing}</div>
             </div>
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
                 <AlertTriangle className="w-3 h-3 text-orange-600" /> High Risk
               </div>
-              <div className="text-2xl font-bold text-orange-600">{stats.highRisk}</div>
+              <div className="text-xl font-semibold text-orange-600">{stats.highRisk}</div>
             </div>
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
                 <Clock className="w-3 h-3" /> Avg Cycle
               </div>
-              <div className="text-2xl font-bold text-purple-600">{stats.avgCycleTime}m</div>
+              <div className="text-xl font-semibold text-purple-600">{stats.avgCycleTime}m</div>
             </div>
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="text-sm text-gray-600 mb-1">Avg Defect</div>
-              <div className={`text-2xl font-bold ${getDefectColor(stats.avgDefectRate)}`}>{stats.avgDefectRate}%</div>
+              <div className={`text-xl font-semibold ${getDefectColor(stats.avgDefectRate)}`}>{stats.avgDefectRate}%</div>
             </div>
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="text-sm text-gray-600 mb-1">Utilization</div>
-              <div className="text-2xl font-bold text-green-600">{stats.avgUtilization}%</div>
+              <div className="text-xl font-semibold text-green-600">{stats.avgUtilization}%</div>
             </div>
           </div>
 
@@ -486,13 +496,13 @@ export default function OperationMasterPage() {
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center gap-2">
               <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="text"
                   placeholder="Search by operation name, code, or description..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <button
@@ -503,7 +513,7 @@ export default function OperationMasterPage() {
                 <Filter className="w-4 h-4" />
                 <span>Filters</span>
                 {activeFilterCount > 0 && (
-                  <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-blue-600 rounded-full">
+                  <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-semibold text-white bg-blue-600 rounded-full">
                     {activeFilterCount}
                   </span>
                 )}
@@ -521,7 +531,7 @@ export default function OperationMasterPage() {
 
             {/* Filter Panel */}
             {showFilters && (
-              <div className="mt-4 pt-4 border-t border-gray-200 grid grid-cols-1 md:grid-cols-3 gap-2">
+              <div className="mt-3 pt-3 border-t border-gray-200 grid grid-cols-1 md:grid-cols-3 gap-2">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Operation Type
@@ -529,7 +539,7 @@ export default function OperationMasterPage() {
                   <select
                     value={filterType}
                     onChange={(e) => setFilterType(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Types</option>
                     <option value="cutting">Cutting</option>
@@ -549,7 +559,7 @@ export default function OperationMasterPage() {
                   <select
                     value={filterCategory}
                     onChange={(e) => setFilterCategory(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Categories</option>
                     <option value="manufacturing">Manufacturing</option>
@@ -565,7 +575,7 @@ export default function OperationMasterPage() {
                   <select
                     value={filterRisk}
                     onChange={(e) => setFilterRisk(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Risk Levels</option>
                     <option value="low">Low</option>
@@ -599,7 +609,6 @@ export default function OperationMasterPage() {
           {/* Information Panel */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-              <GitBranch className="w-5 h-5" />
               Production Routing & Process Standards
             </h3>
             <ul className="text-sm text-blue-800 space-y-1 ml-7">
@@ -616,23 +625,23 @@ export default function OperationMasterPage() {
 
       {/* Add/Edit Operation Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-lg mx-4">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg w-full max-w-lg mx-3">
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-              <h2 className="text-lg font-semibold text-gray-900">
+            <div className="flex items-center justify-between px-3 py-3 border-b border-gray-200">
+              <h2 className="text-base font-semibold text-gray-900">
                 {editingId ? 'Edit Operation' : 'Add Operation'}
               </h2>
               <button
                 onClick={() => setIsModalOpen(false)}
                 className="text-gray-400 hover:text-gray-600"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Modal Body */}
-            <div className="px-6 py-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="px-3 py-3 grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Code
@@ -641,7 +650,7 @@ export default function OperationMasterPage() {
                   type="text"
                   value={form.code}
                   onChange={(e) => setForm({ ...form, code: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -652,7 +661,7 @@ export default function OperationMasterPage() {
                   type="text"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div className="md:col-span-2">
@@ -663,7 +672,7 @@ export default function OperationMasterPage() {
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div className="md:col-span-2">
@@ -673,7 +682,7 @@ export default function OperationMasterPage() {
                 <select
                   value={form.workCenterId}
                   onChange={(e) => setForm({ ...form, workCenterId: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select a work center</option>
                   {workCenters.map((w) => (
@@ -689,7 +698,7 @@ export default function OperationMasterPage() {
                   type="number"
                   value={form.setupTime}
                   onChange={(e) => setForm({ ...form, setupTime: Number(e.target.value) })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -700,26 +709,25 @@ export default function OperationMasterPage() {
                   type="number"
                   value={form.runTime}
                   onChange={(e) => setForm({ ...form, runTime: Number(e.target.value) })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
 
             {/* Modal Footer */}
-            <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200">
-              <button
+            <div className="flex items-center justify-end gap-3 px-3 py-3 border-t border-gray-200">
+              <Button
+                variant="outline"
                 onClick={() => setIsModalOpen(false)}
-                className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSaveOperation}
                 disabled={isSaving}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSaving ? 'Saving...' : 'Save'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

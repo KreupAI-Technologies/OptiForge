@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import {
   ShoppingCart, Package, Search, Filter, Star, Heart,
@@ -169,11 +171,9 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
   const [fastShip, setFastShip] = useState(false);
   const [minRating, setMinRating] = useState(0);
   const [selectedSupplier, setSelectedSupplier] = useState<string | null>(null);
-  const [page, setPage] = useState(1);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const router = useRouter();
-  const PAGE_SIZE = 12;
 
   const filteredProducts = marketplaceProducts.filter((p) => {
     if (selectedCategory !== 'all' && p.category !== selectedCategory) return false;
@@ -194,9 +194,6 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
     if (defaultSort === 'rating') return ratingOf(b.supplierId) - ratingOf(a.supplierId);
     return 0;
   });
-  const pageCount = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
-  const currentPage = Math.min(page, pageCount);
-  const pagedProducts = filteredProducts.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   const addToCart = (product: any) => {
     setCartItems((prev) => {
@@ -223,12 +220,12 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
     <div className="flex gap-3">
       {/* Filters Sidebar */}
       {showFilters && (
-        <div className="w-64 bg-white rounded-lg shadow p-3">
+        <div className="w-64 bg-white rounded-lg p-3">
           <h3 className="font-semibold mb-2">Filters</h3>
 
           {/* Categories */}
           <div className="mb-3">
-            <h4 className="text-sm font-medium mb-3">Categories</h4>
+            <h4 className="text-sm font-medium mb-2">Categories</h4>
             <div className="space-y-2">
               {categories.map((category) => (
                 <label key={category.id} className="flex items-center gap-2">
@@ -248,29 +245,29 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
 
           {/* Price */}
           <div className="mb-3">
-            <h4 className="text-sm font-medium mb-3">Maximum Unit Price</h4>
+            <h4 className="text-sm font-medium mb-2">Maximum Unit Price</h4>
             <input
               type="number"
               min={0}
               value={maxPrice}
-              onChange={(e) => { setMaxPrice(e.target.value); setPage(1); }}
+              onChange={(e) => { setMaxPrice(e.target.value);  }}
               placeholder="Any"
-              className="w-full px-3 py-2 border rounded-lg text-sm"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           {/* Lead time */}
           <div className="mb-3">
-            <h4 className="text-sm font-medium mb-3">Lead Time</h4>
+            <h4 className="text-sm font-medium mb-2">Lead Time</h4>
             <label className="flex items-center gap-2">
-              <input type="checkbox" className="rounded" checked={fastShip} onChange={(e) => { setFastShip(e.target.checked); setPage(1); }} />
+              <input type="checkbox" className="rounded" checked={fastShip} onChange={(e) => { setFastShip(e.target.checked);  }} />
               <span className="text-sm">Ships within 7 days</span>
             </label>
           </div>
 
           {/* Supplier rating */}
           <div className="mb-3">
-            <h4 className="text-sm font-medium mb-3">Minimum Supplier Rating</h4>
+            <h4 className="text-sm font-medium mb-2">Minimum Supplier Rating</h4>
             <div className="space-y-2">
               {[0, 4, 3, 2].map((rating) => (
                 <label key={rating} className="flex items-center gap-2">
@@ -279,7 +276,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                     name="rating"
                     className="rounded"
                     checked={minRating === rating}
-                    onChange={() => { setMinRating(rating); setPage(1); }}
+                    onChange={() => { setMinRating(rating);  }}
                   />
                   {rating === 0 ? (
                     <span className="text-sm">Any</span>
@@ -301,16 +298,17 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
       {/* Products Grid */}
       <div className="flex-1">
         {/* Search and View Controls */}
-        <div className="bg-white rounded-lg shadow p-3 mb-3">
+        <div className="bg-white rounded-lg p-3 mb-3">
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-2">
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => setShowFilters(!showFilters)}
-                className="p-2 hover:bg-gray-100 rounded"
                 title="Toggle Filters"
               >
-                <Filter className="h-5 w-5" />
-              </button>
+                <Filter />
+              </Button>
               <div className="flex items-center border rounded-lg px-3 py-2 w-96">
                 <Search className="h-4 w-4 text-gray-400 mr-2" />
                 <input
@@ -321,30 +319,29 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
-              <button
+              <Button
+                variant="outline"
                 onClick={handleCompareProducts}
-                className="flex items-center space-x-2 px-3 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition-colors"
                 title="Compare Products"
               >
-                <BarChart3 className="h-4 w-4" />
+                <BarChart3 />
                 <span>Compare</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handlePlaceOrder}
-                className="flex items-center space-x-2 px-3 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors"
                 title="Place Order"
               >
-                <CheckCircle className="h-4 w-4" />
+                <CheckCircle />
                 <span>Place Order</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={handleTrackDelivery}
-                className="flex items-center space-x-2 px-3 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors"
                 title="Track Delivery"
               >
-                <Truck className="h-4 w-4" />
+                <Truck />
                 <span>Track</span>
-              </button>
+              </Button>
             </div>
 
             <div className="flex items-center gap-2">
@@ -352,7 +349,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                 aria-label="Sort products"
                 value={defaultSort}
                 onChange={(e) => setDefaultSort(e.target.value)}
-                className="px-3 py-2 border rounded-lg text-sm"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="relevance">Sort by: Relevance</option>
                 <option value="price_asc">Price: Low to High</option>
@@ -366,14 +363,14 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                   className={`p-2 rounded ${viewMode === 'grid' ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-100'}`}
                   title="Grid View"
                 >
-                  <Grid className="h-5 w-5" />
+                  <Grid className="h-4 w-4" />
                 </button>
                 <button
                   onClick={() => setViewMode('list')}
                   className={`p-2 rounded ${viewMode === 'list' ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-100'}`}
                   title="List View"
                 >
-                  <List className="h-5 w-5" />
+                  <List className="h-4 w-4" />
                 </button>
               </div>
             </div>
@@ -381,30 +378,30 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
         </div>
 
         {/* Products Display */}
-        <div className={viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3' : 'space-y-2'}>
-          {pagedProducts.length === 0 && (
-            <div className="bg-white rounded-lg shadow p-6 text-sm text-gray-500 col-span-full">
+        <div className={viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2' : 'space-y-2'}>
+          {filteredProducts.length === 0 && (
+            <div className="bg-white rounded-lg p-3 text-sm text-gray-500 col-span-full">
               {marketplaceProducts.length === 0
                 ? 'No supplier catalogue items yet. Suppliers publish items through the supplier portal catalogue.'
                 : 'No catalogue items match the filters.'}
             </div>
           )}
-          {pagedProducts.map((product) => (
-            <div key={product.id} className={`bg-white rounded-lg shadow hover:shadow-lg transition-shadow ${
-              viewMode === 'list' ? 'flex gap-3 p-3' : 'p-6'
+          {filteredProducts.map((product) => (
+            <div key={product.id} className={`bg-white rounded-lg ${
+              viewMode === 'list' ? 'flex gap-3 p-3' : 'p-3'
             }`}>
               {/* Product Image */}
               <div className={viewMode === 'list' ? 'w-32 h-32' : 'w-full h-48 mb-2'}>
-                <div className="bg-gray-200 rounded-lg w-full h-full flex items-center justify-center">
-                  <Package className="h-12 w-12 text-gray-400" />
+                <div className="flex-shrink-0 text-gray-400">
+                  <Package className="h-4 w-4" />
                 </div>
               </div>
 
               <div className={viewMode === 'list' ? 'flex-1' : ''}>
                 {/* Product Info */}
-                <div className="mb-3">
+                <div className="mb-2">
                   <div className="flex justify-between items-start mb-2">
-                    <h4 className="font-semibold text-lg">{product.name}</h4>
+                    <h4 className="font-semibold text-sm">{product.name}</h4>
                     <button
                       onClick={() => toggleFavorite(product.id)}
                       className={`inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg text-sm transition-colors ${
@@ -423,7 +420,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                 </div>
 
                 {/* Supplier rating (vendor master) */}
-                <div className="flex items-center gap-2 mb-3 text-sm">
+                <div className="flex items-center gap-2 mb-2 text-sm">
                   {supplierRating.get(product.supplierId ?? '') != null ? (
                     <>
                       <Star className="h-4 w-4 text-yellow-400 fill-current" />
@@ -436,9 +433,9 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                 </div>
 
                 {/* Price and Stock */}
-                <div className="mb-3">
+                <div className="mb-2">
                   <div className="flex items-baseline gap-2">
-                    <span className="text-2xl font-bold">{money(product.price)}</span>
+                    <span className="text-xl font-semibold">{money(product.price)}</span>
                     <span className="text-sm text-gray-600">{product.unit}</span>
                   </div>
                   <div className="flex items-center gap-2 mt-2 text-sm">
@@ -460,14 +457,14 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                     <ShoppingCart className="h-4 w-4" />
                     Add to Cart
                   </button>
-                  <button
+                  <Button
+                    variant="outline"
                     onClick={() => handleViewProductDetails(product)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded hover:bg-gray-50"
                     title="View Product Details"
                   >
-                    <Eye className="h-4 w-4 text-gray-600" />
+                    <Eye />
                     <span className="text-gray-700">View</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>
@@ -475,35 +472,6 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
         </div>
 
         {/* Pagination */}
-        {pageCount > 1 && (
-          <div className="flex justify-center gap-2 mt-8">
-            <button
-              onClick={() => setPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="inline-flex items-center gap-1.5 px-3 py-2 border rounded hover:bg-gray-50 disabled:opacity-50"
-            >
-              <ChevronLeft className="h-4 w-4 text-gray-600" />
-              <span className="text-gray-700">Previous</span>
-            </button>
-            {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
-              <button
-                key={n}
-                onClick={() => setPage(n)}
-                className={`px-4 py-2 border rounded ${n === currentPage ? 'bg-blue-500 text-white' : 'hover:bg-gray-50'}`}
-              >
-                {n}
-              </button>
-            ))}
-            <button
-              onClick={() => setPage(Math.min(pageCount, currentPage + 1))}
-              disabled={currentPage === pageCount}
-              className="inline-flex items-center gap-1.5 px-3 py-2 border rounded hover:bg-gray-50 disabled:opacity-50"
-            >
-              <span className="text-gray-700">Next</span>
-              <ChevronRight className="h-4 w-4 text-gray-600" />
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );
@@ -520,14 +488,14 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
       (!supplierSearch.trim() || (s.name ?? '').toLowerCase().includes(supplierSearch.trim().toLowerCase())),
   );
   const PIE = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#9CA3AF'];
-  const noData = (text: string) => <p className="text-sm text-gray-500 py-10 text-center">{text}</p>;
+  const noData = (text: string) => <p className="text-sm text-gray-500 py-6 text-center">{text}</p>;
 
   const renderSuppliers = () => (
     <div className="space-y-3">
-      {insightsError && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{insightsError}</div>}
-      <div className="bg-white rounded-lg shadow p-3">
+      {insightsError && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{insightsError}</div>}
+      <div className="bg-white rounded-lg p-3">
         <div className="flex justify-between items-center mb-3 gap-2 flex-wrap">
-          <h3 className="text-lg font-semibold">Supplier Directory</h3>
+          <h3 className="text-sm font-semibold">Supplier Directory</h3>
           <div className="flex gap-2">
             <div className="flex items-center border rounded-lg px-3 py-2">
               <Search className="h-4 w-4 text-gray-400 mr-2" />
@@ -539,7 +507,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                 className="outline-none"
               />
             </div>
-            <select value={supplierCategory} onChange={(e) => setSupplierCategory(e.target.value)} className="px-3 py-2 border rounded-lg">
+            <select value={supplierCategory} onChange={(e) => setSupplierCategory(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Categories</option>
               {supplierCategories.map((c) => (
                 <option key={c}>{c}</option>
@@ -551,16 +519,16 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
         {visibleSuppliers.length === 0 ? (
           noData(supplierStores.length ? 'No supplier matches the filters.' : 'No supplier has active catalogue items yet.')
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
             {visibleSuppliers.map((store: MarketplaceSupplier) => (
               <div key={store.id} className="border rounded-lg p-3">
                 <div className="flex justify-between items-start mb-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
-                      <Store className="h-6 w-6 text-gray-400" />
+                    <div className="flex-shrink-0 text-gray-400">
+                      <Store className="h-4 w-4" />
                     </div>
                     <div>
-                      <h4 className="font-semibold text-lg">{store.name}</h4>
+                      <h4 className="font-semibold text-sm">{store.name}</h4>
                       <p className="text-sm text-gray-600">
                         {store.memberSince ? `Vendor since ${store.memberSince}` : store.inVendorMaster ? 'Vendor' : 'Not in the vendor master'}
                       </p>
@@ -601,7 +569,6 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                   <button
                     onClick={() => {
                       setSelectedSupplier(store.id);
-                      setPage(1);
                       setActiveTab('marketplace');
                     }}
                     className="flex-1 bg-blue-500 text-white py-2 rounded hover:bg-blue-600"
@@ -621,8 +588,8 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <div className="bg-white rounded-lg shadow p-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
+        <div className="bg-white rounded-lg p-3">
           <h4 className="font-semibold mb-2">Suppliers by Category</h4>
           {!insights?.suppliersByCategory.length ? noData('No catalogue items yet.') : (
             <ResponsiveContainer width="100%" height={250}>
@@ -637,7 +604,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
           )}
         </div>
 
-        <div className="bg-white rounded-lg shadow p-3">
+        <div className="bg-white rounded-lg p-3">
           <h4 className="font-semibold mb-2">Supplier Rating (vendor master)</h4>
           {!insights?.ratingDistribution.length ? noData('No suppliers yet.') : (
             <ResponsiveContainer width="100%" height={250}>
@@ -653,7 +620,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
           )}
         </div>
 
-        <div className="bg-white rounded-lg shadow p-3">
+        <div className="bg-white rounded-lg p-3">
           <h4 className="font-semibold mb-2">Supplier Performance</h4>
           {!insights?.supplierPerformance.evaluatedSuppliers ? noData('No catalogue supplier has a vendor evaluation yet.') : (
             <>
@@ -676,79 +643,80 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
   const renderOrders = () => {
     const o = insights?.orderSummary;
     return (
-      <div className="space-y-3">
+      <div className="space-y-2">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           {[
-            { icon: <ShoppingBag className="h-8 w-8 text-blue-500" />, tag: 'This Month', value: o ? String(o.ordersThisMonth) : '—', label: 'Cart orders' },
-            { icon: <Clock className="h-8 w-8 text-amber-500" />, tag: 'Open', value: o ? String(o.awaitingApproval) : '—', label: 'Awaiting approval' },
-            { icon: <DollarSign className="h-8 w-8 text-purple-500" />, tag: 'This Month', value: o ? money(o.valueThisMonth) : '—', label: 'Order value' },
-            { icon: <Truck className="h-8 w-8 text-green-500" />, tag: 'All time', value: o ? `${o.convertedToPo} / ${o.totalOrders}` : '—', label: 'Turned into POs' },
+            { icon: <ShoppingBag className="h-5 w-5 text-blue-500" />, tag: 'This Month', value: o ? String(o.ordersThisMonth) : '—', label: 'Cart orders' },
+            { icon: <Clock className="h-5 w-5 text-amber-500" />, tag: 'Open', value: o ? String(o.awaitingApproval) : '—', label: 'Awaiting approval' },
+            { icon: <DollarSign className="h-5 w-5 text-purple-500" />, tag: 'This Month', value: o ? money(o.valueThisMonth) : '—', label: 'Order value' },
+            { icon: <Truck className="h-5 w-5 text-green-500" />, tag: 'All time', value: o ? `${o.convertedToPo} / ${o.totalOrders}` : '—', label: 'Turned into POs' },
           ].map((c) => (
-            <div key={c.label} className="bg-white rounded-lg shadow p-3">
+            <div key={c.label} className="bg-white rounded-lg p-3">
               <div className="flex items-center justify-between mb-2">
                 {c.icon}
                 <span className="text-sm text-gray-500">{c.tag}</span>
               </div>
-              <p className="text-2xl font-bold">{c.value}</p>
+              <p className="text-xl font-semibold">{c.value}</p>
               <p className="text-sm text-gray-600">{c.label}</p>
             </div>
           ))}
         </div>
 
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex justify-between items-center mb-3">
-            <h3 className="text-lg font-semibold">Recent Cart Orders</h3>
+        <div className="bg-white rounded-lg p-3">
+          <div className="flex justify-between items-center mb-2">
+            <h3 className="text-sm font-semibold">Recent Cart Orders</h3>
             <button onClick={() => router.push('/procurement/purchase-requisition')} className="text-blue-600 hover:text-blue-800">
               All requisitions
             </button>
           </div>
           {!insights?.recentOrders.length ? noData('No order has been placed from the marketplace cart yet.') : (
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <DataGrid search={false} emptyText={null}>
                 <thead>
-                  <tr className="border-b">
+                  <tr>
                     {['Requisition', 'Date', 'Supplier', 'Lines', 'Total', 'Status', 'Purchase Orders', ''].map((h) => (
-                      <th key={h} className="text-left py-2">{h}</th>
+                      <th key={h}>{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {(insights.recentOrders ?? []).map((order) => (
-                    <tr key={order.prId} className="border-b hover:bg-gray-50">
-                      <td className="py-2">{order.id}</td>
-                      <td className="py-2">{order.date}</td>
-                      <td className="py-2">{order.supplier}</td>
-                      <td className="py-2">{order.items}</td>
-                      <td className="py-2">{money(order.total)}</td>
-                      <td className="py-2">
-                        <span className="px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-800">{order.status}</span>
+                    <tr key={order.prId}>
+                      <td>{order.id}</td>
+                      <td>{order.date}</td>
+                      <td>{order.supplier}</td>
+                      <td>{order.items}</td>
+                      <td>{money(order.total)}</td>
+                      <td>
+                        <span className="px-1.5 py-0.5 rounded text-xs bg-gray-100 text-gray-800">{order.status}</span>
                       </td>
-                      <td className="py-2 text-sm">
+                      <td>
                         {(order.purchaseOrders ?? []).length === 0 ? '—' : (order.purchaseOrders ?? []).map((p) => (
                           <button key={p.poId} onClick={() => router.push(`/procurement/purchase-orders/view/${p.poId}`)} className="text-blue-600 hover:underline mr-2">
                             {p.poNumber}
                           </button>
                         ))}
                       </td>
-                      <td className="py-2">
-                        <button
+                      <td>
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => router.push(`/procurement/requisitions/view/${order.prId}`)}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                         >
-                          <Eye className="h-4 w-4 text-gray-600" />
+                          <Eye />
                           <span className="text-gray-700">View</span>
-                        </button>
+                        </Button>
                       </td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           )}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <div className="bg-white rounded-lg shadow p-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+          <div className="bg-white rounded-lg p-3">
             <h4 className="font-semibold mb-2">Cart Orders by Month</h4>
             <ResponsiveContainer width="100%" height={250}>
               <AreaChart data={insights?.orderTrend ?? []}>
@@ -764,7 +732,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
             </ResponsiveContainer>
           </div>
 
-          <div className="bg-white rounded-lg shadow p-3">
+          <div className="bg-white rounded-lg p-3">
             <h4 className="font-semibold mb-2">Order Value by Category</h4>
             {!insights?.categoryDistribution.length ? noData('No cart orders yet.') : (
               <>
@@ -795,14 +763,14 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
   };
 
   const renderAnalytics = () => (
-    <div className="space-y-3">
-      <div className="bg-white rounded-lg shadow p-3">
-        <h3 className="text-lg font-semibold mb-2">Most Ordered Items (last 90 days)</h3>
+    <div className="space-y-2">
+      <div className="bg-white rounded-lg p-3">
+        <h3 className="text-sm font-semibold mb-2">Most Ordered Items (last 90 days)</h3>
         {!insights?.trendingProducts.length ? noData('Nothing ordered from the cart in the last 90 days.') : (
           <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
             {(insights.trendingProducts ?? []).map((p) => (
               <div key={p.id} className="text-center border rounded-lg p-3">
-                <Package className="h-8 w-8 text-gray-400 mx-auto mb-2" />
+                <Package className="h-5 w-5 text-gray-400 mx-auto mb-2" />
                 <p className="font-medium text-sm">{p.name}</p>
                 <p className="text-xs text-gray-600">{p.supplier}</p>
                 <p className="text-xs text-gray-600">{p.quantity} units · {p.orders} orders</p>
@@ -815,66 +783,66 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
         )}
       </div>
 
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <h4 className="font-semibold mb-2">Catalogue Price vs Last Price Paid</h4>
         {!insights?.priceCheck.length ? noData('No catalogue SKU has been bought on a purchase order yet.') : (
-          <table className="w-full text-sm">
+          <DataGrid search={false} emptyText={null}>
             <thead>
-              <tr className="border-b">
+              <tr>
                 {['SKU', 'Item', 'Catalogue supplier', 'Catalogue price', 'Last paid', 'Paid on', 'Difference'].map((h) => (
-                  <th key={h} className="text-left py-2">{h}</th>
+                  <th key={h}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {(insights.priceCheck ?? []).map((p) => (
-                <tr key={`${p.sku}-${p.supplier}`} className="border-b">
-                  <td className="py-2">{p.sku}</td>
-                  <td className="py-2">{p.name}</td>
-                  <td className="py-2">{p.supplier}</td>
-                  <td className="py-2">{money(p.catalogPrice)}</td>
-                  <td className="py-2">{money(p.lastPaid)}{p.lastPaidFrom ? ` (${p.lastPaidFrom})` : ''}</td>
-                  <td className="py-2">{p.lastPaidOn}</td>
+                <tr key={`${p.sku}-${p.supplier}`}>
+                  <td>{p.sku}</td>
+                  <td>{p.name}</td>
+                  <td>{p.supplier}</td>
+                  <td>{money(p.catalogPrice)}</td>
+                  <td>{money(p.lastPaid)}{p.lastPaidFrom ? ` (${p.lastPaidFrom})` : ''}</td>
+                  <td>{p.lastPaidOn}</td>
                   <td className={`py-2 ${p.differencePct !== null && p.differencePct > 0 ? 'text-red-600' : 'text-green-600'}`}>
                     {p.differencePct === null ? '—' : `${p.differencePct > 0 ? '+' : ''}${p.differencePct}%`}
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         )}
       </div>
 
-      <div className="bg-white rounded-lg shadow p-3">
-        <h3 className="text-lg font-semibold mb-2">Cheaper Alternatives</h3>
+      <div className="bg-white rounded-lg p-3">
+        <h3 className="text-sm font-semibold mb-2">Cheaper Alternatives</h3>
         <p className="text-sm text-gray-600 mb-2">
           Cart lines in the last 90 days where another supplier lists the same SKU for less.{' '}
           {insights ? `${insights.savings.multiSourcedSkus} SKUs are offered by more than one supplier.` : ''}
         </p>
         {!insights?.savings.alternatives.length ? noData('No cheaper alternative found for recent orders.') : (
           <>
-            <p className="text-2xl font-bold text-green-600 mb-2">{money(insights.savings.alternativeSaving)}</p>
-            <table className="w-full text-sm">
+            <p className="text-xl font-semibold text-green-600 mb-2">{money(insights.savings.alternativeSaving)}</p>
+            <DataGrid search={false} emptyText={null}>
               <thead>
-                <tr className="border-b">
+                <tr>
                   {['SKU', 'Item', 'Bought from', 'Cheaper from', 'Quantity', 'Saving'].map((h) => (
-                    <th key={h} className="text-left py-2">{h}</th>
+                    <th key={h}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {(insights.savings.alternatives ?? []).map((a, i) => (
-                  <tr key={i} className="border-b">
-                    <td className="py-2">{a.sku}</td>
-                    <td className="py-2">{a.name}</td>
-                    <td className="py-2">{a.boughtFrom}</td>
-                    <td className="py-2">{a.cheaperFrom}</td>
-                    <td className="py-2">{a.quantity}</td>
-                    <td className="py-2 text-green-600">{money(a.saving)}</td>
+                  <tr key={i}>
+                    <td>{a.sku}</td>
+                    <td>{a.name}</td>
+                    <td>{a.boughtFrom}</td>
+                    <td>{a.cheaperFrom}</td>
+                    <td>{a.quantity}</td>
+                    <td className="text-green-600">{money(a.saving)}</td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </>
         )}
       </div>
@@ -971,18 +939,18 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-3">
       {catalogError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{catalogError}</div>
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{catalogError}</div>
       )}
       {notice && (
-        <div className="mb-3 flex justify-between rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
+        <div className="mb-2 flex justify-between rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
           <span>{notice}</span>
           <button onClick={() => setNotice(null)} className="text-green-700" title="Dismiss">×</button>
         </div>
       )}
       {selectedSupplier && (
-        <div className="mb-3 flex justify-between rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-800">
+        <div className="mb-2 flex justify-between rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-800">
           <span>Showing one supplier&apos;s catalogue.</span>
           <button onClick={() => setSelectedSupplier(null)} className="underline">Show all suppliers</button>
         </div>
@@ -997,75 +965,75 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
           router.push(`/procurement/requisitions/view/${pr.id}`);
         }}
       />
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="flex justify-between items-center">
           <div>
-            <h2 className="text-2xl font-bold mb-2">E-Procurement Marketplace</h2>
+            <h2 className="text-base font-semibold mb-2">E-Procurement Marketplace</h2>
             <p className="text-gray-600">Discover products, connect with suppliers, and manage orders</p>
           </div>
           <div className="flex space-x-2">
-            <button
+            <Button
+              variant="outline"
               onClick={handleBrowseCatalog}
-              className="flex items-center space-x-2 px-4 py-2 bg-white text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition-colors"
               title="Browse Catalog"
             >
-              <ShoppingBag className="h-4 w-4" />
+              <ShoppingBag />
               <span>Browse</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleSearchProducts}
-              className="flex items-center space-x-2 px-4 py-2 bg-white text-purple-600 border border-purple-600 rounded-lg hover:bg-purple-50 transition-colors"
               title="Search Products"
             >
-              <Search className="h-4 w-4" />
+              <Search />
               <span>Search</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleManageCart}
-              className="flex items-center space-x-2 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
               title="Manage Cart"
             >
-              <ShoppingCart className="h-4 w-4" />
+              <ShoppingCart />
               <span>Cart ({cartItems.length})</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleViewOrderHistory}
-              className="flex items-center space-x-2 px-4 py-2 bg-white text-green-600 border border-green-600 rounded-lg hover:bg-green-50 transition-colors"
               title="View Order History"
             >
-              <Package className="h-4 w-4" />
+              <Package />
               <span>Orders</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleManageFavorites}
-              className="flex items-center space-x-2 px-4 py-2 bg-white text-red-600 border border-red-600 rounded-lg hover:bg-red-50 transition-colors"
+              className="text-red-700"
               title="Manage Favorites"
             >
-              <Heart className="h-4 w-4" />
+              <Heart />
               <span>Favorites ({favorites.length})</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleRefresh}
-              className="flex items-center space-x-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
               title="Refresh Marketplace"
             >
-              <RefreshCw className="h-4 w-4" />
+              <RefreshCw />
               <span>Refresh</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleSettings}
-              className="flex items-center space-x-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
               title="Marketplace Settings"
             >
-              <Settings className="h-4 w-4" />
+              <Settings />
               <span>Settings</span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex gap-1 mb-3 border-b">
+      <div className="flex gap-1 mb-2 border-b">
         {['marketplace', 'suppliers', 'orders', 'analytics'].map((tab) => (
           <button
             key={tab}
@@ -1093,36 +1061,37 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
           ? marketplaceProducts.filter((p) => selectedForCompare.includes(p.id))
           : marketplaceProducts.slice(0, Math.min(3, marketplaceProducts.length));
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-            <div className="bg-white rounded-xl shadow-2xl w-full max-w-4xl mx-4 max-h-[90vh] overflow-y-auto">
-              <div className="flex justify-between items-center p-4 border-b">
-                <h3 className="text-lg font-semibold">Compare Products</h3>
-                <button
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40">
+            <div className="bg-white rounded-lg w-full max-w-4xl mx-3 max-h-[90vh] overflow-y-auto">
+              <div className="flex justify-between items-center p-3 border-b">
+                <h3 className="text-sm font-semibold">Compare Products</h3>
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => setIsCompareModalOpen(false)}
-                  className="p-1 hover:bg-gray-100 rounded"
                 >
-                  <XCircle className="h-6 w-6 text-gray-500" />
-                </button>
+                  <XCircle />
+                </Button>
               </div>
               {compareList.length === 0 ? (
-                <div className="p-8 text-center text-gray-500">
-                  <Package className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+                <div className="p-3 text-center text-gray-500">
+                  <Package className="h-5 w-5 mx-auto mb-3 text-gray-300" />
                   <p>No products to compare. Add products from the marketplace first.</p>
                 </div>
               ) : (
-                <div className="p-4 overflow-x-auto">
+                <div className="p-3 overflow-x-auto">
                   {/* Select products for compare */}
                   {selectedForCompare.length === 0 && (
-                    <p className="text-sm text-gray-500 mb-3">
+                    <p className="text-sm text-gray-500 mb-2">
                       Showing first {compareList.length} products. Use checkboxes in the marketplace to select specific products.
                     </p>
                   )}
-                  <table className="w-full border-collapse">
+                  <DataGrid search={false} emptyText={null}>
                     <thead>
                       <tr>
-                        <th className="text-left p-3 bg-gray-50 border font-medium w-40">Attribute</th>
+                        <th className="border w-40">Attribute</th>
                         {compareList.map((p) => (
-                          <th key={p.id} className="p-3 bg-gray-50 border font-medium text-center min-w-[180px]">
+                          <th key={p.id} className="border text-center min-w-[180px]">
                             {p.name}
                           </th>
                         ))}
@@ -1138,12 +1107,12 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                         { label: 'Lead Time', key: 'leadTime' },
                         { label: 'Category', key: 'category' },
                       ].map(({ label, key, format }) => (
-                        <tr key={key} className="hover:bg-gray-50">
-                          <td className="p-3 border font-medium text-sm text-gray-600">{label}</td>
+                        <tr key={key}>
+                          <td className="border font-medium text-gray-600">{label}</td>
                           {compareList.map((p) => {
                             const val = (p as any)[key];
                             return (
-                              <td key={p.id} className="p-3 border text-center text-sm">
+                              <td key={p.id} className="border text-center">
                                 {format ? format(val) : String(val ?? '—')}
                               </td>
                             );
@@ -1151,24 +1120,23 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </DataGrid>
                 </div>
               )}
-              <div className="flex justify-end p-4 border-t gap-2">
+              <div className="flex justify-end p-3 border-t gap-2">
                 {selectedForCompare.length > 0 && (
-                  <button
+                  <Button
+                    variant="outline"
                     onClick={() => setSelectedForCompare([])}
-                    className="px-4 py-2 border rounded-lg hover:bg-gray-50 text-sm"
                   >
                     Clear Selection
-                  </button>
+                  </Button>
                 )}
-                <button
+                <Button
                   onClick={() => setIsCompareModalOpen(false)}
-                  className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 text-sm"
                 >
                   Close
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -1177,47 +1145,45 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
 
       {/* ── Product Detail Modal ── */}
       {isProductDetailModalOpen && selectedProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between items-center p-4 border-b">
-              <h3 className="text-lg font-semibold">Product Details</h3>
-              <button
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40">
+          <div className="bg-white rounded-lg w-full max-w-2xl mx-3 max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-center p-3 border-b">
+              <h3 className="text-sm font-semibold">Product Details</h3>
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => { setIsProductDetailModalOpen(false); setSelectedProduct(null); }}
-                className="p-1 hover:bg-gray-100 rounded"
               >
-                <XCircle className="h-6 w-6 text-gray-500" />
-              </button>
+                <XCircle />
+              </Button>
             </div>
-            <div className="p-6">
+            <div className="p-3">
               {/* Product image placeholder */}
-              <div className="w-full h-48 bg-gray-100 rounded-lg flex items-center justify-center mb-4">
-                <Package className="h-16 w-16 text-gray-300" />
-              </div>
 
-              <h2 className="text-2xl font-bold mb-1">{selectedProduct.name}</h2>
-              <p className="text-gray-600 mb-4">{selectedProduct.supplier}</p>
+              <h2 className="text-base font-semibold mb-1">{selectedProduct.name}</h2>
+              <p className="text-gray-600 mb-2">{selectedProduct.supplier}</p>
 
-              <p className="text-sm text-gray-600 mb-4">
+              <p className="text-sm text-gray-600 mb-2">
                 Supplier rating: {supplierRating.get(selectedProduct.supplierId) ?? 'not rated'}
                 {selectedProduct.sku ? ` · SKU ${selectedProduct.sku}` : ''}
               </p>
 
               {/* Price */}
-              <div className="flex items-baseline gap-3 mb-4">
-                <span className="text-3xl font-bold text-blue-600">{money(selectedProduct.price)}</span>
+              <div className="flex items-baseline gap-3 mb-2">
+                <span className="text-xl font-semibold text-blue-600">{money(selectedProduct.price)}</span>
                 <span className="text-gray-500">{selectedProduct.unit}</span>
               </div>
 
               {/* Description */}
               {selectedProduct.description && (
-                <div className="mb-4">
+                <div className="mb-2">
                   <h4 className="font-semibold mb-1">Description</h4>
                   <p className="text-gray-600 text-sm">{selectedProduct.description}</p>
                 </div>
               )}
 
               {/* Details grid */}
-              <div className="grid grid-cols-2 gap-4 mb-4">
+              <div className="grid grid-cols-2 gap-2 mb-2">
                 <div className="bg-gray-50 rounded-lg p-3">
                   <p className="text-xs text-gray-500 mb-1">Lead Time</p>
                   <p className="font-semibold flex items-center gap-1">
@@ -1239,7 +1205,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
               </div>
 
             </div>
-            <div className="flex gap-3 p-4 border-t">
+            <div className="flex gap-3 p-3 border-t">
               <button
                 onClick={() => { handleAddToCart(selectedProduct); setIsProductDetailModalOpen(false); setSelectedProduct(null); }}
                 disabled={!selectedProduct.inStock}
@@ -1259,12 +1225,12 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                 <Heart className={`h-4 w-4 ${favorites.includes(selectedProduct.id) ? 'fill-current text-red-500' : ''}`} />
                 {favorites.includes(selectedProduct.id) ? 'Saved' : 'Save'}
               </button>
-              <button
+              <Button
+                variant="outline"
                 onClick={() => { setIsProductDetailModalOpen(false); setSelectedProduct(null); }}
-                className="px-4 py-2 border rounded-lg hover:bg-gray-50"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1274,71 +1240,73 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
       {isFavoritesModalOpen && (() => {
         const favoriteProducts = marketplaceProducts.filter((p) => favorites.includes(p.id));
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-            <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
-              <div className="flex justify-between items-center p-4 border-b">
-                <h3 className="text-lg font-semibold">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40">
+            <div className="bg-white rounded-lg w-full max-w-2xl mx-3 max-h-[90vh] overflow-y-auto">
+              <div className="flex justify-between items-center p-3 border-b">
+                <h3 className="text-sm font-semibold">
                   My Favorites
                   <span className="ml-2 text-sm font-normal text-gray-500">({favoriteProducts.length} items)</span>
                 </h3>
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => setIsFavoritesModalOpen(false)}
-                  className="p-1 hover:bg-gray-100 rounded"
                 >
-                  <XCircle className="h-6 w-6 text-gray-500" />
-                </button>
+                  <XCircle />
+                </Button>
               </div>
-              <div className="p-4">
+              <div className="p-3">
                 {favoriteProducts.length === 0 ? (
-                  <div className="py-12 text-center text-gray-500">
-                    <Heart className="h-12 w-12 mx-auto mb-3 text-gray-200" />
+                  <div className="py-6 text-center text-gray-500">
+                    <Heart className="h-5 w-5 mx-auto mb-3 text-gray-200" />
                     <p className="font-medium mb-1">No favorites yet</p>
                     <p className="text-sm">Click the heart icon on any product to save it here.</p>
                   </div>
                 ) : (
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {favoriteProducts.map((product) => (
-                      <div key={product.id} className="flex items-center gap-4 border rounded-lg p-3 hover:bg-gray-50">
-                        <div className="w-16 h-16 bg-gray-100 rounded-lg flex-shrink-0 flex items-center justify-center">
-                          <Package className="h-8 w-8 text-gray-300" />
+                      <div key={product.id} className="flex items-center gap-3 border rounded-lg p-3 hover:bg-gray-50">
+                        <div className="flex-shrink-0 text-gray-400">
+                          <Package className="h-4 w-4" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <h4 className="font-semibold truncate">{product.name}</h4>
                           <p className="text-sm text-gray-500">{product.supplier}</p>
                           <div className="flex items-center gap-3 mt-1">
-                            <span className="text-blue-600 font-bold">{money(product.price)} {product.unit}</span>
+                            <span className="text-blue-600 font-semibold">{money(product.price)} {product.unit}</span>
                             <span className={`text-xs ${product.inStock ? 'text-green-600' : 'text-red-600'}`}>
                               {product.inStock ? 'In Stock' : 'Out of Stock'}
                             </span>
                           </div>
                         </div>
                         <div className="flex items-center gap-2 flex-shrink-0">
-                          <button
+                          <Button
+                            size="sm"
                             onClick={() => { handleAddToCart(product); }}
                             disabled={!product.inStock}
-                            className="px-3 py-1.5 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
                           >
                             Add to Cart
-                          </button>
-                          <button
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
                             onClick={() => removeFavorite(product.id)}
-                            className="px-3 py-1.5 border border-red-300 text-red-600 rounded hover:bg-red-50 text-sm"
+                            className="text-red-700"
                           >
                             Remove
-                          </button>
+                          </Button>
                         </div>
                       </div>
                     ))}
                   </div>
                 )}
               </div>
-              <div className="flex justify-end p-4 border-t">
-                <button
+              <div className="flex justify-end p-3 border-t">
+                <Button
                   onClick={() => setIsFavoritesModalOpen(false)}
-                  className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 text-sm"
                 >
                   Close
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -1347,18 +1315,19 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
 
       {/* ── Settings Modal ── */}
       {isSettingsModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md mx-4">
-            <div className="flex justify-between items-center p-4 border-b">
-              <h3 className="text-lg font-semibold">Marketplace Settings</h3>
-              <button
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40">
+          <div className="bg-white rounded-lg w-full max-w-md mx-3">
+            <div className="flex justify-between items-center p-3 border-b">
+              <h3 className="text-sm font-semibold">Marketplace Settings</h3>
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => setIsSettingsModalOpen(false)}
-                className="p-1 hover:bg-gray-100 rounded"
               >
-                <XCircle className="h-6 w-6 text-gray-500" />
-              </button>
+                <XCircle />
+              </Button>
             </div>
-            <div className="p-6 space-y-5">
+            <div className="p-3 space-y-3">
               {/* Show out-of-stock */}
               <div className="flex items-center justify-between">
                 <div>
@@ -1372,7 +1341,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                     onChange={(e) => setShowOutOfStock(e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-500"></div>
+                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 peer-checked:bg-blue-500"></div>
                 </label>
               </div>
 
@@ -1383,7 +1352,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                 <select
                   value={defaultSort}
                   onChange={(e) => setDefaultSort(e.target.value)}
-                  className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="relevance">Relevance</option>
                   <option value="price_asc">Price: Low to High</option>
@@ -1392,19 +1361,18 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                 </select>
               </div>
             </div>
-            <div className="flex justify-end gap-2 p-4 border-t">
-              <button
+            <div className="flex justify-end gap-2 p-3 border-t">
+              <Button
+                variant="outline"
                 onClick={() => setIsSettingsModalOpen(false)}
-                className="px-4 py-2 border rounded-lg hover:bg-gray-50 text-sm"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => setIsSettingsModalOpen(false)}
-                className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 text-sm"
               >
                 Save
-              </button>
+              </Button>
             </div>
           </div>
         </div>

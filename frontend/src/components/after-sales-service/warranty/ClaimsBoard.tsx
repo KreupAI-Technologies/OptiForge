@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Download, RefreshCw, Search } from 'lucide-react';
@@ -39,15 +41,16 @@ export function ClaimsBoard({ approvals = false }: { approvals?: boolean }) {
   }, [load]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{approvals ? 'Claim Approvals' : 'Warranty Claims'}</h1>
+          <h1 className="text-xl font-semibold text-gray-900">{approvals ? 'Claim Approvals' : 'Warranty Claims'}</h1>
           <p className="text-sm text-gray-500">{approvals ? 'Claims waiting for review and a decision' : 'Claims filed against registered warranties'}</p>
         </div>
         <div className="flex gap-2">
-          <Link href="/after-sales-service/warranties/active" className="px-3 py-2 text-sm rounded-lg border bg-white">File a claim from a warranty</Link>
-          <button
+          <Link href="/after-sales-service/warranties/active" className={buttonVariants({ variant: 'outline' })}>File a claim from a warranty</Link>
+          <Button
+            variant="outline"
             onClick={() =>
               downloadCsv(
                 'warranty-claims',
@@ -55,10 +58,9 @@ export function ClaimsBoard({ approvals = false }: { approvals?: boolean }) {
                 rows.map((c) => [c.claimNumber, c.warrantyNumber, c.customerName, c.serialNumber, c.totalClaimValue, c.coveredAmount, c.approvedAmount, c.status, c.claimDate.slice(0, 10)]),
               )
             }
-            className="px-3 py-2 text-sm rounded-lg border bg-white inline-flex items-center gap-1"
           >
-            <Download className="h-4 w-4" /> Export
-          </button>
+            <Download /> Export
+          </Button>
         </div>
       </div>
       <div className="bg-white border rounded-lg">
@@ -69,50 +71,50 @@ export function ClaimsBoard({ approvals = false }: { approvals?: boolean }) {
             ))}
           <div className="relative flex-1 min-w-[200px]">
             <Search className="h-4 w-4 absolute left-2 top-2.5 text-gray-400" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Claim, warranty, customer, serial…" className="w-full pl-8 pr-3 py-2 text-sm border rounded-lg" />
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Claim, warranty, customer, serial…" className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm" />
           </div>
-          <button aria-label="Refresh" onClick={load} className="p-2 border rounded-lg"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /></button>
+          <Button variant="ghost" size="icon" aria-label="Refresh" onClick={load}><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /></Button>
         </div>
         {error && <p className="p-3 text-sm text-red-600">{error}</p>}
         <div className="overflow-x-auto">
-          <table className="min-w-full text-sm">
-            <thead className="bg-gray-50 text-left text-gray-600">
+          <DataGrid>
+            <thead className="text-gray-600">
               <tr>
-                <th className="px-3 py-2">Claim</th>
-                <th className="px-3 py-2">Customer / product</th>
-                <th className="px-3 py-2">Failure</th>
-                <th className="px-3 py-2">Claimed</th>
-                <th className="px-3 py-2">Covered</th>
-                <th className="px-3 py-2">Approved</th>
-                <th className="px-3 py-2">Status</th>
-                <th className="px-3 py-2">Actions</th>
+                <th>Claim</th>
+                <th>Customer / product</th>
+                <th>Failure</th>
+                <th>Claimed</th>
+                <th>Covered</th>
+                <th>Approved</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              {!loading && rows.length === 0 && <tr><td colSpan={8} className="px-3 py-8 text-center text-gray-500">No claims here.</td></tr>}
+              {!loading && rows.length === 0 && <tr><td colSpan={8} className="text-center text-gray-500">No claims here.</td></tr>}
               {rows.map((c) => (
                 <tr key={c.id} className="border-t align-top">
-                  <td className="px-3 py-2">
+                  <td>
                     <Link className="text-blue-600 font-medium" href={`/after-sales-service/warranties/claims/${c.id}`}>{c.claimNumber}</Link>
                     <span className="block text-xs text-gray-500">{fmtDate(c.claimDate)} · {c.ageDays} d</span>
                   </td>
-                  <td className="px-3 py-2">{c.customerName}<span className="block text-xs text-gray-500">{c.productName} · {c.serialNumber}</span></td>
-                  <td className="px-3 py-2 max-w-xs">{c.issueDescription}</td>
-                  <td className="px-3 py-2">{fmtMoney(c.totalClaimValue)}</td>
-                  <td className="px-3 py-2">{fmtMoney(c.coveredAmount)}</td>
-                  <td className="px-3 py-2">{fmtMoney(c.approvedAmount)}</td>
-                  <td className="px-3 py-2"><span className={`px-2 py-0.5 rounded text-xs ${CLAIM_TONE[c.status]}`}>{CLAIM_LABEL[c.status]}</span></td>
-                  <td className="px-3 py-2">
+                  <td>{c.customerName}<span className="block text-xs text-gray-500">{c.productName} · {c.serialNumber}</span></td>
+                  <td className="max-w-xs">{c.issueDescription}</td>
+                  <td>{fmtMoney(c.totalClaimValue)}</td>
+                  <td>{fmtMoney(c.coveredAmount)}</td>
+                  <td>{fmtMoney(c.approvedAmount)}</td>
+                  <td><span className={`px-2 py-0.5 rounded text-xs ${CLAIM_TONE[c.status]}`}>{CLAIM_LABEL[c.status]}</span></td>
+                  <td>
                     <div className="flex flex-wrap gap-1">
                       {claimActions(c).map((a) => (
-                        <button key={a} onClick={() => setDialog({ c, action: a })} className="px-2 py-1 text-xs rounded border hover:bg-gray-50">{CLAIM_ACTION_LABEL[a]}</button>
+                        <Button variant="outline" size="sm" key={a} onClick={() => setDialog({ c, action: a })}>{CLAIM_ACTION_LABEL[a]}</Button>
                       ))}
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
       {dialog && (

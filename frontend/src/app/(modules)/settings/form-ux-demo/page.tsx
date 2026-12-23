@@ -33,10 +33,10 @@ function ContactInfoStep() {
   return (
     <div className="space-y-3">
       <div>
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+        <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">
           Contact Information
         </h3>
-        <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+        <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
           Please provide your basic contact details.
         </p>
       </div>
@@ -51,7 +51,7 @@ function ContactInfoStep() {
             type="text"
             value={(formData.firstName as string) || ''}
             onChange={(e) => setFormData(prev => ({ ...prev, firstName: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+            className="h-8 w-full dark:bg-gray-700 text-gray-900 rounded border border-gray-300 px-2 text-sm"
             placeholder="John"
           />
         </div>
@@ -64,7 +64,7 @@ function ContactInfoStep() {
             type="text"
             value={(formData.lastName as string) || ''}
             onChange={(e) => setFormData(prev => ({ ...prev, lastName: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+            className="h-8 w-full dark:bg-gray-700 text-gray-900 rounded border border-gray-300 px-2 text-sm"
             placeholder="Doe"
           />
         </div>
@@ -87,7 +87,7 @@ function ContactInfoStep() {
           type="email"
           value={(formData.email as string) || ''}
           onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+          className="h-8 w-full dark:bg-gray-700 text-gray-900 rounded border border-gray-300 px-2 text-sm"
           placeholder="john.doe@example.com"
         />
       </div>
@@ -102,7 +102,7 @@ function ContactInfoStep() {
           type="tel"
           value={(formData.phone as string) || ''}
           onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
-          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+          className="h-8 w-full dark:bg-gray-700 text-gray-900 rounded border border-gray-300 px-2 text-sm"
           placeholder="+1 (555) 123-4567"
         />
       </div>
@@ -116,10 +116,10 @@ function CompanyInfoStep() {
   return (
     <div className="space-y-3">
       <div>
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+        <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">
           Company Information
         </h3>
-        <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+        <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
           Tell us about your company for B2B services.
         </p>
       </div>
@@ -134,7 +134,7 @@ function CompanyInfoStep() {
           type="text"
           value={(formData.companyName as string) || ''}
           onChange={(e) => setFormData(prev => ({ ...prev, companyName: e.target.value }))}
-          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+          className="h-8 w-full dark:bg-gray-700 text-gray-900 rounded border border-gray-300 px-2 text-sm"
           placeholder="Acme Corporation"
         />
       </div>
@@ -146,7 +146,7 @@ function CompanyInfoStep() {
         <select
           value={(formData.industry as string) || ''}
           onChange={(e) => setFormData(prev => ({ ...prev, industry: e.target.value }))}
-          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+          className="h-8 w-full dark:bg-gray-700 text-gray-900 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="">Select industry...</option>
           <option value="manufacturing">Manufacturing</option>
@@ -162,7 +162,7 @@ function CompanyInfoStep() {
         <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 block">
           Company Size
         </label>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-2">
           {['1-50', '51-200', '201-500', '501-1000', '1000+'].map((size) => (
             <button
               key={size}
@@ -189,7 +189,7 @@ function CompanyInfoStep() {
           value={(formData.address as string) || ''}
           onChange={(e) => setFormData(prev => ({ ...prev, address: e.target.value }))}
           rows={3}
-          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+          className="py-1.5 w-full dark:bg-gray-700 text-gray-900 rounded border border-gray-300 px-2 text-sm"
           placeholder="123 Business St, Suite 100&#10;City, State 12345"
         />
       </div>
@@ -203,10 +203,10 @@ function BillingInfoStep() {
   return (
     <div className="space-y-3">
       <div>
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+        <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">
           Billing Information
         </h3>
-        <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+        <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
           Set up your billing preferences. This step is optional.
         </p>
       </div>
@@ -219,7 +219,7 @@ function BillingInfoStep() {
           type="email"
           value={(formData.billingEmail as string) || ''}
           onChange={(e) => setFormData(prev => ({ ...prev, billingEmail: e.target.value }))}
-          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+          className="h-8 w-full dark:bg-gray-700 text-gray-900 rounded border border-gray-300 px-2 text-sm"
           placeholder="billing@company.com"
         />
       </div>
@@ -231,7 +231,7 @@ function BillingInfoStep() {
         <select
           value={(formData.paymentTerms as string) || ''}
           onChange={(e) => setFormData(prev => ({ ...prev, paymentTerms: e.target.value }))}
-          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+          className="h-8 w-full dark:bg-gray-700 text-gray-900 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="">Select payment terms...</option>
           <option value="net15">Net 15</option>
@@ -247,7 +247,7 @@ function BillingInfoStep() {
             type="checkbox"
             checked={(formData.sameAsBusiness as boolean) || false}
             onChange={(e) => setFormData(prev => ({ ...prev, sameAsBusiness: e.target.checked }))}
-            className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            className="rounded border-gray-300 text-blue-600"
           />
           <span className="text-sm text-gray-700 dark:text-gray-300">
             Billing address same as business address
@@ -262,19 +262,19 @@ function ReviewStep() {
   const { formData } = useMultiStepForm();
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <div>
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+        <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">
           Review & Submit
         </h3>
-        <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+        <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
           Please review your information before submitting.
         </p>
       </div>
 
       <div className="space-y-2">
-        <div className="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
-          <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-3">
+        <div className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+          <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
             Contact Information
           </h4>
           <div className="grid grid-cols-2 gap-2 text-sm">
@@ -287,8 +287,8 @@ function ReviewStep() {
           </div>
         </div>
 
-        <div className="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
-          <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-3">
+        <div className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+          <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
             Company Information
           </h4>
           <div className="grid grid-cols-2 gap-2 text-sm">
@@ -301,9 +301,9 @@ function ReviewStep() {
           </div>
         </div>
 
-        <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+        <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
           <div className="flex items-start gap-3">
-            <CheckCircle className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+            <CheckCircle className="h-4 w-4 text-blue-600 flex-shrink-0 mt-0.5" />
             <div>
               <p className="text-sm font-medium text-blue-800 dark:text-blue-200">
                 Ready to submit
@@ -420,7 +420,7 @@ export default function FormUXDemoPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen dark:bg-gray-900">
       {/* Header */}
       <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-3 py-2">
         <div className="flex items-center justify-between">
@@ -429,12 +429,12 @@ export default function FormUXDemoPage() {
               onClick={() => router.back()}
               className="flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
             >
-              <ArrowLeft className="h-5 w-5" />
+              <ArrowLeft className="h-4 w-4" />
               <span>Back</span>
             </button>
             <div className="h-6 w-px bg-gray-300 dark:bg-gray-600" />
             <div>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Form UX Components Demo</h1>
+              <h1 className="text-xl font-semibold text-gray-900 dark:text-white">Form UX Components Demo</h1>
               <p className="text-sm text-gray-600 dark:text-gray-400">
                 Multi-step wizard, auto-save, progress tracking, and field help
               </p>
@@ -445,7 +445,7 @@ export default function FormUXDemoPage() {
       </div>
 
       {/* Content */}
-      <div className="w-full p-3 space-y-3">
+      <div className="w-full p-3 space-y-2">
         {/* Draft Recovery Banner */}
         <DraftRecoveryBanner
           hasDraft={showDraftBanner}
@@ -455,7 +455,7 @@ export default function FormUXDemoPage() {
 
         {/* Form Progress */}
         <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
-          <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+          <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
             Form Completion Progress
           </h3>
           <div className="grid grid-cols-3 gap-2">
@@ -515,7 +515,7 @@ export default function FormUXDemoPage() {
 
         {/* Feature Documentation */}
         <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+          <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">
             Form UX Features Demonstrated
           </h3>
           <div className="grid grid-cols-2 gap-2 text-sm">

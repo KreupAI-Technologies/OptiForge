@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText, percentOf } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
 import { Heart, Download, Upload, CheckCircle, AlertCircle, Clock, FileText } from 'lucide-react';
@@ -192,84 +193,84 @@ export default function Page() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3 flex items-start justify-between">
+    <div className="p-3">
+      <div className="mb-2 flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Heart className="h-6 w-6 text-rose-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             ESI Returns Filing
           </h1>
           <p className="text-sm text-gray-600 mt-1">Employee State Insurance monthly contribution returns</p>
         </div>
-        <button
+        <Button
+          variant="destructive"
           onClick={() => setShowAdd(true)}
-          className="px-4 py-2 bg-rose-600 text-white rounded-lg hover:bg-rose-700 text-sm font-medium flex items-center gap-2 shrink-0"
+          className="shrink-0"
         >
-          <FileText className="h-4 w-4" />
+          <FileText />
           New Return
-        </button>
+        </Button>
       </div>
 
       {loading && (
-        <div className="mb-3 text-sm text-gray-500">Loading ESI returns…</div>
+        <div className="mb-2 text-sm text-gray-500">Loading ESI returns…</div>
       )}
       {error && (
-        <div className="mb-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+        <div className="mb-2 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
           {error} — showing sample data.
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-pink-50 to-pink-100 rounded-lg shadow-sm border border-pink-200 p-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-pink-600 uppercase tracking-wide">Total Returns</p>
-              <p className="text-3xl font-bold text-pink-900 mt-1">{stats.totalReturns}</p>
-              <p className="text-xs text-pink-700 mt-1">Monthly returns</p>
+              <p className="text-xs font-semibold text-gray-600">Total Returns</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalReturns}</p>
+              <p className="text-xs text-gray-600 mt-1">Monthly returns</p>
             </div>
-            <Heart className="h-10 w-10 text-pink-600 opacity-60" />
+            <Heart className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg shadow-sm border border-green-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-green-600 uppercase tracking-wide">Filed</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">{stats.filed}</p>
-              <p className="text-xs text-green-700 mt-1">Successfully filed</p>
+              <p className="text-xs font-semibold text-gray-600">Filed</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.filed}</p>
+              <p className="text-xs text-gray-600 mt-1">Successfully filed</p>
             </div>
-            <CheckCircle className="h-10 w-10 text-green-600 opacity-60" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg shadow-sm border border-yellow-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-yellow-600 uppercase tracking-wide">Pending</p>
-              <p className="text-3xl font-bold text-yellow-900 mt-1">{stats.pending}</p>
-              <p className="text-xs text-yellow-700 mt-1">Awaiting action</p>
+              <p className="text-xs font-semibold text-gray-600">Pending</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.pending}</p>
+              <p className="text-xs text-gray-600 mt-1">Awaiting action</p>
             </div>
-            <Clock className="h-10 w-10 text-yellow-600 opacity-60" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg shadow-sm border border-red-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-red-600 uppercase tracking-wide">Overdue</p>
-              <p className="text-3xl font-bold text-red-900 mt-1">{stats.overdue}</p>
-              <p className="text-xs text-red-700 mt-1">Past due date</p>
+              <p className="text-xs font-semibold text-gray-600">Overdue</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.overdue}</p>
+              <p className="text-xs text-gray-600 mt-1">Past due date</p>
             </div>
-            <AlertCircle className="h-10 w-10 text-red-600 opacity-60" />
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Month</label>
-            <select value={selectedMonth} onChange={(e) => setSelectedMonth(parseInt(e.target.value))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500">
+            <select value={selectedMonth} onChange={(e) => setSelectedMonth(parseInt(e.target.value))} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               {months.map((month, index) => (
                 <option key={index} value={index}>{month}</option>
               ))}
@@ -278,7 +279,7 @@ export default function Page() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Year</label>
-            <select value={selectedYear} onChange={(e) => setSelectedYear(parseInt(e.target.value))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500">
+            <select value={selectedYear} onChange={(e) => setSelectedYear(parseInt(e.target.value))} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               {years.map(year => (
                 <option key={year} value={year}>{year}</option>
               ))}
@@ -287,7 +288,7 @@ export default function Page() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500">
+            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Status</option>
               <option value="filed">Filed</option>
               <option value="filed_late">Filed late</option>
@@ -304,12 +305,12 @@ export default function Page() {
           filteredReturns.map((esiReturn) => {
             const StatusIcon = statusIcons[esiReturn.status] ?? FileText;
             return (
-              <div key={esiReturn.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+              <div key={esiReturn.id} className="bg-white rounded-lg border border-gray-200 p-3">
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
-                      <h3 className="text-lg font-bold text-gray-900">ESI Return - {esiReturn.returnPeriod}</h3>
-                      <span className={`px-3 py-1 text-xs font-semibold rounded-full border-2 flex items-center gap-1 ${statusColors[esiReturn.status]}`}>
+                      <h3 className="text-sm font-semibold text-gray-900">ESI Return - {esiReturn.returnPeriod}</h3>
+                      <span className={`px-1.5 py-0.5 text-xs font-semibold rounded border-2 flex items-center gap-1 ${statusColors[esiReturn.status]}`}>
                         <StatusIcon className="h-3 w-3" />
                         {(esiReturn.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
@@ -322,53 +323,53 @@ export default function Page() {
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                   <div className="bg-gray-50 rounded-lg p-3">
-                    <p className="text-xs text-gray-600 uppercase font-medium mb-1">Due Date</p>
-                    <p className="text-sm font-bold text-gray-900">
+                    <p className="text-xs text-gray-600 font-medium mb-1">Due Date</p>
+                    <p className="text-sm font-semibold text-gray-900">
                       {dateText(esiReturn.dueDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                   {esiReturn.filingDate && (
                     <div className="bg-gray-50 rounded-lg p-3">
-                      <p className="text-xs text-gray-600 uppercase font-medium mb-1">Filing Date</p>
-                      <p className="text-sm font-bold text-gray-900">
+                      <p className="text-xs text-gray-600 font-medium mb-1">Filing Date</p>
+                      <p className="text-sm font-semibold text-gray-900">
                         {dateText(esiReturn.filingDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                       </p>
                     </div>
                   )}
                   <div className="bg-gray-50 rounded-lg p-3">
-                    <p className="text-xs text-gray-600 uppercase font-medium mb-1">Total Employees</p>
-                    <p className="text-sm font-bold text-gray-900">{esiReturn.totalEmployees}</p>
+                    <p className="text-xs text-gray-600 font-medium mb-1">Total Employees</p>
+                    <p className="text-sm font-semibold text-gray-900">{esiReturn.totalEmployees}</p>
                   </div>
                   <div className="bg-gray-50 rounded-lg p-3">
-                    <p className="text-xs text-gray-600 uppercase font-medium mb-1">Covered Employees</p>
-                    <p className="text-sm font-bold text-gray-900">{esiReturn.coveredEmployees}</p>
+                    <p className="text-xs text-gray-600 font-medium mb-1">Covered Employees</p>
+                    <p className="text-sm font-semibold text-gray-900">{esiReturn.coveredEmployees}</p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
                   <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                    <p className="text-xs text-blue-600 uppercase font-medium mb-1">Gross Wages</p>
-                    <p className="text-lg font-bold text-blue-900">{formatCurrency(esiReturn.grossWages)}</p>
+                    <p className="text-xs text-blue-600 font-medium mb-1">Gross Wages</p>
+                    <p className="text-base font-semibold text-blue-900">{formatCurrency(esiReturn.grossWages)}</p>
                   </div>
                   <div className="bg-teal-50 rounded-lg p-3 border border-teal-200">
-                    <p className="text-xs text-teal-600 uppercase font-medium mb-1">Employee Contribution (2%)</p>
-                    <p className="text-lg font-bold text-teal-900">{formatCurrency(esiReturn.employeeContribution)}</p>
+                    <p className="text-xs text-teal-600 font-medium mb-1">Employee Contribution (2%)</p>
+                    <p className="text-base font-semibold text-teal-900">{formatCurrency(esiReturn.employeeContribution)}</p>
                   </div>
                   <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-                    <p className="text-xs text-purple-600 uppercase font-medium mb-1">Employer Contribution (3.5%)</p>
-                    <p className="text-lg font-bold text-purple-900">{formatCurrency(esiReturn.employerContribution)}</p>
+                    <p className="text-xs text-purple-600 font-medium mb-1">Employer Contribution (3.5%)</p>
+                    <p className="text-base font-semibold text-purple-900">{formatCurrency(esiReturn.employerContribution)}</p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
                   <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-                    <p className="text-xs text-green-600 uppercase font-medium mb-1">Total Contribution</p>
-                    <p className="text-lg font-bold text-green-900">{formatCurrency(esiReturn.totalContribution)}</p>
+                    <p className="text-xs text-green-600 font-medium mb-1">Total Contribution</p>
+                    <p className="text-base font-semibold text-green-900">{formatCurrency(esiReturn.totalContribution)}</p>
                   </div>
                   {esiReturn.challanNumber && (
                     <div className="bg-gray-50 rounded-lg p-3">
-                      <p className="text-xs text-gray-600 uppercase font-medium mb-1">Challan Number</p>
-                      <p className="text-sm font-bold text-gray-900">{esiReturn.challanNumber}</p>
+                      <p className="text-xs text-gray-600 font-medium mb-1">Challan Number</p>
+                      <p className="text-sm font-semibold text-gray-900">{esiReturn.challanNumber}</p>
                       {esiReturn.challanDate && (
                         <p className="text-xs text-gray-600 mt-1">
                           Date: {dateText(esiReturn.challanDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -379,9 +380,9 @@ export default function Page() {
                 </div>
 
                 <div className="bg-pink-50 rounded-lg p-3 border border-pink-200 mb-2">
-                  <p className="text-xs text-pink-600 uppercase font-medium mb-2">Coverage Ratio</p>
+                  <p className="text-xs text-pink-600 font-medium mb-2">Coverage Ratio</p>
                   <div className="flex items-center justify-between">
-                    <p className="text-lg font-bold text-pink-900">{esiReturn.coveredEmployees} / {esiReturn.totalEmployees}</p>
+                    <p className="text-base font-semibold text-pink-900">{esiReturn.coveredEmployees} / {esiReturn.totalEmployees}</p>
                     <p className="text-sm font-semibold text-pink-700">{percentOf(esiReturn.coveredEmployees, esiReturn.totalEmployees)}%</p>
                   </div>
                   <div className="bg-pink-200 rounded-full h-2 mt-2">
@@ -391,51 +392,50 @@ export default function Page() {
 
                 {esiReturn.remarks && (
                   <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-2">
-                    <p className="text-xs text-yellow-600 uppercase font-medium mb-1">Remarks</p>
+                    <p className="text-xs text-yellow-600 font-medium mb-1">Remarks</p>
                     <p className="text-sm text-yellow-900">{esiReturn.remarks}</p>
                   </div>
                 )}
 
                 <div className="flex gap-2">
-                  <button onClick={() => setDetailReturn(esiReturn)} className="px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 text-sm font-medium flex items-center gap-2">
-                    <FileText className="h-4 w-4" />
+                  <Button onClick={() => setDetailReturn(esiReturn)}>
+                    <FileText />
                     View Details
-                  </button>
-                  <button onClick={() => handleDownloadReturn(esiReturn)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm font-medium text-gray-700 flex items-center gap-2">
-                    <Download className="h-4 w-4" />
+                  </Button>
+                  <Button variant="outline" onClick={() => handleDownloadReturn(esiReturn)}>
+                    <Download />
                     Download Return
-                  </button>
+                  </Button>
                   {esiReturn.status === 'draft' && (
-                    <button
+                    <Button
                       onClick={() => handleSubmitReturn(esiReturn.id)}
                       disabled={submittingId === esiReturn.id}
-                      className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-medium flex items-center gap-2 disabled:opacity-50"
                     >
-                      <Upload className="h-4 w-4" />
+                      <Upload />
                       {submittingId === esiReturn.id ? 'Submitting...' : 'Submit Return'}
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
             );
           })
         ) : (
-          <div className="text-center py-12 bg-white rounded-lg shadow-sm border border-gray-200">
-            <Heart className="h-12 w-12 text-gray-400 mb-2" />
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">No returns found</h3>
+          <div className="text-center py-6 bg-white rounded-lg border border-gray-200">
+            <Heart className="h-5 w-5 text-gray-400 mb-2" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">No returns found</h3>
             <p className="text-gray-600">No ESI returns for the selected filters</p>
           </div>
         )}
       </div>
 
       {detailReturn && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-lg w-full max-w-lg max-h-[90vh] overflow-y-auto p-5">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-lg font-bold text-gray-900">ESI Return — {detailReturn.returnPeriod || detailReturn.returnMonth}</h2>
-              <button onClick={() => setDetailReturn(null)} className="text-gray-500 hover:text-gray-700 text-xl font-bold">&times;</button>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto p-3">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-base font-semibold text-gray-900">ESI Return — {detailReturn.returnPeriod || detailReturn.returnMonth}</h2>
+              <button onClick={() => setDetailReturn(null)} className="text-gray-500 hover:text-gray-700 text-xl font-semibold">&times;</button>
             </div>
-            <div className="grid grid-cols-2 gap-3 text-sm mb-3">
+            <div className="grid grid-cols-2 gap-2 text-sm mb-2">
               <div><span className="text-gray-500">Establishment:</span> <span className="font-medium text-gray-900">{detailReturn.establishment}</span></div>
               <div><span className="text-gray-500">ESI Code:</span> <span className="font-medium text-gray-900">{detailReturn.esiCode}</span></div>
               <div><span className="text-gray-500">Branch:</span> <span className="font-medium text-gray-900">{detailReturn.branch}</span></div>
@@ -451,66 +451,66 @@ export default function Page() {
               {detailReturn.challanNumber && <div><span className="text-gray-500">Challan Number:</span> <span className="font-medium text-gray-900">{detailReturn.challanNumber}</span></div>}
             </div>
             {detailReturn.remarks && (
-              <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200 mb-3">
-                <p className="text-xs text-yellow-600 uppercase font-medium mb-1">Remarks</p>
+              <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200 mb-2">
+                <p className="text-xs text-yellow-600 font-medium mb-1">Remarks</p>
                 <p className="text-sm text-yellow-900">{detailReturn.remarks}</p>
               </div>
             )}
-            <div className="flex justify-end mt-4">
-              <button onClick={() => setDetailReturn(null)} className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm font-medium">Close</button>
+            <div className="flex justify-end mt-3">
+              <Button variant="outline" onClick={() => setDetailReturn(null)}>Close</Button>
             </div>
           </div>
         </div>
       )}
 
       {showAdd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-lg shadow-xl border border-gray-200 w-full max-w-lg max-h-[90vh] overflow-y-auto p-4">
-            <h2 className="text-lg font-bold text-gray-900 mb-3">New ESI Return</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="bg-white rounded-lg border border-gray-200 w-full max-w-lg max-h-[90vh] overflow-y-auto p-3">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">New ESI Return</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Return Month</label>
-                <input type="month" value={form.returnMonth || ''} onChange={(e) => setForm({ ...form, returnMonth: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                <input type="month" value={form.returnMonth || ''} onChange={(e) => setForm({ ...form, returnMonth: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Establishment</label>
-                <input type="text" value={form.establishment || ''} onChange={(e) => setForm({ ...form, establishment: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                <input type="text" value={form.establishment || ''} onChange={(e) => setForm({ ...form, establishment: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Registration Number</label>
-                <input type="text" value={form.registrationNumber || ''} onChange={(e) => setForm({ ...form, registrationNumber: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                <input type="text" value={form.registrationNumber || ''} onChange={(e) => setForm({ ...form, registrationNumber: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Due Date</label>
-                <input type="date" value={form.dueDate || ''} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                <input type="date" value={form.dueDate || ''} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Total Employees</label>
-                <input type="number" value={form.totalEmployees || ''} onChange={(e) => setForm({ ...form, totalEmployees: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                <input type="number" value={form.totalEmployees || ''} onChange={(e) => setForm({ ...form, totalEmployees: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Covered Employees</label>
-                <input type="number" value={form.coveredEmployees || ''} onChange={(e) => setForm({ ...form, coveredEmployees: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                <input type="number" value={form.coveredEmployees || ''} onChange={(e) => setForm({ ...form, coveredEmployees: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Employee Contribution</label>
-                <input type="number" value={form.employeeContribution || ''} onChange={(e) => setForm({ ...form, employeeContribution: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                <input type="number" value={form.employeeContribution || ''} onChange={(e) => setForm({ ...form, employeeContribution: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Employer Contribution</label>
-                <input type="number" value={form.employerContribution || ''} onChange={(e) => setForm({ ...form, employerContribution: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                <input type="number" value={form.employerContribution || ''} onChange={(e) => setForm({ ...form, employerContribution: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-                <select value={form.status || 'draft'} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500">
+                <select value={form.status || 'draft'} onChange={(e) => setForm({ ...form, status: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="draft">Draft</option>
                   <option value="filed">Filed</option>
                 </select>
               </div>
             </div>
-            <div className="flex justify-end gap-2 mt-4">
-              <button onClick={() => setShowAdd(false)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm font-medium text-gray-700">Cancel</button>
-              <button onClick={handleCreate} disabled={saving} className="px-4 py-2 bg-rose-600 text-white rounded-lg hover:bg-rose-700 text-sm font-medium disabled:opacity-50">{saving ? 'Saving...' : 'Save'}</button>
+            <div className="flex justify-end gap-2 mt-3">
+              <Button variant="outline" onClick={() => setShowAdd(false)}>Cancel</Button>
+              <Button variant="destructive" onClick={handleCreate} disabled={saving}>{saving ? 'Saving...' : 'Save'}</Button>
             </div>
           </div>
         </div>

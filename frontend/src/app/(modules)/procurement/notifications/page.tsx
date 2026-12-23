@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import {
@@ -294,8 +295,8 @@ export default function NotificationCenter() {
         onChange={() => toggleNotificationSelection(notification.id)}
         className="mt-1"
       />
-      <div className={`p-2 rounded-lg ${notification.color}`}>
-        <notification.icon className="h-5 w-5" />
+      <div className="flex-shrink-0 text-gray-400">
+        <notification.icon className="h-4 w-4" />
       </div>
       <div className="flex-1">
         <div className="flex items-start justify-between">
@@ -304,7 +305,7 @@ export default function NotificationCenter() {
             <p className="text-sm text-gray-600 mt-1">{notification.message}</p>
             <div className="flex items-center gap-2 mt-2">
               <span className="text-xs text-gray-500">{notification.timestamp}</span>
-              <span className={`text-xs px-2 py-0.5 rounded-full ${
+              <span className={`text-xs px-1.5 py-0.5 rounded ${
                 notification.priority === 'urgent' ? 'bg-red-100 text-red-700' :
                 notification.priority === 'high' ? 'bg-amber-100 text-amber-700' :
                 notification.priority === 'medium' ? 'bg-blue-100 text-blue-700' :
@@ -324,21 +325,22 @@ export default function NotificationCenter() {
                 {notification.action || 'Open'}
               </Link>
             ) : null}
-            <button
+            <Button
+              variant="ghost"
               onClick={() => markAsRead(notification.id)}
               disabled={notification.read}
               title={notification.read ? 'Read' : 'Mark as read'}
-              className="p-1 hover:bg-gray-100 rounded"
             >
               {notification.read ? <Eye className="h-4 w-4 text-gray-400" /> : <Check className="h-4 w-4 text-green-600" />}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => deleteNotification(notification.id)}
               title="Delete"
-              className="p-1 hover:bg-gray-100 rounded"
             >
-              <Trash2 className="h-4 w-4 text-gray-400" />
-            </button>
+              <Trash2 />
+            </Button>
           </div>
         </div>
       </div>
@@ -346,28 +348,29 @@ export default function NotificationCenter() {
   )
 
   const SettingsPanel = () => (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-lg max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b sticky top-0 bg-white">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg max-w-3xl w-full mx-3 max-h-[90vh] overflow-y-auto">
+        <div className="p-3 border-b sticky top-0 bg-white">
           <div className="flex justify-between items-center">
-            <h2 className="text-xl font-semibold">Notification Settings</h2>
-            <button
+            <h2 className="text-base font-semibold">Notification Settings</h2>
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => setShowSettings(false)}
-              className="p-2 hover:bg-gray-100 rounded-lg"
             >
-              <X className="h-5 w-5" />
-            </button>
+              <X />
+            </Button>
           </div>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           {/* Delivery Channels */}
-          <div className="mb-8">
-            <h3 className="text-lg font-medium mb-2">Delivery Channels</h3>
+          <div className="mb-3">
+            <h3 className="text-sm font-medium mb-2">Delivery Channels</h3>
             <div className="space-y-2">
               <div className="flex items-center justify-between p-3 border rounded-lg">
                 <div className="flex items-center gap-3">
-                  <MailIcon className="h-5 w-5 text-gray-600" />
+                  <MailIcon className="h-4 w-4 text-gray-600" />
                   <div>
                     <div className="font-medium">Email Notifications</div>
                     <div className="text-sm text-gray-500">Receive notifications via email</div>
@@ -380,13 +383,13 @@ export default function NotificationCenter() {
                     onChange={(e) => setPreferences({...preferences, email: e.target.checked})}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 peer-checked:bg-blue-600"></div>
                 </label>
               </div>
 
               <div className="flex items-center justify-between p-3 border rounded-lg">
                 <div className="flex items-center gap-3">
-                  <Bell className="h-5 w-5 text-gray-600" />
+                  <Bell className="h-4 w-4 text-gray-600" />
                   <div>
                     <div className="font-medium">Push Notifications</div>
                     <div className="text-sm text-gray-500">Browser push notifications</div>
@@ -399,13 +402,13 @@ export default function NotificationCenter() {
                     onChange={(e) => setPreferences({...preferences, push: e.target.checked})}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 peer-checked:bg-blue-600"></div>
                 </label>
               </div>
 
               <div className="flex items-center justify-between p-3 border rounded-lg">
                 <div className="flex items-center gap-3">
-                  <Smartphone className="h-5 w-5 text-gray-600" />
+                  <Smartphone className="h-4 w-4 text-gray-600" />
                   <div>
                     <div className="font-medium">SMS Notifications</div>
                     <div className="text-sm text-gray-500">Text message alerts for critical updates</div>
@@ -418,13 +421,13 @@ export default function NotificationCenter() {
                     onChange={(e) => setPreferences({...preferences, sms: e.target.checked})}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 peer-checked:bg-blue-600"></div>
                 </label>
               </div>
 
               <div className="flex items-center justify-between p-3 border rounded-lg">
                 <div className="flex items-center gap-3">
-                  <Monitor className="h-5 w-5 text-gray-600" />
+                  <Monitor className="h-4 w-4 text-gray-600" />
                   <div>
                     <div className="font-medium">Desktop Notifications</div>
                     <div className="text-sm text-gray-500">Native desktop alerts</div>
@@ -437,15 +440,15 @@ export default function NotificationCenter() {
                     onChange={(e) => setPreferences({...preferences, desktop: e.target.checked})}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 peer-checked:bg-blue-600"></div>
                 </label>
               </div>
             </div>
           </div>
 
           {/* Notification Categories */}
-          <div className="mb-8">
-            <h3 className="text-lg font-medium mb-2">Notification Categories</h3>
+          <div className="mb-3">
+            <h3 className="text-sm font-medium mb-2">Notification Categories</h3>
             <div className="grid grid-cols-2 gap-2">
               {Object.entries(preferences.categories).map(([category, enabled]) => (
                 <div key={category} className="flex items-center justify-between p-3 border rounded-lg">
@@ -460,7 +463,7 @@ export default function NotificationCenter() {
                       })}
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 peer-checked:bg-blue-600"></div>
                   </label>
                 </div>
               ))}
@@ -468,9 +471,9 @@ export default function NotificationCenter() {
           </div>
 
           {/* Quiet Hours */}
-          <div className="mb-8">
-            <h3 className="text-lg font-medium mb-2">Quiet Hours</h3>
-            <div className="p-4 border rounded-lg">
+          <div className="mb-3">
+            <h3 className="text-sm font-medium mb-2">Quiet Hours</h3>
+            <div className="p-3 border rounded-lg">
               <div className="flex items-center justify-between mb-2">
                 <div>
                   <div className="font-medium">Enable Quiet Hours</div>
@@ -486,7 +489,7 @@ export default function NotificationCenter() {
                     })}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 peer-checked:bg-blue-600"></div>
                 </label>
               </div>
               {preferences.quietHours.enabled && (
@@ -500,7 +503,7 @@ export default function NotificationCenter() {
                         ...preferences,
                         quietHours: {...preferences.quietHours, start: e.target.value}
                       })}
-                      className="w-full px-3 py-2 border rounded-lg"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div>
@@ -512,7 +515,7 @@ export default function NotificationCenter() {
                         ...preferences,
                         quietHours: {...preferences.quietHours, end: e.target.value}
                       })}
-                      className="w-full px-3 py-2 border rounded-lg"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -521,23 +524,22 @@ export default function NotificationCenter() {
           </div>
 
           <div className="flex gap-3">
-            <button
+            <Button
               onClick={() => {
                 if (savePreferences(preferences)) {
                   setShowSettings(false)
                   setInfo('Notification settings saved for this browser.')
                 }
               }}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
             >
               Save Settings
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={() => setShowSettings(false)}
-              className="px-4 py-2 border rounded-lg hover:bg-gray-50"
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -545,30 +547,30 @@ export default function NotificationCenter() {
   )
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3">
+    <div className="p-3">
       {error && (
-        <div className="mb-3 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700 flex justify-between">
+        <div className="mb-2 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700 flex justify-between">
           <span>{error}</span>
           <button onClick={() => setError(null)} aria-label="Dismiss"><X className="h-4 w-4" /></button>
         </div>
       )}
       {info && (
-        <div className="mb-3 p-3 rounded-lg bg-blue-50 border border-blue-200 text-sm text-blue-700 flex justify-between">
+        <div className="mb-2 p-3 rounded-lg bg-blue-50 border border-blue-200 text-sm text-blue-700 flex justify-between">
           <span>{info}</span>
           <button onClick={() => setInfo(null)} aria-label="Dismiss"><X className="h-4 w-4" /></button>
         </div>
       )}
       {preferences.muted && (
-        <div className="mb-3 p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800">
+        <div className="mb-2 p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800">
           Notifications are muted for this browser.
         </div>
       )}
       {/* Header */}
-      <div className="bg-white rounded-lg shadow-sm p-3 mb-3">
-        <div className="flex justify-between items-center mb-3">
+      <div className="bg-white rounded-lg p-3 mb-2">
+        <div className="flex justify-between items-center mb-2">
           <div className="flex items-center gap-2">
             <div className="relative">
-              <Bell className="h-8 w-8 text-gray-700" />
+              <Bell className="h-5 w-5 text-gray-700" />
               {unreadCount > 0 && (
                 <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
                   {unreadCount}
@@ -576,33 +578,32 @@ export default function NotificationCenter() {
               )}
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Notification Center</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Notification Center</h1>
               <p className="text-gray-600 mt-1">Manage alerts and notifications</p>
             </div>
           </div>
           <div className="flex gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={() => { loadNotifications(); setRulesKey(k => k + 1) }}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50"
             >
               <RefreshCw className={`h-5 w-5 text-gray-600 ${loading ? 'animate-spin' : ''}`} />
               <span className="text-gray-700">Refresh</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={() => downloadNotifications(filteredNotifications)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50"
             >
-              <Download className="h-5 w-5 text-gray-600" />
+              <Download />
               <span className="text-gray-700">Download</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => setShowSettings(true)}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
             >
-              <Settings className="h-4 w-4" />
+              <Settings />
               Settings
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -613,14 +614,14 @@ export default function NotificationCenter() {
               <span className="text-sm text-gray-600">Unread</span>
               <Bell className="h-4 w-4 text-blue-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{unreadCount}</div>
+            <div className="text-xl font-semibold text-gray-900">{unreadCount}</div>
           </div>
           <div className="bg-gray-50 rounded-lg p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm text-gray-600">Urgent</span>
               <AlertTriangle className="h-4 w-4 text-red-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">
+            <div className="text-xl font-semibold text-gray-900">
               {notifications.filter(n => n.priority === 'urgent').length}
             </div>
           </div>
@@ -629,7 +630,7 @@ export default function NotificationCenter() {
               <span className="text-sm text-gray-600">Today</span>
               <Calendar className="h-4 w-4 text-green-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">
+            <div className="text-xl font-semibold text-gray-900">
               {notifications.filter(n => n.timestamp.includes('hour') || n.timestamp.includes('minute')).length}
             </div>
           </div>
@@ -638,7 +639,7 @@ export default function NotificationCenter() {
               <span className="text-sm text-gray-600">Active Rules</span>
               <CheckCircle className="h-4 w-4 text-purple-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">
+            <div className="text-xl font-semibold text-gray-900">
               {activeRules}
             </div>
           </div>
@@ -648,9 +649,9 @@ export default function NotificationCenter() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         {/* Notifications List */}
         <div className="lg:col-span-2">
-          <div className="bg-white rounded-lg shadow-sm">
+          <div className="bg-white rounded-lg">
             {/* Tabs and Actions */}
-            <div className="p-4 border-b">
+            <div className="p-3 border-b">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex gap-2">
                   {['all', 'unread', 'read'].map((tab) => (
@@ -670,28 +671,29 @@ export default function NotificationCenter() {
                 <div className="flex gap-2">
                   {selectedNotifications.length > 0 && (
                     <>
-                      <button
+                      <Button
+                        variant="outline"
                         onClick={markSelectedAsRead}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50"
                       >
-                        <Check className="h-4 w-4 text-gray-600" />
+                        <Check />
                         <span className="text-gray-700">Mark read</span>
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="outline"
                         onClick={deleteSelected}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50"
                       >
-                        <Trash2 className="h-4 w-4 text-red-600" />
+                        <Trash2 />
                         <span className="text-red-600">Delete</span>
-                      </button>
+                      </Button>
                     </>
                   )}
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={markAllAsRead}
-                    className="px-3 py-1.5 text-sm border rounded-lg hover:bg-gray-50"
                   >
                     Mark all as read
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -700,7 +702,7 @@ export default function NotificationCenter() {
                 <select
                   value={filter}
                   onChange={(e) => setFilter(e.target.value)}
-                  className="px-3 py-1.5 border rounded-lg text-sm"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Types</option>
                   <option value="order">Orders</option>
@@ -711,13 +713,13 @@ export default function NotificationCenter() {
                   <option value="contract">Contracts</option>
                 </select>
                 <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
                     type="text"
                     placeholder="Search notifications..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    className="w-full pl-10 pr-4 py-1.5 border rounded-lg text-sm"
+                    className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -726,10 +728,10 @@ export default function NotificationCenter() {
             {/* Notifications */}
             <div className="max-h-[600px] overflow-y-auto">
               {loading && (
-                <div className="p-6 text-center text-sm text-gray-500">Loading notifications...</div>
+                <div className="p-3 text-center text-sm text-gray-500">Loading notifications...</div>
               )}
               {!loading && filteredNotifications.length === 0 && (
-                <div className="p-6 text-center text-sm text-gray-500">No notifications.</div>
+                <div className="p-3 text-center text-sm text-gray-500">No notifications.</div>
               )}
               {filteredNotifications.map((notification) => (
                 <NotificationItem key={notification.id} notification={notification} />
@@ -739,15 +741,15 @@ export default function NotificationCenter() {
         </div>
 
         {/* Alert Rules */}
-        <div className="space-y-3">
-          <div className="bg-white rounded-lg shadow-sm p-3">
+        <div className="space-y-2">
+          <div className="bg-white rounded-lg p-3">
             <AutomationRulesPanel key={rulesKey} scope="procurement" category="procurement" onRules={countRules} />
           </div>
 
           {/* Quick Actions */}
-          <div className="bg-white rounded-lg shadow-sm p-3">
-            <h3 className="text-lg font-semibold mb-2">Quick Actions</h3>
-            <div className="space-y-3">
+          <div className="bg-white rounded-lg p-3">
+            <h3 className="text-sm font-semibold mb-2">Quick Actions</h3>
+            <div className="space-y-2">
               <button
                 onClick={() => {
                   const next = { ...preferences, muted: !preferences.muted }
@@ -758,7 +760,7 @@ export default function NotificationCenter() {
                 className="w-full p-3 text-left border rounded-lg hover:bg-gray-50 flex items-center justify-between"
               >
                 <div className="flex items-center gap-3">
-                  <BellOff className="h-5 w-5 text-gray-600" />
+                  <BellOff className="h-4 w-4 text-gray-600" />
                   <span>{preferences.muted ? 'Unmute Notifications' : 'Mute All Notifications'}</span>
                 </div>
                 <ChevronRight className="h-4 w-4 text-gray-400" />
@@ -768,7 +770,7 @@ export default function NotificationCenter() {
                 className="w-full p-3 text-left border rounded-lg hover:bg-gray-50 flex items-center justify-between"
               >
                 <div className="flex items-center gap-3">
-                  <Archive className="h-5 w-5 text-gray-600" />
+                  <Archive className="h-4 w-4 text-gray-600" />
                   <span>Clear Read Notifications Older Than {ARCHIVE_AFTER_DAYS} Days</span>
                 </div>
                 <ChevronRight className="h-4 w-4 text-gray-400" />
@@ -778,7 +780,7 @@ export default function NotificationCenter() {
                 className="w-full p-3 text-left border rounded-lg hover:bg-gray-50 flex items-center justify-between"
               >
                 <div className="flex items-center gap-3">
-                  <Download className="h-5 w-5 text-gray-600" />
+                  <Download className="h-4 w-4 text-gray-600" />
                   <span>Export All Notifications</span>
                 </div>
                 <ChevronRight className="h-4 w-4 text-gray-400" />

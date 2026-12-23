@@ -1,12 +1,26 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  BarChart3, TrendingUp, Activity, AlertTriangle,
-  Clock, Users, Package, Settings, Download,
-  ChevronDown, Calendar, Filter, RefreshCw,
-  PieChart, Target, Zap, Award, AlertCircle
+  BarChart3,
+  TrendingUp,
+  Activity,
+  AlertTriangle,
+  Clock,
+  Users,
+  Package,
+  Download,
+  ChevronDown,
+  Calendar,
+  Filter,
+  RefreshCw,
+  Target,
+  Zap,
+  Award,
+  AlertCircle,
 } from 'lucide-react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { exportToCsv } from '@/lib/export';
@@ -320,10 +334,10 @@ export default function ProductionAnalyticsPage() {
   };
 
   const getRankBadgeColor = (rank: number): string => {
-    if (rank === 1) return 'bg-gradient-to-r from-yellow-400 to-yellow-600';
-    if (rank === 2) return 'bg-gradient-to-r from-gray-300 to-gray-500';
-    if (rank === 3) return 'bg-gradient-to-r from-orange-400 to-orange-600';
-    return 'bg-gradient-to-r from-blue-500 to-blue-600';
+    if (rank === 1) return 'bg-amber-600';
+    if (rank === 2) return 'bg-gray-600';
+    if (rank === 3) return 'bg-orange-600';
+    return 'bg-primary-600';
   };
 
   // Handler functions
@@ -372,44 +386,42 @@ export default function ProductionAnalyticsPage() {
   };
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-            <BarChart3 className="w-8 h-8 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
             Production Analytics
           </h1>
           <p className="text-gray-600 mt-1">Comprehensive production metrics and KPI dashboard</p>
         </div>
         <div className="flex gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
             {isRefreshing ? 'Refreshing...' : 'Refresh'}
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleExportDashboard}
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-lg hover:from-green-600 hover:to-green-700"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             Export Dashboard
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Filters */}
       <div className="bg-white p-3 rounded-lg border border-gray-200">
         <div className="flex items-center gap-2">
-          <Filter className="w-5 h-5 text-gray-500" />
+          <Filter className="w-4 h-4 text-gray-500" />
           <div className="flex-1 grid grid-cols-3 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Date Range</label>
               <select
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 value={dateRange}
                 onChange={(e) => setDateRange(e.target.value)}
               >
@@ -427,7 +439,7 @@ export default function ProductionAnalyticsPage() {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Plant</label>
               <select
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 value={selectedPlant}
                 onChange={(e) => setSelectedPlant(e.target.value)}
               >
@@ -440,7 +452,7 @@ export default function ProductionAnalyticsPage() {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
               <select
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 value={selectedDepartment}
                 onChange={(e) => setSelectedDepartment(e.target.value)}
               >
@@ -457,51 +469,51 @@ export default function ProductionAnalyticsPage() {
       </div>
 
       {/* OEE Metrics Cards */}
-      <div className="grid grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-3 rounded-xl text-white">
+      <div className="grid grid-cols-4 gap-2">
+        <div className="bg-primary-600 p-3 rounded-lg text-white">
           <div className="flex items-center justify-between mb-2">
-            <Target className="w-8 h-8 opacity-80" />
+            <Target className="w-5 h-5 opacity-80" />
             <span className={`flex items-center gap-1 text-sm ${oeeMetrics.trend === 'up' ? 'text-green-200' : 'text-red-200'}`}>
               {oeeMetrics.trend === 'up' ? '↑' : '↓'} {Math.abs(oeeMetrics.oee - oeeMetrics.previousPeriod).toFixed(1)}%
             </span>
           </div>
-          <div className="text-4xl font-bold mb-1">{oeeMetrics.oee}%</div>
+          <div className="text-xl font-semibold mb-1">{oeeMetrics.oee}%</div>
           <div className="text-blue-100">Overall OEE</div>
           <div className="mt-3 pt-3 border-t border-blue-400 text-sm">
             Previous: {oeeMetrics.previousPeriod}%
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-500 to-green-600 p-3 rounded-xl text-white">
+        <div className="bg-green-600 p-3 rounded-lg text-white">
           <div className="flex items-center justify-between mb-2">
-            <Zap className="w-8 h-8 opacity-80" />
+            <Zap className="w-5 h-5 opacity-80" />
             <span className="text-sm text-green-200">World Class: 85%+</span>
           </div>
-          <div className="text-4xl font-bold mb-1">{oeeMetrics.availability}%</div>
+          <div className="text-xl font-semibold mb-1">{oeeMetrics.availability}%</div>
           <div className="text-green-100">Availability</div>
           <div className="mt-3 pt-3 border-t border-green-400 text-sm">
             Uptime vs Planned Time
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-500 to-purple-600 p-3 rounded-xl text-white">
+        <div className="bg-primary-600 p-3 rounded-lg text-white">
           <div className="flex items-center justify-between mb-2">
-            <Activity className="w-8 h-8 opacity-80" />
+            <Activity className="w-5 h-5 opacity-80" />
             <span className="text-sm text-purple-200">World Class: 95%+</span>
           </div>
-          <div className="text-4xl font-bold mb-1">{oeeMetrics.performance}%</div>
+          <div className="text-xl font-semibold mb-1">{oeeMetrics.performance}%</div>
           <div className="text-purple-100">Performance</div>
           <div className="mt-3 pt-3 border-t border-purple-400 text-sm">
             Actual vs Ideal Cycle Time
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-500 to-orange-600 p-3 rounded-xl text-white">
+        <div className="bg-orange-600 p-3 rounded-lg text-white">
           <div className="flex items-center justify-between mb-2">
-            <Award className="w-8 h-8 opacity-80" />
+            <Award className="w-5 h-5 opacity-80" />
             <span className="text-sm text-orange-200">World Class: 99%+</span>
           </div>
-          <div className="text-4xl font-bold mb-1">{oeeMetrics.quality}%</div>
+          <div className="text-xl font-semibold mb-1">{oeeMetrics.quality}%</div>
           <div className="text-orange-100">Quality Rate</div>
           <div className="mt-3 pt-3 border-t border-orange-400 text-sm">
             Good Parts / Total Parts
@@ -511,10 +523,9 @@ export default function ProductionAnalyticsPage() {
 
       {/* Production Trend Chart */}
       <div className="bg-white p-3 rounded-lg border border-gray-200">
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center justify-between mb-2">
           <div>
-            <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-blue-600" />
+            <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
               Production Trend (12 Months)
             </h2>
             <p className="text-sm text-gray-600 mt-1">Planned vs Actual production with efficiency</p>
@@ -548,7 +559,7 @@ export default function ProductionAnalyticsPage() {
                   {/* Bars */}
                   <div className="w-full flex items-end justify-center gap-1" style={{ height: '280px' }}>
                     <div
-                      className="w-4 bg-blue-500 rounded-t hover:bg-blue-600 transition-all cursor-pointer relative group"
+                      className="w-4 bg-blue-500 rounded-t hover:bg-blue-600 cursor-pointer relative group"
                       style={{ height: `${plannedHeight}%` }}
                     >
                       <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap">
@@ -556,7 +567,7 @@ export default function ProductionAnalyticsPage() {
                       </div>
                     </div>
                     <div
-                      className="w-4 bg-green-500 rounded-t hover:bg-green-600 transition-all cursor-pointer relative group"
+                      className="w-4 bg-green-500 rounded-t hover:bg-green-600 cursor-pointer relative group"
                       style={{ height: `${actualHeight}%` }}
                     >
                       <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap">
@@ -580,9 +591,8 @@ export default function ProductionAnalyticsPage() {
 
       {/* Product-wise Production */}
       <div className="bg-white p-3 rounded-lg border border-gray-200">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-            <Package className="w-5 h-5 text-blue-600" />
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
             Product-wise Production (Current Month)
           </h2>
           <button
@@ -594,44 +604,44 @@ export default function ProductionAnalyticsPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <DataGrid emptyText={null}>
             <thead>
-              <tr className="border-b border-gray-200">
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Product Code</th>
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Product Name</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Planned</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Actual</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Variance</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Efficiency</th>
-                <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Progress</th>
+              <tr>
+                <th>Product Code</th>
+                <th>Product Name</th>
+                <th className="text-right">Planned</th>
+                <th className="text-right">Actual</th>
+                <th className="text-right">Variance</th>
+                <th className="text-right">Efficiency</th>
+                <th className="text-center">Progress</th>
               </tr>
             </thead>
             <tbody>
               {productWiseData.map((product, index) => (
-                <tr key={index} className="border-b border-gray-100 hover:bg-gray-50">
-                  <td className="py-3 px-4">
-                    <span className="font-mono text-sm font-medium text-gray-900">{product.productCode}</span>
+                <tr key={index}>
+                  <td>
+                    <span className="font-mono font-medium text-gray-900">{product.productCode}</span>
                   </td>
-                  <td className="py-3 px-4">
-                    <span className="text-sm text-gray-900">{product.productName}</span>
+                  <td>
+                    <span className="text-gray-900">{product.productName}</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <span className="text-sm text-gray-700">{(product.planned ?? 0).toLocaleString()}</span>
+                  <td className="text-right">
+                    <span className="text-gray-700">{(product.planned ?? 0).toLocaleString()}</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <span className="text-sm font-medium text-gray-900">{(product.actual ?? 0).toLocaleString()}</span>
+                  <td className="text-right">
+                    <span className="font-medium text-gray-900">{(product.actual ?? 0).toLocaleString()}</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <span className={`text-sm font-medium ${product.variance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  <td className="text-right">
+                    <span className={`font-medium ${product.variance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                       {product.variance >= 0 ? '+' : ''}{product.variance}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <span className={`text-sm font-semibold ${getEfficiencyColor(product.efficiency)}`}>
+                  <td className="text-right">
+                    <span className={`font-semibold ${getEfficiencyColor(product.efficiency)}`}>
                       {Number(product.efficiency ?? 0).toFixed(1)}%
                     </span>
                   </td>
-                  <td className="py-3 px-4">
+                  <td>
                     <div className="flex items-center justify-center gap-2">
                       <div className="w-24 h-2 bg-gray-200 rounded-full overflow-hidden">
                         <div
@@ -644,16 +654,15 @@ export default function ProductionAnalyticsPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Work Center Utilization Heatmap */}
       <div className="bg-white p-3 rounded-lg border border-gray-200">
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center justify-between mb-2">
           <div>
-            <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-              <Settings className="w-5 h-5 text-blue-600" />
+            <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
               Work Center Utilization Heatmap
             </h2>
             <p className="text-sm text-gray-600 mt-1">Shift-wise capacity utilization across work centers</p>
@@ -684,62 +693,62 @@ export default function ProductionAnalyticsPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <DataGrid emptyText={null}>
             <thead>
-              <tr className="border-b border-gray-200">
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Work Center</th>
-                <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Morning Shift<br/>(6AM-2PM)</th>
-                <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Afternoon Shift<br/>(2PM-10PM)</th>
-                <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Night Shift<br/>(10PM-6AM)</th>
-                <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Avg Utilization</th>
+              <tr>
+                <th>Work Center</th>
+                <th className="text-center">Morning Shift<br/>(6AM-2PM)</th>
+                <th className="text-center">Afternoon Shift<br/>(2PM-10PM)</th>
+                <th className="text-center">Night Shift<br/>(10PM-6AM)</th>
+                <th className="text-center">Avg Utilization</th>
               </tr>
             </thead>
             <tbody>
               {workCenterUtilization.map((wc, index) => (
-                <tr key={index} className="border-b border-gray-100">
-                  <td className="py-3 px-4">
-                    <span className="text-sm font-medium text-gray-900">{wc.workCenter}</span>
+                <tr key={index}>
+                  <td>
+                    <span className="font-medium text-gray-900">{wc.workCenter}</span>
                   </td>
-                  <td className="py-3 px-4">
+                  <td>
                     <div className="flex justify-center">
                       <div className={`w-20 h-10 ${getUtilizationColor(wc.shifts.morning)} rounded flex items-center justify-center text-white font-semibold`}>
                         {wc.shifts.morning}%
                       </div>
                     </div>
                   </td>
-                  <td className="py-3 px-4">
+                  <td>
                     <div className="flex justify-center">
                       <div className={`w-20 h-10 ${getUtilizationColor(wc.shifts.afternoon)} rounded flex items-center justify-center text-white font-semibold`}>
                         {wc.shifts.afternoon}%
                       </div>
                     </div>
                   </td>
-                  <td className="py-3 px-4">
+                  <td>
                     <div className="flex justify-center">
                       <div className={`w-20 h-10 ${getUtilizationColor(wc.shifts.night)} rounded flex items-center justify-center text-white font-semibold`}>
                         {wc.shifts.night}%
                       </div>
                     </div>
                   </td>
-                  <td className="py-3 px-4">
-                    <div className={`text-center font-bold text-lg ${getUtilizationTextColor(wc.avgUtilization)}`}>
+                  <td>
+                    <div className={`text-center font-semibold text-base ${getUtilizationTextColor(wc.avgUtilization)}`}>
                       {Number(wc.avgUtilization ?? 0).toFixed(1)}%
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-2">
         {/* Defect Analysis - Pareto Chart */}
         <div className="bg-white p-3 rounded-lg border border-gray-200">
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center justify-between mb-2">
             <div>
-              <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 text-orange-600" />
+              <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-orange-600" />
                 Defect Analysis (Pareto)
               </h2>
               <p className="text-sm text-gray-600 mt-1">80/20 rule - Focus on top defect types</p>
@@ -781,7 +790,7 @@ export default function ProductionAnalyticsPage() {
             })}
           </div>
 
-          <div className="mt-4 pt-4 border-t border-gray-200 text-sm">
+          <div className="mt-3 pt-3 border-t border-gray-200 text-sm">
             <div className="flex justify-between text-gray-600">
               <span>Total Defects:</span>
               <span className="font-semibold text-gray-900">
@@ -793,10 +802,9 @@ export default function ProductionAnalyticsPage() {
 
         {/* Downtime Analysis - Pie Chart */}
         <div className="bg-white p-3 rounded-lg border border-gray-200">
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center justify-between mb-2">
             <div>
-              <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                <Clock className="w-5 h-5 text-red-600" />
+              <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
                 Downtime Analysis
               </h2>
               <p className="text-sm text-gray-600 mt-1">Breakdown by reason - Current month</p>
@@ -804,7 +812,7 @@ export default function ProductionAnalyticsPage() {
           </div>
 
           {/* Pie Chart Visualization */}
-          <div className="flex items-center justify-center mb-3">
+          <div className="flex items-center justify-center mb-2">
             <div className="relative w-64 h-64">
               <svg className="w-full h-full" viewBox="0 0 100 100">
                 {(() => {
@@ -876,50 +884,49 @@ export default function ProductionAnalyticsPage() {
 
       {/* Shift Performance Comparison */}
       <div className="bg-white p-3 rounded-lg border border-gray-200">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-            <Clock className="w-5 h-5 text-blue-600" />
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
             Shift Performance Comparison
           </h2>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <DataGrid emptyText={null}>
             <thead>
-              <tr className="border-b border-gray-200">
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Shift</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Production</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Target</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Efficiency</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">OEE</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Downtime (hrs)</th>
-                <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Performance</th>
+              <tr>
+                <th>Shift</th>
+                <th className="text-right">Production</th>
+                <th className="text-right">Target</th>
+                <th className="text-right">Efficiency</th>
+                <th className="text-right">OEE</th>
+                <th className="text-right">Downtime (hrs)</th>
+                <th className="text-center">Performance</th>
               </tr>
             </thead>
             <tbody>
               {shiftPerformance.map((shift, index) => (
-                <tr key={index} className="border-b border-gray-100 hover:bg-gray-50">
-                  <td className="py-3 px-4">
-                    <span className="text-sm font-medium text-gray-900">{shift.shift}</span>
+                <tr key={index}>
+                  <td>
+                    <span className="font-medium text-gray-900">{shift.shift}</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <span className="text-sm font-semibold text-gray-900">{(shift.production ?? 0).toLocaleString()}</span>
+                  <td className="text-right">
+                    <span className="font-semibold text-gray-900">{(shift.production ?? 0).toLocaleString()}</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <span className="text-sm text-gray-700">{(shift.target ?? 0).toLocaleString()}</span>
+                  <td className="text-right">
+                    <span className="text-gray-700">{(shift.target ?? 0).toLocaleString()}</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <span className={`text-sm font-semibold ${getEfficiencyColor(shift.efficiency)}`}>
+                  <td className="text-right">
+                    <span className={`font-semibold ${getEfficiencyColor(shift.efficiency)}`}>
                       {Number(shift.efficiency ?? 0).toFixed(1)}%
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <span className="text-sm font-semibold text-blue-700">{Number(shift.oee ?? 0).toFixed(1)}%</span>
+                  <td className="text-right">
+                    <span className="font-semibold text-blue-700">{Number(shift.oee ?? 0).toFixed(1)}%</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <span className="text-sm text-red-600 font-medium">{Number(shift.downtime ?? 0).toFixed(1)}</span>
+                  <td className="text-right">
+                    <span className="text-red-600 font-medium">{Number(shift.downtime ?? 0).toFixed(1)}</span>
                   </td>
-                  <td className="py-3 px-4">
+                  <td>
                     <div className="flex items-center justify-center">
                       <div className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
                         <div
@@ -932,25 +939,25 @@ export default function ProductionAnalyticsPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
-        <div className="mt-4 grid grid-cols-3 gap-2">
-          <div className="p-4 bg-green-50 rounded-lg">
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          <div className="p-3 bg-green-50 rounded-lg">
             <div className="text-sm text-green-700 mb-1">Best Performing Shift</div>
-            <div className="text-lg font-bold text-green-900">Morning (6AM-2PM)</div>
+            <div className="text-base font-semibold text-green-900">Morning (6AM-2PM)</div>
             <div className="text-sm text-green-600">97.0% Efficiency</div>
           </div>
-          <div className="p-4 bg-blue-50 rounded-lg">
+          <div className="p-3 bg-blue-50 rounded-lg">
             <div className="text-sm text-blue-700 mb-1">Total Production (All Shifts)</div>
-            <div className="text-lg font-bold text-blue-900">
+            <div className="text-base font-semibold text-blue-900">
               {shiftPerformance.reduce((sum, s) => sum + (Number(s.production) || 0), 0).toLocaleString()} units
             </div>
             <div className="text-sm text-blue-600">vs Target: 15,000 units</div>
           </div>
-          <div className="p-4 bg-red-50 rounded-lg">
+          <div className="p-3 bg-red-50 rounded-lg">
             <div className="text-sm text-red-700 mb-1">Total Downtime (All Shifts)</div>
-            <div className="text-lg font-bold text-red-900">
+            <div className="text-base font-semibold text-red-900">
               {shiftPerformance.reduce((sum, s) => sum + (Number(s.downtime) || 0), 0).toFixed(1)} hours
             </div>
             <div className="text-sm text-red-600">Across 24 hour operation</div>
@@ -960,10 +967,9 @@ export default function ProductionAnalyticsPage() {
 
       {/* Operator Productivity Rankings */}
       <div className="bg-white p-3 rounded-lg border border-gray-200">
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center justify-between mb-2">
           <div>
-            <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-              <Users className="w-5 h-5 text-blue-600" />
+            <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
               Top Operator Productivity
             </h2>
             <p className="text-sm text-gray-600 mt-1">Top 8 performers based on efficiency and quality</p>
@@ -977,84 +983,83 @@ export default function ProductionAnalyticsPage() {
         </div>
 
         {isLoading && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
             <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
             Loading productivity metrics…
           </div>
         )}
         {loadError && !isLoading && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertCircle className="h-4 w-4" />
             {loadError}
           </div>
         )}
         {!isLoading && !loadError && operatorProductivity.length === 0 && (
-          <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+          <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
             No productivity metrics found.
           </div>
         )}
 
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <DataGrid emptyText={null}>
             <thead>
-              <tr className="border-b border-gray-200">
-                <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Rank</th>
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Operator ID</th>
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Name</th>
-                <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Shift</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Units Produced</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Target</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Efficiency</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Quality Rate</th>
+              <tr>
+                <th className="text-center">Rank</th>
+                <th>Operator ID</th>
+                <th>Name</th>
+                <th className="text-center">Shift</th>
+                <th className="text-right">Units Produced</th>
+                <th className="text-right">Target</th>
+                <th className="text-right">Efficiency</th>
+                <th className="text-right">Quality Rate</th>
               </tr>
             </thead>
             <tbody>
               {operatorProductivity.map((operator, index) => (
-                <tr key={index} className="border-b border-gray-100 hover:bg-gray-50">
-                  <td className="py-3 px-4">
+                <tr key={index}>
+                  <td>
                     <div className="flex justify-center">
-                      <div className={`w-8 h-8 ${getRankBadgeColor(operator.rank)} rounded-full flex items-center justify-center text-white font-bold text-sm`}>
+                      <div className={`w-8 h-8 ${getRankBadgeColor(operator.rank)} rounded-full flex items-center justify-center text-white font-semibold`}>
                         {operator.rank}
                       </div>
                     </div>
                   </td>
-                  <td className="py-3 px-4">
-                    <span className="font-mono text-sm text-gray-700">{operator.operatorId}</span>
+                  <td>
+                    <span className="font-mono text-gray-700">{operator.operatorId}</span>
                   </td>
-                  <td className="py-3 px-4">
-                    <span className="text-sm font-medium text-gray-900">{operator.operatorName}</span>
+                  <td>
+                    <span className="font-medium text-gray-900">{operator.operatorName}</span>
                   </td>
-                  <td className="py-3 px-4 text-center">
+                  <td className="text-center">
                     <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-blue-100 text-blue-700">
                       {operator.shift}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <span className="text-sm font-semibold text-gray-900">{operator.unitsProduced}</span>
+                  <td className="text-right">
+                    <span className="font-semibold text-gray-900">{operator.unitsProduced}</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <span className="text-sm text-gray-700">{operator.target}</span>
+                  <td className="text-right">
+                    <span className="text-gray-700">{operator.target}</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <span className={`text-sm font-semibold ${getEfficiencyColor(operator.efficiency)}`}>
+                  <td className="text-right">
+                    <span className={`font-semibold ${getEfficiencyColor(operator.efficiency)}`}>
                       {Number(operator.efficiency ?? 0).toFixed(1)}%
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <span className="text-sm font-semibold text-green-600">{Number(operator.qualityRate ?? 0).toFixed(1)}%</span>
+                  <td className="text-right">
+                    <span className="font-semibold text-green-600">{Number(operator.qualityRate ?? 0).toFixed(1)}%</span>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Reports Section */}
       <div className="bg-white p-3 rounded-lg border border-gray-200">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-            <PieChart className="w-5 h-5 text-blue-600" />
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
             Production Reports
           </h2>
         </div>
@@ -1062,72 +1067,72 @@ export default function ProductionAnalyticsPage() {
         <div className="grid grid-cols-4 gap-2">
           <button
             onClick={() => handleReportClick('Daily Production Report')}
-            className="p-4 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all text-left group"
+            className="p-4 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 text-left group"
           >
-            <BarChart3 className="w-8 h-8 text-blue-600 mb-2" />
+            <BarChart3 className="w-5 h-5 text-blue-600 mb-2" />
             <div className="font-semibold text-gray-900 group-hover:text-blue-700">Daily Production Report</div>
             <div className="text-sm text-gray-600 mt-1">Shift-wise production summary</div>
           </button>
 
           <button
             onClick={() => handleReportClick('Work Order Status')}
-            className="p-4 border-2 border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition-all text-left group"
+            className="p-4 border-2 border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 text-left group"
           >
-            <TrendingUp className="w-8 h-8 text-green-600 mb-2" />
+            <TrendingUp className="w-5 h-5 text-green-600 mb-2" />
             <div className="font-semibold text-gray-900 group-hover:text-green-700">Work Order Status</div>
             <div className="text-sm text-gray-600 mt-1">Current WO progress tracking</div>
           </button>
 
           <button
             onClick={() => handleReportClick('Material Consumption')}
-            className="p-4 border-2 border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition-all text-left group"
+            className="p-4 border-2 border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 text-left group"
           >
-            <Package className="w-8 h-8 text-purple-600 mb-2" />
+            <Package className="w-5 h-5 text-purple-600 mb-2" />
             <div className="font-semibold text-gray-900 group-hover:text-purple-700">Material Consumption</div>
             <div className="text-sm text-gray-600 mt-1">Raw material usage analysis</div>
           </button>
 
           <button
             onClick={() => handleReportClick('Quality Report')}
-            className="p-4 border-2 border-gray-200 rounded-lg hover:border-orange-500 hover:bg-orange-50 transition-all text-left group"
+            className="p-4 border-2 border-gray-200 rounded-lg hover:border-orange-500 hover:bg-orange-50 text-left group"
           >
-            <AlertTriangle className="w-8 h-8 text-orange-600 mb-2" />
+            <AlertTriangle className="w-5 h-5 text-orange-600 mb-2" />
             <div className="font-semibold text-gray-900 group-hover:text-orange-700">Quality Report</div>
             <div className="text-sm text-gray-600 mt-1">Defects and rejections</div>
           </button>
 
           <button
             onClick={() => handleReportClick('Efficiency Report')}
-            className="p-4 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all text-left group"
+            className="p-4 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 text-left group"
           >
-            <Activity className="w-8 h-8 text-blue-600 mb-2" />
+            <Activity className="w-5 h-5 text-blue-600 mb-2" />
             <div className="font-semibold text-gray-900 group-hover:text-blue-700">Efficiency Report</div>
             <div className="text-sm text-gray-600 mt-1">OEE and productivity metrics</div>
           </button>
 
           <button
             onClick={() => handleReportClick('Downtime Analysis')}
-            className="p-4 border-2 border-gray-200 rounded-lg hover:border-red-500 hover:bg-red-50 transition-all text-left group"
+            className="p-4 border-2 border-gray-200 rounded-lg hover:border-red-500 hover:bg-red-50 text-left group"
           >
-            <Clock className="w-8 h-8 text-red-600 mb-2" />
+            <Clock className="w-5 h-5 text-red-600 mb-2" />
             <div className="font-semibold text-gray-900 group-hover:text-red-700">Downtime Analysis</div>
             <div className="text-sm text-gray-600 mt-1">Machine downtime breakdown</div>
           </button>
 
           <button
             onClick={() => handleReportClick('Cost Variance Report')}
-            className="p-4 border-2 border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition-all text-left group"
+            className="p-4 border-2 border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 text-left group"
           >
-            <Target className="w-8 h-8 text-green-600 mb-2" />
+            <Target className="w-5 h-5 text-green-600 mb-2" />
             <div className="font-semibold text-gray-900 group-hover:text-green-700">Cost Variance Report</div>
             <div className="text-sm text-gray-600 mt-1">Standard vs actual costing</div>
           </button>
 
           <button
             onClick={() => handleReportClick('Labor Productivity')}
-            className="p-4 border-2 border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition-all text-left group"
+            className="p-4 border-2 border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 text-left group"
           >
-            <Users className="w-8 h-8 text-purple-600 mb-2" />
+            <Users className="w-5 h-5 text-purple-600 mb-2" />
             <div className="font-semibold text-gray-900 group-hover:text-purple-700">Labor Productivity</div>
             <div className="text-sm text-gray-600 mt-1">Operator efficiency rankings</div>
           </button>

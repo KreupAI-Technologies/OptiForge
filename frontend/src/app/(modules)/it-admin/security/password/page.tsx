@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect, useCallback } from 'react';
 import { Shield, Lock, Clock, AlertTriangle, CheckCircle2, Settings, Save, RotateCcw, Eye, EyeOff, Info } from 'lucide-react';
 import { ItAdminService, UserPasswordStatusDto } from '@/services/it-admin.service';
@@ -344,75 +346,72 @@ const PasswordPolicyPage = () => {
   };
 
   return (
-    <div className="p-6 max-w-[1600px]">
+    <div className="p-3 max-w-[1600px]">
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="flex items-center gap-3 mb-2">
-          <div className="p-2 bg-purple-100 rounded-lg">
-            <Lock className="w-6 h-6 text-purple-600" />
-          </div>
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Password Policy</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Password Policy</h1>
             <p className="text-gray-600">Configure password requirements and manage user password security</p>
           </div>
         </div>
       </div>
 
       {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-2 mb-3">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-2 mb-2">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Total Users</span>
             <Shield className="w-4 h-4 text-blue-600" />
           </div>
-          <div className="text-2xl font-bold text-gray-900">{stats.totalUsers}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.totalUsers}</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Active</span>
             <CheckCircle2 className="w-4 h-4 text-green-600" />
           </div>
-          <div className="text-2xl font-bold text-green-600">{stats.activePasswords}</div>
+          <div className="text-xl font-semibold text-green-600">{stats.activePasswords}</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Expiring Soon</span>
             <Clock className="w-4 h-4 text-yellow-600" />
           </div>
-          <div className="text-2xl font-bold text-yellow-600">{stats.expiringSoon}</div>
+          <div className="text-xl font-semibold text-yellow-600">{stats.expiringSoon}</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Expired</span>
             <AlertTriangle className="w-4 h-4 text-red-600" />
           </div>
-          <div className="text-2xl font-bold text-red-600">{stats.expired}</div>
+          <div className="text-xl font-semibold text-red-600">{stats.expired}</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Locked</span>
             <Lock className="w-4 h-4 text-gray-600" />
           </div>
-          <div className="text-2xl font-bold text-gray-600">{stats.locked}</div>
+          <div className="text-xl font-semibold text-gray-600">{stats.locked}</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Weak Passwords</span>
             <AlertTriangle className="w-4 h-4 text-orange-600" />
           </div>
-          <div className="text-2xl font-bold text-orange-600">{stats.weakPasswords}</div>
+          <div className="text-xl font-semibold text-orange-600">{stats.weakPasswords}</div>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 mb-2">
         <div className="border-b border-gray-200">
-          <div className="flex gap-2 px-6">
+          <div className="flex gap-2 px-3">
             <button
               onClick={() => setActiveTab('policy')}
               className={`py-4 px-2 border-b-2 font-medium text-sm transition-colors ${
@@ -448,12 +447,12 @@ const PasswordPolicyPage = () => {
 
         {/* Policy Configuration Tab */}
         {activeTab === 'policy' && (
-          <div className="p-6">
-            <div className="space-y-3">
+          <div className="p-3">
+            <div className="space-y-2">
               {/* Basic Settings */}
               <div className="bg-gray-50 rounded-lg p-3">
                 <div className="flex items-center gap-2 mb-2">
-                  <Settings className="w-5 h-5 text-gray-700" />
+                  <Settings className="w-4 h-4 text-gray-700" />
                   <h3 className="font-semibold text-gray-900">Basic Settings</h3>
                 </div>
                 
@@ -466,7 +465,7 @@ const PasswordPolicyPage = () => {
                       type="text"
                       value={policy.name}
                       onChange={(e) => setPolicy({ ...policy, name: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div>
@@ -477,18 +476,18 @@ const PasswordPolicyPage = () => {
                       type="text"
                       value={policy.description}
                       onChange={(e) => setPolicy({ ...policy, description: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
 
-                <div className="mt-4">
+                <div className="mt-3">
                   <label className="flex items-center gap-2">
                     <input
                       type="checkbox"
                       checked={policy.enabled}
                       onChange={(e) => setPolicy({ ...policy, enabled: e.target.checked })}
-                      className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                      className="w-4 h-4 text-purple-600 border-gray-300 rounded"
                     />
                     <span className="text-sm font-medium text-gray-700">Enable this policy</span>
                   </label>
@@ -498,7 +497,7 @@ const PasswordPolicyPage = () => {
               {/* Password Rules */}
               <div className="bg-gray-50 rounded-lg p-3">
                 <div className="flex items-center gap-2 mb-2">
-                  <Lock className="w-5 h-5 text-gray-700" />
+                  <Lock className="w-4 h-4 text-gray-700" />
                   <h3 className="font-semibold text-gray-900">Password Rules</h3>
                 </div>
 
@@ -514,7 +513,7 @@ const PasswordPolicyPage = () => {
                         ...policy, 
                         rules: { ...policy.rules, minLength: parseInt(e.target.value) } 
                       })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       min="8"
                       max="128"
                     />
@@ -530,7 +529,7 @@ const PasswordPolicyPage = () => {
                         ...policy, 
                         rules: { ...policy.rules, maxLength: parseInt(e.target.value) } 
                       })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       min="8"
                       max="256"
                     />
@@ -546,7 +545,7 @@ const PasswordPolicyPage = () => {
                         ...policy, 
                         rules: { ...policy.rules, requireUppercase: e.target.checked } 
                       })}
-                      className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                      className="w-4 h-4 text-purple-600 border-gray-300 rounded"
                     />
                     <span className="text-sm text-gray-700">Require uppercase letters (A-Z)</span>
                   </label>
@@ -559,7 +558,7 @@ const PasswordPolicyPage = () => {
                         ...policy, 
                         rules: { ...policy.rules, requireLowercase: e.target.checked } 
                       })}
-                      className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                      className="w-4 h-4 text-purple-600 border-gray-300 rounded"
                     />
                     <span className="text-sm text-gray-700">Require lowercase letters (a-z)</span>
                   </label>
@@ -572,7 +571,7 @@ const PasswordPolicyPage = () => {
                         ...policy, 
                         rules: { ...policy.rules, requireNumbers: e.target.checked } 
                       })}
-                      className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                      className="w-4 h-4 text-purple-600 border-gray-300 rounded"
                     />
                     <span className="text-sm text-gray-700">Require numbers (0-9)</span>
                   </label>
@@ -585,7 +584,7 @@ const PasswordPolicyPage = () => {
                         ...policy, 
                         rules: { ...policy.rules, requireSpecialChars: e.target.checked } 
                       })}
-                      className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                      className="w-4 h-4 text-purple-600 border-gray-300 rounded"
                     />
                     <span className="text-sm text-gray-700">Require special characters (!@#$%^&*)</span>
                   </label>
@@ -598,7 +597,7 @@ const PasswordPolicyPage = () => {
                         ...policy, 
                         rules: { ...policy.rules, preventCommonPasswords: e.target.checked } 
                       })}
-                      className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                      className="w-4 h-4 text-purple-600 border-gray-300 rounded"
                     />
                     <span className="text-sm text-gray-700">Prevent common passwords</span>
                   </label>
@@ -611,7 +610,7 @@ const PasswordPolicyPage = () => {
                         ...policy, 
                         rules: { ...policy.rules, preventUserInfo: e.target.checked } 
                       })}
-                      className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                      className="w-4 h-4 text-purple-600 border-gray-300 rounded"
                     />
                     <span className="text-sm text-gray-700">Prevent use of user information (name, email, etc.)</span>
                   </label>
@@ -621,7 +620,7 @@ const PasswordPolicyPage = () => {
               {/* Password Expiry */}
               <div className="bg-gray-50 rounded-lg p-3">
                 <div className="flex items-center gap-2 mb-2">
-                  <Clock className="w-5 h-5 text-gray-700" />
+                  <Clock className="w-4 h-4 text-gray-700" />
                   <h3 className="font-semibold text-gray-900">Password Expiry</h3>
                 </div>
 
@@ -634,7 +633,7 @@ const PasswordPolicyPage = () => {
                         ...policy, 
                         expiry: { ...policy.expiry, enabled: e.target.checked } 
                       })}
-                      className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                      className="w-4 h-4 text-purple-600 border-gray-300 rounded"
                     />
                     <span className="text-sm font-medium text-gray-700">Enable password expiry</span>
                   </label>
@@ -653,7 +652,7 @@ const PasswordPolicyPage = () => {
                           ...policy, 
                           expiry: { ...policy.expiry, days: parseInt(e.target.value) } 
                         })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         min="30"
                         max="365"
                       />
@@ -669,7 +668,7 @@ const PasswordPolicyPage = () => {
                           ...policy, 
                           expiry: { ...policy.expiry, warningDays: parseInt(e.target.value) } 
                         })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         min="1"
                         max="30"
                       />
@@ -681,7 +680,7 @@ const PasswordPolicyPage = () => {
               {/* Password History */}
               <div className="bg-gray-50 rounded-lg p-3">
                 <div className="flex items-center gap-2 mb-2">
-                  <Clock className="w-5 h-5 text-gray-700" />
+                  <Clock className="w-4 h-4 text-gray-700" />
                   <h3 className="font-semibold text-gray-900">Password History</h3>
                 </div>
 
@@ -694,7 +693,7 @@ const PasswordPolicyPage = () => {
                         ...policy, 
                         history: { ...policy.history, enabled: e.target.checked } 
                       })}
-                      className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                      className="w-4 h-4 text-purple-600 border-gray-300 rounded"
                     />
                     <span className="text-sm font-medium text-gray-700">Prevent password reuse</span>
                   </label>
@@ -712,7 +711,7 @@ const PasswordPolicyPage = () => {
                         ...policy, 
                         history: { ...policy.history, remember: parseInt(e.target.value) } 
                       })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       min="1"
                       max="24"
                     />
@@ -723,7 +722,7 @@ const PasswordPolicyPage = () => {
               {/* Account Lockout */}
               <div className="bg-gray-50 rounded-lg p-3">
                 <div className="flex items-center gap-2 mb-2">
-                  <Lock className="w-5 h-5 text-gray-700" />
+                  <Lock className="w-4 h-4 text-gray-700" />
                   <h3 className="font-semibold text-gray-900">Account Lockout</h3>
                 </div>
 
@@ -736,7 +735,7 @@ const PasswordPolicyPage = () => {
                         ...policy, 
                         lockout: { ...policy.lockout, enabled: e.target.checked } 
                       })}
-                      className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                      className="w-4 h-4 text-purple-600 border-gray-300 rounded"
                     />
                     <span className="text-sm font-medium text-gray-700">Enable account lockout</span>
                   </label>
@@ -755,7 +754,7 @@ const PasswordPolicyPage = () => {
                           ...policy, 
                           lockout: { ...policy.lockout, attempts: parseInt(e.target.value) } 
                         })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         min="3"
                         max="10"
                       />
@@ -771,7 +770,7 @@ const PasswordPolicyPage = () => {
                           ...policy, 
                           lockout: { ...policy.lockout, duration: parseInt(e.target.value) } 
                         })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         min="5"
                         max="120"
                       />
@@ -782,7 +781,7 @@ const PasswordPolicyPage = () => {
 
               {policyBanner && (
                 <div
-                  className={`rounded-lg border px-4 py-2 text-sm ${
+                  className={`rounded-lg border px-3 py-2 text-sm ${
                     policyBanner.type === 'success'
                       ? 'border-green-200 bg-green-50 text-green-700'
                       : 'border-red-200 bg-red-50 text-red-700'
@@ -794,21 +793,20 @@ const PasswordPolicyPage = () => {
 
               {/* Action Buttons */}
               <div className="flex gap-3">
-                <button
+                <Button
                   onClick={handleSavePolicy}
                   disabled={savingPolicy}
-                  className="flex items-center gap-2 px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-60"
                 >
-                  <Save className="w-4 h-4" />
+                  <Save />
                   {savingPolicy ? 'Saving...' : 'Save Policy'}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={handleResetPolicy}
-                  className="flex items-center gap-2 px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
                 >
-                  <RotateCcw className="w-4 h-4" />
+                  <RotateCcw />
                   Reset to Default
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -816,76 +814,76 @@ const PasswordPolicyPage = () => {
 
         {/* User Password Status Tab */}
         {activeTab === 'users' && (
-          <div className="p-6">
+          <div className="p-3">
             {statusLoading && (
-              <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">Loading user password status...</div>
+              <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading user password status...</div>
             )}
             {statusError && (
-              <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{statusError}</div>
+              <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{statusError}</div>
             )}
             {!statusLoading && !statusError && userStatuses.length === 0 && (
-              <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-2 text-sm text-gray-600">No users found.</div>
+              <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">No users found.</div>
             )}
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <DataGrid emptyText={null}>
                 <thead>
-                  <tr className="border-b border-gray-200">
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">User</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Department</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Last Changed</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Age (days)</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Status</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Strength</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Expires In</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Failed Attempts</th>
-                    <th className="text-right py-3 px-4 text-sm font-semibold text-gray-900">Actions</th>
+                  <tr>
+                    <th>User</th>
+                    <th>Department</th>
+                    <th>Last Changed</th>
+                    <th>Age (days)</th>
+                    <th>Status</th>
+                    <th>Strength</th>
+                    <th>Expires In</th>
+                    <th>Failed Attempts</th>
+                    <th className="text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {userStatuses.map((user) => (
-                    <tr key={user.id} className="border-b border-gray-100 hover:bg-gray-50">
-                      <td className="py-3 px-4">
+                    <tr key={user.id}>
+                      <td>
                         <div>
                           <div className="font-medium text-gray-900">{user.userName}</div>
-                          <div className="text-sm text-gray-500">{user.email}</div>
+                          <div className="text-gray-500">{user.email}</div>
                         </div>
                       </td>
-                      <td className="py-3 px-4 text-sm text-gray-600">{user.department}</td>
-                      <td className="py-3 px-4 text-sm text-gray-600">{user.lastChanged}</td>
-                      <td className="py-3 px-4 text-sm text-gray-600">{user.daysOld}</td>
-                      <td className="py-3 px-4">
-                        <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(user.status)}`}>
+                      <td className="text-gray-600">{user.department}</td>
+                      <td className="text-gray-600">{user.lastChanged}</td>
+                      <td className="text-gray-600">{user.daysOld}</td>
+                      <td>
+                        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(user.status)}`}>
                           {user.status}
                         </span>
                       </td>
-                      <td className="py-3 px-4">
-                        <span className={`text-sm font-medium ${getStrengthColor(user.strength)}`}>
+                      <td>
+                        <span className={`font-medium ${getStrengthColor(user.strength)}`}>
                           {user.strength}
                         </span>
                       </td>
-                      <td className="py-3 px-4">
-                        <span className={`text-sm ${user.expiresIn < 0 ? 'text-red-600' : user.expiresIn <= 14 ? 'text-yellow-600' : 'text-gray-600'}`}>
+                      <td>
+                        <span className={` ${user.expiresIn < 0 ? 'text-red-600' : user.expiresIn <= 14 ? 'text-yellow-600' : 'text-gray-600'}`}>
                           {user.expiresIn < 0 ? `${Math.abs(user.expiresIn)} days ago` : `${user.expiresIn} days`}
                         </span>
                       </td>
-                      <td className="py-3 px-4">
-                        <span className={`text-sm ${user.failedAttempts >= 3 ? 'text-red-600 font-medium' : 'text-gray-600'}`}>
+                      <td>
+                        <span className={` ${user.failedAttempts >= 3 ? 'text-red-600 font-medium' : 'text-gray-600'}`}>
                           {user.failedAttempts}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-right">
+                      <td className="text-right">
                         <div className="flex items-center justify-end gap-2">
                           {user.locked ? (
                             <button
                               onClick={() => handleUnlockUser(user.userId)}
-                              className="text-sm text-green-600 hover:text-green-700 font-medium"
+                              className="text-green-600 hover:text-green-700 font-medium"
                             >
                               Unlock
                             </button>
                           ) : (
                             <button
                               onClick={() => handleForcePasswordChange(user.userId)}
-                              className="text-sm text-purple-600 hover:text-purple-700 font-medium"
+                              className="text-purple-600 hover:text-purple-700 font-medium"
                             >
                               Force Change
                             </button>
@@ -895,18 +893,18 @@ const PasswordPolicyPage = () => {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
         )}
 
         {/* Password Tester Tab */}
         {activeTab === 'test' && (
-          <div className="p-6">
+          <div className="p-3">
             <div className="max-w-2xl">
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-3">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2">
                 <div className="flex items-start gap-3">
-                  <Info className="w-5 h-5 text-blue-600 mt-0.5" />
+                  <Info className="w-4 h-4 text-blue-600 mt-0.5" />
                   <div>
                     <h4 className="font-semibold text-blue-900 mb-1">Password Tester</h4>
                     <p className="text-sm text-blue-700">
@@ -927,13 +925,13 @@ const PasswordPolicyPage = () => {
                       value={testPassword}
                       onChange={(e) => setTestPassword(e.target.value)}
                       placeholder="Enter password to test..."
-                      className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      className="h-8 w-full pr-10 rounded border border-gray-300 px-2 text-sm"
                     />
                     <button
                       onClick={() => setShowTestPassword(!showTestPassword)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
                     >
-                      {showTestPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                      {showTestPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
                 </div>
@@ -941,14 +939,14 @@ const PasswordPolicyPage = () => {
                 {testPassword && (
                   <>
                     {/* Strength Meter */}
-                    <div className="mb-3">
+                    <div className="mb-2">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-sm font-medium text-gray-700">Password Strength</span>
                         <span className="text-sm font-medium text-gray-900">{passwordStrength.label}</span>
                       </div>
                       <div className="w-full bg-gray-200 rounded-full h-2">
                         <div
-                          className={`h-2 rounded-full transition-all ${passwordStrength.color}`}
+                          className={`h-2 rounded-full ${passwordStrength.color}`}
                           style={{ width: `${(passwordStrength.score / 5) * 100}%` }}
                         />
                       </div>
@@ -972,7 +970,7 @@ const PasswordPolicyPage = () => {
                     {(passwordStrength.feedback ?? []).length === 0 && (
                       <div className="bg-green-50 border border-green-200 rounded-lg p-3">
                         <div className="flex items-center gap-2">
-                          <CheckCircle2 className="w-5 h-5 text-green-600" />
+                          <CheckCircle2 className="w-4 h-4 text-green-600" />
                           <span className="font-semibold text-green-900">
                             Password meets all policy requirements!
                           </span>

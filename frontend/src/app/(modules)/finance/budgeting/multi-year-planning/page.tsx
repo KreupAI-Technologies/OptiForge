@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
@@ -229,197 +231,197 @@ export default function MultiYearPlanningPage() {
     : 0
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-purple-50 to-indigo-50 px-3 py-2">
-      <div className="w-full space-y-3">
+    <div className="p-3">
+      <div className="w-full space-y-2">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Multi-Year Budget Planning</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Multi-Year Budget Planning</h1>
             <p className="text-gray-600 mt-1">Strategic financial planning and forecasting across multiple years</p>
           </div>
           <div className="flex items-center gap-3">
-            <button onClick={handleExport} disabled={yearlyBudgets.length === 0} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all disabled:opacity-50">
-              <Download className="h-5 w-5" />
+            <Button variant="outline" onClick={handleExport} disabled={yearlyBudgets.length === 0}>
+              <Download />
               Export Plan
-            </button>
-            <Link href="/finance/budgeting/budgets?new=1" className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg hover:from-purple-700 hover:to-indigo-700 transition-all shadow-md">
-              <Plus className="h-5 w-5" />
+            </Button>
+            <Link href="/finance/budgeting/budgets?new=1" className={buttonVariants()}>
+              <Plus />
               New Plan
             </Link>
           </div>
         </div>
 
         {notice && (
-          <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-700">{notice}</div>
+          <div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{notice}</div>
         )}
         {copyFrom != null && (
-          <div className="rounded-lg border border-purple-200 bg-white p-4 flex flex-wrap items-end gap-3 shadow-sm">
+          <div className="rounded-lg border border-purple-200 bg-white p-3 flex flex-wrap items-end gap-3">
             <div className="text-sm text-gray-700 font-medium">Copy {copyFrom} budgets as drafts into</div>
             <label className="text-xs text-gray-600">Target year
-              <input type="number" value={copyTo} onChange={(e) => setCopyTo(e.target.value)} className="block mt-1 w-28 px-2 py-1 border border-gray-300 rounded" />
+              <input type="number" value={copyTo} onChange={(e) => setCopyTo(e.target.value)} className="h-8 block mt-1 w-28 rounded border border-gray-300 px-2 text-sm" />
             </label>
             <label className="text-xs text-gray-600">Uplift %
-              <input type="number" step="0.1" value={uplift} onChange={(e) => setUplift(e.target.value)} className="block mt-1 w-24 px-2 py-1 border border-gray-300 rounded" />
+              <input type="number" step="0.1" value={uplift} onChange={(e) => setUplift(e.target.value)} className="h-8 block mt-1 w-24 rounded border border-gray-300 px-2 text-sm" />
             </label>
-            <button onClick={handleCopy} disabled={copying} className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm disabled:opacity-50">{copying ? 'Copying…' : 'Copy budgets'}</button>
-            <button onClick={() => setCopyFrom(null)} className="px-4 py-2 border border-gray-300 rounded-lg text-sm">Cancel</button>
+            <Button onClick={handleCopy} disabled={copying}>{copying ? 'Copying…' : 'Copy budgets'}</Button>
+            <Button variant="outline" onClick={() => setCopyFrom(null)}>Cancel</Button>
           </div>
         )}
         {/* Summary Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Planning Horizon</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{planHorizon} Years</p>
-                <p className="text-xs text-blue-700 mt-1">{baseYear}-{baseYear + planHorizon - 1}</p>
+                <p className="text-sm font-medium text-gray-600">Planning Horizon</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{planHorizon} Years</p>
+                <p className="text-xs text-gray-600 mt-1">{baseYear}-{baseYear + planHorizon - 1}</p>
               </div>
-              <Calendar className="h-10 w-10 text-blue-600" />
+              <Calendar className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Total Planned Revenue</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">{formatCurrency(totalPlannedRevenue)}</p>
-                <p className="text-xs text-green-700 mt-1">{planHorizon}-year total</p>
+                <p className="text-sm font-medium text-gray-600">Total Planned Revenue</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(totalPlannedRevenue)}</p>
+                <p className="text-xs text-gray-600 mt-1">{planHorizon}-year total</p>
               </div>
-              <DollarSign className="h-10 w-10 text-green-600" />
+              <DollarSign className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">Total Capex</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">{formatCurrency(totalCapex)}</p>
-                <p className="text-xs text-purple-700 mt-1">Investment planned</p>
+                <p className="text-sm font-medium text-gray-600">Total Capex</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(totalCapex)}</p>
+                <p className="text-xs text-gray-600 mt-1">Investment planned</p>
               </div>
-              <Target className="h-10 w-10 text-purple-600" />
+              <Target className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-orange-600">Avg Growth Rate</p>
-                <p className="text-2xl font-bold text-orange-900 mt-1">{avgGrowthRate.toFixed(1)}%</p>
-                <p className="text-xs text-orange-700 mt-1">Year-over-year</p>
+                <p className="text-sm font-medium text-gray-600">Avg Growth Rate</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{avgGrowthRate.toFixed(1)}%</p>
+                <p className="text-xs text-gray-600 mt-1">Year-over-year</p>
               </div>
-              <TrendingUp className="h-10 w-10 text-orange-600" />
+              <TrendingUp className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
 
         {/* Year-by-Year Overview */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="p-6 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">Year-by-Year Financial Plan</h2>
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+          <div className="p-3 border-b border-gray-200">
+            <h2 className="text-base font-semibold text-gray-900">Year-by-Year Financial Plan</h2>
           </div>
-          <div className="p-6">
+          <div className="p-3">
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b-2 border-gray-200">
+              <DataGrid>
+                <thead>
                   <tr>
-                    <th className="px-3 py-2 text-left text-sm font-semibold text-gray-700">Year</th>
-                    <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">Revenue</th>
-                    <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">Operating Expenses</th>
-                    <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">Capex</th>
-                    <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">Net Income</th>
-                    <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">Growth %</th>
-                    <th className="px-3 py-2 text-center text-sm font-semibold text-gray-700">Status</th>
-                    <th className="px-3 py-2 text-center text-sm font-semibold text-gray-700">Actions</th>
+                    <th>Year</th>
+                    <th className="text-right">Revenue</th>
+                    <th className="text-right">Operating Expenses</th>
+                    <th className="text-right">Capex</th>
+                    <th className="text-right">Net Income</th>
+                    <th className="text-right">Growth %</th>
+                    <th className="text-center">Status</th>
+                    <th className="text-center">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {loading && (
-                    <tr><td colSpan={8} className="px-3 py-8 text-center text-sm text-gray-500">Loading budgets…</td></tr>
+                    <tr><td colSpan={8} className="text-center text-gray-500">Loading budgets…</td></tr>
                   )}
                   {!loading && error && (
-                    <tr><td colSpan={8} className="px-3 py-8 text-center text-sm text-red-600">{error}</td></tr>
+                    <tr><td colSpan={8} className="text-center text-red-600">{error}</td></tr>
                   )}
                   {!loading && !error && yearlyBudgets.length === 0 && (
-                    <tr><td colSpan={8} className="px-3 py-8 text-center text-sm text-gray-500">No budget data available.</td></tr>
+                    <tr><td colSpan={8} className="text-center text-gray-500">No budget data available.</td></tr>
                   )}
                   {yearlyBudgets.map((budget) => (
-                    <tr key={budget.year} className="hover:bg-gray-50">
-                      <td className="px-3 py-2">
+                    <tr key={budget.year}>
+                      <td>
                         <div className="flex items-center gap-2">
-                          <Calendar className="h-5 w-5 text-gray-400" />
+                          <Calendar className="h-4 w-4 text-gray-400" />
                           <span className="font-semibold text-gray-900">FY {budget.year}</span>
                         </div>
                       </td>
-                      <td className="px-3 py-2 text-right font-medium text-gray-900">
+                      <td className="text-right font-medium text-gray-900">
                         {formatCurrency(budget.revenue)}
                       </td>
-                      <td className="px-3 py-2 text-right font-medium text-orange-600">
+                      <td className="text-right font-medium text-orange-600">
                         {formatCurrency(budget.operatingExpenses)}
                       </td>
-                      <td className="px-3 py-2 text-right font-medium text-purple-600">
+                      <td className="text-right font-medium text-purple-600">
                         {formatCurrency(budget.capitalExpenditure)}
                       </td>
-                      <td className="px-3 py-2 text-right font-medium text-green-600">
+                      <td className="text-right font-medium text-green-600">
                         {formatCurrency(budget.netIncome)}
                       </td>
-                      <td className="px-3 py-2 text-right">
-                        <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
+                      <td className="text-right">
+                        <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${
                           budget.growthRate > 0 ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'
                         }`}>
                           {budget.growthRate > 0 && <TrendingUp className="h-3 w-3" />}
                           {budget.growthRate > 0 ? `+${budget.growthRate}%` : 'Base'}
                         </span>
                       </td>
-                      <td className="px-3 py-2 text-center">
-                        <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(budget.status)}`}>
+                      <td className="text-center">
+                        <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(budget.status)}`}>
                           {budget.status === 'active' && <CheckCircle className="h-3 w-3" />}
                           {(budget.status ?? '').toUpperCase()}
                         </span>
                       </td>
-                      <td className="px-3 py-2 text-center">
+                      <td className="text-center">
                         <div className="flex items-center justify-center gap-2">
-                          <Link href={`/finance/budgeting/budgets?year=${budget.year}`} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                            <Edit className="h-4 w-4 text-gray-600" />
+                          <Link href={`/finance/budgeting/budgets?year=${budget.year}`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+                            <Edit />
                             <span className="text-gray-700">Edit</span>
                           </Link>
-                          <button onClick={() => openCopy(budget.year)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                            <Copy className="h-4 w-4 text-gray-600" />
+                          <Button variant="outline" size="sm" onClick={() => openCopy(budget.year)}>
+                            <Copy />
                             <span className="text-gray-700">Copy</span>
-                          </button>
+                          </Button>
                         </div>
                       </td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
         </div>
 
         {/* Department-wise Planning */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="p-6 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">Department-wise Budget Allocation</h2>
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+          <div className="p-3 border-b border-gray-200">
+            <h2 className="text-base font-semibold text-gray-900">Department-wise Budget Allocation</h2>
           </div>
-          <div className="p-6">
+          <div className="p-3">
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b-2 border-gray-200">
+              <DataGrid>
+                <thead>
                   <tr>
-                    <th className="px-3 py-2 text-left text-sm font-semibold text-gray-700">Department</th>
+                    <th>Department</th>
                     {yearlyBudgets.map(y => (
-                      <th key={y.year} className="px-3 py-2 text-right text-sm font-semibold text-gray-700">
+                      <th key={y.year} className="text-right">
                         {y.year}
                       </th>
                     ))}
-                    <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">Total</th>
-                    <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">CAGR</th>
+                    <th className="text-right">Total</th>
+                    <th className="text-right">CAGR</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {!loading && departments.length === 0 && (
                     <tr>
-                      <td colSpan={yearlyBudgets.length + 3} className="px-3 py-8 text-center text-sm text-gray-500">
+                      <td colSpan={yearlyBudgets.length + 3} className="text-center text-gray-500">
                         No department-wise budget allocation available.
                       </td>
                     </tr>
@@ -434,18 +436,18 @@ export default function MultiYearPlanningPage() {
                       : '0.0'
 
                     return (
-                      <tr key={dept.name} className="hover:bg-gray-50">
-                        <td className="px-3 py-2 font-medium text-gray-900">{dept.name}</td>
+                      <tr key={dept.name}>
+                        <td className="font-medium text-gray-900">{dept.name}</td>
                         {yearlyBudgets.map(y => (
-                          <td key={y.year} className="px-3 py-2 text-right font-medium text-gray-700">
+                          <td key={y.year} className="text-right font-medium text-gray-700">
                             {formatCurrency(dept.budgets[y.year])}
                           </td>
                         ))}
-                        <td className="px-3 py-2 text-right font-bold text-gray-900">
+                        <td className="text-right font-semibold text-gray-900">
                           {formatCurrency(total)}
                         </td>
-                        <td className="px-3 py-2 text-right">
-                          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">
+                        <td className="text-right">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium bg-green-100 text-green-700">
                             <TrendingUp className="h-3 w-3" />
                             {cagr}%
                           </span>
@@ -454,18 +456,18 @@ export default function MultiYearPlanningPage() {
                     )
                   })}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
         </div>
 
         {/* Key Assumptions */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">Key Planning Assumptions</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="p-4 bg-blue-50 rounded-lg">
-              <div className="flex items-center gap-2 mb-3">
-                <TrendingUp className="h-5 w-5 text-blue-600" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Key Planning Assumptions</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+            <div className="p-3 bg-blue-50 rounded-lg">
+              <div className="flex items-center gap-2 mb-2">
+                <TrendingUp className="h-4 w-4 text-blue-600" />
                 <h3 className="font-semibold text-blue-900">Revenue Growth</h3>
               </div>
               <ul className="space-y-2 text-sm text-blue-800">
@@ -484,9 +486,9 @@ export default function MultiYearPlanningPage() {
               </ul>
             </div>
 
-            <div className="p-4 bg-purple-50 rounded-lg">
-              <div className="flex items-center gap-2 mb-3">
-                <Target className="h-5 w-5 text-purple-600" />
+            <div className="p-3 bg-purple-50 rounded-lg">
+              <div className="flex items-center gap-2 mb-2">
+                <Target className="h-4 w-4 text-purple-600" />
                 <h3 className="font-semibold text-purple-900">Capital Investment</h3>
               </div>
               <ul className="space-y-2 text-sm text-purple-800">
@@ -505,9 +507,9 @@ export default function MultiYearPlanningPage() {
               </ul>
             </div>
 
-            <div className="p-4 bg-green-50 rounded-lg">
-              <div className="flex items-center gap-2 mb-3">
-                <BarChart3 className="h-5 w-5 text-green-600" />
+            <div className="p-3 bg-green-50 rounded-lg">
+              <div className="flex items-center gap-2 mb-2">
+                <BarChart3 className="h-4 w-4 text-green-600" />
                 <h3 className="font-semibold text-green-900">Efficiency Targets</h3>
               </div>
               <ul className="space-y-2 text-sm text-green-800">

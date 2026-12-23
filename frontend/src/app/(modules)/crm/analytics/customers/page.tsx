@@ -1,25 +1,25 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Users, TrendingUp, DollarSign, Target, Calendar, Repeat, Award, PieChart, ShoppingCart } from 'lucide-react';
+import { Users, TrendingUp, DollarSign, Repeat, ShoppingCart } from 'lucide-react';
 import crmService from '@/services/crm.service';
 
 const SEGMENT_COLORS = [
-  'from-blue-500 to-blue-600',
-  'from-purple-500 to-purple-600',
-  'from-green-500 to-green-600',
-  'from-orange-500 to-orange-600',
-  'from-teal-500 to-teal-600',
+  'bg-primary-600',
+  'bg-primary-600',
+  'bg-green-600',
+  'bg-orange-600',
+  'bg-green-600',
 ];
 
 const BAR_COLORS = ['bg-blue-500', 'bg-green-500', 'bg-purple-500', 'bg-orange-500', 'bg-red-500', 'bg-teal-500'];
 
 const LIFECYCLE_COLORS = [
-  'from-blue-500 to-blue-600',
-  'from-green-500 to-green-600',
-  'from-yellow-500 to-yellow-600',
-  'from-orange-500 to-orange-600',
-  'from-red-500 to-red-600',
+  'bg-primary-600',
+  'bg-green-600',
+  'bg-amber-600',
+  'bg-orange-600',
+  'bg-red-600',
 ];
 
 export default function CustomerAnalyticsPage() {
@@ -109,19 +109,19 @@ export default function CustomerAnalyticsPage() {
     analytics?.topCustomers ?? [];
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading analytics…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
       )}
 
-      <div className="mb-8">
-        <div className="flex gap-2 mb-3">
+      <div className="mb-2">
+        <div className="flex gap-2 mb-2">
           {(['week', 'month', 'quarter', 'year'] as const).map((range) => (
             <button
               key={range}
@@ -138,13 +138,13 @@ export default function CustomerAnalyticsPage() {
         </div>
 
         {/* Key Metrics */}
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-600">Total Customers</span>
-              <Users className="w-5 h-5 text-blue-600" />
+              <Users className="w-4 h-4 text-blue-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">
+            <div className="text-xl font-semibold text-gray-900">
               {totalCustomers.toLocaleString()}
             </div>
           </div>
@@ -152,17 +152,17 @@ export default function CustomerAnalyticsPage() {
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-600">Active Customers</span>
-              <TrendingUp className="w-5 h-5 text-green-600" />
+              <TrendingUp className="w-4 h-4 text-green-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{activeCustomers.toLocaleString()}</div>
+            <div className="text-xl font-semibold text-gray-900">{activeCustomers.toLocaleString()}</div>
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-600">Total Revenue</span>
-              <DollarSign className="w-5 h-5 text-purple-600" />
+              <DollarSign className="w-4 h-4 text-purple-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">
+            <div className="text-xl font-semibold text-gray-900">
               ${(totalRevenue / 1000000).toFixed(2)}M
             </div>
           </div>
@@ -170,9 +170,9 @@ export default function CustomerAnalyticsPage() {
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-600">Avg LTV</span>
-              <DollarSign className="w-5 h-5 text-teal-600" />
+              <DollarSign className="w-4 h-4 text-teal-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">
+            <div className="text-xl font-semibold text-gray-900">
               ${(avgLifetimeValue / 1000).toFixed(0)}K
             </div>
           </div>
@@ -180,31 +180,30 @@ export default function CustomerAnalyticsPage() {
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-600">Total Orders</span>
-              <ShoppingCart className="w-5 h-5 text-orange-600" />
+              <ShoppingCart className="w-4 h-4 text-orange-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{totalOrders.toLocaleString()}</div>
+            <div className="text-xl font-semibold text-gray-900">{totalOrders.toLocaleString()}</div>
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-600">Avg Revenue</span>
-              <Repeat className="w-5 h-5 text-blue-600" />
+              <Repeat className="w-4 h-4 text-blue-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">
+            <div className="text-xl font-semibold text-gray-900">
               ${(avgRevPerCustomer / 1000).toFixed(1)}K
             </div>
           </div>
         </div>
 
         {/* Charts Row */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
           {/* Customers by Industry */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <TrendingUp className="w-5 h-5" />
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Customers by Industry
             </h2>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {industryBreakdown.map((item, index) => (
                 <div key={index}>
                   <div className="flex justify-between text-sm mb-2">
@@ -230,8 +229,7 @@ export default function CustomerAnalyticsPage() {
 
           {/* Customers by Region */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <Target className="w-5 h-5" />
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Customers by Region
             </h2>
             <div className="space-y-2">
@@ -260,27 +258,26 @@ export default function CustomerAnalyticsPage() {
         </div>
 
         {/* Customer Segments */}
-        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-8">
-          <h2 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-            <PieChart className="w-5 h-5" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Customer Segments
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             {customerSegments.map((segment, index) => (
-              <div key={index} className={`bg-gradient-to-br ${segment.color} rounded-lg p-3 text-white`}>
-                <h3 className="text-xl font-bold mb-2">{segment.segment}</h3>
-                <div className="space-y-3">
+              <div key={index} className={` ${segment.color} rounded-lg p-3 text-white`}>
+                <h3 className="text-sm font-semibold mb-2">{segment.segment}</h3>
+                <div className="space-y-2">
                   <div>
                     <div className="text-sm opacity-90">Customers</div>
-                    <div className="text-2xl font-bold">{segment.count} ({Number(segment.percentage ?? 0).toFixed(1)}%)</div>
+                    <div className="text-xl font-semibold">{segment.count} ({Number(segment.percentage ?? 0).toFixed(1)}%)</div>
                   </div>
                   <div>
                     <div className="text-sm opacity-90">Revenue</div>
-                    <div className="text-xl font-bold">${((Number(segment.revenue) || 0) / 1000000).toFixed(2)}M</div>
+                    <div className="text-xl font-semibold">${((Number(segment.revenue) || 0) / 1000000).toFixed(2)}M</div>
                   </div>
                   <div>
                     <div className="text-sm opacity-90">Avg LTV</div>
-                    <div className="text-xl font-bold">${((Number(segment.avgLifetimeValue) || 0) / 1000).toFixed(0)}K</div>
+                    <div className="text-xl font-semibold">${((Number(segment.avgLifetimeValue) || 0) / 1000).toFixed(0)}K</div>
                   </div>
                 </div>
               </div>
@@ -289,19 +286,18 @@ export default function CustomerAnalyticsPage() {
         </div>
 
         {/* Top Customers & Lifecycle */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
           {/* Top Customers */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <Award className="w-5 h-5" />
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Top Customers by Lifetime Value
             </h2>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {topCustomers.map((customer, index) => (
-                <div key={customer.id ?? index} className="p-4 bg-gradient-to-r from-gray-50 to-white rounded-lg border border-gray-100">
+                <div key={customer.id ?? index} className="p-3 bg-white rounded-lg border border-gray-100">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-sm ${
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white font-semibold text-sm ${
                         index === 0 ? 'bg-yellow-500' :
                         index === 1 ? 'bg-gray-400' :
                         index === 2 ? 'bg-orange-400' : 'bg-blue-500'
@@ -316,7 +312,7 @@ export default function CustomerAnalyticsPage() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="font-bold text-gray-900">${((customer.lifetimeValue ?? 0) / 1000).toFixed(0)}K</div>
+                      <div className="font-semibold text-gray-900">${((customer.lifetimeValue ?? 0) / 1000).toFixed(0)}K</div>
                       <span className="text-xs text-gray-600">{customer.totalOrders ?? 0} orders</span>
                     </div>
                   </div>
@@ -327,16 +323,15 @@ export default function CustomerAnalyticsPage() {
 
           {/* Lifecycle Stages */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <Calendar className="w-5 h-5" />
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Lifecycle Stages
             </h2>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {lifecycleStages.map((stage, index) => (
-                <div key={index} className={`bg-gradient-to-r ${stage.color} rounded-lg p-3 text-white`}>
+                <div key={index} className={` ${stage.color} rounded-lg p-3 text-white`}>
                   <div className="flex justify-between items-center">
                     <div className="font-semibold">{stage.stage}</div>
-                    <div className="text-2xl font-bold">{stage.count}</div>
+                    <div className="text-xl font-semibold">{stage.count}</div>
                   </div>
                 </div>
               ))}

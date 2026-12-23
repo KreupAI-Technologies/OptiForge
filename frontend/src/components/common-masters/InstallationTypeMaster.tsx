@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   Hammer, Plus, Search, Edit2, Trash2, CheckCircle2,
@@ -180,7 +182,7 @@ export default function InstallationTypeMaster() {
     const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
-      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
         <Icon className="h-3 w-3" />
         {status}
       </span>
@@ -195,7 +197,7 @@ export default function InstallationTypeMaster() {
       'Highly Complex': 'bg-red-100 text-red-800'
     };
     return (
-      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${complexityConfig[complexity as keyof typeof complexityConfig]}`}>
+      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${complexityConfig[complexity as keyof typeof complexityConfig]}`}>
         {complexity}
       </span>
     );
@@ -212,14 +214,14 @@ export default function InstallationTypeMaster() {
   }, [installationTypes, searchTerm, filterComplexity]);
 
   return (
-    <div className="p-6 ">
-      <div className="mb-3">
-        <h2 className="text-2xl font-bold mb-2">Installation Type Master</h2>
+    <div className="p-3">
+      <div className="mb-2">
+        <h2 className="text-base font-semibold mb-2">Installation Type Master</h2>
         <p className="text-gray-600">Manage installation methods, requirements, and labor specifications</p>
       </div>
 
-      <div className="bg-white rounded-lg shadow">
-        <div className="p-4 border-b border-gray-200">
+      <div className="bg-white rounded-lg">
+        <div className="p-3 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between">
             <div className="flex flex-1 gap-2">
               <div className="relative flex-1 max-w-md">
@@ -229,13 +231,13 @@ export default function InstallationTypeMaster() {
                   placeholder="Search installation types..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <select
                 value={filterComplexity}
                 onChange={(e) => setFilterComplexity(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Complexity</option>
                 <option value="Simple">Simple</option>
@@ -244,62 +246,61 @@ export default function InstallationTypeMaster() {
                 <option value="Highly Complex">Highly Complex</option>
               </select>
             </div>
-            <button
+            <Button
               onClick={() => {
                 setSelectedType(null);
                 setIsModalOpen(true);
               }}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Add Installation Type
-            </button>
+            </Button>
           </div>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Installation Type
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Category & Complexity
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Requirements
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Duration & Cost
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Status
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredTypes.map((type) => (
-                <tr key={type.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={type.id}>
+                  <td>
                     <div>
-                      <div className="text-sm font-medium text-gray-900">{type.name}</div>
+                      <div className="font-medium text-gray-900">{type.name}</div>
                       <div className="text-xs text-gray-500">{type.code}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div>
-                      <div className="flex items-center gap-1 text-sm mb-1">
+                      <div className="flex items-center gap-1 mb-1">
                         <Hammer className="h-4 w-4 text-gray-400" />
                         <span>{type.category}</span>
                       </div>
                       {getComplexityBadge(type.complexity)}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="text-xs space-y-1">
                       <div className="flex items-center gap-1">
                         <Clock className="h-3 w-3 text-gray-400" />
@@ -312,8 +313,8 @@ export default function InstallationTypeMaster() {
                       <div className="text-gray-500">{type.requirements.skillLevel}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm">
+                  <td>
+                    <div>
                       <div className="flex items-center gap-1">
                         <Clock className="h-3 w-3 text-blue-500" />
                         <span>{type.duration.value} {type.duration.unit}</span>
@@ -324,10 +325,10 @@ export default function InstallationTypeMaster() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     {getStatusBadge(type.status)}
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleEdit(type)}
@@ -346,15 +347,15 @@ export default function InstallationTypeMaster() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden">
-            <div className="p-4 border-b border-gray-200 flex justify-between items-center">
-              <h3 className="text-lg font-semibold">
+            <div className="p-3 border-b border-gray-200 flex justify-between items-center">
+              <h3 className="text-sm font-semibold">
                 {selectedType ? 'Edit Installation Type' : 'Add New Installation Type'}
               </h3>
               <button onClick={() => setIsModalOpen(false)} className="text-gray-500 hover:text-gray-700">
@@ -362,7 +363,7 @@ export default function InstallationTypeMaster() {
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
+            <div className="p-3 overflow-y-auto max-h-[calc(90vh-140px)]">
               <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-2">
                   <div>
@@ -373,7 +374,7 @@ export default function InstallationTypeMaster() {
                       ref={codeRef}
                       type="text"
                       defaultValue={selectedType?.code}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="INST-XXX-XXX"
                     />
                   </div>
@@ -385,7 +386,7 @@ export default function InstallationTypeMaster() {
                       ref={nameRef}
                       type="text"
                       defaultValue={selectedType?.name}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Installation type name"
                     />
                   </div>
@@ -399,7 +400,7 @@ export default function InstallationTypeMaster() {
                     <select
                       ref={categoryRef}
                       defaultValue={selectedType?.category || 'Floor-standing'}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="Wall-mounted">Wall-mounted</option>
                       <option value="Floor-standing">Floor-standing</option>
@@ -416,7 +417,7 @@ export default function InstallationTypeMaster() {
                     <select
                       ref={complexityRef}
                       defaultValue={selectedType?.complexity || 'Moderate'}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="Simple">Simple</option>
                       <option value="Moderate">Moderate</option>
@@ -435,7 +436,7 @@ export default function InstallationTypeMaster() {
                       ref={laborHoursRef}
                       type="number"
                       defaultValue={selectedType?.requirements.laborHours}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div>
@@ -446,7 +447,7 @@ export default function InstallationTypeMaster() {
                       ref={teamSizeRef}
                       type="number"
                       defaultValue={selectedType?.requirements.teamSize}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div>
@@ -456,7 +457,7 @@ export default function InstallationTypeMaster() {
                     <select
                       ref={skillLevelRef}
                       defaultValue={selectedType?.requirements.skillLevel || 'Intermediate'}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="Basic">Basic</option>
                       <option value="Intermediate">Intermediate</option>
@@ -475,7 +476,7 @@ export default function InstallationTypeMaster() {
                       ref={costMinRef}
                       type="number"
                       defaultValue={selectedType?.estimatedCost.min}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div>
@@ -486,7 +487,7 @@ export default function InstallationTypeMaster() {
                       ref={costMaxRef}
                       type="number"
                       defaultValue={selectedType?.estimatedCost.max}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -498,7 +499,7 @@ export default function InstallationTypeMaster() {
                   <select
                     ref={statusRef}
                     defaultValue={selectedType?.status || 'Active'}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="Active">Active</option>
                     <option value="Inactive">Inactive</option>
@@ -508,16 +509,16 @@ export default function InstallationTypeMaster() {
               </div>
             </div>
 
-            <div className="p-4 border-t border-gray-200 flex justify-end gap-2">
-              <button
+            <div className="p-3 border-t border-gray-200 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button onClick={handleSave} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+              </Button>
+              <Button onClick={handleSave}>
                 Save Installation Type
-              </button>
+              </Button>
             </div>
           </div>
         </div>

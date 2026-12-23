@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
+import { DataGrid } from '@/components/data-grid';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -190,10 +191,9 @@ export default function ReworkLoopPage() {
     // Project selection view
     if (!selectedProject) {
         return (
-            <div className="w-full py-2 space-y-8">
+            <div className="w-full py-2 space-y-3">
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-bold flex items-center gap-2">
-                        <RefreshCw className="h-8 w-8 text-orange-600" />
+                    <h1 className="text-xl font-semibold flex items-center gap-2">
                         Rework Loop
                     </h1>
                     <p className="text-muted-foreground">
@@ -207,7 +207,7 @@ export default function ReworkLoopPage() {
                     <input
                         type="text"
                         placeholder="Search projects..."
-                        className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         value={projectSearch}
                         onChange={(e) => setProjectSearch(e.target.value)}
                     />
@@ -215,19 +215,19 @@ export default function ReworkLoopPage() {
 
                 {/* Projects Grid */}
                 {projectsLoading ? (
-                    <div className="flex items-center justify-center py-12">
-                        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                    <div className="flex items-center justify-center py-6">
+                        <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
                         <span className="ml-2 text-gray-600">Loading projects...</span>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                         {filteredProjects.map((project) => (
-                            <Card key={project.id} className="hover:shadow-lg transition-shadow cursor-pointer border-2 hover:border-blue-300" onClick={() => handleProjectSelect(project)}>
+                            <Card key={project.id} className="cursor-pointer border-2 hover:border-blue-300" onClick={() => handleProjectSelect(project)}>
                                 <CardHeader className="pb-2">
                                     <div className="flex items-start justify-between">
                                         <div className="flex items-center gap-2">
-                                            <FolderKanban className="h-5 w-5 text-blue-600" />
-                                            <CardTitle className="text-lg">{project.name}</CardTitle>
+                                            <FolderKanban className="h-4 w-4 text-blue-600" />
+                                            <CardTitle className="text-base">{project.name}</CardTitle>
                                         </div>
                                         <Badge variant="outline" className="capitalize">{project.status}</Badge>
                                     </div>
@@ -253,11 +253,10 @@ export default function ReworkLoopPage() {
 
     // Rework view
     return (
-        <div className="w-full py-2 space-y-8">
+        <div className="p-3 space-y-2">
             <div className="flex justify-between items-center">
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-bold flex items-center gap-2">
-                        <RefreshCw className="h-8 w-8 text-orange-600" />
+                    <h1 className="text-xl font-semibold flex items-center gap-2">
                         Rework Loop
                     </h1>
                     <p className="text-muted-foreground">
@@ -276,15 +275,15 @@ export default function ReworkLoopPage() {
             </div>
 
             {loadError && !loading && (
-                <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                     <AlertCircle className="h-4 w-4" />
                     {loadError}
                 </div>
             )}
 
             {loading ? (
-                <div className="flex items-center justify-center py-12">
-                    <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                <div className="flex items-center justify-center py-6">
+                    <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
                     <span className="ml-2 text-gray-600">Loading rework items...</span>
                 </div>
             ) : loadError ? null : (
@@ -295,7 +294,7 @@ export default function ReworkLoopPage() {
                                 <CardTitle className="text-sm font-medium text-muted-foreground">Pending</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <div className="text-2xl font-bold">
+                                <div className="text-xl font-semibold">
                                     {reworkItems.filter(i => i.status === 'Pending').length}
                                 </div>
                             </CardContent>
@@ -305,7 +304,7 @@ export default function ReworkLoopPage() {
                                 <CardTitle className="text-sm font-medium text-muted-foreground">In Rework</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <div className="text-2xl font-bold text-blue-600">
+                                <div className="text-xl font-semibold text-blue-600">
                                     {reworkItems.filter(i => i.status === 'In Rework').length}
                                 </div>
                             </CardContent>
@@ -315,7 +314,7 @@ export default function ReworkLoopPage() {
                                 <CardTitle className="text-sm font-medium text-muted-foreground">Re-inspection</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <div className="text-2xl font-bold text-yellow-600">
+                                <div className="text-xl font-semibold text-yellow-600">
                                     {reworkItems.filter(i => i.status === 'Re-inspection').length}
                                 </div>
                             </CardContent>
@@ -325,7 +324,7 @@ export default function ReworkLoopPage() {
                                 <CardTitle className="text-sm font-medium text-muted-foreground">Completed</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <div className="text-2xl font-bold text-green-600">
+                                <div className="text-xl font-semibold text-green-600">
                                     {reworkItems.filter(i => i.status === 'Completed').length}
                                 </div>
                             </CardContent>
@@ -338,45 +337,45 @@ export default function ReworkLoopPage() {
                         </CardHeader>
                         <CardContent>
                             <div className="rounded-md border">
-                                <table className="w-full text-sm text-left">
+                                <DataGrid search={false}>
                                     <thead className="bg-muted/50 text-muted-foreground">
                                         <tr>
-                                            <th className="p-4 font-medium">Rework ID</th>
-                                            <th className="p-4 font-medium">Defect Ref</th>
-                                            <th className="p-4 font-medium">Component</th>
-                                            <th className="p-4 font-medium">Defect Type</th>
-                                            <th className="p-4 font-medium">Priority</th>
-                                            <th className="p-4 font-medium">Assigned To</th>
-                                            <th className="p-4 font-medium">Iterations</th>
-                                            <th className="p-4 font-medium">Status</th>
-                                            <th className="p-4 font-medium text-right">Actions</th>
+                                            <th>Rework ID</th>
+                                            <th>Defect Ref</th>
+                                            <th>Component</th>
+                                            <th>Defect Type</th>
+                                            <th>Priority</th>
+                                            <th>Assigned To</th>
+                                            <th>Iterations</th>
+                                            <th>Status</th>
+                                            <th className="text-right">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {reworkItems.map((item) => (
                                             <tr key={item.id} className="border-t hover:bg-muted/50">
-                                                <td className="p-4 font-medium">{item.id}</td>
-                                                <td className="p-4">{item.defectId}</td>
-                                                <td className="p-4">{item.component}</td>
-                                                <td className="p-4">{item.defectType}</td>
-                                                <td className="p-4">
+                                                <td className="font-medium">{item.id}</td>
+                                                <td>{item.defectId}</td>
+                                                <td>{item.component}</td>
+                                                <td>{item.defectType}</td>
+                                                <td>
                                                     <span className={`font-medium ${getPriorityColor(item.priority)}`}>
                                                         {item.priority}
                                                     </span>
                                                 </td>
-                                                <td className="p-4">{item.assignedTo}</td>
-                                                <td className="p-4">
+                                                <td>{item.assignedTo}</td>
+                                                <td>
                                                     <Badge variant="outline" className="gap-1">
                                                         <RefreshCw className="h-3 w-3" />
                                                         {item.iterations}
                                                     </Badge>
                                                 </td>
-                                                <td className="p-4">
+                                                <td>
                                                     <Badge className={getStatusColor(item.status)}>
                                                         {item.status}
                                                     </Badge>
                                                 </td>
-                                                <td className="p-4 text-right">
+                                                <td className="text-right">
                                                     <div className="flex justify-end gap-2">
                                                         {item.status === 'Pending' && (
                                                             <Button
@@ -437,13 +436,13 @@ export default function ReworkLoopPage() {
                                         ))}
                                         {reworkItems.length === 0 && (
                                             <tr>
-                                                <td colSpan={9} className="p-8 text-center text-sm text-muted-foreground">
+                                                <td colSpan={9} className="text-center text-muted-foreground">
                                                     No rework items found for this project.
                                                 </td>
                                             </tr>
                                         )}
                                     </tbody>
-                                </table>
+                                </DataGrid>
                             </div>
                         </CardContent>
                     </Card>

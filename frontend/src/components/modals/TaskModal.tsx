@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { X, Calendar, User, Flag, AlignLeft, Tag } from 'lucide-react'
 
@@ -130,28 +131,29 @@ export default function TaskModal({ isOpen, onClose, onSave, task, mode = 'add' 
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3" onClick={onClose}>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" onClick={onClose}>
       <div
-        className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl"
+        className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
         {/* Header */}
         <div className="sticky top-0 bg-white border-b border-gray-200 px-3 py-2 flex items-center justify-between z-10">
-          <h2 className="text-xl font-bold text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">
             {mode === 'edit' ? 'Edit Task' : 'Add New Task'}
           </h2>
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
             type="button"
           >
-            <X className="w-5 h-5 text-gray-500" />
-          </button>
+            <X />
+          </Button>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           {/* Title */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -161,7 +163,7 @@ export default function TaskModal({ isOpen, onClose, onSave, task, mode = 'add' 
               type="text"
               value={formData.title}
               onChange={(e) => handleChange('title', e.target.value)}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+              className={`w-full px-3 py-2 border rounded-lg ${
                 errors.title ? 'border-red-500' : 'border-gray-300'
               }`}
               placeholder="Enter task title"
@@ -182,7 +184,7 @@ export default function TaskModal({ isOpen, onClose, onSave, task, mode = 'add' 
               value={formData.description}
               onChange={(e) => handleChange('description', e.target.value)}
               rows={4}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Add task description..."
             />
           </div>
@@ -197,7 +199,7 @@ export default function TaskModal({ isOpen, onClose, onSave, task, mode = 'add' 
               <select
                 value={formData.assignee}
                 onChange={(e) => handleChange('assignee', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Unassigned</option>
                 <option value="John Doe">John Doe</option>
@@ -216,7 +218,7 @@ export default function TaskModal({ isOpen, onClose, onSave, task, mode = 'add' 
                 type="date"
                 value={formData.dueDate}
                 onChange={(e) => handleChange('dueDate', e.target.value)}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.dueDate ? 'border-red-500' : 'border-gray-300'
                 }`}
               />
@@ -239,7 +241,7 @@ export default function TaskModal({ isOpen, onClose, onSave, task, mode = 'add' 
                     key={priority}
                     type="button"
                     onClick={() => handleChange('priority', priority)}
-                    className={`px-3 py-2 rounded-lg border-2 text-sm font-medium transition-all ${
+                    className={`px-3 py-2 rounded-lg border-2 text-sm font-medium ${
                       formData.priority === priority
                         ? priorityColors[priority]
                         : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
@@ -258,7 +260,7 @@ export default function TaskModal({ isOpen, onClose, onSave, task, mode = 'add' 
               <select
                 value={formData.status}
                 onChange={(e) => handleChange('status', e.target.value as Task['status'])}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="todo">To Do</option>
                 <option value="in_progress">In Progress</option>
@@ -285,23 +287,23 @@ export default function TaskModal({ isOpen, onClose, onSave, task, mode = 'add' 
                     handleAddTag()
                   }
                 }}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                 placeholder="Add tag and press Enter"
               />
-              <button
+              <Button
+                variant="outline"
                 type="button"
                 onClick={handleAddTag}
-                className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
               >
                 Add
-              </button>
+              </Button>
             </div>
             {formData.tags && (formData.tags ?? []).length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {(formData.tags ?? []).map((tag) => (
                   <span
                     key={tag}
-                    className="inline-flex items-center gap-1 px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm"
+                    className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs"
                   >
                     {tag}
                     <button
@@ -318,20 +320,19 @@ export default function TaskModal({ isOpen, onClose, onSave, task, mode = 'add' 
           </div>
 
           {/* Actions */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
               {mode === 'edit' ? 'Save Changes' : 'Add Task'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

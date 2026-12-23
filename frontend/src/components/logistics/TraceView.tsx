@@ -52,7 +52,7 @@ export default function TraceView({ trace, mapHeight = 380 }: { trace: Trace; ma
   const overdue = !trace.arrivedAt && trace.plannedArrival && new Date(trace.plannedArrival) < new Date();
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
         <Stat icon={<Truck className="h-4 w-4" />} label="Vehicle" value={trace.vehicle || 'Not assigned'} />
         <Stat icon={<User className="h-4 w-4" />} label="Driver" value={trace.driver || '-'} />

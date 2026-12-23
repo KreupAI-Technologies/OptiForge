@@ -86,26 +86,23 @@ export default function LeadAnalysisReport() {
     }, []);
 
     return (
-        <div className="h-[calc(100vh-64px)] flex flex-col overflow-hidden bg-gray-50">
+        <div className="h-[calc(100vh-64px)] flex flex-col overflow-hidden">
             {/* Header */}
-            <div className="px-3 py-2 bg-white border-b border-gray-200 flex-shrink-0 shadow-sm">
+            <div className="px-3 py-2 bg-white border-b border-gray-200 flex-shrink-0">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
-                            <Zap className="w-5 h-5 text-white" />
-                        </div>
                         <div>
-                            <h1 className="text-2xl font-bold text-gray-900 leading-none">Lead Analysis</h1>
-                            <p className="text-gray-500 uppercase text-[10px] font-black tracking-widest mt-1">
+                            <h1 className="text-xl font-semibold text-gray-900 leading-none">Lead Analysis</h1>
+                            <p className="text-gray-500 text-xs font-semibold mt-1">
                                 Track lead generation, conversion, and funnel velocity
                             </p>
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
-                        <Button variant="outline" className="font-black uppercase text-[10px] tracking-widest border-gray-200" onClick={() => router.push('/reports/crm/leads/source')}>
+                        <Button variant="outline" className="font-semibold text-xs border-gray-200 capitalize" onClick={() => router.push('/reports/crm/leads/source')}>
                             <Filter className="mr-2 h-4 w-4" /> Leads by Source
                         </Button>
-                        <Button className="bg-orange-600 hover:bg-orange-700 text-white shadow-md font-black uppercase text-[10px] tracking-widest" onClick={() => exportReport('Lead Analysis', data)}>
+                        <Button className="bg-orange-600 hover:bg-orange-700 text-white font-semibold text-xs capitalize" onClick={() => exportReport('Lead Analysis', data)}>
                             <Download className="mr-2 h-4 w-4" /> Export Report
                         </Button>
                     </div>
@@ -113,141 +110,141 @@ export default function LeadAnalysisReport() {
             </div>
 
             {/* Main Content */}
-            <div className="flex-1 overflow-y-auto p-3 space-y-3">
+            <div className="flex-1 overflow-y-auto p-3 space-y-2">
                 {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
                 {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
                 {/* KPI Cards */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     <Card
-                        className="cursor-pointer hover:shadow-md transition-all border-l-4 border-l-blue-500 hover:-translate-y-1"
+                        className="cursor-pointer border-l-4 border-l-blue-500"
                         onClick={() => router.push('/reports/crm/leads/status?status=All')}
                     >
-                        <CardContent className="p-6">
+                        <CardContent className="p-3">
                             <div className="flex justify-between items-start">
                                 <div>
-                                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Total Leads</p>
-                                    <p className="text-3xl font-black text-gray-900 mt-1 italic tracking-tighter">{(data.totalLeads ?? 0).toLocaleString()}</p>
+                                    <p className="text-xs font-semibold text-gray-400">Total Leads</p>
+                                    <p className="text-xl font-semibold text-gray-900 mt-1 italic">{(data.totalLeads ?? 0).toLocaleString()}</p>
                                 </div>
-                                <div className="p-2 bg-blue-50 rounded-lg">
-                                    <Users className="w-5 h-5 text-blue-600" />
+                                <div className="flex-shrink-0 text-gray-400">
+                                    <Users className="h-4 w-4" />
                                 </div>
                             </div>
                         </CardContent>
                     </Card>
 
                     <Card
-                        className="cursor-pointer hover:shadow-md transition-all border-l-4 border-l-green-500 hover:-translate-y-1"
+                        className="cursor-pointer border-l-4 border-l-green-500"
                         onClick={() => router.push('/reports/crm/leads/status?period=month')}
                     >
-                        <CardContent className="p-6">
+                        <CardContent className="p-3">
                             <div className="flex justify-between items-start">
                                 <div>
-                                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">New / Current</p>
-                                    <p className="text-3xl font-black text-gray-900 mt-1 italic tracking-tighter">{data.newLeads}</p>
+                                    <p className="text-xs font-semibold text-gray-400">New / Current</p>
+                                    <p className="text-xl font-semibold text-gray-900 mt-1 italic">{data.newLeads}</p>
                                 </div>
-                                <div className="p-2 bg-green-50 rounded-lg">
-                                    <Zap className="w-5 h-5 text-green-600" />
+                                <div className="flex-shrink-0 text-gray-400">
+                                    <Zap className="h-4 w-4" />
                                 </div>
                             </div>
-                            <p className="mt-4 text-[10px] font-black text-gray-400 uppercase tracking-wider">Unprocessed</p>
+                            <p className="mt-3 text-xs font-semibold text-gray-400">Unprocessed</p>
                         </CardContent>
                     </Card>
 
                     <Card
-                        className="cursor-pointer hover:shadow-md transition-all border-l-4 border-l-purple-500 hover:-translate-y-1"
+                        className="cursor-pointer border-l-4 border-l-purple-500"
                         onClick={() => router.push('/reports/crm/leads/status?status=Qualified')}
                     >
-                        <CardContent className="p-6">
+                        <CardContent className="p-3">
                             <div className="flex justify-between items-start">
                                 <div>
-                                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">SQL (Qualified)</p>
-                                    <p className="text-3xl font-black text-gray-900 mt-1 italic tracking-tighter">{data.qualifiedCount}</p>
+                                    <p className="text-xs font-semibold text-gray-400">SQL (Qualified)</p>
+                                    <p className="text-xl font-semibold text-gray-900 mt-1 italic">{data.qualifiedCount}</p>
                                 </div>
-                                <div className="p-2 bg-purple-50 rounded-lg">
-                                    <Target className="w-5 h-5 text-purple-600" />
+                                <div className="flex-shrink-0 text-gray-400">
+                                    <Target className="h-4 w-4" />
                                 </div>
                             </div>
-                            <div className="mt-4 flex items-center gap-2 text-xs font-bold text-purple-600">
+                            <div className="mt-3 flex items-center gap-2 text-xs font-semibold text-purple-600">
                                 <TrendingUp className="w-4 h-4" />
                                 <span>26.7% qualification rate</span>
                             </div>
                         </CardContent>
                     </Card>
 
-                    <Card className="hover:shadow-md transition-all border-l-4 border-l-orange-500 hover:-translate-y-1">
-                        <CardContent className="p-6">
+                    <Card className="border-l-4 border-l-orange-500">
+                        <CardContent className="p-3">
                             <div className="flex justify-between items-start">
                                 <div>
-                                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Conv. Rate</p>
-                                    <p className="text-3xl font-black text-gray-900 mt-1 italic tracking-tighter">{data.conversionRate}%</p>
+                                    <p className="text-xs font-semibold text-gray-400">Conv. Rate</p>
+                                    <p className="text-xl font-semibold text-gray-900 mt-1 italic">{data.conversionRate}%</p>
                                 </div>
-                                <div className="p-2 bg-orange-50 rounded-lg">
-                                    <BarChart3 className="w-5 h-5 text-orange-600" />
+                                <div className="flex-shrink-0 text-gray-400">
+                                    <BarChart3 className="h-4 w-4" />
                                 </div>
                             </div>
-                            <p className="mt-4 text-[10px] font-black text-orange-600 uppercase">Benchmark Met</p>
+                            <p className="mt-3 text-xs font-semibold text-orange-600">Benchmark Met</p>
                         </CardContent>
                     </Card>
                 </div>
 
                 {/* Analytical Charts Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <Card className="overflow-hidden border-gray-100 shadow-sm">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    <Card className="overflow-hidden border-gray-100">
                         <CardHeader className="bg-white border-b border-gray-100 py-4 flex flex-row items-center justify-between">
-                            <CardTitle className="text-sm font-black uppercase tracking-widest text-gray-900">Source Attribution</CardTitle>
+                            <CardTitle className="text-sm font-semibold text-gray-900">Source Attribution</CardTitle>
                             <Button variant="ghost" size="sm" onClick={() => router.push('/reports/crm/leads/source')}>
                                 <ArrowUpRight className="w-4 h-4" />
                             </Button>
                         </CardHeader>
-                        <CardContent className="p-6">
+                        <CardContent className="p-3">
                             <div
-                                className="h-64 bg-gradient-to-br from-blue-50 to-white rounded-xl border border-blue-100 flex items-center justify-center cursor-pointer group"
+                                className="h-64 bg-white rounded-lg border border-blue-100 flex items-center justify-center cursor-pointer group"
                                 onClick={() => router.push('/reports/crm/leads/source')}
                             >
-                                <div className="text-center group-hover:scale-110 transition-transform">
-                                    <PieChart className="w-12 h-12 text-blue-500 mb-3" />
-                                    <p className="text-blue-900 font-bold">Lead sources</p>
+                                <div className="text-center">
+                                    <PieChart className="w-5 h-5 text-blue-500 mb-3" />
+                                    <p className="text-blue-900 font-semibold">Lead sources</p>
                                     <p className="text-xs text-blue-600 mt-1">Click to view multi-channel attribution</p>
                                 </div>
                             </div>
-                            <div className="mt-6 space-y-2">
+                            <div className="mt-3 space-y-2">
                                 {(data.bySource ?? []).length === 0 && <p className="text-xs text-gray-500">No leads yet.</p>}
                                 {data.bySource.slice(0, 5).map((src, i) => (
                                     <div key={src.source} className="flex items-center justify-between">
                                         <div className="flex items-center gap-2">
                                             <div className={`w-3 h-3 rounded-sm ${SOURCE_COLOURS[i % SOURCE_COLOURS.length]}`}></div>
-                                            <span className="text-xs font-bold text-gray-500">{src.source}</span>
-                                            <span className="text-[10px] text-gray-400">{src.count} leads · {src.conversionRate}% won of closed</span>
+                                            <span className="text-xs font-semibold text-gray-500">{src.source}</span>
+                                            <span className="text-xs text-gray-400">{src.count} leads · {src.conversionRate}% won of closed</span>
                                         </div>
-                                        <span className="text-xs font-black">{src.share}%</span>
+                                        <span className="text-xs font-semibold">{src.share}%</span>
                                     </div>
                                 ))}
                             </div>
                         </CardContent>
                     </Card>
 
-                    <Card className="overflow-hidden border-gray-100 shadow-sm">
+                    <Card className="overflow-hidden border-gray-100">
                         <CardHeader className="bg-white border-b border-gray-100 py-4 flex flex-row items-center justify-between">
-                            <CardTitle className="text-sm font-black uppercase tracking-widest text-gray-900">Status Throughput</CardTitle>
+                            <CardTitle className="text-sm font-semibold text-gray-900">Status Throughput</CardTitle>
                             <Button variant="ghost" size="sm" onClick={() => router.push('/reports/crm/leads/status?status=All')}>
                                 <ArrowUpRight className="w-4 h-4" />
                             </Button>
                         </CardHeader>
-                        <CardContent className="p-6">
-                            <div className="h-64 bg-gradient-to-br from-purple-50 to-white rounded-xl border border-purple-100 flex items-center justify-center">
+                        <CardContent className="p-3">
+                            <div className="h-64 bg-white rounded-lg border border-purple-100 flex items-center justify-center">
                                 <div className="text-center">
-                                    <Users className="w-12 h-12 text-purple-500 mb-3" />
-                                    <p className="text-purple-900 font-bold">Pipeline Health</p>
+                                    <Users className="w-5 h-5 text-purple-500 mb-3" />
+                                    <p className="text-purple-900 font-semibold">Pipeline Health</p>
                                     <p className="text-xs text-purple-600 mt-1">Status distribution heatmap</p>
                                 </div>
                             </div>
-                            <div className="mt-6 grid grid-cols-3 gap-2">
+                            <div className="mt-3 grid grid-cols-3 gap-2">
                                 {(data.byStatus ?? []).length === 0 && <p className="col-span-3 text-xs text-gray-500">No leads yet.</p>}
                                 {(data.byStatus ?? []).map((st) => (
                                     <div key={st.status} className="bg-gray-50 p-2 rounded text-center">
-                                        <p className="text-[9px] font-black text-gray-400 uppercase">{label(st.status)}</p>
-                                        <p className="text-sm font-black text-gray-900">{st.share}%</p>
-                                        <p className="text-[9px] text-gray-400">{st.count} leads</p>
+                                        <p className="text-xs font-semibold text-gray-400 capitalize">{label(st.status)}</p>
+                                        <p className="text-sm font-semibold text-gray-900">{st.share}%</p>
+                                        <p className="text-xs text-gray-400">{st.count} leads</p>
                                     </div>
                                 ))}
                             </div>
@@ -256,19 +253,19 @@ export default function LeadAnalysisReport() {
                 </div>
 
                 {/* Insights Panel */}
-                <div className="bg-white border border-gray-100 rounded-2xl p-3 shadow-sm flex items-start gap-3 relative overflow-hidden">
+                <div className="bg-white border border-gray-100 rounded-lg p-3 flex items-start gap-3 relative overflow-hidden">
                     <div className="w-1.5 bg-orange-600 absolute left-0 top-0 bottom-0"></div>
                     <div className="flex-1">
-                        <h4 className="text-xs font-black text-gray-900 uppercase tracking-widest mb-3 flex items-center gap-2">
+                        <h4 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2 capitalize">
                             <TrendingUp className="w-4 h-4 text-orange-600" /> Operational Insights
                         </h4>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                             <div>
-                                <p className="text-sm font-bold text-gray-700">Best converting source</p>
+                                <p className="text-sm font-semibold text-gray-700">Best converting source</p>
                                 <p className="text-xs text-gray-500 mt-1">
                                     {data.bestSource ? (
                                         <>
-                                            <span className="text-orange-600 font-black">{data.bestSource.source}</span> wins {data.bestSource.conversionRate}% of its closed leads ({data.bestSource.won} won).
+                                            <span className="text-orange-600 font-semibold">{data.bestSource.source}</span> wins {data.bestSource.conversionRate}% of its closed leads ({data.bestSource.won} won).
                                         </>
                                     ) : (
                                         'No lead has been won yet.'
@@ -276,11 +273,11 @@ export default function LeadAnalysisReport() {
                                 </p>
                             </div>
                             <div>
-                                <p className="text-sm font-bold text-gray-700">Where open leads wait longest</p>
+                                <p className="text-sm font-semibold text-gray-700">Where open leads wait longest</p>
                                 <p className="text-xs text-gray-500 mt-1">
                                     {data.slowestStatus ? (
                                         <>
-                                            {data.slowestStatus.count} lead(s) in <span className="text-red-600 font-black">{label(data.slowestStatus.status)}</span> have gone {data.slowestStatus.avgIdleDays} days on average since their last update.
+                                            {data.slowestStatus.count} lead(s) in <span className="text-red-600 font-semibold">{label(data.slowestStatus.status)}</span> have gone {data.slowestStatus.avgIdleDays} days on average since their last update.
                                         </>
                                     ) : (
                                         'No open leads.'

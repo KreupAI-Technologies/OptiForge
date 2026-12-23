@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
@@ -381,7 +383,7 @@ export default function ProjectAnalyticsPage() {
 
  return (
   <div className="w-full h-screen overflow-y-auto overflow-x-hidden">
-   <div className="px-3 py-2 space-y-3">
+   <div className="px-3 py-2 space-y-2">
     {actionError && <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">{actionError}</div>}
     {notice && (
      <div className="flex justify-between text-sm bg-green-50 border border-green-200 text-green-800 rounded px-3 py-2">
@@ -416,73 +418,72 @@ export default function ProjectAnalyticsPage() {
     {/* Page Header with Actions */}
     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
      <div>
-      <h1 className="text-2xl font-bold text-gray-900">Project Analytics</h1>
+      <h1 className="text-xl font-semibold text-gray-900">Project Analytics</h1>
       <p className="text-sm text-gray-600 mt-1">Comprehensive insights into project performance</p>
      </div>
      <div className="flex flex-wrap gap-2">
-      <button
+      <Button
+       variant="outline"
        onClick={() => setIsSavedViewsModalOpen(true)}
-       className="inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-colors"
       >
-       <Bookmark className="h-4 w-4 mr-2" />
+       <Bookmark />
        Saved Views
-      </button>
-      <button
+      </Button>
+      <Button
+       variant="outline"
        onClick={() => setIsCustomDashboardModalOpen(true)}
-       className="inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-colors"
       >
-       <Settings className="h-4 w-4 mr-2" />
+       <Settings />
        Customize
-      </button>
-      <button
+      </Button>
+      <Button
+       variant="outline"
        onClick={() => setIsTimePeriodFilterModalOpen(true)}
-       className="inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-colors"
       >
-       <Calendar className="h-4 w-4 mr-2" />
+       <Calendar />
        Time Filter
-      </button>
-      <button
+      </Button>
+      <Button
+       variant="outline"
        onClick={() => setIsKPIConfigurationModalOpen(true)}
-       className="inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-colors"
       >
-       <TargetIcon className="h-4 w-4 mr-2" />
+       <TargetIcon />
        KPI Config
-      </button>
-      <button
+      </Button>
+      <Button
+       variant="outline"
        onClick={() => setIsComparisonAnalysisModalOpen(true)}
-       className="inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-colors"
       >
-       <GitCompare className="h-4 w-4 mr-2" />
+       <GitCompare />
        Compare
-      </button>
-      <button
+      </Button>
+      <Button
+       variant="outline"
        onClick={() => setIsAlertThresholdModalOpen(true)}
-       className="inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-colors"
       >
-       <Bell className="h-4 w-4 mr-2" />
+       <Bell />
        Alerts
-      </button>
-      <button
+      </Button>
+      <Button
+       variant="outline"
        onClick={() => setIsScheduleAnalyticsModalOpen(true)}
-       className="inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-colors"
       >
-       <Send className="h-4 w-4 mr-2" />
+       <Send />
        Schedule
-      </button>
-      <button
+      </Button>
+      <Button
+       variant="outline"
        onClick={() => setIsShareAnalyticsModalOpen(true)}
-       className="inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-colors"
       >
-       <Share2 className="h-4 w-4 mr-2" />
+       <Share2 />
        Share
-      </button>
-      <button
+      </Button>
+      <Button
        onClick={() => setIsExportAnalyticsModalOpen(true)}
-       className="inline-flex items-center px-3 py-2 bg-blue-600 text-sm font-medium rounded-lg text-white hover:bg-blue-700 transition-colors"
       >
-       <Download className="h-4 w-4 mr-2" />
+       <Download />
        Export
-      </button>
+      </Button>
      </div>
     </div>
 
@@ -525,10 +526,10 @@ export default function ProjectAnalyticsPage() {
    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2">
     <div
      onClick={() => handleDrillDown('Total Projects', { total: metrics.totalProjects, active: metrics.activeProjects, completed: metrics.completedProjects })}
-     className="bg-white p-3 rounded-lg border border-gray-200 shadow-sm cursor-pointer hover:shadow-md transition-shadow">
+     className="bg-white p-3 rounded-lg border border-gray-200 cursor-pointer">
      <div className="flex items-center justify-between mb-2">
-      <div className="p-2 bg-blue-100 rounded-lg">
-       <BarChart3 className="h-6 w-6 text-blue-600" />
+      <div className="flex-shrink-0 text-gray-400">
+       <BarChart3 className="h-4 w-4" />
       </div>
       <span className="text-xs text-green-600 font-semibold flex items-center">
        <TrendingUp className="h-3 w-3 mr-1" />
@@ -536,16 +537,16 @@ export default function ProjectAnalyticsPage() {
       </span>
      </div>
      <p className="text-sm text-gray-600">Total Projects</p>
-     <p className="text-2xl font-bold text-gray-900 mt-1">{metrics.totalProjects}</p>
+     <p className="text-xl font-semibold text-gray-900 mt-1">{metrics.totalProjects}</p>
      <p className="text-xs text-gray-500 mt-1">{metrics.activeProjects} Active, {metrics.completedProjects} Completed</p>
     </div>
 
     <div
      onClick={() => handleDrillDown('Total Revenue', { revenue: metrics.totalRevenue, cost: metrics.totalCost })}
-     className="bg-white p-3 rounded-lg border border-gray-200 shadow-sm cursor-pointer hover:shadow-md transition-shadow">
+     className="bg-white p-3 rounded-lg border border-gray-200 cursor-pointer">
      <div className="flex items-center justify-between mb-2">
-      <div className="p-2 bg-green-100 rounded-lg">
-       <DollarSign className="h-6 w-6 text-green-600" />
+      <div className="flex-shrink-0 text-gray-400">
+       <DollarSign className="h-4 w-4" />
       </div>
       <span className="text-xs text-green-600 font-semibold flex items-center">
        <TrendingUp className="h-3 w-3 mr-1" />
@@ -553,16 +554,16 @@ export default function ProjectAnalyticsPage() {
       </span>
      </div>
      <p className="text-sm text-gray-600">Total Revenue</p>
-     <p className="text-2xl font-bold text-gray-900 mt-1">₹{((Number(metrics.totalRevenue) || 0) / 10000000).toFixed(1)}Cr</p>
+     <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(metrics.totalRevenue) || 0) / 10000000).toFixed(1)}Cr</p>
      <p className="text-xs text-gray-500 mt-1">Cost: ₹{((Number(metrics.totalCost) || 0) / 10000000).toFixed(1)}Cr</p>
     </div>
 
     <div
      onClick={() => handleDrillDown('Profit Margin', { margin: metrics.profitMargin, profit: metrics.totalRevenue - metrics.totalCost })}
-     className="bg-white p-3 rounded-lg border border-gray-200 shadow-sm cursor-pointer hover:shadow-md transition-shadow">
+     className="bg-white p-3 rounded-lg border border-gray-200 cursor-pointer">
      <div className="flex items-center justify-between mb-2">
-      <div className="p-2 bg-purple-100 rounded-lg">
-       <Target className="h-6 w-6 text-purple-600" />
+      <div className="flex-shrink-0 text-gray-400">
+       <Target className="h-4 w-4" />
       </div>
       <span className="text-xs text-green-600 font-semibold flex items-center">
        <TrendingUp className="h-3 w-3 mr-1" />
@@ -570,16 +571,16 @@ export default function ProjectAnalyticsPage() {
       </span>
      </div>
      <p className="text-sm text-gray-600">Profit Margin</p>
-     <p className="text-2xl font-bold text-gray-900 mt-1">{metrics.profitMargin}%</p>
+     <p className="text-xl font-semibold text-gray-900 mt-1">{metrics.profitMargin}%</p>
      <p className="text-xs text-gray-500 mt-1">Profit: ₹{((metrics.totalRevenue - metrics.totalCost) / 10000000).toFixed(1)}Cr</p>
     </div>
 
     <div
      onClick={() => handleDrillDown('Avg Duration', { avgDuration: metrics.avgProjectDuration })}
-     className="bg-white p-3 rounded-lg border border-gray-200 shadow-sm cursor-pointer hover:shadow-md transition-shadow">
+     className="bg-white p-3 rounded-lg border border-gray-200 cursor-pointer">
      <div className="flex items-center justify-between mb-2">
-      <div className="p-2 bg-yellow-100 rounded-lg">
-       <Clock className="h-6 w-6 text-yellow-600" />
+      <div className="flex-shrink-0 text-gray-400">
+       <Clock className="h-4 w-4" />
       </div>
       <span className="text-xs text-red-600 font-semibold flex items-center">
        <TrendingDown className="h-3 w-3 mr-1" />
@@ -587,16 +588,16 @@ export default function ProjectAnalyticsPage() {
       </span>
      </div>
      <p className="text-sm text-gray-600">Avg Duration</p>
-     <p className="text-2xl font-bold text-gray-900 mt-1">{metrics.avgProjectDuration}</p>
+     <p className="text-xl font-semibold text-gray-900 mt-1">{metrics.avgProjectDuration}</p>
      <p className="text-xs text-gray-500 mt-1">Days per project</p>
     </div>
 
     <div
      onClick={() => handleDrillDown('On-Time Delivery', { onTimeDelivery: metrics.onTimeDelivery, delayed: metrics.delayedProjects })}
-     className="bg-white p-3 rounded-lg border border-gray-200 shadow-sm cursor-pointer hover:shadow-md transition-shadow">
+     className="bg-white p-3 rounded-lg border border-gray-200 cursor-pointer">
      <div className="flex items-center justify-between mb-2">
-      <div className="p-2 bg-cyan-100 rounded-lg">
-       <CheckCircle className="h-6 w-6 text-cyan-600" />
+      <div className="flex-shrink-0 text-gray-400">
+       <CheckCircle className="h-4 w-4" />
       </div>
       <span className="text-xs text-yellow-600 font-semibold flex items-center">
        <TrendingDown className="h-3 w-3 mr-1" />
@@ -604,17 +605,17 @@ export default function ProjectAnalyticsPage() {
       </span>
      </div>
      <p className="text-sm text-gray-600">On-Time Delivery</p>
-     <p className="text-2xl font-bold text-gray-900 mt-1">{metrics.onTimeDelivery}%</p>
+     <p className="text-xl font-semibold text-gray-900 mt-1">{metrics.onTimeDelivery}%</p>
      <p className="text-xs text-gray-500 mt-1">{metrics.delayedProjects} Delayed projects</p>
     </div>
    </div>
 
    {/* Charts Section */}
-   <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+   <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
     {/* Revenue Trend Chart */}
-    <div className="lg:col-span-2 bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
-     <div className="flex justify-between items-center mb-3">
-      <h3 className="text-lg font-semibold text-gray-900">Performance Trend</h3>
+    <div className="lg:col-span-2 bg-white p-3 rounded-lg border border-gray-200">
+     <div className="flex justify-between items-center mb-2">
+      <h3 className="text-sm font-semibold text-gray-900">Performance Trend</h3>
       <div className="flex space-x-2">
        <button
         onClick={() => setSelectedMetric('revenue')}
@@ -666,10 +667,10 @@ export default function ProjectAnalyticsPage() {
          <div key={index} className="flex-1 flex flex-col items-center">
           <div className="w-full bg-gray-100 rounded-t relative group">
            <div
-            className={`${color} rounded-t transition-all duration-300 hover:opacity-80 cursor-pointer`}
+            className={`${color} rounded-t hover:opacity-80 cursor-pointer`}
             style={{ height: `${Math.max(height, 5)}%` }}
            >
-            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 hidden group-hover:block bg-gray-900 text-white text-xs rounded py-1 px-2 whitespace-nowrap">
+            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block bg-gray-900 text-white text-xs rounded py-1 px-2 whitespace-nowrap">
              {selectedMetric === 'projects'
               ? `${data.projectsCompleted} projects`
               : `₹${(value / 100000).toFixed(1)}L`}
@@ -685,11 +686,11 @@ export default function ProjectAnalyticsPage() {
     </div>
 
     {/* Customer Satisfaction */}
-    <div className="bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
-     <h3 className="text-lg font-semibold text-gray-900 mb-3">Customer Satisfaction</h3>
+    <div className="bg-white p-3 rounded-lg border border-gray-200">
+     <h3 className="text-sm font-semibold text-gray-900 mb-2">Customer Satisfaction</h3>
      <div className="flex flex-col items-center justify-center h-48">
       <div className="relative w-40 h-40">
-       <svg className="w-40 h-40 transform -rotate-90">
+       <svg className="w-40 h-40 -rotate-90">
         <circle
          cx="80"
          cy="80"
@@ -710,17 +711,17 @@ export default function ProjectAnalyticsPage() {
         />
        </svg>
        <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <p className="text-4xl font-bold text-gray-900">{metrics.customerSatisfaction || '—'}</p>
+        <p className="text-xl font-semibold text-gray-900">{metrics.customerSatisfaction || '—'}</p>
         <p className="text-sm text-gray-600">out of 5.0</p>
        </div>
       </div>
-      <div className="mt-6 text-center">
+      <div className="mt-3 text-center">
        <p className="text-sm text-gray-600">Based on {metrics.completedProjects} projects</p>
        <div className="flex items-center justify-center mt-2 space-x-1">
         {[1, 2, 3, 4, 5].map((star) => (
          <span
           key={star}
-          className={`text-2xl ${
+          className={`text-xl ${
            star <= Math.round(metrics.customerSatisfaction)
             ? 'text-yellow-400'
             : 'text-gray-300'
@@ -736,10 +737,10 @@ export default function ProjectAnalyticsPage() {
    </div>
 
    {/* Project Type Distribution & Resource Utilization */}
-   <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+   <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
     {/* Project Type Metrics */}
-    <div className="bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
-     <h3 className="text-lg font-semibold text-gray-900 mb-2">Project Type Analysis</h3>
+    <div className="bg-white p-3 rounded-lg border border-gray-200">
+     <h3 className="text-sm font-semibold text-gray-900 mb-2">Project Type Analysis</h3>
      <div className="space-y-2">
       {projectTypeMetrics.map((type) => (
        <div key={type.type}>
@@ -776,8 +777,8 @@ export default function ProjectAnalyticsPage() {
     </div>
 
     {/* Resource Utilization */}
-    <div className="bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
-     <h3 className="text-lg font-semibold text-gray-900 mb-2">Resource Utilization</h3>
+    <div className="bg-white p-3 rounded-lg border border-gray-200">
+     <h3 className="text-sm font-semibold text-gray-900 mb-2">Resource Utilization</h3>
      <div className="space-y-2">
       {resourceUtilization.map((resource) => (
        <div key={resource.department}>
@@ -787,7 +788,7 @@ export default function ProjectAnalyticsPage() {
         </div>
         <div className="relative h-6 bg-gray-100 rounded-full overflow-hidden">
          <div
-          className={`absolute inset-y-0 left-0 rounded-full transition-all ${
+          className={`absolute inset-y-0 left-0 rounded-full ${
            resource.utilization >= 80 ? 'bg-red-500' :
            resource.utilization >= 60 ? 'bg-yellow-500' :
            'bg-green-500'
@@ -822,30 +823,30 @@ export default function ProjectAnalyticsPage() {
    </div>
 
    {/* Top Projects by Revenue */}
-   <div className="bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
-    <h3 className="text-lg font-semibold text-gray-900 mb-2">Top Projects by Revenue</h3>
+   <div className="bg-white p-3 rounded-lg border border-gray-200">
+    <h3 className="text-sm font-semibold text-gray-900 mb-2">Top Projects by Revenue</h3>
     <div className="overflow-x-auto">
-     <table className="w-full">
-      <thead className="bg-gray-50">
+     <DataGrid emptyText={null}>
+      <thead>
        <tr>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Project Name</th>
-        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Revenue</th>
-        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Profit</th>
-        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Margin</th>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+        <th>Project Name</th>
+        <th className="text-right">Revenue</th>
+        <th className="text-right">Profit</th>
+        <th className="text-right">Margin</th>
+        <th>Status</th>
        </tr>
       </thead>
-      <tbody className="divide-y divide-gray-200">
+      <tbody>
        {topProjects.map((project, index) => (
-        <tr key={index} className="hover:bg-gray-50">
-         <td className="px-4 py-3 text-sm font-medium text-gray-900">{project.name}</td>
-         <td className="px-4 py-3 text-sm text-right text-gray-900">
+        <tr key={index}>
+         <td className="font-medium text-gray-900">{project.name}</td>
+         <td className="text-right text-gray-900">
           ₹{((Number(project.revenue) || 0) / 100000).toFixed(1)}L
          </td>
-         <td className="px-4 py-3 text-sm text-right text-green-600 font-medium">
+         <td className="text-right text-green-600 font-medium">
           ₹{((Number(project.profit) || 0) / 100000).toFixed(1)}L
          </td>
-         <td className="px-4 py-3 text-sm text-right">
+         <td className="text-right">
           <span className={`font-semibold ${
            project.margin >= 30 ? 'text-green-600' :
            project.margin >= 20 ? 'text-blue-600' :
@@ -854,8 +855,8 @@ export default function ProjectAnalyticsPage() {
            {project.margin}%
           </span>
          </td>
-         <td className="px-4 py-3">
-          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+         <td>
+          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${
            project.status === 'Completed'
             ? 'bg-green-100 text-green-800'
             : 'bg-blue-100 text-blue-800'
@@ -866,7 +867,7 @@ export default function ProjectAnalyticsPage() {
         </tr>
        ))}
       </tbody>
-     </table>
+     </DataGrid>
     </div>
    </div>
 
@@ -874,8 +875,8 @@ export default function ProjectAnalyticsPage() {
    <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
     <div className="bg-green-50 border border-green-200 p-3 rounded-lg">
      <div className="flex items-start space-x-3">
-      <div className="p-2 bg-green-100 rounded-lg">
-       <TrendingUp className="h-5 w-5 text-green-600" />
+      <div className="flex-shrink-0 text-gray-400">
+       <TrendingUp className="h-4 w-4" />
       </div>
       <div>
        <p className="text-sm font-semibold text-green-900">Revenue &amp; Profitability</p>
@@ -888,8 +889,8 @@ export default function ProjectAnalyticsPage() {
 
     <div className="bg-yellow-50 border border-yellow-200 p-3 rounded-lg">
      <div className="flex items-start space-x-3">
-      <div className="p-2 bg-yellow-100 rounded-lg">
-       <AlertTriangle className="h-5 w-5 text-yellow-600" />
+      <div className="flex-shrink-0 text-gray-400">
+       <AlertTriangle className="h-4 w-4" />
       </div>
       <div>
        <p className="text-sm font-semibold text-yellow-900">Resource Optimization</p>
@@ -902,8 +903,8 @@ export default function ProjectAnalyticsPage() {
 
     <div className="bg-blue-50 border border-blue-200 p-3 rounded-lg">
      <div className="flex items-start space-x-3">
-      <div className="p-2 bg-blue-100 rounded-lg">
-       <Users className="h-5 w-5 text-blue-600" />
+      <div className="flex-shrink-0 text-gray-400">
+       <Users className="h-4 w-4" />
       </div>
       <div>
        <p className="text-sm font-semibold text-blue-900">Delivery Performance</p>

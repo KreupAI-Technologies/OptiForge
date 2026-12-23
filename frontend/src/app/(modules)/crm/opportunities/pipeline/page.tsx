@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -282,108 +284,108 @@ export default function OpportunitiesPipelinePage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Open Opportunities</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.totalOpportunities}</p>
+              <p className="text-sm font-medium text-gray-600">Open Opportunities</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalOpportunities}</p>
             </div>
-            <Target className="h-8 w-8 text-blue-600" />
+            <Target className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Pipeline Value</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-sm font-medium text-gray-600">Pipeline Value</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</p>
             </div>
-            <DollarSign className="h-8 w-8 text-green-600" />
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Weighted Value</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">${((Number(stats.weightedValue) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-sm font-medium text-gray-600">Weighted Value</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.weightedValue) || 0) / 1000).toFixed(0)}K</p>
             </div>
-            <TrendingUp className="h-8 w-8 text-purple-600" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg p-3 border border-indigo-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-indigo-600">Avg Deal Size</p>
-              <p className="text-2xl font-bold text-indigo-900 mt-1">${((Number(stats.avgDealSize) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-sm font-medium text-gray-600">Avg Deal Size</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.avgDealSize) || 0) / 1000).toFixed(0)}K</p>
             </div>
-            <BarChart3 className="h-8 w-8 text-indigo-600" />
+            <BarChart3 className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-lg p-3 border border-emerald-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-emerald-600">Won Deals</p>
-              <p className="text-2xl font-bold text-emerald-900 mt-1">{stats.wonDeals}</p>
+              <p className="text-sm font-medium text-gray-600">Won Deals</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.wonDeals}</p>
             </div>
-            <Award className="h-8 w-8 text-emerald-600" />
+            <Award className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3 border border-teal-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-teal-600">Won Value</p>
-              <p className="text-2xl font-bold text-teal-900 mt-1">${((Number(stats.wonValue) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-sm font-medium text-gray-600">Won Value</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.wonValue) || 0) / 1000).toFixed(0)}K</p>
             </div>
-            <CheckCircle className="h-8 w-8 text-teal-600" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Search and Filters */}
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-3">
           <div className="flex-1">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="text"
                 placeholder="Search opportunities by name, account, or contact..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
-          <button
+          <Button
+            variant="outline"
             onClick={() => setShowFilters(!showFilters)}
-            className="flex items-center space-x-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
           >
-            <Filter className="h-4 w-4" />
+            <Filter />
             <span>Filters</span>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             type="button"
             onClick={() => setReloadKey((k) => k + 1)}
             disabled={refreshing}
-            className="flex items-center space-x-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Kanban Pipeline View */}
       {viewMode === 'kanban' && (
         <DragDropContext onDragEnd={handleDragEnd}>
-          <div className="flex space-x-4 overflow-x-auto pb-4">
+          <div className="flex space-x-3 overflow-x-auto pb-3">
             {pipelineData.map((stage) => {
               const stageValue = (stage.opportunities ?? []).reduce((sum, opp) => sum + (Number(opp.value) || 0), 0);
               const stageCount = (stage.opportunities ?? []).length;
@@ -401,8 +403,8 @@ export default function OpportunitiesPipelinePage() {
                       {/* Stage Header */}
                       <div className="mb-2">
                         <div className="flex items-center justify-between mb-2">
-                          <h3 className={`font-bold text-lg ${stage.color}`}>{stage.name}</h3>
-                          <span className={`px-2 py-1 rounded-full text-xs font-bold ${stage.color} bg-white`}>
+                          <h3 className={`font-semibold text-sm ${stage.color}`}>{stage.name}</h3>
+                          <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${stage.color} bg-white`}>
                             {stageCount}
                           </span>
                         </div>
@@ -415,7 +417,7 @@ export default function OpportunitiesPipelinePage() {
                       </div>
 
                       {/* Opportunity Cards */}
-                      <div className="space-y-3 min-h-[200px]">
+                      <div className="space-y-2 min-h-[200px]">
                         {(stage.opportunities ?? []).map((opportunity, index) => (
                           <Draggable key={opportunity.id} draggableId={opportunity.id} index={index}>
                             {(provided: any, snapshot: any) => (
@@ -423,8 +425,8 @@ export default function OpportunitiesPipelinePage() {
                                 ref={provided.innerRef}
                                 {...provided.draggableProps}
                                 {...provided.dragHandleProps}
-                                className={`bg-white rounded-lg border-2 border-gray-200 p-3 cursor-move hover:shadow-lg transition-all ${
-                                  snapshot.isDragging ? 'shadow-2xl ring-2 ring-blue-500' : ''
+                                className={`bg-white rounded-lg border-2 border-gray-200 p-3 cursor-move ${
+                                  snapshot.isDragging ? 'ring-2 ring-blue-500' : ''
                                 }`}
                                 onClick={() => router.push(`/crm/opportunities/view/${opportunity.id}`)}
                               >
@@ -432,7 +434,7 @@ export default function OpportunitiesPipelinePage() {
                                 <div className="flex items-center justify-between mb-2">
                                   <div className="flex items-center space-x-2">
                                     {getPriorityIcon(opportunity.priority)}
-                                    <span className="text-lg font-bold text-gray-900">
+                                    <span className="text-base font-semibold text-gray-900">
                                       ${((Number(opportunity.value) || 0) / 1000).toFixed(0)}K
                                     </span>
                                   </div>
@@ -442,10 +444,10 @@ export default function OpportunitiesPipelinePage() {
                                 </div>
 
                                 {/* Opportunity Name */}
-                                <h4 className="font-bold text-gray-900 mb-2 line-clamp-2">{opportunity.name}</h4>
+                                <h4 className="font-semibold text-gray-900 mb-2 line-clamp-2">{opportunity.name}</h4>
 
                                 {/* Account & Contact */}
-                                <div className="space-y-1 mb-3 text-sm">
+                                <div className="space-y-1 mb-2 text-sm">
                                   <div className="flex items-center text-gray-600">
                                     <Building2 className="h-3 w-3 mr-2" />
                                     <span className="truncate">{opportunity.accountName}</span>
@@ -472,24 +474,26 @@ export default function OpportunitiesPipelinePage() {
                                 <div className="flex items-center justify-between pt-2 border-t border-gray-200">
                                   <span className="text-xs text-gray-600">{opportunity.owner}</span>
                                   <div className="flex space-x-1">
-                                    <button
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
                                       onClick={(e) => {
                                         e.stopPropagation();
                                         router.push(`/crm/opportunities/view/${opportunity.id}`);
                                       }}
-                                      className="p-1 text-blue-600 hover:bg-blue-50 rounded"
                                     >
-                                      <Eye className="h-4 w-4" />
-                                    </button>
-                                    <button
+                                      <Eye />
+                                    </Button>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
                                       onClick={(e) => {
                                         e.stopPropagation();
                                         router.push(`/crm/opportunities/edit/${opportunity.id}`);
                                       }}
-                                      className="p-1 text-green-600 hover:bg-green-50 rounded"
                                     >
-                                      <Edit className="h-4 w-4" />
-                                    </button>
+                                      <Edit />
+                                    </Button>
                                   </div>
                                 </div>
                               </div>
@@ -510,36 +514,36 @@ export default function OpportunitiesPipelinePage() {
       {/* List View */}
       {viewMode === 'list' && (
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Opportunity</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Account</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Stage</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Value</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Probability</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Close Date</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Owner</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th>Opportunity</th>
+                <th>Account</th>
+                <th>Stage</th>
+                <th>Value</th>
+                <th>Probability</th>
+                <th>Close Date</th>
+                <th>Owner</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {allOpportunities.map((opp) => (
-                <tr key={opp.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={opp.id}>
+                  <td>
                     <div className="flex items-center space-x-2">
                       {getPriorityIcon(opp.priority)}
                       <span className="font-medium text-gray-900">{opp.name}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 text-gray-600">{opp.accountName}</td>
-                  <td className="px-3 py-2">
-                    <span className="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-700">
+                  <td className="text-gray-600">{opp.accountName}</td>
+                  <td>
+                    <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-blue-100 text-blue-700">
                       {stages.find((s) => s.id === opp.stage)?.name}
                     </span>
                   </td>
-                  <td className="px-3 py-2 font-semibold text-gray-900">${((Number(opp.value) || 0) / 1000).toFixed(0)}K</td>
-                  <td className="px-3 py-2">
+                  <td className="font-semibold text-gray-900">${((Number(opp.value) || 0) / 1000).toFixed(0)}K</td>
+                  <td>
                     <div className="flex items-center space-x-2">
                       <div className="flex-1 bg-gray-200 rounded-full h-2 w-16">
                         <div
@@ -547,33 +551,37 @@ export default function OpportunitiesPipelinePage() {
                           style={{ width: `${opp.probability}%` }}
                         ></div>
                       </div>
-                      <span className="text-sm font-semibold">{opp.probability}%</span>
+                      <span className="font-semibold">{opp.probability}%</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 text-gray-600">
+                  <td className="text-gray-600">
                     {dateText(opp.expectedCloseDate)}
                   </td>
-                  <td className="px-3 py-2 text-gray-600">{opp.owner}</td>
-                  <td className="px-3 py-2">
+                  <td className="text-gray-600">{opp.owner}</td>
+                  <td>
                     <div className="flex space-x-2">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => router.push(`/crm/opportunities/view/${opp.id}`)}
-                        className="p-1 text-blue-600 hover:bg-blue-50 rounded"
+                        className="h-7 w-7"
                       >
-                        <Eye className="h-4 w-4" />
-                      </button>
-                      <button
+                        <Eye />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => router.push(`/crm/opportunities/edit/${opp.id}`)}
-                        className="p-1 text-green-600 hover:bg-green-50 rounded"
+                        className="h-7 w-7"
                       >
-                        <Edit className="h-4 w-4" />
-                      </button>
+                        <Edit />
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       )}
     </div>

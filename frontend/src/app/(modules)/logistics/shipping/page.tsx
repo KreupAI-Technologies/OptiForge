@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import {
@@ -112,8 +114,6 @@ export default function LogisticsShippingPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [destinationFilter, setDestinationFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [showTrackModal, setShowTrackModal] = useState(false);
   const [tracking, setTracking] = useState<ShipmentTracking | null>(null);
@@ -213,9 +213,6 @@ export default function LogisticsShippingPage() {
   });
 
   // Pagination
-  const totalPages = Math.ceil(filteredShipments.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedShipments = filteredShipments.slice(startIndex, startIndex + itemsPerPage);
 
   // Status badge component
   const StatusBadge = ({ status }: { status: ShipmentOrder['status'] }) => {
@@ -240,7 +237,7 @@ export default function LogisticsShippingPage() {
     const Icon = lookup(icons, status);
 
     return (
-      <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border ${styles[status]}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium border ${styles[status]}`}>
         <Icon className="w-3 h-3" />
         {status.replace('_', ' ').toUpperCase()}
       </span>
@@ -257,7 +254,7 @@ export default function LogisticsShippingPage() {
     };
 
     return (
-      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${styles[priority]}`}>
+      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium border ${styles[priority]}`}>
         {priority.toUpperCase()}
       </span>
     );
@@ -477,82 +474,81 @@ export default function LogisticsShippingPage() {
   };
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Logistics Shipping Management</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Logistics Shipping Management</h1>
           <p className="text-sm text-gray-500 mt-1">Manage and track all shipment orders across your supply chain</p>
         </div>
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="outline"
             onClick={handleRefresh}
             disabled={isLoading}
-            className="flex items-center gap-2 bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
             {isLoading ? 'Loading...' : 'Refresh'}
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleCreateShipment}
-            className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             Create Shipment
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-        <div className="bg-white rounded-lg shadow p-3 border border-gray-200">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Pending Shipments</p>
-              <p className="text-2xl font-bold text-gray-900 mt-2">{stats.pending}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-2">{stats.pending}</p>
               <p className="text-xs text-gray-500 mt-1">Awaiting pickup</p>
             </div>
-            <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
-              <Clock className="w-6 h-6 text-yellow-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Clock className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-3 border border-gray-200">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">In Transit</p>
-              <p className="text-2xl font-bold text-gray-900 mt-2">{stats.inTransit}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-2">{stats.inTransit}</p>
               <p className="text-xs text-gray-500 mt-1">On the way</p>
             </div>
-            <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-              <Truck className="w-6 h-6 text-purple-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Truck className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-3 border border-gray-200">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Delivered Today</p>
-              <p className="text-2xl font-bold text-gray-900 mt-2">{stats.deliveredToday}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-2">{stats.deliveredToday}</p>
               <p className="text-xs text-gray-500 mt-1">Completed</p>
             </div>
-            <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-              <CheckCircle className="w-6 h-6 text-green-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <CheckCircle className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-3 border border-gray-200">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Delayed</p>
-              <p className="text-2xl font-bold text-gray-900 mt-2">{stats.delayed}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-2">{stats.delayed}</p>
               <p className="text-xs text-gray-500 mt-1">Needs attention</p>
             </div>
-            <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
-              <AlertCircle className="w-6 h-6 text-red-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <AlertCircle className="h-4 w-4" />
             </div>
           </div>
         </div>
@@ -560,58 +556,58 @@ export default function LogisticsShippingPage() {
 
       {/* Additional Info Row */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Shipments</p>
-              <p className="text-xl font-bold text-blue-900 mt-1">{stats.totalShipments}</p>
+              <p className="text-sm font-medium text-gray-600">Total Shipments</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalShipments}</p>
             </div>
-            <Archive className="w-8 h-8 text-blue-600" />
+            <Archive className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Total Shipping Value</p>
-              <p className="text-xl font-bold text-green-900 mt-1">Rs.{(stats.totalValue ?? 0).toLocaleString()}</p>
+              <p className="text-sm font-medium text-gray-600">Total Shipping Value</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">Rs.{(stats.totalValue ?? 0).toLocaleString()}</p>
             </div>
-            <DollarSign className="w-8 h-8 text-green-600" />
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Avg Weight</p>
-              <p className="text-xl font-bold text-orange-900 mt-1">{stats.avgWeight} kg</p>
+              <p className="text-sm font-medium text-gray-600">Avg Weight</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgWeight} kg</p>
             </div>
-            <Weight className="w-8 h-8 text-orange-600" />
+            <Weight className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Filters and Search */}
-      <div className="bg-white rounded-lg shadow border border-gray-200">
-        <div className="p-4 border-b border-gray-200">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="p-3 border-b border-gray-200">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2">
             {/* Search */}
             <div className="lg:col-span-2 relative">
-              <Search className="w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <input
                 type="text"
                 placeholder="Search shipments by ID, order, customer, tracking..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
             {/* Status Filter */}
             <div className="relative">
-              <Filter className="w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+              <Filter className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white"
+                className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="pending">Pending</option>
@@ -625,11 +621,11 @@ export default function LogisticsShippingPage() {
 
             {/* Priority Filter */}
             <div className="relative">
-              <BoxSelect className="w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+              <BoxSelect className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <select
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white"
+                className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Priorities</option>
                 <option value="low">Low</option>
@@ -640,68 +636,68 @@ export default function LogisticsShippingPage() {
             </div>
 
             {/* Export Button */}
-            <button
+            <Button
+              variant="outline"
               onClick={handleExport}
-              className="flex items-center justify-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <Download className="w-4 h-4" />
+              <Download />
               Export
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Table */}
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Shipment Details
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Customer
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Route
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Carrier
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Dates
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Weight & Dimensions
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Priority
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Status
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Cost
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {isLoading ? (
                 <tr>
-                  <td colSpan={10} className="px-6 py-12 text-center">
+                  <td colSpan={10} className="text-center">
                     <div className="flex flex-col items-center justify-center">
-                      <Loader2 className="w-8 h-8 text-blue-600 animate-spin mb-2" />
+                      <Loader2 className="w-5 h-5 text-blue-600 animate-spin mb-2" />
                       <span className="text-gray-500">Loading shipments...</span>
                     </div>
                   </td>
                 </tr>
               ) : loadError ? (
                 <tr>
-                  <td colSpan={10} className="px-6 py-12 text-center">
+                  <td colSpan={10} className="text-center">
                     <div className="flex flex-col items-center justify-center">
-                      <AlertCircle className="w-8 h-8 text-red-500 mb-2" />
+                      <AlertCircle className="w-5 h-5 text-red-500 mb-2" />
                       <span className="text-red-500">{loadError}</span>
                       <button
                         onClick={handleRefresh}
@@ -712,37 +708,37 @@ export default function LogisticsShippingPage() {
                     </div>
                   </td>
                 </tr>
-              ) : paginatedShipments.length === 0 ? (
+              ) : filteredShipments.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="px-6 py-12 text-center">
+                  <td colSpan={10} className="text-center">
                     <div className="flex flex-col items-center justify-center">
-                      <Package className="w-8 h-8 text-gray-400 mb-2" />
+                      <Package className="w-5 h-5 text-gray-400 mb-2" />
                       <span className="text-gray-500">No shipments found</span>
                     </div>
                   </td>
                 </tr>
-              ) : paginatedShipments.map((shipment) => (
-                <tr key={shipment.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2 whitespace-nowrap">
+              ) : filteredShipments.map((shipment) => (
+                <tr key={shipment.id}>
+                  <td>
                     <div className="flex items-center gap-2">
                       <Package className="w-4 h-4 text-gray-400" />
                       <div>
-                        <div className="text-sm font-medium text-gray-900">{shipment.shipment_id}</div>
+                        <div className="font-medium text-gray-900">{shipment.shipment_id}</div>
                         <div className="text-xs text-gray-500">Order: {shipment.order_number}</div>
                         {shipment.tracking_number && <div className="text-xs text-gray-400">Track: {shipment.tracking_number}</div>}
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="flex items-center gap-2">
                       <User className="w-4 h-4 text-gray-400" />
                       <div>
-                        <div className="text-sm text-gray-900">{shipment.customer_name}</div>
+                        <div className="text-gray-900">{shipment.customer_name}</div>
                         <div className="text-xs text-gray-500">{shipment.customer_contact}</div>
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-start gap-2">
                       <Navigation className="w-4 h-4 text-gray-400 mt-0.5" />
                       <div>
@@ -751,15 +747,15 @@ export default function LogisticsShippingPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="flex items-center gap-2">
                       <Truck className="w-4 h-4 text-gray-400" />
                       <div>
-                        <div className="text-sm text-gray-900">{shipment.carrier_name}</div>
+                        <div className="text-gray-900">{shipment.carrier_name}</div>
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="space-y-1">
                       <div className="flex items-center gap-1 text-xs text-gray-600">
                         <Calendar className="w-3 h-3" />
@@ -777,125 +773,97 @@ export default function LogisticsShippingPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="flex items-center gap-2">
                       <Weight className="w-4 h-4 text-gray-400" />
                       <div>
-                        <div className="text-sm text-gray-900">{shipment.weight_kg} kg</div>
+                        <div className="text-gray-900">{shipment.weight_kg} kg</div>
                         {shipment.volume && <div className="text-xs text-gray-500">{shipment.volume}</div>}
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <PriorityBadge priority={shipment.priority} />
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <StatusBadge status={shipment.status} />
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="flex items-center gap-2">
                       <DollarSign className="w-4 h-4 text-gray-400" />
                       <div>
-                        <div className="text-sm font-medium text-gray-900">Rs.{shipment.shipping_cost}</div>
+                        <div className="font-medium text-gray-900">Rs.{shipment.shipping_cost}</div>
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500">
+                  <td className="text-gray-500">
                     <div className="flex items-center gap-2">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleViewDetails(shipment)}
-                        className="p-1 hover:bg-gray-100 rounded"
+                        className="h-7 w-7"
                         title="View Details"
                       >
-                        <Eye className="w-4 h-4 text-gray-600" />
-                      </button>
-                      <button
+                        <Eye />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleTrackShipment(shipment)}
-                        className="p-1 hover:bg-gray-100 rounded"
+                        className="h-7 w-7"
                         title="Track Shipment"
                       >
-                        <Navigation className="w-4 h-4 text-blue-600" />
-                      </button>
-                      <button
+                        <Navigation />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleUpdateStatus(shipment)}
-                        className="p-1 hover:bg-gray-100 rounded"
+                        className="h-7 w-7"
                         title="Update Status"
                       >
-                        <Edit2 className="w-4 h-4 text-green-600" />
-                      </button>
-                      <button
+                        <Edit2 />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleDelete(shipment)}
-                        className="p-1 hover:bg-gray-100 rounded"
+                        className="h-7 w-7"
                         title="Delete"
                       >
-                        <Trash2 className="w-4 h-4 text-red-600" />
-                      </button>
+                        <Trash2 />
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {/* Pagination */}
-        <div className="px-3 py-2 border-t border-gray-200 flex items-center justify-between">
-          <div className="text-sm text-gray-500">
-            Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredShipments.length)} of {filteredShipments.length} shipments
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="p-2 border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <div className="flex gap-1">
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                <button
-                  key={page}
-                  onClick={() => setCurrentPage(page)}
-                  className={`px-3 py-1 rounded text-sm ${
-                    currentPage === page
-                      ? 'bg-blue-600 text-white'
-                      : 'border border-gray-300 hover:bg-gray-50'
-                  }`}
-                >
-                  {page}
-                </button>
-              ))}
-            </div>
-            <button
-              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-              disabled={currentPage === totalPages}
-              className="p-2 border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
       </div>
 
       {/* View Details Modal */}
       {showDetailsModal && selectedShipment && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl shadow-2xl w-full  max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl z-10">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg z-10 bg-white border-b border-gray-200 text-gray-900">
               <div className="flex items-center gap-3">
-                <Package className="h-6 w-6" />
-                <h2 className="text-xl font-bold">Shipment Details</h2>
+                <Package className="h-4 w-4" />
+                <h2 className="text-base font-semibold">Shipment Details</h2>
               </div>
-              <button onClick={() => setShowDetailsModal(false)} className="text-white hover:bg-white/20 rounded-lg p-1">
-                <X className="h-5 w-5" />
+              <button onClick={() => setShowDetailsModal(false)} className="text-gray-900 hover:bg-gray-100 rounded-lg p-1">
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="p-6">
+            <div className="p-3">
               {/* Header */}
-              <div className="mb-3 flex items-start justify-between">
+              <div className="mb-2 flex items-start justify-between">
                 <div>
-                  <h3 className="text-2xl font-bold text-gray-900 mb-2">{selectedShipment.shipment_id}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">{selectedShipment.shipment_id}</h3>
                   <p className="text-gray-600">Order: {selectedShipment.order_number}</p>
                   <p className="text-sm text-gray-500 mt-1">Tracking: {selectedShipment.tracking_number || 'not assigned'}</p>
                 </div>
@@ -908,13 +876,13 @@ export default function LogisticsShippingPage() {
               </div>
 
               {/* Customer & Carrier Info */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
-                <div className="bg-blue-50 rounded-lg p-5 border border-blue-200">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
+                <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
                   <h4 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-                    <User className="h-5 w-5 text-blue-600" />
+                    <User className="h-4 w-4 text-blue-600" />
                     Customer Information
                   </h4>
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     <div>
                       <p className="text-xs text-blue-600">Customer Name</p>
                       <p className="font-medium text-blue-900">{selectedShipment.customer_name}</p>
@@ -929,12 +897,12 @@ export default function LogisticsShippingPage() {
                   </div>
                 </div>
 
-                <div className="bg-purple-50 rounded-lg p-5 border border-purple-200">
+                <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
                   <h4 className="font-semibold text-purple-900 mb-2 flex items-center gap-2">
-                    <Truck className="h-5 w-5 text-purple-600" />
+                    <Truck className="h-4 w-4 text-purple-600" />
                     Carrier Information
                   </h4>
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     <div>
                       <p className="text-xs text-purple-600">Carrier Name</p>
                       <p className="font-medium text-purple-900">{selectedShipment.carrier_name}</p>
@@ -944,9 +912,9 @@ export default function LogisticsShippingPage() {
               </div>
 
               {/* Route Information */}
-              <div className="mb-3 bg-green-50 rounded-lg p-5 border border-green-200">
+              <div className="mb-2 bg-green-50 rounded-lg p-3 border border-green-200">
                 <h4 className="font-semibold text-green-900 mb-2 flex items-center gap-2">
-                  <Navigation className="h-5 w-5 text-green-600" />
+                  <Navigation className="h-4 w-4 text-green-600" />
                   Shipping Route
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -968,9 +936,9 @@ export default function LogisticsShippingPage() {
               </div>
 
               {/* Timeline */}
-              <div className="mb-3 bg-gray-50 rounded-lg p-5 border border-gray-200">
+              <div className="mb-2 bg-gray-50 rounded-lg p-3 border border-gray-200">
                 <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  <Calendar className="h-5 w-5 text-gray-600" />
+                  <Calendar className="h-4 w-4 text-gray-600" />
                   Timeline
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
@@ -992,31 +960,31 @@ export default function LogisticsShippingPage() {
               </div>
 
               {/* Shipment Details */}
-              <div className="mb-3 grid grid-cols-1 md:grid-cols-3 gap-2">
-                <div className="bg-orange-50 rounded-lg p-3 border border-orange-200">
+              <div className="mb-2 grid grid-cols-1 md:grid-cols-3 gap-2">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center gap-3">
-                    <Weight className="h-8 w-8 text-orange-600" />
+                    <Weight className="h-4 w-4 text-gray-400" />
                     <div>
-                      <p className="text-xs text-orange-600">Weight</p>
-                      <p className="text-xl font-bold text-orange-900">{selectedShipment.weight_kg} kg</p>
+                      <p className="text-xs text-gray-600">Weight</p>
+                      <p className="text-xl font-semibold text-gray-900">{selectedShipment.weight_kg} kg</p>
                     </div>
                   </div>
                 </div>
                 <div className="bg-indigo-50 rounded-lg p-3 border border-indigo-200">
                   <div className="flex items-center gap-3">
-                    <BoxSelect className="h-8 w-8 text-indigo-600" />
+                    <BoxSelect className="h-5 w-5 text-indigo-600" />
                     <div>
                       <p className="text-xs text-indigo-600">Volume</p>
-                      <p className="text-sm font-bold text-indigo-900">{selectedShipment.volume || '—'}</p>
+                      <p className="text-sm font-semibold text-indigo-900">{selectedShipment.volume || '—'}</p>
                     </div>
                   </div>
                 </div>
-                <div className="bg-green-50 rounded-lg p-3 border border-green-200">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center gap-3">
-                    <DollarSign className="h-8 w-8 text-green-600" />
+                    <DollarSign className="h-4 w-4 text-gray-400" />
                     <div>
-                      <p className="text-xs text-green-600">Shipping Cost</p>
-                      <p className="text-xl font-bold text-green-900">Rs.{(selectedShipment.shipping_cost ?? 0).toLocaleString()}</p>
+                      <p className="text-xs text-gray-600">Shipping Cost</p>
+                      <p className="text-xl font-semibold text-gray-900">Rs.{(selectedShipment.shipping_cost ?? 0).toLocaleString()}</p>
                     </div>
                   </div>
                 </div>
@@ -1024,17 +992,17 @@ export default function LogisticsShippingPage() {
 
               {/* Declared value */}
               {selectedShipment.declared_value > 0 && (
-                <div className="mb-3 bg-yellow-50 rounded-lg p-3 border border-yellow-200">
-                  <p className="text-sm text-yellow-700 mb-2">Declared Value</p>
-                  <p className="text-2xl font-bold text-yellow-900">Rs.{(selectedShipment.declared_value ?? 0).toLocaleString()}</p>
+                <div className="mb-2 rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-sm text-gray-600 mb-2">Declared Value</p>
+                  <p className="text-xl font-semibold text-gray-900">Rs.{(selectedShipment.declared_value ?? 0).toLocaleString()}</p>
                 </div>
               )}
 
               {/* Notes */}
               {selectedShipment.notes && (
-                <div className="mb-3 bg-blue-50 rounded-lg p-3 border border-blue-200">
+                <div className="mb-2 bg-blue-50 rounded-lg p-3 border border-blue-200">
                   <h4 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-                    <FileText className="h-5 w-5 text-blue-600" />
+                    <FileText className="h-4 w-4 text-blue-600" />
                     Notes
                   </h4>
                   <p className="text-sm text-blue-800">{selectedShipment.notes}</p>
@@ -1042,7 +1010,7 @@ export default function LogisticsShippingPage() {
               )}
 
               {/* Created By */}
-              <div className="mb-3 text-sm text-gray-600">
+              <div className="mb-2 text-sm text-gray-600">
                 Created by: <span className="font-medium text-gray-900">{selectedShipment.created_by}</span>
               </div>
 
@@ -1051,15 +1019,15 @@ export default function LogisticsShippingPage() {
                   onClick={() => handleTrackShipment(selectedShipment)}
                   className="flex-1 bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 font-semibold flex items-center justify-center gap-2"
                 >
-                  <Navigation className="h-5 w-5" />
+                  <Navigation className="h-4 w-4" />
                   Track Shipment
                 </button>
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => setShowDetailsModal(false)}
-                  className="px-3 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-50 font-semibold"
                 >
                   Close
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -1068,22 +1036,22 @@ export default function LogisticsShippingPage() {
 
       {/* Track Shipment Modal */}
       {showTrackModal && selectedShipment && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-gradient-to-r from-purple-600 to-purple-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl z-10">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg z-10 bg-white border-b border-gray-200 text-gray-900">
               <div className="flex items-center gap-3">
-                <Navigation className="h-6 w-6" />
-                <h2 className="text-xl font-bold">Track Shipment</h2>
+                <Navigation className="h-4 w-4" />
+                <h2 className="text-base font-semibold">Track Shipment</h2>
               </div>
-              <button onClick={() => setShowTrackModal(false)} className="text-white hover:bg-white/20 rounded-lg p-1">
-                <X className="h-5 w-5" />
+              <button onClick={() => setShowTrackModal(false)} className="text-gray-900 hover:bg-gray-100 rounded-lg p-1">
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="p-6">
+            <div className="p-3">
               {/* Shipment Info */}
-              <div className="mb-3 p-3 bg-purple-50 rounded-lg border border-purple-200">
-                <h3 className="font-bold text-purple-900 mb-2">{selectedShipment.shipment_id}</h3>
+              <div className="mb-2 p-3 bg-purple-50 rounded-lg border border-purple-200">
+                <h3 className="font-semibold text-purple-900 mb-2">{selectedShipment.shipment_id}</h3>
                 <p className="text-sm text-purple-700">Tracking: {selectedShipment.tracking_number || 'not assigned'}</p>
                 <p className="text-sm text-purple-700 mt-1">
                   {selectedShipment.origin} → {selectedShipment.destination}
@@ -1091,12 +1059,12 @@ export default function LogisticsShippingPage() {
               </div>
 
               {/* Current Status */}
-              <div className="mb-3 p-5 bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg border-2 border-blue-300">
-                <p className="text-sm font-medium text-gray-700 mb-3">Current Status</p>
+              <div className="mb-2 p-3 bg-white rounded-lg border-2 border-blue-300">
+                <p className="text-sm font-medium text-gray-700 mb-2">Current Status</p>
                 <div className="flex items-center gap-3">
                   <StatusBadge status={selectedShipment.status} />
                   <div>
-                    <p className="text-lg font-bold text-blue-900">
+                    <p className="text-base font-semibold text-blue-900">
                       {(selectedShipment.status ?? '').replace('_', ' ').toUpperCase()}
                     </p>
                     <p className="text-xs text-blue-700">
@@ -1107,7 +1075,7 @@ export default function LogisticsShippingPage() {
               </div>
 
               {/* Tracking Timeline (recorded events) */}
-              <div className="mb-3">
+              <div className="mb-2">
                 <h4 className="font-semibold text-gray-900 mb-2">Tracking Timeline</h4>
                 {trackingLoading ? (
                   <p className="text-sm text-gray-500">Loading tracking…</p>
@@ -1158,9 +1126,9 @@ export default function LogisticsShippingPage() {
               </div>
 
               {/* Carrier Info */}
-              <div className="mb-3 bg-gray-50 rounded-lg p-3 border border-gray-200">
-                <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                  <Truck className="h-5 w-5 text-gray-600" />
+              <div className="mb-2 bg-gray-50 rounded-lg p-3 border border-gray-200">
+                <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                  <Truck className="h-4 w-4 text-gray-600" />
                   Carrier
                 </h4>
                 <p className="text-sm font-medium text-gray-900">{selectedShipment.carrier_name}</p>
@@ -1176,12 +1144,12 @@ export default function LogisticsShippingPage() {
                 >
                   Update Status
                 </button>
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => setShowTrackModal(false)}
-                  className="px-3 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-50 font-semibold"
                 >
                   Close
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -1190,26 +1158,26 @@ export default function LogisticsShippingPage() {
 
       {/* Update Status Modal */}
       {showUpdateModal && selectedShipment && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-gradient-to-r from-green-600 to-green-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl z-10">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg z-10 bg-white border-b border-gray-200 text-gray-900">
               <div className="flex items-center gap-3">
-                <Edit2 className="h-6 w-6" />
-                <h2 className="text-xl font-bold">Update Shipment Status</h2>
+                <Edit2 className="h-4 w-4" />
+                <h2 className="text-base font-semibold">Update Shipment Status</h2>
               </div>
-              <button onClick={() => setShowUpdateModal(false)} className="text-white hover:bg-white/20 rounded-lg p-1">
-                <X className="h-5 w-5" />
+              <button onClick={() => setShowUpdateModal(false)} className="text-gray-900 hover:bg-gray-100 rounded-lg p-1">
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="p-6">
-              <div className="mb-3 p-3 bg-green-50 rounded-lg border border-green-200">
-                <h3 className="font-bold text-green-900 mb-2">{selectedShipment.shipment_id}</h3>
+            <div className="p-3">
+              <div className="mb-2 p-3 bg-green-50 rounded-lg border border-green-200">
+                <h3 className="font-semibold text-green-900 mb-2">{selectedShipment.shipment_id}</h3>
                 <p className="text-sm text-green-700">Order: {selectedShipment.order_number}</p>
                 <p className="text-sm text-green-700">Customer: {selectedShipment.customer_name}</p>
               </div>
 
-              <div className="mb-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
+              <div className="mb-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
                 <p className="text-sm text-blue-700 mb-2">Current Status</p>
                 <StatusBadge status={selectedShipment.status} />
               </div>
@@ -1222,7 +1190,7 @@ export default function LogisticsShippingPage() {
                   <select
                     value={updateFormData.status}
                     onChange={(e) => setUpdateFormData({...updateFormData, status: e.target.value as ShipmentOrder['status']})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   >
                     <option value="">Select new status</option>
@@ -1242,7 +1210,7 @@ export default function LogisticsShippingPage() {
                   <textarea
                     value={updateFormData.notes}
                     onChange={(e) => setUpdateFormData({...updateFormData, notes: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     rows={4}
                     placeholder="Add any notes or remarks about this status update..."
                   />
@@ -1250,7 +1218,7 @@ export default function LogisticsShippingPage() {
 
                 <div className="p-3 bg-green-50 rounded-lg border border-green-200">
                   <div className="flex items-start gap-2">
-                    <CheckCircle className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" />
+                    <CheckCircle className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
                     <div>
                       <p className="text-sm font-semibold text-green-900">Status Update</p>
                       <p className="text-xs text-green-800 mt-1">
@@ -1261,7 +1229,7 @@ export default function LogisticsShippingPage() {
                   </div>
                 </div>
 
-                <div className="flex gap-3 pt-4">
+                <div className="flex gap-3 pt-3">
                   <button
                     type="submit"
                     disabled={isSubmitting}
@@ -1270,13 +1238,13 @@ export default function LogisticsShippingPage() {
                     {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
                     {isSubmitting ? 'Updating...' : 'Update Status'}
                   </button>
-                  <button
+                  <Button
+                    variant="outline"
                     type="button"
                     onClick={() => setShowUpdateModal(false)}
-                    className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 font-semibold"
                   >
                     Cancel
-                  </button>
+                  </Button>
                 </div>
               </form>
             </div>
@@ -1286,28 +1254,27 @@ export default function LogisticsShippingPage() {
 
       {/* Create Shipment Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
-            <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-3 py-2 flex items-center justify-between rounded-t-lg z-10">
+            <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg z-10 bg-white border-b border-gray-200 text-gray-900">
               <div>
-                <h2 className="text-xl font-bold">Create New Shipment</h2>
-                <p className="text-sm text-blue-100 mt-1">Enter shipment details to create a new order</p>
+                <h2 className="text-base font-semibold">Create New Shipment</h2>
+                <p className="text-sm text-gray-600 mt-1">Enter shipment details to create a new order</p>
               </div>
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="text-white hover:bg-white/20 rounded-lg p-2"
+                className="text-gray-900 hover:bg-gray-100 rounded-lg p-2"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 space-y-3">
+            <div className="p-3 space-y-2">
               {/* Customer Information */}
               <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                <h3 className="font-bold text-blue-900 mb-2 flex items-center gap-2">
-                  <User className="h-5 w-5" />
+                <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
                   Customer Information
                 </h3>
                 <div className="grid grid-cols-2 gap-2">
@@ -1319,7 +1286,7 @@ export default function LogisticsShippingPage() {
                       type="text"
                       value={createFormData.order_number}
                       onChange={(e) => setCreateFormData({...createFormData, order_number: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="e.g., ORD-10234"
                       required
                     />
@@ -1332,7 +1299,7 @@ export default function LogisticsShippingPage() {
                       type="text"
                       value={createFormData.customer_name}
                       onChange={(e) => setCreateFormData({...createFormData, customer_name: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="e.g., Tata Steel Ltd"
                       required
                     />
@@ -1345,7 +1312,7 @@ export default function LogisticsShippingPage() {
                       type="tel"
                       value={createFormData.customer_contact}
                       onChange={(e) => setCreateFormData({...createFormData, customer_contact: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="+91-9876543210"
                     />
                   </div>
@@ -1354,8 +1321,7 @@ export default function LogisticsShippingPage() {
 
               {/* Shipment Details */}
               <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-                <h3 className="font-bold text-purple-900 mb-2 flex items-center gap-2">
-                  <Package className="h-5 w-5" />
+                <h3 className="font-semibold text-purple-900 mb-2 flex items-center gap-2">
                   Shipment Details
                 </h3>
                 <div className="grid grid-cols-2 gap-2">
@@ -1367,7 +1333,7 @@ export default function LogisticsShippingPage() {
                       type="text"
                       value={createFormData.origin}
                       onChange={(e) => setCreateFormData({...createFormData, origin: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="e.g., Mumbai, Maharashtra"
                     />
                   </div>
@@ -1379,7 +1345,7 @@ export default function LogisticsShippingPage() {
                       type="text"
                       value={createFormData.destination}
                       onChange={(e) => setCreateFormData({...createFormData, destination: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="e.g., Jamshedpur, Jharkhand"
                       required
                     />
@@ -1393,7 +1359,7 @@ export default function LogisticsShippingPage() {
                       step="0.01"
                       value={createFormData.weight_kg}
                       onChange={(e) => setCreateFormData({...createFormData, weight_kg: parseFloat(e.target.value)})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="e.g., 250.5"
                       required
                     />
@@ -1405,7 +1371,7 @@ export default function LogisticsShippingPage() {
                     <select
                       value={createFormData.priority}
                       onChange={(e) => setCreateFormData({...createFormData, priority: e.target.value as ShipmentOrder['priority']})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       required
                     >
                       <option value="low">Low</option>
@@ -1419,8 +1385,7 @@ export default function LogisticsShippingPage() {
 
               {/* Carrier Information */}
               <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-                <h3 className="font-bold text-green-900 mb-2 flex items-center gap-2">
-                  <Truck className="h-5 w-5" />
+                <h3 className="font-semibold text-green-900 mb-2 flex items-center gap-2">
                   Carrier Information
                 </h3>
                 <div className="grid grid-cols-2 gap-2">
@@ -1431,7 +1396,7 @@ export default function LogisticsShippingPage() {
                     <select
                       value={createFormData.carrier_id}
                       onChange={(e) => setCreateFormData({...createFormData, carrier_id: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Not assigned yet</option>
                       {carriers.map((c) => (
@@ -1447,8 +1412,7 @@ export default function LogisticsShippingPage() {
 
               {/* Dates and Financial */}
               <div className="bg-orange-50 rounded-lg p-3 border border-orange-200">
-                <h3 className="font-bold text-orange-900 mb-2 flex items-center gap-2">
-                  <Calendar className="h-5 w-5" />
+                <h3 className="font-semibold text-orange-900 mb-2 flex items-center gap-2">
                   Dates & Financial Details
                 </h3>
                 <div className="grid grid-cols-2 gap-2">
@@ -1460,7 +1424,7 @@ export default function LogisticsShippingPage() {
                       type="date"
                       value={createFormData.shipped_date}
                       onChange={(e) => setCreateFormData({...createFormData, shipped_date: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div>
@@ -1471,7 +1435,7 @@ export default function LogisticsShippingPage() {
                       type="date"
                       value={createFormData.expected_delivery}
                       onChange={(e) => setCreateFormData({...createFormData, expected_delivery: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       required
                     />
                   </div>
@@ -1484,7 +1448,7 @@ export default function LogisticsShippingPage() {
                       step="0.01"
                       value={createFormData.shipping_cost}
                       onChange={(e) => setCreateFormData({...createFormData, shipping_cost: parseFloat(e.target.value)})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="e.g., 12500"
                     />
                   </div>
@@ -1497,7 +1461,7 @@ export default function LogisticsShippingPage() {
                       step="0.01"
                       value={createFormData.declared_value}
                       onChange={(e) => setCreateFormData({...createFormData, declared_value: parseFloat(e.target.value)})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="e.g., 500000"
                     />
                   </div>
@@ -1512,7 +1476,7 @@ export default function LogisticsShippingPage() {
                 <textarea
                   value={createFormData.notes}
                   onChange={(e) => setCreateFormData({...createFormData, notes: e.target.value})}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   rows={3}
                   placeholder="Enter any special instructions or notes..."
                 />
@@ -1521,7 +1485,7 @@ export default function LogisticsShippingPage() {
               {/* Info Box */}
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                 <div className="flex items-start gap-3">
-                  <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                  <AlertCircle className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
                   <div>
                     <p className="text-sm font-semibold text-blue-900 mb-1">Important Information</p>
                     <ul className="text-sm text-blue-800 space-y-1">
@@ -1537,20 +1501,19 @@ export default function LogisticsShippingPage() {
 
             {/* Modal Footer */}
             <div className="sticky bottom-0 bg-gray-50 px-3 py-2 flex justify-end gap-3 rounded-b-lg border-t">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setShowCreateModal(false)}
-                className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSubmitCreate}
                 disabled={isSubmitting}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Package className="h-4 w-4" />}
                 {isSubmitting ? 'Creating...' : 'Create Shipment'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 
 // Types
@@ -139,15 +141,15 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
 
   const getCategoryIcon = (category: ProcessCategory): string => {
     switch (category) {
-      case 'production': return '🏭';
-      case 'supply_chain': return '🔗';
-      case 'it_systems': return '💻';
-      case 'workforce': return '👥';
-      case 'facilities': return '🏢';
-      case 'logistics': return '🚚';
-      case 'finance': return '💰';
-      case 'customer_service': return '🎧';
-      default: return '📁';
+      case 'production': return '';
+      case 'supply_chain': return '';
+      case 'it_systems': return '';
+      case 'workforce': return '';
+      case 'facilities': return '';
+      case 'logistics': return '';
+      case 'finance': return '';
+      case 'customer_service': return '';
+      default: return '';
     }
   };
 
@@ -174,13 +176,13 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
   const overallHealth = processes.length ? processes.reduce((sum, p) => sum + (Number(p.healthScore) || 0), 0) / (processes.length || 1) : 0;
 
   const renderDashboard = () => (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {/* Overall Health Gauge */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-2">
         <div className="col-span-1 bg-white border border-gray-200 rounded-lg p-3">
           <h3 className="text-sm font-semibold text-gray-700 mb-2 text-center">Overall BCP Health</h3>
           <div className="relative w-40 h-40">
-            <svg viewBox="0 0 100 100" className="w-full h-full transform -rotate-90">
+            <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
               <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e7eb" strokeWidth="12" />
               <circle
                 cx="50"
@@ -195,7 +197,7 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
             </svg>
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="text-center">
-                <div className="text-3xl font-bold text-gray-800">{overallHealth.toFixed(0)}%</div>
+                <div className="text-xl font-semibold text-gray-800">{overallHealth.toFixed(0)}%</div>
                 <div className="text-xs text-gray-500">Health Score</div>
               </div>
             </div>
@@ -204,14 +206,14 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
 
         <div className="col-span-2 bg-white border border-gray-200 rounded-lg p-3">
           <h3 className="text-sm font-semibold text-gray-700 mb-2">Process Status Summary</h3>
-          <div className="grid grid-cols-4 gap-3">
+          <div className="grid grid-cols-4 gap-2">
             {(['healthy', 'degraded', 'at_risk', 'critical'] as HealthStatus[]).map(status => (
               <div
                 key={status}
                 className="rounded-lg p-3 text-center"
                 style={{ backgroundColor: `${getHealthColor(status)}15` }}
               >
-                <div className="text-3xl font-bold" style={{ color: getHealthColor(status) }}>
+                <div className="text-xl font-semibold" style={{ color: getHealthColor(status) }}>
                   {statusCounts[status]}
                 </div>
                 <div className="text-xs font-medium capitalize" style={{ color: getHealthColor(status) }}>
@@ -221,7 +223,7 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
             ))}
           </div>
 
-          <div className="mt-4 pt-4 border-t">
+          <div className="mt-3 pt-3 border-t">
             <div className="flex justify-between text-sm mb-2">
               <span className="text-gray-600">Process Health Distribution</span>
             </div>
@@ -231,7 +233,7 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
                 return width > 0 ? (
                   <div
                     key={status}
-                    className="h-full transition-all"
+                    className="h-full"
                     style={{ width: `${width}%`, backgroundColor: getHealthColor(status) }}
                   ></div>
                 ) : null;
@@ -247,7 +249,7 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
           <div key={idx} className="bg-white border border-gray-200 rounded-lg p-3">
             <div className="text-xs text-gray-500 mb-1">{metric.name}</div>
             <div className="flex items-end gap-2">
-              <span className={`text-2xl font-bold ${
+              <span className={`text-xl font-semibold ${
                 metric.status === 'good' ? 'text-green-600' :
                 metric.status === 'warning' ? 'text-amber-600' : 'text-red-600'
               }`}>
@@ -276,7 +278,7 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
             View All →
           </button>
         </div>
-        <div className="space-y-3">
+        <div className="space-y-2">
           {processes.filter(p => p.recoveryPriority === 'critical').map(process => (
             <div
               key={process.id}
@@ -292,7 +294,7 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
               </div>
               <div className="flex items-center gap-2">
                 <div className="text-center">
-                  <div className="text-lg font-bold" style={{ color: getHealthColor(process.status) }}>
+                  <div className="text-base font-semibold" style={{ color: getHealthColor(process.status) }}>
                     {process.healthScore}%
                   </div>
                   <div className="text-xs text-gray-500">Health</div>
@@ -384,7 +386,7 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
             key={process.id}
             className="bg-white border border-gray-200 rounded-lg p-3"
           >
-            <div className="flex justify-between items-start mb-3">
+            <div className="flex justify-between items-start mb-2">
               <div className="flex items-center gap-2">
                 <span className="text-xl">{getCategoryIcon(process.category)}</span>
                 <div>
@@ -408,33 +410,33 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
               </div>
             </div>
 
-            <p className="text-xs text-gray-600 mb-3">{process.description}</p>
+            <p className="text-xs text-gray-600 mb-2">{process.description}</p>
 
             {/* Health Bar */}
-            <div className="mb-3">
+            <div className="mb-2">
               <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
                 <div
-                  className="h-full rounded-full transition-all"
+                  className="h-full rounded-full"
                   style={{ width: `${process.healthScore}%`, backgroundColor: getHealthColor(process.status) }}
                 ></div>
               </div>
             </div>
 
-            <div className="grid grid-cols-4 gap-2 text-center mb-3">
+            <div className="grid grid-cols-4 gap-2 text-center mb-2">
               <div className="bg-gray-50 rounded p-2">
-                <div className="text-sm font-bold text-gray-800">{process.rto}h</div>
+                <div className="text-sm font-semibold text-gray-800">{process.rto}h</div>
                 <div className="text-xs text-gray-500">RTO</div>
               </div>
               <div className="bg-gray-50 rounded p-2">
-                <div className="text-sm font-bold text-gray-800">{process.rpo}h</div>
+                <div className="text-sm font-semibold text-gray-800">{process.rpo}h</div>
                 <div className="text-xs text-gray-500">RPO</div>
               </div>
               <div className="bg-gray-50 rounded p-2">
-                <div className="text-sm font-bold text-gray-800">{process.metrics.uptime != null ? `${process.metrics.uptime}%` : '—'}</div>
+                <div className="text-sm font-semibold text-gray-800">{process.metrics.uptime != null ? `${process.metrics.uptime}%` : '—'}</div>
                 <div className="text-xs text-gray-500">Uptime</div>
               </div>
               <div className="bg-gray-50 rounded p-2">
-                <div className="text-sm font-bold text-gray-800">{process.metrics.incidentCount}</div>
+                <div className="text-sm font-semibold text-gray-800">{process.metrics.incidentCount}</div>
                 <div className="text-xs text-gray-500">Incidents</div>
               </div>
             </div>
@@ -464,21 +466,21 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
   const renderIncidents = () => (
     <div className="space-y-2">
       <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-        <table className="w-full">
-          <thead className="bg-gray-50">
+        <DataGrid emptyText={null}>
+          <thead>
             <tr>
-              <th className="text-left p-3 text-xs font-semibold text-gray-600">Type</th>
-              <th className="text-left p-3 text-xs font-semibold text-gray-600">Process</th>
-              <th className="text-left p-3 text-xs font-semibold text-gray-600">Root Cause</th>
-              <th className="text-center p-3 text-xs font-semibold text-gray-600">Duration</th>
-              <th className="text-center p-3 text-xs font-semibold text-gray-600">Date</th>
-              <th className="text-center p-3 text-xs font-semibold text-gray-600">Status</th>
+              <th>Type</th>
+              <th>Process</th>
+              <th>Root Cause</th>
+              <th className="text-center">Duration</th>
+              <th className="text-center">Date</th>
+              <th className="text-center">Status</th>
             </tr>
           </thead>
           <tbody>
             {incidents.map(incident => (
-              <tr key={incident.id} className="border-t hover:bg-gray-50">
-                <td className="p-3">
+              <tr key={incident.id} className="border-t">
+                <td>
                   <span
                     className="px-2 py-1 rounded text-xs font-medium text-white"
                     style={{ backgroundColor: getIncidentTypeColor(incident.type) }}
@@ -486,22 +488,22 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
                     {(incident.type ?? '').replace('_', ' ').toUpperCase()}
                   </span>
                 </td>
-                <td className="p-3">
-                  <div className="font-medium text-sm">{incident.processName}</div>
+                <td>
+                  <div className="font-medium">{incident.processName}</div>
                 </td>
-                <td className="p-3">
-                  <div className="text-sm text-gray-600">{incident.rootCause}</div>
+                <td>
+                  <div className="text-gray-600">{incident.rootCause}</div>
                   <div className="text-xs text-gray-400 mt-1">
                     <span className="font-medium">Lessons:</span> {incident.lessonsLearned}
                   </div>
                 </td>
-                <td className="p-3 text-center">
+                <td className="text-center">
                   <span className="font-medium">{incident.duration}h</span>
                 </td>
-                <td className="p-3 text-center text-sm">
+                <td className="text-center">
                   {incident.startTime.toLocaleDateString()}
                 </td>
-                <td className="p-3 text-center">
+                <td className="text-center">
                   {incident.resolved ? (
                     <span className="px-2 py-1 bg-green-100 text-green-700 text-xs rounded">Resolved</span>
                   ) : (
@@ -511,7 +513,7 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
     </div>
   );
@@ -521,17 +523,17 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
       <div className="grid grid-cols-3 gap-2">
         <div className="bg-white border border-gray-200 rounded-lg p-3">
           <div className="text-sm text-gray-600 mb-1">Drills Completed (YTD)</div>
-          <div className="text-3xl font-bold text-blue-600">{drills.drillsYTD}</div>
+          <div className="text-xl font-semibold text-blue-600">{drills.drillsYTD}</div>
           <div className="text-xs text-gray-500 mt-1">{processes.length} plans on record</div>
         </div>
         <div className="bg-white border border-gray-200 rounded-lg p-3">
           <div className="text-sm text-gray-600 mb-1">Avg Recovery Time</div>
-          <div className="text-3xl font-bold text-green-600">{drills.avgRecoveryHours != null ? `${Number(drills.avgRecoveryHours ?? 0).toFixed(1)}h` : '—'}</div>
+          <div className="text-xl font-semibold text-green-600">{drills.avgRecoveryHours != null ? `${Number(drills.avgRecoveryHours ?? 0).toFixed(1)}h` : '—'}</div>
           <div className="text-xs text-gray-500 mt-1">{drills.avgRto != null ? `Avg RTO: ${Number(drills.avgRto ?? 0).toFixed(1)}h` : 'No RTO set'}</div>
         </div>
         <div className="bg-white border border-gray-200 rounded-lg p-3">
           <div className="text-sm text-gray-600 mb-1">Success Rate</div>
-          <div className="text-3xl font-bold text-green-600">{drills.successRate != null ? `${Number(drills.successRate ?? 0).toFixed(0)}%` : '—'}</div>
+          <div className="text-xl font-semibold text-green-600">{drills.successRate != null ? `${Number(drills.successRate ?? 0).toFixed(0)}%` : '—'}</div>
           <div className="text-xs text-gray-500 mt-1">Successful drills of all drills run</div>
         </div>
       </div>
@@ -568,18 +570,18 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
                         type="date"
                         value={scheduling.date}
                         onChange={(e) => setScheduling({ process, date: e.target.value })}
-                        className="px-2 py-1 border border-gray-300 rounded text-xs"
+                        className="h-8 rounded border border-gray-300 px-2 text-sm"
                       />
-                      <button
+                      <Button
+                        size="sm"
                         onClick={() => onScheduleDrill && scheduling.date && run(async () => {
                           await onScheduleDrill(process, new Date(`${scheduling.date}T09:00:00`));
                           setScheduling(null);
                         })}
                         disabled={busy || !scheduling.date}
-                        className="px-3 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 disabled:opacity-50"
                       >
                         Save
-                      </button>
+                      </Button>
                       <button onClick={() => setScheduling(null)} className="px-2 py-1 text-xs text-gray-500">Cancel</button>
                     </>
                   ) : (
@@ -591,12 +593,12 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
                         {nextDrill && <div className="text-xs text-gray-500">Next: {nextDrill.toLocaleDateString()}</div>}
                       </div>
                       {onScheduleDrill && (
-                        <button
+                        <Button
+                          size="sm"
                           onClick={() => setScheduling({ process, date: nextDrill ? nextDrill.toISOString().slice(0, 10) : '' })}
-                          className="px-3 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition-colors"
                         >
                           Schedule
-                        </button>
+                        </Button>
                       )}
                     </>
                   )}
@@ -633,9 +635,9 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
       </div>
 
       {plan && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={() => setPlan(null)}>
-          <div className="bg-white rounded-lg p-4 max-w-lg w-full mx-4" onClick={e => e.stopPropagation()}>
-            <div className="flex justify-between items-center mb-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50" onClick={() => setPlan(null)}>
+          <div className="bg-white rounded-lg p-3 max-w-lg w-full mx-3" onClick={e => e.stopPropagation()}>
+            <div className="flex justify-between items-center mb-2">
               <h3 className="font-semibold text-gray-800">Recovery plan — {plan.processName}</h3>
               <button onClick={() => setPlan(null)} className="text-gray-400 hover:text-gray-600">✕</button>
             </div>
@@ -656,9 +658,9 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
 
   return (
     <div className={`bg-gray-50 rounded-lg p-3 ${className}`}>
-      <div className="flex justify-between items-center mb-3">
+      <div className="flex justify-between items-center mb-2">
         <div>
-          <h2 className="text-xl font-bold text-gray-800">Business Continuity Status</h2>
+          <h2 className="text-base font-semibold text-gray-800">Business Continuity Status</h2>
           <p className="text-sm text-gray-600">Visual health check of critical business processes</p>
         </div>
         <div className="flex gap-2">

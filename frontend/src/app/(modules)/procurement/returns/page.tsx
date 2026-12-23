@@ -1,9 +1,11 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { AlertCircle, ChevronLeft, ChevronRight, Filter, Loader2, Plus, RotateCcw, Search, Undo2 } from 'lucide-react'
+import { AlertCircle, ChevronLeft, ChevronRight, Filter, Loader2, Plus, RotateCcw, Search } from 'lucide-react';
 import {
   purchaseReturnService,
   PURCHASE_RETURN_STATUSES,
@@ -72,25 +74,24 @@ export default function PurchaseReturnsPage() {
   const filtered = Boolean(status || vendorId || search)
 
   return (
-    <div className="w-full min-h-screen px-3 py-2 space-y-3">
+    <div className="p-3 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Undo2 className="w-6 h-6 text-indigo-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Purchase Returns
           </h1>
           <p className="text-sm text-gray-600">Goods going back to suppliers, their debit notes and credit notes</p>
         </div>
         <Link
           href="/procurement/returns/new"
-          className="px-3 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center gap-2 text-sm font-medium"
+          className={buttonVariants()}
         >
-          <Plus className="w-4 h-4" />
+          <Plus />
           Return from GRN
         </Link>
       </div>
 
-      <div className="bg-white rounded-xl shadow p-3 border border-gray-100 flex flex-col lg:flex-row gap-2">
+      <div className="bg-white rounded-lg p-3 border border-gray-100 flex flex-col lg:flex-row gap-2">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
           <input
@@ -98,7 +99,7 @@ export default function PurchaseReturnsPage() {
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search return, vendor, GRN or debit note number..."
-            className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
         <div className="relative">
@@ -110,7 +111,7 @@ export default function PurchaseReturnsPage() {
               setStatus(e.target.value as PurchaseReturnStatus | '')
               setPage(1)
             }}
-            className="pl-9 pr-8 py-2 border border-gray-200 rounded-lg bg-white"
+            className="h-8 pl-9 pr-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="">All statuses</option>
             {PURCHASE_RETURN_STATUSES.map((s) => (
@@ -127,7 +128,7 @@ export default function PurchaseReturnsPage() {
             setVendorId(e.target.value)
             setPage(1)
           }}
-          className="px-3 py-2 border border-gray-200 rounded-lg bg-white"
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="">All vendors</option>
           {vendors.map((v) => (
@@ -136,51 +137,51 @@ export default function PurchaseReturnsPage() {
             </option>
           ))}
         </select>
-        <button
+        <Button
+          variant="outline"
           onClick={load}
-          className="px-3 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 flex items-center gap-2 text-sm"
         >
-          <RotateCcw className="w-4 h-4" />
+          <RotateCcw />
           Refresh
-        </button>
+        </Button>
       </div>
 
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-center gap-3">
-          <AlertCircle className="h-5 w-5 text-red-600" />
+          <AlertCircle className="h-4 w-4 text-red-600" />
           <span className="text-red-700 text-sm">{error}</span>
-          <button onClick={load} className="ml-auto px-3 py-1 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700">
+          <Button variant="destructive" size="sm" onClick={load} className="ml-auto">
             Retry
-          </button>
+          </Button>
         </div>
       )}
 
-      <div className="bg-white rounded-xl shadow border border-gray-100 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-100 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 border-b border-gray-200">
-              <tr className="text-left text-xs font-semibold text-gray-600 uppercase">
-                <th className="px-3 py-2">Return</th>
-                <th className="px-3 py-2">Date</th>
-                <th className="px-3 py-2">Vendor</th>
-                <th className="px-3 py-2">GRN</th>
-                <th className="px-3 py-2">Reason</th>
-                <th className="px-3 py-2 text-right">Value</th>
-                <th className="px-3 py-2">Debit note</th>
-                <th className="px-3 py-2">Status</th>
+          <DataGrid search={false}>
+            <thead>
+              <tr className="font-semibold text-gray-600">
+                <th>Return</th>
+                <th>Date</th>
+                <th>Vendor</th>
+                <th>GRN</th>
+                <th>Reason</th>
+                <th className="text-right">Value</th>
+                <th>Debit note</th>
+                <th>Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="px-3 py-10 text-center text-gray-500">
-                    <Loader2 className="w-6 h-6 animate-spin inline-block mr-2" />
+                  <td colSpan={8} className="text-center text-gray-500">
+                    <Loader2 className="w-4 h-4 animate-spin inline-block mr-2" />
                     Loading purchase returns...
                   </td>
                 </tr>
               ) : rows.length === 0 && !error ? (
                 <tr>
-                  <td colSpan={8} className="px-3 py-10 text-center text-gray-500">
+                  <td colSpan={8} className="text-center text-gray-500">
                     {filtered
                       ? 'No purchase returns match these filters.'
                       : 'No purchase returns yet. Return rejected goods from an inspected goods receipt to start one.'}
@@ -193,19 +194,19 @@ export default function PurchaseReturnsPage() {
                     onClick={() => router.push(`/procurement/returns/${r.id}`)}
                     className="hover:bg-indigo-50/40 cursor-pointer"
                   >
-                    <td className="px-3 py-2 font-medium text-indigo-700">
+                    <td className="font-medium text-indigo-700">
                       <Link href={`/procurement/returns/${r.id}`} onClick={(e) => e.stopPropagation()}>
                         {r.returnNumber}
                       </Link>
                     </td>
-                    <td className="px-3 py-2">{formatDay(r.returnDate)}</td>
-                    <td className="px-3 py-2">{r.vendorName}</td>
-                    <td className="px-3 py-2">{r.goodsReceiptNumber || '—'}</td>
-                    <td className="px-3 py-2">{r.returnReason}</td>
-                    <td className="px-3 py-2 text-right">{formatMoney(r.totalAmount, r.currency)}</td>
-                    <td className="px-3 py-2">{r.debitNoteNumber || '—'}</td>
-                    <td className="px-3 py-2">
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_STYLE[r.status] ?? ''}`}>
+                    <td>{formatDay(r.returnDate)}</td>
+                    <td>{r.vendorName}</td>
+                    <td>{r.goodsReceiptNumber || '—'}</td>
+                    <td>{r.returnReason}</td>
+                    <td className="text-right">{formatMoney(r.totalAmount, r.currency)}</td>
+                    <td>{r.debitNoteNumber || '—'}</td>
+                    <td>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${STATUS_STYLE[r.status] ?? ''}`}>
                         {r.status}
                       </span>
                     </td>
@@ -213,29 +214,31 @@ export default function PurchaseReturnsPage() {
                 ))
               )}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
         <div className="flex items-center justify-between px-3 py-2 border-t border-gray-100 text-sm text-gray-600">
           <span>
             {total} return{total === 1 ? '' : 's'} · page {page} of {pages}
           </span>
           <div className="flex gap-2">
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1 || loading}
-              className="px-2 py-1 border rounded-lg disabled:opacity-40 flex items-center"
               aria-label="Previous page"
             >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
+              <ChevronLeft />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => setPage((p) => Math.min(pages, p + 1))}
               disabled={page >= pages || loading}
-              className="px-2 py-1 border rounded-lg disabled:opacity-40 flex items-center"
               aria-label="Next page"
             >
-              <ChevronRight className="w-4 h-4" />
-            </button>
+              <ChevronRight />
+            </Button>
           </div>
         </div>
       </div>

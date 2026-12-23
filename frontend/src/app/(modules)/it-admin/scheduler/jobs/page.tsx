@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -41,7 +43,7 @@ function StatusBadge({ status }: { status?: string }) {
         : 'bg-blue-100 text-blue-700';
   const Icon = status === 'done' ? CheckCircle2 : status === 'failed' ? XCircle : Clock;
   return (
-    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${tone}`}>
+    <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${tone}`}>
       <Icon className="w-3 h-3" />
       {status === 'done' ? 'Succeeded' : status === 'failed' ? 'Failed' : 'Running'}
     </span>
@@ -96,49 +98,49 @@ export default function ScheduledJobsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2 w-full max-w-full">
-      <div className="mb-3 flex items-center justify-between gap-2">
+    <div className="p-3">
+      <div className="mb-2 flex items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Scheduled Jobs</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Scheduled Jobs</h1>
           <p className="text-sm text-gray-600 mt-1">
             Background jobs the system runs on a schedule. Each firing runs on one server only; history is kept for 30 days.
           </p>
         </div>
         <div className="flex gap-2">
-          <Link href="/it-admin/scheduler/history" className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm flex items-center gap-1">
-            <History className="w-4 h-4" /> Run history
+          <Link href="/it-admin/scheduler/history" className={buttonVariants({ variant: 'outline' })}>
+            <History /> Run history
           </Link>
-          <button onClick={load} className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm flex items-center gap-1">
-            <RefreshCw className="w-4 h-4" /> Refresh
-          </button>
+          <Button variant="outline" onClick={load}>
+            <RefreshCw /> Refresh
+          </Button>
         </div>
       </div>
 
-      {error && <div className="mb-3 rounded-lg bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-700">{error}</div>}
-      {notice && <div className="mb-3 rounded-lg bg-green-50 border border-green-200 px-4 py-2 text-sm text-green-700">{notice}</div>}
+      {error && <div className="mb-2 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{error}</div>}
+      {notice && <div className="mb-2 rounded-lg bg-green-50 border border-green-200 px-3 py-2 text-sm text-green-700">{notice}</div>}
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <p className="text-xs text-gray-500">Jobs</p>
-          <p className="text-2xl font-bold text-gray-900">{jobs.length}</p>
+          <p className="text-xl font-semibold text-gray-900">{jobs.length}</p>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <p className="text-xs text-gray-500">Last run failed</p>
-          <p className={`text-2xl font-bold ${failing ? 'text-red-600' : 'text-gray-900'}`}>{failing}</p>
+          <p className={`text-xl font-semibold ${failing ? 'text-red-600' : 'text-gray-900'}`}>{failing}</p>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <p className="text-xs text-gray-500">Runs, last 30 days</p>
-          <p className="text-2xl font-bold text-gray-900">{runs}</p>
+          <p className="text-xl font-semibold text-gray-900">{runs}</p>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <p className="text-xs text-gray-500">Failed runs, last 30 days</p>
-          <p className={`text-2xl font-bold ${failed ? 'text-red-600' : 'text-gray-900'}`}>{failed}</p>
+          <p className={`text-xl font-semibold ${failed ? 'text-red-600' : 'text-gray-900'}`}>{failed}</p>
         </div>
       </div>
 
       <div className="mb-2 flex items-center gap-2">
         <label className="text-sm text-gray-600">Module</label>
-        <select value={moduleFilter} onChange={(e) => setModuleFilter(e.target.value)} className="border border-gray-300 rounded-lg px-2 py-1 text-sm">
+        <select value={moduleFilter} onChange={(e) => setModuleFilter(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="all">All</option>
           {modules.map((m) => (
             <option key={m} value={m}>
@@ -150,36 +152,36 @@ export default function ScheduledJobsPage() {
 
       <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
         {loading ? (
-          <p className="p-4 text-sm text-gray-500">Loading scheduled jobs...</p>
+          <p className="p-3 text-sm text-gray-500">Loading scheduled jobs...</p>
         ) : shown.length === 0 ? (
-          <p className="p-4 text-sm text-gray-500">No scheduled jobs.</p>
+          <p className="p-3 text-sm text-gray-500">No scheduled jobs.</p>
         ) : (
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-left text-xs text-gray-500">
+          <DataGrid emptyText={null}>
+            <thead className="text-gray-500">
               <tr>
-                <th className="px-3 py-2">Job</th>
-                <th className="px-3 py-2">Schedule</th>
-                <th className="px-3 py-2">Next run</th>
-                <th className="px-3 py-2">Last run</th>
-                <th className="px-3 py-2">Result</th>
-                <th className="px-3 py-2">30 days</th>
-                <th className="px-3 py-2">Avg time</th>
-                <th className="px-3 py-2" />
+                <th>Job</th>
+                <th>Schedule</th>
+                <th>Next run</th>
+                <th>Last run</th>
+                <th>Result</th>
+                <th>30 days</th>
+                <th>Avg time</th>
+                <th />
               </tr>
             </thead>
             <tbody>
               {shown.map((j) => (
-                <tr key={j.jobName} className="border-t border-gray-100 align-top">
-                  <td className="px-3 py-2">
+                <tr key={j.jobName} className="border-t align-top">
+                  <td>
                     <p className="font-mono text-gray-900">{j.jobName}</p>
                     <p className="text-xs text-gray-500">{j.module}</p>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     {j.cron ? CRON_WORDS[j.cron] ?? <span className="font-mono">{j.cron}</span> : '—'}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">{fmt(j.nextRun)}</td>
-                  <td className="px-3 py-2 whitespace-nowrap">{fmt(j.lastRun?.startedAt)}</td>
-                  <td className="px-3 py-2">
+                  <td>{fmt(j.nextRun)}</td>
+                  <td>{fmt(j.lastRun?.startedAt)}</td>
+                  <td>
                     <StatusBadge status={j.lastRun?.status} />
                     {j.lastRun?.error && (
                       <p className="mt-1 text-xs text-red-600 flex items-start gap-1">
@@ -188,27 +190,28 @@ export default function ScheduledJobsPage() {
                       </p>
                     )}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     {j.runs30d} runs{j.failed30d ? <span className="text-red-600">, {j.failed30d} failed</span> : null}
                   </td>
-                  <td className="px-3 py-2">{dur(j.avgDurationMs)}</td>
-                  <td className="px-3 py-2 text-right whitespace-nowrap">
+                  <td>{dur(j.avgDurationMs)}</td>
+                  <td className="text-right">
                     <Link href={`/it-admin/scheduler/history?job=${encodeURIComponent(j.jobName)}`} className="text-xs text-blue-600 hover:underline mr-3">
                       History
                     </Link>
-                    <button
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => runNow(j)}
                       disabled={running === j.jobName}
                       title="System administrators only"
-                      className="inline-flex items-center gap-1 px-2 py-1 text-xs border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50"
                     >
-                      <Play className="w-3 h-3" /> {running === j.jobName ? 'Running...' : 'Run now'}
-                    </button>
+                      <Play /> {running === j.jobName ? 'Running...' : 'Run now'}
+                    </Button>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         )}
       </div>
     </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useCallback, useRef, createContext, useContext } from 'react';
 import {
   Check,
@@ -204,7 +205,7 @@ export function MultiStepForm({
       <div className={`multi-step-form ${className}`}>
         {/* Progress Bar */}
         {showProgressBar && (
-          <div className="mb-3">
+          <div className="mb-2">
             <div className="flex items-center justify-between text-sm mb-2">
               <span className="text-gray-600 dark:text-gray-400">
                 Step {currentStep + 1} of {totalSteps}
@@ -215,7 +216,7 @@ export function MultiStepForm({
             </div>
             <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
               <div
-                className="h-full bg-blue-600 rounded-full transition-all duration-300"
+                className="h-full bg-blue-600 rounded-full"
                 style={{ width: `${progress}%` }}
               />
             </div>
@@ -251,12 +252,12 @@ export function MultiStepForm({
 
           <div className="flex-1">
             {/* Step Content */}
-            <div className="mt-6 mb-3">
+            <div className="mt-3 mb-2">
               {React.Children.toArray(children)[currentStep]}
             </div>
 
             {/* Navigation Buttons */}
-            <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
+            <div className="flex items-center justify-between pt-3 border-t border-gray-200 dark:border-gray-700">
               <button
                 type="button"
                 onClick={prevStep}
@@ -286,11 +287,10 @@ export function MultiStepForm({
                   </button>
                 )}
 
-                <button
+                <Button
                   type="button"
                   onClick={nextStep}
                   disabled={isValidating}
-                  className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   {isValidating ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -305,7 +305,7 @@ export function MultiStepForm({
                       <ChevronRight className="h-4 w-4" />
                     </>
                   )}
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -351,15 +351,11 @@ function StepList({
               key={step.id}
               onClick={() => clickable && onStepClick(index)}
               disabled={!clickable}
-              className={`
-                w-full flex items-start gap-3 p-3 rounded-lg text-left transition-colors
-                ${isCurrent ? 'bg-blue-50 dark:bg-blue-900/20' : ''}
+              className={`w-full flex items-start gap-3 p-3 rounded-lg text-left transition-colors ${isCurrent ? 'bg-blue-50 dark:bg-blue-900/20' : ''}
                 ${clickable ? 'cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50' : 'cursor-not-allowed opacity-50'}
               `}
             >
-              <div className={`
-                flex items-center justify-center w-8 h-8 rounded-full flex-shrink-0
-                ${isComplete
+              <div className={`flex items-center justify-center w-8 h-8 rounded-full flex-shrink-0 ${isComplete
                   ? 'bg-green-600'
                   : isCurrent
                   ? 'bg-blue-600'
@@ -413,9 +409,7 @@ function StepList({
               disabled={!clickable}
               className={`flex items-center gap-2 ${clickable ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'}`}
             >
-              <div className={`
-                flex items-center justify-center w-10 h-10 rounded-full transition-colors
-                ${isComplete
+              <div className={`flex items-center justify-center w-10 h-10 rounded-full transition-colors ${isComplete
                   ? 'bg-green-600'
                   : isCurrent
                   ? 'bg-blue-600'
@@ -423,7 +417,7 @@ function StepList({
                 }
               `}>
                 {isComplete ? (
-                  <Check className="h-5 w-5 text-white" />
+                  <Check className="h-4 w-4 text-white" />
                 ) : Icon ? (
                   <Icon className={`h-5 w-5 ${isCurrent ? 'text-white' : 'text-gray-500'}`} />
                 ) : (
@@ -439,7 +433,7 @@ function StepList({
               </div>
             </button>
             {!isLast && (
-              <div className={`flex-1 h-0.5 mx-4 ${isComplete ? 'bg-green-600' : 'bg-gray-200 dark:bg-gray-700'}`} />
+              <div className={`flex-1 h-0.5 mx-3 ${isComplete ? 'bg-green-600' : 'bg-gray-200 dark:bg-gray-700'}`} />
             )}
           </React.Fragment>
         );
@@ -517,7 +511,7 @@ export function FormProgressIndicator({
     return (
       <div className={`flex items-center gap-3 ${className}`}>
         <div className={`relative ${sizeClasses[size].circle}`}>
-          <svg className="transform -rotate-90 w-full h-full">
+          <svg className="-rotate-90 w-full h-full">
             <circle
               cx="50%"
               cy="50%"
@@ -602,7 +596,7 @@ export function FormProgressIndicator({
       </div>
       <div className={`${sizeClasses[size].bar} bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden`}>
         <div
-          className={`h-full ${getColor()} rounded-full transition-all duration-300`}
+          className={`h-full ${getColor()} rounded-full`}
           style={{ width: `${percentage}%` }}
         />
       </div>
@@ -762,7 +756,7 @@ export function DraftRecoveryBanner({
   return (
     <div className={`flex items-center justify-between p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg ${className}`}>
       <div className="flex items-center gap-3">
-        <AlertCircle className="h-5 w-5 text-yellow-600 dark:text-yellow-400" />
+        <AlertCircle className="h-4 w-4 text-yellow-600 dark:text-yellow-400" />
         <div>
           <p className="text-sm font-medium text-yellow-800 dark:text-yellow-200">
             You have an unsaved draft
@@ -773,18 +767,19 @@ export function DraftRecoveryBanner({
         </div>
       </div>
       <div className="flex items-center gap-2">
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={onDiscard}
-          className="px-3 py-1.5 text-sm text-yellow-700 dark:text-yellow-300 hover:bg-yellow-100 dark:hover:bg-yellow-900/40 rounded-lg transition-colors"
         >
           Discard
-        </button>
-        <button
+        </Button>
+        <Button
+          size="sm"
           onClick={onRestore}
-          className="px-3 py-1.5 text-sm bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors"
         >
           Restore Draft
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -827,40 +822,40 @@ export function UnsavedChangesModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-3 w-full max-w-md mx-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40">
+      <div className="bg-white dark:bg-gray-800 rounded-lg p-3 w-full max-w-md mx-3">
         <div className="flex items-center gap-3 mb-2">
-          <div className="p-2 bg-yellow-100 dark:bg-yellow-900/30 rounded-full">
-            <AlertCircle className="h-6 w-6 text-yellow-600 dark:text-yellow-400" />
+          <div className="flex-shrink-0 text-gray-400">
+            <AlertCircle className="h-4 w-4" />
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+          <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
             Unsaved Changes
           </h3>
         </div>
-        <p className="text-gray-600 dark:text-gray-400 mb-3">
+        <p className="text-gray-600 dark:text-gray-400 mb-2">
           You have unsaved changes that will be lost if you leave this page.
           What would you like to do?
         </p>
         <div className="flex justify-end gap-3">
-          <button
+          <Button
+            variant="ghost"
             onClick={onCancel}
-            className="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
             onClick={onDiscard}
-            className="px-4 py-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+            className="text-red-700"
           >
             Discard Changes
-          </button>
+          </Button>
           {onSave && (
-            <button
+            <Button
               onClick={onSave}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
               Save Changes
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -961,22 +956,23 @@ export function FieldHelp({
         >
           {variant === 'tooltip' ? (
             <div className="relative">
-              <div className="px-3 py-2 bg-gray-900 dark:bg-gray-700 text-white text-sm rounded-lg shadow-lg max-w-xs">
+              <div className="px-3 py-2 bg-gray-900 dark:bg-gray-700 text-white text-sm rounded-lg max-w-xs">
                 {content}
               </div>
               <div className={`absolute w-0 h-0 border-4 ${arrowClasses[position]}`} />
             </div>
           ) : (
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 p-3 max-w-sm">
+            <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3 max-w-sm">
               {title && (
                 <div className="flex items-center justify-between mb-2">
                   <h4 className="font-medium text-gray-900 dark:text-white">{title}</h4>
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={() => setIsOpen(false)}
-                    className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
                   >
-                    <X className="h-4 w-4 text-gray-500" />
-                  </button>
+                    <X />
+                  </Button>
                 </div>
               )}
               <div className="text-sm text-gray-600 dark:text-gray-400">
@@ -1117,26 +1113,27 @@ export function SmartDefaultField({
         <span className="text-sm text-blue-700 dark:text-blue-300 flex-1">
           Suggested: <strong>{String(defaultValue)}</strong>
         </span>
-        <button
+        <Button
+          size="sm"
           type="button"
           onClick={() => {
             onAccept(defaultValue);
             setShowSuggestion(false);
           }}
-          className="px-2 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700"
         >
           Use
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
           type="button"
           onClick={() => {
             onReject();
             setShowSuggestion(false);
           }}
-          className="px-2 py-1 text-xs text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900/40 rounded"
         >
           Dismiss
-        </button>
+        </Button>
       </div>
     </div>
   );

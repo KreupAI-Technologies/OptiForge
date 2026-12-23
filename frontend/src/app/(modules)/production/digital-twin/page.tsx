@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -52,15 +53,15 @@ function QuickStats({ twins, equipment, assets, scenarios }: { twins: any[]; equ
         const Icon = stat.icon;
         return (
           <Card key={index}>
-            <CardContent className="pt-4">
+            <CardContent className="pt-3">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-gray-500 dark:text-gray-400">{stat.label}</p>
-                  <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
+                  <p className={`text-xl font-semibold ${stat.color}`}>{stat.value}</p>
                   <p className="text-xs text-gray-400 mt-1">{stat.trend}</p>
                 </div>
-                <div className={`p-3 rounded-lg bg-gray-100 dark:bg-gray-700`}>
-                  <Icon className={`w-6 h-6 ${stat.color}`} />
+                <div className="flex-shrink-0 text-gray-400">
+                  <Icon className="h-4 w-4" />
                 </div>
               </div>
             </CardContent>
@@ -99,9 +100,7 @@ function ViewSelector({
           <button
             key={view.id}
             onClick={() => onViewChange(view.id)}
-            className={`
-              flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm transition-colors
-              ${isActive
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm transition-colors ${isActive
                 ? 'bg-indigo-600 text-white'
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'
               }
@@ -305,36 +304,35 @@ export default function DigitalTwinPage() {
       default:
         // Overview - show all components in a compact layout
         return (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Live Digital Twins — primary data list from GET /production/digital-twins */}
             <Card>
-              <CardContent className="pt-4">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-                  <Cpu className="w-5 h-5 text-indigo-600" />
+              <CardContent className="pt-3">
+                <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
                   Live Digital Twins
                 </h3>
 
                 <LoadState loading={twins.loading} error={twins.error} empty={!twins.items.length} emptyText="No digital twins" />
                 {!twins.loading && (twins.items ?? []).length > 0 && (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
+                    <DataGrid emptyText={null}>
                       <thead>
-                        <tr className="border-b border-gray-200 dark:border-gray-700 text-left text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                          <th className="px-3 py-2 font-medium">Name</th>
-                          <th className="px-3 py-2 font-medium">Type</th>
-                          <th className="px-3 py-2 font-medium">Status</th>
-                          <th className="px-3 py-2 font-medium">Last sync</th>
-                          <th className="px-3 py-2" />
+                        <tr className="dark:border-gray-700 text-gray-500 dark:text-gray-400">
+                          <th>Name</th>
+                          <th>Type</th>
+                          <th>Status</th>
+                          <th>Last sync</th>
+                          <th />
                         </tr>
                       </thead>
                       <tbody>
                         {(twins.items ?? []).map((t: any, index: number) => (
-                          <tr key={t.id ?? index} className="border-b border-gray-100 dark:border-gray-800">
-                            <td className="px-3 py-2 font-medium text-gray-900 dark:text-white">{t.name ?? t.twinName ?? t.id}</td>
-                            <td className="px-3 py-2 text-gray-700 dark:text-gray-300">{t.twinType ?? t.type ?? '—'}</td>
-                            <td className="px-3 py-2"><StatusBadge status={t.status} /></td>
-                            <td className="px-3 py-2 text-gray-700 dark:text-gray-300">{fmtDate(t.lastSyncAt)}</td>
-                            <td className="px-3 py-2 text-right">
+                          <tr key={t.id ?? index} className="dark:border-gray-800">
+                            <td className="font-medium text-gray-900 dark:text-white">{t.name ?? t.twinName ?? t.id}</td>
+                            <td className="text-gray-700 dark:text-gray-300">{t.twinType ?? t.type ?? '—'}</td>
+                            <td><StatusBadge status={t.status} /></td>
+                            <td className="text-gray-700 dark:text-gray-300">{fmtDate(t.lastSyncAt)}</td>
+                            <td className="text-right">
                               <Button variant="outline" size="sm" disabled={busy === t.id} onClick={() => run(t.id, () => api.syncDigitalTwin(t.id), `${t.name} synced with its physical asset.`)}>
                                 <RefreshCw className="w-3 h-3 mr-1" /> Sync
                               </Button>
@@ -342,17 +340,16 @@ export default function DigitalTwinPage() {
                           </tr>
                         ))}
                       </tbody>
-                    </table>
+                    </DataGrid>
                   </div>
                 )}
               </CardContent>
             </Card>
 
             {/* Factory Floor and Equipment Health */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
-                  <Box className="w-5 h-5 text-indigo-600" />
+                <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
                   3D Factory Floor
                 </h3>
                 <FactoryFloor3D
@@ -363,8 +360,7 @@ export default function DigitalTwinPage() {
                 />
               </div>
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
-                  <Heart className="w-5 h-5 text-emerald-600" />
+                <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
                   Equipment Health
                 </h3>
                 <EquipmentHealthCards
@@ -377,8 +373,7 @@ export default function DigitalTwinPage() {
 
             {/* Simulation */}
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
-                <Sliders className="w-5 h-5 text-violet-600" />
+              <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
                 Production Simulation
               </h3>
               <ProductionSimulation
@@ -389,8 +384,7 @@ export default function DigitalTwinPage() {
 
             {/* Asset Tracking */}
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-cyan-600" />
+              <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
                 Asset Tracking
               </h3>
               <AssetTrackingMap
@@ -405,13 +399,13 @@ export default function DigitalTwinPage() {
   };
 
   return (
-    <div className="w-full py-2 space-y-3 max-w-full px-4">
+    <div className="p-3 space-y-2">
       {/* Page Header */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-lg flex items-center justify-center">
-              <Layers className="w-6 h-6 text-white" />
+          <h1 className="text-xl font-semibold text-gray-900 dark:text-white flex items-center gap-3">
+            <div className="flex-shrink-0 text-gray-400">
+              <Layers className="h-4 w-4" />
             </div>
             Digital Twin Visualization
           </h1>
@@ -439,10 +433,10 @@ export default function DigitalTwinPage() {
 
       {selected && (
         <Card>
-          <CardContent className="pt-4">
+          <CardContent className="pt-3">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{selected.title}</h3>
+                <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{selected.title}</h3>
                 <dl className="mt-2 grid grid-cols-2 md:grid-cols-5 gap-2 text-sm">
                   {(selected.fields ?? []).map(([k, v]) => (
                     <div key={k}>

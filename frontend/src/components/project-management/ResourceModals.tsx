@@ -1,34 +1,26 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import apiClient from '@/lib/api-client';
 import {
   X,
   Plus,
   Save,
-  User,
-  Briefcase,
-  Mail,
   Phone,
   MapPin,
   Calendar,
-  DollarSign,
-  Award,
   Clock,
   AlertCircle,
   CheckCircle,
   TrendingUp,
-  Users,
-  FileText,
   Target,
-  Activity,
   Settings,
   Upload,
   Download,
   Search,
   Filter,
-  BarChart3,
-  PieChart,
   Layers,
 } from 'lucide-react';
 
@@ -133,30 +125,26 @@ export function AddResourceModal({ isOpen, onClose, onSubmit }: AddResourceModal
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl  w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <User className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Add New Resource</h2>
-              <p className="text-blue-100 text-sm">Create a new resource profile</p>
+              <h2 className="text-base font-semibold">Add New Resource</h2>
+              <p className="text-gray-600 text-sm">Create a new resource profile</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-2">
           {/* Basic Information */}
           <div className="space-y-2">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <User className="w-5 h-5 text-blue-600" />
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
               Basic Information
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -169,7 +157,7 @@ export function AddResourceModal({ isOpen, onClose, onSubmit }: AddResourceModal
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter full name"
                 />
               </div>
@@ -182,7 +170,7 @@ export function AddResourceModal({ isOpen, onClose, onSubmit }: AddResourceModal
                   required
                   value={formData.employeeId || ''}
                   onChange={(e) => setFormData({ ...formData, employeeId: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="EMP-001"
                 />
               </div>
@@ -194,7 +182,7 @@ export function AddResourceModal({ isOpen, onClose, onSubmit }: AddResourceModal
                   required
                   value={formData.role}
                   onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select role</option>
                   <option value="Project Manager">Project Manager</option>
@@ -217,7 +205,7 @@ export function AddResourceModal({ isOpen, onClose, onSubmit }: AddResourceModal
                   required
                   value={formData.department}
                   onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select department</option>
                   <option value="Project Management">Project Management</option>
@@ -233,8 +221,7 @@ export function AddResourceModal({ isOpen, onClose, onSubmit }: AddResourceModal
 
           {/* Contact Information */}
           <div className="space-y-2">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <Mail className="w-5 h-5 text-blue-600" />
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
               Contact Information
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -247,7 +234,7 @@ export function AddResourceModal({ isOpen, onClose, onSubmit }: AddResourceModal
                   required
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="email@example.com"
                 />
               </div>
@@ -260,7 +247,7 @@ export function AddResourceModal({ isOpen, onClose, onSubmit }: AddResourceModal
                   required
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="+91-98765-43210"
                 />
               </div>
@@ -273,7 +260,7 @@ export function AddResourceModal({ isOpen, onClose, onSubmit }: AddResourceModal
                   required
                   value={formData.location}
                   onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="City, State"
                 />
               </div>
@@ -287,7 +274,7 @@ export function AddResourceModal({ isOpen, onClose, onSubmit }: AddResourceModal
                   min="0"
                   value={formData.experienceYears}
                   onChange={(e) => setFormData({ ...formData, experienceYears: parseInt(e.target.value) || 0 })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="0"
                 />
               </div>
@@ -296,8 +283,7 @@ export function AddResourceModal({ isOpen, onClose, onSubmit }: AddResourceModal
 
           {/* Skills */}
           <div className="space-y-2">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <Award className="w-5 h-5 text-blue-600" />
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
               Skills & Expertise
             </h3>
             <div className="flex gap-2">
@@ -306,22 +292,21 @@ export function AddResourceModal({ isOpen, onClose, onSubmit }: AddResourceModal
                 value={skillInput}
                 onChange={(e) => setSkillInput(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSkill())}
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                 placeholder="Add a skill and press Enter"
               />
-              <button
+              <Button
                 type="button"
                 onClick={addSkill}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
                 Add
-              </button>
+              </Button>
             </div>
             <div className="flex flex-wrap gap-2">
               {(formData.skills ?? []).map((skill, index) => (
                 <span
                   key={index}
-                  className="inline-flex items-center gap-1 px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm"
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded text-xs"
                 >
                   {skill}
                   <button
@@ -338,8 +323,7 @@ export function AddResourceModal({ isOpen, onClose, onSubmit }: AddResourceModal
 
           {/* Cost & Status */}
           <div className="space-y-2">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <DollarSign className="w-5 h-5 text-blue-600" />
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
               Cost & Availability
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -353,7 +337,7 @@ export function AddResourceModal({ isOpen, onClose, onSubmit }: AddResourceModal
                   min="0"
                   value={formData.costRate}
                   onChange={(e) => setFormData({ ...formData, costRate: parseFloat(e.target.value) || 0 })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="0"
                 />
               </div>
@@ -365,7 +349,7 @@ export function AddResourceModal({ isOpen, onClose, onSubmit }: AddResourceModal
                   required
                   value={formData.status}
                   onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="Available">Available</option>
                   <option value="Partially Available">Partially Available</option>
@@ -377,21 +361,20 @@ export function AddResourceModal({ isOpen, onClose, onSubmit }: AddResourceModal
           </div>
 
           {/* Footer */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               Add Resource
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -431,30 +414,26 @@ export function EditResourceModal({ isOpen, onClose, resource, onSubmit }: EditR
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl  w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-purple-600 to-purple-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <User className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Edit Resource</h2>
-              <p className="text-purple-100 text-sm">Update resource profile</p>
+              <h2 className="text-base font-semibold">Edit Resource</h2>
+              <p className="text-gray-600 text-sm">Update resource profile</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body - Similar to Add Resource Modal */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           {/* Basic Information */}
           <div className="space-y-2">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <User className="w-5 h-5 text-purple-600" />
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
               Basic Information
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -465,7 +444,7 @@ export function EditResourceModal({ isOpen, onClose, resource, onSubmit }: EditR
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -475,7 +454,7 @@ export function EditResourceModal({ isOpen, onClose, resource, onSubmit }: EditR
                   required
                   value={formData.employeeId || ''}
                   onChange={(e) => setFormData({ ...formData, employeeId: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -485,7 +464,7 @@ export function EditResourceModal({ isOpen, onClose, resource, onSubmit }: EditR
                   required
                   value={formData.role}
                   onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -495,7 +474,7 @@ export function EditResourceModal({ isOpen, onClose, resource, onSubmit }: EditR
                   required
                   value={formData.department}
                   onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -505,7 +484,7 @@ export function EditResourceModal({ isOpen, onClose, resource, onSubmit }: EditR
                   required
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -515,7 +494,7 @@ export function EditResourceModal({ isOpen, onClose, resource, onSubmit }: EditR
                   required
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -525,7 +504,7 @@ export function EditResourceModal({ isOpen, onClose, resource, onSubmit }: EditR
                   required
                   value={formData.location}
                   onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -536,7 +515,7 @@ export function EditResourceModal({ isOpen, onClose, resource, onSubmit }: EditR
                   min="0"
                   value={formData.experienceYears}
                   onChange={(e) => setFormData({ ...formData, experienceYears: parseInt(e.target.value) || 0 })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -544,8 +523,7 @@ export function EditResourceModal({ isOpen, onClose, resource, onSubmit }: EditR
 
           {/* Skills */}
           <div className="space-y-2">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <Award className="w-5 h-5 text-purple-600" />
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
               Skills & Expertise
             </h3>
             <div className="flex gap-2">
@@ -554,22 +532,21 @@ export function EditResourceModal({ isOpen, onClose, resource, onSubmit }: EditR
                 value={skillInput}
                 onChange={(e) => setSkillInput(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSkill())}
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                 placeholder="Add a skill"
               />
-              <button
+              <Button
                 type="button"
                 onClick={addSkill}
-                className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
               >
                 Add
-              </button>
+              </Button>
             </div>
             <div className="flex flex-wrap gap-2">
               {(formData.skills ?? []).map((skill, index) => (
                 <span
                   key={index}
-                  className="inline-flex items-center gap-1 px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm"
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded text-xs"
                 >
                   {skill}
                   <button type="button" onClick={() => removeSkill(skill)} className="hover:bg-purple-200 rounded-full p-0.5">
@@ -582,8 +559,7 @@ export function EditResourceModal({ isOpen, onClose, resource, onSubmit }: EditR
 
           {/* Cost & Status */}
           <div className="space-y-2">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <DollarSign className="w-5 h-5 text-purple-600" />
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
               Cost & Status
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -595,7 +571,7 @@ export function EditResourceModal({ isOpen, onClose, resource, onSubmit }: EditR
                   min="0"
                   value={formData.costRate}
                   onChange={(e) => setFormData({ ...formData, costRate: parseFloat(e.target.value) || 0 })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -604,7 +580,7 @@ export function EditResourceModal({ isOpen, onClose, resource, onSubmit }: EditR
                   required
                   value={formData.status}
                   onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="Available">Available</option>
                   <option value="Partially Available">Partially Available</option>
@@ -616,21 +592,20 @@ export function EditResourceModal({ isOpen, onClose, resource, onSubmit }: EditR
           </div>
 
           {/* Footer */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center gap-2"
             >
-              <Save className="w-4 h-4" />
+              <Save />
               Save Changes
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -664,28 +639,24 @@ export function AssignToProjectModal({ isOpen, onClose, resource, onSubmit, proj
     onClose();
   };
 
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
         {/* Header */}
-        <div className="bg-gradient-to-r from-green-600 to-green-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+        <div className="px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Briefcase className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Assign to Project</h2>
-              <p className="text-green-100 text-sm">Assign {resource.name} to a project</p>
+              <h2 className="text-base font-semibold">Assign to Project</h2>
+              <p className="text-gray-600 text-sm">Assign {resource.name} to a project</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Project <span className="text-red-500">*</span>
@@ -697,7 +668,7 @@ export function AssignToProjectModal({ isOpen, onClose, resource, onSubmit, proj
                 const project = projects.find(p => p.id === e.target.value);
                 setFormData({ ...formData, projectId: e.target.value, projectName: project?.name || '' });
               }}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select project</option>
               {projects.map(project => (
@@ -724,7 +695,7 @@ export function AssignToProjectModal({ isOpen, onClose, resource, onSubmit, proj
               />
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600">0%</span>
-                <span className="font-semibold text-green-600 text-lg">{formData.allocation}%</span>
+                <span className="font-semibold text-green-600 text-base">{formData.allocation}%</span>
                 <span className="text-gray-600">100%</span>
               </div>
             </div>
@@ -740,7 +711,7 @@ export function AssignToProjectModal({ isOpen, onClose, resource, onSubmit, proj
                 required
                 value={formData.startDate}
                 onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -752,7 +723,7 @@ export function AssignToProjectModal({ isOpen, onClose, resource, onSubmit, proj
                 required
                 value={formData.endDate}
                 onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -760,7 +731,7 @@ export function AssignToProjectModal({ isOpen, onClose, resource, onSubmit, proj
           {/* Current availability warning */}
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
             <div className="flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-yellow-600 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-yellow-600 mt-0.5" />
               <div>
                 <p className="text-sm font-medium text-yellow-900">Current Availability</p>
                 <p className="text-sm text-yellow-700 mt-1">
@@ -771,21 +742,20 @@ export function AssignToProjectModal({ isOpen, onClose, resource, onSubmit, proj
           </div>
 
           {/* Footer */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2"
             >
-              <CheckCircle className="w-4 h-4" />
+              <CheckCircle />
               Assign Resource
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -869,40 +839,37 @@ export function ResourceCalendarModal({ isOpen, onClose, resource, allocations =
     }));
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl  w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Calendar className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Resource Calendar</h2>
-              <p className="text-indigo-100 text-sm">{resource.name} - Availability & Bookings</p>
+              <h2 className="text-base font-semibold">Resource Calendar</h2>
+              <p className="text-gray-600 text-sm">{resource.name} - Availability & Bookings</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Current Status */}
-          <div className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg p-3 border border-indigo-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="grid grid-cols-3 gap-2">
               <div>
                 <p className="text-sm text-gray-600">Current Allocation</p>
-                <p className="text-2xl font-bold text-indigo-900">{resource.allocation}%</p>
+                <p className="text-xl font-semibold text-gray-900">{resource.allocation}%</p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Available</p>
-                <p className="text-2xl font-bold text-green-900">{resource.availability}%</p>
+                <p className="text-xl font-semibold text-gray-900">{resource.availability}%</p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Status</p>
-                <span className="inline-block mt-1 px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium">
+                <span className="inline-block mt-1 px-1.5 py-0.5 bg-green-100 text-gray-600 rounded text-xs font-medium">
                   {resource.status}
                 </span>
               </div>
@@ -911,11 +878,10 @@ export function ResourceCalendarModal({ isOpen, onClose, resource, allocations =
 
           {/* Project Bookings */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Briefcase className="w-5 h-5 text-indigo-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Project Bookings
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {bookings.length === 0 && <p className="text-sm text-gray-500">No current or upcoming project bookings.</p>}
               {bookings.map(booking => (
                 <div key={booking.id} className="border border-gray-200 rounded-lg p-3 hover:bg-gray-50 transition-colors">
@@ -953,11 +919,10 @@ export function ResourceCalendarModal({ isOpen, onClose, resource, allocations =
 
           {/* Leaves */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Clock className="w-5 h-5 text-indigo-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Scheduled Leaves
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {leaveError && <p className="text-sm text-red-600">{leaveError}</p>}
               {!leaveError && leaves.length === 0 && (
                 <p className="text-sm text-gray-500">
@@ -976,7 +941,7 @@ export function ResourceCalendarModal({ isOpen, onClose, resource, allocations =
                         {leave.start} to {leave.end} · {leave.status}
                       </p>
                     </div>
-                    <AlertCircle className="w-5 h-5 text-orange-600" />
+                    <AlertCircle className="w-4 h-4 text-orange-600" />
                   </div>
                 </div>
               ))}
@@ -985,13 +950,12 @@ export function ResourceCalendarModal({ isOpen, onClose, resource, allocations =
         </div>
 
         {/* Footer */}
-        <div className="bg-gray-50 px-3 py-2 border-t border-gray-200 flex justify-end rounded-b-xl">
-          <button
+        <div className="bg-gray-50 px-3 py-2 border-t border-gray-200 flex justify-end rounded-b-lg">
+          <Button
             onClick={onClose}
-            className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1040,48 +1004,45 @@ export function ResourceWorkloadModal({ isOpen, onClose, resource, allocations =
     );
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl  w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-cyan-600 to-cyan-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Activity className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Resource Workload</h2>
-              <p className="text-cyan-100 text-sm">{resource.name} - All Assignments & Capacity</p>
+              <h2 className="text-base font-semibold">Resource Workload</h2>
+              <p className="text-gray-600 text-sm">{resource.name} - All Assignments & Capacity</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Weekly Summary */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center gap-2 mb-2">
-                <Clock className="w-5 h-5 text-blue-600" />
+                <Clock className="h-4 w-4 text-gray-400" />
                 <h3 className="font-semibold text-gray-900">Current Week</h3>
               </div>
-              <p className="text-3xl font-bold text-blue-900">{mockWorkload.currentWeek.planned}h</p>
+              <p className="text-xl font-semibold text-gray-900">{mockWorkload.currentWeek.planned}h</p>
               <p className="text-sm text-gray-600 mt-1">Planned Hours</p>
               <div className="mt-2 text-sm">
-                <span className="text-green-600">✓ {mockWorkload.currentWeek.actual}h completed</span>
+                <span className="text-gray-600">✓ {mockWorkload.currentWeek.actual}h completed</span>
                 {mockWorkload.currentWeek.overtime > 0 && (
-                  <span className="text-orange-600 ml-2">+{mockWorkload.currentWeek.overtime}h overtime</span>
+                  <span className="text-gray-600 ml-2">+{mockWorkload.currentWeek.overtime}h overtime</span>
                 )}
               </div>
             </div>
-            <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center gap-2 mb-2">
-                <TrendingUp className="w-5 h-5 text-green-600" />
+                <TrendingUp className="h-4 w-4 text-gray-400" />
                 <h3 className="font-semibold text-gray-900">Capacity</h3>
               </div>
-              <p className="text-3xl font-bold text-green-900">{resource.allocation}%</p>
+              <p className="text-xl font-semibold text-gray-900">{resource.allocation}%</p>
               <p className="text-sm text-gray-600 mt-1">Current Allocation</p>
               <div className="mt-2">
                 <div className="w-full bg-gray-200 rounded-full h-2">
@@ -1089,23 +1050,22 @@ export function ResourceWorkloadModal({ isOpen, onClose, resource, allocations =
                 </div>
               </div>
             </div>
-            <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center gap-2 mb-2">
-                <Target className="w-5 h-5 text-purple-600" />
+                <Target className="h-4 w-4 text-gray-400" />
                 <h3 className="font-semibold text-gray-900">Efficiency</h3>
               </div>
-              <p className="text-3xl font-bold text-purple-900">{resource.efficiency}%</p>
+              <p className="text-xl font-semibold text-gray-900">{resource.efficiency}%</p>
               <p className="text-sm text-gray-600 mt-1">Performance Rating</p>
             </div>
           </div>
 
           {/* Project Distribution */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <PieChart className="w-5 h-5 text-cyan-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Project Distribution
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {(mockWorkload.projects ?? []).map((project, index) => (
                 <div key={index} className="border border-gray-200 rounded-lg p-3">
                   <div className="flex items-center justify-between mb-2">
@@ -1125,30 +1085,29 @@ export function ResourceWorkloadModal({ isOpen, onClose, resource, allocations =
 
           {/* Active Tasks */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <FileText className="w-5 h-5 text-cyan-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Active Tasks ({(mockWorkload.tasks ?? []).length})
             </h3>
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200">
+              <DataGrid emptyText={null}>
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Task</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Project</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Hours</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Due Date</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Priority</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Status</th>
+                    <th>Task</th>
+                    <th>Project</th>
+                    <th>Hours</th>
+                    <th>Due Date</th>
+                    <th>Priority</th>
+                    <th>Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {(mockWorkload.tasks ?? []).map(task => (
-                    <tr key={task.id} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 text-sm font-medium text-gray-900">{task.task}</td>
-                      <td className="px-4 py-3 text-sm text-gray-600">{task.project}</td>
-                      <td className="px-4 py-3 text-sm text-gray-900 font-medium">{task.hours}h</td>
-                      <td className="px-4 py-3 text-sm text-gray-600">{task.dueDate}</td>
-                      <td className="px-4 py-3">
+                    <tr key={task.id}>
+                      <td className="font-medium text-gray-900">{task.task}</td>
+                      <td className="text-gray-600">{task.project}</td>
+                      <td className="text-gray-900 font-medium">{task.hours}h</td>
+                      <td className="text-gray-600">{task.dueDate}</td>
+                      <td>
                         <span className={`inline-block px-2 py-1 rounded text-xs font-medium ${
                           task.priority === 'High' ? 'bg-red-100 text-red-700' :
                           task.priority === 'Medium' ? 'bg-yellow-100 text-yellow-700' :
@@ -1157,7 +1116,7 @@ export function ResourceWorkloadModal({ isOpen, onClose, resource, allocations =
                           {task.priority}
                         </span>
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <span className={`inline-block px-2 py-1 rounded text-xs font-medium ${
                           task.status === 'In Progress' ? 'bg-blue-100 text-blue-700' :
                           task.status === 'Completed' ? 'bg-green-100 text-green-700' :
@@ -1169,23 +1128,22 @@ export function ResourceWorkloadModal({ isOpen, onClose, resource, allocations =
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="bg-gray-50 px-3 py-2 border-t border-gray-200 flex justify-between items-center rounded-b-xl">
-          <button onClick={exportReport} className="px-4 py-2 text-cyan-600 hover:bg-cyan-50 rounded-lg transition-colors flex items-center gap-2">
-            <Download className="w-4 h-4" />
+        <div className="bg-gray-50 px-3 py-2 border-t border-gray-200 flex justify-between items-center rounded-b-lg">
+          <Button variant="ghost" onClick={exportReport}>
+            <Download />
             Export Report
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={onClose}
-            className="px-6 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 transition-colors"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1230,26 +1188,23 @@ export function RequestResourceModal({ isOpen, onClose, onSubmit, projects = [] 
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-orange-600 to-orange-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Users className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Request Resource</h2>
-              <p className="text-orange-100 text-sm">Submit resource request to PMO</p>
+              <h2 className="text-base font-semibold">Request Resource</h2>
+              <p className="text-gray-600 text-sm">Submit resource request to PMO</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -1265,7 +1220,7 @@ export function RequestResourceModal({ isOpen, onClose, onSubmit, projects = [] 
                     projectName: projects.find((p) => p.id === e.target.value)?.name ?? '',
                   })
                 }
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select project</option>
                 {projects.map((p) => (
@@ -1283,7 +1238,7 @@ export function RequestResourceModal({ isOpen, onClose, onSubmit, projects = [] 
                 required
                 value={formData.role}
                 onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select role</option>
                 <option value="Project Manager">Project Manager</option>
@@ -1304,20 +1259,19 @@ export function RequestResourceModal({ isOpen, onClose, onSubmit, projects = [] 
                 value={skillInput}
                 onChange={(e) => setSkillInput(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSkill())}
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+                className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                 placeholder="Add required skill"
               />
-              <button
+              <Button
                 type="button"
                 onClick={addSkill}
-                className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700"
               >
                 Add
-              </button>
+              </Button>
             </div>
             <div className="flex flex-wrap gap-2">
               {(formData.skillsRequired ?? []).map((skill, index) => (
-                <span key={index} className="inline-flex items-center gap-1 px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-sm">
+                <span key={index} className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-orange-100 text-orange-700 rounded text-xs">
                   {skill}
                   <button
                     type="button"
@@ -1346,7 +1300,7 @@ export function RequestResourceModal({ isOpen, onClose, onSubmit, projects = [] 
             />
             <div className="flex justify-between text-sm mt-1">
               <span className="text-gray-600">0%</span>
-              <span className="font-semibold text-orange-600 text-lg">{formData.allocation}%</span>
+              <span className="font-semibold text-orange-600 text-base">{formData.allocation}%</span>
               <span className="text-gray-600">100%</span>
             </div>
           </div>
@@ -1361,7 +1315,7 @@ export function RequestResourceModal({ isOpen, onClose, onSubmit, projects = [] 
                 required
                 value={formData.startDate}
                 onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -1373,7 +1327,7 @@ export function RequestResourceModal({ isOpen, onClose, onSubmit, projects = [] 
                 required
                 value={formData.endDate}
                 onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -1386,7 +1340,7 @@ export function RequestResourceModal({ isOpen, onClose, onSubmit, projects = [] 
               required
               value={formData.urgency}
               onChange={(e) => setFormData({ ...formData, urgency: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="Low">Low - Planning ahead</option>
               <option value="Medium">Medium - Standard timeline</option>
@@ -1404,27 +1358,26 @@ export function RequestResourceModal({ isOpen, onClose, onSubmit, projects = [] 
               value={formData.justification}
               onChange={(e) => setFormData({ ...formData, justification: e.target.value })}
               rows={4}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Explain why this resource is needed..."
             />
           </div>
 
           {/* Footer */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2"
             >
-              <CheckCircle className="w-4 h-4" />
+              <CheckCircle />
               Submit Request
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -1475,27 +1428,24 @@ export function SkillsMatrixModal({ isOpen, onClose, resource, onSubmit }: Skill
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl  w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-pink-600 to-pink-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Award className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Skills Matrix</h2>
-              <p className="text-pink-100 text-sm">{resource.name} - Skills & Certifications</p>
+              <h2 className="text-base font-semibold">Skills Matrix</h2>
+              <p className="text-gray-600 text-sm">{resource.name} - Skills & Certifications</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-3">
-          <div className="bg-gradient-to-r from-pink-50 to-purple-50 rounded-lg p-3 border border-pink-200">
+        <div className="p-3 space-y-3">
+          <div className="bg-white rounded-lg p-3 border border-pink-200">
             <h3 className="font-semibold text-gray-900 mb-2">Skill Level Guide</h3>
             <div className="grid grid-cols-5 gap-2 text-sm">
               <div className="flex items-center gap-2">
@@ -1524,13 +1474,13 @@ export function SkillsMatrixModal({ isOpen, onClose, resource, onSubmit }: Skill
           <div className="space-y-2">
             {skills.map((skill, index) => (
               <div key={index} className="border border-gray-200 rounded-lg p-3">
-                <div className="flex items-center justify-between mb-3">
-                  <h4 className="font-semibold text-gray-900 text-lg">{skill.skill}</h4>
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="font-semibold text-gray-900 text-sm">{skill.skill}</h4>
                   <span className={`px-3 py-1 ${getLevelColor(skill.level)} text-white rounded-full text-sm font-medium`}>
                     {getLevelText(skill.level)}
                   </span>
                 </div>
-                <div className="grid grid-cols-3 gap-2 mb-3">
+                <div className="grid grid-cols-3 gap-2 mb-2">
                   <div>
                     <p className="text-sm text-gray-600">Proficiency Level</p>
                     <div className="flex items-center gap-2 mt-1">
@@ -1545,7 +1495,7 @@ export function SkillsMatrixModal({ isOpen, onClose, resource, onSubmit }: Skill
                   </div>
                   <div>
                     <p className="text-sm text-gray-600">Years of Experience</p>
-                    <p className="text-lg font-semibold text-gray-900 mt-1">{skill.yearsOfExp} years</p>
+                    <p className="text-base font-semibold text-gray-900 mt-1">{skill.yearsOfExp} years</p>
                   </div>
                   <div>
                     <p className="text-sm text-gray-600">Certifications</p>
@@ -1577,34 +1527,33 @@ export function SkillsMatrixModal({ isOpen, onClose, resource, onSubmit }: Skill
                 }
               }}
               placeholder="New skill"
-              className="flex-1 px-4 py-2 border border-gray-300 rounded-lg"
+              className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
             />
             <button
               type="button"
               onClick={addSkill}
               className="px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-pink-500 hover:text-pink-600 transition-colors flex items-center justify-center gap-2"
             >
-              <Plus className="w-5 h-5" />
+              <Plus className="w-4 h-4" />
               Add New Skill
             </button>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="bg-gray-50 px-3 py-2 border-t border-gray-200 flex justify-end gap-3 rounded-b-xl">
-          <button
+        <div className="bg-gray-50 px-3 py-2 border-t border-gray-200 flex justify-end gap-3 rounded-b-lg">
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="px-6 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 flex items-center gap-2"
           >
-            <Save className="w-4 h-4" />
+            <Save />
             Save Skills
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1646,29 +1595,26 @@ export function CostRatesModal({ isOpen, onClose, resource, onSubmit }: CostRate
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
         {/* Header */}
-        <div className="bg-gradient-to-r from-teal-600 to-teal-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+        <div className="px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <DollarSign className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Cost Rates</h2>
-              <p className="text-teal-100 text-sm">{resource.name} - Billing & Cost Rates</p>
+              <h2 className="text-base font-semibold">Cost Rates</h2>
+              <p className="text-gray-600 text-sm">{resource.name} - Billing & Cost Rates</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
-          <div className="bg-teal-50 border border-teal-200 rounded-lg p-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <h3 className="font-semibold text-gray-900 mb-2">Current Standard Rate</h3>
-            <p className="text-3xl font-bold text-teal-900">{formatCurrency(rates.standardRate)}<span className="text-lg text-gray-600">/day</span></p>
+            <p className="text-xl font-semibold text-gray-900">{formatCurrency(rates.standardRate)}<span className="text-base text-gray-600">/day</span></p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -1682,7 +1628,7 @@ export function CostRatesModal({ isOpen, onClose, resource, onSubmit }: CostRate
                 min="0"
                 value={rates.standardRate}
                 onChange={(e) => setRates({ ...rates, standardRate: parseFloat(e.target.value) || 0 })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
               <p className="text-xs text-gray-500 mt-1">Regular working hours rate</p>
             </div>
@@ -1695,7 +1641,7 @@ export function CostRatesModal({ isOpen, onClose, resource, onSubmit }: CostRate
                 min="0"
                 value={rates.overtimeRate}
                 onChange={(e) => setRates({ ...rates, overtimeRate: parseFloat(e.target.value) || 0 })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
               <p className="text-xs text-gray-500 mt-1">Typically 1.5x standard rate</p>
             </div>
@@ -1708,7 +1654,7 @@ export function CostRatesModal({ isOpen, onClose, resource, onSubmit }: CostRate
                 min="0"
                 value={rates.holidayRate}
                 onChange={(e) => setRates({ ...rates, holidayRate: parseFloat(e.target.value) || 0 })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
               <p className="text-xs text-gray-500 mt-1">Typically 2x standard rate</p>
             </div>
@@ -1721,7 +1667,7 @@ export function CostRatesModal({ isOpen, onClose, resource, onSubmit }: CostRate
                 min="0"
                 value={rates.billingRate}
                 onChange={(e) => setRates({ ...rates, billingRate: parseFloat(e.target.value) || 0 })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
               <p className="text-xs text-gray-500 mt-1">Client billing rate (includes markup)</p>
             </div>
@@ -1735,7 +1681,7 @@ export function CostRatesModal({ isOpen, onClose, resource, onSubmit }: CostRate
               <select
                 value={rates.currency}
                 onChange={(e) => setRates({ ...rates, currency: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="INR">INR - Indian Rupee</option>
                 <option value="USD">USD - US Dollar</option>
@@ -1752,15 +1698,15 @@ export function CostRatesModal({ isOpen, onClose, resource, onSubmit }: CostRate
                 required
                 value={rates.effectiveFrom}
                 onChange={(e) => setRates({ ...rates, effectiveFrom: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
 
           {/* Rate Summary */}
           <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-            <h4 className="font-semibold text-gray-900 mb-3">Rate Summary</h4>
-            <div className="grid grid-cols-2 gap-3 text-sm">
+            <h4 className="font-semibold text-gray-900 mb-2">Rate Summary</h4>
+            <div className="grid grid-cols-2 gap-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-gray-600">Standard:</span>
                 <span className="font-semibold">{formatCurrency(rates.standardRate)}/day</span>
@@ -1789,21 +1735,20 @@ export function CostRatesModal({ isOpen, onClose, resource, onSubmit }: CostRate
           </div>
 
           {/* Footer */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-6 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 flex items-center gap-2"
             >
-              <Save className="w-4 h-4" />
+              <Save />
               Update Rates
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -1858,26 +1803,23 @@ export function AvailabilityPlanningModal({ isOpen, onClose, resource, onSubmit,
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-amber-600 to-amber-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Calendar className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Availability Planning</h2>
-              <p className="text-amber-100 text-sm">{resource.name} - Leaves, Training & Vacations</p>
+              <h2 className="text-base font-semibold">Availability Planning</h2>
+              <p className="text-gray-600 text-sm">{resource.name} - Leaves, Training & Vacations</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Add New Leave */}
           <form onSubmit={handleSubmit} className="bg-amber-50 border border-amber-200 rounded-lg p-3 space-y-2">
             <h3 className="font-semibold text-gray-900">Schedule New Unavailability</h3>
@@ -1890,7 +1832,7 @@ export function AvailabilityPlanningModal({ isOpen, onClose, resource, onSubmit,
                   required
                   value={leaveData.leaveType}
                   onChange={(e) => setLeaveData({ ...leaveData, leaveType: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select type</option>
                   <option value="Annual Leave">Annual Leave</option>
@@ -1911,7 +1853,7 @@ export function AvailabilityPlanningModal({ isOpen, onClose, resource, onSubmit,
                     required
                     value={leaveData.startDate}
                     onChange={(e) => setLeaveData({ ...leaveData, startDate: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -1923,7 +1865,7 @@ export function AvailabilityPlanningModal({ isOpen, onClose, resource, onSubmit,
                     required
                     value={leaveData.endDate}
                     onChange={(e) => setLeaveData({ ...leaveData, endDate: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -1934,7 +1876,7 @@ export function AvailabilityPlanningModal({ isOpen, onClose, resource, onSubmit,
                 value={leaveData.reason}
                 onChange={(e) => setLeaveData({ ...leaveData, reason: e.target.value })}
                 rows={2}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Optional reason..."
               />
             </div>
@@ -1950,7 +1892,7 @@ export function AvailabilityPlanningModal({ isOpen, onClose, resource, onSubmit,
           {/* Scheduled Leaves */}
           <div>
             <h3 className="font-semibold text-gray-900 mb-2">Scheduled Unavailability</h3>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {leaves.length === 0 && (
                 <p className="text-sm text-gray-500">No time away booked for {resource.name}.</p>
               )}
@@ -1986,22 +1928,22 @@ export function AvailabilityPlanningModal({ isOpen, onClose, resource, onSubmit,
           </div>
 
           {/* Leave Balance */}
-          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-3 border border-blue-200">
-            <h3 className="font-semibold text-gray-900 mb-3">Leave Balance</h3>
+          <div className="bg-white rounded-lg p-3 border border-blue-200">
+            <h3 className="font-semibold text-gray-900 mb-2">Leave Balance</h3>
             <div className="grid grid-cols-3 gap-2 text-sm">
               <div>
                 <p className="text-gray-600">Annual Leave</p>
-                <p className="text-lg font-bold text-blue-900">12 days</p>
+                <p className="text-base font-semibold text-blue-900">12 days</p>
                 <p className="text-xs text-gray-500">Remaining</p>
               </div>
               <div>
                 <p className="text-gray-600">Sick Leave</p>
-                <p className="text-lg font-bold text-green-900">8 days</p>
+                <p className="text-base font-semibold text-green-900">8 days</p>
                 <p className="text-xs text-gray-500">Remaining</p>
               </div>
               <div>
                 <p className="text-gray-600">Training Days</p>
-                <p className="text-lg font-bold text-purple-900">5 days</p>
+                <p className="text-base font-semibold text-purple-900">5 days</p>
                 <p className="text-xs text-gray-500">Remaining</p>
               </div>
             </div>
@@ -2009,13 +1951,12 @@ export function AvailabilityPlanningModal({ isOpen, onClose, resource, onSubmit,
         </div>
 
         {/* Footer */}
-        <div className="bg-gray-50 px-3 py-2 border-t border-gray-200 flex justify-end rounded-b-xl">
-          <button
+        <div className="bg-gray-50 px-3 py-2 border-t border-gray-200 flex justify-end rounded-b-lg">
+          <Button
             onClick={onClose}
-            className="px-6 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -2054,58 +1995,55 @@ export function ResourceHistoryModal({ isOpen, onClose, resource, allocations = 
     );
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl  w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-slate-600 to-slate-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+        <div className="sticky top-0 bg-gray-600 text-white px-3 py-2 flex items-center justify-between rounded-t-lg">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <FileText className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Resource History</h2>
+              <h2 className="text-base font-semibold">Resource History</h2>
               <p className="text-slate-100 text-sm">{resource.name} - Past Project Assignments</p>
             </div>
           </div>
           <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Summary Statistics */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600">Total Projects</p>
-              <p className="text-3xl font-bold text-blue-900">{resource.totalProjects}</p>
+              <p className="text-xl font-semibold text-gray-900">{resource.totalProjects}</p>
             </div>
-            <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600">Completed</p>
-              <p className="text-3xl font-bold text-green-900">{resource.completedProjects}</p>
+              <p className="text-xl font-semibold text-gray-900">{resource.completedProjects}</p>
             </div>
-            <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600">Avg Performance</p>
-              <p className="text-3xl font-bold text-purple-900">{resource.efficiency}%</p>
+              <p className="text-xl font-semibold text-gray-900">{resource.efficiency}%</p>
             </div>
-            <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600">Experience</p>
-              <p className="text-3xl font-bold text-orange-900">{resource.experienceYears}y</p>
+              <p className="text-xl font-semibold text-gray-900">{resource.experienceYears}y</p>
             </div>
           </div>
 
           {/* Project History */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Project Assignment History</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Project Assignment History</h3>
             <div className="space-y-2">
               {projectHistory.map(project => (
                 <div key={project.id} className="border border-gray-200 rounded-lg p-3 hover:bg-gray-50">
-                  <div className="flex items-start justify-between mb-3">
+                  <div className="flex items-start justify-between mb-2">
                     <div>
-                      <h4 className="font-semibold text-gray-900 text-lg">{project.project}</h4>
+                      <h4 className="font-semibold text-gray-900 text-sm">{project.project}</h4>
                       <p className="text-sm text-gray-600">{project.projectId} • {project.role}</p>
                     </div>
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                       project.status === 'Completed' ? 'bg-green-100 text-green-700' :
                       project.status === 'In Progress' ? 'bg-blue-100 text-blue-700' :
                       'bg-gray-100 text-gray-700'
@@ -2114,7 +2052,7 @@ export function ResourceHistoryModal({ isOpen, onClose, resource, allocations = 
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-3">
+                  <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-2">
                     <div>
                       <p className="text-xs text-gray-600">Start Date</p>
                       <p className="text-sm font-medium">{project.startDate}</p>
@@ -2155,17 +2093,17 @@ export function ResourceHistoryModal({ isOpen, onClose, resource, allocations = 
         </div>
 
         {/* Footer */}
-        <div className="bg-gray-50 px-3 py-2 border-t border-gray-200 flex justify-between items-center rounded-b-xl">
-          <button onClick={exportHistory} className="px-4 py-2 text-slate-600 hover:bg-slate-50 rounded-lg flex items-center gap-2">
-            <Download className="w-4 h-4" />
+        <div className="bg-gray-50 px-3 py-2 border-t border-gray-200 flex justify-between items-center rounded-b-lg">
+          <Button variant="ghost" onClick={exportHistory}>
+            <Download />
             Export History
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 bg-slate-600 text-white rounded-lg hover:bg-slate-700"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -2198,33 +2136,30 @@ export function BulkAssignModal({ isOpen, onClose, selectedResources, onSubmit, 
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
         {/* Header */}
-        <div className="bg-gradient-to-r from-violet-600 to-violet-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+        <div className="px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Users className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Bulk Assign Resources</h2>
-              <p className="text-violet-100 text-sm">Assign {selectedResources.length} resources to a project</p>
+              <h2 className="text-base font-semibold">Bulk Assign Resources</h2>
+              <p className="text-gray-600 text-sm">Assign {selectedResources.length} resources to a project</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           {/* Selected Resources */}
           <div>
             <h3 className="text-sm font-medium text-gray-700 mb-2">Selected Resources ({selectedResources.length})</h3>
             <div className="bg-violet-50 border border-violet-200 rounded-lg p-3 max-h-32 overflow-y-auto">
               <div className="flex flex-wrap gap-2">
                 {selectedResources.map(resource => (
-                  <span key={resource.id} className="inline-flex items-center gap-1 px-3 py-1 bg-violet-100 text-violet-700 rounded-full text-sm">
+                  <span key={resource.id} className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-violet-100 text-violet-700 rounded text-xs">
                     {resource.name}
                   </span>
                 ))}
@@ -2240,7 +2175,7 @@ export function BulkAssignModal({ isOpen, onClose, selectedResources, onSubmit, 
               required
               value={formData.projectId}
               onChange={(e) => setFormData({ ...formData, projectId: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select project</option>
               {projects.map((p) => (
@@ -2266,7 +2201,7 @@ export function BulkAssignModal({ isOpen, onClose, selectedResources, onSubmit, 
             />
             <div className="flex justify-between text-sm mt-1">
               <span className="text-gray-600">0%</span>
-              <span className="font-semibold text-violet-600 text-lg">{formData.allocation}%</span>
+              <span className="font-semibold text-violet-600 text-base">{formData.allocation}%</span>
               <span className="text-gray-600">100%</span>
             </div>
           </div>
@@ -2281,7 +2216,7 @@ export function BulkAssignModal({ isOpen, onClose, selectedResources, onSubmit, 
                 required
                 value={formData.startDate}
                 onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -2293,27 +2228,26 @@ export function BulkAssignModal({ isOpen, onClose, selectedResources, onSubmit, 
                 required
                 value={formData.endDate}
                 onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
 
           {/* Footer */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-6 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 flex items-center gap-2"
             >
-              <CheckCircle className="w-4 h-4" />
+              <CheckCircle />
               Assign All Resources
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -2333,47 +2267,44 @@ export function ResourceComparisonModal({ isOpen, onClose, resources, onSelect }
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl  w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-rose-600 to-rose-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <BarChart3 className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Compare Resources</h2>
-              <p className="text-rose-100 text-sm">Compare {resources.length} resources for selection</p>
+              <h2 className="text-base font-semibold">Compare Resources</h2>
+              <p className="text-gray-600 text-sm">Compare {resources.length} resources for selection</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="p-6">
+        <div className="p-3">
           <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b-2 border-gray-200">
+            <DataGrid emptyText={null}>
+              <thead>
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase sticky left-0 bg-gray-50">Resource</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Role</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Experience</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Availability</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Cost Rate</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Efficiency</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Projects</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Skills</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Action</th>
+                  <th className="sticky left-0">Resource</th>
+                  <th>Role</th>
+                  <th>Experience</th>
+                  <th>Availability</th>
+                  <th>Cost Rate</th>
+                  <th>Efficiency</th>
+                  <th>Projects</th>
+                  <th>Skills</th>
+                  <th>Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody>
                 {resources.map(resource => (
-                  <tr key={resource.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 sticky left-0 bg-white">
+                  <tr key={resource.id}>
+                    <td className="sticky left-0 bg-white">
                       <div className="flex items-center gap-2">
-                        <div className="w-10 h-10 bg-gradient-to-br from-rose-500 to-pink-600 rounded-lg flex items-center justify-center text-white text-sm font-bold">
+                        <div className="w-10 h-10 rounded-lg flex items-center justify-center font-semibold bg-primary-100 text-primary-800">
                           {(resource.name ?? '').split(' ').map(n => n[0]).join('')}
                         </div>
                         <div>
@@ -2382,14 +2313,14 @@ export function ResourceComparisonModal({ isOpen, onClose, resources, onSelect }
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3">
-                      <p className="text-sm font-medium text-gray-900">{resource.role}</p>
+                    <td>
+                      <p className="font-medium text-gray-900">{resource.role}</p>
                       <p className="text-xs text-gray-500">{resource.department}</p>
                     </td>
-                    <td className="px-4 py-3">
-                      <p className="text-sm font-medium text-gray-900">{resource.experienceYears} years</p>
+                    <td>
+                      <p className="font-medium text-gray-900">{resource.experienceYears} years</p>
                     </td>
-                    <td className="px-4 py-3">
+                    <td>
                       <div className="flex items-center gap-2">
                         <div className="w-16 bg-gray-200 rounded-full h-2">
                           <div
@@ -2401,29 +2332,29 @@ export function ResourceComparisonModal({ isOpen, onClose, resources, onSelect }
                             style={{ width: `${resource.availability}%` }}
                           ></div>
                         </div>
-                        <span className="text-sm font-medium">{resource.availability}%</span>
+                        <span className="font-medium">{resource.availability}%</span>
                       </div>
                     </td>
-                    <td className="px-4 py-3">
-                      <p className="text-sm font-medium text-gray-900">₹{(resource.costRate ?? 0).toLocaleString()}/day</p>
+                    <td>
+                      <p className="font-medium text-gray-900">₹{(resource.costRate ?? 0).toLocaleString()}/day</p>
                     </td>
-                    <td className="px-4 py-3">
+                    <td>
                       <div className="flex items-center gap-2">
                         <TrendingUp className={`w-4 h-4 ${
                           (resource.efficiency ?? 0) >= 90 ? 'text-green-500' :
                           (resource.efficiency ?? 0) >= 80 ? 'text-blue-500' :
                           'text-yellow-500'
                         }`} />
-                        <span className="text-sm font-medium">{resource.efficiency}%</span>
+                        <span className="font-medium">{resource.efficiency}%</span>
                       </div>
                     </td>
-                    <td className="px-4 py-3">
-                      <p className="text-sm font-medium text-gray-900">
+                    <td>
+                      <p className="font-medium text-gray-900">
                         {resource.completedProjects}/{resource.totalProjects}
                       </p>
                       <p className="text-xs text-gray-500">completed</p>
                     </td>
-                    <td className="px-4 py-3">
+                    <td>
                       <div className="flex flex-wrap gap-1 max-w-xs">
                         {resource.skills.slice(0, 3).map((skill, index) => (
                           <span key={index} className="inline-block px-2 py-0.5 bg-rose-100 text-rose-700 rounded text-xs">
@@ -2437,29 +2368,30 @@ export function ResourceComparisonModal({ isOpen, onClose, resources, onSelect }
                         )}
                       </div>
                     </td>
-                    <td className="px-4 py-3">
-                      <button
+                    <td>
+                      <Button
+                        variant="destructive"
+                        size="sm"
                         onClick={() => onSelect(resource)}
-                        className="px-3 py-1 bg-rose-600 text-white rounded text-sm hover:bg-rose-700 transition-colors"
                       >
                         Select
-                      </button>
+                      </Button>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="bg-gray-50 px-3 py-2 border-t border-gray-200 flex justify-end rounded-b-xl">
-          <button
+        <div className="bg-gray-50 px-3 py-2 border-t border-gray-200 flex justify-end rounded-b-lg">
+          <Button
+            variant="destructive"
             onClick={onClose}
-            className="px-6 py-2 bg-rose-600 text-white rounded-lg hover:bg-rose-700"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>

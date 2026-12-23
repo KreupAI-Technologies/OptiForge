@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react'
 import {
@@ -279,94 +281,92 @@ export default function StrategicSourcing() {
   }
 
   return (
-    <div className="p-6 space-y-3 bg-gray-50 min-h-screen">
+    <div className="p-3 space-y-2 bg-gray-50 min-h-screen">
       {loadError && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
       )}
       {/* Header */}
-      <div className="bg-white rounded-xl shadow-sm p-3 border border-gray-200">
-        <div className="flex items-center justify-between mb-3">
+      <div className="bg-white rounded-lg p-3 border border-gray-200">
+        <div className="flex items-center justify-between mb-2">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-              <Target className="w-8 h-8 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
               Strategic Sourcing Management
             </h1>
             <p className="text-gray-600 mt-2">Optimize procurement strategies and maximize cost savings</p>
           </div>
           <div className="flex items-center gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={() => setIsAnalyzeSpendModalOpen(true)}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition flex items-center gap-2"
             >
-              <BarChart3 className="w-4 h-4" />
+              <BarChart3 />
               Analyze Spend
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={() => setIsDevelopStrategyModalOpen(true)}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition flex items-center gap-2"
             >
-              <Award className="w-4 h-4" />
+              <Award />
               Develop Strategy
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={() => setIsTrackImplementationModalOpen(true)}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition flex items-center gap-2"
             >
-              <Activity className="w-4 h-4" />
+              <Activity />
               Track Progress
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => setIsCreateProjectModalOpen(true)}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               New Project
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Key Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-3 rounded-lg">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-blue-600 text-sm font-medium">Spend Under Management</span>
-              <DollarSign className="w-5 h-5 text-blue-600" />
+              <span className="text-gray-600 text-sm font-medium">Spend Under Management</span>
+              <DollarSign className="h-4 w-4 text-gray-400" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{summary ? money(summary.spendUnderManagement) : '—'}</div>
-            <div className="text-sm text-blue-700 mt-2">
+            <div className="text-xl font-semibold text-gray-900">{summary ? money(summary.spendUnderManagement) : '—'}</div>
+            <div className="text-sm text-gray-600 mt-2">
               {summary?.managedShare != null ? `${summary.managedShare}% of last 12 months' spend` : 'No purchase orders in the last 12 months'}
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 p-3 rounded-lg">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-green-600 text-sm font-medium">Achieved Savings (strategies)</span>
-              <TrendingUp className="w-5 h-5 text-green-600" />
+              <span className="text-gray-600 text-sm font-medium">Achieved Savings (strategies)</span>
+              <TrendingUp className="h-4 w-4 text-gray-400" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{summary ? money(summary.achievedSavings) : '—'}</div>
-            <div className="text-sm text-green-700 mt-2">
+            <div className="text-xl font-semibold text-gray-900">{summary ? money(summary.achievedSavings) : '—'}</div>
+            <div className="text-sm text-gray-600 mt-2">
               {summary?.achievement != null ? `${summary.achievement}% of ${money(summary.targetSavings)} target` : 'No savings target set'}
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-amber-50 to-amber-100 p-3 rounded-lg">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-amber-600 text-sm font-medium">Active Strategies</span>
-              <Target className="w-5 h-5 text-amber-600" />
+              <span className="text-gray-600 text-sm font-medium">Active Strategies</span>
+              <Target className="h-4 w-4 text-gray-400" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{summary ? summary.active : '—'}</div>
-            <div className="text-sm text-amber-700 mt-2">
+            <div className="text-xl font-semibold text-gray-900">{summary ? summary.active : '—'}</div>
+            <div className="text-sm text-gray-600 mt-2">
               {summary ? `${summary.planned} planned, ${summary.underReview} on hold` : ''}
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-3 rounded-lg">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-purple-600 text-sm font-medium">Supplier Consolidation</span>
-              <Users className="w-5 h-5 text-purple-600" />
+              <span className="text-gray-600 text-sm font-medium">Supplier Consolidation</span>
+              <Users className="h-4 w-4 text-gray-400" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{pct(summary?.consolidation.reduction)}</div>
-            <div className="text-sm text-purple-700 mt-2">
+            <div className="text-xl font-semibold text-gray-900">{pct(summary?.consolidation.reduction)}</div>
+            <div className="text-sm text-gray-600 mt-2">
               {summary ? `${summary.consolidation.before} → ${summary.consolidation.now} suppliers ordered from (prior vs last 12 months)` : ''}
             </div>
           </div>
@@ -374,15 +374,15 @@ export default function StrategicSourcing() {
       </div>
 
       {/* Tabs */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="flex gap-1 p-1 bg-gray-100 rounded-t-xl">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="flex gap-1 p-1 bg-gray-100 rounded-t-lg">
           {['overview', 'strategies', 'opportunities', 'analytics', 'risk'].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
                 activeTab === tab
-                  ? 'bg-white text-blue-600 shadow-sm'
+                  ? 'bg-white text-blue-600'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -391,40 +391,39 @@ export default function StrategicSourcing() {
           ))}
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           {activeTab === 'overview' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Pipeline figures */}
               <div className="bg-white p-3 rounded-lg border border-gray-200">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-lg font-semibold text-gray-900">Sourcing Pipeline</h3>
-                  <button
+                  <h3 className="text-sm font-semibold text-gray-900">Sourcing Pipeline</h3>
+                  <Button
                     onClick={handleExportInsights}
-                    className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition flex items-center gap-2"
                   >
-                    <Download className="w-4 h-4" />
+                    <Download />
                     Export Insights
-                  </button>
+                  </Button>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                   <div className="bg-gray-50 p-3 rounded-lg">
                     <div className="text-sm font-medium text-gray-600 mb-1">Open savings opportunities</div>
-                    <div className="text-2xl font-bold text-gray-900">{summary ? money(summary.openOpportunityValue) : '—'}</div>
+                    <div className="text-xl font-semibold text-gray-900">{summary ? money(summary.openOpportunityValue) : '—'}</div>
                     <div className="text-xs text-gray-500 mt-1">{summary ? `${summary.openOpportunities} initiatives not yet realised` : ''}</div>
                   </div>
                   <div className="bg-gray-50 p-3 rounded-lg">
                     <div className="text-sm font-medium text-gray-600 mb-1">Spend in high-risk categories</div>
-                    <div className="text-2xl font-bold text-gray-900">{summary ? money(summary.highRiskSpend) : '—'}</div>
+                    <div className="text-xl font-semibold text-gray-900">{summary ? money(summary.highRiskSpend) : '—'}</div>
                     <div className="text-xs text-gray-500 mt-1">20%+ of spend and weak supplier evaluations</div>
                   </div>
                   <div className="bg-gray-50 p-3 rounded-lg">
                     <div className="text-sm font-medium text-gray-600 mb-1">Open RFQs</div>
-                    <div className="text-2xl font-bold text-gray-900">{summary ? summary.openRfqs : '—'}</div>
+                    <div className="text-xl font-semibold text-gray-900">{summary ? summary.openRfqs : '—'}</div>
                     <div className="text-xs text-gray-500 mt-1">{summary ? `${money(summary.openRfqValue)} estimated` : ''}</div>
                   </div>
                   <div className="bg-gray-50 p-3 rounded-lg">
                     <div className="text-sm font-medium text-gray-600 mb-1">Average supplier score</div>
-                    <div className="text-2xl font-bold text-gray-900">{summary?.avgSupplierScore != null ? `${summary.avgSupplierScore}/100` : '—'}</div>
+                    <div className="text-xl font-semibold text-gray-900">{summary?.avgSupplierScore != null ? `${summary.avgSupplierScore}/100` : '—'}</div>
                     <div className="text-xs text-gray-500 mt-1">
                       {summary ? `Latest evaluation of ${summary.scoredSuppliers} ordered-from suppliers` : ''}
                     </div>
@@ -435,16 +434,17 @@ export default function StrategicSourcing() {
               {/* Spend Trend Analysis */}
               <div className="bg-gray-50 p-3 rounded-lg">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-lg font-semibold text-gray-900">Spend Trend Analysis</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">Spend Trend Analysis</h3>
                   <div className="flex items-center gap-2">
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={handleExportSpendTrend}
                       disabled={spendTrendData.length === 0}
                       title="Export spend trend"
-                      className="p-2 hover:bg-gray-200 rounded-lg transition disabled:opacity-50"
                     >
-                      <Download className="w-4 h-4 text-gray-600" />
-                    </button>
+                      <Download />
+                    </Button>
                   </div>
                 </div>
                 <ResponsiveContainer width="100%" height={300}>
@@ -464,10 +464,10 @@ export default function StrategicSourcing() {
               </div>
 
               {/* Category Performance Grid */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                 {/* Category Spend Distribution */}
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Category Spend Distribution</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Category Spend Distribution</h3>
                   <ResponsiveContainer width="100%" height={300}>
                     <RePieChart>
                       <Pie
@@ -491,7 +491,7 @@ export default function StrategicSourcing() {
 
                 {/* Supplier Consolidation Progress */}
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Suppliers per Category (prior vs last 12 months)</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Suppliers per Category (prior vs last 12 months)</h3>
                   <ResponsiveContainer width="100%" height={300}>
                     <BarChart data={categorySpendData}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
@@ -513,13 +513,13 @@ export default function StrategicSourcing() {
               {/* Filters */}
               <div className="flex items-center gap-2 mb-2">
                 <div className="flex items-center gap-2 flex-1">
-                  <Search className="w-5 h-5 text-gray-400" />
+                  <Search className="w-4 h-4 text-gray-400" />
                   <input
                     type="text"
                     placeholder="Search strategies by ID, category, owner, or supplier..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                   />
                   {searchTerm && (
                     <button
@@ -533,26 +533,26 @@ export default function StrategicSourcing() {
                 <select
                   value={filterCategory}
                   onChange={(e) => setFilterCategory(e.target.value)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Categories</option>
                   {Array.from(new Set(strategies.map((x) => x.category).filter((c) => c && c !== '—'))).map((c) => (
                     <option key={c} value={c}>{c}</option>
                   ))}
                 </select>
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => setShowMoreFilters((v) => !v)}
-                  className="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition flex items-center gap-2"
                 >
-                  <Filter className="w-4 h-4" />
+                  <Filter />
                   {showMoreFilters ? 'Fewer Filters' : 'More Filters'}
-                </button>
+                </Button>
                 {showMoreFilters && (
                   <select
                     value={filterStatus}
                     onChange={(e) => setFilterStatus(e.target.value)}
                     aria-label="Status"
-                    className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Statuses</option>
                     {STRATEGY_STATUSES.map((st) => (
@@ -564,21 +564,21 @@ export default function StrategicSourcing() {
 
               {/* Strategies Table */}
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gray-50 border-y border-gray-200">
+                <DataGrid search={false} emptyText={null}>
+                  <thead>
                     <tr>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Strategy ID</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Category</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Annual Spend</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Savings Target</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Actual Savings</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Performance</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Risk</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Status</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Actions</th>
+                      <th>Strategy ID</th>
+                      <th>Category</th>
+                      <th>Annual Spend</th>
+                      <th>Savings Target</th>
+                      <th>Actual Savings</th>
+                      <th>Performance</th>
+                      <th>Risk</th>
+                      <th>Status</th>
+                      <th>Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody>
                     {strategies
                       .filter((strategy) => {
                         if (filterCategory !== 'all' && strategy.category !== filterCategory) return false
@@ -599,27 +599,27 @@ export default function StrategicSourcing() {
                         return true
                       })
                       .map((strategy) => (
-                      <tr key={strategy.id} className="hover:bg-gray-50">
-                        <td className="px-4 py-3">
+                      <tr key={strategy.id}>
+                        <td>
                           <span className="font-medium text-gray-900">{strategy.code}</span>
                           <div className="text-xs text-gray-500">{strategy.strategy}</div>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <div>
                             <div className="font-medium text-gray-900">{strategy.category}</div>
-                            <div className="text-sm text-gray-500">{strategy.suppliers} suppliers</div>
+                            <div className="text-gray-500">{strategy.suppliers} suppliers</div>
                           </div>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <span className="font-medium text-gray-900">{money(strategy.spend)}</span>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <span className="text-gray-900">{money(strategy.savingsTarget)}</span>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <span className="font-medium text-green-600">{money(strategy.actualSavings)}</span>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <div className="flex items-center gap-2">
                             <div className="flex-1 bg-gray-200 rounded-full h-2">
                               <div
@@ -627,13 +627,13 @@ export default function StrategicSourcing() {
                                 style={{ width: `${Math.min(100, (strategy.actualSavings / strategy.savingsTarget) * 100)}%` }}
                               />
                             </div>
-                            <span className="text-sm font-medium">
+                            <span className="font-medium">
                               {percentOf(strategy.actualSavings, strategy.savingsTarget)}%
                             </span>
                           </div>
                         </td>
-                        <td className="px-4 py-3">
-                          <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
+                        <td>
+                          <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${
                             strategy.riskLevel === 'low' ? 'bg-green-100 text-green-700' :
                             strategy.riskLevel === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                             'bg-red-100 text-red-700'
@@ -642,8 +642,8 @@ export default function StrategicSourcing() {
                             {strategy.riskLevel}
                           </span>
                         </td>
-                        <td className="px-4 py-3">
-                          <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
+                        <td>
+                          <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${
                             strategy.status === 'active' ? 'bg-green-100 text-green-700' :
                             strategy.status === 'planning' ? 'bg-blue-100 text-blue-700' :
                             strategy.status === 'review' ? 'bg-yellow-100 text-yellow-700' :
@@ -655,40 +655,42 @@ export default function StrategicSourcing() {
                             {strategy.status}
                           </span>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <div className="flex items-center gap-2">
-                            <button
+                            <Button
+                              variant="outline"
+                              size="sm"
                               onClick={() => setViewing(recordOf(strategy.id))}
-                              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                             >
-                              <Eye className="w-4 h-4 text-gray-600" />
+                              <Eye />
                               <span className="text-gray-700">View</span>
-                            </button>
-                            <button
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
                               onClick={() => setEditing(recordOf(strategy.id))}
-                              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                             >
-                              <Edit className="w-4 h-4 text-gray-600" />
+                              <Edit />
                               <span className="text-gray-700">Edit</span>
-                            </button>
+                            </Button>
                           </div>
                         </td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             </div>
           )}
 
           {activeTab === 'opportunities' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Opportunity Pipeline (savings initiatives by status) */}
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 {(insights?.pipeline ?? []).map((p) => (
                   <div key={p.stage} className="bg-gray-50 p-3 rounded-lg border border-gray-200">
                     <div className="text-gray-600 text-sm font-medium mb-1 capitalize">{p.stage}</div>
-                    <div className="text-2xl font-bold text-gray-900">{p.count}</div>
+                    <div className="text-xl font-semibold text-gray-900">{p.count}</div>
                     <div className="text-sm text-gray-600">
                       {money(p.value)} {p.stage === 'realized' ? 'realised' : 'still to save'}
                     </div>
@@ -698,24 +700,24 @@ export default function StrategicSourcing() {
 
               {/* Opportunities List */}
               <div className="space-y-2">
-                <h3 className="text-lg font-semibold text-gray-900">Savings Initiatives</h3>
+                <h3 className="text-sm font-semibold text-gray-900">Savings Initiatives</h3>
                 {opportunities.length === 0 && (
                   <div className="text-sm text-gray-500">No savings initiatives recorded yet.</div>
                 )}
                 {opportunities.map((opp) => (
-                  <div key={opp.id} className="bg-white border border-gray-200 rounded-lg p-3 hover:shadow-md transition">
+                  <div key={opp.id} className="bg-white border border-gray-200 rounded-lg p-3 transition">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
                           <span className="text-sm font-medium text-gray-700">{opp.title}</span>
-                          <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${
                             opp.priority === 'high' ? 'bg-red-100 text-red-700' :
                             opp.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                             'bg-gray-100 text-gray-700'
                           }`}>
                             {opp.priority} priority
                           </span>
-                          <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${
                             opp.status === 'implementing' ? 'bg-purple-100 text-purple-700' :
                             opp.status === 'evaluating' ? 'bg-blue-100 text-blue-700' :
                             opp.status === 'realized' ? 'bg-green-100 text-green-700' :
@@ -724,7 +726,7 @@ export default function StrategicSourcing() {
                             {opp.status}
                           </span>
                         </div>
-                        <h4 className="text-lg font-semibold text-gray-900 mb-1">{opp.opportunityType}</h4>
+                        <h4 className="text-sm font-semibold text-gray-900 mb-1">{opp.opportunityType}</h4>
                         <div className="flex items-center gap-2 text-sm text-gray-600">
                           <span className="flex items-center gap-1">
                             <Users className="w-4 h-4" />
@@ -741,7 +743,7 @@ export default function StrategicSourcing() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="text-2xl font-bold text-green-600">{money(opp.potentialSavings)}</div>
+                        <div className="text-xl font-semibold text-green-600">{money(opp.potentialSavings)}</div>
                         <div className="text-sm text-gray-500">Still to save</div>
                         {opp.realizedSavings > 0 && (
                           <div className="text-xs text-gray-500 mt-1">{money(opp.realizedSavings)} realised</div>
@@ -755,12 +757,12 @@ export default function StrategicSourcing() {
           )}
 
           {activeTab === 'analytics' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Advanced Analytics Dashboard */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                 {/* Savings Performance by Quarter */}
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Savings by Quarter (initiative end date)</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Savings by Quarter (initiative end date)</h3>
                   <ResponsiveContainer width="100%" height={300}>
                     <AreaChart data={insights?.quarterlySavings ?? []}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
@@ -776,7 +778,7 @@ export default function StrategicSourcing() {
 
                 {/* Category Risk Matrix */}
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Category Risk Assessment</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Category Risk Assessment</h3>
                   <ResponsiveContainer width="100%" height={300}>
                     <RadarChart data={assessedRisk}>
                       <PolarGrid stroke="#E5E7EB" />
@@ -793,20 +795,20 @@ export default function StrategicSourcing() {
 
               {/* Supplier Performance Metrics */}
               <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Top Suppliers by Spend (last 12 months)</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Top Suppliers by Spend (last 12 months)</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                   {(insights?.topSuppliers ?? []).length === 0 && (
                     <div className="text-sm text-gray-500">No purchase orders in the last 12 months.</div>
                   )}
                   {(insights?.topSuppliers ?? []).map((supplier) => (
                     <div key={supplier.vendorId} className="bg-white p-3 rounded-lg border border-gray-200">
-                      <div className="flex items-start justify-between mb-3">
+                      <div className="flex items-start justify-between mb-2">
                         <div>
                           <h4 className="font-semibold text-gray-900">{supplier.supplier}</h4>
                           <div className="text-sm text-gray-500">{supplier.contracts} active contracts</div>
                         </div>
                         <div className="text-right">
-                          <div className="text-2xl font-bold text-blue-600">{supplier.score ?? '—'}</div>
+                          <div className="text-xl font-semibold text-blue-600">{supplier.score ?? '—'}</div>
                           <span className="text-xs text-gray-600">{supplier.score === null ? 'Not evaluated' : 'Latest evaluation'}</span>
                         </div>
                       </div>
@@ -822,7 +824,7 @@ export default function StrategicSourcing() {
           )}
 
           {activeTab === 'risk' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Risk Overview: categories by spend share x supplier evaluation */}
               <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                 {(['high', 'medium', 'low', 'unassessed'] as const).map((q) => {
@@ -830,7 +832,7 @@ export default function StrategicSourcing() {
                   return (
                     <div key={q} className={`p-3 rounded-lg border ${QUADRANT_STYLE[q]}`}>
                       <div className="text-sm font-medium capitalize mb-1">{q === 'unassessed' ? 'Not evaluated' : `${q} risk`}</div>
-                      <div className="text-2xl font-bold text-gray-900">{rows.length}</div>
+                      <div className="text-xl font-semibold text-gray-900">{rows.length}</div>
                       <div className="text-sm text-gray-600">{money(rows.reduce((n, r) => n + (Number(r.value) || 0), 0))} spend</div>
                     </div>
                   )
@@ -838,7 +840,7 @@ export default function StrategicSourcing() {
               </div>
 
               <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-1">Category Risk</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-1">Category Risk</h3>
                 <p className="text-xs text-gray-500 mb-2">
                   Impact = share of last 12 months&apos; spend (high at 20% or more). Probability = 100 minus the average latest
                   evaluation score of the category&apos;s suppliers (high at 50 or more).
@@ -846,40 +848,40 @@ export default function StrategicSourcing() {
                 {riskMatrixData.length === 0 ? (
                   <div className="text-sm text-gray-500">No purchase orders in the last 12 months.</div>
                 ) : (
-                  <table className="w-full text-sm">
+                  <DataGrid search={false} emptyText={null}>
                     <thead>
-                      <tr className="text-left text-gray-500">
-                        <th className="py-1">Category</th>
-                        <th className="py-1 text-right">Spend</th>
-                        <th className="py-1 text-right">Impact</th>
-                        <th className="py-1 text-right">Probability</th>
-                        <th className="py-1 text-right">Evaluated suppliers</th>
-                        <th className="py-1 text-right">Risk</th>
+                      <tr className="text-gray-500">
+                        <th>Category</th>
+                        <th className="text-right">Spend</th>
+                        <th className="text-right">Impact</th>
+                        <th className="text-right">Probability</th>
+                        <th className="text-right">Evaluated suppliers</th>
+                        <th className="text-right">Risk</th>
                       </tr>
                     </thead>
                     <tbody>
                       {riskMatrixData.map((r) => (
-                        <tr key={r.category} className="border-t border-gray-200">
-                          <td className="py-1">{r.category}</td>
-                          <td className="py-1 text-right">{money(r.value)}</td>
-                          <td className="py-1 text-right">{r.impact}%</td>
-                          <td className="py-1 text-right">{r.probability ?? '—'}</td>
-                          <td className="py-1 text-right">{r.evaluatedVendors}</td>
-                          <td className="py-1 text-right">
-                            <span className={`px-2 py-0.5 rounded-full text-xs border ${QUADRANT_STYLE[r.quadrant]}`}>
+                        <tr key={r.category} className="border-t">
+                          <td>{r.category}</td>
+                          <td className="text-right">{money(r.value)}</td>
+                          <td className="text-right">{r.impact}%</td>
+                          <td className="text-right">{r.probability ?? '—'}</td>
+                          <td className="text-right">{r.evaluatedVendors}</td>
+                          <td className="text-right">
+                            <span className={`px-1.5 py-0.5 rounded text-xs border ${QUADRANT_STYLE[r.quadrant]}`}>
                               {r.quadrant === 'unassessed' ? 'not evaluated' : r.quadrant}
                             </span>
                           </td>
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </DataGrid>
                 )}
               </div>
 
               {/* Mitigation plans from the risk register */}
               <div className="bg-white border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Open Mitigation Plans</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Open Mitigation Plans</h3>
                 {(insights?.mitigations ?? []).length === 0 ? (
                   <div className="text-sm text-gray-500">No open risk-register entries with a mitigation plan.</div>
                 ) : (

@@ -1,13 +1,36 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  Plus, Search, Eye, Edit, Download, Calendar, DollarSign,
-  CheckCircle, Clock, RotateCcw, Filter, FileText, TrendingUp,
-  ChevronLeft, ChevronRight, ArrowUpCircle, ArrowDownCircle,
-  Activity, Archive, FileCheck, AlertCircle, BookOpen, Hash,
-  User, XCircle, Check, Loader
+  Plus,
+  Search,
+  Eye,
+  Edit,
+  Download,
+  Calendar,
+  DollarSign,
+  CheckCircle,
+  Clock,
+  RotateCcw,
+  Filter,
+  FileText,
+  TrendingUp,
+  ChevronLeft,
+  ChevronRight,
+  ArrowUpCircle,
+  ArrowDownCircle,
+  Activity,
+  Archive,
+  FileCheck,
+  AlertCircle,
+  BookOpen,
+  User,
+  XCircle,
+  Check,
+  Loader,
 } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { JournalService } from '@/services/journal.service';
@@ -91,9 +114,7 @@ export default function JournalEntriesPage() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
   const [processingEntry, setProcessingEntry] = useState<string | null>(null);
-  const itemsPerPage = 10;
 
   // Filter entries
   const filteredEntries = entries.filter((entry) => {
@@ -109,9 +130,6 @@ export default function JournalEntriesPage() {
   });
 
   // Pagination
-  const totalPages = Math.ceil(filteredEntries.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedEntries = filteredEntries.slice(startIndex, startIndex + itemsPerPage);
 
   // Statistics
   const stats = {
@@ -196,56 +214,55 @@ export default function JournalEntriesPage() {
       <div className="flex-1 overflow-y-auto overflow-x-hidden">
         <div className="w-full px-3 py-2">
           {/* Action Bar */}
-          <div className="mb-3">
+          <div className="mb-2">
             <div className="flex items-center justify-end mb-2">
-              <button
+              <Button
                 onClick={() => router.push('/finance/accounting/add')}
-                className="flex items-center space-x-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
-                <Plus className="h-5 w-5" />
+                <Plus />
                 <span>Create New Entry</span>
-              </button>
+              </Button>
             </div>
 
             {/* Stats */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-              <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-blue-600">Total Entries</p>
-                    <p className="text-2xl font-bold text-blue-900 mt-1">{stats.totalEntries}</p>
+                    <p className="text-sm font-medium text-gray-600">Total Entries</p>
+                    <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalEntries}</p>
                   </div>
-                  <BookOpen className="h-8 w-8 text-blue-600" />
+                  <BookOpen className="h-4 w-4 text-gray-400" />
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-green-600">Posted</p>
-                    <p className="text-2xl font-bold text-green-900 mt-1">{stats.posted}</p>
+                    <p className="text-sm font-medium text-gray-600">Posted</p>
+                    <p className="text-xl font-semibold text-gray-900 mt-1">{stats.posted}</p>
                   </div>
-                  <CheckCircle className="h-8 w-8 text-green-600" />
+                  <CheckCircle className="h-4 w-4 text-gray-400" />
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-3 border border-gray-200">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium text-gray-600">Draft</p>
-                    <p className="text-2xl font-bold text-gray-900 mt-1">{stats.draft}</p>
+                    <p className="text-xl font-semibold text-gray-900 mt-1">{stats.draft}</p>
                   </div>
-                  <Clock className="h-8 w-8 text-gray-600" />
+                  <Clock className="h-5 w-5 text-gray-600" />
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-purple-600">This Month</p>
-                    <p className="text-2xl font-bold text-purple-900 mt-1">{stats.thisMonth}</p>
+                    <p className="text-sm font-medium text-gray-600">This Month</p>
+                    <p className="text-xl font-semibold text-gray-900 mt-1">{stats.thisMonth}</p>
                   </div>
-                  <Calendar className="h-8 w-8 text-purple-600" />
+                  <Calendar className="h-4 w-4 text-gray-400" />
                 </div>
               </div>
             </div>
@@ -254,20 +271,20 @@ export default function JournalEntriesPage() {
           {/* Filters */}
           <div className="bg-white border border-gray-200 rounded-lg p-3 mb-3">
             <div className="flex items-center space-x-2 mb-2">
-              <Filter className="h-5 w-5 text-gray-600" />
-              <h2 className="text-lg font-semibold text-gray-900">Filters</h2>
+              <Filter className="h-4 w-4 text-gray-600" />
+              <h2 className="text-base font-semibold text-gray-900">Filters</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2">
               <div className="lg:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-1">Search</label>
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
                     type="text"
                     placeholder="Entry number, description, reference..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -277,7 +294,7 @@ export default function JournalEntriesPage() {
                 <select
                   value={typeFilter}
                   onChange={(e) => setTypeFilter(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Types</option>
                   <option value="Manual">Manual</option>
@@ -294,7 +311,7 @@ export default function JournalEntriesPage() {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Status</option>
                   <option value="Draft">Draft</option>
@@ -312,7 +329,7 @@ export default function JournalEntriesPage() {
                   type="date"
                   value={dateFrom}
                   onChange={(e) => setDateFrom(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -322,12 +339,13 @@ export default function JournalEntriesPage() {
                   type="date"
                   value={dateTo}
                   onChange={(e) => setDateTo(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
               <div className="flex items-end space-x-2 lg:col-span-2">
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => {
                     setSearchQuery('');
                     setTypeFilter('all');
@@ -335,42 +353,41 @@ export default function JournalEntriesPage() {
                     setDateFrom('');
                     setDateTo('');
                   }}
-                  className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
                 >
-                  <XCircle className="h-4 w-4" />
+                  <XCircle />
                   <span>Clear Filters</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={handleExport}
-                  className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
                 >
-                  <Download className="h-4 w-4" />
+                  <Download />
                   <span>Export</span>
-                </button>
+                </Button>
               </div>
             </div>
           </div>
 
           {isLoading && (
-            <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+            <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
               <Loader className="h-4 w-4 animate-spin" />
               Loading journal entries…
             </div>
           )}
           {loadError && !isLoading && (
-            <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
               <AlertCircle className="h-4 w-4" />
               {loadError}
             </div>
           )}
           {!isLoading && !loadError && entries.length === 0 && (
-            <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+            <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
               No journal entries found.
             </div>
           )}
           {actionMessage && (
             <div
-              className={`mb-3 flex items-center gap-2 rounded-lg border px-4 py-3 text-sm ${
+              className={`mb-2 flex items-center gap-2 rounded-lg border px-3 py-2 text-sm ${
                 actionMessage.type === 'success'
                   ? 'border-green-200 bg-green-50 text-green-700'
                   : 'border-red-200 bg-red-50 text-red-700'
@@ -387,32 +404,29 @@ export default function JournalEntriesPage() {
           {/* Table */}
           <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200">
+              <DataGrid emptyText={null}>
+                <thead>
                   <tr>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Entry Number</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
-                    <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Debit Total</th>
-                    <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Credit Total</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                    <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    <th>Entry Number</th>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th className="text-right">Debit Total</th>
+                    <th className="text-right">Credit Total</th>
+                    <th>Status</th>
+                    <th className="text-center">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
-                  {paginatedEntries.map((entry) => {
+                <tbody>
+                  {filteredEntries.map((entry) => {
                     const StatusIcon = lookup(statusConfig, entry.status).icon;
                     const TypeIcon = lookup(entryTypeConfig, entry.entryType).icon;
                     const isProcessing = processingEntry === entry.id;
 
                     return (
-                      <tr key={entry.id} className="hover:bg-gray-50">
-                        <td className="px-3 py-2">
+                      <tr key={entry.id}>
+                        <td>
                           <div className="flex items-start space-x-3">
-                            <div className="h-10 w-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center flex-shrink-0">
-                              <Hash className="h-5 w-5 text-white" />
-                            </div>
                             <div>
                               <div className="font-semibold text-gray-900">{entry.entryNumber}</div>
                               <div className="text-xs text-gray-500">{entry.referenceNumber}</div>
@@ -422,90 +436,93 @@ export default function JournalEntriesPage() {
                             </div>
                           </div>
                         </td>
-                        <td className="px-3 py-2">
-                          <div className="text-sm text-gray-900">{entry.entryDate}</div>
+                        <td>
+                          <div className="text-gray-900">{entry.entryDate}</div>
                           {entry.postingDate && (
                             <div className="text-xs text-gray-500">Posted: {entry.postingDate}</div>
                           )}
                         </td>
-                        <td className="px-3 py-2">
-                          <span className={`inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-full ${lookup(entryTypeConfig, entry.entryType).color}`}>
+                        <td>
+                          <span className={`inline-flex items-center px-1.5 py-0.5 text-xs font-semibold rounded ${lookup(entryTypeConfig, entry.entryType).color}`}>
                             <TypeIcon className="h-3 w-3 mr-1" />
                             {entry.entryType}
                           </span>
                         </td>
-                        <td className="px-3 py-2">
-                          <div className="text-sm text-gray-900 max-w-xs">{entry.description}</div>
+                        <td>
+                          <div className="text-gray-900 max-w-xs">{entry.description}</div>
                           <div className="text-xs text-gray-500 mt-1">By: {entry.createdBy}</div>
                         </td>
-                        <td className="px-3 py-2 text-right">
+                        <td className="text-right">
                           <div className="flex items-center justify-end space-x-1">
                             <ArrowUpCircle className="h-4 w-4 text-orange-600" />
-                            <span className="font-bold text-orange-700">₹{(entry.totalDebit ?? 0).toLocaleString()}</span>
+                            <span className="font-semibold text-orange-700">₹{(entry.totalDebit ?? 0).toLocaleString()}</span>
                           </div>
                         </td>
-                        <td className="px-3 py-2 text-right">
+                        <td className="text-right">
                           <div className="flex items-center justify-end space-x-1">
                             <ArrowDownCircle className="h-4 w-4 text-green-600" />
-                            <span className="font-bold text-green-700">₹{(entry.totalCredit ?? 0).toLocaleString()}</span>
+                            <span className="font-semibold text-green-700">₹{(entry.totalCredit ?? 0).toLocaleString()}</span>
                           </div>
                         </td>
-                        <td className="px-3 py-2">
-                          <span className={`inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full ${lookup(statusConfig, entry.status).color}`}>
+                        <td>
+                          <span className={`inline-flex items-center px-1.5 py-0.5 text-xs font-semibold rounded ${lookup(statusConfig, entry.status).color}`}>
                             <StatusIcon className="h-3 w-3 mr-1" />
                             {entry.status}
                           </span>
                         </td>
-                        <td className="px-3 py-2">
+                        <td>
                           <div className="flex items-center justify-center space-x-1">
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => router.push(`/finance/accounting/view/${entry.id}`)}
-                              className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors"
-
+                              className="h-7 w-7"
                             >
-                              <Eye className="h-4 w-4" />
-                            </button>
+                              <Eye />
+                            </Button>
                             {(entry.status === 'Draft' || entry.status === 'Rejected') && (
                               <>
-                                <button
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
                                   onClick={() => router.push(`/finance/accounting/edit/${entry.id}`)}
-                                  className="p-1.5 text-green-600 hover:bg-green-50 rounded transition-colors"
-
+                                  className="h-7 w-7"
                                 >
-                                  <Edit className="h-4 w-4" />
-                                </button>
+                                  <Edit />
+                                </Button>
                               </>
                             )}
                             {entry.status === 'Approved' && (
                               <>
-                                <button
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
                                   onClick={() => handlePostEntry(entry.id)}
                                   disabled={isProcessing}
-                                  className="p-1.5 text-purple-600 hover:bg-purple-50 rounded transition-colors disabled:opacity-50"
-
                                 >
                                   {isProcessing ? (
                                     <Loader className="h-4 w-4 animate-spin" />
                                   ) : (
                                     <Check className="h-4 w-4" />
                                   )}
-                                </button>
+                                </Button>
                               </>
                             )}
                             {entry.status === 'Posted' && (
-                              <button
+                              <Button
+                                variant="ghost"
+                                size="sm"
                                 onClick={() => handleReverseEntry(entry.id)}
                                 title="Reverse Entry"
                                 disabled={isProcessing}
-                                className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors disabled:opacity-50"
-
+                                className="text-red-700"
                               >
                                 {isProcessing ? (
                                   <Loader className="h-4 w-4 animate-spin" />
                                 ) : (
                                   <RotateCcw className="h-4 w-4" />
                                 )}
-                              </button>
+                              </Button>
                             )}
                           </div>
                         </td>
@@ -513,50 +530,10 @@ export default function JournalEntriesPage() {
                     );
                   })}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
 
             {/* Pagination */}
-            <div className="px-3 py-2 border-t border-gray-200 flex items-center justify-between">
-              <div className="text-sm text-gray-700">
-                Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredEntries.length)} of{' '}
-                {filteredEntries.length} entries
-              </div>
-              <div className="flex items-center space-x-2">
-                <button
-                  onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                  disabled={currentPage === 1}
-                  className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <div className="flex items-center space-x-1">
-                  {Array.from({ length: totalPages }, (_, i) => i + 1)
-                    .filter((page) => {
-                      return page === 1 || page === totalPages || (page >= currentPage - 1 && page <= currentPage + 1);
-                    })
-                    .map((page, index, array) => (
-                      <div key={page} className="flex items-center">
-                        {index > 0 && array[index - 1] !== page - 1 && <span className="px-2 text-gray-400">...</span>}
-                        <button
-                          onClick={() => setCurrentPage(page)}
-                          className={`px-3 py-1 rounded-lg ${currentPage === page ? 'bg-blue-600 text-white' : 'border border-gray-300 hover:bg-gray-50'
-                            }`}
-                        >
-                          {page}
-                        </button>
-                      </div>
-                    ))}
-                </div>
-                <button
-                  onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                  disabled={currentPage === totalPages}
-                  className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
           </div>
         </div>
       </div>

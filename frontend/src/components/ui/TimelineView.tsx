@@ -96,8 +96,8 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
 
   if (events.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center p-8 text-center">
-        <Clock className="h-12 w-12 text-gray-400 mb-3" />
+      <div className="flex flex-col items-center justify-center p-3 text-center">
+        <Clock className="h-5 w-5 text-gray-400 mb-3" />
         <p className="text-gray-600 font-medium">No activity yet</p>
         <p className="text-sm text-gray-500 mt-1">Timeline events will appear here</p>
       </div>
@@ -112,7 +112,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
         const isLast = index === events.length - 1
 
         return (
-          <div key={event.id} className="relative pb-8">
+          <div key={event.id} className="relative pb-3">
             {/* Timeline Line */}
             {!isLast && (
               <div
@@ -122,14 +122,14 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
 
             <div className="flex items-start gap-2">
               {/* Icon/Avatar */}
-              <div className={`relative flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-full ${colors.bg}`}>
-                <Icon className={`h-5 w-5 ${colors.icon}`} />
+              <div className="flex-shrink-0 text-gray-400">
+                <Icon className="h-4 w-4" />
               </div>
 
               {/* Content */}
               <div className="flex-1 min-w-0 pt-1">
                 <div className="flex items-start justify-between gap-2 mb-1">
-                  <h4 className={`font-semibold text-gray-900 ${compact ? 'text-sm' : 'text-base'}`}>
+                  <h4 className={`font-semibold text-gray-900 ${compact ? 'text-sm' : 'text-sm'}`}>
                     {event.title}
                   </h4>
                   <span className={`text-gray-500 flex-shrink-0 ${compact ? 'text-xs' : 'text-sm'}`}>
@@ -152,7 +152,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                         className="w-6 h-6 rounded-full"
                       />
                     ) : (
-                      <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-xs font-semibold">
+                      <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold bg-primary-100 text-primary-800">
                         {event.user.name.charAt(0).toUpperCase()}
                       </div>
                     )}

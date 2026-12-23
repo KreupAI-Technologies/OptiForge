@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { SupportGuideService, type SupportGuideRecord } from '@/services/support.service'
@@ -308,7 +309,7 @@ export default function Guides() {
     <button
       onClick={() => openRead(guide)}
       className={solid
-        ? 'flex items-center gap-1 px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg hover:from-purple-700 hover:to-indigo-700 whitespace-nowrap ml-4'
+        ? 'flex items-center gap-1 px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg whitespace-nowrap ml-4'
         : 'flex items-center gap-1 text-sm font-medium text-purple-600 hover:text-purple-700'}
     >
       Read Guide
@@ -317,11 +318,11 @@ export default function Guides() {
   )
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">User Guides</h1>
+          <h1 className="text-xl font-semibold text-gray-900">User Guides</h1>
           <p className="text-gray-600 mt-1">Step-by-step instructions and best practices</p>
         </div>
         <div className="flex items-center gap-3">
@@ -339,18 +340,17 @@ export default function Guides() {
               <List className="h-4 w-4" />
             </button>
           </div>
-          <button
+          <Button
             onClick={() => { setActionError(null); setForm(EMPTY_FORM) }}
-            className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg hover:from-purple-700 hover:to-indigo-700"
           >
-            <Plus className="h-4 w-4 inline mr-2" />
+            <Plus />
             Create Guide
-          </button>
+          </Button>
         </div>
       </div>
 
       {(loadError || actionError) && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError || actionError}
           {loadError && (
@@ -359,7 +359,7 @@ export default function Guides() {
         </div>
       )}
       {requestDone && (
-        <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+        <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
           <CheckCircle className="h-4 w-4" />
           Guide request logged as ticket {requestDone}.
           <button onClick={() => setRequestDone(null)} className="ml-auto"><X className="h-4 w-4" /></button>
@@ -369,18 +369,18 @@ export default function Guides() {
       {/* Statistics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2">
         {[
-          { label: 'Total Guides', value: stats.totalGuides, icon: BookOpen, tone: 'from-purple-500 to-purple-600', sub: 'text-purple-100', ic: 'text-purple-200' },
-          { label: 'Featured', value: stats.featured, icon: Star, tone: 'from-yellow-500 to-yellow-600', sub: 'text-yellow-100', ic: 'text-yellow-200' },
-          { label: 'Avg Read Time', value: stats.avgReadTime, icon: Clock, tone: 'from-blue-500 to-blue-600', sub: 'text-blue-100', ic: 'text-blue-200' },
-          { label: 'Avg Helpful', value: `${stats.avgHelpful}%`, icon: ThumbsUp, tone: 'from-green-500 to-green-600', sub: 'text-green-100', ic: 'text-green-200' },
-          { label: 'Categories', value: stats.categories, icon: Tag, tone: 'from-indigo-500 to-indigo-600', sub: 'text-indigo-100', ic: 'text-indigo-200' },
-          { label: 'New This Month', value: stats.newThisMonth, icon: Calendar, tone: 'from-orange-500 to-orange-600', sub: 'text-orange-100', ic: 'text-orange-200' },
+          { label: 'Total Guides', value: stats.totalGuides, icon: BookOpen, tone: 'bg-primary-600', sub: 'text-purple-100', ic: 'text-purple-200' },
+          { label: 'Featured', value: stats.featured, icon: Star, tone: 'bg-amber-600', sub: 'text-yellow-100', ic: 'text-yellow-200' },
+          { label: 'Avg Read Time', value: stats.avgReadTime, icon: Clock, tone: 'bg-primary-600', sub: 'text-blue-100', ic: 'text-blue-200' },
+          { label: 'Avg Helpful', value: `${stats.avgHelpful}%`, icon: ThumbsUp, tone: 'bg-green-600', sub: 'text-green-100', ic: 'text-green-200' },
+          { label: 'Categories', value: stats.categories, icon: Tag, tone: 'bg-primary-600', sub: 'text-indigo-100', ic: 'text-indigo-200' },
+          { label: 'New This Month', value: stats.newThisMonth, icon: Calendar, tone: 'bg-orange-600', sub: 'text-orange-100', ic: 'text-orange-200' },
         ].map(card => (
-          <div key={card.label} className={`bg-gradient-to-br ${card.tone} rounded-lg p-3 text-white shadow-lg`}>
+          <div key={card.label} className={` ${card.tone} rounded-lg p-3 text-white`}>
             <div className="flex items-center justify-between">
               <div>
                 <p className={`${card.sub} text-sm`}>{card.label}</p>
-                <p className="text-2xl font-bold mt-1">{card.value}</p>
+                <p className="text-xl font-semibold mt-1">{card.value}</p>
               </div>
               <card.icon className={`h-8 w-8 ${card.ic}`} />
             </div>
@@ -389,22 +389,22 @@ export default function Guides() {
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search guides..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {categories.map(cat => (
               <option key={cat} value={cat}>{cat === 'all' ? 'All Categories' : cat}</option>
@@ -413,7 +413,7 @@ export default function Guides() {
           <select
             value={difficultyFilter}
             onChange={(e) => setDifficultyFilter(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {difficulties.map(diff => (
               <option key={diff} value={diff}>{diff === 'all' ? 'All Levels' : diff}</option>
@@ -423,24 +423,24 @@ export default function Guides() {
       </div>
 
       {loading && (
-        <div className="flex items-center justify-center gap-2 p-12 text-gray-500">
-          <Loader2 className="h-5 w-5 animate-spin" /> Loading guides…
+        <div className="flex items-center justify-center gap-2 p-3 text-gray-500">
+          <Loader2 className="h-4 w-4 animate-spin" /> Loading guides…
         </div>
       )}
 
       {/* Featured Guides */}
       {!loading && categoryFilter === 'all' && difficultyFilter === 'all' && !searchQuery && guides.some(g => g.featured) && (
-        <div className="bg-gradient-to-r from-yellow-50 to-orange-50 border border-yellow-200 rounded-lg p-3">
+        <div className="bg-white border border-yellow-200 rounded-lg p-3">
           <div className="flex items-center gap-2 mb-2">
-            <Star className="h-5 w-5 text-yellow-600" />
-            <h2 className="text-lg font-semibold text-gray-900">Featured Guides</h2>
+            <Star className="h-4 w-4 text-yellow-600" />
+            <h2 className="text-base font-semibold text-gray-900">Featured Guides</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             {guides.filter(g => g.featured).slice(0, 3).map(guide => (
               <div
                 key={guide.id}
                 onClick={() => openRead(guide)}
-                className="bg-white rounded-lg p-3 border border-yellow-200 hover:shadow-md transition-shadow cursor-pointer"
+                className="bg-white rounded-lg p-3 border border-yellow-200 cursor-pointer"
               >
                 <div className="flex items-center gap-2 mb-2">
                   <span className={`px-2 py-1 rounded text-xs font-medium border ${getDifficultyColor(guide.difficulty)}`}>
@@ -465,11 +465,11 @@ export default function Guides() {
           {filteredGuides.map((guide) => (
             <div
               key={guide.id}
-              className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow"
+              className="bg-white rounded-lg border border-gray-200 overflow-hidden"
             >
               {viewMode === 'grid' ? (
-                <div className="p-6">
-                  <div className="flex items-start justify-between mb-3">
+                <div className="p-3">
+                  <div className="flex items-start justify-between mb-2">
                     <div className="flex items-center gap-2">
                       {guide.featured && <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />}
                       {guide.guideId && (
@@ -478,14 +478,14 @@ export default function Guides() {
                     </div>
                     <div className="flex items-center gap-1 text-gray-500">{getFormatIcon(guide.format)}</div>
                   </div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2 line-clamp-2">{guide.title}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2 line-clamp-2">{guide.title}</h3>
                   <p className="text-sm text-gray-600 mb-2 line-clamp-3">{guide.description}</p>
                   <div className="flex items-center gap-2 mb-2">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getDifficultyColor(guide.difficulty)}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getDifficultyColor(guide.difficulty)}`}>
                       {guide.difficulty}
                     </span>
                     {guide.category && (
-                      <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full border border-blue-200">{guide.category}</span>
+                      <span className="px-1.5 py-0.5 bg-blue-100 text-blue-800 text-xs rounded border border-blue-200">{guide.category}</span>
                     )}
                   </div>
                   <div className="flex items-center justify-between text-xs text-gray-500 mb-2">
@@ -498,15 +498,15 @@ export default function Guides() {
                       <span key={idx} className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded">{tag}</span>
                     ))}
                   </div>
-                  <div className="flex items-center justify-between pt-4 border-t border-gray-200">
+                  <div className="flex items-center justify-between pt-3 border-t border-gray-200">
                     <span className="text-xs text-gray-500">{guide.author ? `By ${guide.author}` : ''}</span>
                     <ReadButton guide={guide} />
                   </div>
                 </div>
               ) : (
-                <div className="p-5 flex items-start gap-2">
-                  <div className="flex-shrink-0 w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                    <BookOpen className="h-6 w-6 text-purple-600" />
+                <div className="p-3 flex items-start gap-2">
+                  <div className="flex-shrink-0 text-gray-400">
+                    <BookOpen className="h-4 w-4" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between mb-2">
@@ -516,15 +516,15 @@ export default function Guides() {
                           {guide.guideId && (
                             <code className="text-xs font-mono text-purple-600 bg-purple-50 px-2 py-1 rounded">{guide.guideId}</code>
                           )}
-                          <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getDifficultyColor(guide.difficulty)}`}>
+                          <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getDifficultyColor(guide.difficulty)}`}>
                             {guide.difficulty}
                           </span>
                           {guide.category && (
-                            <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full border border-blue-200">{guide.category}</span>
+                            <span className="px-1.5 py-0.5 bg-blue-100 text-blue-800 text-xs rounded border border-blue-200">{guide.category}</span>
                           )}
                         </div>
-                        <h3 className="text-lg font-semibold text-gray-900 mb-1">{guide.title}</h3>
-                        <p className="text-sm text-gray-600 mb-3">{guide.description}</p>
+                        <h3 className="text-sm font-semibold text-gray-900 mb-1">{guide.title}</h3>
+                        <p className="text-sm text-gray-600 mb-2">{guide.description}</p>
                         <div className="flex items-center gap-2 text-xs text-gray-500">
                           <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{guide.readTime || '—'}</span>
                           <span className="flex items-center gap-1"><Eye className="h-3 w-3" />{guide.views} views</span>
@@ -547,33 +547,33 @@ export default function Guides() {
       {/* Info Box */}
       <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
         <div className="flex items-start gap-3">
-          <BookMarked className="h-5 w-5 text-purple-600 mt-0.5 flex-shrink-0" />
+          <BookMarked className="h-4 w-4 text-purple-600 mt-0.5 flex-shrink-0" />
           <div>
             <h3 className="text-sm font-semibold text-purple-900 mb-2">Need help with a specific topic?</h3>
-            <p className="text-sm text-purple-800 mb-3">
+            <p className="text-sm text-purple-800 mb-2">
               Can&apos;t find the guide you&apos;re looking for? Check our FAQs, troubleshooting articles, or request a new guide topic.
             </p>
             <div className="flex items-center gap-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => router.push('/support/knowledge/faqs')}
-                className="px-4 py-2 text-sm font-medium text-purple-700 bg-purple-100 rounded-lg hover:bg-purple-200 transition-colors"
               >
                 Browse FAQs
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => { setActionError(null); setRequest({ topic: '', details: '' }) }}
-                className="px-4 py-2 text-sm font-medium text-purple-700 bg-purple-100 rounded-lg hover:bg-purple-200 transition-colors"
               >
                 Request Guide
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       </div>
 
       {!loading && !loadError && filteredGuides.length === 0 && (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
-          <BookOpen className="h-12 w-12 text-gray-400 mx-auto mb-2" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+          <BookOpen className="h-5 w-5 text-gray-400 mx-auto mb-2" />
           <p className="text-gray-600">
             {guides.length === 0 ? 'No guides yet. Create the first one.' : 'No guides found matching your filters.'}
           </p>
@@ -582,23 +582,23 @@ export default function Guides() {
 
       {/* Reader */}
       {reading && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-3xl max-h-[90vh] overflow-auto rounded-xl bg-white shadow-xl">
-            <div className="flex items-start justify-between border-b border-gray-200 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-3xl max-h-[90vh] overflow-auto rounded-lg bg-white">
+            <div className="flex items-start justify-between border-b border-gray-200 p-3">
               <div>
-                <h3 className="text-xl font-semibold text-gray-900">{reading.title}</h3>
+                <h3 className="text-sm font-semibold text-gray-900">{reading.title}</h3>
                 <p className="text-xs text-gray-500 mt-1">
                   {[reading.guideId, reading.category, reading.difficulty, reading.readTime, reading.author && `By ${reading.author}`]
                     .filter(Boolean).join(' · ')}
                   {' · '}{reading.views} views
                 </p>
               </div>
-              <button onClick={() => setReading(null)} className="text-gray-500 hover:text-gray-700"><X className="h-5 w-5" /></button>
+              <button onClick={() => setReading(null)} className="text-gray-500 hover:text-gray-700"><X className="h-4 w-4" /></button>
             </div>
-            <div className="p-4 space-y-3">
+            <div className="p-3 space-y-2">
               {reading.description && <p className="text-sm text-gray-700">{reading.description}</p>}
               {reading.content ? (
-                <pre className="whitespace-pre-wrap font-sans text-sm text-gray-800 bg-gray-50 border border-gray-200 rounded-lg p-4">{reading.content}</pre>
+                <pre className="whitespace-pre-wrap font-sans text-sm text-gray-800 bg-gray-50 border border-gray-200 rounded-lg p-3">{reading.content}</pre>
               ) : (
                 <p className="text-sm text-gray-500 italic">This guide has no body text yet. Edit it to add the steps.</p>
               )}
@@ -607,36 +607,42 @@ export default function Guides() {
                   Was this guide helpful? ({reading.helpful} yes · {reading.notHelpful} no)
                 </span>
                 <div className="flex items-center gap-2">
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={() => sendFeedback(reading, true)}
                     disabled={busy || voted[reading.id]}
-                    className="px-3 py-1.5 text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg hover:bg-green-100 disabled:opacity-50 flex items-center gap-1"
                   >
-                    <ThumbsUp className="h-4 w-4" /> Yes
-                  </button>
-                  <button
+                    <ThumbsUp /> Yes
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={() => sendFeedback(reading, false)}
                     disabled={busy || voted[reading.id]}
-                    className="px-3 py-1.5 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 disabled:opacity-50 flex items-center gap-1"
+                    className="text-red-700"
                   >
-                    <ThumbsDown className="h-4 w-4" /> No
-                  </button>
+                    <ThumbsDown /> No
+                  </Button>
                 </div>
               </div>
               <div className="flex justify-end gap-2">
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => deleteGuide(reading)}
                   disabled={busy}
-                  className="px-3 py-1.5 text-sm text-red-700 border border-red-200 rounded-lg hover:bg-red-50 disabled:opacity-50 flex items-center gap-1"
+                  className="text-red-700"
                 >
-                  <Trash2 className="h-4 w-4" /> Delete
-                </button>
-                <button
+                  <Trash2 /> Delete
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => openEdit(reading)}
-                  className="px-3 py-1.5 text-sm text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-1"
                 >
-                  <Edit className="h-4 w-4" /> Edit
-                </button>
+                  <Edit /> Edit
+                </Button>
               </div>
             </div>
           </div>
@@ -645,34 +651,34 @@ export default function Guides() {
 
       {/* Create / Edit */}
       {form && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-auto rounded-xl bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-gray-200 p-4">
-              <h3 className="text-lg font-semibold text-gray-900">{form.id ? 'Edit Guide' : 'Create Guide'}</h3>
-              <button onClick={() => setForm(null)} className="text-gray-500 hover:text-gray-700"><X className="h-5 w-5" /></button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-auto rounded-lg bg-white">
+            <div className="flex items-center justify-between border-b border-gray-200 p-3">
+              <h3 className="text-sm font-semibold text-gray-900">{form.id ? 'Edit Guide' : 'Create Guide'}</h3>
+              <button onClick={() => setForm(null)} className="text-gray-500 hover:text-gray-700"><X className="h-4 w-4" /></button>
             </div>
-            <div className="p-4 space-y-3">
+            <div className="p-3 space-y-3">
               <input
                 value={form.title}
                 onChange={e => setForm({ ...form, title: e.target.value })}
                 placeholder="Title *"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
               <textarea
                 value={form.description}
                 onChange={e => setForm({ ...form, description: e.target.value })}
                 placeholder="Short description"
                 rows={2}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               />
               <div className="grid grid-cols-3 gap-2">
-                <select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} className="px-3 py-2 border border-gray-300 rounded-lg">
+                <select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm">
                   {CATEGORY_OPTIONS.map(c => <option key={c}>{c}</option>)}
                 </select>
-                <select value={form.difficulty} onChange={e => setForm({ ...form, difficulty: e.target.value })} className="px-3 py-2 border border-gray-300 rounded-lg">
+                <select value={form.difficulty} onChange={e => setForm({ ...form, difficulty: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm">
                   {DIFFICULTIES.map(c => <option key={c}>{c}</option>)}
                 </select>
-                <select value={form.format} onChange={e => setForm({ ...form, format: e.target.value })} className="px-3 py-2 border border-gray-300 rounded-lg">
+                <select value={form.format} onChange={e => setForm({ ...form, format: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm">
                   {FORMATS.map(c => <option key={c}>{c}</option>)}
                 </select>
               </div>
@@ -681,26 +687,26 @@ export default function Guides() {
                 onChange={e => setForm({ ...form, content: e.target.value })}
                 placeholder={'Guide body. Start each section with "## Heading".'}
                 rows={10}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono text-sm"
+                className="py-1.5 w-full font-mono rounded border border-gray-300 px-2 text-sm"
               />
               <div className="grid grid-cols-3 gap-2">
                 <input
                   value={form.readTime}
                   onChange={e => setForm({ ...form, readTime: e.target.value })}
                   placeholder={`Read time (auto: ${estimateReadTime(form.content)})`}
-                  className="px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 />
                 <input
                   value={form.author}
                   onChange={e => setForm({ ...form, author: e.target.value })}
                   placeholder="Author"
-                  className="px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 />
                 <input
                   value={form.tags}
                   onChange={e => setForm({ ...form, tags: e.target.value })}
                   placeholder="Tags, comma separated"
-                  className="px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <label className="flex items-center gap-2 text-sm text-gray-700">
@@ -708,15 +714,14 @@ export default function Guides() {
                 Featured guide
               </label>
             </div>
-            <div className="flex justify-end gap-2 border-t border-gray-200 p-4">
-              <button onClick={() => setForm(null)} className="px-4 py-2 text-sm border border-gray-300 rounded-lg">Cancel</button>
-              <button
+            <div className="flex justify-end gap-2 border-t border-gray-200 p-3">
+              <Button variant="outline" onClick={() => setForm(null)}>Cancel</Button>
+              <Button
                 onClick={saveGuide}
                 disabled={saving}
-                className="px-4 py-2 text-sm text-white bg-purple-600 rounded-lg hover:bg-purple-700 disabled:opacity-50"
               >
                 {saving ? 'Saving…' : form.id ? 'Save Changes' : 'Create Guide'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -724,37 +729,36 @@ export default function Guides() {
 
       {/* Request a guide */}
       {request && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-lg rounded-xl bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-gray-200 p-4">
-              <h3 className="text-lg font-semibold text-gray-900">Request a Guide</h3>
-              <button onClick={() => setRequest(null)} className="text-gray-500 hover:text-gray-700"><X className="h-5 w-5" /></button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-lg rounded-lg bg-white">
+            <div className="flex items-center justify-between border-b border-gray-200 p-3">
+              <h3 className="text-sm font-semibold text-gray-900">Request a Guide</h3>
+              <button onClick={() => setRequest(null)} className="text-gray-500 hover:text-gray-700"><X className="h-4 w-4" /></button>
             </div>
-            <div className="p-4 space-y-3">
+            <div className="p-3 space-y-3">
               <p className="text-sm text-gray-600">Your request is logged as a support ticket for the knowledge team.</p>
               <input
                 value={request.topic}
                 onChange={e => setRequest({ ...request, topic: e.target.value })}
                 placeholder="Topic *"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
               <textarea
                 value={request.details}
                 onChange={e => setRequest({ ...request, details: e.target.value })}
                 placeholder="What should the guide cover?"
                 rows={4}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
-            <div className="flex justify-end gap-2 border-t border-gray-200 p-4">
-              <button onClick={() => setRequest(null)} className="px-4 py-2 text-sm border border-gray-300 rounded-lg">Cancel</button>
-              <button
+            <div className="flex justify-end gap-2 border-t border-gray-200 p-3">
+              <Button variant="outline" onClick={() => setRequest(null)}>Cancel</Button>
+              <Button
                 onClick={submitRequest}
                 disabled={saving}
-                className="px-4 py-2 text-sm text-white bg-purple-600 rounded-lg hover:bg-purple-700 disabled:opacity-50"
               >
                 {saving ? 'Submitting…' : 'Submit Request'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

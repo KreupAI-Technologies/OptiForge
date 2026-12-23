@@ -1,5 +1,7 @@
 "use client"
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
 import { X, Plus, CheckCircle, XCircle, AlertTriangle, FileText, Upload, Eye, Edit, Calendar, DollarSign, Users, Send, Download, GitCompare, Award, Star, Clock, Target, Package, Scale, MessageSquare, Mail, Clipboard } from 'lucide-react'
 import { exportToCsv } from '@/lib/export'
@@ -233,24 +235,24 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <FileText className="w-6 h-6" />
+            <FileText className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Create New {formData.type}</h2>
+              <h2 className="text-base font-semibold">Create New {formData.type}</h2>
               <p className="text-sm opacity-90">{formData.rfqNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Step Indicator */}
-        <div className="flex items-center justify-center gap-2 py-4 bg-gray-50 border-b">
+        <div className="flex items-center justify-center gap-2 py-3 bg-gray-50 border-b">
           {[1, 2, 3, 4].map(step => (
             <div key={step} className={`flex items-center gap-2 ${currentStep >= step ? 'text-purple-600' : 'text-gray-400'}`}>
               <div className={`w-8 h-8 rounded-full flex items-center justify-center ${currentStep >= step ? 'bg-purple-600 text-white' : 'bg-gray-300'}`}>
@@ -275,7 +277,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
                   <select
                     value={formData.type}
                     onChange={(e) => setFormData({ ...formData, type: e.target.value as any })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="RFQ">RFQ - Request for Quotation</option>
                     <option value="RFP">RFP - Request for Proposal</option>
@@ -288,7 +290,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
                   <select
                     value={formData.priority}
                     onChange={(e) => setFormData({ ...formData, priority: e.target.value as any })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
@@ -303,7 +305,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
                     type="text"
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                    className={`w-full px-3 py-2 border rounded-lg ${
                       errors.title ? 'border-red-500' : 'border-gray-300'
                     }`}
                     placeholder="e.g., Annual IT Infrastructure Upgrade"
@@ -317,7 +319,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     rows={3}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="Detailed description of requirements..."
                   />
                 </div>
@@ -328,7 +330,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
                     type="text"
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                    className={`w-full px-3 py-2 border rounded-lg ${
                       errors.category ? 'border-red-500' : 'border-gray-300'
                     }`}
                     placeholder="e.g., IT Services, Raw Materials"
@@ -342,7 +344,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
                     type="number"
                     value={formData.estimatedValue}
                     onChange={(e) => setFormData({ ...formData, estimatedValue: parseFloat(e.target.value) || 0 })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     min="0"
                     step="0.01"
                   />
@@ -354,7 +356,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
                     type="date"
                     value={formData.publishDate}
                     onChange={(e) => setFormData({ ...formData, publishDate: e.target.value })}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                    className={`w-full px-3 py-2 border rounded-lg ${
                       errors.publishDate ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -367,7 +369,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
                     type="date"
                     value={formData.responseDeadline}
                     onChange={(e) => setFormData({ ...formData, responseDeadline: e.target.value })}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                    className={`w-full px-3 py-2 border rounded-lg ${
                       errors.responseDeadline ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -380,7 +382,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
                     type="date"
                     value={formData.awardTargetDate}
                     onChange={(e) => setFormData({ ...formData, awardTargetDate: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -390,7 +392,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
                     type="text"
                     value={formData.budgetCode || ''}
                     onChange={(e) => setFormData({ ...formData, budgetCode: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -402,7 +404,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
             <div className="space-y-2">
               {/* Add Item Form */}
               <div className="border border-gray-300 rounded-lg p-3">
-                <h4 className="font-semibold text-gray-700 mb-3">Add Item/Requirement</h4>
+                <h4 className="font-semibold text-gray-700 mb-2">Add Item/Requirement</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-3">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Item Code</label>
@@ -410,7 +412,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
                       type="text"
                       value={currentItem.itemCode}
                       onChange={(e) => setCurrentItem({ ...currentItem, itemCode: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="ITEM-001"
                     />
                   </div>
@@ -421,7 +423,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
                       type="text"
                       value={currentItem.itemName}
                       onChange={(e) => setCurrentItem({ ...currentItem, itemName: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Item description"
                     />
                   </div>
@@ -432,7 +434,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
                       type="number"
                       value={currentItem.quantity}
                       onChange={(e) => setCurrentItem({ ...currentItem, quantity: parseFloat(e.target.value) || 0 })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       min="0"
                     />
                   </div>
@@ -443,7 +445,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
                       type="text"
                       value={currentItem.uom}
                       onChange={(e) => setCurrentItem({ ...currentItem, uom: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Units, Kg, Liters"
                     />
                   </div>
@@ -454,7 +456,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
                       value={currentItem.specifications}
                       onChange={(e) => setCurrentItem({ ...currentItem, specifications: e.target.value })}
                       rows={2}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Technical specifications and requirements..."
                     />
                   </div>
@@ -465,26 +467,27 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
                       type="date"
                       value={currentItem.deliveryDate}
                       onChange={(e) => setCurrentItem({ ...currentItem, deliveryDate: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
 
                 {errors.item && <p className="text-red-500 text-xs mb-2">{errors.item}</p>}
 
-                <button
+                <Button
+                  variant="outline"
                   onClick={addItem}
-                  className="w-full px-4 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition-colors flex items-center justify-center gap-2"
+                  className="w-full"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus />
                   Add Item
-                </button>
+                </Button>
               </div>
 
               {/* Items List */}
               {(formData.items ?? []).length > 0 && (
                 <div>
-                  <h4 className="font-semibold text-gray-700 mb-3">Items ({(formData.items ?? []).length})</h4>
+                  <h4 className="font-semibold text-gray-700 mb-2">Items ({(formData.items ?? []).length})</h4>
                   <div className="space-y-2">
                     {(formData.items ?? []).map((item, index) => (
                       <div key={index} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
@@ -543,7 +546,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
                         <Icon className="w-4 h-4 text-purple-600" />
                         <label className="text-sm font-medium text-gray-700">{label}</label>
                       </div>
-                      <span className="text-lg font-bold text-purple-600">
+                      <span className="text-base font-semibold text-purple-600">
                         {formData.evaluationCriteria[key as keyof typeof formData.evaluationCriteria]}%
                       </span>
                     </div>
@@ -566,10 +569,10 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
                 ))}
               </div>
 
-              <div className="bg-gray-100 border border-gray-300 rounded-lg p-3 mt-4">
+              <div className="bg-gray-100 border border-gray-300 rounded-lg p-3 mt-3">
                 <div className="flex justify-between items-center">
                   <span className="font-semibold text-gray-700">Total Weight:</span>
-                  <span className={`text-2xl font-bold ${
+                  <span className={`text-xl font-semibold ${
                     Object.values(formData.evaluationCriteria).reduce((sum, val) => sum + val, 0) === 100
                       ? 'text-green-600'
                       : 'text-red-600'
@@ -591,7 +594,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
                   type="checkbox"
                   checked={formData.openToAll}
                   onChange={(e) => setFormData({ ...formData, openToAll: e.target.checked })}
-                  className="text-purple-600 focus:ring-purple-500 rounded"
+                  className="text-purple-600 rounded"
                 />
                 <label className="text-sm text-gray-700">Open to all qualified suppliers (public tender)</label>
               </div>
@@ -600,30 +603,29 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
                 <>
                   {/* Add Supplier */}
                   <div className="border border-gray-300 rounded-lg p-3">
-                    <h4 className="font-semibold text-gray-700 mb-3">Invite Suppliers</h4>
+                    <h4 className="font-semibold text-gray-700 mb-2">Invite Suppliers</h4>
                     <div className="flex gap-3">
                       <input
                         type="text"
                         value={currentSupplier}
                         onChange={(e) => setCurrentSupplier(e.target.value)}
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                        className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                         placeholder="Enter supplier name or code"
                         onKeyPress={(e) => e.key === 'Enter' && addSupplier()}
                       />
-                      <button
+                      <Button
                         onClick={addSupplier}
-                        className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center gap-2"
                       >
-                        <Plus className="w-4 h-4" />
+                        <Plus />
                         Add
-                      </button>
+                      </Button>
                     </div>
                   </div>
 
                   {/* Suppliers List */}
                   {(formData.invitedSuppliers ?? []).length > 0 && (
                     <div>
-                      <h4 className="font-semibold text-gray-700 mb-3">
+                      <h4 className="font-semibold text-gray-700 mb-2">
                         Invited Suppliers ({(formData.invitedSuppliers ?? []).length})
                       </h4>
                       <div className="space-y-2">
@@ -642,8 +644,8 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
               )}
 
               {/* Summary */}
-              <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 mt-6">
-                <h4 className="font-semibold text-purple-900 mb-3">{formData.type} Summary</h4>
+              <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 mt-3">
+                <h4 className="font-semibold text-purple-900 mb-2">{formData.type} Summary</h4>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <p className="text-purple-700">Title:</p>
@@ -679,36 +681,34 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
+          </Button>
           <div className="flex gap-3">
             {currentStep > 1 && (
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setCurrentStep(currentStep - 1)}
-                className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
               >
                 Previous
-              </button>
+              </Button>
             )}
             {currentStep < 4 ? (
-              <button
+              <Button
                 onClick={handleNext}
-                className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all"
               >
                 Next
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button
                 onClick={handleSubmit}
-                className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
               >
-                <CheckCircle className="w-4 h-4" />
+                <CheckCircle />
                 Create {formData.type}
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -751,30 +751,30 @@ export const ViewRFQDetailsModal: React.FC<ViewRFQDetailsModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-3 py-2 flex justify-between items-center">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Eye className="w-6 h-6" />
+            <Eye className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">{rfq.type} Details</h2>
+              <h2 className="text-base font-semibold">{rfq.type} Details</h2>
               <p className="text-sm opacity-90">{rfq.rfqNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-3">
-          <div className="flex gap-3 mb-3">
-            <span className={`px-4 py-2 rounded-full text-sm font-semibold ${getStatusColor(rfq.status)}`}>
+          <div className="flex gap-3 mb-2">
+            <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${getStatusColor(rfq.status)}`}>
               {(rfq.status ?? '').toUpperCase()}
             </span>
-            <span className="px-4 py-2 rounded-full text-sm font-semibold bg-blue-100 text-blue-700">
+            <span className="px-1.5 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-700">
               {rfq.type}
             </span>
-            <span className={`px-4 py-2 rounded-full text-sm font-semibold ${
+            <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${
               rfq.priority === 'urgent' ? 'bg-red-100 text-red-700' :
               rfq.priority === 'high' ? 'bg-orange-100 text-orange-700' :
               'bg-gray-100 text-gray-700'
@@ -783,62 +783,62 @@ export const ViewRFQDetailsModal: React.FC<ViewRFQDetailsModalProps> = ({
             </span>
           </div>
 
-          <h3 className="text-2xl font-bold text-gray-900 mb-3">{rfq.title}</h3>
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">{rfq.title}</h3>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-sm text-gray-600 mb-1">Category</p>
-              <p className="text-lg font-bold text-gray-900">{rfq.category}</p>
+              <p className="text-base font-semibold text-gray-900">{rfq.category}</p>
             </div>
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-sm text-gray-600 mb-1">Estimated Value</p>
-              <p className="text-lg font-bold text-gray-900">{rfq.currency} {(rfq.estimatedValue ?? 0).toLocaleString()}</p>
+              <p className="text-base font-semibold text-gray-900">{rfq.currency} {(rfq.estimatedValue ?? 0).toLocaleString()}</p>
             </div>
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-sm text-gray-600 mb-1">Response Deadline</p>
-              <p className="text-lg font-bold text-gray-900">{rfq.responseDeadline}</p>
+              <p className="text-base font-semibold text-gray-900">{rfq.responseDeadline}</p>
             </div>
           </div>
 
           {rfq.description && (
-            <div className="mb-3">
+            <div className="mb-2">
               <h4 className="font-semibold text-gray-700 mb-2">Description</h4>
               <p className="text-gray-600">{rfq.description}</p>
             </div>
           )}
 
-          <div className="mb-3">
-            <h4 className="font-semibold text-gray-700 mb-3">Items ({(rfq.items ?? []).length})</h4>
+          <div className="mb-2">
+            <h4 className="font-semibold text-gray-700 mb-2">Items ({(rfq.items ?? []).length})</h4>
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse border border-gray-300">
-                <thead className="bg-gray-50">
+              <DataGrid emptyText={null}>
+                <thead>
                   <tr>
-                    <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Item</th>
-                    <th className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">Quantity</th>
-                    <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Specifications</th>
-                    <th className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">Delivery</th>
+                    <th className="border border-gray-300">Item</th>
+                    <th className="border border-gray-300 text-center">Quantity</th>
+                    <th className="border border-gray-300">Specifications</th>
+                    <th className="border border-gray-300 text-center">Delivery</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(rfq.items ?? []).map((item, index) => (
-                    <tr key={index} className="hover:bg-gray-50">
-                      <td className="border border-gray-300 px-3 py-2 text-sm">
+                    <tr key={index}>
+                      <td className="border border-gray-300">
                         <p className="font-semibold">{item.itemName}</p>
                         <p className="text-xs text-gray-500">{item.itemCode}</p>
                       </td>
-                      <td className="border border-gray-300 px-3 py-2 text-center">{item.quantity} {item.uom}</td>
-                      <td className="border border-gray-300 px-3 py-2 text-sm">{item.specifications}</td>
-                      <td className="border border-gray-300 px-3 py-2 text-center">{item.deliveryDate}</td>
+                      <td className="border border-gray-300 text-center">{item.quantity} {item.uom}</td>
+                      <td className="border border-gray-300">{item.specifications}</td>
+                      <td className="border border-gray-300 text-center">{item.deliveryDate}</td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2">
             <div>
-              <h4 className="font-semibold text-gray-700 mb-3">Evaluation Criteria</h4>
+              <h4 className="font-semibold text-gray-700 mb-2">Evaluation Criteria</h4>
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
                   <span>Price / Commercial:</span>
@@ -864,7 +864,7 @@ export const ViewRFQDetailsModal: React.FC<ViewRFQDetailsModalProps> = ({
             </div>
 
             <div>
-              <h4 className="font-semibold text-gray-700 mb-3">Invited Suppliers</h4>
+              <h4 className="font-semibold text-gray-700 mb-2">Invited Suppliers</h4>
               {rfq.openToAll ? (
                 <p className="text-sm text-gray-600">Open to all qualified suppliers</p>
               ) : (
@@ -879,27 +879,27 @@ export const ViewRFQDetailsModal: React.FC<ViewRFQDetailsModalProps> = ({
         </div>
 
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button onClick={onClose} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors">
+          <Button variant="outline" onClick={onClose}>
             Close
-          </button>
+          </Button>
           <div className="flex gap-3">
             {onEdit && rfq.status === 'draft' && (
-              <button onClick={onEdit} className="px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors flex items-center gap-2">
-                <Edit className="w-4 h-4" />
+              <Button onClick={onEdit}>
+                <Edit />
                 Edit
-              </button>
+              </Button>
             )}
             {onSend && (rfq.status === 'draft' || rfq.status === 'published') && (
-              <button onClick={onSend} className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors flex items-center gap-2">
-                <Send className="w-4 h-4" />
+              <Button onClick={onSend}>
+                <Send />
                 Send to Suppliers
-              </button>
+              </Button>
             )}
             {onCancel && rfq.status !== 'awarded' && rfq.status !== 'cancelled' && (
-              <button onClick={onCancel} className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors flex items-center gap-2">
-                <XCircle className="w-4 h-4" />
+              <Button variant="destructive" onClick={onCancel}>
+                <XCircle />
                 Cancel {rfq.type}
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -960,19 +960,19 @@ export const SendRFQToSuppliersModal: React.FC<SendRFQToSuppliersModalProps> = (
   if (!isOpen || !rfq) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white px-3 py-2 flex justify-between items-center">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Send className="w-6 h-6" />
+            <Send className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Send {rfq.type} to Suppliers</h2>
+              <h2 className="text-base font-semibold">Send {rfq.type} to Suppliers</h2>
               <p className="text-sm opacity-90">{rfq.rfqNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-3 space-y-3">
@@ -989,7 +989,7 @@ export const SendRFQToSuppliersModal: React.FC<SendRFQToSuppliersModalProps> = (
                 type="checkbox"
                 checked={formData.sendEmail}
                 onChange={(e) => setFormData({ ...formData, sendEmail: e.target.checked })}
-                className="text-blue-500 focus:ring-blue-500 rounded"
+                className="text-blue-500 rounded"
               />
               <span className="text-sm text-gray-700">Send email notification</span>
             </label>
@@ -999,7 +999,7 @@ export const SendRFQToSuppliersModal: React.FC<SendRFQToSuppliersModalProps> = (
                 type="checkbox"
                 checked={formData.sendPortalNotification}
                 onChange={(e) => setFormData({ ...formData, sendPortalNotification: e.target.checked })}
-                className="text-blue-500 focus:ring-blue-500 rounded"
+                className="text-blue-500 rounded"
               />
               <span className="text-sm text-gray-700">Send supplier portal notification</span>
             </label>
@@ -1009,7 +1009,7 @@ export const SendRFQToSuppliersModal: React.FC<SendRFQToSuppliersModalProps> = (
                 type="checkbox"
                 checked={formData.includeAttachments}
                 onChange={(e) => setFormData({ ...formData, includeAttachments: e.target.checked })}
-                className="text-blue-500 focus:ring-blue-500 rounded"
+                className="text-blue-500 rounded"
               />
               <span className="text-sm text-gray-700">Include all attachments and documents</span>
             </label>
@@ -1019,7 +1019,7 @@ export const SendRFQToSuppliersModal: React.FC<SendRFQToSuppliersModalProps> = (
                 type="checkbox"
                 checked={formData.requestReadConfirmation}
                 onChange={(e) => setFormData({ ...formData, requestReadConfirmation: e.target.checked })}
-                className="text-blue-500 focus:ring-blue-500 rounded"
+                className="text-blue-500 rounded"
               />
               <span className="text-sm text-gray-700">Request read confirmation</span>
             </label>
@@ -1029,7 +1029,7 @@ export const SendRFQToSuppliersModal: React.FC<SendRFQToSuppliersModalProps> = (
                 type="checkbox"
                 checked={formData.setReminders}
                 onChange={(e) => setFormData({ ...formData, setReminders: e.target.checked })}
-                className="text-blue-500 focus:ring-blue-500 rounded"
+                className="text-blue-500 rounded"
               />
               <span className="text-sm text-gray-700">Set automatic reminders</span>
             </label>
@@ -1042,7 +1042,7 @@ export const SendRFQToSuppliersModal: React.FC<SendRFQToSuppliersModalProps> = (
                 type="number"
                 value={formData.reminderDays}
                 onChange={(e) => setFormData({ ...formData, reminderDays: parseInt(e.target.value) || 3 })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 min="1"
               />
             </div>
@@ -1054,7 +1054,7 @@ export const SendRFQToSuppliersModal: React.FC<SendRFQToSuppliersModalProps> = (
               type="text"
               value={formData.emailSubject}
               onChange={(e) => setFormData({ ...formData, emailSubject: e.target.value })}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+              className={`w-full px-3 py-2 border rounded-lg ${
                 errors.emailSubject ? 'border-red-500' : 'border-gray-300'
               }`}
             />
@@ -1067,7 +1067,7 @@ export const SendRFQToSuppliersModal: React.FC<SendRFQToSuppliersModalProps> = (
               value={formData.emailMessage}
               onChange={(e) => setFormData({ ...formData, emailMessage: e.target.value })}
               rows={8}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+              className={`w-full px-3 py-2 border rounded-lg ${
                 errors.emailMessage ? 'border-red-500' : 'border-gray-300'
               }`}
             />
@@ -1076,16 +1076,15 @@ export const SendRFQToSuppliersModal: React.FC<SendRFQToSuppliersModalProps> = (
         </div>
 
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button onClick={onClose} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
           >
-            <Send className="w-4 h-4" />
+            <Send />
             Send to Suppliers
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1135,28 +1134,28 @@ export const CompareBidsModal: React.FC<CompareBidsModalProps> = ({ isOpen, onCl
   ]
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="bg-gradient-to-r from-teal-500 to-cyan-500 text-white px-3 py-2 flex justify-between items-center">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <GitCompare className="w-6 h-6" />
+            <GitCompare className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Compare Bids</h2>
+              <h2 className="text-base font-semibold">Compare Bids</h2>
               <p className="text-sm opacity-90">{bids.length} bids side by side</p>
             </div>
           </div>
-          <button onClick={onClose} aria-label="Close" className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
+            <X />
+          </Button>
         </div>
 
         <div className="flex-1 overflow-auto p-3">
-          <table className="w-full border-collapse border border-gray-300">
-            <thead className="bg-gray-50">
+          <DataGrid emptyText={null}>
+            <thead>
               <tr>
-                <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Supplier</th>
+                <th className="border border-gray-300">Supplier</th>
                 {bids.map((bid) => (
-                  <th key={bid.id} className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">
+                  <th key={bid.id} className="border border-gray-300 text-center">
                     {bid.supplier}
                   </th>
                 ))}
@@ -1165,23 +1164,23 @@ export const CompareBidsModal: React.FC<CompareBidsModalProps> = ({ isOpen, onCl
             <tbody>
               {rows.map((row) => (
                 <tr key={row.label}>
-                  <td className="border border-gray-300 px-3 py-2 font-semibold bg-gray-50">{row.label}</td>
+                  <td className="border border-gray-300 font-semibold bg-gray-50">{row.label}</td>
                   {bids.map((bid) => (
-                    <td key={bid.id} className="border border-gray-300 px-3 py-2 text-center text-sm">
+                    <td key={bid.id} className="border border-gray-300 text-center">
                       {row.value(bid)}
                     </td>
                   ))}
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button onClick={onClose} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors">
+          <Button variant="outline" onClick={onClose}>
             Close
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() =>
               exportToCsv(
                 'bid-comparison',
@@ -1197,11 +1196,10 @@ export const CompareBidsModal: React.FC<CompareBidsModalProps> = ({ isOpen, onCl
                 ],
               )
             }
-            className="bg-gradient-to-r from-teal-500 to-cyan-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             Export Comparison
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1259,19 +1257,19 @@ export const AwardBidModal: React.FC<AwardBidModalProps> = ({
   if (!isOpen || !bid || !rfq) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-3 py-2 flex justify-between items-center">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Award className="w-6 h-6" />
+            <Award className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Award {rfq.type}</h2>
+              <h2 className="text-base font-semibold">Award {rfq.type}</h2>
               <p className="text-sm opacity-90">{rfq.rfqNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-3 space-y-3">
@@ -1304,7 +1302,7 @@ export const AwardBidModal: React.FC<AwardBidModalProps> = ({
                 type="date"
                 value={formData.awardDate}
                 onChange={(e) => setFormData({ ...formData, awardDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -1314,7 +1312,7 @@ export const AwardBidModal: React.FC<AwardBidModalProps> = ({
                 type="number"
                 value={formData.awardValue}
                 onChange={(e) => setFormData({ ...formData, awardValue: parseFloat(e.target.value) || 0 })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 min="0"
                 step="0.01"
               />
@@ -1327,7 +1325,7 @@ export const AwardBidModal: React.FC<AwardBidModalProps> = ({
               value={formData.awardJustification}
               onChange={(e) => setFormData({ ...formData, awardJustification: e.target.value })}
               rows={5}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 ${
+              className={`w-full px-3 py-2 border rounded-lg ${
                 errors.awardJustification ? 'border-red-500' : 'border-gray-300'
               }`}
               placeholder="Provide detailed justification for awarding to this supplier..."
@@ -1341,7 +1339,7 @@ export const AwardBidModal: React.FC<AwardBidModalProps> = ({
                 type="checkbox"
                 checked={formData.createPO}
                 onChange={(e) => setFormData({ ...formData, createPO: e.target.checked })}
-                className="text-purple-500 focus:ring-purple-500 rounded"
+                className="text-purple-500 rounded"
               />
               <span className="text-sm text-gray-700">Create Purchase Order automatically</span>
             </label>
@@ -1353,7 +1351,7 @@ export const AwardBidModal: React.FC<AwardBidModalProps> = ({
                   type="text"
                   value={formData.poNumber}
                   onChange={(e) => setFormData({ ...formData, poNumber: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             )}
@@ -1363,7 +1361,7 @@ export const AwardBidModal: React.FC<AwardBidModalProps> = ({
                 type="checkbox"
                 checked={formData.contractRequired}
                 onChange={(e) => setFormData({ ...formData, contractRequired: e.target.checked })}
-                className="text-purple-500 focus:ring-purple-500 rounded"
+                className="text-purple-500 rounded"
               />
               <span className="text-sm text-gray-700">Contract execution required</span>
             </label>
@@ -1373,7 +1371,7 @@ export const AwardBidModal: React.FC<AwardBidModalProps> = ({
                 type="checkbox"
                 checked={formData.notifyWinner}
                 onChange={(e) => setFormData({ ...formData, notifyWinner: e.target.checked })}
-                className="text-purple-500 focus:ring-purple-500 rounded"
+                className="text-purple-500 rounded"
               />
               <span className="text-sm text-gray-700">Notify winning supplier</span>
             </label>
@@ -1383,7 +1381,7 @@ export const AwardBidModal: React.FC<AwardBidModalProps> = ({
                 type="checkbox"
                 checked={formData.notifyOthers}
                 onChange={(e) => setFormData({ ...formData, notifyOthers: e.target.checked })}
-                className="text-purple-500 focus:ring-purple-500 rounded"
+                className="text-purple-500 rounded"
               />
               <span className="text-sm text-gray-700">Send regret letters to unsuccessful bidders</span>
             </label>
@@ -1393,7 +1391,7 @@ export const AwardBidModal: React.FC<AwardBidModalProps> = ({
                 type="checkbox"
                 checked={formData.approvalRequired}
                 onChange={(e) => setFormData({ ...formData, approvalRequired: e.target.checked })}
-                className="text-purple-500 focus:ring-purple-500 rounded"
+                className="text-purple-500 rounded"
               />
               <span className="text-sm text-gray-700">Requires approval before award</span>
             </label>
@@ -1405,7 +1403,7 @@ export const AwardBidModal: React.FC<AwardBidModalProps> = ({
                   type="text"
                   value={formData.approver}
                   onChange={(e) => setFormData({ ...formData, approver: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter approver name"
                 />
               </div>
@@ -1414,16 +1412,15 @@ export const AwardBidModal: React.FC<AwardBidModalProps> = ({
         </div>
 
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button onClick={onClose} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
           >
-            <Award className="w-4 h-4" />
+            <Award />
             Award {rfq.type}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1463,27 +1460,27 @@ export const ExportRFQModal: React.FC<ExportRFQModalProps> = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
-        <div className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-3 py-2 flex justify-between items-center">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Download className="w-6 h-6" />
-            <h2 className="text-xl font-bold">Export RFQ/RFP Data</h2>
+            <Download className="w-4 h-4" />
+            <h2 className="text-base font-semibold">Export RFQ/RFP Data</h2>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Export Format</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               {['excel', 'pdf', 'csv'].map(format => (
                 <button
                   key={format}
                   onClick={() => setFormData({ ...formData, format })}
-                  className={`px-4 py-3 border-2 rounded-lg font-medium transition-all ${
+                  className={`px-4 py-3 border-2 rounded-lg font-medium ${
                     formData.format === format
                       ? 'border-green-500 bg-green-50 text-green-700'
                       : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'
@@ -1503,7 +1500,7 @@ export const ExportRFQModal: React.FC<ExportRFQModalProps> = ({
                   type="checkbox"
                   checked={formData.includeItems}
                   onChange={(e) => setFormData({ ...formData, includeItems: e.target.checked })}
-                  className="text-green-500 focus:ring-green-500 rounded"
+                  className="text-green-500 rounded"
                 />
                 <span className="text-sm text-gray-700">Item details and specifications</span>
               </label>
@@ -1512,7 +1509,7 @@ export const ExportRFQModal: React.FC<ExportRFQModalProps> = ({
                   type="checkbox"
                   checked={formData.includeBids}
                   onChange={(e) => setFormData({ ...formData, includeBids: e.target.checked })}
-                  className="text-green-500 focus:ring-green-500 rounded"
+                  className="text-green-500 rounded"
                 />
                 <span className="text-sm text-gray-700">Bid responses and pricing</span>
               </label>
@@ -1521,7 +1518,7 @@ export const ExportRFQModal: React.FC<ExportRFQModalProps> = ({
                   type="checkbox"
                   checked={formData.includeEvaluation}
                   onChange={(e) => setFormData({ ...formData, includeEvaluation: e.target.checked })}
-                  className="text-green-500 focus:ring-green-500 rounded"
+                  className="text-green-500 rounded"
                 />
                 <span className="text-sm text-gray-700">Evaluation scores and comments</span>
               </label>
@@ -1530,7 +1527,7 @@ export const ExportRFQModal: React.FC<ExportRFQModalProps> = ({
                   type="checkbox"
                   checked={formData.includeDocuments}
                   onChange={(e) => setFormData({ ...formData, includeDocuments: e.target.checked })}
-                  className="text-green-500 focus:ring-green-500 rounded"
+                  className="text-green-500 rounded"
                 />
                 <span className="text-sm text-gray-700">Attached documents (PDF only)</span>
               </label>
@@ -1543,7 +1540,7 @@ export const ExportRFQModal: React.FC<ExportRFQModalProps> = ({
               <select
                 value={formData.dateRange}
                 onChange={(e) => setFormData({ ...formData, dateRange: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Time</option>
                 <option value="month">This Month</option>
@@ -1558,7 +1555,7 @@ export const ExportRFQModal: React.FC<ExportRFQModalProps> = ({
               <select
                 value={formData.status}
                 onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Statuses</option>
                 <option value="draft">Draft</option>
@@ -1572,16 +1569,15 @@ export const ExportRFQModal: React.FC<ExportRFQModalProps> = ({
         </div>
 
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button onClick={onClose} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             Export Data
-          </button>
+          </Button>
         </div>
       </div>
     </div>

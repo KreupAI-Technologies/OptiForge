@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect, useCallback, FormEvent } from 'react';
 import { estimationAnalyticsService } from '@/services/estimation-analytics.service';
@@ -641,17 +642,17 @@ export default function EstimationAdvancedFeaturesPage() {
   const activeFeature = features.find((f) => f.id === activeTab);
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {analyticsError && (
-        <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700">
+        <div className="mb-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700">
           {analyticsError}
         </div>
       )}
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="flex items-center space-x-3 mb-2">
-          <Sparkles className="h-8 w-8 text-blue-600" />
-          <h1 className="text-3xl font-bold text-gray-900">Estimation Advanced Features</h1>
+          <Sparkles className="h-5 w-5 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900">Estimation Advanced Features</h1>
         </div>
         <p className="text-gray-600">
           Enterprise-grade estimation capabilities including cost breakdown, version comparison, risk analysis, approvals, BOM import, and simulations
@@ -659,7 +660,7 @@ export default function EstimationAdvancedFeaturesPage() {
       </div>
 
       {/* Feature Navigation */}
-      <div className="bg-white rounded-lg border border-gray-200 mb-3 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 mb-2 overflow-hidden">
         <div className="grid grid-cols-7 divide-x divide-gray-200">
           {features.map((feature) => {
             const Icon = feature.icon;
@@ -669,7 +670,7 @@ export default function EstimationAdvancedFeaturesPage() {
               <button
                 key={feature.id}
                 onClick={() => setActiveTab(feature.id)}
-                className={`p-4 transition-all ${isActive ? `${feature.bg} border-b-4 border-current ${feature.color}` : 'hover:bg-gray-50 text-gray-600'
+                className={`p-4 ${isActive ? `${feature.bg} border-b-4 border-current ${feature.color}` : 'hover:bg-gray-50 text-gray-600'
                   }`}
               >
                 <div className="flex flex-col items-center space-y-2">
@@ -688,13 +689,10 @@ export default function EstimationAdvancedFeaturesPage() {
 
       {/* Feature Description */}
       {activeFeature && (
-        <div className={`mb-3 ${activeFeature.bg} rounded-lg border border-gray-200 p-3`}>
+        <div className={`mb-2 ${activeFeature.bg} rounded-lg border border-gray-200 p-3`}>
           <div className="flex items-start space-x-3">
-            <div className="p-2 bg-white rounded-lg">
-              <activeFeature.icon className={`h-6 w-6 ${activeFeature.color}`} />
-            </div>
             <div>
-              <h2 className={`text-lg font-bold ${activeFeature.color} mb-1`}>{activeFeature.name}</h2>
+              <h2 className={`text-base font-semibold ${activeFeature.color} mb-1`}>{activeFeature.name}</h2>
               <p className="text-sm text-gray-700">{activeFeature.description}</p>
             </div>
           </div>
@@ -705,7 +703,7 @@ export default function EstimationAdvancedFeaturesPage() {
       <div>
         {activeTab === 'cost-breakdown' && (
           costLoading ? (
-            <div className="py-12 text-center text-sm text-gray-500">Loading cost breakdown…</div>
+            <div className="py-6 text-center text-sm text-gray-500">Loading cost breakdown…</div>
           ) : costData ? (
             <CostBreakdown data={costData} editable={true} />
           ) : (
@@ -721,7 +719,7 @@ export default function EstimationAdvancedFeaturesPage() {
           !estimateId ? (
             <EmptyState icon={GitBranch} title="No estimate selected" description="Create a cost estimate to compare its versions." />
           ) : versionsLoading ? (
-            <div className="py-12 text-center text-sm text-gray-500">Loading versions…</div>
+            <div className="py-6 text-center text-sm text-gray-500">Loading versions…</div>
           ) : versions.length ? (
             <VersionComparison
               estimateId={estimateIdentity.estimateId}
@@ -741,7 +739,7 @@ export default function EstimationAdvancedFeaturesPage() {
           !estimateId ? (
             <EmptyState icon={AlertTriangle} title="No estimate selected" description="Create a cost estimate to run a risk analysis." />
           ) : risksLoading ? (
-            <div className="py-12 text-center text-sm text-gray-500">Loading risks…</div>
+            <div className="py-6 text-center text-sm text-gray-500">Loading risks…</div>
           ) : (
             <RiskAnalysis
               estimateId={estimateIdentity.estimateId}
@@ -755,7 +753,7 @@ export default function EstimationAdvancedFeaturesPage() {
 
         {activeTab === 'workflow-approvals' && (
           approvalsLoading ? (
-            <div className="py-12 text-center text-sm text-gray-500">Loading pending approvals…</div>
+            <div className="py-6 text-center text-sm text-gray-500">Loading pending approvals…</div>
           ) : approvalRequests.length ? (
             <WorkflowApprovals
               requests={approvalRequests}
@@ -771,11 +769,11 @@ export default function EstimationAdvancedFeaturesPage() {
 
         {activeTab === 'bom-import' && (
           bomLoading ? (
-            <div className="py-12 text-center text-sm text-gray-500">Loading BOM sessions…</div>
+            <div className="py-6 text-center text-sm text-gray-500">Loading BOM sessions…</div>
           ) : (
             <>
               {bomError && (
-                <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700">{bomError}</div>
+                <div className="mb-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700">{bomError}</div>
               )}
               <BOMImport sessions={bomSessions} onUploadFile={handleUploadBom} />
             </>
@@ -794,11 +792,11 @@ export default function EstimationAdvancedFeaturesPage() {
           !estimateId ? (
             <EmptyState icon={Lightbulb} title="No estimate selected" description="Create a cost estimate to model what-if scenarios." />
           ) : whatIfLoading ? (
-            <div className="py-12 text-center text-sm text-gray-500">Loading scenarios…</div>
+            <div className="py-6 text-center text-sm text-gray-500">Loading scenarios…</div>
           ) : (
             <>
               {whatIfError && (
-                <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700">{whatIfError}</div>
+                <div className="mb-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700">{whatIfError}</div>
               )}
               <WhatIfSimulation
                 key={whatIfVariables.length}
@@ -814,13 +812,13 @@ export default function EstimationAdvancedFeaturesPage() {
 
       {/* Add Risk Modal */}
       {isAddRiskOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-lg bg-white shadow-xl">
-            <div className="border-b px-5 py-3">
-              <h3 className="text-lg font-semibold text-gray-900">Add Risk</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-md rounded-lg bg-white">
+            <div className="border-b px-3 py-2">
+              <h3 className="text-sm font-semibold text-gray-900">Add Risk</h3>
             </div>
             <form onSubmit={handleSubmitRisk}>
-              <div className="space-y-3 px-5 py-4">
+              <div className="space-y-3 px-3 py-3">
                 {addRiskError && (
                   <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                     {addRiskError}
@@ -834,26 +832,25 @@ export default function EstimationAdvancedFeaturesPage() {
                     onChange={(e) => setRiskDescription(e.target.value)}
                     rows={4}
                     placeholder="Describe the risk…"
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
-              <div className="flex justify-end gap-2 border-t px-5 py-3">
-                <button
+              <div className="flex justify-end gap-2 border-t px-3 py-2">
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={closeAddRiskModal}
                   disabled={riskSaving}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   disabled={riskSaving || !riskDescription.trim()}
-                  className="rounded-lg bg-orange-600 px-4 py-2 text-sm text-white hover:bg-orange-700 disabled:opacity-50"
                 >
                   {riskSaving ? 'Adding…' : 'Add Risk'}
-                </button>
+                </Button>
               </div>
             </form>
           </div>

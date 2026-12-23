@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, Filter, Edit, Trash2, Eye, Folder, FolderTree, Package, DollarSign, TrendingUp, Download, Upload, Grid, List, ChevronRight, ChevronDown } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
@@ -274,27 +276,28 @@ export default function CategoryMaster() {
     return (
       <div key={category.id}>
         <div
-          className="flex items-center py-2 px-4 hover:bg-gray-50 border-b border-gray-100"
+          className="flex items-center py-2 px-3 hover:bg-gray-50 border-b border-gray-100"
           style={{ paddingLeft: `${paddingLeft + 16}px` }}
         >
           <div className="flex items-center flex-1 min-w-0">
             {hasChildren ? (
-              <button
+              <Button
+                variant="ghost"
                 onClick={() => toggleExpanded(category.id)}
-                className="mr-2 p-1 hover:bg-gray-200 rounded"
+                className="mr-2"
               >
                 {isExpanded ? (
                   <ChevronDown className="w-4 h-4 text-gray-500" />
                 ) : (
                   <ChevronRight className="w-4 h-4 text-gray-500" />
                 )}
-              </button>
+              </Button>
             ) : (
               <div className="w-6 mr-2" />
             )}
 
             <Folder
-              className="w-5 h-5 mr-3 text-gray-400"
+              className="w-4 h-4 mr-3 text-gray-400"
               style={{ color: category.displaySettings.color }}
             />
 
@@ -354,50 +357,48 @@ export default function CategoryMaster() {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-3">
       <div className="mb-3">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <FolderTree className="w-8 h-8 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
               Category Master
             </h1>
             <p className="text-gray-600">Manage product and item categories in hierarchical structure</p>
           </div>
           <div className="flex gap-2">
-            <button onClick={handleBulkImport} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Upload className="w-4 h-4" />
+            <Button variant="outline" onClick={handleBulkImport}>
+              <Upload />
               Import
-            </button>
-            <button onClick={() => exportReport('Item Categories', filteredCategories)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Download className="w-4 h-4" />
+            </Button>
+            <Button variant="outline" onClick={() => exportReport('Item Categories', filteredCategories)}>
+              <Download />
               Export
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => handleAddCategory()}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               Add Category
-            </button>
+            </Button>
           </div>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-2 mb-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search categories..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Types</option>
             {categoryTypes.map(type => (
@@ -407,7 +408,7 @@ export default function CategoryMaster() {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
@@ -416,7 +417,7 @@ export default function CategoryMaster() {
           <select
             value={filterLevel}
             onChange={(e) => setFilterLevel(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Levels</option>
             <option value="1">Level 1</option>
@@ -441,7 +442,7 @@ export default function CategoryMaster() {
       </div>
 
       {viewMode === 'tree' ? (
-        <div className="bg-white rounded-lg shadow overflow-hidden">
+        <div className="bg-white rounded-lg overflow-hidden">
           <div className="border-b border-gray-200 px-3 py-2 bg-gray-50">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-medium text-gray-900">Category Hierarchy</h3>
@@ -466,35 +467,35 @@ export default function CategoryMaster() {
           </div>
         </div>
       ) : (
-        <div className="bg-white rounded-lg shadow overflow-hidden">
+        <div className="bg-white rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+            <DataGrid search={false}>
+              <thead>
                 <tr>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type & Level</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Business Rules</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statistics</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                  <th>Category</th>
+                  <th>Type & Level</th>
+                  <th>Business Rules</th>
+                  <th>Statistics</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody>
                 {filteredCategories.map((category) => (
-                  <tr key={category.id} className="hover:bg-gray-50">
-                    <td className="px-3 py-2 whitespace-nowrap">
+                  <tr key={category.id}>
+                    <td>
                       <div>
-                        <div className="text-sm font-medium text-gray-900">{category.categoryName}</div>
-                        <div className="text-sm text-gray-500">{category.categoryCode}</div>
-                        <div className="text-sm text-gray-500 truncate max-w-xs">{category.description}</div>
+                        <div className="font-medium text-gray-900">{category.categoryName}</div>
+                        <div className="text-gray-500">{category.categoryCode}</div>
+                        <div className="text-gray-500 truncate max-w-xs">{category.description}</div>
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
+                    <td>
                       <div className="space-y-1">
                         <span className={getTypeBadge(category.categoryType)}>
                           {category.categoryType}
                         </span>
-                        <div className="text-sm text-gray-500">Level {category.level}</div>
+                        <div className="text-gray-500">Level {category.level}</div>
                         {category.parentId && (
                           <div className="text-xs text-gray-400">
                             Parent: {categories.find(c => c.id === category.parentId)?.categoryName}
@@ -502,28 +503,28 @@ export default function CategoryMaster() {
                         )}
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">
+                    <td>
+                      <div className="text-gray-900">
                         Min Margin: {category.businessRules.minMargin}%
                       </div>
-                      <div className="text-sm text-gray-500">
+                      <div className="text-gray-500">
                         Max Discount: {category.businessRules.maxDiscount}%
                       </div>
-                      <div className="text-sm text-gray-500">
+                      <div className="text-gray-500">
                         Tax: {category.businessRules.taxCategory}
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{category.statistics.itemCount} items</div>
-                      <div className="text-sm text-gray-500">${(category.statistics.totalValue ?? 0).toLocaleString()}</div>
-                      <div className="text-sm text-gray-500">Avg: ${category.statistics.averagePrice}</div>
+                    <td>
+                      <div className="text-gray-900">{category.statistics.itemCount} items</div>
+                      <div className="text-gray-500">${(category.statistics.totalValue ?? 0).toLocaleString()}</div>
+                      <div className="text-gray-500">Avg: ${category.statistics.averagePrice}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
+                    <td>
                       <span className={getStatusBadge(category.status)}>
                         {category.status}
                       </span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm font-medium">
+                    <td className="font-medium">
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleAddCategory(category.id)}
@@ -532,30 +533,32 @@ export default function CategoryMaster() {
                         >
                           <Plus className="w-4 h-4" />
                         </button>
-                        <button
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => handleEditCategory(category)}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                         >
-                          <Edit className="w-4 h-4 text-gray-600" />
+                          <Edit />
                           <span className="text-gray-700">Edit</span>
-                        </button>
-                        <button onClick={() => setViewingRecord(category as unknown as Record<string, unknown>)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                          <Eye className="w-4 h-4 text-gray-600" />
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => setViewingRecord(category as unknown as Record<string, unknown>)}>
+                          <Eye />
                           <span className="text-gray-700">View</span>
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => handleDeleteCategory(category.id)}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm"
                         >
-                          <Trash2 className="w-4 h-4 text-red-600" />
+                          <Trash2 />
                           <span className="text-red-600">Delete</span>
-                        </button>
+                        </Button>
                       </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
       )}
@@ -633,10 +636,10 @@ function CategoryModal({ category, categories, onSave, onClose, activeTab, setAc
   );
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden">
         <div className="px-3 py-2 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">
             {category?.id ? 'Edit Category' : 'Add New Category'}
           </h2>
         </div>
@@ -673,7 +676,7 @@ function CategoryModal({ category, categories, onSave, onClose, activeTab, setAc
                     type="text"
                     value={formData.categoryCode}
                     onChange={(e) => setFormData({...formData, categoryCode: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -683,7 +686,7 @@ function CategoryModal({ category, categories, onSave, onClose, activeTab, setAc
                     type="text"
                     value={formData.categoryName}
                     onChange={(e) => setFormData({...formData, categoryName: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -692,7 +695,7 @@ function CategoryModal({ category, categories, onSave, onClose, activeTab, setAc
                   <select
                     value={formData.parentId}
                     onChange={(e) => setFormData({...formData, parentId: e.target.value, level: e.target.value ? 2 : 1})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">None (Root Level)</option>
                     {availableParents.map(parent => (
@@ -707,7 +710,7 @@ function CategoryModal({ category, categories, onSave, onClose, activeTab, setAc
                   <select
                     value={formData.categoryType}
                     onChange={(e) => setFormData({...formData, categoryType: e.target.value as any})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {categoryTypes.map(type => (
                       <option key={type} value={type}>{type}</option>
@@ -719,7 +722,7 @@ function CategoryModal({ category, categories, onSave, onClose, activeTab, setAc
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData({...formData, status: e.target.value as any})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
@@ -731,7 +734,7 @@ function CategoryModal({ category, categories, onSave, onClose, activeTab, setAc
                     value={formData.description}
                     onChange={(e) => setFormData({...formData, description: e.target.value})}
                     rows={3}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div className="md:col-span-2">
@@ -779,7 +782,7 @@ function CategoryModal({ category, categories, onSave, onClose, activeTab, setAc
                     max="100"
                     value={formData.businessRules.minMargin}
                     onChange={(e) => setFormData({...formData, businessRules: {...formData.businessRules, minMargin: Number(e.target.value)}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -790,7 +793,7 @@ function CategoryModal({ category, categories, onSave, onClose, activeTab, setAc
                     max="100"
                     value={formData.businessRules.maxDiscount}
                     onChange={(e) => setFormData({...formData, businessRules: {...formData.businessRules, maxDiscount: Number(e.target.value)}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -798,7 +801,7 @@ function CategoryModal({ category, categories, onSave, onClose, activeTab, setAc
                   <select
                     value={formData.businessRules.taxCategory}
                     onChange={(e) => setFormData({...formData, businessRules: {...formData.businessRules, taxCategory: e.target.value}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {taxCategories.map(category => (
                       <option key={category} value={category}>{category}</option>
@@ -811,7 +814,7 @@ function CategoryModal({ category, categories, onSave, onClose, activeTab, setAc
                     type="text"
                     value={formData.businessRules.accountingCode}
                     onChange={(e) => setFormData({...formData, businessRules: {...formData.businessRules, accountingCode: e.target.value}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -825,7 +828,7 @@ function CategoryModal({ category, categories, onSave, onClose, activeTab, setAc
                     type="color"
                     value={formData.displaySettings.color}
                     onChange={(e) => setFormData({...formData, displaySettings: {...formData.displaySettings, color: e.target.value}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg"
                   />
                 </div>
                 <div>
@@ -835,7 +838,7 @@ function CategoryModal({ category, categories, onSave, onClose, activeTab, setAc
                     min="1"
                     value={formData.displaySettings.sortOrder}
                     onChange={(e) => setFormData({...formData, displaySettings: {...formData.displaySettings, sortOrder: Number(e.target.value)}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div className="md:col-span-2">
@@ -855,18 +858,17 @@ function CategoryModal({ category, categories, onSave, onClose, activeTab, setAc
         </form>
 
         <div className="px-3 py-2 border-t border-gray-200 flex justify-end gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             {category?.id ? 'Update Category' : 'Create Category'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

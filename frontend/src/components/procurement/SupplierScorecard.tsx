@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useMemo, useState } from 'react'
 import {
   Award,
@@ -48,10 +50,10 @@ const TABS = ['overview', 'rankings', 'criteria', 'benchmarks', 'trends', 'actio
 type Tab = (typeof TABS)[number]
 
 const TIER_STYLE: Record<ScorecardTier, string> = {
-  platinum: 'bg-gradient-to-r from-gray-400 to-gray-600',
-  gold: 'bg-gradient-to-r from-yellow-400 to-yellow-600',
-  silver: 'bg-gradient-to-r from-gray-300 to-gray-500',
-  bronze: 'bg-gradient-to-r from-orange-400 to-orange-600',
+  platinum: 'bg-gray-600',
+  gold: 'bg-amber-600',
+  silver: 'bg-gray-600',
+  bronze: 'bg-orange-600',
 }
 const TIER_RANGE: Record<ScorecardTier, string> = {
   platinum: '90 and above',
@@ -142,47 +144,45 @@ export default function SupplierScorecard() {
   const s = data?.summary
 
   return (
-    <div className="p-6 space-y-3 bg-gray-50 min-h-screen">
+    <div className="p-3 space-y-2 bg-gray-50 min-h-screen">
       {(error || actionError) && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{actionError ?? error}</div>
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError ?? error}</div>
       )}
       {message && (
-        <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{message}</div>
+        <div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{message}</div>
       )}
 
-      <div className="bg-white rounded-xl shadow-sm p-3 border border-gray-200">
-        <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
+      <div className="bg-white rounded-lg p-3 border border-gray-200">
+        <div className="flex items-center justify-between mb-2 gap-2 flex-wrap">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-              <Award className="w-8 h-8 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
               Supplier Performance Scorecard
             </h1>
             <p className="text-gray-600 mt-2">Built from vendor evaluations: latest approved evaluation per vendor</p>
           </div>
           <div className="flex items-center gap-2">
-            <button
+            <Button
               onClick={() => setDialogVendor(null)}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               New Evaluation
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={exportCards}
               disabled={!filtered.length}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition flex items-center gap-2 disabled:opacity-50"
             >
-              <Download className="w-4 h-4" />
+              <Download />
               Export
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={retry}
               disabled={loading}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition flex items-center gap-2 disabled:opacity-50"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
               Refresh
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -202,21 +202,21 @@ export default function SupplierScorecard() {
           ].map((k) => (
             <div key={k.label} className={`border p-3 rounded-lg ${k.tone}`}>
               <div className="text-sm font-medium">{k.label}</div>
-              <div className="text-2xl font-bold text-gray-900">{k.value}</div>
+              <div className="text-xl font-semibold text-gray-900">{k.value}</div>
               <div className="text-xs text-gray-600">{k.sub}</div>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="flex gap-1 p-1 bg-gray-100 rounded-t-xl">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="flex gap-1 p-1 bg-gray-100 rounded-t-lg">
           {TABS.map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
               className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
-                tab === t ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'
+                tab === t ? 'bg-white text-blue-600' : 'text-gray-600 hover:text-gray-900'
               }`}
             >
               {t.charAt(0).toUpperCase() + t.slice(1)}
@@ -224,35 +224,35 @@ export default function SupplierScorecard() {
           ))}
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           {loading && !data && <p className="text-sm text-gray-500">Loading scorecards…</p>}
           {data && suppliers.length === 0 && (
-            <div className="text-center py-12 text-gray-600">
+            <div className="text-center py-6 text-gray-600">
               <p className="font-medium">No vendor has been evaluated yet.</p>
               <p className="text-sm mt-1">Record an evaluation to start the scorecard; quality and delivery are prefilled from goods receipts.</p>
             </div>
           )}
 
           {data && suppliers.length > 0 && tab === 'overview' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                 {(data.tiers ?? []).map((t) => (
                   <div key={t.tier} className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg">
-                    <div className={`w-10 h-10 rounded-full flex items-center justify-center ${TIER_STYLE[t.tier]}`}>
+                    <div className="flex-shrink-0 text-gray-400">
                       <TierIcon tier={t.tier} />
                     </div>
                     <div>
                       <div className="font-semibold capitalize text-gray-900">{t.tier}</div>
                       <div className="text-xs text-gray-500">Score {TIER_RANGE[t.tier]}</div>
                     </div>
-                    <div className="ml-auto text-2xl font-bold text-gray-900">{t.count}</div>
+                    <div className="ml-auto text-xl font-semibold text-gray-900">{t.count}</div>
                   </div>
                 ))}
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Top Suppliers</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Top Suppliers</h3>
                   <div className="space-y-2">
                     {suppliers.slice(0, 5).map((c) => (
                       <button
@@ -261,9 +261,9 @@ export default function SupplierScorecard() {
                           setSelected(c)
                           setTab('criteria')
                         }}
-                        className="w-full text-left flex items-center gap-3 bg-white border border-gray-200 rounded-lg p-3 hover:shadow-sm"
+                        className="w-full text-left flex items-center gap-3 bg-white border border-gray-200 rounded-lg p-3"
                       >
-                        <span className="w-7 text-center font-bold text-gray-500">#{c.rank}</span>
+                        <span className="w-7 text-center font-semibold text-gray-500">#{c.rank}</span>
                         <div className={`w-8 h-8 rounded-full flex items-center justify-center ${TIER_STYLE[c.tier]}`}>
                           <TierIcon tier={c.tier} />
                         </div>
@@ -275,14 +275,14 @@ export default function SupplierScorecard() {
                           </div>
                         </div>
                         <TrendIcon trend={c.trend} />
-                        <span className={`text-xl font-bold ${scoreColor(c.overallScore)}`}>{c.overallScore}</span>
+                        <span className={`text-xl font-semibold ${scoreColor(c.overallScore)}`}>{c.overallScore}</span>
                       </button>
                     ))}
                   </div>
                 </div>
 
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Average Score per Criterion</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Average Score per Criterion</h3>
                   <ResponsiveContainer width="100%" height={280}>
                     <BarChart data={(data.criteria ?? []).map((c) => ({ ...c, average: c.average ?? 0 }))}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
@@ -306,14 +306,14 @@ export default function SupplierScorecard() {
                           {p.overallScore} {p.grade ? `(${p.grade})` : ''}
                           <span className="text-gray-500"> · by {p.evaluatorName ?? 'unknown'} on {p.evaluationDate ?? '—'}</span>
                         </div>
-                        <button
+                        <Button
+                          size="sm"
                           onClick={() => approve(p.id)}
                           disabled={approving === p.id}
-                          className="px-3 py-1.5 bg-green-600 text-white rounded-lg text-sm flex items-center gap-1 disabled:opacity-50"
                         >
-                          <CheckCircle className="w-4 h-4" />
+                          <CheckCircle />
                           {approving === p.id ? 'Approving…' : 'Approve'}
-                        </button>
+                        </Button>
                       </div>
                     ))}
                   </div>
@@ -326,14 +326,14 @@ export default function SupplierScorecard() {
           {data && suppliers.length > 0 && tab === 'rankings' && (
             <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <Search className="w-5 h-5 text-gray-400" />
+                <Search className="w-4 h-4 text-gray-400" />
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search vendors…"
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                 />
-                <select value={category} onChange={(e) => setCategory(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg">
+                <select value={category} onChange={(e) => setCategory(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                   <option value="all">All categories</option>
                   {categories.map((c) => (
                     <option key={c}>{c}</option>
@@ -341,55 +341,56 @@ export default function SupplierScorecard() {
                 </select>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead className="bg-gray-50 border-y border-gray-200">
+                <DataGrid search={false} emptyText={null}>
+                  <thead>
                     <tr>
                       {['Rank', 'Vendor', 'Overall', 'Quality', 'Delivery', 'Price', 'Responsiveness', 'Compliance', 'Grade', 'Trend', 'Last Evaluation', ''].map((h) => (
-                        <th key={h} className="px-3 py-2 text-left font-semibold text-gray-900">
+                        <th key={h}>
                           {h}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody>
                     {filtered.map((c) => (
-                      <tr key={`${c.vendorId ?? c.vendorName}`} className="hover:bg-gray-50">
-                        <td className="px-3 py-2 font-bold text-gray-500">#{c.rank}</td>
-                        <td className="px-3 py-2">
+                      <tr key={`${c.vendorId ?? c.vendorName}`}>
+                        <td className="font-semibold text-gray-500">#{c.rank}</td>
+                        <td>
                           <div className="font-medium text-gray-900">{c.vendorName}</div>
                           <div className="text-xs text-gray-500">
                             {c.category}
                             {c.source === 'scorecard' ? ' · manual scorecard' : c.provisional ? ' · draft evaluation' : ''}
                           </div>
                         </td>
-                        <td className={`px-3 py-2 font-bold ${scoreColor(c.overallScore)}`}>{c.overallScore}</td>
-                        <td className="px-3 py-2">{c.qualityScore}</td>
-                        <td className="px-3 py-2">{c.deliveryScore}</td>
-                        <td className="px-3 py-2">{c.priceScore}</td>
-                        <td className="px-3 py-2">{c.responsivenessScore}</td>
-                        <td className="px-3 py-2">{c.source === 'scorecard' ? '—' : c.complianceScore}</td>
-                        <td className="px-3 py-2">{c.grade ?? '—'}</td>
-                        <td className="px-3 py-2">
+                        <td className={`px-3 py-2 font-semibold ${scoreColor(c.overallScore)}`}>{c.overallScore}</td>
+                        <td>{c.qualityScore}</td>
+                        <td>{c.deliveryScore}</td>
+                        <td>{c.priceScore}</td>
+                        <td>{c.responsivenessScore}</td>
+                        <td>{c.source === 'scorecard' ? '—' : c.complianceScore}</td>
+                        <td>{c.grade ?? '—'}</td>
+                        <td>
                           <span className="flex items-center gap-1">
                             <TrendIcon trend={c.trend} />
                             {c.previousScore !== null && <span className="text-xs text-gray-500">from {c.previousScore}</span>}
                           </span>
                         </td>
-                        <td className="px-3 py-2">{c.lastEvaluation ?? '—'}</td>
-                        <td className="px-3 py-2">
+                        <td>{c.lastEvaluation ?? '—'}</td>
+                        <td>
                           {c.vendorId && (
-                            <button
+                            <Button
+                              variant="outline"
+                              size="sm"
                               onClick={() => setDialogVendor(c.vendorId)}
-                              className="px-2 py-1 border border-gray-300 rounded-lg hover:bg-gray-50 text-xs"
                             >
                               Evaluate
-                            </button>
+                            </Button>
                           )}
                         </td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             </div>
           )}
@@ -400,7 +401,7 @@ export default function SupplierScorecard() {
                 {(data.criteria ?? []).map((c) => (
                   <div key={c.key} className="bg-white p-3 rounded-lg border border-gray-200">
                     <div className="text-sm text-gray-600">{c.label}</div>
-                    <div className="text-2xl font-bold text-gray-900">{c.weight}%</div>
+                    <div className="text-xl font-semibold text-gray-900">{c.weight}%</div>
                     <div className="mt-2 bg-gray-200 rounded-full h-2">
                       <div className="bg-blue-500 h-2 rounded-full" style={{ width: `${c.weight}%` }} />
                     </div>
@@ -416,13 +417,13 @@ export default function SupplierScorecard() {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                   <div className="bg-gray-50 p-3 rounded-lg">
                     <div className="flex items-center justify-between mb-2">
-                      <h3 className="text-lg font-semibold text-gray-900">Criteria Profile</h3>
+                      <h3 className="text-sm font-semibold text-gray-900">Criteria Profile</h3>
                       <select
                         value={`${focus.vendorId ?? focus.vendorName}`}
                         onChange={(e) =>
                           setSelected(suppliers.find((c) => `${c.vendorId ?? c.vendorName}` === e.target.value) ?? null)
                         }
-                        className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm"
+                        className="h-8 rounded border border-gray-300 px-2 text-sm"
                       >
                         {suppliers.map((c) => (
                           <option key={`${c.vendorId ?? c.vendorName}`} value={`${c.vendorId ?? c.vendorName}`}>
@@ -450,7 +451,7 @@ export default function SupplierScorecard() {
                     </ResponsiveContainer>
                   </div>
                   <div className="bg-white border border-gray-200 rounded-lg p-3 space-y-2 text-sm">
-                    <h3 className="text-lg font-semibold text-gray-900">{focus.vendorName}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900">{focus.vendorName}</h3>
                     <div>Rank #{focus.rank} · {focus.tier} tier · grade {focus.grade ?? '—'}</div>
                     <div>Evaluations on file: {focus.evaluations}</div>
                     <div>Latest: {focus.evaluationNumber ?? '—'} on {focus.lastEvaluation ?? '—'}{focus.provisional ? ' (not yet approved)' : ''}</div>
@@ -464,8 +465,8 @@ export default function SupplierScorecard() {
           )}
 
           {data && suppliers.length > 0 && tab === 'benchmarks' && (
-            <div className="space-y-3">
-              <h3 className="text-lg font-semibold text-gray-900">Category Benchmarks</h3>
+            <div className="space-y-2">
+              <h3 className="text-sm font-semibold text-gray-900">Category Benchmarks</h3>
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={data.categories}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
@@ -477,34 +478,34 @@ export default function SupplierScorecard() {
                   <Bar dataKey="topScore" name="Best in category" fill="#10B981" />
                 </BarChart>
               </ResponsiveContainer>
-              <table className="w-full text-sm">
-                <thead className="bg-gray-50">
+              <DataGrid search={false} emptyText={null}>
+                <thead>
                   <tr>
                     {['Category', 'Suppliers', 'Average', 'Best', 'Best supplier'].map((h) => (
-                      <th key={h} className="px-3 py-2 text-left font-semibold text-gray-900">
+                      <th key={h}>
                         {h}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {(data.categories ?? []).map((c) => (
                     <tr key={c.category}>
-                      <td className="px-3 py-2 font-medium">{c.category}</td>
-                      <td className="px-3 py-2">{c.suppliers}</td>
-                      <td className="px-3 py-2">{c.averageScore}</td>
-                      <td className="px-3 py-2">{c.topScore}</td>
-                      <td className="px-3 py-2">{c.topSupplier}</td>
+                      <td className="font-medium">{c.category}</td>
+                      <td>{c.suppliers}</td>
+                      <td>{c.averageScore}</td>
+                      <td>{c.topScore}</td>
+                      <td>{c.topSupplier}</td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           )}
 
           {data && suppliers.length > 0 && tab === 'trends' && (
             <div className="space-y-2">
-              <h3 className="text-lg font-semibold text-gray-900">Average Evaluation Scores by Quarter</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Average Evaluation Scores by Quarter</h3>
               {(data.history ?? []).every((h) => h.evaluations === 0) ? (
                 <p className="text-sm text-gray-500">No evaluations dated in the last five quarters.</p>
               ) : (
@@ -530,42 +531,42 @@ export default function SupplierScorecard() {
           )}
 
           {data && suppliers.length > 0 && tab === 'actions' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">
                   Open Action Items ({data.summary.openActions}, {data.summary.overdueActions} overdue)
                 </h3>
                 {(data.actions ?? []).length === 0 ? (
                   <p className="text-sm text-gray-500">No open action items on the latest evaluations.</p>
                 ) : (
-                  <table className="w-full text-sm">
-                    <thead className="bg-gray-50">
+                  <DataGrid search={false} emptyText={null}>
+                    <thead>
                       <tr>
                         {['Vendor', 'Action', 'Owner', 'Due', 'Status', 'From'].map((h) => (
-                          <th key={h} className="px-3 py-2 text-left font-semibold text-gray-900">
+                          <th key={h}>
                             {h}
                           </th>
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200">
+                    <tbody>
                       {(data.actions ?? []).map((a, i) => (
                         <tr key={i} className={a.overdue ? 'bg-red-50' : ''}>
-                          <td className="px-3 py-2 font-medium">{a.vendorName}</td>
-                          <td className="px-3 py-2">{a.action}</td>
-                          <td className="px-3 py-2">{a.assignedTo ?? '—'}</td>
-                          <td className="px-3 py-2">
+                          <td className="font-medium">{a.vendorName}</td>
+                          <td>{a.action}</td>
+                          <td>{a.assignedTo ?? '—'}</td>
+                          <td>
                             {a.dueDate ?? '—'} {a.overdue && <span className="text-red-600 text-xs">overdue</span>}
                           </td>
-                          <td className="px-3 py-2">{a.status}</td>
-                          <td className="px-3 py-2">{a.evaluationNumber ?? '—'}</td>
+                          <td>{a.status}</td>
+                          <td>{a.evaluationNumber ?? '—'}</td>
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </DataGrid>
                 )}
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <div className="border border-red-200 rounded-lg p-3">
                   <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 text-red-600" />

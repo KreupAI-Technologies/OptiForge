@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { use, useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -79,33 +81,32 @@ export default function WorkflowAutomationViewPage({ params: paramsPromise }: { 
   const eventLabel = (type?: string) => catalogue?.events.find((e) => e.type === type)?.label ?? type ?? '—';
 
   return (
-    <div className="w-full px-3 py-2 space-y-4">
+    <div className="p-3 space-y-2">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-3">
-          <button onClick={() => router.push('/workflow/automation')} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back">
-            <ArrowLeft className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={() => router.push('/workflow/automation')} aria-label="Back">
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{rule?.name ?? 'Automation'}</h1>
+            <h1 className="text-xl font-semibold text-gray-900">{rule?.name ?? 'Automation'}</h1>
             {rule?.description && <p className="text-sm text-gray-600">{rule.description}</p>}
           </div>
         </div>
         {rule && (
           <div className="flex gap-2">
-            <button
+            <Button
+              variant="outline"
               onClick={() => void runNow()}
               disabled={running}
               title="Send this rule's notifications now, without an event"
-              className="inline-flex items-center gap-1 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
             >
-              <Play className="w-4 h-4" /> Run now
-            </button>
-            <button
+              <Play /> Run now
+            </Button>
+            <Button
               onClick={() => router.push(`/workflow/automation/edit/${id}`)}
-              className="inline-flex items-center gap-1 px-3 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700"
             >
-              <Edit className="w-4 h-4" /> Edit
-            </button>
+              <Edit /> Edit
+            </Button>
           </div>
         )}
       </div>
@@ -116,27 +117,27 @@ export default function WorkflowAutomationViewPage({ params: paramsPromise }: { 
 
       {rule && (
         <>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
             <div className="bg-white border border-gray-200 rounded-lg p-3">
               <div className="text-xs text-gray-500">Status</div>
-              <div className="text-lg font-semibold text-gray-900 capitalize">{rule.status}</div>
+              <div className="text-base font-semibold text-gray-900 capitalize">{rule.status}</div>
             </div>
             <div className="bg-white border border-gray-200 rounded-lg p-3">
               <div className="text-xs text-gray-500">Runs</div>
-              <div className="text-lg font-semibold text-gray-900">{rule.executionCount ?? 0}</div>
+              <div className="text-base font-semibold text-gray-900">{rule.executionCount ?? 0}</div>
             </div>
             <div className="bg-white border border-gray-200 rounded-lg p-3">
               <div className="text-xs text-gray-500">Sent successfully</div>
-              <div className="text-lg font-semibold text-gray-900">{Number(rule.successRate ?? 0)}%</div>
+              <div className="text-base font-semibold text-gray-900">{Number(rule.successRate ?? 0)}%</div>
             </div>
             <div className="bg-white border border-gray-200 rounded-lg p-3">
               <div className="text-xs text-gray-500">Last run</div>
-              <div className="text-lg font-semibold text-gray-900">{rule.lastRun ? dateTimeText(rule.lastRun) : 'Never'}</div>
+              <div className="text-base font-semibold text-gray-900">{rule.lastRun ? dateTimeText(rule.lastRun) : 'Never'}</div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="bg-white border border-gray-200 rounded-lg p-4 space-y-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div className="bg-white border border-gray-200 rounded-lg p-3 space-y-2">
               <h2 className="font-semibold text-gray-900">When</h2>
               <p className="text-sm text-gray-800">
                 {rule.trigger === 'event' ? eventLabel(rule.triggerDetails) : 'Only when someone presses Run'}
@@ -151,7 +152,7 @@ export default function WorkflowAutomationViewPage({ params: paramsPromise }: { 
                 </ul>
               )}
             </div>
-            <div className="bg-white border border-gray-200 rounded-lg p-4 space-y-2">
+            <div className="bg-white border border-gray-200 rounded-lg p-3 space-y-2">
               <h2 className="font-semibold text-gray-900">Then</h2>
               {(rule.actions ?? []).length === 0 && <p className="text-sm text-gray-500">No actions: edit the rule to add one.</p>}
               {(rule.actions ?? []).map((a, i) => (
@@ -169,38 +170,38 @@ export default function WorkflowAutomationViewPage({ params: paramsPromise }: { 
           </div>
 
           <div className="bg-white border border-gray-200 rounded-lg">
-            <h2 className="font-semibold text-gray-900 p-4 border-b border-gray-200">Run history</h2>
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-gray-600">
+            <h2 className="font-semibold text-gray-900 p-3 border-b border-gray-200">Run history</h2>
+            <DataGrid>
+              <thead className="text-gray-600">
                 <tr>
-                  <th className="text-left px-4 py-2 font-medium">When</th>
-                  <th className="text-left px-4 py-2 font-medium">Started by</th>
-                  <th className="text-left px-4 py-2 font-medium">Result</th>
-                  <th className="text-left px-4 py-2 font-medium">Sent</th>
-                  <th className="text-left px-4 py-2 font-medium">Detail</th>
+                  <th>When</th>
+                  <th>Started by</th>
+                  <th>Result</th>
+                  <th>Sent</th>
+                  <th>Detail</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody>
                 {runs.map((r) => (
                   <tr key={r.id}>
-                    <td className="px-4 py-2">{dateTimeText(r.createdAt)}</td>
-                    <td className="px-4 py-2">{r.trigger === 'manual' ? 'Run now' : eventLabel(r.eventType ?? undefined)}</td>
-                    <td className="px-4 py-2">
+                    <td>{dateTimeText(r.createdAt)}</td>
+                    <td>{r.trigger === 'manual' ? 'Run now' : eventLabel(r.eventType ?? undefined)}</td>
+                    <td>
                       <RunBadge status={r.status} />
                     </td>
-                    <td className="px-4 py-2">{r.delivered}</td>
-                    <td className="px-4 py-2 text-gray-600">{r.detail ?? ''}</td>
+                    <td>{r.delivered}</td>
+                    <td className="text-gray-600">{r.detail ?? ''}</td>
                   </tr>
                 ))}
                 {runs.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="px-4 py-6 text-center text-gray-500">
+                    <td colSpan={5} className="text-center text-gray-500">
                       Not run yet.
                     </td>
                   </tr>
                 )}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </>
       )}

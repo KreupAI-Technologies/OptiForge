@@ -23,16 +23,16 @@ export default function FreightCostAnalytics() {
       emptyText="No freight charges recorded yet."
       onRetry={retry}
     >
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         <StatCard label="Total freight" value={money(b.total)} tone="text-blue-600" />
         <StatCard label="Shipments charged" value={b.shipments} />
         <StatCard label="Cost per shipment" value={b.shipments ? money(b.perShipment) : '—'} tone="text-green-600" />
         <StatCard label="Unpaid" value={money(b.unpaid)} tone="text-orange-600" />
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-lg bg-white p-4 shadow-sm">
-          <h3 className="mb-3 font-semibold text-gray-900">By charge type</h3>
-          <div className="space-y-3">
+      <div className="grid gap-2 lg:grid-cols-2">
+        <div className="rounded-lg bg-white p-3">
+          <h3 className="mb-2 font-semibold text-gray-900">By charge type</h3>
+          <div className="space-y-2">
             {(b.rows ?? []).map((r) => (
               <div key={r.type}>
                 <div className="flex justify-between text-sm">
@@ -46,9 +46,9 @@ export default function FreightCostAnalytics() {
             ))}
           </div>
         </div>
-        <div className="rounded-lg bg-white p-4 shadow-sm">
-          <h3 className="mb-3 font-semibold text-gray-900">By month</h3>
-          <div className="space-y-3">
+        <div className="rounded-lg bg-white p-3">
+          <h3 className="mb-2 font-semibold text-gray-900">By month</h3>
+          <div className="space-y-2">
             {months.map((m) => (
               <div key={m.month}>
                 <div className="flex justify-between text-sm">

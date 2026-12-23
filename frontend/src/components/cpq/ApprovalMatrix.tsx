@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React from 'react';
 import Link from 'next/link';
 import { Edit, Plus, Shield, Trash2, Users } from 'lucide-react';
@@ -68,9 +69,9 @@ export const ApprovalMatrix: React.FC<ApprovalMatrixProps> = ({
   className = '',
 }) => (
   <div className={`bg-white rounded-lg border border-gray-200 ${className}`}>
-    <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
+    <div className="flex items-center justify-between border-b border-gray-200 px-3 py-2">
       <div className="flex items-center gap-2">
-        <Shield className="h-5 w-5 text-blue-600" />
+        <Shield className="h-4 w-4 text-blue-600" />
         <div>
           <h2 className="text-base font-semibold text-gray-900">Approval matrix</h2>
           <p className="text-xs text-gray-600">
@@ -80,22 +81,21 @@ export const ApprovalMatrix: React.FC<ApprovalMatrixProps> = ({
         </div>
       </div>
       {onCreateThreshold && (
-        <button
+        <Button
           onClick={onCreateThreshold}
-          className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700"
         >
-          <Plus className="h-4 w-4" /> Add rule
-        </button>
+          <Plus /> Add rule
+        </Button>
       )}
     </div>
     {thresholds.length === 0 ? (
-      <p className="px-4 py-8 text-center text-sm text-gray-600">
+      <p className="px-4 py-6 text-center text-sm text-gray-600">
         No rules yet. Without rules, quotes follow the approval settings on the CPQ general settings page.
       </p>
     ) : (
       <ul className="divide-y divide-gray-100">
         {thresholds.map((t) => (
-          <li key={t.id} className="flex items-start justify-between gap-4 px-4 py-3">
+          <li key={t.id} className="flex items-start justify-between gap-3 px-4 py-3">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="font-medium text-gray-900">{t.name}</p>
@@ -121,22 +121,25 @@ export const ApprovalMatrix: React.FC<ApprovalMatrixProps> = ({
             </div>
             <div className="flex shrink-0 gap-1">
               {onEditThreshold && (
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => onEditThreshold(t.id)}
-                  className="rounded p-2 text-gray-600 hover:bg-gray-100"
                   aria-label={`Edit ${t.name}`}
                 >
-                  <Edit className="h-4 w-4" />
-                </button>
+                  <Edit />
+                </Button>
               )}
               {onDeleteThreshold && (
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => onDeleteThreshold(t.id)}
-                  className="rounded p-2 text-red-600 hover:bg-red-50"
+                  className="text-red-700"
                   aria-label={`Delete ${t.name}`}
                 >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                  <Trash2 />
+                </Button>
               )}
             </div>
           </li>

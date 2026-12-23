@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { X, DollarSign, Save, AlertCircle } from 'lucide-react';
 
@@ -68,24 +69,24 @@ export function AddOTRateModal({ isOpen, onClose, onSubmit }: AddOTRateModalProp
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-2">
-            <DollarSign className="w-6 h-6" />
-            <h2 className="text-xl font-bold">Add New OT Rate</h2>
+            <DollarSign className="w-4 h-4" />
+            <h2 className="text-base font-semibold">Add New OT Rate</h2>
           </div>
           <button
             onClick={onClose}
-            className="text-white hover:bg-white/20 p-1 rounded transition-colors"
+            className="text-gray-900 hover:bg-gray-100 p-1 rounded transition-colors"
           >
-            <X className="h-6 w-6" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Grade & Designation */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <div>
@@ -97,7 +98,7 @@ export function AddOTRateModal({ isOpen, onClose, onSubmit }: AddOTRateModalProp
                 value={formData.grade}
                 onChange={(e) => setFormData({ ...formData, grade: e.target.value })}
                 placeholder="e.g., E1, M1, S1"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
               <p className="text-xs text-gray-500 mt-1">Enter grade code (e.g., E1, E2, M1)</p>
             </div>
@@ -111,7 +112,7 @@ export function AddOTRateModal({ isOpen, onClose, onSubmit }: AddOTRateModalProp
                 value={formData.designation}
                 onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
                 placeholder="e.g., Senior Manager"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
               <p className="text-xs text-gray-500 mt-1">Job title for this grade</p>
             </div>
@@ -130,7 +131,7 @@ export function AddOTRateModal({ isOpen, onClose, onSubmit }: AddOTRateModalProp
                 placeholder="150"
                 step="10"
                 min="0"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
               <p className="text-xs text-gray-500 mt-1">Regular hourly rate in rupees</p>
             </div>
@@ -146,7 +147,7 @@ export function AddOTRateModal({ isOpen, onClose, onSubmit }: AddOTRateModalProp
                 placeholder="1.5"
                 step="0.1"
                 min="0"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
               <p className="text-xs text-gray-500 mt-1">Overtime multiplier (e.g., 1.5x, 2.0x)</p>
             </div>
@@ -154,18 +155,18 @@ export function AddOTRateModal({ isOpen, onClose, onSubmit }: AddOTRateModalProp
 
           {/* Calculated OT Rate Display */}
           {formData.hourlyRate && formData.multiplier && (
-            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-lg p-3">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-gray-600 mb-1">Calculated OT Rate</p>
-                  <p className="text-3xl font-bold text-blue-700">
+                  <p className="text-xl font-semibold text-gray-900">
                     ₹{calculateOTRate().toLocaleString('en-IN')}/hr
                   </p>
                   <p className="text-xs text-gray-500 mt-1">
                     ₹{parseFloat(formData.hourlyRate).toLocaleString('en-IN')} × {formData.multiplier}x
                   </p>
                 </div>
-                <DollarSign className="w-12 h-12 text-blue-400" />
+                <DollarSign className="h-4 w-4 text-gray-400" />
               </div>
             </div>
           )}
@@ -180,7 +181,7 @@ export function AddOTRateModal({ isOpen, onClose, onSubmit }: AddOTRateModalProp
                 type="date"
                 value={formData.effectiveFrom}
                 onChange={(e) => setFormData({ ...formData, effectiveFrom: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
               <p className="text-xs text-gray-500 mt-1">Date from which this rate is applicable</p>
             </div>
@@ -192,7 +193,7 @@ export function AddOTRateModal({ isOpen, onClose, onSubmit }: AddOTRateModalProp
               <select
                 value={formData.status}
                 onChange={(e) => setFormData({ ...formData, status: e.target.value as 'active' | 'inactive' })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
@@ -204,7 +205,7 @@ export function AddOTRateModal({ isOpen, onClose, onSubmit }: AddOTRateModalProp
           {/* Info Box */}
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
             <div className="flex gap-3">
-              <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-yellow-600 flex-shrink-0 mt-0.5" />
               <div className="text-sm text-yellow-800">
                 <p className="font-semibold mb-1">Important Information</p>
                 <ul className="list-disc ml-4 space-y-1 text-xs">
@@ -220,12 +221,12 @@ export function AddOTRateModal({ isOpen, onClose, onSubmit }: AddOTRateModalProp
 
         {/* Footer */}
         <div className="sticky bottom-0 bg-gray-50 px-3 py-2 flex justify-end gap-3 border-t border-gray-200 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 font-medium transition-colors"
           >
             Cancel
-          </button>
+          </Button>
           <button
             onClick={handleSubmit}
             disabled={!isFormValid}

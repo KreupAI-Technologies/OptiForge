@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText, percentOf, percentText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { AfterSalesPagesService } from '@/services/after-sales-pages.service';
@@ -149,71 +150,70 @@ export default function TechniciansAnalyticsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-              <Users className="h-8 w-8 text-emerald-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
               Technician Performance Analytics
             </h1>
             <p className="text-gray-600 mt-1">Monitor technician metrics, ratings, and service history</p>
           </div>
-          <button onClick={handleExport} className="bg-emerald-600 text-white px-3 py-2 rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2 shadow-md">
-            <Download className="h-5 w-5" />
+          <Button onClick={handleExport}>
+            <Download />
             Export Report
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Statistics */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
-        <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Active Technicians</p>
-              <p className="text-3xl font-bold text-gray-900 mt-2">{stats.total}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-2">{stats.total}</p>
             </div>
-            <div className="bg-blue-100 p-3 rounded-lg">
-              <Users className="h-6 w-6 text-blue-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Users className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Rating</p>
-              <p className={`text-3xl font-bold mt-2 ${getRatingColor(parseFloat(stats.avgRating))}`}>{stats.avgRating}/5</p>
+              <p className={`text-xl font-semibold mt-2 ${getRatingColor(parseFloat(stats.avgRating))}`}>{stats.avgRating}/5</p>
             </div>
-            <div className="bg-yellow-100 p-3 rounded-lg">
-              <Star className="h-6 w-6 text-yellow-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Star className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Services</p>
-              <p className="text-3xl font-bold text-emerald-600 mt-2">{stats.totalServices}</p>
+              <p className="text-xl font-semibold text-emerald-600 mt-2">{stats.totalServices}</p>
             </div>
-            <div className="bg-emerald-100 p-3 rounded-lg">
-              <BarChart3 className="h-6 w-6 text-emerald-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <BarChart3 className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">FTF Count</p>
-              <p className="text-3xl font-bold text-green-600 mt-2">{stats.totalFTF}</p>
+              <p className="text-xl font-semibold text-green-600 mt-2">{stats.totalFTF}</p>
               <p className="text-xs text-green-600 font-semibold mt-1">{percentOf(stats.totalFTF, stats.totalServices)}% Success</p>
             </div>
-            <div className="bg-green-100 p-3 rounded-lg">
-              <CheckCircle className="h-6 w-6 text-green-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <CheckCircle className="h-4 w-4" />
             </div>
           </div>
         </div>
@@ -221,37 +221,37 @@ export default function TechniciansAnalyticsPage() {
 
       {/* Top Performer */}
       {stats.topPerformer && (
-        <div className="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-lg p-3 mb-3 shadow-md text-white">
+        <div className="rounded-lg p-3 mb-2 bg-white border border-gray-200 text-gray-900">
           <div className="flex items-start justify-between">
             <div>
               <p className="text-sm font-medium opacity-90">Top Performer</p>
-              <h3 className="text-2xl font-bold mt-2">{stats.topPerformer.name}</h3>
+              <h3 className="text-sm font-semibold mt-2">{stats.topPerformer.name}</h3>
               <p className="text-sm opacity-90 mt-1">{stats.topPerformer.region} • {stats.topPerformer.experience} years experience</p>
-              <div className="flex gap-3 mt-4">
+              <div className="flex gap-3 mt-3">
                 <div>
                   <p className="text-xs opacity-75">Rating</p>
-                  <p className="text-xl font-bold">{stats.topPerformer.rating}/5</p>
+                  <p className="text-xl font-semibold">{stats.topPerformer.rating}/5</p>
                 </div>
                 <div>
                   <p className="text-xs opacity-75">Services</p>
-                  <p className="text-xl font-bold">{stats.topPerformer.totalServices}</p>
+                  <p className="text-xl font-semibold">{stats.topPerformer.totalServices}</p>
                 </div>
                 <div>
                   <p className="text-xs opacity-75">FTF Rate</p>
-                  <p className="text-xl font-bold">{stats.topPerformer.totalServices > 0 ? percentText(stats.topPerformer.ftfCount, stats.topPerformer.totalServices, 0) : '0'}%</p>
+                  <p className="text-xl font-semibold">{stats.topPerformer.totalServices > 0 ? percentText(stats.topPerformer.ftfCount, stats.topPerformer.totalServices, 0) : '0'}%</p>
                 </div>
               </div>
             </div>
-            <Award className="h-16 w-16 opacity-20" />
+            <Award className="h-5 w-5 opacity-20" />
           </div>
         </div>
       )}
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3 shadow-sm">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-3 bg-gray-50 px-4 py-2 rounded-lg border border-gray-200">
-            <Search className="h-5 w-5 text-gray-400" />
+          <div className="flex items-center gap-3 bg-gray-50 px-3 py-2 rounded-lg border border-gray-200">
+            <Search className="h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search by name or employee ID..."
@@ -267,7 +267,7 @@ export default function TechniciansAnalyticsPage() {
               <select
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white hover:border-gray-300"
+                className="h-8 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
@@ -280,7 +280,7 @@ export default function TechniciansAnalyticsPage() {
               <select
                 value={selectedRegion}
                 onChange={(e) => setSelectedRegion(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white hover:border-gray-300"
+                className="h-8 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Regions</option>
                 {regions.map(region => (
@@ -294,7 +294,7 @@ export default function TechniciansAnalyticsPage() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white hover:border-gray-300"
+                className="h-8 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="rating">Top Rating</option>
                 <option value="ftfRate">Highest FTF %</option>
@@ -309,15 +309,15 @@ export default function TechniciansAnalyticsPage() {
       </div>
 
       {/* Technicians Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
         {filteredTechnicians.map((tech) => {
           const ftfRate = percentOf(tech.ftfCount, tech.totalServices);
           return (
-            <div key={tech.id} className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm hover:shadow-md transition-all">
+            <div key={tech.id} className="bg-white rounded-lg border border-gray-200 p-3">
               {/* Header */}
-              <div className="flex items-start justify-between mb-3">
+              <div className="flex items-start justify-between mb-2">
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900">{tech.name}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{tech.name}</h3>
                   <p className="text-xs text-gray-600">{tech.employeeId}</p>
                 </div>
                 <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${getStatusColor(tech.status)}`}>
@@ -326,7 +326,7 @@ export default function TechniciansAnalyticsPage() {
               </div>
 
               {/* Rating */}
-              <div className="flex items-center gap-2 mb-3">
+              <div className="flex items-center gap-2 mb-2">
                 <div className="flex items-center gap-1">
                   {[...Array(5)].map((_, i) => (
                     <Star
@@ -335,7 +335,7 @@ export default function TechniciansAnalyticsPage() {
                     />
                   ))}
                 </div>
-                <span className={`font-bold ${getRatingColor(tech.rating)}`}>{Number(tech.rating ?? 0).toFixed(1)}</span>
+                <span className={`font-semibold ${getRatingColor(tech.rating)}`}>{Number(tech.rating ?? 0).toFixed(1)}</span>
               </div>
 
               {/* Info */}
@@ -359,7 +359,7 @@ export default function TechniciansAnalyticsPage() {
               </div>
 
               {/* Location & Experience */}
-              <div className="flex items-center gap-2 text-xs text-gray-600 mb-2 pb-4 border-b">
+              <div className="flex items-center gap-2 text-xs text-gray-600 mb-2 pb-3 border-b">
                 <div className="flex items-center gap-1">
                   <MapPin className="h-4 w-4" />
                   {tech.region}
@@ -371,7 +371,7 @@ export default function TechniciansAnalyticsPage() {
               </div>
 
               {/* Specializations */}
-              <div className="mb-3">
+              <div className="mb-2">
                 <p className="text-xs font-semibold text-gray-700 mb-2">Specializations</p>
                 <div className="flex flex-wrap gap-1">
                   {(tech.specializations ?? []).map((spec, idx) => (
@@ -400,7 +400,7 @@ export default function TechniciansAnalyticsPage() {
               </div>
 
               {/* View Details Button */}
-              <button onClick={() => handleViewDetails(tech)} className="w-full mt-4 py-2 rounded-lg border-2 border-emerald-200 text-emerald-600 hover:bg-emerald-50 transition-colors text-sm font-medium">
+              <button onClick={() => handleViewDetails(tech)} className="w-full mt-3 py-2 rounded-lg border-2 border-emerald-200 text-emerald-600 hover:bg-emerald-50 transition-colors text-sm font-medium">
                 View Full Profile
               </button>
             </div>
@@ -409,8 +409,8 @@ export default function TechniciansAnalyticsPage() {
       </div>
 
       {filteredTechnicians.length === 0 && (
-        <div className="bg-white rounded-lg border border-gray-200 p-12 text-center shadow-sm">
-          <Users className="h-12 w-12 text-gray-300 mb-2" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+          <Users className="h-5 w-5 text-gray-300 mb-2" />
           <p className="text-gray-600 font-medium">No technicians found</p>
           <p className="text-gray-500 text-sm">Try adjusting your filters</p>
         </div>
@@ -418,96 +418,96 @@ export default function TechniciansAnalyticsPage() {
 
       {/* Technician Details Modal */}
       {showDetailsModal && selectedTechnician && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
-            <div className="sticky top-0 bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-3 py-2 flex items-center justify-between">
+            <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
               <div className="flex items-center gap-2">
-                <div className="bg-white text-emerald-600 rounded-full w-16 h-16 flex items-center justify-center font-bold text-2xl">
+                <div className="bg-white text-emerald-600 rounded-full w-16 h-16 flex items-center justify-center font-semibold text-xl">
                   {(selectedTechnician.name ?? '').split(' ').map(n => n[0]).join('')}
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold">{selectedTechnician.name}</h2>
-                  <p className="text-emerald-100 text-sm">{selectedTechnician.employeeId} • Technician Profile</p>
+                  <h2 className="text-base font-semibold">{selectedTechnician.name}</h2>
+                  <p className="text-gray-600 text-sm">{selectedTechnician.employeeId} • Technician Profile</p>
                 </div>
               </div>
-              <button onClick={() => setShowDetailsModal(false)} className="text-white hover:bg-white hover:bg-opacity-20 p-2 rounded-lg transition-colors">
-                <X className="h-6 w-6" />
+              <button onClick={() => setShowDetailsModal(false)} className="text-gray-900 hover:bg-white hover:bg-opacity-20 p-2 rounded-lg transition-colors">
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 space-y-3">
+            <div className="p-3 space-y-2">
               {/* Status & Rating Banner */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border-2 border-yellow-200">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm font-medium text-yellow-800">Performance Rating</p>
-                    <Star className="h-5 w-5 text-yellow-600" />
+                    <p className="text-sm font-medium text-gray-600">Performance Rating</p>
+                    <Star className="h-4 w-4 text-gray-400" />
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="flex items-center gap-1">
                       {[...Array(5)].map((_, i) => (
                         <Star
                           key={i}
-                          className={`h-5 w-5 ${i < Math.floor(selectedTechnician.rating) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`}
+                          className={`h-5 w-5 ${i < Math.floor(selectedTechnician.rating) ? 'fill-yellow-400 text-gray-600' : 'text-gray-300'}`}
                         />
                       ))}
                     </div>
-                    <span className="text-2xl font-bold text-yellow-900">{Number(selectedTechnician.rating ?? 0).toFixed(1)}</span>
+                    <span className="text-xl font-semibold text-gray-900">{Number(selectedTechnician.rating ?? 0).toFixed(1)}</span>
                   </div>
                 </div>
 
                 <div className={`rounded-lg p-3 border-2 ${selectedTechnician.status === 'active' ? 'bg-green-50 border-green-200' : selectedTechnician.status === 'on-leave' ? 'bg-yellow-50 border-yellow-200' : 'bg-gray-50 border-gray-200'}`}>
                   <p className={`text-sm font-medium mb-2 ${selectedTechnician.status === 'active' ? 'text-green-800' : selectedTechnician.status === 'on-leave' ? 'text-yellow-800' : 'text-gray-800'}`}>Current Status</p>
-                  <p className={`text-2xl font-bold ${selectedTechnician.status === 'active' ? 'text-green-900' : selectedTechnician.status === 'on-leave' ? 'text-yellow-900' : 'text-gray-900'}`}>
+                  <p className={`text-xl font-semibold ${selectedTechnician.status === 'active' ? 'text-green-900' : selectedTechnician.status === 'on-leave' ? 'text-yellow-900' : 'text-gray-900'}`}>
                     {(selectedTechnician.status ?? '').charAt(0).toUpperCase() + (selectedTechnician.status ?? '').slice(1).replace('-', ' ')}
                   </p>
                 </div>
 
-                <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border-2 border-blue-200">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm font-medium text-blue-800">Experience</p>
-                    <Award className="h-5 w-5 text-blue-600" />
+                    <p className="text-sm font-medium text-gray-600">Experience</p>
+                    <Award className="h-4 w-4 text-gray-400" />
                   </div>
-                  <p className="text-2xl font-bold text-blue-900">{selectedTechnician.experience} Years</p>
-                  <p className="text-xs text-blue-700 mt-1">Since {dateText(selectedTechnician.joiningDate, 'en-IN', { month: 'short', year: 'numeric' })}</p>
+                  <p className="text-xl font-semibold text-gray-900">{selectedTechnician.experience} Years</p>
+                  <p className="text-xs text-gray-600 mt-1">Since {dateText(selectedTechnician.joiningDate, 'en-IN', { month: 'short', year: 'numeric' })}</p>
                 </div>
               </div>
 
               {/* Performance Metrics */}
-              <div className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-lg p-5 border border-emerald-200">
-                <h4 className="font-bold text-emerald-900 mb-2 flex items-center gap-2">
-                  <Target className="h-5 w-5" />
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <h4 className="font-semibold text-gray-600 mb-2 flex items-center gap-2">
+                  <Target className="h-4 w-4 text-gray-400" />
                   Performance Metrics
                 </h4>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                   <div className="bg-white bg-opacity-80 rounded-lg p-3">
                     <p className="text-xs text-gray-600 mb-1">Total Services</p>
-                    <p className="text-2xl font-bold text-gray-900">{selectedTechnician.totalServices}</p>
+                    <p className="text-xl font-semibold text-gray-900">{selectedTechnician.totalServices}</p>
                   </div>
                   <div className="bg-white bg-opacity-80 rounded-lg p-3">
                     <p className="text-xs text-gray-600 mb-1">First Time Fix</p>
-                    <p className="text-2xl font-bold text-green-600">{selectedTechnician.ftfCount}</p>
-                    <p className="text-xs text-green-600 font-semibold">{percentOf(selectedTechnician.ftfCount, selectedTechnician.totalServices)}%</p>
+                    <p className="text-xl font-semibold text-gray-900">{selectedTechnician.ftfCount}</p>
+                    <p className="text-xs text-gray-600 font-semibold">{percentOf(selectedTechnician.ftfCount, selectedTechnician.totalServices)}%</p>
                   </div>
                   <div className="bg-white bg-opacity-80 rounded-lg p-3">
                     <p className="text-xs text-gray-600 mb-1">Avg Resolution</p>
-                    <p className="text-2xl font-bold text-blue-600">{selectedTechnician.avgResolutionTime}</p>
+                    <p className="text-xl font-semibold text-gray-900">{selectedTechnician.avgResolutionTime}</p>
                     <p className="text-xs text-gray-600">minutes</p>
                   </div>
                   <div className="bg-white bg-opacity-80 rounded-lg p-3">
                     <p className="text-xs text-gray-600 mb-1">Completion Rate</p>
-                    <p className="text-2xl font-bold text-emerald-600">{selectedTechnician.completionRate}%</p>
+                    <p className="text-xl font-semibold text-gray-900">{selectedTechnician.completionRate}%</p>
                   </div>
                 </div>
               </div>
 
               {/* Location & Basic Info */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-                  <h4 className="font-bold text-purple-900 mb-3 flex items-center gap-2">
-                    <MapPin className="h-5 w-5" />
+                  <h4 className="font-semibold text-purple-900 mb-2 flex items-center gap-2">
+                    <MapPin className="h-4 w-4" />
                     Location & Assignment
                   </h4>
                   <div className="space-y-2">
@@ -527,8 +527,8 @@ export default function TechniciansAnalyticsPage() {
                 </div>
 
                 <div className="bg-indigo-50 rounded-lg p-3 border border-indigo-200">
-                  <h4 className="font-bold text-indigo-900 mb-3 flex items-center gap-2">
-                    <Clock className="h-5 w-5" />
+                  <h4 className="font-semibold text-indigo-900 mb-2 flex items-center gap-2">
+                    <Clock className="h-4 w-4" />
                     Work Statistics
                   </h4>
                   <div className="space-y-2">
@@ -554,8 +554,8 @@ export default function TechniciansAnalyticsPage() {
 
               {/* Specializations */}
               <div className="bg-orange-50 rounded-lg p-3 border border-orange-200">
-                <h4 className="font-bold text-orange-900 mb-3 flex items-center gap-2">
-                  <Wrench className="h-5 w-5" />
+                <h4 className="font-semibold text-orange-900 mb-2 flex items-center gap-2">
+                  <Wrench className="h-4 w-4" />
                   Technical Specializations
                 </h4>
                 <div className="flex flex-wrap gap-2">
@@ -569,13 +569,13 @@ export default function TechniciansAnalyticsPage() {
 
               {/* Certifications */}
               <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                <h4 className="font-bold text-blue-900 mb-3 flex items-center gap-2">
-                  <Award className="h-5 w-5" />
+                <h4 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
+                  <Award className="h-4 w-4" />
                   Professional Certifications
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   {(selectedTechnician.certifications ?? []).map((cert, idx) => (
-                    <div key={idx} className="flex items-center gap-2 bg-blue-100 text-blue-800 px-4 py-2 rounded-lg">
+                    <div key={idx} className="flex items-center gap-2 bg-blue-100 text-blue-800 px-3 py-2 rounded-lg">
                       <CheckCircle className="h-4 w-4 text-blue-600 flex-shrink-0" />
                       <span className="text-sm font-medium">{cert}</span>
                     </div>
@@ -584,17 +584,17 @@ export default function TechniciansAnalyticsPage() {
               </div>
 
               {/* Performance Analysis */}
-              <div className="bg-gradient-to-r from-gray-50 to-slate-50 rounded-lg p-3 border border-gray-200">
-                <h4 className="font-bold text-gray-900 mb-3">Performance Analysis</h4>
-                <div className="space-y-3">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
+                <h4 className="font-semibold text-gray-900 mb-2">Performance Analysis</h4>
+                <div className="space-y-2">
                   <div>
                     <div className="flex justify-between text-sm mb-1">
                       <span className="text-gray-700 font-medium">First Time Fix Rate</span>
-                      <span className="font-bold text-green-600">{percentOf(selectedTechnician.ftfCount, selectedTechnician.totalServices)}%</span>
+                      <span className="font-semibold text-green-600">{percentOf(selectedTechnician.ftfCount, selectedTechnician.totalServices)}%</span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-3">
                       <div
-                        className="bg-gradient-to-r from-green-500 to-emerald-500 h-3 rounded-full"
+                        className="bg-green-600 h-3 rounded-full"
                         style={{ width: `${(selectedTechnician.ftfCount / selectedTechnician.totalServices) * 100}%` }}
                       ></div>
                     </div>
@@ -602,11 +602,11 @@ export default function TechniciansAnalyticsPage() {
                   <div>
                     <div className="flex justify-between text-sm mb-1">
                       <span className="text-gray-700 font-medium">Completion Rate</span>
-                      <span className="font-bold text-blue-600">{selectedTechnician.completionRate}%</span>
+                      <span className="font-semibold text-blue-600">{selectedTechnician.completionRate}%</span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-3">
                       <div
-                        className="bg-gradient-to-r from-blue-500 to-indigo-500 h-3 rounded-full"
+                        className="bg-primary-600 h-3 rounded-full"
                         style={{ width: `${selectedTechnician.completionRate}%` }}
                       ></div>
                     </div>
@@ -614,11 +614,11 @@ export default function TechniciansAnalyticsPage() {
                   <div>
                     <div className="flex justify-between text-sm mb-1">
                       <span className="text-gray-700 font-medium">Customer Rating</span>
-                      <span className="font-bold text-yellow-600">{Number(selectedTechnician.rating ?? 0).toFixed(1)} / 5.0</span>
+                      <span className="font-semibold text-yellow-600">{Number(selectedTechnician.rating ?? 0).toFixed(1)} / 5.0</span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-3">
                       <div
-                        className="bg-gradient-to-r from-yellow-400 to-yellow-500 h-3 rounded-full"
+                        className="bg-amber-600 h-3 rounded-full"
                         style={{ width: `${(selectedTechnician.rating / 5) * 100}%` }}
                       ></div>
                     </div>
@@ -629,10 +629,10 @@ export default function TechniciansAnalyticsPage() {
 
             {/* Modal Footer */}
             <div className="bg-gray-50 px-3 py-2 flex justify-end gap-3 border-t">
-              <button onClick={() => setShowDetailsModal(false)} className="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300 transition-colors">
+              <Button variant="outline" onClick={() => setShowDetailsModal(false)}>
                 Close
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() =>
                   exportToCsv(`technician-${selectedTechnician.employeeId || selectedTechnician.id}`, [
                     {
@@ -642,11 +642,10 @@ export default function TechniciansAnalyticsPage() {
                     },
                   ])
                 }
-                className="px-6 py-2 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2"
               >
-                <Download className="h-4 w-4" />
+                <Download />
                 Export Profile
-              </button>
+              </Button>
             </div>
           </div>
         </div>

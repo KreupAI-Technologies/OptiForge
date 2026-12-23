@@ -239,11 +239,8 @@ export default function MyCAPAsPage() {
           {/* Header */}
           <div className="bg-white rounded-lg border p-3">
             <div className="flex items-center gap-2">
-              <div className="p-2 bg-purple-100 rounded-lg">
-                <UserCircle className="w-6 h-6 text-purple-600" />
-              </div>
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">My CAPAs</h1>
+                <h1 className="text-xl font-semibold text-gray-900">My CAPAs</h1>
                 <p className="text-sm text-gray-600 mt-1">Select a project to view your assigned CAPAs</p>
               </div>
             </div>
@@ -255,7 +252,7 @@ export default function MyCAPAsPage() {
             <input
               type="text"
               placeholder="Search projects..."
-              className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               value={projectSearch}
               onChange={(e) => setProjectSearch(e.target.value)}
             />
@@ -263,19 +260,19 @@ export default function MyCAPAsPage() {
 
           {/* Projects Grid */}
           {projectsLoading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
+            <div className="flex items-center justify-center py-6">
+              <Loader2 className="h-5 w-5 animate-spin text-purple-600" />
               <span className="ml-2 text-gray-600">Loading projects...</span>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
               {filteredProjects.map((project) => (
-                <Card key={project.id} className="hover:shadow-lg transition-shadow cursor-pointer border-2 hover:border-purple-300" onClick={() => handleProjectSelect(project)}>
+                <Card key={project.id} className="cursor-pointer border-2 hover:border-purple-300" onClick={() => handleProjectSelect(project)}>
                   <CardHeader className="pb-2">
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-2">
-                        <FolderKanban className="h-5 w-5 text-purple-600" />
-                        <CardTitle className="text-lg">{project.name}</CardTitle>
+                        <FolderKanban className="h-4 w-4 text-purple-600" />
+                        <CardTitle className="text-base">{project.name}</CardTitle>
                       </div>
                       <Badge variant="outline" className="capitalize">{project.status}</Badge>
                     </div>
@@ -302,16 +299,16 @@ export default function MyCAPAsPage() {
 
   // My CAPAs view
   return (
-    <div className="w-full h-screen overflow-y-auto bg-gray-50">
-      <div className="px-3 py-2 space-y-3">
+    <div className="w-full h-screen overflow-y-auto">
+      <div className="px-3 py-2 space-y-2">
         {/* Header */}
         <div className="bg-white rounded-lg border p-3">
           <div className="flex items-center gap-2">
-            <button onClick={() => setSelectedProject(null)} className="p-2 hover:bg-gray-100 rounded-lg">
-              <ArrowLeft className="w-5 h-5" />
-            </button>
+            <Button variant="ghost" size="icon" onClick={() => setSelectedProject(null)}>
+              <ArrowLeft />
+            </Button>
             <div className="flex-1">
-              <h1 className="text-3xl font-bold text-gray-900">My CAPAs</h1>
+              <h1 className="text-xl font-semibold text-gray-900">My CAPAs</h1>
               <p className="text-sm text-gray-600 mt-1">{selectedProject.name} • {selectedProject.clientName}</p>
             </div>
             <div className="flex gap-2">
@@ -331,8 +328,8 @@ export default function MyCAPAsPage() {
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
+          <div className="flex items-center justify-center py-6">
+            <Loader2 className="h-5 w-5 animate-spin text-purple-600" />
             <span className="ml-2 text-gray-600">Loading your CAPAs...</span>
           </div>
         ) : (
@@ -343,54 +340,54 @@ export default function MyCAPAsPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-gray-600">Total Assigned</p>
-                    <p className="text-2xl font-bold">{stats.total}</p>
+                    <p className="text-xl font-semibold">{stats.total}</p>
                   </div>
-                  <UserCircle className="w-8 h-8 text-purple-600" />
+                  <UserCircle className="w-5 h-5 text-purple-600" />
                 </div>
               </div>
               <div className="bg-white p-3 rounded-lg border">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-red-600">Open</p>
-                    <p className="text-2xl font-bold text-red-900">{stats.open}</p>
+                    <p className="text-xl font-semibold text-red-900">{stats.open}</p>
                   </div>
-                  <XCircle className="w-8 h-8 text-red-600" />
+                  <XCircle className="w-5 h-5 text-red-600" />
                 </div>
               </div>
               <div className="bg-white p-3 rounded-lg border">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-blue-600">In Progress</p>
-                    <p className="text-2xl font-bold text-blue-900">{stats.inProgress}</p>
+                    <p className="text-xl font-semibold text-blue-900">{stats.inProgress}</p>
                   </div>
-                  <PlayCircle className="w-8 h-8 text-blue-600" />
+                  <PlayCircle className="w-5 h-5 text-blue-600" />
                 </div>
               </div>
               <div className="bg-white p-3 rounded-lg border">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-yellow-600">Pending Verification</p>
-                    <p className="text-2xl font-bold text-yellow-900">{stats.pendingVerification}</p>
+                    <p className="text-xl font-semibold text-yellow-900">{stats.pendingVerification}</p>
                   </div>
-                  <Clock className="w-8 h-8 text-yellow-600" />
+                  <Clock className="w-5 h-5 text-yellow-600" />
                 </div>
               </div>
               <div className="bg-white p-3 rounded-lg border">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-orange-600">Corrective</p>
-                    <p className="text-2xl font-bold text-orange-900">{stats.corrective}</p>
+                    <p className="text-xl font-semibold text-orange-900">{stats.corrective}</p>
                   </div>
-                  <Shield className="w-8 h-8 text-orange-600" />
+                  <Shield className="w-5 h-5 text-orange-600" />
                 </div>
               </div>
               <div className="bg-white p-3 rounded-lg border">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-purple-600">Preventive</p>
-                    <p className="text-2xl font-bold text-purple-900">{stats.preventive}</p>
+                    <p className="text-xl font-semibold text-purple-900">{stats.preventive}</p>
                   </div>
-                  <Shield className="w-8 h-8 text-purple-600" />
+                  <Shield className="w-5 h-5 text-purple-600" />
                 </div>
               </div>
             </div>
@@ -398,14 +395,14 @@ export default function MyCAPAsPage() {
             {/* Filters */}
             <div className="bg-white rounded-lg border p-3">
               <div className="flex gap-2">
-                <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="px-4 py-2 border rounded-lg">
+                <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                   <option value="all">All Status</option>
                   <option value="open">Open</option>
                   <option value="in-progress">In Progress</option>
                   <option value="pending-verification">Pending Verification</option>
                   <option value="closed">Closed</option>
                 </select>
-                <select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="px-4 py-2 border rounded-lg">
+                <select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                   <option value="all">All Types</option>
                   <option value="corrective">Corrective</option>
                   <option value="preventive">Preventive</option>
@@ -416,23 +413,23 @@ export default function MyCAPAsPage() {
             {/* CAPA List */}
             <div className="grid gap-2">
               {filteredCAPAs.length === 0 ? (
-                <div className="bg-white rounded-lg border p-8 text-center">
-                  <UserCircle className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-                  <h3 className="text-lg font-medium text-gray-600">No CAPAs assigned to you</h3>
+                <div className="bg-white rounded-lg border p-3 text-center">
+                  <UserCircle className="w-5 h-5 text-gray-400 mx-auto mb-3" />
+                  <h3 className="text-sm font-medium text-gray-600">No CAPAs assigned to you</h3>
                   <p className="text-sm text-gray-500 mt-1">CAPAs assigned to you will appear here</p>
                 </div>
               ) : (
                 filteredCAPAs.map((capa) => (
-                  <div key={capa.id} className={`bg-white rounded-lg border-2 p-3 hover:shadow-lg transition ${isOverdue(capa.targetCompletionDate) && capa.status !== CAPAStatus.CLOSED ? 'border-red-300 bg-red-50' : 'border-gray-200'}`}>
+                  <div key={capa.id} className={`bg-white rounded-lg border-2 p-3 transition ${isOverdue(capa.targetCompletionDate) && capa.status !== CAPAStatus.CLOSED ? 'border-red-300 bg-red-50' : 'border-gray-200'}`}>
                     <div className="flex items-start gap-2">
                       <div className={`w-16 h-16 rounded-lg ${capa.type === CAPAType.CORRECTIVE ? 'bg-orange-500' : 'bg-purple-500'} flex items-center justify-center`}>
-                        <Shield className="w-8 h-8 text-white" />
+                        <Shield className="w-5 h-5 text-white" />
                       </div>
                       <div className="flex-1">
-                        <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-start justify-between mb-2">
                           <div>
                             <div className="flex items-center gap-2">
-                              <h3 className="text-xl font-bold">{capa.title}</h3>
+                              <h3 className="text-sm font-semibold">{capa.title}</h3>
                               {isOverdue(capa.targetCompletionDate) && capa.status !== CAPAStatus.CLOSED && (
                                 <Badge variant="destructive" className="flex items-center gap-1">
                                   <AlertTriangle className="w-3 h-3" />
@@ -443,15 +440,15 @@ export default function MyCAPAsPage() {
                             <p className="text-sm text-gray-600">{capa.capaNumber}</p>
                           </div>
                           <div className="flex gap-2">
-                            <span className={`px-3 py-1 text-xs font-medium rounded-full border capitalize ${getTypeColor(capa.type)}`}>
+                            <span className={`px-1.5 py-0.5 text-xs font-medium rounded border capitalize ${getTypeColor(capa.type)}`}>
                               {capa.type}
                             </span>
-                            <span className={`px-3 py-1 text-xs font-medium rounded-full border capitalize ${getStatusColor(capa.status)}`}>
+                            <span className={`px-1.5 py-0.5 text-xs font-medium rounded border capitalize ${getStatusColor(capa.status)}`}>
                               {capa.status}
                             </span>
                           </div>
                         </div>
-                        <div className="grid grid-cols-5 gap-2 mb-3 text-sm">
+                        <div className="grid grid-cols-5 gap-2 mb-2 text-sm">
                           <div>
                             <p className="text-xs text-gray-500">Owner</p>
                             <p className="font-medium flex items-center gap-1">

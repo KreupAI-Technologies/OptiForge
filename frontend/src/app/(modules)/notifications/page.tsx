@@ -21,7 +21,7 @@ import {
   UserNotification,
 } from '@/services/notification.service';
 import { useAuth } from '@/context/AuthContext';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import {
@@ -237,12 +237,11 @@ export default function NotificationHistoryPage() {
     searchTerm !== '' || categoryFilter !== 'all' || statusFilter !== 'all' || dateFilter !== 'all';
 
   return (
-    <div className="w-full py-2 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Bell className="w-6 h-6 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Notification History
           </h1>
           <p className="text-sm text-gray-500 mt-1">
@@ -287,37 +286,37 @@ export default function NotificationHistoryPage() {
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
         <Card>
-          <CardContent className="pt-6">
+          <CardContent className="pt-3">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-500">Total</p>
-                <p className="text-2xl font-bold">{stats.total}</p>
+                <p className="text-xl font-semibold">{stats.total}</p>
               </div>
-              <Bell className="w-8 h-8 text-gray-300" />
+              <Bell className="w-5 h-5 text-gray-300" />
             </div>
           </CardContent>
         </Card>
         <Card className={stats.unread > 0 ? 'bg-blue-50 border-blue-200' : ''}>
-          <CardContent className="pt-6">
+          <CardContent className="pt-3">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-500">Unread</p>
-                <p className="text-2xl font-bold text-blue-600">{stats.unread}</p>
+                <p className="text-xl font-semibold text-blue-600">{stats.unread}</p>
               </div>
-              <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                <Bell className="w-5 h-5 text-blue-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <Bell className="h-4 w-4" />
               </div>
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="pt-6">
+          <CardContent className="pt-3">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-500">Read</p>
-                <p className="text-2xl font-bold">{stats.read}</p>
+                <p className="text-xl font-semibold">{stats.read}</p>
               </div>
-              <Check className="w-8 h-8 text-green-300" />
+              <Check className="w-5 h-5 text-green-300" />
             </div>
           </CardContent>
         </Card>
@@ -325,7 +324,7 @@ export default function NotificationHistoryPage() {
 
       {/* Filters */}
       <Card>
-        <CardContent className="pt-6">
+        <CardContent className="pt-3">
           <div className="flex flex-wrap gap-2 items-center">
             <div className="relative flex-1 min-w-[200px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -400,13 +399,13 @@ export default function NotificationHistoryPage() {
       <Card>
         <CardContent className="p-0">
           {isLoading ? (
-            <div className="py-16 flex flex-col items-center justify-center text-center">
-              <RefreshCw className="w-8 h-8 text-gray-300 animate-spin mb-2" />
+            <div className="py-6 flex flex-col items-center justify-center text-center">
+              <RefreshCw className="w-5 h-5 text-gray-300 animate-spin mb-2" />
               <p className="text-gray-500 font-medium">Loading notifications...</p>
             </div>
           ) : filteredNotifications.length === 0 ? (
-            <div className="py-16 flex flex-col items-center text-center">
-              <Bell className="w-16 h-16 text-gray-200 mb-2" />
+            <div className="py-6 flex flex-col items-center text-center">
+              <Bell className="w-5 h-5 text-gray-200 mb-2" />
               <p className="text-gray-500 font-medium">No notifications found</p>
               <p className="text-sm text-gray-400 mt-1">
                 {hasActiveFilters ? 'Try adjusting your filters' : "You're all caught up!"}
@@ -414,7 +413,7 @@ export default function NotificationHistoryPage() {
             </div>
           ) : (
             <>
-              <div className="px-4 py-3 border-b border-gray-100 flex items-center gap-3 bg-gray-50">
+              <div className="px-3 py-2 border-b border-gray-100 flex items-center gap-3 bg-gray-50">
                 <span className="text-sm text-gray-600">
                   {filteredNotifications.length} notification(s)
                 </span>
@@ -422,8 +421,8 @@ export default function NotificationHistoryPage() {
 
               {Object.entries(groupedNotifications).map(([dateGroup, notifs]) => (
                 <div key={dateGroup}>
-                  <div className="px-4 py-2 bg-gray-50 border-b border-gray-100">
-                    <span className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <div className="px-3 py-2 bg-gray-50 border-b border-gray-100">
+                    <span className="text-xs font-medium text-gray-500 capitalize">
                       {dateGroup}
                     </span>
                   </div>
@@ -436,14 +435,12 @@ export default function NotificationHistoryPage() {
                     return (
                       <div
                         key={notification.id}
-                        className={`
-                          group px-4 py-4 border-b border-gray-100 hover:bg-gray-50 transition-all
-                          ${!notification.isRead ? 'bg-blue-50/50' : ''}
+                        className={`group px-3 py-3 border-b border-gray-100 hover:bg-gray-50 ${!notification.isRead ? 'bg-blue-50/50' : ''}
                         `}
                       >
                         <div className="flex items-start gap-2">
-                          <div className={`flex-shrink-0 w-10 h-10 rounded-full ${config.bgColor} flex items-center justify-center`}>
-                            <Icon className={`w-5 h-5 ${config.color}`} />
+                          <div className="flex-shrink-0 text-gray-400">
+                            <Icon className="h-4 w-4" />
                           </div>
 
                           <div className="flex-1 min-w-0">
@@ -482,7 +479,7 @@ export default function NotificationHistoryPage() {
                               <div className="flex gap-2 mt-3">
                                 <Link
                                   href={notification.actionUrl}
-                                  className="px-3 py-1.5 text-xs font-medium rounded-lg transition-colors bg-blue-600 text-white hover:bg-blue-700"
+                                  className={buttonVariants({ size: 'sm' })}
                                 >
                                   View
                                 </Link>
@@ -493,13 +490,14 @@ export default function NotificationHistoryPage() {
                           {/* Quick Actions */}
                           <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                             {!notification.isRead && (
-                              <button
+                              <Button
+                                variant="ghost"
+                                size="icon"
                                 onClick={() => handleMarkAsRead(notification.id)}
-                                className="p-1.5 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded transition-colors"
                                 title="Mark as read"
                               >
-                                <Check className="w-4 h-4" />
-                              </button>
+                                <Check />
+                              </Button>
                             )}
                           </div>
                         </div>

@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 import React, { ReactNode } from 'react';
 import { LucideIcon, Inbox } from 'lucide-react';
 
@@ -56,7 +57,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   return (
     <div className={`flex flex-col items-center justify-center text-center ${sizes.container} ${className}`}>
       {/* Icon */}
-      <Icon className="mb-2 h-5 w-5 text-gray-400" />
+      <Icon className="mb-2 h-4 w-4 text-gray-400" />
 
       {/* Title */}
       <h3 className={`${sizes.title} font-semibold text-gray-900 mb-2`}>
@@ -65,7 +66,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 
       {/* Description */}
       {description && (
-        <p className={`${sizes.description} text-gray-600 mb-3 max-w-md`}>
+        <p className={`${sizes.description} text-gray-600 mb-2 max-w-md`}>
           {description}
         </p>
       )}
@@ -74,29 +75,28 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       {(action || secondaryAction) && (
         <div className="flex items-center gap-3">
           {action && (
-            <button
+            <Button
               onClick={action.onClick}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
             >
               {ActionIcon && <ActionIcon className="w-4 h-4" />}
               {action.label}
-            </button>
+            </Button>
           )}
 
           {secondaryAction && (
-            <button
+            <Button
+              variant="outline"
               onClick={secondaryAction.onClick}
-              className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium"
             >
               {secondaryAction.label}
-            </button>
+            </Button>
           )}
         </div>
       )}
 
       {/* Custom content */}
       {children && (
-        <div className="mt-6 w-full max-w-2xl">
+        <div className="mt-3 w-full max-w-2xl">
           {children}
         </div>
       )}

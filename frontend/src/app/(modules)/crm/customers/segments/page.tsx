@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -167,46 +168,46 @@ export default function CustomerSegmentsPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       {error && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {error}
         </div>
       )}
-      <div className="mb-8">
+      <div className="mb-3">
         {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-8">
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <Target className="w-8 h-8 opacity-80" />
+              <Target className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{totalStats.totalSegments}</div>
+            <div className="text-xl font-semibold mb-1">{totalStats.totalSegments}</div>
             <div className="text-purple-100">Active Segments</div>
           </div>
 
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <Users className="w-8 h-8 opacity-80" />
+              <Users className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{(totalStats.totalCustomers ?? 0).toLocaleString()}</div>
+            <div className="text-xl font-semibold mb-1">{(totalStats.totalCustomers ?? 0).toLocaleString()}</div>
             <div className="text-blue-100">Segment Memberships</div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
+          <div className="bg-green-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-8 h-8 opacity-80" />
+              <DollarSign className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">
+            <div className="text-xl font-semibold mb-1">
               {compact(totalStats.totalRevenue)}
             </div>
             <div className="text-green-100">Sales Orders in Active Segments</div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
+          <div className="bg-orange-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <TrendingUp className="w-8 h-8 opacity-80" />
+              <TrendingUp className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">
+            <div className="text-xl font-semibold mb-1">
               {growthText(totalStats.avgGrowthRate)}
             </div>
             <div className="text-orange-100">Avg 90-day Growth</div>
@@ -218,13 +219,13 @@ export default function CustomerSegmentsPage() {
           <div className="flex flex-wrap gap-2">
             <div className="flex-1 min-w-[300px]">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
                   type="text"
                   placeholder="Search segments..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -233,7 +234,7 @@ export default function CustomerSegmentsPage() {
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value as any)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="active">Active</option>
@@ -243,7 +244,7 @@ export default function CustomerSegmentsPage() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="customers">Sort by Customers</option>
                 <option value="name">Sort by Name</option>
@@ -251,16 +252,16 @@ export default function CustomerSegmentsPage() {
                 <option value="growth">Sort by Growth</option>
               </select>
 
-              <button
+              <Button
                 type="button"
                 onClick={() => router.push('/crm/customers/segments/edit/new')}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
-                <Plus className="w-4 h-4" />
+                <Plus />
                 New Segment
-              </button>
+              </Button>
 
-              <button
+              <Button
+                variant="outline"
                 type="button"
                 disabled={filteredSegments.length === 0}
                 onClick={() =>
@@ -280,28 +281,27 @@ export default function CustomerSegmentsPage() {
                     ],
                   )
                 }
-                className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
               >
-                <Download className="w-4 h-4" />
+                <Download />
                 Export
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       </div>
 
       {/* Segments Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {filteredSegments.map((segment) => (
-          <div key={segment.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow">
+          <div key={segment.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
             <div className={`h-2 ${getColorClasses(segment.color).split(' ')[0]}`}></div>
 
-            <div className="p-6">
+            <div className="p-3">
               <div className="flex justify-between items-start mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-xl font-semibold text-gray-900">{segment.name}</h3>
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getColorClasses(segment.color)}`}>
+                    <h3 className="text-sm font-semibold text-gray-900">{segment.name}</h3>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getColorClasses(segment.color)}`}>
                       {segment.status}
                     </span>
                   </div>
@@ -314,7 +314,7 @@ export default function CustomerSegmentsPage() {
                 <h4 className="text-sm font-medium text-gray-700 mb-2">Segmentation Criteria:</h4>
                 <div className="flex flex-wrap gap-2">
                   {(segment.criteria ?? []).map((criterion, index) => (
-                    <span key={index} className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-xs">
+                    <span key={index} className="px-1.5 py-0.5 bg-gray-100 text-gray-700 rounded text-xs">
                       {criterion}
                     </span>
                   ))}
@@ -322,13 +322,13 @@ export default function CustomerSegmentsPage() {
               </div>
 
               {/* Metrics Grid */}
-              <div className="grid grid-cols-2 gap-2 mb-2 pt-4 border-t border-gray-100">
+              <div className="grid grid-cols-2 gap-2 mb-2 pt-3 border-t border-gray-100">
                 <div>
                   <div className="flex items-center gap-2 text-gray-600 text-sm mb-1">
                     <Users className="w-4 h-4" />
                     Customers
                   </div>
-                  <div className="text-2xl font-bold text-gray-900">
+                  <div className="text-xl font-semibold text-gray-900">
                     {segment.customerCount === null ? '—' : (segment.customerCount ?? 0).toLocaleString()}
                   </div>
                 </div>
@@ -338,7 +338,7 @@ export default function CustomerSegmentsPage() {
                     <DollarSign className="w-4 h-4" />
                     Total Revenue
                   </div>
-                  <div className="text-2xl font-bold text-gray-900">
+                  <div className="text-xl font-semibold text-gray-900">
                     {compact(segment.totalRevenue)}
                   </div>
                 </div>
@@ -348,7 +348,7 @@ export default function CustomerSegmentsPage() {
                     <Target className="w-4 h-4" />
                     Avg LTV
                   </div>
-                  <div className="text-2xl font-bold text-gray-900">
+                  <div className="text-xl font-semibold text-gray-900">
                     {compact(segment.avgLifetimeValue)}
                   </div>
                 </div>
@@ -358,39 +358,40 @@ export default function CustomerSegmentsPage() {
                     <TrendingUp className="w-4 h-4" />
                     90-day Growth
                   </div>
-                  <div className={`text-2xl font-bold ${getGrowthColor(segment.growthRate)}`}>
+                  <div className={`text-xl font-semibold ${getGrowthColor(segment.growthRate)}`}>
                     {growthText(segment.growthRate)}
                   </div>
                 </div>
               </div>
 
               {/* Action Buttons */}
-              <div className="flex gap-2 pt-4 border-t border-gray-100">
-                <button
+              <div className="flex gap-2 pt-3 border-t border-gray-100">
+                <Button
                   onClick={() => handleViewDetails(segment)}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                  className="flex-1"
                 >
-                  <Eye className="w-4 h-4" />
+                  <Eye />
                   View Details
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={() => handleEditSegment(segment)}
-                  className="flex items-center justify-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                 >
-                  <Edit className="w-4 h-4" />
+                  <Edit />
                   <span>Edit</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={() => handleDeleteClick(segment)}
-                  className="flex items-center justify-center gap-2 px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 text-sm"
+                  className="text-red-700"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 />
                   <span>Delete</span>
-                </button>
+                </Button>
               </div>
 
               {/* Metadata */}
-              <div className="mt-4 pt-4 border-t border-gray-100 text-xs text-gray-500">
+              <div className="mt-3 pt-3 border-t border-gray-100 text-xs text-gray-500">
                 <div className="flex justify-between">
                   <span>Created: {dateText(segment.createdDate)}</span>
                   <span>Updated: {dateText(segment.lastUpdated)}</span>
@@ -403,9 +404,9 @@ export default function CustomerSegmentsPage() {
 
       {/* Empty State */}
       {filteredSegments.length === 0 && (
-        <div className="text-center py-12">
-          <PieChart className="w-16 h-16 text-gray-400 mb-2" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No segments found</h3>
+        <div className="text-center py-6">
+          <PieChart className="w-5 h-5 text-gray-400 mb-2" />
+          <h3 className="text-sm font-medium text-gray-900 mb-2">No segments found</h3>
           <p className="text-gray-600">Try adjusting your search or filters</p>
         </div>
       )}

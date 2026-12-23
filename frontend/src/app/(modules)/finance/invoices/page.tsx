@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -90,7 +92,7 @@ const statusLabels = {
 function InvoicesTableSkeleton() {
   return (
     <div className="animate-pulse">
-      <div className="mb-3 flex items-start gap-2">
+      <div className="mb-2 flex items-start gap-2">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 flex-1">
           {[...Array(4)].map((_, i) => (
             <div key={i} className="bg-gray-100 rounded-lg p-3 h-24">
@@ -101,12 +103,12 @@ function InvoicesTableSkeleton() {
         </div>
       </div>
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-        <div className="p-4 border-b border-gray-200">
+        <div className="p-3 border-b border-gray-200">
           <div className="h-10 bg-gray-100 rounded"></div>
         </div>
         <div className="divide-y divide-gray-200">
           {[...Array(5)].map((_, i) => (
-            <div key={i} className="p-4 flex items-center gap-2">
+            <div key={i} className="p-3 flex items-center gap-2">
               <div className="h-10 w-10 bg-gray-100 rounded-full"></div>
               <div className="flex-1 space-y-2">
                 <div className="h-4 bg-gray-100 rounded w-1/4"></div>
@@ -128,9 +130,7 @@ export default function InvoicesPage() {
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [currentPage, setCurrentPage] = useState(1);
   const [totalRecords, setTotalRecords] = useState(0);
-  const itemsPerPage = 10;
 
   // Fetch invoices from service
   useEffect(() => {
@@ -231,9 +231,6 @@ export default function InvoicesPage() {
     return matchesSearch && matchesStatus;
   });
 
-  const totalPages = Math.ceil(filteredInvoices.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedInvoices = filteredInvoices.slice(startIndex, startIndex + itemsPerPage);
 
   const stats = {
     totalInvoices: invoices.length,
@@ -246,7 +243,7 @@ export default function InvoicesPage() {
   // Show loading skeleton
   if (loading && invoices.length === 0) {
     return (
-      <div className="w-full h-full px-3 py-2 w-full max-w-full">
+      <div className="w-full h-full px-3 py-2 max-w-full">
         <InvoicesTableSkeleton />
       </div>
     );
@@ -255,104 +252,103 @@ export default function InvoicesPage() {
   // Show error state
   if (error && invoices.length === 0) {
     return (
-      <div className="w-full h-full px-3 py-2 w-full max-w-full">
+      <div className="w-full h-full px-3 py-2 max-w-full">
         <div className="flex flex-col items-center justify-center h-64">
-          <AlertCircle className="w-12 h-12 text-red-500 mb-2" />
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">Failed to Load Invoices</h2>
+          <AlertCircle className="w-5 h-5 text-red-500 mb-2" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Failed to Load Invoices</h2>
           <p className="text-gray-600 mb-2">{error}</p>
-          <button
+          <Button
             onClick={refreshInvoices}
-            className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
-            <RefreshCw className="h-4 w-4" />
+            <RefreshCw />
             <span>Try Again</span>
-          </button>
+          </Button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="w-full h-full px-3 py-2 w-full max-w-full">
+    <div className="p-3">
       {error && (
-        <div className="mb-3 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center">
+        <div className="mb-2 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center">
           <AlertCircle className="h-4 w-4 mr-1" />
           {error}
         </div>
       )}
       {/* Stats */}
-      <div className="mb-3 flex items-start gap-2">
+      <div className="mb-2 flex items-start gap-2">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 flex-1">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Total Invoices</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{stats.totalInvoices}</p>
+                <p className="text-sm font-medium text-gray-600">Total Invoices</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalInvoices}</p>
               </div>
-              <FileText className="h-8 w-8 text-blue-600" />
+              <FileText className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Paid</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">
+                <p className="text-sm font-medium text-gray-600">Paid</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">
                   ${((Number(stats.paidAmount) || 0) / 1000).toFixed(0)}K
                 </p>
               </div>
-              <CheckCircle className="h-8 w-8 text-green-600" />
+              <CheckCircle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-yellow-600">Pending</p>
-                <p className="text-2xl font-bold text-yellow-900 mt-1">
+                <p className="text-sm font-medium text-gray-600">Pending</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">
                   ${((Number(stats.pendingAmount) || 0) / 1000).toFixed(0)}K
                 </p>
               </div>
-              <Clock className="h-8 w-8 text-yellow-600" />
+              <Clock className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-red-600">Overdue</p>
-                <p className="text-2xl font-bold text-red-900 mt-1">{stats.overdueCount}</p>
+                <p className="text-sm font-medium text-gray-600">Overdue</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.overdueCount}</p>
               </div>
-              <AlertCircle className="h-8 w-8 text-red-600" />
+              <AlertCircle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
 
-        <button
+        <Button
           onClick={() => router.push('/finance/invoices/add')}
-          className="flex items-center space-x-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors h-fit flex-shrink-0"
+          className="flex-shrink-0"
         >
-          <Plus className="h-5 w-5" />
+          <Plus />
           <span>Create Invoice</span>
-        </button>
+        </Button>
       </div>
 
       {/* Filters */}
       <div className="flex gap-2 mb-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
             type="text"
             placeholder="Search by invoice number, customer, or sales order..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Status</option>
           <option value="draft">Draft</option>
@@ -362,43 +358,40 @@ export default function InvoicesPage() {
           <option value="overdue">Overdue</option>
           <option value="cancelled">Cancelled</option>
         </select>
-        <button
+        <Button
+          variant="outline"
           onClick={handleExport}
-          className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
         >
-          <Download className="h-4 w-4" />
+          <Download />
           <span>Export</span>
-        </button>
+        </Button>
       </div>
 
       {/* Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Invoice</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Customer</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Dates</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Paid</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Balance</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th>Invoice</th>
+                <th>Customer</th>
+                <th>Dates</th>
+                <th>Amount</th>
+                <th>Paid</th>
+                <th>Balance</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
-              {paginatedInvoices.map((inv) => {
+            <tbody>
+              {filteredInvoices.map((inv) => {
                 const balance = inv.totalAmount - inv.paidAmount;
                 const isOverdue = new Date(inv.dueDate) < new Date() && balance > 0;
 
                 return (
-                  <tr key={inv.id} className="hover:bg-gray-50">
-                    <td className="px-3 py-2">
+                  <tr key={inv.id}>
+                    <td>
                       <div className="flex items-start space-x-3">
-                        <div className="h-10 w-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center flex-shrink-0">
-                          <FileText className="h-5 w-5 text-white" />
-                        </div>
                         <div>
                           <div className="font-semibold text-gray-900">{inv.invoiceNumber}</div>
                           <div className="text-xs text-gray-500">{inv.salesOrder}</div>
@@ -406,11 +399,11 @@ export default function InvoicesPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="font-medium text-gray-900">{inv.customerName}</div>
-                      <div className="text-sm text-gray-500">{inv.customerId}</div>
+                      <div className="text-gray-500">{inv.customerId}</div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="space-y-1">
                         <div className="flex items-center text-xs text-gray-600">
                           <Calendar className="h-3 w-3 mr-1" />
@@ -422,19 +415,19 @@ export default function InvoicesPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-3 py-2">
-                      <div className="font-bold text-gray-900">${(inv.totalAmount ?? 0).toLocaleString()}</div>
+                    <td>
+                      <div className="font-semibold text-gray-900">${(inv.totalAmount ?? 0).toLocaleString()}</div>
                       <div className="text-xs text-gray-500">Base: ${(inv.amount ?? 0).toLocaleString()}</div>
                       <div className="text-xs text-gray-500">Tax: ${(inv.taxAmount ?? 0).toLocaleString()}</div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="font-semibold text-green-700">${(inv.paidAmount ?? 0).toLocaleString()}</div>
                       {inv.paymentMethod && (
                         <div className="text-xs text-gray-500">{inv.paymentMethod}</div>
                       )}
                     </td>
-                    <td className="px-3 py-2">
-                      <div className={`font-bold ${balance > 0 ? 'text-orange-700' : 'text-green-700'}`}>
+                    <td>
+                      <div className={`font-semibold ${balance > 0 ? 'text-orange-700' : 'text-green-700'}`}>
                         ${balance.toLocaleString()}
                       </div>
                       {balance > 0 && (
@@ -443,29 +436,30 @@ export default function InvoicesPage() {
                         </div>
                       )}
                     </td>
-                    <td className="px-3 py-2">
-                      <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[inv.status]}`}>
+                    <td>
+                      <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[inv.status]}`}>
                         {statusLabels[inv.status]}
                       </span>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="flex items-center space-x-1">
-                        <button
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => router.push(`/finance/invoices/view/${inv.id}`)}
-                          className="flex items-center space-x-1 px-3 py-1.5 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors text-sm font-medium"
-
                         >
-                          <Eye className="h-4 w-4" />
+                          <Eye />
                           <span>View</span>
-                        </button>
+                        </Button>
                         {inv.status === 'draft' && (
-                          <button
+                          <Button
+                            variant="outline"
+                            size="sm"
                             onClick={() => router.push(`/finance/invoices/edit/${inv.id}`)}
-                            className="flex items-center space-x-1 px-3 py-1.5 text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors text-sm font-medium"
                           >
-                            <Edit className="h-4 w-4" />
+                            <Edit />
                             <span>Edit</span>
-                          </button>
+                          </Button>
                         )}
                         {(
                           [
@@ -476,15 +470,16 @@ export default function InvoicesPage() {
                         )
                           .filter(([st]) => inv.status === st)
                           .map(([, step, label]) => (
-                            <button
+                            <Button
+                              variant="outline"
+                              size="sm"
                               key={step}
                               onClick={() => handleStep(inv.id, step)}
                               disabled={actionId === inv.id}
-                              className="flex items-center space-x-1 px-3 py-1.5 text-purple-600 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors text-sm font-medium disabled:opacity-50"
                             >
                               {actionId === inv.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                               <span>{label}</span>
-                            </button>
+                            </Button>
                           ))}
                       </div>
                     </td>
@@ -492,50 +487,10 @@ export default function InvoicesPage() {
                 );
               })}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {/* Pagination */}
-        <div className="px-3 py-2 border-t border-gray-200 flex items-center justify-between">
-          <div className="text-sm text-gray-700">
-            Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredInvoices.length)} of{' '}
-            {filteredInvoices.length} items
-          </div>
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <div className="flex items-center space-x-1">
-              {Array.from({ length: totalPages }, (_, i) => i + 1)
-                .filter((page) => {
-                  return page === 1 || page === totalPages || (page >= currentPage - 1 && page <= currentPage + 1);
-                })
-                .map((page, index, array) => (
-                  <div key={page} className="flex items-center">
-                    {index > 0 && array[index - 1] !== page - 1 && <span className="px-2 text-gray-400">...</span>}
-                    <button
-                      onClick={() => setCurrentPage(page)}
-                      className={`px-3 py-1 rounded-lg ${currentPage === page ? 'bg-blue-600 text-white' : 'border border-gray-300 hover:bg-gray-50'
-                        }`}
-                    >
-                      {page}
-                    </button>
-                  </div>
-                ))}
-            </div>
-            <button
-              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-              disabled={currentPage === totalPages}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );

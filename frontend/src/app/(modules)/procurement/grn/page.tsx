@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import {
@@ -70,8 +72,6 @@ export default function ProcurementGRNPage() {
   const [searchTerm, setSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [vendorFilter, setVendorFilter] = useState('all')
-  const [currentPage, setCurrentPage] = useState(1)
-  const itemsPerPage = 10
 
   // Modal state management
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
@@ -156,9 +156,6 @@ export default function ProcurementGRNPage() {
     return matchesSearch && matchesStatus && matchesVendor
   })
 
-  const totalPages = Math.ceil(filteredGRNs.length / itemsPerPage)
-  const startIndex = (currentPage - 1) * itemsPerPage
-  const paginatedGRNs = filteredGRNs.slice(startIndex, startIndex + itemsPerPage)
 
   const uniqueVendors = Array.from(new Set(grns.map(grn => grn.vendorName))).sort()
 
@@ -335,110 +332,114 @@ export default function ProcurementGRNPage() {
     return (
       <div className="w-full min-h-screen px-3 py-2 flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="h-12 w-12 animate-spin text-green-600" />
-          <p className="mt-4 text-gray-600">Loading goods receipts...</p>
+          <Loader2 className="h-5 w-5 animate-spin text-green-600" />
+          <p className="mt-3 text-gray-600">Loading goods receipts...</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="w-full min-h-screen px-3 py-2">
-      <div className="w-full space-y-3">
+    <div className="p-3">
+      <div className="w-full space-y-2">
         {/* Error Display */}
         {error && (
           <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-center gap-3">
-            <AlertCircle className="h-5 w-5 text-red-600" />
+            <AlertCircle className="h-4 w-4 text-red-600" />
             <span className="text-red-700">{error}</span>
-            <button
+            <Button
+              variant="destructive"
+              size="sm"
               onClick={loadGRNs}
-              className="ml-auto px-3 py-1 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm"
+              className="ml-auto"
             >
               Retry
-            </button>
+            </Button>
           </div>
         )}
 
         {/* Action Error Display */}
         {actionError && (
           <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-center gap-3">
-            <AlertCircle className="h-5 w-5 text-red-600" />
+            <AlertCircle className="h-4 w-4 text-red-600" />
             <span className="text-red-700">{actionError}</span>
-            <button
+            <Button
+              variant="destructive"
+              size="sm"
               onClick={() => setActionError(null)}
-              className="ml-auto px-3 py-1 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm"
+              className="ml-auto"
             >
               Dismiss
-            </button>
+            </Button>
           </div>
         )}
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Pending Inspection</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{stats.pendingInspection}</p>
+                <p className="text-sm font-medium text-gray-600">Pending Inspection</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.pendingInspection}</p>
               </div>
-              <FileText className="h-8 w-8 text-blue-600" />
+              <FileText className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Approved Today</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">{stats.approvedToday}</p>
+                <p className="text-sm font-medium text-gray-600">Approved Today</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.approvedToday}</p>
               </div>
-              <CheckCircle className="h-8 w-8 text-green-600" />
+              <CheckCircle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-red-600">Rejected</p>
-                <p className="text-2xl font-bold text-red-900 mt-1">{stats.rejected}</p>
+                <p className="text-sm font-medium text-gray-600">Rejected</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.rejected}</p>
               </div>
-              <AlertCircle className="h-8 w-8 text-red-600" />
+              <AlertCircle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">Total Value Received</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">{formatCurrency(stats.totalValueReceived)}</p>
+                <p className="text-sm font-medium text-gray-600">Total Value Received</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(stats.totalValueReceived)}</p>
               </div>
-              <DollarSign className="h-8 w-8 text-purple-600" />
+              <DollarSign className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
 
         {/* Filters and Actions */}
-        <div className="bg-white rounded-2xl shadow-lg p-3 border border-gray-100">
+        <div className="bg-white rounded-lg p-3 border border-gray-100">
           <div className="flex flex-col lg:flex-row gap-2 items-center justify-between">
             <div className="flex-1 w-full lg:w-auto">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
                   type="text"
                   placeholder="Search by GRN number, PO number, or vendor..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
 
             <div className="flex flex-wrap gap-3 w-full lg:w-auto">
               <div className="relative">
-                <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <Filter className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="pl-10 pr-8 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent appearance-none bg-white cursor-pointer transition-all"
+                  className="h-8 pl-8 pr-8 appearance-none cursor-pointer rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Status</option>
                   <option value="draft">Draft</option>
@@ -450,11 +451,11 @@ export default function ProcurementGRNPage() {
               </div>
 
               <div className="relative">
-                <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <Filter className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <select
                   value={vendorFilter}
                   onChange={(e) => setVendorFilter(e.target.value)}
-                  className="pl-10 pr-8 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent appearance-none bg-white cursor-pointer transition-all"
+                  className="h-8 pl-8 pr-8 appearance-none cursor-pointer rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Vendors</option>
                   {uniqueVendors.map(vendor => (
@@ -463,87 +464,85 @@ export default function ProcurementGRNPage() {
                 </select>
               </div>
 
-              <button
+              <Button
                 onClick={handleCreateGRN}
-                className="px-3 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-300 flex items-center gap-2 shadow-lg hover:shadow-xl font-medium"
               >
-                <Plus className="w-4 h-4" />
+                <Plus />
                 Create GRN
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleExport}
-                className="px-3 py-2 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl hover:from-green-700 hover:to-emerald-700 transition-all duration-300 flex items-center gap-2 shadow-lg hover:shadow-xl font-medium"
               >
-                <Download className="w-4 h-4" />
+                <Download />
                 Export Report
-              </button>
+              </Button>
             </div>
           </div>
         </div>
 
         {/* GRN Table */}
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+        <div className="bg-white rounded-lg border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-24rem)]">
-            <table className="w-full">
+            <DataGrid search={false}>
               <thead>
-                <tr className="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200">
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                <tr>
+                  <th>
                     GRN Number
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     PO Number
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Vendor Name
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Receipt Date
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Items Count
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Ordered/Received/Accepted
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Rejected Qty
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Invoice Value
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Status
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Inspector
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
-                {paginatedGRNs.map((grn) => (
-                  <tr key={grn.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-3 py-2 whitespace-nowrap">
+              <tbody>
+                {filteredGRNs.map((grn) => (
+                  <tr key={grn.id}>
+                    <td>
                       <div className="flex items-center">
-                        <div className="text-sm font-semibold text-gray-900">{grn.grnNumber}</div>
+                        <div className="font-semibold text-gray-900">{grn.grnNumber}</div>
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{grn.poNumber}</div>
+                    <td>
+                      <div className="text-gray-900">{grn.poNumber}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{grn.vendorName}</div>
+                    <td>
+                      <div className="text-gray-900">{grn.vendorName}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-600">{grn.receiptDate}</div>
+                    <td>
+                      <div className="text-gray-600">{grn.receiptDate}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900 text-center">{grn.itemsCount}</div>
+                    <td>
+                      <div className="text-gray-900 text-center">{grn.itemsCount}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm">
+                    <td>
+                      <div>
                         <div className="flex items-center gap-1">
                           <span className="text-gray-600">{grn.orderedQty}</span>
                           <span className="text-gray-400">/</span>
@@ -559,17 +558,17 @@ export default function ProcurementGRNPage() {
                         )}
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className={`text-sm font-semibold text-center ${grn.rejectedQty > 0 ? 'text-red-600' : 'text-gray-400'}`}>
+                    <td>
+                      <div className={`font-semibold text-center ${grn.rejectedQty > 0 ? 'text-red-600' : 'text-gray-400'}`}>
                         {grn.rejectedQty}
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm font-semibold text-gray-900">{formatCurrency(grn.invoiceValue)}</div>
+                    <td>
+                      <div className="font-semibold text-gray-900">{formatCurrency(grn.invoiceValue)}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
+                    <td>
                       <div className="space-y-1">
-                        <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${getStatusBadge(grn.status)}`}>
+                        <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded border ${getStatusBadge(grn.status)}`}>
                           {formatStatus(grn.status)}
                         </span>
                         <div className="flex items-center gap-1">
@@ -579,119 +578,92 @@ export default function ProcurementGRNPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{grn.inspector}</div>
+                    <td>
+                      <div className="text-gray-900">{grn.inspector}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm">
+                    <td>
                       <div className="flex items-center gap-1">
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => handleView(grn.id)}
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                          className="h-7 w-7"
                           title="View Details"
                         >
-                          <Eye className="w-4 h-4" />
-                        </button>
-                        <button
+                          <Eye />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => handleEdit(grn.id)}
-                          className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                          className="h-7 w-7"
                           title="Edit GRN"
                         >
-                          <Edit2 className="w-4 h-4" />
-                        </button>
+                          <Edit2 />
+                        </Button>
                         {grn.status === 'under_inspection' && (
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => handleInspection(grn.id)}
                             disabled={submitting}
-                            className="p-2 text-yellow-600 hover:bg-yellow-50 rounded-lg transition-colors disabled:opacity-50"
+                            className="h-7 w-7"
                             title="Quality Inspection"
                           >
-                            <ClipboardCheck className="w-4 h-4" />
-                          </button>
+                            <ClipboardCheck />
+                          </Button>
                         )}
                         {(grn.status === 'under_inspection' || grn.status === 'partially_accepted') && (
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => handleAcceptReject(grn.id)}
                             disabled={submitting}
-                            className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors disabled:opacity-50"
+                            className="h-7 w-7"
                             title="Accept/Reject"
                           >
-                            <CheckCircle className="w-4 h-4" />
-                          </button>
+                            <CheckCircle />
+                          </Button>
                         )}
                         {(grn.status === 'accepted' || grn.status === 'partially_accepted') && (
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => handlePostToInventory(grn.id)}
                             disabled={submitting}
-                            className="p-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors disabled:opacity-50"
+                            className="h-7 w-7"
                             title="Post to Inventory"
                           >
-                            <Package className="w-4 h-4" />
-                          </button>
+                            <Package />
+                          </Button>
                         )}
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => handlePrint(grn.id)}
-                          className="p-2 text-gray-600 hover:bg-gray-50 rounded-lg transition-colors"
+                          className="h-7 w-7"
                           title="Print GRN"
                         >
-                          <Printer className="w-4 h-4" />
-                        </button>
-                        <button
+                          <Printer />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => handleHistory(grn.id)}
-                          className="p-2 text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
+                          className="h-7 w-7"
                           title="View History"
                         >
-                          <History className="w-4 h-4" />
-                        </button>
+                          <History />
+                        </Button>
                       </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
 
           {/* Pagination */}
-          <div className="bg-gray-50 px-3 py-2 border-t border-gray-200">
-            <div className="flex items-center justify-between">
-              <div className="text-sm text-gray-600">
-                Showing <span className="font-semibold">{startIndex + 1}</span> to{' '}
-                <span className="font-semibold">{Math.min(startIndex + itemsPerPage, filteredGRNs.length)}</span> of{' '}
-                <span className="font-semibold">{filteredGRNs.length}</span> GRNs
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                  disabled={currentPage === 1}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                  Previous
-                </button>
-                <div className="flex items-center gap-1">
-                  {[...Array(totalPages)].map((_, i) => (
-                    <button
-                      key={i + 1}
-                      onClick={() => setCurrentPage(i + 1)}
-                      className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${currentPage === i + 1
-                          ? 'bg-green-600 text-white'
-                          : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-                        }`}
-                    >
-                      {i + 1}
-                    </button>
-                  ))}
-                </div>
-                <button
-                  onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                  disabled={currentPage === totalPages}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
-                >
-                  Next
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
 

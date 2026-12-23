@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText, percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import crmService from '@/services/crm.service';
@@ -245,28 +246,28 @@ export default function CustomFieldsPage() {
       value: fields.length,
       subtitle: `${fields.filter(f => f.isActive).length} active`,
       icon: Database,
-      color: 'from-blue-500 to-blue-600'
+      color: 'bg-primary-600'
     },
     {
       label: 'Custom Fields',
       value: fields.filter(f => f.category === 'custom').length,
       subtitle: `${fields.filter(f => f.category === 'standard').length} standard`,
       icon: Settings,
-      color: 'from-purple-500 to-purple-600'
+      color: 'bg-primary-600'
     },
     {
       label: 'Required Fields',
       value: fields.filter(f => f.isRequired).length,
       subtitle: 'Across all modules',
       icon: AlertCircle,
-      color: 'from-orange-500 to-orange-600'
+      color: 'bg-orange-600'
     },
     {
       label: 'Avg Usage',
       value: Math.round(fields.reduce((sum, f) => sum + percentOf(f.usage.recordsWithValue, f.usage.totalRecords), 0) / (fields.length || 1)) + '%',
       subtitle: 'Field utilization',
       icon: Target,
-      color: 'from-green-500 to-green-600'
+      color: 'bg-green-600'
     }
   ];
 
@@ -333,43 +334,42 @@ export default function CustomFieldsPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2  space-y-3">
+    <div className="p-3 space-y-2">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading fields…
         </div>
       )}
       {actionError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{actionError}</div>
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
       )}
       {/* Header */}
       <div className="flex items-center justify-end">
-        <button
+        <Button
           onClick={() => setShowAddModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all"
         >
-          <Plus className="w-5 h-5" />
+          <Plus />
           Add Field
-        </button>
+        </Button>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
         {stats.map((stat, index) => {
           const Icon = stat.icon;
           return (
-            <div key={index} className={`bg-gradient-to-br ${stat.color} rounded-xl p-3 text-white`}>
+            <div key={index} className={` ${stat.color} rounded-lg p-3 text-white`}>
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-white/80 text-sm">{stat.label}</p>
-                  <p className="text-3xl font-bold mt-1">{stat.value}</p>
+                  <p className="text-xl font-semibold mt-1">{stat.value}</p>
                   <p className="text-white/70 text-xs mt-1">{stat.subtitle}</p>
                 </div>
-                <Icon className="w-12 h-12 text-white/30" />
+                <Icon className="w-5 h-5 text-white/30" />
               </div>
             </div>
           );
@@ -389,7 +389,7 @@ export default function CustomFieldsPage() {
               placeholder="Search by name, API name, or description..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div>
@@ -400,7 +400,7 @@ export default function CustomFieldsPage() {
             <select
               value={moduleFilter}
               onChange={(e) => setModuleFilter(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Modules</option>
               <option value="opportunity">Opportunity</option>
@@ -417,7 +417,7 @@ export default function CustomFieldsPage() {
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
               <option value="text">Text</option>
@@ -434,7 +434,7 @@ export default function CustomFieldsPage() {
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Categories</option>
               <option value="standard">Standard</option>
@@ -446,7 +446,7 @@ export default function CustomFieldsPage() {
       </div>
 
       {/* Fields List */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         {filteredFields.map((field) => {
           const TypeIcon = getFieldTypeIcon(field.fieldType);
           const ModuleIcon = getModuleIcon(field.module);
@@ -455,22 +455,22 @@ export default function CustomFieldsPage() {
           return (
             <div
               key={field.id}
-              className={`bg-white rounded-lg border-2 transition-all ${
+              className={`bg-white rounded-lg border-2 ${
                 field.category === 'system' ? 'border-gray-300 bg-gray-50/30' : 'border-gray-200 hover:border-blue-300'
               }`}
             >
-              <div className="p-5">
+              <div className="p-3">
                 <div className="flex items-start justify-between">
                   <div className="flex items-start gap-2 flex-1">
                     {/* Field Type Icon */}
-                    <div className={`p-3 rounded-lg ${getFieldTypeColor(field.fieldType)} bg-opacity-20`}>
-                      <TypeIcon className="w-6 h-6" />
+                    <div className="flex-shrink-0 text-gray-400">
+                      <TypeIcon className="h-4 w-4" />
                     </div>
 
                     {/* Field Details */}
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
-                        <h3 className="text-lg font-bold text-gray-900">{field.label}</h3>
+                        <h3 className="text-sm font-semibold text-gray-900">{field.label}</h3>
                         <span className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-mono rounded">
                           {field.apiName}
                         </span>
@@ -482,10 +482,10 @@ export default function CustomFieldsPage() {
                         </span>
                       </div>
 
-                      <p className="text-sm text-gray-600 mb-3">{field.description}</p>
+                      <p className="text-sm text-gray-600 mb-2">{field.description}</p>
 
                       {/* Field Properties */}
-                      <div className="flex items-center gap-2 mb-3">
+                      <div className="flex items-center gap-2 mb-2">
                         <div className="flex items-center gap-2">
                           <ModuleIcon className="w-4 h-4 text-gray-400" />
                           <span className="text-sm text-gray-600 capitalize">{field.module}</span>
@@ -518,7 +518,7 @@ export default function CustomFieldsPage() {
 
                       {/* Validation Rules */}
                       {field.validation && (
-                        <div className="mb-3">
+                        <div className="mb-2">
                           <p className="text-xs font-medium text-gray-500 mb-1">VALIDATION</p>
                           <div className="flex flex-wrap gap-2">
                             {field.validation.min !== undefined && (
@@ -547,7 +547,7 @@ export default function CustomFieldsPage() {
 
                       {/* Options for Picklists */}
                       {field.validation?.options && (
-                        <div className="mb-3">
+                        <div className="mb-2">
                           <p className="text-xs font-medium text-gray-500 mb-1">OPTIONS</p>
                           <div className="flex flex-wrap gap-1">
                             {(field.validation.options ?? []).map((option, idx) => (
@@ -607,37 +607,41 @@ export default function CustomFieldsPage() {
                   {/* Actions */}
                   <div className="flex items-center gap-2">
                     {field.isActive ? (
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => run(() => crmService.customFields.update(field.id, { isActive: false }))}
                         disabled={field.category === 'system'}
                         title="Active — click to hide"
-                        className="p-2 hover:bg-green-50 rounded-lg transition-colors"
                       >
-                        <Eye className="w-5 h-5 text-green-600" />
-                      </button>
+                        <Eye />
+                      </Button>
                     ) : (
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => run(() => crmService.customFields.update(field.id, { isActive: true }))}
                         title="Hidden — click to activate"
-                        className="p-2 hover:bg-gray-50 rounded-lg transition-colors"
                       >
-                        <EyeOff className="w-5 h-5 text-gray-400" />
-                      </button>
+                        <EyeOff />
+                      </Button>
                     )}
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => setEditing({ field })}
                       title="Edit field"
-                      className="p-2 hover:bg-blue-50 rounded-lg transition-colors"
                       disabled={field.category === 'system'}
                     >
                       <Edit className={`w-5 h-5 ${field.category === 'system' ? 'text-gray-300' : 'text-blue-600'}`} />
-                    </button>
-                    <button onClick={() => setEditing({ field, copy: true })} title="Copy field" className="p-2 hover:bg-purple-50 rounded-lg transition-colors">
-                      <Copy className="w-5 h-5 text-purple-600" />
-                    </button>
-                    <button
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={() => setEditing({ field, copy: true })} title="Copy field">
+                      <Copy />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => deleteField(field)}
-                      className="p-2 hover:bg-red-50 rounded-lg transition-colors"
                       disabled={field.category === 'system' || field.category === 'standard'}
                       title={
                         field.category === 'system' || field.category === 'standard'
@@ -650,7 +654,7 @@ export default function CustomFieldsPage() {
                           field.category === 'system' || field.category === 'standard' ? 'text-gray-300' : 'text-red-600'
                         }`}
                       />
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>

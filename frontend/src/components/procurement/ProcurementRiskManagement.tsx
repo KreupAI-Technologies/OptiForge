@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, CalendarClock, Download, Pencil, Plus, ShieldAlert, Trash2, Wallet, X } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -144,16 +146,17 @@ export default function ProcurementRiskManagement() {
   const today = new Date().toISOString().slice(0, 10);
 
   return (
-    <div className="w-full px-3 py-2 space-y-3">
+    <div className="w-full px-3 py-2 space-y-2">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Procurement Risk</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Procurement Risk</h1>
           <p className="text-sm text-gray-600">
             Your risk register, plus vendor signals from their latest evaluation and their share of committed spend.
           </p>
         </div>
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="outline"
             onClick={() =>
               exportToCsv(
                 'procurement-risks.csv',
@@ -170,13 +173,12 @@ export default function ProcurementRiskManagement() {
               )
             }
             disabled={!register.length}
-            className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50"
           >
-            <Download className="w-4 h-4" /> Export
-          </button>
-          <button onClick={() => setForm(newRisk())} className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg text-sm">
-            <Plus className="w-4 h-4" /> Raise risk
-          </button>
+            <Download /> Export
+          </Button>
+          <Button onClick={() => setForm(newRisk())}>
+            <Plus /> Raise risk
+          </Button>
         </div>
       </div>
 
@@ -190,29 +192,29 @@ export default function ProcurementRiskManagement() {
       )}
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-        <Stat icon={<ShieldAlert className="w-5 h-5 text-red-600" />} label="Open risks" value={s ? String(s.openRisks) : '—'} note={s ? `${s.critical} critical, ${s.high} high` : undefined} />
-        <Stat icon={<CalendarClock className="w-5 h-5 text-amber-600" />} label="Reviews overdue" value={s ? String(s.overdueReviews) : '—'} />
+        <Stat icon={<ShieldAlert className="w-4 h-4 text-red-600" />} label="Open risks" value={s ? String(s.openRisks) : '—'} note={s ? `${s.critical} critical, ${s.high} high` : undefined} />
+        <Stat icon={<CalendarClock className="w-4 h-4 text-amber-600" />} label="Reviews overdue" value={s ? String(s.overdueReviews) : '—'} />
         <Stat
-          icon={<AlertTriangle className="w-5 h-5 text-orange-600" />}
+          icon={<AlertTriangle className="w-4 h-4 text-orange-600" />}
           label="Vendors at risk"
           value={s ? String(s.vendorsAtRisk) : '—'}
           note={s ? `${s.vendorsEvaluated} evaluated` : undefined}
         />
         <Stat
-          icon={<Wallet className="w-5 h-5 text-blue-600" />}
+          icon={<Wallet className="w-4 h-4 text-blue-600" />}
           label="Spend with at-risk vendors"
           value={s ? money(s.spendAtRisk) : '—'}
           note={s ? `largest vendor ${s.topVendorShare}% of spend` : undefined}
         />
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200">
-        <div className="flex gap-1 p-1 bg-gray-100 rounded-t-xl">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="flex gap-1 p-1 bg-gray-100 rounded-t-lg">
           {(['overview', 'register', 'vendors'] as const).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`flex-1 px-4 py-2 rounded-lg font-medium capitalize ${tab === t ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600'}`}
+              className={`flex-1 px-4 py-2 rounded-lg font-medium capitalize ${tab === t ? 'bg-white text-blue-600' : 'text-gray-600'}`}
             >
               {t}
             </button>
@@ -221,7 +223,7 @@ export default function ProcurementRiskManagement() {
 
         <div className="p-3">
           {tab === 'overview' && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
               <div className="bg-gray-50 rounded-lg p-3">
                 <h3 className="font-semibold text-gray-900 mb-2">Open risks: likelihood x impact</h3>
                 <div className="flex">
@@ -301,44 +303,46 @@ export default function ProcurementRiskManagement() {
 
           {tab === 'register' && (
             <div className="space-y-2">
-              <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)} className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm">
+              <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                 <option value="open">Open</option>
                 <option value="closed">Closed</option>
                 <option value="all">All</option>
               </select>
-              <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-left text-xs text-gray-500">
+              <DataGrid>
+                <thead className="text-gray-500">
                   <tr>
-                    <th className="px-3 py-2">Category</th>
-                    <th className="px-3 py-2">Vendor</th>
-                    <th className="px-3 py-2">Level</th>
-                    <th className="px-3 py-2">L x I</th>
-                    <th className="px-3 py-2">Status</th>
-                    <th className="px-3 py-2">Review</th>
-                    <th className="px-3 py-2">Mitigation</th>
-                    <th className="px-3 py-2" />
+                    <th>Category</th>
+                    <th>Vendor</th>
+                    <th>Level</th>
+                    <th>L x I</th>
+                    <th>Status</th>
+                    <th>Review</th>
+                    <th>Mitigation</th>
+                    <th />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody>
                   {rows.map((r) => {
                     const overdue = r.status !== 'closed' && r.reviewDate && String(r.reviewDate).slice(0, 10) < today;
                     return (
                       <tr key={r.id}>
-                        <td className="px-3 py-2 capitalize">{r.category}</td>
-                        <td className="px-3 py-2">{vendorName(r.supplierId) || '—'}</td>
-                        <td className="px-3 py-2">
-                          <span className={`px-2 py-0.5 rounded-full text-xs ${levelStyle[r.riskLevel] ?? levelStyle.medium}`}>{r.riskLevel}</span>
+                        <td className="capitalize">{r.category}</td>
+                        <td>{vendorName(r.supplierId) || '—'}</td>
+                        <td>
+                          <span className={`px-1.5 py-0.5 rounded text-xs ${levelStyle[r.riskLevel] ?? levelStyle.medium}`}>{r.riskLevel}</span>
                         </td>
-                        <td className="px-3 py-2">
+                        <td>
                           {r.likelihood} x {r.impact}
                         </td>
-                        <td className="px-3 py-2">{r.status}</td>
+                        <td>{r.status}</td>
                         <td className={`px-3 py-2 ${overdue ? 'text-red-600 font-medium' : ''}`}>{r.reviewDate ? String(r.reviewDate).slice(0, 10) : '—'}</td>
-                        <td className="px-3 py-2 max-w-xs truncate" title={r.mitigationPlan}>
+                        <td className="max-w-xs truncate" title={r.mitigationPlan}>
                           {r.mitigationPlan || '—'}
                         </td>
-                        <td className="px-3 py-2 text-right whitespace-nowrap">
-                          <button
+                        <td className="text-right">
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() =>
                               setForm({
                                 id: r.id,
@@ -351,52 +355,52 @@ export default function ProcurementRiskManagement() {
                                 reviewDate: r.reviewDate ? String(r.reviewDate).slice(0, 10) : '',
                               })
                             }
-                            className="p-1.5 border border-gray-300 rounded-lg hover:bg-gray-50"
+                            className="h-7 w-7"
                             aria-label="Edit risk"
                           >
-                            <Pencil className="w-4 h-4 text-gray-600" />
-                          </button>
-                          <button onClick={() => remove(r)} disabled={busy} className="ml-1 p-1.5 border border-gray-300 rounded-lg hover:bg-red-50" aria-label="Delete risk">
-                            <Trash2 className="w-4 h-4 text-red-600" />
-                          </button>
+                            <Pencil />
+                          </Button>
+                          <Button variant="ghost" size="icon" onClick={() => remove(r)} disabled={busy} className="ml-1 h-7 w-7" aria-label="Delete risk">
+                            <Trash2 />
+                          </Button>
                         </td>
                       </tr>
                     );
                   })}
                 </tbody>
-              </table>
+              </DataGrid>
               {!rows.length && <p className="text-sm text-gray-500">No risks here.</p>}
             </div>
           )}
 
           {tab === 'vendors' && (
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-left text-xs text-gray-500">
+            <DataGrid>
+              <thead className="text-gray-500">
                 <tr>
-                  <th className="px-3 py-2">Vendor</th>
-                  <th className="px-3 py-2 text-right">Spend</th>
-                  <th className="px-3 py-2 text-right">Share</th>
-                  <th className="px-3 py-2">Latest evaluation</th>
-                  <th className="px-3 py-2">Weak areas</th>
-                  <th className="px-3 py-2">Open risks</th>
-                  <th className="px-3 py-2" />
+                  <th>Vendor</th>
+                  <th className="text-right">Spend</th>
+                  <th className="text-right">Share</th>
+                  <th>Latest evaluation</th>
+                  <th>Weak areas</th>
+                  <th>Open risks</th>
+                  <th />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody>
                 {(data?.vendors ?? []).map((v) => (
                   <tr key={v.vendorId}>
-                    <td className="px-3 py-2">{v.vendorName}</td>
-                    <td className="px-3 py-2 text-right">{money(v.spend)}</td>
+                    <td>{v.vendorName}</td>
+                    <td className="text-right">{money(v.spend)}</td>
                     <td className={`px-3 py-2 text-right ${v.spendShare >= 40 ? 'text-orange-600 font-medium' : ''}`}>{v.spendShare}%</td>
-                    <td className="px-3 py-2">
-                      <span className={`px-2 py-0.5 rounded-full text-xs ${levelStyle[v.level]}`}>{v.level}</span>
+                    <td>
+                      <span className={`px-1.5 py-0.5 rounded text-xs ${levelStyle[v.level]}`}>{v.level}</span>
                       {v.evaluationScore !== null && (
                         <span className="text-xs text-gray-500 ml-1">
                           {v.evaluationScore} on {v.evaluatedAt}
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2 text-xs text-gray-600">
+                    <td className="text-gray-600">
                       {v.factors
                         ? Object.entries(v.factors)
                             .filter(([, x]) => x >= 30)
@@ -404,32 +408,32 @@ export default function ProcurementRiskManagement() {
                             .join(', ') || 'none'
                         : '—'}
                     </td>
-                    <td className="px-3 py-2">{v.openRisks}</td>
-                    <td className="px-3 py-2 text-right">
-                      <button onClick={() => setForm(newRisk(v.vendorId))} className="text-xs px-2 py-1 border border-gray-300 rounded-lg hover:bg-gray-50">
+                    <td>{v.openRisks}</td>
+                    <td className="text-right">
+                      <Button variant="outline" size="sm" onClick={() => setForm(newRisk(v.vendorId))}>
                         Raise risk
-                      </button>
+                      </Button>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           )}
         </div>
       </div>
 
       {form && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl w-full max-w-lg p-4 space-y-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-lg p-3 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">{form.id ? 'Edit risk' : 'Raise risk'}</h2>
+              <h2 className="text-base font-semibold">{form.id ? 'Edit risk' : 'Raise risk'}</h2>
               <button onClick={() => setForm(null)} aria-label="Close">
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <Field label="Category">
-                <input list="risk-categories" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+                <input list="risk-categories" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 <datalist id="risk-categories">
                   {CATEGORIES.map((c) => (
                     <option key={c} value={c} />
@@ -437,7 +441,7 @@ export default function ProcurementRiskManagement() {
                 </datalist>
               </Field>
               <Field label="Vendor (optional)">
-                <select value={form.supplierId} onChange={(e) => setForm({ ...form, supplierId: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                <select value={form.supplierId} onChange={(e) => setForm({ ...form, supplierId: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="">None</option>
                   {(data?.vendors ?? []).map((v) => (
                     <option key={v.vendorId} value={v.vendorId}>
@@ -447,13 +451,13 @@ export default function ProcurementRiskManagement() {
                 </select>
               </Field>
               <Field label="Likelihood (1-5)">
-                <input type="number" min={1} max={5} value={form.likelihood} onChange={(e) => setForm({ ...form, likelihood: Math.min(5, Math.max(1, Number(e.target.value) || 1)) })} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+                <input type="number" min={1} max={5} value={form.likelihood} onChange={(e) => setForm({ ...form, likelihood: Math.min(5, Math.max(1, Number(e.target.value) || 1)) })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </Field>
               <Field label="Impact (1-5)">
-                <input type="number" min={1} max={5} value={form.impact} onChange={(e) => setForm({ ...form, impact: Math.min(5, Math.max(1, Number(e.target.value) || 1)) })} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+                <input type="number" min={1} max={5} value={form.impact} onChange={(e) => setForm({ ...form, impact: Math.min(5, Math.max(1, Number(e.target.value) || 1)) })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </Field>
               <Field label="Status">
-                <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                   {STATUSES.map((x) => (
                     <option key={x} value={x}>
                       {x}
@@ -462,22 +466,22 @@ export default function ProcurementRiskManagement() {
                 </select>
               </Field>
               <Field label="Next review">
-                <input type="date" value={form.reviewDate} onChange={(e) => setForm({ ...form, reviewDate: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+                <input type="date" value={form.reviewDate} onChange={(e) => setForm({ ...form, reviewDate: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </Field>
             </div>
             <p className="text-sm">
-              Level: <span className={`px-2 py-0.5 rounded-full text-xs ${levelStyle[levelOf(form.likelihood, form.impact)]}`}>{levelOf(form.likelihood, form.impact)}</span>
+              Level: <span className={`px-1.5 py-0.5 rounded text-xs ${levelStyle[levelOf(form.likelihood, form.impact)]}`}>{levelOf(form.likelihood, form.impact)}</span>
             </p>
             <Field label="Mitigation plan">
-              <textarea value={form.mitigationPlan} onChange={(e) => setForm({ ...form, mitigationPlan: e.target.value })} rows={3} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <textarea value={form.mitigationPlan} onChange={(e) => setForm({ ...form, mitigationPlan: e.target.value })} rows={3} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
             </Field>
             <div className="flex justify-end gap-2">
-              <button onClick={() => setForm(null)} className="px-4 py-2 border border-gray-300 rounded-lg">
+              <Button variant="outline" onClick={() => setForm(null)}>
                 Cancel
-              </button>
-              <button onClick={save} disabled={busy} className="px-4 py-2 bg-blue-600 text-white rounded-lg disabled:opacity-50">
+              </Button>
+              <Button onClick={save} disabled={busy}>
                 Save
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -493,7 +497,7 @@ function Stat({ icon, label, value, note }: { icon: React.ReactNode; label: stri
         <span className="text-sm text-gray-600">{label}</span>
         {icon}
       </div>
-      <div className="text-2xl font-bold text-gray-900">{value}</div>
+      <div className="text-xl font-semibold text-gray-900">{value}</div>
       {note && <div className="text-xs text-gray-500">{note}</div>}
     </div>
   );

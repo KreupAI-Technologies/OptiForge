@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Edit, Plus, Tag, Trash2 } from 'lucide-react';
@@ -153,32 +154,32 @@ export function CategoriesManager() {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Ticket Categories</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Ticket Categories</h1>
           <p className="text-sm text-gray-600">How tickets are classified and routed</p>
         </div>
-        <button onClick={() => setEditing('new')} className="px-4 py-2 text-sm rounded-lg bg-blue-600 text-white flex items-center gap-1">
-          <Plus className="h-4 w-4" /> Add Category
-        </button>
+        <Button onClick={() => setEditing('new')}>
+          <Plus /> Add Category
+        </Button>
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
       {!loading && !rows.length && !error && <p className="text-sm text-gray-500">No categories yet.</p>}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
         {rows.map((c) => (
-          <div key={c.id} className="bg-white rounded-lg border p-4 space-y-2">
+          <div key={c.id} className="bg-white rounded-lg border p-3 space-y-2">
             <div className="flex items-start justify-between">
               <div className={`p-2 rounded-lg ${SWATCH[c.color ?? 'blue'] ?? SWATCH.blue}`}>
-                <Tag className="h-5 w-5" />
+                <Tag className="h-4 w-4" />
               </div>
               <div className="flex gap-1">
-                <button aria-label={`Edit ${c.name}`} onClick={() => setEditing(c)} className="p-1.5 rounded hover:bg-gray-100">
-                  <Edit className="h-4 w-4" />
-                </button>
-                <button aria-label={`Delete ${c.name}`} onClick={() => remove(c)} className="p-1.5 rounded hover:bg-red-50 text-red-600">
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                <Button variant="ghost" size="icon" aria-label={`Edit ${c.name}`} onClick={() => setEditing(c)}>
+                  <Edit />
+                </Button>
+                <Button variant="ghost" size="icon" aria-label={`Delete ${c.name}`} onClick={() => remove(c)} className="text-red-700">
+                  <Trash2 />
+                </Button>
               </div>
             </div>
             <div>
@@ -200,7 +201,7 @@ export function CategoriesManager() {
               <dd className="text-right">{fmtMinutes(c.averageResolutionMinutes)}</dd>
               <dt className="text-gray-500">Default priority</dt>
               <dd className="text-right">
-                <span className={`text-xs px-2 py-0.5 rounded-full capitalize ${PRIORITY_TONE[c.defaultPriority] ?? ''}`}>{c.defaultPriority}</span>
+                <span className={`text-xs px-1.5 py-0.5 rounded capitalize ${PRIORITY_TONE[c.defaultPriority] ?? ''}`}>{c.defaultPriority}</span>
               </dd>
               <dt className="text-gray-500">Routed to</dt>
               <dd className="text-right">{[c.defaultTeam, c.defaultAgentName].filter(Boolean).join(' · ') || '—'}</dd>

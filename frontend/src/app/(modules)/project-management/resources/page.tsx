@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
@@ -354,7 +355,7 @@ export default function ResourcesListPage() {
  const roles = Array.from(new Set(resources.map(r => r.role)));
 
  return (
-  <div className="w-full min-h-screen px-3 py-2 space-y-3">
+  <div className="p-3 space-y-2">
    {actionError && <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">{actionError}</div>}
    {actionNotice && <div className="p-3 rounded-lg bg-green-50 border border-green-200 text-sm text-green-700">{actionNotice}</div>}
    {/* Header Actions */}
@@ -363,7 +364,7 @@ export default function ResourcesListPage() {
      <select
       value={selectedProjectId}
       onChange={(e) => setSelectedProjectId(e.target.value)}
-      className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 mr-4"
+      className="h-8 text-gray-700 hover:bg-gray-50 mr-4 rounded border border-gray-300 px-2 text-sm"
      >
       {projects.map((project) => (
        <option key={project.id} value={project.id}>
@@ -373,69 +374,66 @@ export default function ResourcesListPage() {
      </select>
      {selectedResources.length > 0 && (
       <>
-       <button
+       <Button
         onClick={() => openModal('bulkAssign')}
-        className="flex items-center gap-2 bg-violet-600 text-white px-4 py-2 rounded-lg hover:bg-violet-700 transition-colors"
        >
-        <UserPlus className="w-5 h-5" />
+        <UserPlus />
         Bulk Assign ({selectedResources.length})
-       </button>
-       <button
+       </Button>
+       <Button
+        variant="outline"
         onClick={() => setSelectedResources([])}
-        className="flex items-center gap-2 bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors"
        >
         Clear Selection
-       </button>
+       </Button>
       </>
      )}
     </div>
     <div className="flex gap-2">
-     <button
+     <Button
+      variant="destructive"
       onClick={() => openModal('resourceComparison')}
-      className="flex items-center gap-2 bg-rose-600 text-white px-4 py-2 rounded-lg hover:bg-rose-700 transition-colors"
      >
-      <GitCompare className="w-5 h-5" />
+      <GitCompare />
       Compare Resources
-     </button>
-     <button
+     </Button>
+     <Button
       onClick={() => openModal('requestResource')}
-      className="flex items-center gap-2 bg-orange-600 text-white px-4 py-2 rounded-lg hover:bg-orange-700 transition-colors"
      >
-      <Users className="w-5 h-5" />
+      <Users />
       Request Resource
-     </button>
-     <button
+     </Button>
+     <Button
       onClick={() => openModal('addResource')}
-      className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
      >
-      <Plus className="w-5 h-5" />
+      <Plus />
       Add Resource
-     </button>
+     </Button>
     </div>
    </div>
 
    {/* Statistics Cards */}
-   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Total Resources</p>
-       <p className="text-3xl font-bold text-gray-900 mt-1">{stats.total}</p>
+       <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
       </div>
-      <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-       <Users className="w-6 h-6 text-blue-600" />
+      <div className="flex-shrink-0 text-gray-400">
+       <Users className="h-4 w-4" />
       </div>
      </div>
     </div>
 
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Available</p>
-       <p className="text-3xl font-bold text-green-900 mt-1">{stats.available}</p>
+       <p className="text-xl font-semibold text-green-900 mt-1">{stats.available}</p>
       </div>
-      <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-       <CheckCircle className="w-6 h-6 text-green-600" />
+      <div className="flex-shrink-0 text-gray-400">
+       <CheckCircle className="h-4 w-4" />
       </div>
      </div>
      <div className="mt-2">
@@ -443,44 +441,44 @@ export default function ResourcesListPage() {
      </div>
     </div>
 
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Avg Utilization</p>
-       <p className="text-3xl font-bold text-blue-900 mt-1">{stats.avgUtilization}%</p>
+       <p className="text-xl font-semibold text-blue-900 mt-1">{stats.avgUtilization}%</p>
       </div>
-      <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-       <TrendingUp className="w-6 h-6 text-blue-600" />
+      <div className="flex-shrink-0 text-gray-400">
+       <TrendingUp className="h-4 w-4" />
       </div>
      </div>
     </div>
 
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Avg Efficiency</p>
-       <p className="text-3xl font-bold text-purple-900 mt-1">{stats.avgEfficiency}%</p>
+       <p className="text-xl font-semibold text-purple-900 mt-1">{stats.avgEfficiency}%</p>
       </div>
-      <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-       <TrendingUp className="w-6 h-6 text-purple-600" />
+      <div className="flex-shrink-0 text-gray-400">
+       <TrendingUp className="h-4 w-4" />
       </div>
      </div>
     </div>
    </div>
 
    {/* Filters */}
-   <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+   <div className="bg-white rounded-lg border border-gray-200 p-3">
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
      {/* Search */}
      <div className="lg:col-span-2">
       <div className="relative">
-       <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+       <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
        <input
         type="text"
         placeholder="Search by name, role, or skills..."
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
-        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
        />
       </div>
      </div>
@@ -489,7 +487,7 @@ export default function ResourcesListPage() {
      <select
       value={statusFilter}
       onChange={(e) => setStatusFilter(e.target.value)}
-      className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+      className="h-8 rounded border border-gray-300 px-2 text-sm"
      >
       <option value="All">All Status</option>
       <option value="Available">Available</option>
@@ -502,7 +500,7 @@ export default function ResourcesListPage() {
      <select
       value={roleFilter}
       onChange={(e) => setRoleFilter(e.target.value)}
-      className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+      className="h-8 rounded border border-gray-300 px-2 text-sm"
      >
       <option value="All">All Roles</option>
       {roles.map(role => (
@@ -513,22 +511,22 @@ export default function ResourcesListPage() {
    </div>
 
    {/* Resources List */}
-   <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+   <div className="bg-white rounded-lg border border-gray-200">
     <div className="divide-y divide-gray-200">
      {paginatedResources.map((resource) => (
-      <div key={resource.id} className="p-6 hover:bg-gray-50 transition-colors">
+      <div key={resource.id} className="p-3 hover:bg-gray-50 transition-colors">
        <div className="flex items-start justify-between">
         <div className="flex items-start gap-2 flex-1">
          {/* Avatar */}
-         <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center flex-shrink-0 text-white text-xl font-bold">
+         <div className="w-14 h-14 rounded-lg flex items-center justify-center flex-shrink-0 text-xl font-semibold bg-primary-100 text-primary-800">
           {(resource.name ?? '').split(' ').map(n => n[0]).join('')}
          </div>
 
          {/* Details */}
          <div className="flex-1">
           <div className="flex items-center gap-3 mb-2">
-           <h3 className="text-lg font-semibold text-gray-900">{resource.name}</h3>
-           <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(resource.status)}`}>
+           <h3 className="text-sm font-semibold text-gray-900">{resource.name}</h3>
+           <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(resource.status)}`}>
             {getStatusIcon(resource.status)}
             {resource.status}
            </span>
@@ -537,7 +535,7 @@ export default function ResourcesListPage() {
            </span>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
            <div>
             <p className="text-xs text-gray-500">Role</p>
             <div className="flex items-center gap-1 mt-1">
@@ -565,7 +563,7 @@ export default function ResourcesListPage() {
           </div>
 
           {/* Allocation Progress */}
-          <div className="mb-3">
+          <div className="mb-2">
            <div className="flex items-center justify-between mb-1">
             <span className="text-xs text-gray-600">Current Allocation</span>
             <span className="text-xs font-medium text-gray-900">
@@ -585,7 +583,7 @@ export default function ResourcesListPage() {
 
           {/* Current Project */}
           {resource.currentProject && (
-           <div className="mb-3 bg-blue-50 rounded-lg p-3">
+           <div className="mb-2 bg-blue-50 rounded-lg p-3">
             <div className="flex items-center gap-2">
              <Calendar className="w-4 h-4 text-blue-600" />
              <span className="text-xs text-gray-600">Current Project:</span>
@@ -600,7 +598,7 @@ export default function ResourcesListPage() {
           )}
 
           {/* Skills */}
-          <div className="mb-3">
+          <div className="mb-2">
            <p className="text-xs text-gray-500 mb-2">Skills</p>
            <div className="flex flex-wrap gap-2">
             {(resource.skills ?? []).map((skill, index) => (
@@ -644,17 +642,18 @@ export default function ResourcesListPage() {
             setSelectedResources(selectedResources.filter(r => r.id !== resource.id));
            }
           }}
-          className="w-5 h-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+          className="w-5 h-5 text-blue-600 rounded"
          />
          <div className="relative">
-          <button
+          <Button
+           variant="ghost"
+           size="icon"
            onClick={() => setShowResourceMenu(showResourceMenu === resource.id ? null : resource.id)}
-           className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
           >
-           <MoreVertical className="w-4 h-4" />
-          </button>
+           <MoreVertical />
+          </Button>
           {showResourceMenu === resource.id && (
-           <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-10">
+           <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl border border-gray-200 z-10">
             <div className="py-1">
              <button
               onClick={() => {
@@ -753,20 +752,20 @@ export default function ResourcesListPage() {
       {filteredResources.length} resources
      </div>
      <div className="flex gap-2">
-      <button
+      <Button
+       variant="outline"
        onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
        disabled={currentPage === 1}
-       className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed"
       >
        Previous
-      </button>
-      <button
+      </Button>
+      <Button
+       variant="outline"
        onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
        disabled={currentPage === totalPages}
-       className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed"
       >
        Next
-      </button>
+      </Button>
      </div>
     </div>
    </div>

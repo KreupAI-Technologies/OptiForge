@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Award, BookOpen, CheckCircle, Clock, Play, Plus, Search, Users, Video, X, XCircle } from 'lucide-react';
 import apiClient from '@/lib/api-client';
@@ -49,34 +51,34 @@ export function DarkDialog({
   children: React.ReactNode;
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" role="dialog" aria-modal="true">
       <form
         onSubmit={(e) => {
           e.preventDefault();
           onSubmit?.();
         }}
-        className="bg-gray-800 rounded-lg border border-gray-700 shadow-xl max-w-lg w-full max-h-[85vh] flex flex-col"
+        className="bg-gray-800 rounded-lg border border-gray-700 max-w-lg w-full max-h-[85vh] flex flex-col"
       >
-        <div className="flex items-start justify-between px-5 pt-4">
+        <div className="flex items-start justify-between px-3 pt-3">
           <div>
-            <h2 className="text-lg font-semibold text-white">{title}</h2>
+            <h2 className="text-base font-semibold text-white">{title}</h2>
             {subtitle && <p className="text-sm text-gray-400">{subtitle}</p>}
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-white">
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="px-5 py-3 space-y-3 overflow-y-auto">{children}</div>
-        <div className="px-5 pb-4 space-y-2">
-          {error && <div className="rounded-lg border border-red-900 bg-red-900/30 px-4 py-2 text-sm text-red-300">{error}</div>}
+        <div className="px-3 py-2 space-y-2 overflow-y-auto">{children}</div>
+        <div className="px-3 pb-3 space-y-2">
+          {error && <div className="rounded-lg border border-red-900 bg-red-900/30 px-3 py-2 text-sm text-red-300">{error}</div>}
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={onClose} className="px-4 py-2 border border-gray-600 text-gray-300 rounded-lg hover:bg-gray-700 text-sm">
+            <Button variant="outline" type="button" onClick={onClose}>
               Close
-            </button>
+            </Button>
             {onSubmit && (
-              <button type="submit" disabled={busy} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm disabled:opacity-50">
+              <Button type="submit" disabled={busy}>
                 {busy ? 'Saving…' : submitLabel}
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -212,7 +214,7 @@ export function Pill({ status, text }: { status?: string | null; text?: string }
 }
 
 function Empty({ text }: { text: string }) {
-  return <div className="bg-gray-800 rounded-lg p-8 border border-gray-700 text-center text-gray-400 text-sm">{text}</div>;
+  return <div className="bg-gray-800 rounded-lg p-3 border border-gray-700 text-center text-gray-400 text-sm">{text}</div>;
 }
 
 // ---------------------------------------------------------------------------
@@ -246,71 +248,71 @@ export function ProgramCatalog({
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-lg font-semibold text-white">Program Catalog</h3>
+        <h3 className="text-sm font-semibold text-white">Program Catalog</h3>
         <div className="flex flex-wrap gap-2">
           <div className="relative">
             <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search programs…" className="pl-9 pr-3 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 text-sm" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search programs…" className="h-8 pl-9 bg-gray-700 rounded border border-gray-300 px-2 text-sm" />
           </div>
-          <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category" className="bg-gray-700 text-gray-200 rounded-lg px-3 py-2 border border-gray-600 text-sm">
+          <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category" className="h-8 bg-gray-700 text-gray-200 rounded border border-gray-300 px-2 text-sm">
             <option value="">All categories</option>
             {categories.map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}
           </select>
-          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status" className="bg-gray-700 text-gray-200 rounded-lg px-3 py-2 border border-gray-600 text-sm">
+          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status" className="h-8 bg-gray-700 text-gray-200 rounded border border-gray-300 px-2 text-sm">
             <option value="">Any status</option>
             <option value="draft">Draft</option>
             <option value="active">Active</option>
             <option value="completed">Closed</option>
           </select>
-          <button onClick={onAdd} className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
-            <Plus className="h-4 w-4" />
+          <Button onClick={onAdd}>
+            <Plus />
             Add Program
-          </button>
+          </Button>
         </div>
       </div>
-      {act.error && <div className="rounded-lg border border-red-900 bg-red-900/30 px-4 py-2 text-sm text-red-300">{act.error}</div>}
+      {act.error && <div className="rounded-lg border border-red-900 bg-red-900/30 px-3 py-2 text-sm text-red-300">{act.error}</div>}
       {shown.length === 0 ? (
         <Empty text={programs.length ? 'No program matches the filters.' : 'No training programs yet. Add the first one.'} />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
           {shown.map((p) => {
             const full = num(p.capacity) > 0 && num(p.enrolled) >= num(p.capacity);
             return (
-              <div key={p.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700 flex flex-col">
+              <div key={p.id} className="bg-gray-800 rounded-lg p-3 border border-gray-700 flex flex-col">
                 <div className="flex items-start justify-between mb-2">
                   <span className="px-2 py-0.5 rounded text-xs bg-blue-900 text-blue-300">{p.category || 'General'}</span>
                   <Pill status={p.status} text={p.status === 'completed' ? 'closed' : p.status} />
                 </div>
                 <h4 className="text-white font-medium">{p.title}</h4>
                 <p className="text-xs text-gray-500 mb-1">{p.code}</p>
-                <p className="text-sm text-gray-400 mb-3 line-clamp-2">{p.description}</p>
-                <div className="flex flex-wrap items-center gap-4 text-xs text-gray-400 mb-3">
+                <p className="text-sm text-gray-400 mb-2 line-clamp-2">{p.description}</p>
+                <div className="flex flex-wrap items-center gap-3 text-xs text-gray-400 mb-2">
                   <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{num(p.duration)}h</span>
                   <span className="flex items-center gap-1"><Users className="h-3 w-3" />{num(p.enrolled)}{num(p.capacity) > 0 ? `/${num(p.capacity)}` : ''} seats taken</span>
                   {p.certification && <span className="flex items-center gap-1 text-green-400"><Award className="h-3 w-3" />Certificate</span>}
                 </div>
                 <div className="mt-auto flex flex-wrap gap-2">
                   {p.status === 'active' && (
-                    <button onClick={() => onEnrol(p)} className="flex-1 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
+                    <Button onClick={() => onEnrol(p)} className="flex-1">
                       {full ? 'Join waitlist' : 'Enroll'}
-                    </button>
+                    </Button>
                   )}
                   {p.status === 'draft' && (
-                    <button disabled={act.busy} onClick={() => act.run(() => HrTrainingService.publishProgram(p.id)).then((ok) => ok && onChanged())} className="flex-1 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm disabled:opacity-50">
+                    <Button disabled={act.busy} onClick={() => act.run(() => HrTrainingService.publishProgram(p.id)).then((ok) => ok && onChanged())} className="flex-1">
                       Publish
-                    </button>
+                    </Button>
                   )}
-                  <button onClick={() => setDetails(p)} className="px-3 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 text-sm">
+                  <Button variant="ghost" onClick={() => setDetails(p)}>
                     Details
-                  </button>
+                  </Button>
                   {p.status === 'active' && (
-                    <button disabled={act.busy} onClick={() => act.run(() => HrTrainingService.closeProgram(p.id)).then((ok) => ok && onChanged())} className="px-3 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 text-sm disabled:opacity-50">
+                    <Button variant="ghost" disabled={act.busy} onClick={() => act.run(() => HrTrainingService.closeProgram(p.id)).then((ok) => ok && onChanged())}>
                       Close
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -393,10 +395,10 @@ export function ProgramForm({ onSaved }: { onSaved: () => void }) {
       });
 
   return (
-    <div className="bg-gray-800 rounded-lg p-6 border border-gray-700">
-      <h3 className="text-lg font-semibold text-white mb-4">Create Training Program</h3>
-      {done && <div className="mb-3 rounded-lg border border-green-900 bg-green-900/30 px-4 py-2 text-sm text-green-300">{done}</div>}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="bg-gray-800 rounded-lg p-3 border border-gray-700">
+      <h3 className="text-sm font-semibold text-white mb-2">Create Training Program</h3>
+      {done && <div className="mb-2 rounded-lg border border-green-900 bg-green-900/30 px-3 py-2 text-sm text-green-300">{done}</div>}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div>
           <label className={label}>Program Name</label>
           <input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} className={input} placeholder="Enter program name" />
@@ -450,10 +452,10 @@ export function ProgramForm({ onSaved }: { onSaved: () => void }) {
           Certificate on passing (score {PASS_MARK}+ and {MIN_ATTENDANCE}% attendance)
         </label>
       </div>
-      {act.error && <div className="mt-3 rounded-lg border border-red-900 bg-red-900/30 px-4 py-2 text-sm text-red-300">{act.error}</div>}
-      <div className="flex gap-2 mt-4">
-        <button disabled={act.busy} onClick={() => save(false)} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">Save as Draft</button>
-        <button disabled={act.busy} onClick={() => save(true)} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50">Publish</button>
+      {act.error && <div className="mt-3 rounded-lg border border-red-900 bg-red-900/30 px-3 py-2 text-sm text-red-300">{act.error}</div>}
+      <div className="flex gap-2 mt-3">
+        <Button disabled={act.busy} onClick={() => save(false)}>Save as Draft</Button>
+        <Button disabled={act.busy} onClick={() => save(true)}>Publish</Button>
       </div>
     </div>
   );
@@ -522,28 +524,28 @@ export function BatchList({
       });
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white">Training Schedule</h3>
-        <button onClick={() => open('new')} className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
-          <Plus className="h-4 w-4" />
+        <h3 className="text-sm font-semibold text-white">Training Schedule</h3>
+        <Button onClick={() => open('new')}>
+          <Plus />
           Create Schedule
-        </button>
+        </Button>
       </div>
       {batches.length === 0 ? (
         <Empty text="No batch scheduled yet." />
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {batches.map((b) => (
-            <div key={b.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-              <div className="flex items-start justify-between mb-3">
+            <div key={b.id} className="bg-gray-800 rounded-lg p-3 border border-gray-700">
+              <div className="flex items-start justify-between mb-2">
                 <div>
                   <h4 className="text-white font-medium">{b.title}</h4>
                   <p className="text-sm text-gray-400">{programName(b.programId)}</p>
                 </div>
                 <Pill status={b.status} text={b.status ?? 'scheduled'} />
               </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
                 <div><p className="text-xs text-gray-400">Dates</p><p className="text-white">{b.startDate ?? '?'} – {b.endDate ?? '?'}</p></div>
                 <div><p className="text-xs text-gray-400">Location</p><p className="text-white">{b.location || 'TBD'}</p></div>
                 <div><p className="text-xs text-gray-400">Trainer</p><p className="text-white">{b.trainer || 'TBD'}</p></div>
@@ -597,18 +599,18 @@ export function BatchList({
           {enrollments.filter((e) => e.scheduleId === viewing.id).length === 0 ? (
             <p className="text-sm text-gray-400">Nobody is enrolled in this batch yet.</p>
           ) : (
-            <table className="w-full text-sm">
-              <thead><tr className="text-left text-xs text-gray-500"><th className="py-1">Participant</th><th>Status</th><th>Attendance</th></tr></thead>
+            <DataGrid search={false} emptyText={null}>
+              <thead><tr className="text-gray-500"><th>Participant</th><th>Status</th><th>Attendance</th></tr></thead>
               <tbody>
                 {enrollments.filter((e) => e.scheduleId === viewing.id).map((e) => (
-                  <tr key={e.id} className="border-t border-gray-700">
-                    <td className="py-1 text-white">{e.employeeName}</td>
+                  <tr key={e.id} className="border-t">
+                    <td className="text-white">{e.employeeName}</td>
                     <td><Pill status={e.status} /></td>
                     <td className="text-gray-300">{e.attendance ?? 0}%</td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           )}
         </DarkDialog>
       )}
@@ -683,9 +685,9 @@ export function EnrolForm({ programs, batches, onDone }: { programs: TrainingPro
   const [message, setMessage] = useState<string | null>(null);
   const program = active.find((p) => p.id === programId);
   return (
-    <div className="bg-gray-800 rounded-lg p-6 border border-gray-700 space-y-4">
-      <h3 className="text-lg font-semibold text-white">Enroll in Training</h3>
-      {message && <div className="rounded-lg border border-green-900 bg-green-900/30 px-4 py-2 text-sm text-green-300">{message}</div>}
+    <div className="bg-gray-800 rounded-lg p-3 border border-gray-700 space-y-3">
+      <h3 className="text-sm font-semibold text-white">Enroll in Training</h3>
+      {message && <div className="rounded-lg border border-green-900 bg-green-900/30 px-3 py-2 text-sm text-green-300">{message}</div>}
       <div>
         <label className={label}>Select Training Program</label>
         <select value={programId} onChange={(e) => setProgramId(e.target.value)} className={input}>
@@ -764,12 +766,12 @@ export function EnrolmentTable({
   const one = (fn: () => Promise<unknown>) => quick.run(fn).then((ok) => ok && onChanged());
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-lg font-semibold text-white">{title}</h3>
+        <h3 className="text-sm font-semibold text-white">{title}</h3>
         <div className="flex gap-2">
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search participant or program…" className="px-3 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 text-sm" />
-          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status" className="bg-gray-700 text-gray-200 rounded-lg px-3 py-2 border border-gray-600 text-sm">
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search participant or program…" className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm" />
+          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status" className="h-8 bg-gray-700 text-gray-200 rounded border border-gray-300 px-2 text-sm">
             <option value="">All statuses</option>
             {Object.entries(ENROLLMENT_STATUS_LABEL).map(([k, v]) => (
               <option key={k} value={k}>{v}</option>
@@ -777,31 +779,31 @@ export function EnrolmentTable({
           </select>
         </div>
       </div>
-      {quick.error && <div className="rounded-lg border border-red-900 bg-red-900/30 px-4 py-2 text-sm text-red-300">{quick.error}</div>}
+      {quick.error && <div className="rounded-lg border border-red-900 bg-red-900/30 px-3 py-2 text-sm text-red-300">{quick.error}</div>}
       {shown.length === 0 ? (
         <Empty text="No enrolments." />
       ) : (
         <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-900">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
                 {['Participant', 'Program', 'Dates', 'Status', 'Attendance', 'Score', 'Certificate', 'Actions'].map((h) => (
-                  <th key={h} className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">{h}</th>
+                  <th key={h}>{h}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-700">
+            <tbody>
               {shown.map((e) => (
                 <tr key={e.id}>
-                  <td className="px-4 py-3"><p className="text-white">{e.employeeName}</p><p className="text-xs text-gray-500">{e.employeeCode ?? ''} {e.department ?? ''}</p></td>
-                  <td className="px-4 py-3 text-gray-300">{e.programTitle}</td>
-                  <td className="px-4 py-3 text-gray-300 text-sm">{e.startDate ? `${e.startDate} – ${e.endDate ?? ''}` : '-'}</td>
-                  <td className="px-4 py-3"><Pill status={e.status} /></td>
-                  <td className="px-4 py-3 text-gray-300">{e.attendance ?? 0}%</td>
-                  <td className="px-4 py-3 text-white">{e.score != null ? num(e.score) : '-'}</td>
-                  <td className="px-4 py-3">{e.certificateId ? <span className="text-green-400 flex items-center gap-1"><Award className="h-4 w-4" />Issued</span> : <span className="text-gray-500">-</span>}</td>
-                  <td className="px-4 py-3">
-                    <div className="flex flex-wrap gap-2 text-sm">
+                  <td><p className="text-white">{e.employeeName}</p><p className="text-xs text-gray-500">{e.employeeCode ?? ''} {e.department ?? ''}</p></td>
+                  <td className="text-gray-300">{e.programTitle}</td>
+                  <td className="text-gray-300">{e.startDate ? `${e.startDate} – ${e.endDate ?? ''}` : '-'}</td>
+                  <td><Pill status={e.status} /></td>
+                  <td className="text-gray-300">{e.attendance ?? 0}%</td>
+                  <td className="text-white">{e.score != null ? num(e.score) : '-'}</td>
+                  <td>{e.certificateId ? <span className="text-green-400 flex items-center gap-1"><Award className="h-4 w-4" />Issued</span> : <span className="text-gray-500">-</span>}</td>
+                  <td>
+                    <div className="flex flex-wrap gap-2">
                       {e.status === 'pending' && (
                         <>
                           <button disabled={quick.busy} onClick={() => one(() => HrTrainingService.approve(e.id))} className="text-green-400 hover:text-green-300 flex items-center gap-1"><CheckCircle className="h-4 w-4" />Approve</button>
@@ -823,7 +825,7 @@ export function EnrolmentTable({
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       )}
       {open?.kind === 'reject' && (
@@ -892,20 +894,20 @@ export function WaitlistTable({ entries, programs }: { entries: WaitlistEntry[];
   if (!entries.length) return <Empty text="Nobody is waiting for a seat." />;
   return (
     <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead className="bg-gray-900"><tr>{['#', 'Employee', 'Program', 'Status', 'Notified'].map((h) => <th key={h} className="px-4 py-3 text-left text-xs text-gray-400 uppercase">{h}</th>)}</tr></thead>
-        <tbody className="divide-y divide-gray-700">
+      <DataGrid search={false} emptyText={null}>
+        <thead><tr>{['#', 'Employee', 'Program', 'Status', 'Notified'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+        <tbody>
           {entries.map((w) => (
             <tr key={w.id}>
-              <td className="px-4 py-3 text-gray-300">{w.position}</td>
-              <td className="px-4 py-3 text-white">{w.employeeName}</td>
-              <td className="px-4 py-3 text-gray-300">{name(w.programId)}</td>
-              <td className="px-4 py-3"><Pill status={w.status} text={w.status === 'notified' ? 'seat free, notified' : w.status} /></td>
-              <td className="px-4 py-3 text-gray-400">{w.notifiedAt ? String(w.notifiedAt).slice(0, 10) : '-'}</td>
+              <td className="text-gray-300">{w.position}</td>
+              <td className="text-white">{w.employeeName}</td>
+              <td className="text-gray-300">{name(w.programId)}</td>
+              <td><Pill status={w.status} text={w.status === 'notified' ? 'seat free, notified' : w.status} /></td>
+              <td className="text-gray-400">{w.notifiedAt ? String(w.notifiedAt).slice(0, 10) : '-'}</td>
             </tr>
           ))}
         </tbody>
-      </table>
+      </DataGrid>
     </div>
   );
 }
@@ -967,38 +969,37 @@ export function CertificationsPanel({ certifications, onChanged }: { certificati
       });
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white">Certification Tracking</h3>
-        <button
+        <h3 className="text-sm font-semibold text-white">Certification Tracking</h3>
+        <Button
           onClick={() => {
             act.setError(null);
             setF({ name: '', issuer: '', issueDate: todayIso(), expiryDate: '', newExpiry: '', cost: '', remarks: '' });
             setWho({ employeeName: '', employeeCode: '', department: '' });
             setAdding(true);
           }}
-          className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
         >
-          <Plus className="h-4 w-4" />
+          <Plus />
           Add Certification
-        </button>
+        </Button>
       </div>
       {certifications.length === 0 ? (
         <Empty text="No certification recorded. Passing a certifying program adds one automatically." />
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {certifications.map((c) => {
             const state = certState(c);
             return (
-              <div key={c.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-                <div className="flex items-start justify-between mb-3">
+              <div key={c.id} className="bg-gray-800 rounded-lg p-3 border border-gray-700">
+                <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-blue-900 rounded-full flex items-center justify-center"><Award className="h-5 w-5 text-blue-300" /></div>
+                    <div className="flex-shrink-0 text-gray-400"><Award className="h-4 w-4" /></div>
                     <div><h4 className="text-white font-medium">{c.name}</h4><p className="text-sm text-gray-400">{c.issuer}</p></div>
                   </div>
                   <Pill status={state} text={state === 'expiring' ? 'renewal due' : state} />
                 </div>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
                   <div><p className="text-xs text-gray-400">Employee</p><p className="text-white">{c.employeeName}</p></div>
                   <div><p className="text-xs text-gray-400">Code</p><p className="text-white">{c.employeeCode || '-'}</p></div>
                   <div><p className="text-xs text-gray-400">Issued</p><p className="text-white">{c.issueDate || '-'}</p></div>
@@ -1075,36 +1076,36 @@ export function CoursesPanel({
       <Empty text="Nobody has started a course yet." />
     ) : (
       <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-900"><tr>{['Learner', 'Course', 'Started', 'Lessons', 'Progress', 'Status'].map((h) => <th key={h} className="px-4 py-3 text-left text-xs text-gray-400 uppercase">{h}</th>)}</tr></thead>
-          <tbody className="divide-y divide-gray-700">
+        <DataGrid search={false} emptyText={null}>
+          <thead><tr>{['Learner', 'Course', 'Started', 'Lessons', 'Progress', 'Status'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+          <tbody>
             {progress.map((p) => (
               <tr key={p.id}>
-                <td className="px-4 py-3 text-white">{p.employeeName ?? '-'}</td>
-                <td className="px-4 py-3 text-gray-300">{title(p.courseId)}</td>
-                <td className="px-4 py-3 text-gray-400">{p.enrollmentDate ?? '-'}</td>
-                <td className="px-4 py-3 text-gray-300">{p.completedLessons ?? 0}/{p.totalLessons ?? 0}</td>
-                <td className="px-4 py-3 text-gray-300">{Math.round(num(p.progressPct))}%</td>
-                <td className="px-4 py-3"><Pill status={p.status} text={String(p.status ?? '').replace('_', ' ')} /></td>
+                <td className="text-white">{p.employeeName ?? '-'}</td>
+                <td className="text-gray-300">{title(p.courseId)}</td>
+                <td className="text-gray-400">{p.enrollmentDate ?? '-'}</td>
+                <td className="text-gray-300">{p.completedLessons ?? 0}/{p.totalLessons ?? 0}</td>
+                <td className="text-gray-300">{Math.round(num(p.progressPct))}%</td>
+                <td><Pill status={p.status} text={String(p.status ?? '').replace('_', ' ')} /></td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
     );
   }
 
   const shown = courses.filter((c) => (!category || c.category === category) && (!q || `${c.title} ${c.description}`.toLowerCase().includes(q.toLowerCase())));
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-lg font-semibold text-white">Course Library</h3>
+        <h3 className="text-sm font-semibold text-white">Course Library</h3>
         <div className="flex gap-2">
           <div className="relative">
             <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search courses..." className="pl-9 pr-4 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 text-sm" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search courses..." className="h-8 pl-9 bg-gray-700 rounded border border-gray-300 px-2 text-sm" />
           </div>
-          <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category" className="bg-gray-700 text-gray-200 rounded-lg px-3 py-2 border border-gray-600 text-sm">
+          <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category" className="h-8 bg-gray-700 text-gray-200 rounded border border-gray-300 px-2 text-sm">
             <option value="">All categories</option>
             {categories.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
@@ -1113,29 +1114,29 @@ export function CoursesPanel({
       {shown.length === 0 ? (
         <Empty text={courses.length ? 'No course matches.' : 'The course library is empty.'} />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
           {shown.map((c) => (
             <div key={c.id} className="bg-gray-800 rounded-lg overflow-hidden border border-gray-700">
-              <div className="h-24 bg-gradient-to-br from-blue-900 to-purple-900 flex items-center justify-center"><Video className="h-10 w-10 text-white opacity-50" /></div>
-              <div className="p-4">
+              <div className="h-24 bg-primary-900 flex items-center justify-center"><Video className="h-5 w-5 text-white opacity-50" /></div>
+              <div className="p-3">
                 <span className="px-2 py-0.5 rounded text-xs bg-blue-900 text-blue-300">{c.category || 'General'}</span>
                 <h4 className="text-white font-medium mt-2 mb-1">{c.title}</h4>
-                <p className="text-sm text-gray-400 line-clamp-2 mb-3">{c.description}</p>
-                <div className="flex items-center gap-4 text-xs text-gray-400 mb-3">
+                <p className="text-sm text-gray-400 line-clamp-2 mb-2">{c.description}</p>
+                <div className="flex items-center gap-3 text-xs text-gray-400 mb-2">
                   <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{num(c.duration)}h</span>
                   <span className="flex items-center gap-1"><BookOpen className="h-3 w-3" />{c.modules ?? 0} modules</span>
                   <span className="flex items-center gap-1"><Users className="h-3 w-3" />{c.enrolled ?? 0}</span>
                 </div>
-                <button
+                <Button
                   onClick={() => {
                     act.setError(null);
                     setStarting(c);
                   }}
-                  className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
+                  className="w-full"
                 >
-                  <Play className="h-4 w-4" />
+                  <Play />
                   Start Course
-                </button>
+                </Button>
               </div>
             </div>
           ))}
@@ -1209,35 +1210,35 @@ export function BudgetPanel({ budgets, onChanged }: { budgets: TrainingBudget[];
       });
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white">Budget Allocation</h3>
-        <button onClick={() => { act.setError(null); setAdding(true); }} className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
-          <Plus className="h-4 w-4" />
+        <h3 className="text-sm font-semibold text-white">Budget Allocation</h3>
+        <Button onClick={() => { act.setError(null); setAdding(true); }}>
+          <Plus />
           Create Budget
-        </button>
+        </Button>
       </div>
       {budgets.length === 0 ? (
         <Empty text="No training budget allocated." />
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-2">
           {budgets.map((b) => {
             const alloc = num(b.allocatedAmount);
             const used = num(b.utilizedAmount);
             const pct = alloc ? Math.min(100, (used / alloc) * 100) : 0;
             return (
-              <div key={b.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-                <div className="flex items-start justify-between mb-3">
+              <div key={b.id} className="bg-gray-800 rounded-lg p-3 border border-gray-700">
+                <div className="flex items-start justify-between mb-2">
                   <div>
                     <h4 className="text-white font-medium">{b.departmentName || (b.budgetType === 'company' ? 'Company-wide' : b.budgetType)}</h4>
                     <p className="text-sm text-gray-400">{b.budgetCode} | FY {b.fiscalYear}</p>
                   </div>
                   <Pill status={b.status} text={b.status} />
                 </div>
-                <div className="grid grid-cols-3 gap-4 mb-3">
-                  <div><p className="text-xs text-gray-400">Allocated</p><p className="text-lg text-blue-400 font-semibold">₹{alloc.toLocaleString('en-IN')}</p></div>
-                  <div><p className="text-xs text-gray-400">Used</p><p className="text-lg text-yellow-400 font-semibold">₹{used.toLocaleString('en-IN')}</p></div>
-                  <div><p className="text-xs text-gray-400">Remaining</p><p className="text-lg text-green-400 font-semibold">₹{num(b.remainingAmount).toLocaleString('en-IN')}</p></div>
+                <div className="grid grid-cols-3 gap-2 mb-2">
+                  <div><p className="text-xs text-gray-400">Allocated</p><p className="text-base text-blue-400 font-semibold">₹{alloc.toLocaleString('en-IN')}</p></div>
+                  <div><p className="text-xs text-gray-400">Used</p><p className="text-base text-yellow-400 font-semibold">₹{used.toLocaleString('en-IN')}</p></div>
+                  <div><p className="text-xs text-gray-400">Remaining</p><p className="text-base text-green-400 font-semibold">₹{num(b.remainingAmount).toLocaleString('en-IN')}</p></div>
                 </div>
                 <div className="h-2 bg-gray-700 rounded-full overflow-hidden"><div className="h-full bg-blue-500" style={{ width: `${pct}%` }} /></div>
               </div>

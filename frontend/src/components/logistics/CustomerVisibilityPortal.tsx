@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText, percentOf } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { Package, MapPin, Clock, CheckCircle, Eye } from 'lucide-react';
@@ -83,18 +84,18 @@ export default function CustomerVisibilityPortal() {
   };
 
   return (
-    <div className="w-full h-full bg-gradient-to-br from-gray-50 via-purple-50 to-pink-50 p-3">
+    <div className="w-full h-full bg-white border border-gray-200 p-3">
       <div className="">
-        <div className="mb-3">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Customer Visibility Portal</h1>
+        <div className="mb-2">
+          <h1 className="text-xl font-semibold text-gray-900 mb-2">Customer Visibility Portal</h1>
           <p className="text-gray-600">Self-service shipment tracking for customers</p>
         </div>
 
-        <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-3 mb-3">
-          <div className="flex items-center gap-3 mb-3">
-            <Eye className="w-8 h-8 text-purple-600" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
+          <div className="flex items-center gap-3 mb-2">
+            <Eye className="w-5 h-5 text-purple-600" />
             <div>
-              <h2 className="text-2xl font-bold text-gray-900">Track Your Shipment</h2>
+              <h2 className="text-base font-semibold text-gray-900">Track Your Shipment</h2>
               <p className="text-sm text-gray-600">Enter tracking or shipment number to view real-time status</p>
             </div>
           </div>
@@ -106,36 +107,36 @@ export default function CustomerVisibilityPortal() {
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && track()}
               placeholder="Enter tracking number"
-              className="flex-1 px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none"
+              className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
             />
-            <button onClick={track} disabled={busy} className="px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium disabled:opacity-50">
+            <Button onClick={track} disabled={busy}>
               {busy ? 'Tracking…' : 'Track'}
-            </button>
+            </Button>
           </div>
           {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
         </div>
 
-        <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-3">
-          <h2 className="text-2xl font-bold text-gray-900 mb-3">Shipments</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Shipments</h2>
           {shown.length === 0 && <p className="text-sm text-gray-500">No shipments to show.</p>}
           <div className="space-y-2">
             {shown.map((shipment) => (
-              <div key={shipment.id} className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-3 border border-purple-200">
+              <div key={shipment.id} className="bg-white rounded-lg p-3 border border-purple-200">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-3">
-                    <Package className="w-6 h-6 text-purple-600" />
+                    <Package className="w-4 h-4 text-purple-600" />
                     <div>
                       <h3 className="font-semibold text-gray-900">Tracking #{shipment.number}</h3>
                       <p className="text-sm text-gray-600">{shipment.status}</p>
                     </div>
                   </div>
                   {shipment.progress === 100 ? (
-                    <span className="px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 flex items-center gap-1">
+                    <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800 flex items-center gap-1">
                       <CheckCircle className="w-4 h-4" />
                       {(shipment.status ?? '').toUpperCase()}
                     </span>
                   ) : (
-                    <span className="px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+                    <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
                       {(shipment.status ?? '').toUpperCase()}
                     </span>
                   )}

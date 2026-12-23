@@ -7,17 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
-import {
-    ArrowLeft,
-    ArrowRight,
-    Users,
-    UserPlus,
-    CheckCircle2,
-    Search,
-    Loader2,
-    FolderKanban,
-    Building2
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, UserPlus, CheckCircle2, Search, Loader2, FolderKanban, Building2 } from 'lucide-react';
 
 interface ProjectInfo {
     id: string;
@@ -179,14 +169,11 @@ function TeamAssignmentPageContent() {
     if (!selectedProject) {
         return (
             <div className="w-full h-screen overflow-y-auto bg-gray-50">
-                <div className="px-4 py-4 space-y-4">
-                    <div className="bg-white rounded-lg border p-4">
+                <div className="px-3 py-3 space-y-3">
+                    <div className="bg-white rounded-lg border p-3">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                                <Users className="h-5 w-5 text-orange-600" />
-                            </div>
                             <div>
-                                <h1 className="text-2xl font-bold text-gray-900">Team Assignment</h1>
+                                <h1 className="text-xl font-semibold text-gray-900">Team Assignment</h1>
                                 <p className="text-sm text-gray-600">Select a project to assign team</p>
                             </div>
                         </div>
@@ -199,23 +186,23 @@ function TeamAssignmentPageContent() {
                             placeholder="Search projects..."
                             value={projectSearch}
                             onChange={(e) => setProjectSearch(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
 
                     {isLoadingProjects ? (
-                        <div className="flex items-center justify-center py-12">
-                            <Loader2 className="h-8 w-8 animate-spin text-orange-600" />
+                        <div className="flex items-center justify-center py-6">
+                            <Loader2 className="h-5 w-5 animate-spin text-orange-600" />
                             <span className="ml-2 text-gray-600">Loading projects...</span>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                             {filteredProjects.map((project) => (
-                                <Card key={project.id} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => handleProjectSelect(project)}>
+                                <Card key={project.id} className="cursor-pointer" onClick={() => handleProjectSelect(project)}>
                                     <CardHeader className="pb-2">
                                         <div className="flex items-start justify-between">
                                             <div className="flex items-center gap-2">
-                                                <FolderKanban className="h-5 w-5 text-orange-600" />
+                                                <FolderKanban className="h-4 w-4 text-orange-600" />
                                                 <CardTitle className="text-base">{project.name}</CardTitle>
                                             </div>
                                             <Badge variant="outline" className="capitalize">{project.status}</Badge>
@@ -245,11 +232,10 @@ function TeamAssignmentPageContent() {
     }
 
     return (
-        <div className="w-full py-2 space-y-8">
+        <div className="w-full py-2 space-y-3">
             <div className="flex justify-between items-center">
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-bold flex items-center gap-2">
-                        <Users className="h-8 w-8 text-orange-600" />
+                    <h1 className="text-xl font-semibold flex items-center gap-2">
                         8.3 Team Assignment
                     </h1>
                     <p className="text-muted-foreground">
@@ -284,11 +270,11 @@ function TeamAssignmentPageContent() {
                         placeholder="Search employees..."
                         value={installerSearch}
                         onChange={(e) => setInstallerSearch(e.target.value)}
-                        className="mt-2 w-full px-3 py-2 border rounded-lg text-sm"
+                        className="h-8 mt-2 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                 </CardHeader>
                 <CardContent>
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                         {isLoadingInstallers && (
                             <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                 <Loader2 className="h-4 w-4 animate-spin" /> Loading employees...
@@ -305,13 +291,13 @@ function TeamAssignmentPageContent() {
                             .map((installer) => (
                             <div
                                 key={installer.id}
-                                className={`p-4 rounded-lg border cursor-pointer hover:bg-muted/50 ${assignedTeam.includes(installer.id) ? 'border-orange-600 bg-orange-50' : ''}`}
+                                className={`p-3 rounded-lg border cursor-pointer hover:bg-muted/50 ${assignedTeam.includes(installer.id) ? 'border-orange-600 bg-orange-50' : ''}`}
                                 onClick={() => handleToggleAssign(installer.id)}
                             >
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-3">
                                         <div className={`h-10 w-10 rounded-full flex items-center justify-center ${assignedTeam.includes(installer.id) ? 'bg-orange-100 text-orange-600' : 'bg-gray-100 text-gray-600'}`}>
-                                            <UserPlus className="h-5 w-5" />
+                                            <UserPlus className="h-4 w-4" />
                                         </div>
                                         <div>
                                             <div className="font-medium">{installer.name}</div>
@@ -324,7 +310,7 @@ function TeamAssignmentPageContent() {
                                                 type="button"
                                                 aria-label="Make team lead"
                                                 onClick={(e) => { e.stopPropagation(); setLeadId(installer.id); }}
-                                                className={`text-lg leading-none ${installer.id === (leadId ?? assignedTeam[0]) ? 'text-orange-500' : 'text-gray-300 hover:text-orange-400'}`}
+                                                className={`text-base leading-none ${installer.id === (leadId ?? assignedTeam[0]) ? 'text-orange-500' : 'text-gray-300 hover:text-orange-400'}`}
                                             >
                                                 ★
                                             </button>

@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -108,7 +110,7 @@ const statusLabels = {
 function PayablesTableSkeleton() {
   return (
     <div className="animate-pulse">
-      <div className="mb-3 flex items-start gap-2">
+      <div className="mb-2 flex items-start gap-2">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 flex-1">
           {[...Array(4)].map((_, i) => (
             <div key={i} className="bg-gray-100 rounded-lg p-3 h-24">
@@ -119,12 +121,12 @@ function PayablesTableSkeleton() {
         </div>
       </div>
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-        <div className="p-4 border-b border-gray-200">
+        <div className="p-3 border-b border-gray-200">
           <div className="h-10 bg-gray-100 rounded"></div>
         </div>
         <div className="divide-y divide-gray-200">
           {[...Array(5)].map((_, i) => (
-            <div key={i} className="p-4 flex items-center gap-2">
+            <div key={i} className="p-3 flex items-center gap-2">
               <div className="h-10 w-10 bg-gray-100 rounded-full"></div>
               <div className="flex-1 space-y-2">
                 <div className="h-4 bg-gray-100 rounded w-1/4"></div>
@@ -147,8 +149,6 @@ export default function PayablesPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
 
   // Fetch payables from invoice service (purchase invoices)
   useEffect(() => {
@@ -202,9 +202,6 @@ export default function PayablesPage() {
     return matchesSearch && matchesStatus && matchesCategory;
   });
 
-  const totalPages = Math.ceil(filteredPayables.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedPayables = filteredPayables.slice(startIndex, startIndex + itemsPerPage);
 
   // Client-side CSV export from already-fetched (filtered) payables
   const handleExport = () => {
@@ -271,151 +268,150 @@ export default function PayablesPage() {
     return (
       <div className="w-full h-full px-3 py-2">
         <div className="flex flex-col items-center justify-center h-64">
-          <AlertCircle className="w-12 h-12 text-red-500 mb-2" />
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">Failed to Load Payables</h2>
+          <AlertCircle className="w-5 h-5 text-red-500 mb-2" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Failed to Load Payables</h2>
           <p className="text-gray-600 mb-2">{error}</p>
-          <button
+          <Button
             onClick={refreshPayables}
-            className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
-            <RefreshCw className="h-4 w-4" />
+            <RefreshCw />
             <span>Try Again</span>
-          </button>
+          </Button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="w-full h-full px-3 py-2">
+    <div className="p-3">
       {/* Stats */}
-      <div className="mb-3 flex items-start gap-2">
+      <div className="mb-2 flex items-start gap-2">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 flex-1">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Total Payables</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">${((Number(stats.totalPayables) || 0) / 1000).toFixed(0)}K</p>
+                <p className="text-sm font-medium text-gray-600">Total Payables</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.totalPayables) || 0) / 1000).toFixed(0)}K</p>
               </div>
-              <TrendingDown className="h-8 w-8 text-blue-600" />
+              <TrendingDown className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Paid This Month</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">${((Number(stats.paidThisMonth) || 0) / 1000).toFixed(0)}K</p>
+                <p className="text-sm font-medium text-gray-600">Paid This Month</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.paidThisMonth) || 0) / 1000).toFixed(0)}K</p>
               </div>
-              <CheckCircle className="h-8 w-8 text-green-600" />
+              <CheckCircle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-yellow-600">Due This Week</p>
-                <p className="text-2xl font-bold text-yellow-900 mt-1">${((Number(stats.dueThisWeek) || 0) / 1000).toFixed(0)}K</p>
+                <p className="text-sm font-medium text-gray-600">Due This Week</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.dueThisWeek) || 0) / 1000).toFixed(0)}K</p>
               </div>
-              <Clock className="h-8 w-8 text-yellow-600" />
+              <Clock className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-red-600">Overdue</p>
-                <p className="text-2xl font-bold text-red-900 mt-1">${((Number(stats.overdue) || 0) / 1000).toFixed(0)}K</p>
+                <p className="text-sm font-medium text-gray-600">Overdue</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.overdue) || 0) / 1000).toFixed(0)}K</p>
               </div>
-              <AlertCircle className="h-8 w-8 text-red-600" />
+              <AlertCircle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
 
-        <button
+        <Button
           onClick={() => router.push('/finance/payables/add')}
-          className="flex items-center space-x-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors h-fit flex-shrink-0"
+          className="flex-shrink-0"
         >
-          <Plus className="h-5 w-5" />
+          <Plus />
           <span>Add Payable</span>
-        </button>
+        </Button>
       </div>
 
       {/* Quick Access - Payables Modules */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
         <Link
           href="/finance/payables/aging"
-          className="group flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-500 hover:bg-blue-50 transition-all duration-200"
+          className={buttonVariants({ variant: 'outline' })}
         >
           <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center group-hover:bg-blue-200 transition-colors">
-            <Calendar className="h-5 w-5 text-blue-600" />
+            <Calendar className="h-4 w-4 text-blue-600" />
           </div>
           <div className="flex-1">
             <h4 className="text-sm font-medium text-gray-900 group-hover:text-blue-600">Aging Report</h4>
             <p className="text-xs text-gray-500">AP aging analysis</p>
           </div>
-          <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all" />
+          <ArrowRight />
         </Link>
 
         <Link
           href="/finance/payables/vendor-management"
-          className="group flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:border-purple-500 hover:bg-purple-50 transition-all duration-200"
+          className={buttonVariants({ variant: 'outline' })}
         >
           <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center group-hover:bg-purple-200 transition-colors">
-            <Users className="h-5 w-5 text-purple-600" />
+            <Users className="h-4 w-4 text-purple-600" />
           </div>
           <div className="flex-1">
             <h4 className="text-sm font-medium text-gray-900 group-hover:text-purple-600">Vendor Management</h4>
             <p className="text-xs text-gray-500">Payment terms & vendors</p>
           </div>
-          <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-purple-600 group-hover:translate-x-1 transition-all" />
+          <ArrowRight />
         </Link>
 
         <Link
           href="/finance/payables/bills"
-          className="group flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-500 hover:bg-green-50 transition-all duration-200"
+          className={buttonVariants({ variant: 'outline' })}
         >
           <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center group-hover:bg-green-200 transition-colors">
-            <FileText className="h-5 w-5 text-green-600" />
+            <FileText className="h-4 w-4 text-green-600" />
           </div>
           <div className="flex-1">
             <h4 className="text-sm font-medium text-gray-900 group-hover:text-green-600">Vendor Bills</h4>
             <p className="text-xs text-gray-500">Manage vendor invoices</p>
           </div>
-          <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-green-600 group-hover:translate-x-1 transition-all" />
+          <ArrowRight />
         </Link>
 
         <Link
           href="/finance/payables/payments"
-          className="group flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition-all duration-200"
+          className={buttonVariants({ variant: 'outline' })}
         >
           <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center group-hover:bg-indigo-200 transition-colors">
-            <CreditCard className="h-5 w-5 text-indigo-600" />
+            <CreditCard className="h-4 w-4 text-indigo-600" />
           </div>
           <div className="flex-1">
             <h4 className="text-sm font-medium text-gray-900 group-hover:text-indigo-600">Payments</h4>
             <p className="text-xs text-gray-500">Process vendor payments</p>
           </div>
-          <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-indigo-600 group-hover:translate-x-1 transition-all" />
+          <ArrowRight />
         </Link>
       </div>
 
       {/* Filters */}
       <div className="flex gap-2 mb-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
             type="text"
             placeholder="Search by payable number, vendor, invoice, or PO..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Status</option>
           <option value="pending">Pending</option>
@@ -427,7 +423,7 @@ export default function PayablesPage() {
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Categories</option>
           <option value="Raw Materials">Raw Materials</option>
@@ -437,44 +433,41 @@ export default function PayablesPage() {
           <option value="Packaging">Packaging</option>
           <option value="Maintenance">Maintenance</option>
         </select>
-        <button
+        <Button
+          variant="outline"
           onClick={handleExport}
-          className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
         >
-          <Download className="h-4 w-4" />
+          <Download />
           <span>Export</span>
-        </button>
+        </Button>
       </div>
 
       {/* Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Payable</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Vendor</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Invoice</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Dates</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Paid</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Balance</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th>Payable</th>
+                <th>Vendor</th>
+                <th>Invoice</th>
+                <th>Dates</th>
+                <th>Amount</th>
+                <th>Paid</th>
+                <th>Balance</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
-              {paginatedPayables.map((payable) => {
+            <tbody>
+              {filteredPayables.map((payable) => {
                 const balance = payable.totalAmount - payable.paidAmount;
                 const isOverdue = new Date(payable.dueDate) < new Date() && balance > 0;
 
                 return (
-                  <tr key={payable.id} className="hover:bg-gray-50">
-                    <td className="px-3 py-2">
+                  <tr key={payable.id}>
+                    <td>
                       <div className="flex items-start space-x-3">
-                        <div className="h-10 w-10 bg-gradient-to-br from-orange-500 to-red-600 rounded-full flex items-center justify-center flex-shrink-0">
-                          <TrendingDown className="h-5 w-5 text-white" />
-                        </div>
                         <div>
                           <div className="font-semibold text-gray-900">{payable.payableNumber}</div>
                           <div className="text-xs text-gray-500">{payable.purchaseOrder}</div>
@@ -482,23 +475,23 @@ export default function PayablesPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="flex items-center space-x-2">
                         <Building className="h-4 w-4 text-gray-400" />
                         <div>
                           <div className="font-medium text-gray-900">{payable.vendorName}</div>
-                          <div className="text-sm text-gray-500">{payable.vendorId}</div>
+                          <div className="text-gray-500">{payable.vendorId}</div>
                         </div>
                       </div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="flex items-center space-x-1">
                         <FileText className="h-4 w-4 text-blue-500" />
                         <span className="font-medium text-blue-600">{payable.invoiceNumber}</span>
                       </div>
                       <div className="text-xs text-gray-500 mt-1">{payable.paymentTerms}</div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="space-y-1">
                         <div className="flex items-center text-xs text-gray-600">
                           <Calendar className="h-3 w-3 mr-1" />
@@ -511,12 +504,12 @@ export default function PayablesPage() {
                         <div className="text-xs text-gray-500">Aging: {payable.agingDays} days</div>
                       </div>
                     </td>
-                    <td className="px-3 py-2">
-                      <div className="font-bold text-gray-900">${(payable.totalAmount ?? 0).toLocaleString()}</div>
+                    <td>
+                      <div className="font-semibold text-gray-900">${(payable.totalAmount ?? 0).toLocaleString()}</div>
                       <div className="text-xs text-gray-500">Base: ${(payable.amount ?? 0).toLocaleString()}</div>
                       <div className="text-xs text-gray-500">Tax: ${(payable.taxAmount ?? 0).toLocaleString()}</div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="font-semibold text-green-700">${(payable.paidAmount ?? 0).toLocaleString()}</div>
                       {payable.paidAmount > 0 && (
                         <div className="text-xs text-gray-500">
@@ -524,16 +517,16 @@ export default function PayablesPage() {
                         </div>
                       )}
                     </td>
-                    <td className="px-3 py-2">
-                      <div className={`font-bold ${balance > 0 ? 'text-orange-700' : 'text-green-700'}`}>
+                    <td>
+                      <div className={`font-semibold ${balance > 0 ? 'text-orange-700' : 'text-green-700'}`}>
                         ${balance.toLocaleString()}
                       </div>
                       {balance > 0 && isOverdue && (
                         <div className="text-xs text-red-600 font-semibold">Payment Overdue</div>
                       )}
                     </td>
-                    <td className="px-3 py-2">
-                      <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[payable.status]}`}>
+                    <td>
+                      <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[payable.status]}`}>
                         {statusLabels[payable.status]}
                       </span>
                       <div className="text-xs text-gray-500 mt-1">
@@ -541,74 +534,34 @@ export default function PayablesPage() {
                         {payable.assignedTo}
                       </div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="flex items-center space-x-1">
-                        <button
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => router.push(`/finance/invoices/view/${payable.id}`)}
-                          className="flex items-center space-x-1 px-3 py-1.5 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors text-sm font-medium"
-
                         >
-                          <Eye className="h-4 w-4" />
+                          <Eye />
                           <span>View</span>
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => router.push(`/finance/invoices/edit/${payable.id}`)}
-                          className="flex items-center space-x-1 px-3 py-1.5 text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors text-sm font-medium"
-
                         >
-                          <Edit className="h-4 w-4" />
+                          <Edit />
                           <span>Edit</span>
-                        </button>
+                        </Button>
                       </div>
                     </td>
                   </tr>
                 );
               })}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {/* Pagination */}
-        <div className="px-3 py-2 border-t border-gray-200 flex items-center justify-between">
-          <div className="text-sm text-gray-700">
-            Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredPayables.length)} of{' '}
-            {filteredPayables.length} items
-          </div>
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <div className="flex items-center space-x-1">
-              {Array.from({ length: totalPages }, (_, i) => i + 1)
-                .filter((page) => {
-                  return page === 1 || page === totalPages || (page >= currentPage - 1 && page <= currentPage + 1);
-                })
-                .map((page, index, array) => (
-                  <div key={page} className="flex items-center">
-                    {index > 0 && array[index - 1] !== page - 1 && <span className="px-2 text-gray-400">...</span>}
-                    <button
-                      onClick={() => setCurrentPage(page)}
-                      className={`px-3 py-1 rounded-lg ${currentPage === page ? 'bg-blue-600 text-white' : 'border border-gray-300 hover:bg-gray-50'
-                        }`}
-                    >
-                      {page}
-                    </button>
-                  </div>
-                ))}
-            </div>
-            <button
-              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-              disabled={currentPage === totalPages}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );

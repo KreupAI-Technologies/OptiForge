@@ -1,6 +1,7 @@
 'use client';
 
 /** Shared pieces for the sustainability panels (dark theme): stats, bar lists, trend chart and a record form. */
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { Loader2, Plus, X } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -11,8 +12,8 @@ export const label = (s: string) => s.replace(/_/g, ' ').replace(/\b\w/g, (c) =>
 
 export function Panel({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-gray-800 bg-gray-900/60 p-4">
-      <div className="mb-3 flex items-center justify-between">
+    <div className="rounded-lg border border-gray-800 bg-gray-900/60 p-3">
+      <div className="mb-2 flex items-center justify-between">
         <h3 className="font-semibold text-white">{title}</h3>
         {action}
       </div>
@@ -25,7 +26,7 @@ export function Stat({ title, value, hint, tone = 'text-white' }: { title: strin
   return (
     <div className="rounded-lg bg-gray-800 p-3">
       <p className="text-xs text-gray-400">{title}</p>
-      <p className={`mt-1 text-2xl font-bold ${tone}`}>{value}</p>
+      <p className={`mt-1 text-xl font-semibold ${tone}`}>{value}</p>
       {hint !== undefined && <p className="mt-1 text-xs text-gray-500">{hint}</p>}
     </div>
   );
@@ -108,22 +109,22 @@ export function RecordForm({ title, fields, onSubmit }: { title: string; fields:
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700">
-        <Plus className="h-4 w-4" /> {title}
-      </button>
+      <Button size="sm" type="button" onClick={() => setOpen(true)}>
+        <Plus /> {title}
+      </Button>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-lg rounded-xl border border-gray-700 bg-gray-900 text-white">
-            <div className="flex items-center justify-between border-b border-gray-800 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-lg rounded-lg border border-gray-700 bg-gray-900 text-white">
+            <div className="flex items-center justify-between border-b border-gray-800 p-3">
               <h3 className="font-semibold">{title}</h3>
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close"><X className="h-5 w-5" /></button>
+              <button type="button" onClick={() => setOpen(false)} aria-label="Close"><X className="h-4 w-4" /></button>
             </div>
-            <div className="grid grid-cols-2 gap-3 p-4 text-sm">
+            <div className="grid grid-cols-2 gap-3 p-3 text-sm">
               {fields.map((f) => (
                 <label key={f.key} className={f.type === 'text' ? 'col-span-2' : ''}>
                   <span className="text-gray-400">{f.label}{f.required ? ' *' : ''}</span>
                   {f.type === 'select' ? (
-                    <select value={v[f.key]} onChange={(e) => setV({ ...v, [f.key]: e.target.value })} className="mt-1 w-full rounded border border-gray-700 bg-gray-800 px-2 py-1.5">
+                    <select value={v[f.key]} onChange={(e) => setV({ ...v, [f.key]: e.target.value })} className="h-8 mt-1 w-full bg-gray-800 rounded border border-gray-300 px-2 text-sm">
                       {f.options?.map((o) => <option key={o} value={o}>{label(o)}</option>)}
                     </select>
                   ) : (
@@ -132,15 +133,15 @@ export function RecordForm({ title, fields, onSubmit }: { title: string; fields:
                       step={f.type === 'number' ? 'any' : undefined}
                       value={v[f.key]}
                       onChange={(e) => setV({ ...v, [f.key]: e.target.value })}
-                      className="mt-1 w-full rounded border border-gray-700 bg-gray-800 px-2 py-1.5"
+                      className="h-8 mt-1 w-full bg-gray-800 rounded border border-gray-300 px-2 text-sm"
                     />
                   )}
                 </label>
               ))}
               {error && <p className="col-span-2 rounded bg-red-950 p-2 text-red-300">{error}</p>}
             </div>
-            <div className="flex justify-end gap-2 border-t border-gray-800 p-4">
-              <button type="button" onClick={() => setOpen(false)} className="rounded border border-gray-700 px-3 py-1.5 text-sm">Cancel</button>
+            <div className="flex justify-end gap-2 border-t border-gray-800 p-3">
+              <Button variant="outline" size="sm" type="button" onClick={() => setOpen(false)}>Cancel</Button>
               <button type="button" disabled={!valid || busy} onClick={submit} className="inline-flex items-center gap-2 rounded bg-emerald-600 px-3 py-1.5 text-sm font-medium disabled:opacity-50">
                 {busy && <Loader2 className="h-4 w-4 animate-spin" />} Save
               </button>

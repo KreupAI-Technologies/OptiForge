@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   HelpCircle,
@@ -221,32 +222,30 @@ export default function FAQsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3">
-      <div className="mb-3 flex items-center justify-between">
+    <div className="p-3">
+      <div className="mb-2 flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-            <HelpCircle className="h-8 w-8 text-emerald-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
             Frequently Asked Questions
           </h1>
           <p className="text-gray-600 mt-1">Browse common questions and answers</p>
         </div>
-        <button
+        <Button
           onClick={openCreate}
-          className="bg-emerald-600 text-white px-3 py-2 rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2 shadow-md"
         >
-          <Plus className="h-5 w-5" />
+          <Plus />
           Add FAQ
-        </button>
+        </Button>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading FAQs…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <span className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4" />
             {loadError}
@@ -257,17 +256,17 @@ export default function FAQsPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
-        <StatCard label="Total FAQs" value={stats.total} icon={<HelpCircle className="h-6 w-6 text-blue-600" />} tone="bg-blue-100" />
-        <StatCard label="Published" value={stats.active} icon={<Eye className="h-6 w-6 text-green-600" />} tone="bg-green-100" />
-        <StatCard label="Drafts" value={stats.drafts} icon={<TrendingUp className="h-6 w-6 text-purple-600" />} tone="bg-purple-100" />
-        <StatCard label="Total Views" value={(stats.totalViews ?? 0).toLocaleString()} icon={<Eye className="h-6 w-6 text-orange-600" />} tone="bg-orange-100" />
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <StatCard label="Total FAQs" value={stats.total} icon={<HelpCircle className="h-4 w-4 text-blue-600" />} tone="bg-blue-100" />
+        <StatCard label="Published" value={stats.active} icon={<Eye className="h-4 w-4 text-green-600" />} tone="bg-green-100" />
+        <StatCard label="Drafts" value={stats.drafts} icon={<TrendingUp className="h-4 w-4 text-purple-600" />} tone="bg-purple-100" />
+        <StatCard label="Total Views" value={(stats.totalViews ?? 0).toLocaleString()} icon={<Eye className="h-4 w-4 text-orange-600" />} tone="bg-orange-100" />
       </div>
 
-      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3 shadow-sm">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-3 bg-gray-50 px-4 py-2 rounded-lg border border-gray-200">
-            <Search className="h-5 w-5 text-gray-400" />
+          <div className="flex items-center gap-3 bg-gray-50 px-3 py-2 rounded-lg border border-gray-200">
+            <Search className="h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search FAQs..."
@@ -283,7 +282,7 @@ export default function FAQsPage() {
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white hover:border-gray-300"
+                className="h-8 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Categories</option>
                 {categoryOptions.map((cat) => (
@@ -298,7 +297,7 @@ export default function FAQsPage() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as 'active' | 'inactive')}
-                className="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white hover:border-gray-300"
+                className="h-8 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="active">Published</option>
                 <option value="inactive">Drafts</option>
@@ -309,7 +308,7 @@ export default function FAQsPage() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as 'helpful' | 'views' | 'recent')}
-                className="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white hover:border-gray-300"
+                className="h-8 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="helpful">Most Helpful</option>
                 <option value="views">Most Viewed</option>
@@ -320,19 +319,19 @@ export default function FAQsPage() {
         </div>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         {filteredFAQs.map((faq) => {
           const vote = myVotes[faq.id];
           const busy = busyId === faq.id;
           return (
-            <div key={faq.id} className="bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+            <div key={faq.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
               <button
                 onClick={() => toggle(faq)}
                 className="w-full px-3 py-2 flex items-start justify-between hover:bg-gray-50 transition-colors text-left"
               >
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-lg font-semibold text-gray-900">{faq.question}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900">{faq.question}</h3>
                     {faq.featured && (
                       <span className="bg-purple-100 text-purple-700 text-xs font-medium px-2 py-1 rounded">Featured</span>
                     )}
@@ -350,43 +349,44 @@ export default function FAQsPage() {
                 </div>
                 <div className="ml-6">
                   {expandedId === faq.id ? (
-                    <ChevronUp className="h-6 w-6 text-gray-400" />
+                    <ChevronUp className="h-4 w-4 text-gray-400" />
                   ) : (
-                    <ChevronDown className="h-6 w-6 text-gray-400" />
+                    <ChevronDown className="h-4 w-4 text-gray-400" />
                   )}
                 </div>
               </button>
 
               {expandedId === faq.id && (
                 <div className="px-3 py-2 bg-gray-50 border-t border-gray-200">
-                  <p className="text-gray-700 mb-3 leading-relaxed whitespace-pre-line">{faq.answer}</p>
+                  <p className="text-gray-700 mb-2 leading-relaxed whitespace-pre-line">{faq.answer}</p>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-gray-200">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-gray-200">
                     <div className="flex items-center gap-2">
-                      <button
+                      <Button
+                        variant="ghost"
                         onClick={() => openEdit(faq)}
                         disabled={busy}
-                        className="flex items-center gap-1 px-3 py-2 rounded-lg hover:bg-amber-100 text-amber-700 text-sm font-medium"
                       >
-                        <Edit className="h-4 w-4" />
+                        <Edit />
                         Edit
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="ghost"
                         onClick={() => handlePublish(faq)}
                         disabled={busy}
-                        className="flex items-center gap-1 px-3 py-2 rounded-lg hover:bg-blue-100 text-blue-700 text-sm font-medium"
                       >
                         {faq.status === 'active' ? <Undo2 className="h-4 w-4" /> : <Send className="h-4 w-4" />}
                         {faq.status === 'active' ? 'Unpublish' : 'Publish'}
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="ghost"
                         onClick={() => handleArchive(faq)}
                         disabled={busy}
-                        className="flex items-center gap-1 px-3 py-2 rounded-lg hover:bg-red-100 text-red-600 text-sm font-medium"
+                        className="text-red-700"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 />
                         Remove
-                      </button>
+                      </Button>
                     </div>
                     <div className="flex items-center gap-2">
                       <p className="text-sm text-gray-600">Was this helpful?</p>
@@ -419,8 +419,8 @@ export default function FAQsPage() {
         })}
 
         {!isLoading && !loadError && filteredFAQs.length === 0 && (
-          <div className="bg-white rounded-lg border border-gray-200 p-12 text-center shadow-sm">
-            <HelpCircle className="h-12 w-12 text-gray-300 mx-auto mb-2" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+            <HelpCircle className="h-5 w-5 text-gray-300 mx-auto mb-2" />
             <p className="text-gray-600 font-medium">No FAQs found</p>
             <p className="text-gray-500 text-sm">
               {faqs.length ? 'Try adjusting your search or filters' : 'Add the first FAQ to get started'}
@@ -442,7 +442,7 @@ export default function FAQsPage() {
               value={form.question}
               onChange={(e) => setForm({ ...form, question: e.target.value })}
               maxLength={500}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div>
@@ -451,7 +451,7 @@ export default function FAQsPage() {
               value={form.answer}
               onChange={(e) => setForm({ ...form, answer: e.target.value })}
               rows={6}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -460,7 +460,7 @@ export default function FAQsPage() {
               <select
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {categoryOptions.map((c) => (
                   <option key={c} value={c}>
@@ -492,21 +492,20 @@ export default function FAQsPage() {
           </div>
           {formError && <p className="text-sm text-red-600">{formError}</p>}
           <div className="flex justify-end gap-2 pt-2">
-            <button
+            <Button
+              variant="outline"
               type="button"
               onClick={() => setFormOpen(false)}
               disabled={saving}
-              className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 disabled:opacity-60"
             >
               {saving ? 'Saving…' : editing ? 'Save changes' : 'Save FAQ'}
-            </button>
+            </Button>
           </div>
         </form>
       </ModalWrapper>
@@ -516,11 +515,11 @@ export default function FAQsPage() {
 
 function StatCard({ label, value, icon, tone }: { label: string; value: number | string; icon: React.ReactNode; tone: string }) {
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
       <div className="flex items-center justify-between">
         <div>
           <p className="text-sm font-medium text-gray-600">{label}</p>
-          <p className="text-3xl font-bold text-gray-900 mt-2">{value}</p>
+          <p className="text-xl font-semibold text-gray-900 mt-2">{value}</p>
         </div>
         <div className={`${tone} p-3 rounded-lg`}>{icon}</div>
       </div>

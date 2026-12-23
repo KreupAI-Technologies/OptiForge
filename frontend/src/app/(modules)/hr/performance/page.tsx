@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, Eye, Edit, Download, ChevronLeft, ChevronRight, Award, TrendingUp, Clock, CheckCircle, AlertCircle, Star } from 'lucide-react';
@@ -91,8 +93,6 @@ export default function PerformancePage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [departmentFilter, setDepartmentFilter] = useState<string>('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
 
   useEffect(() => {
     let cancelled = false;
@@ -152,9 +152,6 @@ export default function PerformancePage() {
     return matchesSearch && matchesStatus && matchesDepartment;
   });
 
-  const totalPages = Math.ceil(filteredReviews.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedReviews = filteredReviews.slice(startIndex, startIndex + itemsPerPage);
 
   const stats = {
     pendingReviews: reviews.filter((r) => r.status === 'pending').length,
@@ -176,64 +173,64 @@ export default function PerformancePage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 w-full max-w-full">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading performance reviews…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && reviews.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No performance reviews found.
         </div>
       )}
       {/* Stats */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-          <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-yellow-600">Pending Reviews</p>
-                <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.pendingReviews}</p>
+                <p className="text-sm font-medium text-gray-600">Pending Reviews</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.pendingReviews}</p>
               </div>
-              <Clock className="h-8 w-8 text-yellow-600" />
+              <Clock className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Completed This Quarter</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">{stats.completedThisQuarter}</p>
+                <p className="text-sm font-medium text-gray-600">Completed This Quarter</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.completedThisQuarter}</p>
               </div>
-              <CheckCircle className="h-8 w-8 text-green-600" />
+              <CheckCircle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Avg Rating</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{stats.avgRating}/5.0</p>
+                <p className="text-sm font-medium text-gray-600">Avg Rating</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgRating}/5.0</p>
               </div>
-              <TrendingUp className="h-8 w-8 text-blue-600" />
+              <TrendingUp className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">High Performers</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">{stats.highPerformers}</p>
+                <p className="text-sm font-medium text-gray-600">High Performers</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.highPerformers}</p>
               </div>
-              <Award className="h-8 w-8 text-purple-600" />
+              <Award className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
@@ -242,19 +239,19 @@ export default function PerformancePage() {
       {/* Filters */}
       <div className="flex gap-2 mb-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
             type="text"
             placeholder="Search by employee name, review ID, employee ID, reviewer..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Status</option>
           <option value="pending">Pending</option>
@@ -265,7 +262,7 @@ export default function PerformancePage() {
         <select
           value={departmentFilter}
           onChange={(e) => setDepartmentFilter(e.target.value)}
-          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Departments</option>
           {departments.map((dept) => (
@@ -274,71 +271,70 @@ export default function PerformancePage() {
             </option>
           ))}
         </select>
-        <button
+        <Button
           onClick={handleExport}
-          className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
         >
-          <Download className="h-4 w-4" />
+          <Download />
           <span>Export Report</span>
-        </button>
+        </Button>
       </div>
 
       {/* Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Review ID</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Employee</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Department</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Review Period</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Review Type</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Rating</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Reviewer</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th>Review ID</th>
+                <th>Employee</th>
+                <th>Department</th>
+                <th>Review Period</th>
+                <th>Review Type</th>
+                <th>Rating</th>
+                <th>Status</th>
+                <th>Reviewer</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
-              {paginatedReviews.map((review) => (
-                <tr key={review.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+            <tbody>
+              {filteredReviews.map((review) => (
+                <tr key={review.id}>
+                  <td>
                     <div className="font-semibold text-gray-900">{review.reviewId}</div>
                     <div className="text-xs text-gray-500">Employee: {review.employeeId}</div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="font-medium text-gray-900">{review.employeeName}</div>
                     <div className="text-xs text-gray-500 mt-1">
                       Goals: {review.goalsAchieved}/{review.goalsSet} achieved
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm text-gray-900">{review.department}</div>
+                  <td>
+                    <div className="text-gray-900">{review.department}</div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm text-gray-900">{review.reviewPeriod}</div>
+                  <td>
+                    <div className="text-gray-900">{review.reviewPeriod}</div>
                     <div className="text-xs text-gray-500 mt-1">
                       Review: {review.reviewDate}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2.5 py-1 text-xs font-semibold rounded-full ${reviewTypeColors[review.reviewType]}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${reviewTypeColors[review.reviewType]}`}>
                       {reviewTypeLabels[review.reviewType]}
                     </span>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center space-x-1">
                       <div className={`flex ${getRatingColor(review.rating)}`}>
                         {getRatingStars(review.rating)}
                       </div>
                     </div>
-                    <div className={`text-sm font-bold mt-1 ${getRatingColor(review.rating)}`}>
+                    <div className={`font-semibold mt-1 ${getRatingColor(review.rating)}`}>
                       {review.rating ? `${Number(review.rating ?? 0).toFixed(1)}${review.ratingLabel ? ` - ${review.ratingLabel}` : ''}` : 'Not rated yet'}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-3 py-1 text-xs font-semibold rounded-full border ${statusColors[review.status]}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded border ${statusColors[review.status]}`}>
                       {statusLabels[review.status]}
                     </span>
                     {review.status === 'overdue' && (
@@ -348,79 +344,39 @@ export default function PerformancePage() {
                       </div>
                     )}
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm text-gray-900">{review.reviewer}</div>
+                  <td>
+                    <div className="text-gray-900">{review.reviewer}</div>
                     <div className="text-xs text-gray-500 mt-1">
                       Next: {review.nextReviewDate}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center space-x-1">
-                      <button
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => router.push(`/hr/performance/view/${review.id}`)}
-                        className="flex items-center space-x-1 px-3 py-1.5 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors text-sm font-medium"
-
                       >
-                        <Eye className="h-4 w-4" />
+                        <Eye />
                         <span>View</span>
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => router.push(`/hr/performance/edit/${review.id}`)}
-                        className="flex items-center space-x-1 px-3 py-1.5 text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors text-sm font-medium"
-
                       >
-                        <Edit className="h-4 w-4" />
+                        <Edit />
                         <span>Edit</span>
-                      </button>
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {/* Pagination */}
-        <div className="px-3 py-2 border-t border-gray-200 flex items-center justify-between">
-          <div className="text-sm text-gray-700">
-            Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredReviews.length)} of{' '}
-            {filteredReviews.length} items
-          </div>
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <div className="flex items-center space-x-1">
-              {Array.from({ length: totalPages }, (_, i) => i + 1)
-                .filter((page) => {
-                  return page === 1 || page === totalPages || (page >= currentPage - 1 && page <= currentPage + 1);
-                })
-                .map((page, index, array) => (
-                  <div key={page} className="flex items-center">
-                    {index > 0 && array[index - 1] !== page - 1 && <span className="px-2 text-gray-400">...</span>}
-                    <button
-                      onClick={() => setCurrentPage(page)}
-                      className={`px-3 py-1 rounded-lg ${currentPage === page ? 'bg-blue-600 text-white' : 'border border-gray-300 hover:bg-gray-50'
-                        }`}
-                    >
-                      {page}
-                    </button>
-                  </div>
-                ))}
-            </div>
-            <button
-              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-              disabled={currentPage === totalPages}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );

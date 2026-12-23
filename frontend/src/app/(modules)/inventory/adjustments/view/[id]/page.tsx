@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, CheckCircle, Printer, Send, Upload, XCircle } from 'lucide-react';
@@ -64,7 +66,7 @@ export default function StockAdjustmentDetailPage() {
         <button onClick={() => router.back()} className="mb-2 flex items-center gap-2 text-gray-600">
           <ArrowLeft className="h-4 w-4" /> Back
         </button>
-        <div className="rounded-lg border bg-white py-12 text-center text-gray-500">
+        <div className="rounded-lg border bg-white py-6 text-center text-gray-500">
           {loading ? 'Loading adjustment...' : error ?? 'Adjustment not found.'}
         </div>
       </div>
@@ -75,15 +77,15 @@ export default function StockAdjustmentDetailPage() {
   const lines: any[] = adjustment.lines ?? [];
 
   return (
-    <div className="w-full p-3 space-y-3">
+    <div className="p-3 space-y-3">
       <div className="flex items-start justify-between">
         <div>
           <button onClick={() => router.back()} className="mb-2 flex items-center gap-2 text-gray-600">
             <ArrowLeft className="h-4 w-4" /> Back
           </button>
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-xl font-semibold text-gray-900">
             Adjustment {adjustment.adjustmentNumber}{' '}
-            <span className="ml-2 rounded-full bg-blue-50 px-3 py-1 text-sm font-medium text-blue-700">{status}</span>
+            <span className="ml-2 rounded bg-blue-50 px-1.5 py-0.5 text-xs font-medium text-blue-700">{status}</span>
           </h1>
           <p className="mt-1 text-gray-600">
             {adjustment.adjustmentType} · {adjustment.warehouseName || adjustment.warehouseId} ·{' '}
@@ -92,44 +94,42 @@ export default function StockAdjustmentDetailPage() {
           </p>
         </div>
         <div className="flex gap-2">
-          <button onClick={printCurrentView} className="flex items-center gap-2 rounded-lg border px-4 py-2 hover:bg-gray-50">
-            <Printer className="h-4 w-4" /> Print
-          </button>
+          <Button variant="outline" onClick={printCurrentView}>
+            <Printer /> Print
+          </Button>
           {(status === 'Draft' || status === 'Rejected') && (
-            <button
+            <Button
               disabled={busy}
               onClick={() => run(() => inventoryService.submitStockAdjustment(id))}
-              className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
             >
-              <Send className="h-4 w-4" /> Submit for Approval
-            </button>
+              <Send /> Submit for Approval
+            </Button>
           )}
           {status === 'Submitted' && (
-            <button
+            <Button
               disabled={busy}
               onClick={() => run(() => inventoryService.approveStockAdjustment(id))}
-              className="flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-white hover:bg-green-700 disabled:opacity-50"
             >
-              <CheckCircle className="h-4 w-4" /> Approve
-            </button>
+              <CheckCircle /> Approve
+            </Button>
           )}
           {status === 'Approved' && (
-            <button
+            <Button
               disabled={busy}
               onClick={() => run(() => inventoryService.postStockAdjustment(id))}
-              className="flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-white hover:bg-green-700 disabled:opacity-50"
             >
-              <Upload className="h-4 w-4" /> Post to Stock
-            </button>
+              <Upload /> Post to Stock
+            </Button>
           )}
           {(status === 'Submitted' || status === 'Approved') && (
-            <button
+            <Button
+              variant="outline"
               disabled={busy}
               onClick={() => setRejecting(true)}
-              className="flex items-center gap-2 rounded-lg border border-red-300 px-4 py-2 text-red-700 hover:bg-red-50 disabled:opacity-50"
+              className="text-red-700"
             >
-              <XCircle className="h-4 w-4" /> Reject
-            </button>
+              <XCircle /> Reject
+            </Button>
           )}
         </div>
       </div>
@@ -143,79 +143,79 @@ export default function StockAdjustmentDetailPage() {
           </label>
           <textarea
             id="reject-reason"
-            className="w-full rounded-lg border px-3 py-2"
+            className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             rows={2}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
           />
           <div className="mt-2 flex justify-end gap-2">
-            <button onClick={() => setRejecting(false)} className="rounded-lg border px-4 py-2">
+            <Button variant="outline" onClick={() => setRejecting(false)}>
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="destructive"
               disabled={busy}
               onClick={() => run(() => inventoryService.rejectStockAdjustment(id, reason.trim() || undefined))}
-              className="rounded-lg bg-red-600 px-4 py-2 text-white disabled:opacity-50"
             >
               Reject Adjustment
-            </button>
+            </Button>
           </div>
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
         <div className="rounded-lg border bg-white p-3">
           <p className="text-sm text-gray-500">Write-on value</p>
-          <p className="text-xl font-bold text-green-700">{money(adjustment.positiveAdjustmentValue)}</p>
+          <p className="text-xl font-semibold text-green-700">{money(adjustment.positiveAdjustmentValue)}</p>
         </div>
         <div className="rounded-lg border bg-white p-3">
           <p className="text-sm text-gray-500">Write-off value</p>
-          <p className="text-xl font-bold text-red-700">{money(adjustment.negativeAdjustmentValue)}</p>
+          <p className="text-xl font-semibold text-red-700">{money(adjustment.negativeAdjustmentValue)}</p>
         </div>
         <div className="rounded-lg border bg-white p-3">
           <p className="text-sm text-gray-500">Net impact</p>
-          <p className="text-xl font-bold text-gray-900">{money(adjustment.totalAdjustmentValue)}</p>
+          <p className="text-xl font-semibold text-gray-900">{money(adjustment.totalAdjustmentValue)}</p>
         </div>
       </div>
 
       <div className="overflow-x-auto rounded-lg border bg-white">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-xs uppercase text-gray-500">
+        <DataGrid>
+          <thead className="text-gray-500">
             <tr>
-              <th className="px-3 py-2 text-left">Item</th>
-              <th className="px-3 py-2 text-right">System Qty</th>
-              <th className="px-3 py-2 text-right">Physical Qty</th>
-              <th className="px-3 py-2 text-right">Adjustment</th>
-              <th className="px-3 py-2 text-right">Rate</th>
-              <th className="px-3 py-2 text-right">Value</th>
+              <th>Item</th>
+              <th className="text-right">System Qty</th>
+              <th className="text-right">Physical Qty</th>
+              <th className="text-right">Adjustment</th>
+              <th className="text-right">Rate</th>
+              <th className="text-right">Value</th>
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody>
             {lines.map((l) => (
               <tr key={l.id}>
-                <td className="px-3 py-2">
+                <td>
                   <div className="font-medium text-gray-900">{l.itemCode}</div>
                   <div className="text-xs text-gray-500">{l.itemName}</div>
                 </td>
-                <td className="px-3 py-2 text-right">{Number(l.systemQuantity)} {l.uom}</td>
-                <td className="px-3 py-2 text-right">{Number(l.physicalQuantity)} {l.uom}</td>
+                <td className="text-right">{Number(l.systemQuantity)} {l.uom}</td>
+                <td className="text-right">{Number(l.physicalQuantity)} {l.uom}</td>
                 <td className={`px-3 py-2 text-right font-semibold ${Number(l.adjustmentQuantity) < 0 ? 'text-red-600' : 'text-green-600'}`}>
                   {Number(l.adjustmentQuantity) > 0 ? '+' : ''}
                   {Number(l.adjustmentQuantity)}
                 </td>
-                <td className="px-3 py-2 text-right">{money(l.valuationRate)}</td>
-                <td className="px-3 py-2 text-right">{money(l.adjustmentValue)}</td>
+                <td className="text-right">{money(l.valuationRate)}</td>
+                <td className="text-right">{money(l.adjustmentValue)}</td>
               </tr>
             ))}
             {lines.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-3 py-6 text-center text-gray-500">
+                <td colSpan={6} className="text-center text-gray-500">
                   No lines on this adjustment.
                 </td>
               </tr>
             )}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       {(adjustment.reason || adjustment.rejectionReason || adjustment.remarks) && (

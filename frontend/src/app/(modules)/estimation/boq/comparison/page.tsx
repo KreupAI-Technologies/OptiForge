@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { ArrowLeft, GitCompare, TrendingUp, TrendingDown, CheckCircle, AlertTriangle, DollarSign, Percent } from 'lucide-react'
@@ -159,32 +161,33 @@ export default function BOQComparisonPage() {
     : EMPTY_VERSION
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Inline Header */}
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="h-5 w-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">BOQ Comparison</h1>
+            <h1 className="text-xl font-semibold text-gray-900">BOQ Comparison</h1>
             <p className="text-sm text-gray-600 mt-1">Compare different BOQ versions and vendor quotes</p>
           </div>
         </div>
       </div>
 
       {/* BOQ Selectors */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2 items-end">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">First BOQ</label>
             <select
               value={boqId1}
               onChange={(e) => setBoqId1(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select a BOQ</option>
               {(Array.isArray(boqList) ? boqList : []).map((b) => (
@@ -197,7 +200,7 @@ export default function BOQComparisonPage() {
             <select
               value={boqId2}
               onChange={(e) => setBoqId2(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select a BOQ</option>
               {(Array.isArray(boqList) ? boqList : []).map((b) => (
@@ -205,79 +208,78 @@ export default function BOQComparisonPage() {
               ))}
             </select>
           </div>
-          <button
+          <Button
             onClick={handleCompare}
             disabled={isComparing}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center justify-center gap-2 disabled:opacity-60"
           >
-            <GitCompare className="h-5 w-5" />
+            <GitCompare />
             {isComparing ? 'Comparing...' : 'Compare'}
-          </button>
+          </Button>
         </div>
         {compareError && <p className="mt-2 text-sm text-red-600">{compareError}</p>}
       </div>
 
       {!hasData && !isComparing && (
-        <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
-          <GitCompare className="h-12 w-12 text-gray-400 mb-2 mx-auto" />
+        <div className="text-center py-6 bg-white rounded-lg border border-gray-200">
+          <GitCompare className="h-5 w-5 text-gray-400 mb-2 mx-auto" />
           <p className="text-gray-600">Select two BOQs above and click Compare to see the analysis</p>
         </div>
       )}
 
       {hasData && (<>
       {/* Project Name */}
-      <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg p-3 text-white mb-3 shadow-lg">
+      <div className="rounded-lg p-3 mb-2 bg-white border border-gray-200 text-gray-900">
         <div className="flex items-center gap-3">
-          <GitCompare className="h-8 w-8" />
+          <GitCompare className="h-5 w-5" />
           <div>
-            <h2 className="text-2xl font-bold">{selectedData.projectName}</h2>
-            <p className="text-sm text-blue-100 mt-1">Comparing {(selectedData.versions ?? []).length} versions</p>
+            <h2 className="text-base font-semibold">{selectedData.projectName}</h2>
+            <p className="text-sm text-gray-600 mt-1">Comparing {(selectedData.versions ?? []).length} versions</p>
           </div>
         </div>
       </div>
 
       {/* Quick Insights */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3">
-        <div className="bg-green-50 rounded-lg p-5 border-2 border-green-200">
-          <div className="flex items-center gap-3 mb-3">
-            <DollarSign className="h-6 w-6 text-green-600" />
-            <h3 className="font-semibold text-green-900">Lowest Cost</h3>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <div className="flex items-center gap-3 mb-2">
+            <DollarSign className="h-4 w-4 text-gray-400" />
+            <h3 className="font-semibold text-gray-600">Lowest Cost</h3>
           </div>
-          <p className="text-2xl font-bold text-green-900 mb-1">₹{(getLowestCost() / 100000).toFixed(2)}L</p>
-          <p className="text-sm text-green-700">{lowestCostVersion.versionName}</p>
-          <p className="text-xs text-green-600 mt-1">{lowestCostVersion.submittedBy}</p>
+          <p className="text-xl font-semibold text-gray-900 mb-1">₹{(getLowestCost() / 100000).toFixed(2)}L</p>
+          <p className="text-sm text-gray-600">{lowestCostVersion.versionName}</p>
+          <p className="text-xs text-gray-600 mt-1">{lowestCostVersion.submittedBy}</p>
         </div>
 
-        <div className="bg-blue-50 rounded-lg p-5 border-2 border-blue-200">
-          <div className="flex items-center gap-3 mb-3">
-            <CheckCircle className="h-6 w-6 text-blue-600" />
-            <h3 className="font-semibold text-blue-900">Best Value</h3>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <div className="flex items-center gap-3 mb-2">
+            <CheckCircle className="h-4 w-4 text-gray-400" />
+            <h3 className="font-semibold text-gray-600">Best Value</h3>
           </div>
-          <p className="text-2xl font-bold text-blue-900 mb-1">₹{((Number(bestValueVersion.totalCost) || 0) / 100000).toFixed(2)}L</p>
-          <p className="text-sm text-blue-700">{bestValueVersion.versionName}</p>
-          <p className="text-xs text-blue-600 mt-1">Optimal price-quality balance</p>
+          <p className="text-xl font-semibold text-gray-900 mb-1">₹{((Number(bestValueVersion.totalCost) || 0) / 100000).toFixed(2)}L</p>
+          <p className="text-sm text-gray-600">{bestValueVersion.versionName}</p>
+          <p className="text-xs text-gray-600 mt-1">Optimal price-quality balance</p>
         </div>
 
-        <div className="bg-orange-50 rounded-lg p-5 border-2 border-orange-200">
-          <div className="flex items-center gap-3 mb-3">
-            <Percent className="h-6 w-6 text-orange-600" />
-            <h3 className="font-semibold text-orange-900">Cost Range</h3>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <div className="flex items-center gap-3 mb-2">
+            <Percent className="h-4 w-4 text-gray-400" />
+            <h3 className="font-semibold text-gray-600">Cost Range</h3>
           </div>
-          <p className="text-2xl font-bold text-orange-900 mb-1">{percentText(getHighestCost() - getLowestCost(), getLowestCost(), 1)}%</p>
-          <p className="text-sm text-orange-700">Price Variation</p>
-          <p className="text-xs text-orange-600 mt-1">₹{((getHighestCost() - getLowestCost()) / 1000).toFixed(0)}K difference</p>
+          <p className="text-xl font-semibold text-gray-900 mb-1">{percentText(getHighestCost() - getLowestCost(), getLowestCost(), 1)}%</p>
+          <p className="text-sm text-gray-600">Price Variation</p>
+          <p className="text-xs text-gray-600 mt-1">₹{((getHighestCost() - getLowestCost()) / 1000).toFixed(0)}K difference</p>
         </div>
       </div>
 
       {/* Comparison Table */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden mb-2">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid>
+            <thead>
               <tr>
-                <th className="text-left py-4 px-4 text-sm font-semibold text-gray-700">Parameter</th>
+                <th>Parameter</th>
                 {(selectedData.versions ?? []).map((version) => (
-                  <th key={version.id} className="text-center py-4 px-4 text-sm font-semibold text-gray-700">
+                  <th key={version.id} className="text-center">
                     <div>
                       <p>{version.versionName}</p>
                       <p className="text-xs font-normal text-gray-600 mt-1">{version.versionNumber}</p>
@@ -288,11 +290,11 @@ export default function BOQComparisonPage() {
             </thead>
             <tbody>
               {/* Type */}
-              <tr className="border-b border-gray-100">
-                <td className="py-3 px-4 font-medium text-gray-700">Type</td>
+              <tr>
+                <td className="font-medium text-gray-700">Type</td>
                 {(selectedData.versions ?? []).map((version) => (
-                  <td key={version.id} className="py-3 px-4 text-center">
-                    <span className={`inline-block px-3 py-1 rounded-full text-xs font-medium border ${getTypeColor(version.type)}`}>
+                  <td key={version.id} className="text-center">
+                    <span className={`inline-block px-1.5 py-0.5 rounded text-xs font-medium border ${getTypeColor(version.type)}`}>
                       {(version.type ?? '').replace('_', ' ').toUpperCase()}
                     </span>
                   </td>
@@ -300,11 +302,11 @@ export default function BOQComparisonPage() {
               </tr>
 
               {/* Total Cost */}
-              <tr className="border-b border-gray-100 bg-blue-50">
-                <td className="py-3 px-4 font-bold text-gray-900">Total Cost</td>
+              <tr className="bg-blue-50">
+                <td className="font-semibold text-gray-900">Total Cost</td>
                 {(selectedData.versions ?? []).map((version) => (
-                  <td key={version.id} className="py-3 px-4 text-center">
-                    <p className={`font-bold ${version.totalCost === getLowestCost() ? 'text-green-600' : 'text-gray-900'}`}>
+                  <td key={version.id} className="text-center">
+                    <p className={`font-semibold ${version.totalCost === getLowestCost() ? 'text-green-600' : 'text-gray-900'}`}>
                       ₹{((Number(version.totalCost) || 0) / 100000).toFixed(2)}L
                     </p>
                     {version.totalCost !== getLowestCost() && (
@@ -317,10 +319,10 @@ export default function BOQComparisonPage() {
               </tr>
 
               {/* Material Cost */}
-              <tr className="border-b border-gray-100">
-                <td className="py-3 px-4 font-medium text-gray-700">Material Cost</td>
+              <tr>
+                <td className="font-medium text-gray-700">Material Cost</td>
                 {(selectedData.versions ?? []).map((version) => (
-                  <td key={version.id} className="py-3 px-4 text-center">
+                  <td key={version.id} className="text-center">
                     <p className="text-gray-900">₹{((Number(version.materialCost) || 0) / 100000).toFixed(2)}L</p>
                     <p className="text-xs text-gray-600">{percentText(version.materialCost, version.totalCost, 0)}%</p>
                   </td>
@@ -328,10 +330,10 @@ export default function BOQComparisonPage() {
               </tr>
 
               {/* Labor Cost */}
-              <tr className="border-b border-gray-100">
-                <td className="py-3 px-4 font-medium text-gray-700">Labor Cost</td>
+              <tr>
+                <td className="font-medium text-gray-700">Labor Cost</td>
                 {(selectedData.versions ?? []).map((version) => (
-                  <td key={version.id} className="py-3 px-4 text-center">
+                  <td key={version.id} className="text-center">
                     <p className="text-gray-900">₹{((Number(version.laborCost) || 0) / 100000).toFixed(2)}L</p>
                     <p className="text-xs text-gray-600">{percentText(version.laborCost, version.totalCost, 0)}%</p>
                   </td>
@@ -339,68 +341,68 @@ export default function BOQComparisonPage() {
               </tr>
 
               {/* Overhead */}
-              <tr className="border-b border-gray-100">
-                <td className="py-3 px-4 font-medium text-gray-700">Overhead</td>
+              <tr>
+                <td className="font-medium text-gray-700">Overhead</td>
                 {(selectedData.versions ?? []).map((version) => (
-                  <td key={version.id} className="py-3 px-4 text-center text-gray-900">
+                  <td key={version.id} className="text-center text-gray-900">
                     ₹{((Number(version.overheadCost) || 0) / 1000).toFixed(0)}K
                   </td>
                 ))}
               </tr>
 
               {/* Profit Margin */}
-              <tr className="border-b border-gray-100">
-                <td className="py-3 px-4 font-medium text-gray-700">Profit Margin</td>
+              <tr>
+                <td className="font-medium text-gray-700">Profit Margin</td>
                 {(selectedData.versions ?? []).map((version) => (
-                  <td key={version.id} className="py-3 px-4 text-center">
+                  <td key={version.id} className="text-center">
                     <p className="font-semibold text-green-600">{version.profitMargin}%</p>
                   </td>
                 ))}
               </tr>
 
               {/* Delivery Days */}
-              <tr className="border-b border-gray-100">
-                <td className="py-3 px-4 font-medium text-gray-700">Delivery Timeline</td>
+              <tr>
+                <td className="font-medium text-gray-700">Delivery Timeline</td>
                 {(selectedData.versions ?? []).map((version) => (
-                  <td key={version.id} className="py-3 px-4 text-center">
+                  <td key={version.id} className="text-center">
                     <p className="text-gray-900">{version.deliveryDays} days</p>
                   </td>
                 ))}
               </tr>
 
               {/* Warranty */}
-              <tr className="border-b border-gray-100">
-                <td className="py-3 px-4 font-medium text-gray-700">Warranty</td>
+              <tr>
+                <td className="font-medium text-gray-700">Warranty</td>
                 {(selectedData.versions ?? []).map((version) => (
-                  <td key={version.id} className="py-3 px-4 text-center text-gray-900">
+                  <td key={version.id} className="text-center text-gray-900">
                     {version.warranty}
                   </td>
                 ))}
               </tr>
 
               {/* Submitted By */}
-              <tr className="border-b border-gray-100">
-                <td className="py-3 px-4 font-medium text-gray-700">Submitted By</td>
+              <tr>
+                <td className="font-medium text-gray-700">Submitted By</td>
                 {(selectedData.versions ?? []).map((version) => (
-                  <td key={version.id} className="py-3 px-4 text-center">
-                    <p className="text-sm text-gray-900">{version.submittedBy}</p>
+                  <td key={version.id} className="text-center">
+                    <p className="text-gray-900">{version.submittedBy}</p>
                     <p className="text-xs text-gray-600">{dateText(version.submittedDate, 'en-IN')}</p>
                   </td>
                 ))}
               </tr>
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Item-wise Comparison */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-        <h2 className="text-lg font-semibold text-gray-900 mb-2">Item-wise Rate Comparison</h2>
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <h2 className="text-base font-semibold text-gray-900 mb-2">Item-wise Rate Comparison</h2>
         <div className="space-y-2">
           {selectedData.versions[0].items.map((item, index) => (
             <div key={index} className="border border-gray-200 rounded-lg p-3">
-              <h3 className="font-semibold text-gray-900 mb-3">{item.itemName}</h3>
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <h3 className="font-semibold text-gray-900 mb-2">{item.itemName}</h3>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                 {(selectedData.versions ?? []).map((version) => {
                   const versionItem = version.items[index]
                   const rates = (selectedData.versions ?? []).map(v => v.items[index].rate)
@@ -410,7 +412,7 @@ export default function BOQComparisonPage() {
                   return (
                     <div key={version.id} className={`p-3 rounded-lg border ${isLowest ? 'bg-green-50 border-green-200' : 'bg-gray-50 border-gray-200'}`}>
                       <p className="text-xs text-gray-600 mb-1">{version.versionName}</p>
-                      <p className={`font-bold ${isLowest ? 'text-green-600' : 'text-gray-900'}`}>
+                      <p className={`font-semibold ${isLowest ? 'text-green-600' : 'text-gray-900'}`}>
                         ₹{(versionItem.rate ?? 0).toLocaleString('en-IN')}
                       </p>
                       <p className="text-xs text-gray-600 mt-1">
@@ -426,13 +428,13 @@ export default function BOQComparisonPage() {
       </div>
 
       {/* Recommendations */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         <div className="bg-green-50 rounded-lg p-3 border-2 border-green-200">
           <div className="flex items-center gap-3 mb-2">
-            <CheckCircle className="h-6 w-6 text-green-600" />
-            <h3 className="font-bold text-green-900">Recommended Choice</h3>
+            <CheckCircle className="h-4 w-4 text-green-600" />
+            <h3 className="font-semibold text-green-900">Recommended Choice</h3>
           </div>
-          <p className="text-lg font-semibold text-green-900 mb-2">{bestValueVersion.versionName}</p>
+          <p className="text-base font-semibold text-green-900 mb-2">{bestValueVersion.versionName}</p>
           <p className="text-sm text-green-700 mb-2">{bestValueVersion.notes}</p>
           <div className="space-y-2 text-sm">
             <div className="flex justify-between">
@@ -452,8 +454,8 @@ export default function BOQComparisonPage() {
 
         <div className="bg-orange-50 rounded-lg p-3 border-2 border-orange-200">
           <div className="flex items-center gap-3 mb-2">
-            <AlertTriangle className="h-6 w-6 text-orange-600" />
-            <h3 className="font-bold text-orange-900">Key Considerations</h3>
+            <AlertTriangle className="h-4 w-4 text-orange-600" />
+            <h3 className="font-semibold text-orange-900">Key Considerations</h3>
           </div>
           <ul className="space-y-2 text-sm text-orange-800">
             <li className="flex items-start gap-2">

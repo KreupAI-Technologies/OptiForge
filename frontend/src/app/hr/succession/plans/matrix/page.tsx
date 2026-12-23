@@ -1,7 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react';
-import { Grid3x3 } from 'lucide-react';
+
 import type { TalentRow } from '@/services/hr-talent.service';
 import { AssessTalentDialog, BOX_TONE, RULE_TEXT, TalentState, useTalent } from '@/components/hr/succession/TalentKit';
 
@@ -25,25 +26,24 @@ export default function Page() {
   const notReviewed = rows.filter((r) => !r.performance);
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+    <div className="p-3">
+      <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Grid3x3 className="h-6 w-6 text-teal-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             9-Box Talent Matrix
           </h1>
           <p className="text-sm text-gray-600 mt-1">{RULE_TEXT}</p>
         </div>
-        <button type="button" onClick={() => setEditing('new')} className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700">
+        <Button type="button" onClick={() => setEditing('new')}>
           Assess potential
-        </button>
+        </Button>
       </div>
 
       <TalentState loading={loading} error={error} empty={!loading && !error && rows.length === 0} onAssess={() => setEditing('new')} />
 
       <div className="flex gap-2">
         <div className="flex w-6 items-center justify-center">
-          <span className="-rotate-90 whitespace-nowrap text-xs font-semibold uppercase text-gray-500">Potential →</span>
+          <span className="-rotate-90 whitespace-nowrap text-xs font-semibold text-gray-500">Potential →</span>
         </div>
         <div className="flex-1">
           <div className="grid grid-cols-3 gap-2">
@@ -57,14 +57,14 @@ export default function Page() {
                       <span>{name}</span>
                       <span>{people.length}</span>
                     </div>
-                    <p className="mb-1 text-[11px] opacity-70">
+                    <p className="mb-1 text-xs opacity-70">
                       {perf} performance · {pot} potential
                     </p>
                     <div className="flex flex-wrap gap-1">
                       {people.map((p) => (
-                        <button key={p.id} type="button" onClick={() => setEditing(p)} className="rounded bg-white/80 px-2 py-0.5 text-xs text-gray-900 shadow-sm hover:bg-white" title={`${p.position} · rating ${p.rating}`}>
+                        <Button variant="ghost" size="sm" key={p.id} type="button" onClick={() => setEditing(p)} title={`${p.position} · rating ${p.rating}`}>
                           {p.name}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   </div>
@@ -72,7 +72,7 @@ export default function Page() {
               }),
             )}
           </div>
-          <p className="mt-1 text-center text-xs font-semibold uppercase text-gray-500">Performance →</p>
+          <p className="mt-1 text-center text-xs font-semibold text-gray-500">Performance →</p>
         </div>
       </div>
 

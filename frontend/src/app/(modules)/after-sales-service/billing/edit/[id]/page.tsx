@@ -14,7 +14,7 @@ export default function EditServiceInvoicePage() {
     serviceBilling.get(id).then(setInv).catch((e) => setError(e.message));
   }, [id]);
   return (
-    <div className="p-4 bg-gray-50 min-h-screen">
+    <div className="p-3">
       {error && <p className="text-red-600">{error}</p>}
       {inv && inv.status !== 'draft' && (
         <p className="text-amber-700">Only draft invoices can be edited. This invoice is {inv.status}.</p>

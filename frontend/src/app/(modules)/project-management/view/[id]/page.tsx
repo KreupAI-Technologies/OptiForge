@@ -1,4 +1,6 @@
 'use client';
+import { cn } from '@/lib/utils';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { use } from 'react';
 
@@ -240,21 +242,21 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
  const costOverrun = project.actualCost - (project.budget * (project.progress / 100));
 
  return (
-  <div className="p-6 space-y-3">
+  <div className="p-3 space-y-2">
    {/* Header */}
    <div className="flex items-center justify-between">
     <div className="flex items-center gap-2">
      <Link
       href="/project-management"
-      className="inline-flex items-center gap-1.5 px-3 py-2 hover:bg-gray-100 rounded-lg transition-colors text-sm"
+      className={buttonVariants({ variant: 'ghost' })}
      >
-      <ArrowLeft className="w-4 h-4 text-gray-600" />
+      <ArrowLeft />
       <span className="text-gray-700">Back</span>
      </Link>
      <div>
       <div className="flex items-center gap-3">
-       <h1 className="text-3xl font-bold text-gray-900">{project.projectName}</h1>
-       <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(project.status)}`}>
+       <h1 className="text-xl font-semibold text-gray-900">{project.projectName}</h1>
+       <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(project.status)}`}>
         {project.status}
        </span>
       </div>
@@ -264,50 +266,50 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
     <div className="flex items-center gap-3">
      <Link
       href={`/project-management/edit/${project.id}`}
-      className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+      className={buttonVariants({ variant: 'outline' })}
      >
-      <Edit className="w-4 h-4" />
+      <Edit />
       Edit Project
      </Link>
      <div className="relative group">
-      <button
+      <Button
+       variant="outline"
        onClick={(e) => (e.currentTarget as HTMLButtonElement).focus()}
-       className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm"
       >
-       <MoreVertical className="w-4 h-4 text-gray-600" />
+       <MoreVertical />
        <span className="text-gray-700">More</span>
-      </button>
-      <div className="absolute right-0 top-full mt-1 w-52 bg-white rounded-lg shadow-lg border border-gray-200 py-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible z-50">
-       <Link href={`/project-management/change-orders`} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Change orders</Link>
-       <Link href={`/project-management/issues`} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Issues &amp; risks</Link>
-       <Link href={`/project-management/gantt/${project.id}`} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Gantt chart</Link>
-       <Link href={`/project-management/project-costing`} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Project costing</Link>
+      </Button>
+      <div className="absolute right-0 top-full mt-1 w-52 bg-white rounded-lg shadow-xl border border-gray-200 py-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible z-50">
+       <Link href={`/project-management/change-orders`} className={cn(buttonVariants({ variant: 'ghost' }), 'block')}>Change orders</Link>
+       <Link href={`/project-management/issues`} className={cn(buttonVariants({ variant: 'ghost' }), 'block')}>Issues &amp; risks</Link>
+       <Link href={`/project-management/gantt/${project.id}`} className={cn(buttonVariants({ variant: 'ghost' }), 'block')}>Gantt chart</Link>
+       <Link href={`/project-management/project-costing`} className={cn(buttonVariants({ variant: 'ghost' }), 'block')}>Project costing</Link>
       </div>
      </div>
     </div>
    </div>
 
    {isLoading && (
-    <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+    <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
      <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
      Loading project…
     </div>
    )}
    {loadError && !isLoading && (
-    <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+    <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
      <AlertCircle className="h-4 w-4" />
      {loadError}
     </div>
    )}
 
    {/* Key Metrics */}
-   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <div className="flex items-center justify-between mb-2">
       <p className="text-sm text-gray-600">Progress</p>
-      <TrendingUp className="w-5 h-5 text-blue-600" />
+      <TrendingUp className="w-4 h-4 text-blue-600" />
      </div>
-     <p className="text-3xl font-bold text-gray-900">{project.progress}%</p>
+     <p className="text-xl font-semibold text-gray-900">{project.progress}%</p>
      <div className="mt-3">
       <div className="w-full bg-gray-200 rounded-full h-2">
        <div
@@ -319,36 +321,36 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
      <p className="text-sm text-gray-500 mt-2">{project.phase} phase</p>
     </div>
 
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <div className="flex items-center justify-between mb-2">
       <p className="text-sm text-gray-600">Budget Utilization</p>
-      <DollarSign className="w-5 h-5 text-green-600" />
+      <DollarSign className="w-4 h-4 text-green-600" />
      </div>
-     <p className="text-2xl font-bold text-gray-900">{formatCurrency(project.actualCost)}</p>
+     <p className="text-xl font-semibold text-gray-900">{formatCurrency(project.actualCost)}</p>
      <p className="text-sm text-gray-500 mt-1">of {formatCurrency(project.budget)}</p>
      <p className={`text-sm font-medium mt-2 ${costOverrun > 0 ? 'text-red-600' : 'text-green-600'}`}>
       {costOverrun > 0 ? '↑' : '↓'} {Math.abs(costOverrun / 1000).toFixed(0)}K {costOverrun > 0 ? 'over' : 'under'}
      </p>
     </div>
 
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <div className="flex items-center justify-between mb-2">
       <p className="text-sm text-gray-600">Timeline</p>
-      <Calendar className="w-5 h-5 text-purple-600" />
+      <Calendar className="w-4 h-4 text-purple-600" />
      </div>
-     <p className="text-3xl font-bold text-gray-900">{daysRemaining}</p>
+     <p className="text-xl font-semibold text-gray-900">{daysRemaining}</p>
      <p className="text-sm text-gray-500 mt-1">days remaining</p>
      <p className="text-sm text-gray-500 mt-2">
       Due: {formatDate(project.endDate)}
      </p>
     </div>
 
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <div className="flex items-center justify-between mb-2">
       <p className="text-sm text-gray-600">Team Size</p>
-      <Users className="w-5 h-5 text-orange-600" />
+      <Users className="w-4 h-4 text-orange-600" />
      </div>
-     <p className="text-3xl font-bold text-gray-900">{teamMembers.length}</p>
+     <p className="text-xl font-semibold text-gray-900">{teamMembers.length}</p>
      <p className="text-sm text-gray-500 mt-1">active members</p>
      <p className="text-sm text-gray-500 mt-2">
       PM: {project.projectManager}
@@ -357,7 +359,7 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
    </div>
 
    {/* Tabs */}
-   <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+   <div className="bg-white rounded-lg border border-gray-200">
     <div className="border-b border-gray-200">
      <nav className="flex -mb-px">
       {['overview', 'team', 'deliverables', 'milestones', 'financials', 'activity'].map((tab) => (
@@ -376,15 +378,15 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
      </nav>
     </div>
 
-    <div className="p-6">
+    <div className="p-3">
      {/* Overview Tab */}
      {activeTab === 'overview' && (
-      <div className="space-y-3">
+      <div className="space-y-2">
        {/* Project Details */}
-       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+       <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
         <div>
-         <h3 className="text-lg font-semibold text-gray-900 mb-2">Project Information</h3>
-         <div className="space-y-3">
+         <h3 className="text-sm font-semibold text-gray-900 mb-2">Project Information</h3>
+         <div className="space-y-2">
           <div>
            <p className="text-sm text-gray-500">Sales Order</p>
            <p className="text-sm font-medium text-gray-900">{project.salesOrderNumber}</p>
@@ -414,8 +416,8 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
         </div>
 
         <div>
-         <h3 className="text-lg font-semibold text-gray-900 mb-2">Project Manager</h3>
-         <div className="space-y-3">
+         <h3 className="text-sm font-semibold text-gray-900 mb-2">Project Manager</h3>
+         <div className="space-y-2">
           <div>
            <p className="text-sm text-gray-500">Name</p>
            <p className="text-sm font-medium text-gray-900">{project.projectManager}</p>
@@ -445,47 +447,47 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
 
        {/* Description */}
        <div>
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">Project Description</h3>
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Project Description</h3>
         <p className="text-sm text-gray-700 leading-relaxed">{project.description}</p>
        </div>
 
        {/* Health Metrics */}
        <div className="grid grid-cols-3 gap-2">
-        <div className="bg-blue-50 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
          <div className="flex items-center gap-2 mb-2">
-          <CheckCircle className="w-5 h-5 text-blue-600" />
-          <p className="text-sm font-medium text-blue-900">Tasks</p>
+          <CheckCircle className="h-4 w-4 text-gray-400" />
+          <p className="text-sm font-medium text-gray-600">Tasks</p>
          </div>
-         <p className="text-2xl font-bold text-blue-900">
+         <p className="text-xl font-semibold text-gray-900">
           {project.completedTasks}/{project.totalTasks}
          </p>
-         <p className="text-xs text-blue-600 mt-1">
+         <p className="text-xs text-gray-600 mt-1">
           {pct(project.completedTasks, project.totalTasks)}% complete
          </p>
         </div>
 
-        <div className="bg-green-50 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
          <div className="flex items-center gap-2 mb-2">
-          <Package className="w-5 h-5 text-green-600" />
-          <p className="text-sm font-medium text-green-900">Deliverables</p>
+          <Package className="h-4 w-4 text-gray-400" />
+          <p className="text-sm font-medium text-gray-600">Deliverables</p>
          </div>
-         <p className="text-2xl font-bold text-green-900">
+         <p className="text-xl font-semibold text-gray-900">
           {project.completedDeliverables}/{project.totalDeliverables}
          </p>
-         <p className="text-xs text-green-600 mt-1">
+         <p className="text-xs text-gray-600 mt-1">
           {pct(project.completedDeliverables, project.totalDeliverables)}% complete
          </p>
         </div>
 
-        <div className="bg-orange-50 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
          <div className="flex items-center gap-2 mb-2">
-          <AlertTriangle className="w-5 h-5 text-orange-600" />
-          <p className="text-sm font-medium text-orange-900">Issues</p>
+          <AlertTriangle className="h-4 w-4 text-gray-400" />
+          <p className="text-sm font-medium text-gray-600">Issues</p>
          </div>
-         <p className="text-2xl font-bold text-orange-900">
+         <p className="text-xl font-semibold text-gray-900">
           {project.openIssues}/{project.totalIssues}
          </p>
-         <p className="text-xs text-orange-600 mt-1">open issues</p>
+         <p className="text-xs text-gray-600 mt-1">open issues</p>
         </div>
        </div>
       </div>
@@ -498,7 +500,7 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
        {teamMembers.map((member) => (
         <div key={member.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
          <div className="flex items-center gap-2">
-          <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold">
+          <div className="w-12 h-12 rounded-lg flex items-center justify-center font-semibold bg-primary-100 text-primary-800">
            {(member.name ?? '').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
           </div>
           <div>
@@ -522,7 +524,7 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
 
      {/* Deliverables Tab */}
      {activeTab === 'deliverables' && (
-      <div className="space-y-3">
+      <div className="space-y-2">
        {deliverables.length === 0 && <p className="text-sm text-gray-500">No deliverables recorded for this project.</p>}
        {deliverables.map((deliverable) => (
         <div key={deliverable.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
@@ -552,7 +554,7 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
      {activeTab === 'milestones' && (
       <div className="relative">
        <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-gray-200"></div>
-       <div className="space-y-3">
+       <div className="space-y-2">
         {milestones.length === 0 && <p className="text-sm text-gray-500">No milestones yet.</p>}
         {milestones.map((milestone, index) => (
          <div key={milestone.id} className="flex items-start gap-2 relative">
@@ -562,9 +564,9 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
            'bg-gray-300'
           }`}>
            {milestone.status === 'Completed' ? (
-            <CheckCircle className="w-6 h-6 text-white" />
+            <CheckCircle className="w-4 h-4 text-white" />
            ) : (
-            <Clock className="w-6 h-6 text-white" />
+            <Clock className="w-4 h-4 text-white" />
            )}
           </div>
           <div className="flex-1">
@@ -582,41 +584,41 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
 
      {/* Financials Tab */}
      {activeTab === 'financials' && (
-      <div className="space-y-3">
-       <div className="grid grid-cols-2 gap-3">
+      <div className="space-y-2">
+       <div className="grid grid-cols-2 gap-2">
         <div className="bg-gray-50 rounded-lg p-3">
          <p className="text-sm text-gray-600 mb-1">Contract Value</p>
-         <p className="text-2xl font-bold text-gray-900">{formatCurrency(project.contractValue)}</p>
+         <p className="text-xl font-semibold text-gray-900">{formatCurrency(project.contractValue)}</p>
         </div>
         <div className="bg-gray-50 rounded-lg p-3">
          <p className="text-sm text-gray-600 mb-1">Estimated Budget</p>
-         <p className="text-2xl font-bold text-gray-900">{formatCurrency(project.budget)}</p>
+         <p className="text-xl font-semibold text-gray-900">{formatCurrency(project.budget)}</p>
         </div>
         <div className="bg-gray-50 rounded-lg p-3">
          <p className="text-sm text-gray-600 mb-1">Actual Cost</p>
-         <p className="text-2xl font-bold text-gray-900">{formatCurrency(project.actualCost)}</p>
+         <p className="text-xl font-semibold text-gray-900">{formatCurrency(project.actualCost)}</p>
          <p className="text-sm text-gray-500 mt-1">
           {pct(project.actualCost, project.budget)}% of budget
          </p>
         </div>
-        <div className="bg-green-50 rounded-lg p-3">
-         <p className="text-sm text-green-700 mb-1">Profit Margin</p>
-         <p className="text-2xl font-bold text-green-900">{profitMargin.toFixed(1)}%</p>
-         <p className="text-sm text-green-700 mt-1">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+         <p className="text-sm text-gray-600 mb-1">Profit Margin</p>
+         <p className="text-xl font-semibold text-gray-900">{profitMargin.toFixed(1)}%</p>
+         <p className="text-sm text-gray-600 mt-1">
           {formatCurrency(project.contractValue - project.budget)}
          </p>
         </div>
-        <div className="bg-blue-50 rounded-lg p-3">
-         <p className="text-sm text-blue-700 mb-1">Invoiced Amount</p>
-         <p className="text-2xl font-bold text-blue-900">{formatCurrency(project.invoicedAmount)}</p>
-         <p className="text-sm text-blue-700 mt-1">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+         <p className="text-sm text-gray-600 mb-1">Invoiced Amount</p>
+         <p className="text-xl font-semibold text-gray-900">{formatCurrency(project.invoicedAmount)}</p>
+         <p className="text-sm text-gray-600 mt-1">
           {pct(project.invoicedAmount, project.contractValue)}% of contract
          </p>
         </div>
-        <div className="bg-purple-50 rounded-lg p-3">
-         <p className="text-sm text-purple-700 mb-1">Received Amount</p>
-         <p className="text-2xl font-bold text-purple-900">{formatCurrency(project.receivedAmount)}</p>
-         <p className="text-sm text-purple-700 mt-1">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+         <p className="text-sm text-gray-600 mb-1">Received Amount</p>
+         <p className="text-xl font-semibold text-gray-900">{formatCurrency(project.receivedAmount)}</p>
+         <p className="text-sm text-gray-600 mt-1">
           {pct(project.receivedAmount, project.invoicedAmount)}% collected
          </p>
         </div>
@@ -630,8 +632,8 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
        {activities.length === 0 && <p className="text-sm text-gray-500">No notes or activity recorded yet.</p>}
        {activities.map((activity) => (
         <div key={activity.id} className="flex items-start gap-2 p-3 bg-gray-50 rounded-lg">
-         <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-          <FileText className="w-5 h-5 text-blue-600" />
+         <div className="flex-shrink-0 text-gray-400">
+          <FileText className="h-4 w-4" />
          </div>
          <div className="flex-1">
           <div className="flex items-center justify-between">

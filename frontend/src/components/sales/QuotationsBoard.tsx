@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -216,44 +217,42 @@ export default function QuotationsBoard({
   };
 
   return (
-    <div className="w-full px-4 py-4 space-y-4">
+    <div className="w-full px-3 py-3 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <button type="button" onClick={() => window.history.back()} aria-label="Back" className="p-2 rounded-lg hover:bg-gray-100">
-            <ArrowLeft className="h-5 w-5" />
-          </button>
+          <Button variant="ghost" size="icon" type="button" onClick={() => window.history.back()} aria-label="Back">
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
+            <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
             <p className="text-sm text-gray-600">{subtitle}</p>
           </div>
         </div>
         <div className="flex gap-2">
-          <button type="button" onClick={load} className="px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white hover:bg-gray-50 inline-flex items-center gap-2">
-            <RefreshCw className="h-4 w-4" /> Refresh
-          </button>
-          <button type="button" onClick={exportRows} disabled={!visible.length}
-            className="px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white hover:bg-gray-50 inline-flex items-center gap-2 disabled:opacity-50">
-            <Download className="h-4 w-4" /> Export
-          </button>
-          <button type="button" onClick={() => router.push('/sales/quotations/create')}
-            className="px-3 py-2 text-sm rounded-lg bg-blue-600 hover:bg-blue-700 text-white inline-flex items-center gap-2">
-            <Plus className="h-4 w-4" /> New quotation
-          </button>
+          <Button variant="outline" type="button" onClick={load}>
+            <RefreshCw /> Refresh
+          </Button>
+          <Button variant="outline" type="button" onClick={exportRows} disabled={!visible.length}>
+            <Download /> Export
+          </Button>
+          <Button type="button" onClick={() => router.push('/sales/quotations/create')}>
+            <Plus /> New quotation
+          </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <div className="bg-white border rounded-lg p-3">
           <p className="text-xs text-gray-500">Quotations</p>
-          <p className="text-2xl font-bold">{rows.length}</p>
+          <p className="text-xl font-semibold">{rows.length}</p>
         </div>
         <div className="bg-white border rounded-lg p-3">
           <p className="text-xs text-gray-500">Value</p>
-          <p className="text-2xl font-bold">{money(total)}</p>
+          <p className="text-xl font-semibold">{money(total)}</p>
         </div>
         <div className="bg-white border rounded-lg p-3">
           <p className="text-xs text-gray-500">Sent, expiring within 7 days</p>
-          <p className={`text-2xl font-bold ${expiring ? 'text-amber-600' : ''}`}>{expiring}</p>
+          <p className={`text-xl font-semibold ${expiring ? 'text-amber-600' : ''}`}>{expiring}</p>
         </div>
       </div>
 
@@ -261,10 +260,10 @@ export default function QuotationsBoard({
         <div className="relative flex-1 min-w-[220px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search quotation, customer…"
-            className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm" />
+            className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm" />
         </div>
         {statuses.length > 1 && (
-          <select value={status} onChange={(e) => setStatus(e.target.value as 'all' | QStatus)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+          <select value={status} onChange={(e) => setStatus(e.target.value as 'all' | QStatus)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="all">All</option>
             {statuses.map((s) => <option key={s} value={s}>{Q_LABEL[s]}</option>)}
           </select>
@@ -279,22 +278,22 @@ export default function QuotationsBoard({
       )}
       {error && <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm">{error}</div>}
       {loading ? (
-        <div className="p-6 text-gray-500 text-sm">Loading quotations…</div>
+        <div className="p-3 text-gray-500 text-sm">Loading quotations…</div>
       ) : !visible.length ? (
-        <div className="p-6 text-gray-500 text-sm bg-white border rounded-lg">{emptyText}</div>
+        <div className="p-3 text-gray-500 text-sm bg-white border rounded-lg">{emptyText}</div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {visible.map((r) => {
             const left = daysLeft(r.validUntil);
             return (
-              <div key={r.id} className="bg-white border rounded-lg p-4">
+              <div key={r.id} className="bg-white border rounded-lg p-3">
                 <div className="flex flex-wrap justify-between gap-3">
                   <div className="space-y-1 flex-1 min-w-[240px]">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-semibold text-gray-900">{r.quotationNumber}</span>
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${TONE[r.status]}`}>{Q_LABEL[r.status]}</span>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${TONE[r.status]}`}>{Q_LABEL[r.status]}</span>
                       {r.marginStatus && r.marginStatus !== 'healthy' && (
-                        <span className={`px-2 py-0.5 rounded-full text-xs ${r.marginStatus === 'critical' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>
+                        <span className={`px-1.5 py-0.5 rounded text-xs ${r.marginStatus === 'critical' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>
                           Margin {Number(r.overallMarginPercentage ?? 0).toFixed(1)}%
                         </span>
                       )}
@@ -308,7 +307,7 @@ export default function QuotationsBoard({
                     {r.notes && <p className="text-xs text-gray-500 whitespace-pre-line line-clamp-2">{r.notes}</p>}
                   </div>
                   <div className="text-right space-y-2">
-                    <p className="text-lg font-bold text-gray-900">{money(r.totalAmount, r.currency)}</p>
+                    <p className="text-base font-semibold text-gray-900">{money(r.totalAmount, r.currency)}</p>
                     <div className="flex flex-wrap gap-2 justify-end">{actions(r)}</div>
                   </div>
                 </div>
@@ -330,7 +329,7 @@ export default function QuotationsBoard({
         >
           <label className="block text-sm">
             <span className="text-gray-700">{dialog.kind === 'accept' ? 'Customer reference or PO (optional)' : 'Reason'}</span>
-            <textarea className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" rows={3} value={text} onChange={(e) => setText(e.target.value)} />
+            <textarea className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" rows={3} value={text} onChange={(e) => setText(e.target.value)} />
           </label>
         </Shell>
       )}

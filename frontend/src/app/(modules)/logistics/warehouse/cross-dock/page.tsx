@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { LogisticsService } from '@/services/logistics.service';
@@ -139,106 +140,106 @@ export default function CrossDockPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {loadError && (
-        <div className="mb-3 bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-lg text-sm">
+        <div className="mb-2 bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-sm">
           {loadError}
         </div>
       )}
-      <div className="mb-3 flex items-center gap-2">
-        <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-          <ArrowLeft className="w-5 h-5 text-gray-600" />
-        </button>
+      <div className="mb-2 flex items-center gap-2">
+        <Button variant="ghost" size="icon" onClick={() => router.back()}>
+          <ArrowLeft />
+        </Button>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Cross-Dock Operations</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Cross-Dock Operations</h1>
           <p className="text-sm text-gray-500 mt-1">Real-time cross-docking operations and dwell time tracking</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-3 mb-3">
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-xl p-3 shadow-sm">
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-2 mb-2">
+        <div className="bg-primary-600 text-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-7 h-7 opacity-80" />
-            <span className="text-2xl font-bold">{crossDockStats.total}</span>
+            <Package className="w-4 h-4 opacity-80" />
+            <span className="text-xl font-semibold">{crossDockStats.total}</span>
           </div>
           <p className="text-xs font-medium opacity-90">Total Ops</p>
         </div>
 
-        <div className="bg-gradient-to-br from-cyan-500 to-cyan-600 text-white rounded-xl p-3 shadow-sm">
+        <div className="bg-primary-600 text-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <Truck className="w-7 h-7 opacity-80" />
-            <span className="text-2xl font-bold">{crossDockStats.receiving}</span>
+            <Truck className="w-4 h-4 opacity-80" />
+            <span className="text-xl font-semibold">{crossDockStats.receiving}</span>
           </div>
           <p className="text-xs font-medium opacity-90">Receiving</p>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-500 to-purple-600 text-white rounded-xl p-3 shadow-sm">
+        <div className="bg-primary-600 text-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <ArrowRight className="w-7 h-7 opacity-80" />
-            <span className="text-2xl font-bold">{crossDockStats.sorting}</span>
+            <ArrowRight className="w-4 h-4 opacity-80" />
+            <span className="text-xl font-semibold">{crossDockStats.sorting}</span>
           </div>
           <p className="text-xs font-medium opacity-90">Sorting</p>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-500 to-yellow-600 text-white rounded-xl p-3 shadow-sm">
+        <div className="bg-amber-600 text-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <Clock className="w-7 h-7 opacity-80" />
-            <span className="text-2xl font-bold">{crossDockStats.staging}</span>
+            <Clock className="w-4 h-4 opacity-80" />
+            <span className="text-xl font-semibold">{crossDockStats.staging}</span>
           </div>
           <p className="text-xs font-medium opacity-90">Staging</p>
         </div>
 
-        <div className="bg-gradient-to-br from-green-500 to-green-600 text-white rounded-xl p-3 shadow-sm">
+        <div className="bg-green-600 text-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="w-7 h-7 opacity-80" />
-            <span className="text-2xl font-bold">{crossDockStats.loading}</span>
+            <TrendingUp className="w-4 h-4 opacity-80" />
+            <span className="text-xl font-semibold">{crossDockStats.loading}</span>
           </div>
           <p className="text-xs font-medium opacity-90">Loading</p>
         </div>
 
-        <div className="bg-gradient-to-br from-green-400 to-green-500 text-white rounded-xl p-3 shadow-sm">
+        <div className="bg-green-600 text-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-7 h-7 opacity-80" />
-            <span className="text-2xl font-bold">{crossDockStats.completed}</span>
+            <CheckCircle className="w-4 h-4 opacity-80" />
+            <span className="text-xl font-semibold">{crossDockStats.completed}</span>
           </div>
           <p className="text-xs font-medium opacity-90">Completed</p>
         </div>
 
-        <div className="bg-gradient-to-br from-red-500 to-red-600 text-white rounded-xl p-3 shadow-sm">
+        <div className="bg-red-600 text-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <AlertTriangle className="w-7 h-7 opacity-80" />
-            <span className="text-2xl font-bold">{crossDockStats.delayed}</span>
+            <AlertTriangle className="w-4 h-4 opacity-80" />
+            <span className="text-xl font-semibold">{crossDockStats.delayed}</span>
           </div>
           <p className="text-xs font-medium opacity-90">Delayed</p>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-xl p-3 shadow-sm">
+        <div className="bg-orange-600 text-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <Clock className="w-7 h-7 opacity-80" />
-            <span className="text-xl font-bold">{crossDockStats.avgDwellTime}</span>
+            <Clock className="w-4 h-4 opacity-80" />
+            <span className="text-xl font-semibold">{crossDockStats.avgDwellTime}</span>
           </div>
           <p className="text-xs font-medium opacity-90">Avg Dwell (min)</p>
         </div>
 
-        <div className="bg-gradient-to-br from-indigo-500 to-indigo-600 text-white rounded-xl p-3 shadow-sm">
+        <div className="bg-primary-600 text-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-7 h-7 opacity-80" />
-            <span className="text-xl font-bold">{crossDockStats.totalItems}</span>
+            <Package className="w-4 h-4 opacity-80" />
+            <span className="text-xl font-semibold">{crossDockStats.totalItems}</span>
           </div>
           <p className="text-xs font-medium opacity-90">Total Items</p>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col gap-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search by operation no, vehicle, or destination..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -246,7 +247,7 @@ export default function CrossDockPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="receiving">Receiving</option>
@@ -260,7 +261,7 @@ export default function CrossDockPage() {
             <select
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value)}
-              className="px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Priority</option>
               <option value="high">High</option>
@@ -278,12 +279,12 @@ export default function CrossDockPage() {
 
       <div className="grid grid-cols-1 gap-2">
         {filteredOps.map((op) => (
-          <div key={op.id} className="bg-white rounded-xl border border-gray-200 p-3 hover:shadow-md transition-shadow">
+          <div key={op.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div>
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-lg font-bold text-gray-900">{op.operationNo}</h3>
-                  <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(op.status)}`}>
+                  <h3 className="text-sm font-semibold text-gray-900">{op.operationNo}</h3>
+                  <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(op.status)}`}>
                     {op.status}
                   </span>
                   <span className={`text-sm font-medium ${getPriorityColor(op.priority)}`}>
@@ -294,8 +295,8 @@ export default function CrossDockPage() {
               </div>
 
               {op.dwellTime > op.targetDwellTime && (
-                <div className="bg-red-50 rounded-lg p-2">
-                  <AlertTriangle className="w-5 h-5 text-red-600" />
+                <div className="flex-shrink-0 text-gray-400">
+                  <AlertTriangle className="h-4 w-4" />
                 </div>
               )}
             </div>
@@ -303,43 +304,43 @@ export default function CrossDockPage() {
             <div className="flex items-center gap-3 mb-2 bg-gray-50 rounded-lg p-3">
               <div className="flex-1 text-center">
                 <p className="text-xs text-gray-500 mb-1">Inbound</p>
-                <p className="text-sm font-bold text-blue-900">{op.inboundVehicle}</p>
+                <p className="text-sm font-semibold text-blue-900">{op.inboundVehicle}</p>
                 <p className="text-xs text-blue-700 mt-0.5">{op.inboundCarrier}</p>
                 <p className="text-xs text-gray-600 mt-1">{op.inboundDock}</p>
               </div>
 
               <div className="flex flex-col items-center gap-1">
-                <ArrowRight className="w-8 h-8 text-green-600" />
+                <ArrowRight className="w-5 h-5 text-green-600" />
                 <p className="text-xs font-medium text-gray-600">Cross-Dock</p>
               </div>
 
               <div className="flex-1 text-center">
                 <p className="text-xs text-gray-500 mb-1">Outbound</p>
-                <p className="text-sm font-bold text-green-900">{op.outboundVehicle}</p>
+                <p className="text-sm font-semibold text-green-900">{op.outboundVehicle}</p>
                 <p className="text-xs text-green-700 mt-0.5">{op.outboundCarrier}</p>
                 <p className="text-xs text-gray-600 mt-1">{op.outboundDock}</p>
               </div>
             </div>
 
-            <div className="grid grid-cols-4 gap-3 mb-2">
+            <div className="grid grid-cols-4 gap-2 mb-2">
               <div className="bg-blue-50 rounded-lg p-3 text-center">
                 <p className="text-xs text-blue-600 font-medium">Items</p>
-                <p className="text-lg font-bold text-blue-900">{op.itemCount}</p>
+                <p className="text-base font-semibold text-blue-900">{op.itemCount}</p>
               </div>
 
               <div className="bg-purple-50 rounded-lg p-3 text-center">
                 <p className="text-xs text-purple-600 font-medium">Pallets</p>
-                <p className="text-lg font-bold text-purple-900">{op.palletCount}</p>
+                <p className="text-base font-semibold text-purple-900">{op.palletCount}</p>
               </div>
 
               <div className="bg-orange-50 rounded-lg p-3 text-center">
                 <p className="text-xs text-orange-600 font-medium">Weight</p>
-                <p className="text-lg font-bold text-orange-900">{op.totalWeight}kg</p>
+                <p className="text-base font-semibold text-orange-900">{op.totalWeight}kg</p>
               </div>
 
               <div className="bg-indigo-50 rounded-lg p-3 text-center">
                 <p className="text-xs text-indigo-600 font-medium">Progress</p>
-                <p className="text-lg font-bold text-indigo-900">{op.progress}%</p>
+                <p className="text-base font-semibold text-indigo-900">{op.progress}%</p>
               </div>
             </div>
 
@@ -351,7 +352,7 @@ export default function CrossDockPage() {
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
-                    className={`h-2 rounded-full transition-all ${getProgressColor(op.progress)}`}
+                    className={`h-2 rounded-full ${getProgressColor(op.progress)}`}
                     style={{ width: `${op.progress}%` }}
                   />
                 </div>
@@ -359,7 +360,7 @@ export default function CrossDockPage() {
             )}
 
             <div className="bg-gray-50 rounded-lg p-3 mb-2">
-              <div className="grid grid-cols-3 gap-3 text-xs">
+              <div className="grid grid-cols-3 gap-2 text-xs">
                 <div>
                   <p className="text-gray-500">Receipt Time</p>
                   <p className="font-medium text-gray-900">{(op.receiptTime ?? '').split(' ')[1]}</p>
@@ -382,22 +383,22 @@ export default function CrossDockPage() {
               <p className="text-sm text-yellow-900">{op.notes}</p>
             </div>
 
-            <button onClick={() => setDetails(op as unknown as Record<string, unknown>)} className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+            <Button onClick={() => setDetails(op as unknown as Record<string, unknown>)} className="w-full">
               View Operation Details
-            </button>
+            </Button>
           </div>
         ))}
       </div>
 
       {filteredOps.length === 0 && (
-        <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
-          <Package className="w-16 h-16 text-gray-400 mb-2" />
-          <p className="text-gray-500 text-lg mb-2">No cross-dock operations found</p>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+          <Package className="w-5 h-5 text-gray-400 mb-2" />
+          <p className="text-gray-500 text-base mb-2">No cross-dock operations found</p>
           <p className="text-sm text-gray-400">Try adjusting your search or filter criteria</p>
         </div>
       )}
 
-      <div className="mt-6 bg-blue-50 border border-blue-200 rounded-xl p-3">
+      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-blue-900 mb-2">Cross-Dock Process Guide:</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-blue-700">
           <div><span className="font-medium">Receiving:</span> Unloading goods from inbound vehicle</div>

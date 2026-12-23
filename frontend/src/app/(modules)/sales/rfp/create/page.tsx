@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Building, Calendar, Eye, FileText, Plus, Save, Send, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Eye, Plus, Save, Send, Trash2, X } from 'lucide-react';
 import { RFPService } from '@/services/rfp.service';
 import CustomerPicker from '@/components/sales/document/CustomerPicker';
 import { DocCustomer, useSalesMasters } from '@/components/sales/document/useSalesMasters';
@@ -154,28 +155,28 @@ export default function RegisterCustomerRFPPage() {
 
   const input = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm';
   return (
-    <div className="w-full min-h-screen px-4 py-2 space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back">
-          <ArrowLeft className="w-5 h-5 text-gray-700" />
-        </button>
+        <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Back">
+          <ArrowLeft />
+        </Button>
         <div className="mr-auto">
-          <h1 className="text-xl font-bold text-gray-900">Register customer RFP</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Register customer RFP</h1>
           <p className="text-xs text-gray-500">Record an RFP a customer sent; prepare and submit the bid from its page.</p>
         </div>
-        <button onClick={preview} className="px-4 py-2 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 text-sm flex items-center gap-2">
-          <Eye className="w-4 h-4" /> Preview
-        </button>
-        <button onClick={() => save('draft')} disabled={saving !== null} className="px-4 py-2 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 text-sm flex items-center gap-2 disabled:opacity-50">
-          <Save className="w-4 h-4" /> {saving === 'draft' ? 'Saving…' : 'Save as Draft'}
-        </button>
-        <button onClick={() => save('in_progress')} disabled={saving !== null} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm flex items-center gap-2 disabled:opacity-50">
-          <Send className="w-4 h-4" /> {saving === 'in_progress' ? 'Saving…' : 'Register & Start Response'}
-        </button>
+        <Button variant="outline" onClick={preview}>
+          <Eye /> Preview
+        </Button>
+        <Button variant="outline" onClick={() => save('draft')} disabled={saving !== null}>
+          <Save /> {saving === 'draft' ? 'Saving…' : 'Save as Draft'}
+        </Button>
+        <Button onClick={() => save('in_progress')} disabled={saving !== null}>
+          <Send /> {saving === 'in_progress' ? 'Saving…' : 'Register & Start Response'}
+        </Button>
       </div>
 
       {(errors.length > 0 || (masters.errors ?? []).length > 0) && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex justify-between gap-2">
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 flex justify-between gap-2">
           <ul className="list-disc pl-4">
             {[...errors, ...masters.errors].map((e) => (
               <li key={e}>{e}</li>
@@ -191,7 +192,7 @@ export default function RegisterCustomerRFPPage() {
         <div className="lg:col-span-2 space-y-3">
           <section className="bg-white rounded-lg border border-gray-200 p-3 space-y-2 text-sm">
             <h2 className="font-semibold text-gray-900 flex items-center gap-2">
-              <FileText className="w-4 h-4 text-blue-600" /> RFP
+               RFP
             </h2>
             <input className={input} placeholder="Title, as the customer gave it" value={title} onChange={(e) => setTitle(e.target.value)} />
             <textarea className={input} rows={2} placeholder="Summary" value={description} onChange={(e) => setDescription(e.target.value)} />
@@ -248,9 +249,9 @@ export default function RegisterCustomerRFPPage() {
           <section className="bg-white rounded-lg border border-gray-200 p-3 text-sm">
             <div className="flex items-center justify-between mb-2">
               <h2 className="font-semibold text-gray-900">Lines requested</h2>
-              <button type="button" onClick={() => setItems((r) => [...r, newItem()])} className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs">
-                <Plus className="w-3.5 h-3.5" /> Add line
-              </button>
+              <Button size="sm" type="button" onClick={() => setItems((r) => [...r, newItem()])}>
+                <Plus /> Add line
+              </Button>
             </div>
             <div className="space-y-2">
               {items.map((i) => (
@@ -283,7 +284,7 @@ export default function RegisterCustomerRFPPage() {
         <div className="space-y-3">
           <section className="bg-white rounded-lg border border-gray-200 p-3 space-y-2 text-sm">
             <h2 className="font-semibold text-gray-900 flex items-center gap-2">
-              <Building className="w-4 h-4 text-blue-600" /> Customer
+               Customer
             </h2>
             <CustomerPicker customers={masters.customers} value={customer} onChange={pickCustomer} />
             <input className={input} placeholder="Contact person" value={contactPerson} onChange={(e) => setContactPerson(e.target.value)} />
@@ -292,7 +293,7 @@ export default function RegisterCustomerRFPPage() {
           </section>
           <section className="bg-white rounded-lg border border-gray-200 p-3 space-y-2 text-sm">
             <h2 className="font-semibold text-gray-900 flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-blue-600" /> Our team
+               Our team
             </h2>
             <input className={input} placeholder="Sales person responsible" value={salesPerson} onChange={(e) => setSalesPerson(e.target.value)} />
             <p className="text-xs text-gray-500">

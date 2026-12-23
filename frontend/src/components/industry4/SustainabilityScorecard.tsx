@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useMemo } from 'react';
 import { exportToCsv } from '@/lib/export';
 import { lookup } from '@/lib/lookup';
@@ -66,11 +67,11 @@ export interface SustainabilityScorecardProps {
 
 // Configuration
 const categoryConfig: Record<KPICategory, { name: string; icon: string; color: string }> = {
-  carbon: { name: 'Carbon Emissions', icon: '🌍', color: 'green' },
-  energy: { name: 'Energy', icon: '⚡', color: 'yellow' },
-  water: { name: 'Water', icon: '💧', color: 'cyan' },
+  carbon: { name: 'Carbon Emissions', icon: '', color: 'green' },
+  energy: { name: 'Energy', icon: '', color: 'yellow' },
+  water: { name: 'Water', icon: '', color: 'cyan' },
   waste: { name: 'Waste', icon: '♻️', color: 'purple' },
-  social: { name: 'Social', icon: '👥', color: 'blue' },
+  social: { name: 'Social', icon: '', color: 'blue' },
   governance: { name: 'Governance', icon: '⚖️', color: 'indigo' },
 };
 
@@ -153,12 +154,12 @@ export function SustainabilityScorecard({
   };
 
   const renderOverview = () => (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {/* ESG Score Overview */}
       <div className="grid grid-cols-4 gap-2">
-        <div className="col-span-1 bg-gradient-to-br from-green-900/50 to-green-800/30 border border-green-600 rounded-xl p-3 text-center">
+        <div className="col-span-1 bg-green-900 border border-green-600 rounded-lg p-3 text-center">
           <div className="relative w-32 h-32 mb-2">
-            <svg viewBox="0 0 100 100" className="w-full h-full transform -rotate-90">
+            <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
               <circle cx="50" cy="50" r="40" fill="none" stroke="#374151" strokeWidth="10" />
               <circle
                 cx="50"
@@ -172,11 +173,11 @@ export function SustainabilityScorecard({
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-4xl font-bold text-white">{esgScore.overall}</span>
+              <span className="text-xl font-semibold text-white">{esgScore.overall}</span>
               <span className="text-sm text-gray-400">/100</span>
             </div>
           </div>
-          <p className="text-xl font-bold text-white">Overall ESG Score</p>
+          <p className="text-xl font-semibold text-white">Overall ESG Score</p>
           {scoreChange !== null && (
             <p className={`text-sm ${scoreChange >= 0 ? 'text-green-400' : 'text-red-400'}`}>
               {scoreChange > 0 ? '+' : ''}{scoreChange} points vs previous {period === 'yearly' ? 'year' : period === 'quarterly' ? 'quarter' : 'month'}
@@ -184,20 +185,20 @@ export function SustainabilityScorecard({
           )}
         </div>
 
-        <div className="col-span-3 bg-gray-800 rounded-xl p-3">
-          <h3 className="text-lg font-semibold text-white mb-2">ESG Pillar Scores</h3>
+        <div className="col-span-3 bg-gray-800 rounded-lg p-3">
+          <h3 className="text-sm font-semibold text-white mb-2">ESG Pillar Scores</h3>
           <div className="space-y-2">
             <div>
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-xl">🌱</span>
+                  <span className="text-xl"></span>
                   <span className="text-white font-medium">Environmental</span>
                 </div>
-                <span className="text-green-400 font-bold">{esgScore.environmental}/100</span>
+                <span className="text-green-400 font-semibold">{esgScore.environmental}/100</span>
               </div>
               <div className="h-4 bg-gray-700 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-green-600 to-green-400 rounded-full"
+                  className="h-full bg-green-600 rounded-full"
                   style={{ width: `${esgScore.environmental}%` }}
                 />
               </div>
@@ -205,14 +206,14 @@ export function SustainabilityScorecard({
             <div>
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-xl">👥</span>
+                  <span className="text-xl"></span>
                   <span className="text-white font-medium">Social</span>
                 </div>
-                <span className="text-blue-400 font-bold">{esgScore.social}/100</span>
+                <span className="text-blue-400 font-semibold">{esgScore.social}/100</span>
               </div>
               <div className="h-4 bg-gray-700 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-blue-600 to-blue-400 rounded-full"
+                  className="h-full bg-primary-600 rounded-full"
                   style={{ width: `${esgScore.social}%` }}
                 />
               </div>
@@ -223,11 +224,11 @@ export function SustainabilityScorecard({
                   <span className="text-xl">⚖️</span>
                   <span className="text-white font-medium">Governance</span>
                 </div>
-                <span className="text-indigo-400 font-bold">{esgScore.governance}/100</span>
+                <span className="text-indigo-400 font-semibold">{esgScore.governance}/100</span>
               </div>
               <div className="h-4 bg-gray-700 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-indigo-600 to-indigo-400 rounded-full"
+                  className="h-full bg-primary-600 rounded-full"
                   style={{ width: `${esgScore.governance}%` }}
                 />
               </div>
@@ -241,7 +242,7 @@ export function SustainabilityScorecard({
         {Object.entries(statusConfig).map(([status, config]) => (
           <div key={status} className={`bg-gray-800 rounded-lg p-3 border-l-4 ${(config.bgColor ?? '').replace('bg-', 'border-')}`}>
             <div className="flex items-center justify-between">
-              <span className={`text-3xl font-bold ${config.color}`}>
+              <span className={`text-xl font-semibold ${config.color}`}>
                 {kpisByStatus[status as KPIStatus]}
               </span>
               <span className={`px-2 py-1 rounded text-xs font-medium ${config.bgColor} text-white`}>
@@ -255,8 +256,8 @@ export function SustainabilityScorecard({
 
       {/* Score Trend Chart */}
       <div className="bg-gray-800 rounded-lg p-3">
-        <h3 className="text-lg font-semibold text-white mb-2">ESG Score Trend</h3>
-        <div className="h-48 flex items-end gap-2 px-4">
+        <h3 className="text-sm font-semibold text-white mb-2">ESG Score Trend</h3>
+        <div className="h-48 flex items-end gap-2 px-3">
           {historicalData.map((data, i) => {
             const scoreHeight = (data.score / 100) * 100;
             const targetHeight = (data.target / 100) * 100;
@@ -280,7 +281,7 @@ export function SustainabilityScorecard({
             );
           })}
         </div>
-        <div className="flex items-center justify-center gap-3 mt-4 pt-4 border-t border-gray-700">
+        <div className="flex items-center justify-center gap-3 mt-3 pt-3 border-t border-gray-700">
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 bg-green-600 rounded" />
             <span className="text-sm text-gray-400">Above Target</span>
@@ -338,7 +339,7 @@ export function SustainabilityScorecard({
               className={`bg-gray-800 rounded-lg p-3 cursor-pointer hover:bg-gray-750 transition-colors border-l-4 ${colors.border}`}
               onClick={() => onKPIClick?.(kpi)}
             >
-              <div className="flex items-start justify-between mb-3">
+              <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-2">
                   <span className="text-xl">{catConfig.icon}</span>
                   <div>
@@ -353,11 +354,11 @@ export function SustainabilityScorecard({
 
               <div className="flex items-end justify-between mb-2">
                 <div>
-                  <p className="text-3xl font-bold text-white">{kpi.current}</p>
+                  <p className="text-xl font-semibold text-white">{kpi.current}</p>
                   <p className="text-sm text-gray-400">{kpi.unit}</p>
                 </div>
                 <div className="text-right">
-                  <p className={`text-lg font-medium ${kpi.trend < 0 ? 'text-green-400' : 'text-red-400'}`}>
+                  <p className={`text-base font-medium ${kpi.trend < 0 ? 'text-green-400' : 'text-red-400'}`}>
                     {kpi.trend > 0 ? '+' : ''}{kpi.trend}%
                   </p>
                   <p className="text-xs text-gray-400">vs last period</p>
@@ -386,10 +387,10 @@ export function SustainabilityScorecard({
   );
 
   const renderTrends = () => (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {/* Category Comparison */}
       <div className="bg-gray-800 rounded-lg p-3">
-        <h3 className="text-lg font-semibold text-white mb-2">Performance by Category</h3>
+        <h3 className="text-sm font-semibold text-white mb-2">Performance by Category</h3>
         <div className="space-y-2">
           {Object.entries(categoryConfig).map(([cat, config]) => {
             const categoryKPIs = kpis.filter(k => k.category === cat);
@@ -417,17 +418,17 @@ export function SustainabilityScorecard({
 
       {/* Improvement Opportunities */}
       <div className="bg-gray-800 rounded-lg p-3">
-        <h3 className="text-lg font-semibold text-white mb-2">Improvement Opportunities</h3>
-        <div className="space-y-3">
+        <h3 className="text-sm font-semibold text-white mb-2">Improvement Opportunities</h3>
+        <div className="space-y-2">
           {kpis.filter(k => k.status === 'at_risk' || k.status === 'behind').map(kpi => {
             const catConfig = lookup(categoryConfig, kpi.category);
             const gap = kpi.target - kpi.current;
 
             return (
-              <div key={kpi.id} className="p-4 bg-yellow-900/20 border border-yellow-700 rounded-lg">
+              <div key={kpi.id} className="p-3 bg-yellow-900/20 border border-yellow-700 rounded-lg">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <span className="text-2xl">{catConfig.icon}</span>
+                    <span className="text-xl">{catConfig.icon}</span>
                     <div>
                       <p className="text-white font-medium">{kpi.name}</p>
                       <p className="text-sm text-yellow-400">
@@ -435,12 +436,11 @@ export function SustainabilityScorecard({
                       </p>
                     </div>
                   </div>
-                  <button
+                  <Button
                     onClick={() => setActionsFor(actionsFor === kpi.id ? null : kpi.id)}
-                    className="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg text-sm"
                   >
                     {actionsFor === kpi.id ? 'Hide Actions' : 'View Actions'}
-                  </button>
+                  </Button>
                 </div>
                 {actionsFor === kpi.id && (() => {
                   const related = initiatives.filter(i => i.category === pillarOf(kpi.category));
@@ -467,44 +467,43 @@ export function SustainabilityScorecard({
   );
 
   const renderReport = () => (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {/* Report Summary */}
       <div className="bg-gray-800 rounded-lg p-3">
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center justify-between mb-2">
           <div>
-            <h3 className="text-lg font-semibold text-white">Sustainability Report</h3>
+            <h3 className="text-sm font-semibold text-white">Sustainability Report</h3>
             <p className="text-gray-400">{reportTitle ?? 'No ESG score recorded yet'}</p>
           </div>
-          <button
+          <Button
             onClick={exportReport}
             disabled={kpis.length === 0}
-            className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg flex items-center gap-2 disabled:opacity-50"
           >
-            <span>📥</span> Export CSV
-          </button>
+            <span></span> Export CSV
+          </Button>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 mb-3">
+        <div className="grid grid-cols-3 gap-2 mb-2">
           <div className="bg-gray-700 rounded-lg p-3 text-center">
-            <p className="text-3xl font-bold text-green-400">{esgScore.overall}</p>
+            <p className="text-xl font-semibold text-green-400">{esgScore.overall}</p>
             <p className="text-gray-400">ESG Score</p>
           </div>
           <div className="bg-gray-700 rounded-lg p-3 text-center">
-            <p className="text-3xl font-bold text-white">{kpis.length}</p>
+            <p className="text-xl font-semibold text-white">{kpis.length}</p>
             <p className="text-gray-400">KPIs Tracked</p>
           </div>
           <div className="bg-gray-700 rounded-lg p-3 text-center">
-            <p className="text-3xl font-bold text-blue-400">
+            <p className="text-xl font-semibold text-blue-400">
               {kpis.length ? Math.round((kpisByStatus.exceeded + kpisByStatus.on_track) / kpis.length * 100) : 0}%
             </p>
             <p className="text-gray-400">Target Achievement</p>
           </div>
         </div>
 
-        <div className="border-t border-gray-700 pt-6">
+        <div className="border-t border-gray-700 pt-3">
           <h4 className="text-white font-medium mb-2">Key Highlights</h4>
-          {executiveSummary && <p className="text-gray-300 mb-3 whitespace-pre-wrap">{executiveSummary}</p>}
-          <ul className="space-y-3">
+          {executiveSummary && <p className="text-gray-300 mb-2 whitespace-pre-wrap">{executiveSummary}</p>}
+          <ul className="space-y-2">
             {kpis.length === 0 && <li className="text-gray-400">No KPIs recorded.</li>}
             {kpis.map(k => {
               const ok = k.status === 'exceeded' || k.status === 'on_track';
@@ -523,7 +522,7 @@ export function SustainabilityScorecard({
 
       {/* Certifications */}
       <div className="bg-gray-800 rounded-lg p-3">
-        <h3 className="text-lg font-semibold text-white mb-2">Certifications & Standards</h3>
+        <h3 className="text-sm font-semibold text-white mb-2">Certifications & Standards</h3>
         <div className="grid grid-cols-4 gap-2">
           {certifications.length === 0 && <p className="text-gray-400 col-span-4">No certifications recorded.</p>}
           {certifications.map(cert => ({
@@ -532,8 +531,8 @@ export function SustainabilityScorecard({
             expiry: cert.validUntil ? cert.validUntil.toISOString().slice(0, 7) : null,
           })).map(cert => (
             <div key={cert.name} className="bg-gray-700 rounded-lg p-3 text-center">
-              <span className="text-3xl mb-2 block">
-                {cert.status === 'certified' ? '🏆' : '⏳'}
+              <span className="text-xl mb-2 block">
+                {cert.status === 'certified' ? '' : '⏳'}
               </span>
               <p className="text-white font-medium">{cert.name}</p>
               <p className={`text-sm ${cert.status === 'certified' ? 'text-green-400' : 'text-yellow-400'}`}>
@@ -550,15 +549,15 @@ export function SustainabilityScorecard({
   );
 
   return (
-    <div className={`bg-gray-900 rounded-xl p-3 ${className}`}>
+    <div className={`bg-gray-900 rounded-lg p-3 ${className}`}>
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 bg-green-600 rounded-lg flex items-center justify-center">
-            <span className="text-2xl">📊</span>
+            <span className="text-xl"></span>
           </div>
           <div>
-            <h2 className="text-xl font-bold text-white">Sustainability Scorecard</h2>
+            <h2 className="text-base font-semibold text-white">Sustainability Scorecard</h2>
             <p className="text-gray-400">ESG performance and KPI tracking</p>
           </div>
         </div>
@@ -568,7 +567,7 @@ export function SustainabilityScorecard({
           <select
             value={period}
             onChange={e => handlePeriodChange(e.target.value as Period)}
-            className="bg-gray-800 text-white rounded-lg px-4 py-2 border border-gray-700 focus:border-green-500 outline-none"
+            className="h-8 bg-gray-800 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="monthly">Monthly</option>
             <option value="quarterly">Quarterly</option>
@@ -578,10 +577,10 @@ export function SustainabilityScorecard({
           {/* View Tabs */}
           <div className="flex bg-gray-800 rounded-lg p-1">
             {[
-              { id: 'overview', label: 'Overview', icon: '📊' },
-              { id: 'kpis', label: 'KPIs', icon: '🎯' },
-              { id: 'trends', label: 'Trends', icon: '📈' },
-              { id: 'report', label: 'Report', icon: '📋' },
+              { id: 'overview', label: 'Overview', icon: '' },
+              { id: 'kpis', label: 'KPIs', icon: '' },
+              { id: 'trends', label: 'Trends', icon: '' },
+              { id: 'report', label: 'Report', icon: '' },
             ].map(tab => (
               <button
                 key={tab.id}

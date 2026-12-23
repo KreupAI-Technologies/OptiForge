@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, Download, Plus, RefreshCw, Search, Zap } from 'lucide-react';
@@ -133,26 +135,26 @@ export function ServiceRequestsBoard({ preset = 'all' }: { preset?: BoardPreset 
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{p.title}</h1>
+          <h1 className="text-xl font-semibold text-gray-900">{p.title}</h1>
           <p className="text-sm text-gray-600">{p.subtitle}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button onClick={load} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1">
+          <Button variant="outline" onClick={load}>
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
-          </button>
-          <button onClick={runEscalations} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1" title="Raise requests whose SLA escalation steps are reached">
-            <Zap className="h-4 w-4" /> Run escalations
-          </button>
-          <button onClick={() => csv(rows)} disabled={!rows.length} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1 disabled:opacity-50">
-            <Download className="h-4 w-4" /> Export
-          </button>
-          <Link href="/after-sales-service/service-requests/add" className="px-3 py-2 text-sm rounded-lg bg-blue-600 text-white flex items-center gap-1">
-            <Plus className="h-4 w-4" /> New request
+          </Button>
+          <Button variant="outline" onClick={runEscalations} title="Raise requests whose SLA escalation steps are reached">
+            <Zap /> Run escalations
+          </Button>
+          <Button variant="outline" onClick={() => csv(rows)} disabled={!rows.length}>
+            <Download /> Export
+          </Button>
+          <Link href="/after-sales-service/service-requests/add" className={buttonVariants()}>
+            <Plus /> New request
           </Link>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
         {[
           ['Requests', counts.total, ''],
           ['Critical', counts.critical, counts.critical ? 'text-red-600' : ''],
@@ -171,9 +173,9 @@ export function ServiceRequestsBoard({ preset = 'all' }: { preset?: BoardPreset 
         <div className="flex flex-wrap gap-2 items-center p-3 border-b">
           <div className="relative">
             <Search className="h-4 w-4 absolute left-2 top-2.5 text-gray-400" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Number, customer, product…" className="pl-8 pr-3 py-2 text-sm border rounded-lg w-64" />
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Number, customer, product…" className="h-8 pl-8 w-64 rounded border border-gray-300 px-2 text-sm" />
           </div>
-          <select aria-label="Priority" value={priority} onChange={(e) => setPriority(e.target.value)} className="border rounded-lg px-2 py-2 text-sm">
+          <select aria-label="Priority" value={priority} onChange={(e) => setPriority(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="">All priorities</option>
             {SR_PRIORITIES.map((x) => (
               <option key={x} value={x}>
@@ -181,7 +183,7 @@ export function ServiceRequestsBoard({ preset = 'all' }: { preset?: BoardPreset 
               </option>
             ))}
           </select>
-          <select aria-label="SLA" value={sla} onChange={(e) => setSla(e.target.value)} className="border rounded-lg px-2 py-2 text-sm">
+          <select aria-label="SLA" value={sla} onChange={(e) => setSla(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="">Any SLA state</option>
             {(['on_track', 'at_risk', 'breached', 'met'] as const).map((x) => (
               <option key={x} value={x}>
@@ -193,11 +195,11 @@ export function ServiceRequestsBoard({ preset = 'all' }: { preset?: BoardPreset 
         {notice && <p className="px-3 pt-2 text-sm text-green-700">{notice}</p>}
         {error && <p className="px-3 pt-2 text-sm text-red-600">{error}</p>}
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <DataGrid>
             <thead>
-              <tr className="text-left text-xs text-gray-500 bg-gray-50 border-b">
+              <tr className="text-gray-500 bg-gray-50">
                 {['Request', 'Customer', 'Priority', 'Status', 'SLA', 'Technician', 'Created', 'Actions'].map((h) => (
-                  <th key={h} className="px-3 py-2 font-medium">
+                  <th key={h}>
                     {h}
                   </th>
                 ))}
@@ -206,7 +208,7 @@ export function ServiceRequestsBoard({ preset = 'all' }: { preset?: BoardPreset 
             <tbody>
               {!loading && rows.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-3 py-8 text-center text-gray-500">
+                  <td colSpan={8} className="text-center text-gray-500">
                     No service requests here.
                   </td>
                 </tr>
@@ -214,8 +216,8 @@ export function ServiceRequestsBoard({ preset = 'all' }: { preset?: BoardPreset 
               {rows.map((r) => {
                 const actions = availableActions(r).filter((a) => a !== 'note');
                 return (
-                  <tr key={r.id} className="border-b align-top hover:bg-gray-50">
-                    <td className="px-3 py-2">
+                  <tr key={r.id} className="align-top">
+                    <td>
                       <Link href={`/after-sales-service/service-requests/view/${r.id}`} className="font-medium text-blue-600 hover:underline">
                         {r.requestNumber}
                       </Link>
@@ -227,7 +229,7 @@ export function ServiceRequestsBoard({ preset = 'all' }: { preset?: BoardPreset 
                         </p>
                       )}
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       {r.customerId ? (
                         <Link href={`/crm/customers/360?id=${r.customerId}`} className="hover:text-blue-600">
                           {r.customerName}
@@ -237,13 +239,13 @@ export function ServiceRequestsBoard({ preset = 'all' }: { preset?: BoardPreset 
                       )}
                       <p className="text-xs text-gray-500">{r.productName ?? humanise(r.serviceType)}</p>
                     </td>
-                    <td className="px-3 py-2">
-                      <span className={`text-xs px-2 py-0.5 rounded-full capitalize ${priorityTone[r.priority]}`}>{r.priority}</span>
+                    <td>
+                      <span className={`text-xs px-1.5 py-0.5 rounded capitalize ${priorityTone[r.priority]}`}>{r.priority}</span>
                     </td>
-                    <td className="px-3 py-2">
-                      <span className={`text-xs px-2 py-0.5 rounded-full ${SR_STATUS_TONE[r.status]}`}>{SR_STATUS_LABEL[r.status]}</span>
+                    <td>
+                      <span className={`text-xs px-1.5 py-0.5 rounded ${SR_STATUS_TONE[r.status]}`}>{SR_STATUS_LABEL[r.status]}</span>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <span className={`text-xs px-2 py-0.5 rounded ${SLA_TONE[r.slaStatus]}`}>{SLA_LABEL[r.slaStatus]}</span>
                       {r.hoursToResolutionDue != null && (
                         <p className={`text-xs ${r.hoursToResolutionDue < 0 ? 'text-red-600' : 'text-gray-500'}`}>
@@ -251,9 +253,9 @@ export function ServiceRequestsBoard({ preset = 'all' }: { preset?: BoardPreset 
                         </p>
                       )}
                     </td>
-                    <td className="px-3 py-2">{r.assignedTechnician ?? <span className="text-gray-400">Unassigned</span>}</td>
-                    <td className="px-3 py-2 text-xs text-gray-600">{fmtDateTime(r.createdAt)}</td>
-                    <td className="px-3 py-2">
+                    <td>{r.assignedTechnician ?? <span className="text-gray-400">Unassigned</span>}</td>
+                    <td className="text-gray-600">{fmtDateTime(r.createdAt)}</td>
+                    <td>
                       <div className="flex flex-wrap gap-1">
                         {actions.slice(0, 3).map((a) => (
                           <button
@@ -270,7 +272,7 @@ export function ServiceRequestsBoard({ preset = 'all' }: { preset?: BoardPreset 
                 );
               })}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 

@@ -132,7 +132,7 @@ export default function CAPADetailPage() {
     >
       {rejecting && c && (
         <Card>
-          <CardContent className="pt-4 space-y-2">
+          <CardContent className="pt-3 space-y-2">
             <p className="text-sm font-medium">Reason for rejection *</p>
             <Textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />
             <div className="flex justify-end gap-2">

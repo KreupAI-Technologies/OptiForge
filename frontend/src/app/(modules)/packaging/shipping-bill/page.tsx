@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
+import { DataGrid } from '@/components/data-grid';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -9,17 +10,16 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import {
-    ArrowLeft,
-    ArrowRight,
-    FileText,
-    Package,
-    Printer,
-    Download,
-    CheckCircle2,
-    FolderKanban,
-    Search,
-    Building2,
-    Loader2,
+  ArrowLeft,
+  ArrowRight,
+  Package,
+  Printer,
+  Download,
+  CheckCircle2,
+  FolderKanban,
+  Search,
+  Building2,
+  Loader2,
 } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { PackagingService, PackagingShippingBillDto } from '@/services/packaging.service';
@@ -210,10 +210,9 @@ export default function ShippingBillPage() {
     // Project selection view
     if (!selectedProject) {
         return (
-            <div className="w-full py-2 space-y-8">
+            <div className="w-full py-2 space-y-3">
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-bold flex items-center gap-2">
-                        <FileText className="h-8 w-8 text-orange-600" />
+                    <h1 className="text-xl font-semibold flex items-center gap-2">
                         Generate Shipping Bill
                     </h1>
                     <p className="text-muted-foreground">
@@ -227,7 +226,7 @@ export default function ShippingBillPage() {
                     <input
                         type="text"
                         placeholder="Search projects..."
-                        className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         value={projectSearch}
                         onChange={(e) => setProjectSearch(e.target.value)}
                     />
@@ -235,19 +234,19 @@ export default function ShippingBillPage() {
 
                 {/* Projects Grid */}
                 {projectsLoading ? (
-                    <div className="flex items-center justify-center py-12">
-                        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                    <div className="flex items-center justify-center py-6">
+                        <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
                         <span className="ml-2 text-gray-600">Loading projects...</span>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                         {filteredProjects.map((project) => (
-                            <Card key={project.id} className="hover:shadow-lg transition-shadow cursor-pointer border-2 hover:border-blue-300" onClick={() => handleProjectSelect(project)}>
+                            <Card key={project.id} className="cursor-pointer border-2 hover:border-blue-300" onClick={() => handleProjectSelect(project)}>
                                 <CardHeader className="pb-2">
                                     <div className="flex items-start justify-between">
                                         <div className="flex items-center gap-2">
-                                            <FolderKanban className="h-5 w-5 text-blue-600" />
-                                            <CardTitle className="text-lg">{project.name}</CardTitle>
+                                            <FolderKanban className="h-4 w-4 text-blue-600" />
+                                            <CardTitle className="text-base">{project.name}</CardTitle>
                                         </div>
                                         <Badge variant="outline" className="capitalize">{project.status}</Badge>
                                     </div>
@@ -273,11 +272,10 @@ export default function ShippingBillPage() {
 
     // Bills view
     return (
-        <div className="w-full py-2 space-y-8">
+        <div className="p-3 space-y-2">
             <div className="flex justify-between items-center">
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-bold flex items-center gap-2">
-                        <FileText className="h-8 w-8 text-orange-600" />
+                    <h1 className="text-xl font-semibold flex items-center gap-2">
                         Generate Shipping Bill
                     </h1>
                     <p className="text-muted-foreground">
@@ -296,12 +294,12 @@ export default function ShippingBillPage() {
             </div>
 
             {loading ? (
-                <div className="flex items-center justify-center py-12">
-                    <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                <div className="flex items-center justify-center py-6">
+                    <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
                     <span className="ml-2 text-gray-600">Loading shipping bills...</span>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
                     {/* Bills List */}
                     <Card className="lg:col-span-1">
                         <CardHeader>
@@ -311,7 +309,7 @@ export default function ShippingBillPage() {
                             {bills.map((bill) => (
                                 <div
                                     key={bill.billNumber}
-                                    className={`p-4 rounded-lg border cursor-pointer hover:bg-muted/50 ${selectedBill?.billNumber === bill.billNumber ? 'border-orange-600 bg-orange-50' : ''
+                                    className={`p-3 rounded-lg border cursor-pointer hover:bg-muted/50 ${selectedBill?.billNumber === bill.billNumber ? 'border-orange-600 bg-orange-50' : ''
                                         }`}
                                     onClick={() => setSelectedBill(bill)}
                                 >
@@ -366,7 +364,7 @@ export default function ShippingBillPage() {
                                     </div>
                                 </div>
                             </CardHeader>
-                            <CardContent className="space-y-3">
+                            <CardContent className="space-y-2">
                                 {/* Header Info */}
                                 <div className="grid grid-cols-2 gap-2 p-3 bg-muted/30 rounded-lg">
                                     <div>
@@ -389,39 +387,39 @@ export default function ShippingBillPage() {
 
                                 {/* Items Table */}
                                 <div>
-                                    <h3 className="font-semibold mb-3">Package Items</h3>
+                                    <h3 className="font-semibold mb-2">Package Items</h3>
                                     <div className="rounded-md border">
-                                        <table className="w-full text-sm">
+                                        <DataGrid search={false}>
                                             <thead className="bg-muted/50">
                                                 <tr>
-                                                    <th className="p-3 text-left font-medium">Description</th>
-                                                    <th className="p-3 text-left font-medium">Qty</th>
-                                                    <th className="p-3 text-left font-medium">Package Type</th>
-                                                    <th className="p-3 text-left font-medium">Weight</th>
-                                                    <th className="p-3 text-left font-medium">Dimensions</th>
+                                                    <th>Description</th>
+                                                    <th>Qty</th>
+                                                    <th>Package Type</th>
+                                                    <th>Weight</th>
+                                                    <th>Dimensions</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 {(selectedBill.items ?? []).map((item) => (
                                                     <tr key={item.id} className="border-t">
-                                                        <td className="p-3">{item.itemDescription}</td>
-                                                        <td className="p-3">{item.quantity}</td>
-                                                        <td className="p-3">{item.packageType}</td>
-                                                        <td className="p-3">{item.weight}</td>
-                                                        <td className="p-3">{item.dimensions}</td>
+                                                        <td>{item.itemDescription}</td>
+                                                        <td>{item.quantity}</td>
+                                                        <td>{item.packageType}</td>
+                                                        <td>{item.weight}</td>
+                                                        <td>{item.dimensions}</td>
                                                     </tr>
                                                 ))}
                                             </tbody>
                                             <tfoot className="bg-muted/30 font-medium">
                                                 <tr>
-                                                    <td className="p-3">Total</td>
-                                                    <td className="p-3">{selectedBill.totalPackages}</td>
-                                                    <td className="p-3">-</td>
-                                                    <td className="p-3">{selectedBill.totalWeight}</td>
-                                                    <td className="p-3">-</td>
+                                                    <td>Total</td>
+                                                    <td>{selectedBill.totalPackages}</td>
+                                                    <td>-</td>
+                                                    <td>{selectedBill.totalWeight}</td>
+                                                    <td>-</td>
                                                 </tr>
                                             </tfoot>
-                                        </table>
+                                        </DataGrid>
                                     </div>
                                 </div>
                             </CardContent>

@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Trash2, ClipboardCheck, Factory, AlertCircle, CheckCircle, Clock, TrendingUp, Calendar, ChevronLeft, ChevronRight, Download, Users, Loader2 } from 'lucide-react';
@@ -52,8 +54,6 @@ export default function WorkOrdersPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
 
   const [reloadKey, setReloadKey] = useState(0);
@@ -94,9 +94,6 @@ export default function WorkOrdersPage() {
     return matchesSearch && matchesStatus && matchesPriority;
   });
 
-  const totalPages = Math.ceil(filteredWOs.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedWOs = filteredWOs.slice(startIndex, startIndex + itemsPerPage);
 
   const stats = {
     totalOrders: workOrders.length,
@@ -128,9 +125,9 @@ export default function WorkOrdersPage() {
   // Show loading state
   if (loading) {
     return (
-      <div className="w-full h-full px-4 py-2 flex items-center justify-center">
+      <div className="w-full h-full px-3 py-2 flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="w-12 h-12 text-blue-600 animate-spin mb-2" />
+          <Loader2 className="w-5 h-5 text-blue-600 animate-spin mb-2" />
           <p className="text-gray-600">Loading work orders...</p>
         </div>
       </div>
@@ -140,99 +137,99 @@ export default function WorkOrdersPage() {
   // Show error state
   if (error) {
     return (
-      <div className="w-full h-full px-4 py-2 flex items-center justify-center">
+      <div className="w-full h-full px-3 py-2 flex items-center justify-center">
         <div className="text-center">
-          <AlertCircle className="w-12 h-12 text-red-600 mb-2" />
+          <AlertCircle className="w-5 h-5 text-red-600 mb-2" />
           <p className="text-gray-900 font-semibold mb-2">Error Loading Work Orders</p>
           <p className="text-gray-600">{error}</p>
-          <button
+          <Button
             onClick={() => setReloadKey((k) => k + 1)}
-            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            className="mt-3"
           >
             Retry
-          </button>
+          </Button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {actionError && (
-        <div className="mb-3 flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <span>{actionError}</span>
           <button onClick={() => setActionError(null)} className="text-red-500 hover:text-red-800">Dismiss</button>
         </div>
       )}
       {/* Stats */}
-      <div className="mb-3 flex items-start gap-2">
+      <div className="mb-2 flex items-start gap-2">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 flex-1">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Total Orders</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{stats.totalOrders}</p>
+                <p className="text-sm font-medium text-gray-600">Total Orders</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalOrders}</p>
               </div>
-              <ClipboardCheck className="h-8 w-8 text-blue-600" />
+              <ClipboardCheck className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-yellow-600">In Progress</p>
-                <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.inProgress}</p>
+                <p className="text-sm font-medium text-gray-600">In Progress</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.inProgress}</p>
               </div>
-              <Factory className="h-8 w-8 text-yellow-600" />
+              <Factory className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Completed</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">{stats.completed}</p>
+                <p className="text-sm font-medium text-gray-600">Completed</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.completed}</p>
               </div>
-              <CheckCircle className="h-8 w-8 text-green-600" />
+              <CheckCircle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-red-600">Delayed</p>
-                <p className="text-2xl font-bold text-red-900 mt-1">{stats.delayed}</p>
+                <p className="text-sm font-medium text-gray-600">Delayed</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.delayed}</p>
               </div>
-              <AlertCircle className="h-8 w-8 text-red-600" />
+              <AlertCircle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
 
-        <button
+        <Button
           onClick={() => router.push('/production/work-orders/add')}
-          className="flex items-center space-x-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors h-fit flex-shrink-0"
+          className="flex-shrink-0"
         >
-          <Plus className="h-5 w-5" />
+          <Plus />
           <span>Create WO</span>
-        </button>
+        </Button>
       </div>
 
       {/* Filters */}
       <div className="flex gap-2 mb-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
             type="text"
             placeholder="Search by WO number, product, customer, sales order..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Status</option>
           <option value="draft">Draft</option>
@@ -246,7 +243,7 @@ export default function WorkOrdersPage() {
         <select
           value={priorityFilter}
           onChange={(e) => setPriorityFilter(e.target.value)}
-          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Priority</option>
           <option value="low">Low</option>
@@ -254,40 +251,37 @@ export default function WorkOrdersPage() {
           <option value="high">High</option>
           <option value="urgent">Urgent</option>
         </select>
-        <button
+        <Button
+          variant="outline"
           onClick={() => setIsExportModalOpen(true)}
-          className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
         >
-          <Download className="h-4 w-4" />
+          <Download />
           <span>Export</span>
-        </button>
+        </Button>
       </div>
 
       {/* Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">WO Details</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Product</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Quantity</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Dates</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Completion</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Assignment</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Priority</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th>WO Details</th>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Dates</th>
+                <th>Completion</th>
+                <th>Assignment</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
-              {paginatedWOs.map((wo) => (
-                <tr key={wo.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+            <tbody>
+              {filteredWOs.map((wo) => (
+                <tr key={wo.id}>
+                  <td>
                     <div className="flex items-start space-x-3">
-                      <div className="h-10 w-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center flex-shrink-0">
-                        <ClipboardCheck className="h-5 w-5 text-white" />
-                      </div>
                       <div>
                         <div className="font-semibold text-gray-900">{wo.woNumber}</div>
                         <div className="text-xs text-gray-500">{wo.salesOrder}</div>
@@ -295,17 +289,17 @@ export default function WorkOrdersPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="font-medium text-gray-900">{wo.productName}</div>
-                    <div className="text-sm text-gray-500">{wo.productCode}</div>
+                    <div className="text-gray-500">{wo.productCode}</div>
                     <div className="text-xs text-gray-400 mt-0.5">{wo.bomReference}</div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-lg font-bold text-blue-900">
+                  <td>
+                    <div className="text-base font-semibold text-gray-900">
                       {wo.quantity} {wo.unit}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="space-y-1">
                       <div className="flex items-center text-xs text-gray-600">
                         <Calendar className="h-3 w-3 mr-1" />
@@ -323,7 +317,7 @@ export default function WorkOrdersPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="w-full">
                       <div className="flex items-center justify-between text-xs mb-1">
                         <span className="font-semibold text-gray-700">{wo.completionPercentage}%</span>
@@ -341,51 +335,52 @@ export default function WorkOrdersPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="flex items-center space-x-1 text-sm">
+                  <td>
+                    <div className="flex items-center space-x-1">
                       <Users className="h-4 w-4 text-gray-400" />
                       <span className="font-medium text-gray-900">{wo.workCenter || 'Not assigned'}</span>
                     </div>
                     <div className="text-xs text-gray-500 mt-1">{wo.bomReference && `BOM ${wo.bomReference}`}</div>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2.5 py-1 text-xs font-semibold rounded-full ${priorityColors[wo.priority]}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${priorityColors[wo.priority]}`}>
                       {priorityLabels[wo.priority]}
                     </span>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[wo.status]}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[wo.status]}`}>
                       {statusLabels[wo.status]}
                     </span>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center space-x-1">
-                      <button
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => router.push(`/production/work-orders/view/${wo.id}`)}
-                        className="flex items-center space-x-1 px-3 py-1.5 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors text-sm font-medium"
-
                       >
-                        <Eye className="h-4 w-4" />
+                        <Eye />
                         <span>View</span>
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => router.push(`/production/work-orders/edit/${wo.id}`)}
-                        className="flex items-center space-x-1 px-3 py-1.5 text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors text-sm font-medium"
-
                       >
-                        <Edit className="h-4 w-4" />
+                        <Edit />
                         <span>Edit</span>
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => handleDelete(wo)}
                         disabled={wo.rawStatus === 'Completed' || wo.rawStatus === 'Closed' || wo.rawStatus === 'Cancelled'}
                         title={wo.rawStatus === 'Draft' ? 'Delete draft' : 'Cancel work order'}
-                        className="flex items-center space-x-1 px-3 py-1.5 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors text-sm font-medium"
-
+                        className="text-red-700"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 />
                         <span>{wo.rawStatus === 'Draft' ? 'Delete' : 'Cancel'}</span>
-                      </button>
+                      </Button>
                       <WorkOrderActions
                         workOrder={wo}
                         only={['submit', 'release', 'start', 'hold', 'resume', 'complete', 'close']}
@@ -396,50 +391,10 @@ export default function WorkOrdersPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {/* Pagination */}
-        <div className="px-3 py-2 border-t border-gray-200 flex items-center justify-between">
-          <div className="text-sm text-gray-700">
-            Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredWOs.length)} of{' '}
-            {filteredWOs.length} items
-          </div>
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <div className="flex items-center space-x-1">
-              {Array.from({ length: totalPages }, (_, i) => i + 1)
-                .filter((page) => {
-                  return page === 1 || page === totalPages || (page >= currentPage - 1 && page <= currentPage + 1);
-                })
-                .map((page, index, array) => (
-                  <div key={page} className="flex items-center">
-                    {index > 0 && array[index - 1] !== page - 1 && <span className="px-2 text-gray-400">...</span>}
-                    <button
-                      onClick={() => setCurrentPage(page)}
-                      className={`px-3 py-1 rounded-lg ${currentPage === page ? 'bg-blue-600 text-white' : 'border border-gray-300 hover:bg-gray-50'
-                        }`}
-                    >
-                      {page}
-                    </button>
-                  </div>
-                ))}
-            </div>
-            <button
-              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-              disabled={currentPage === totalPages}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
       </div>
 
       {/* Export Modal */}

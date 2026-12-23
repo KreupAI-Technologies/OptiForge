@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Award, Search, CheckCircle, AlertCircle, Clock, FileText, Download } from 'lucide-react';
@@ -180,97 +181,95 @@ export default function Page() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3 flex items-start justify-between">
+    <div className="p-3">
+      <div className="mb-2 flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Award className="h-6 w-6 text-amber-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             License Master
           </h1>
           <p className="text-sm text-gray-600 mt-1">Centralized repository of all compliance licenses and registrations</p>
         </div>
-        <button
+        <Button
           onClick={() => setShowAdd(true)}
-          className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 text-sm font-medium"
         >
           Add License
-        </button>
+        </Button>
       </div>
 
       {loading && (
-        <div className="mb-3 text-sm text-gray-500">Loading licenses…</div>
+        <div className="mb-2 text-sm text-gray-500">Loading licenses…</div>
       )}
       {error && (
-        <div className="mb-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+        <div className="mb-2 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
           {error} — showing sample data.
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow-sm border border-blue-200 p-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-blue-600 uppercase tracking-wide">Total Licenses</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">{stats.total}</p>
-              <p className="text-xs text-blue-700 mt-1">All categories</p>
+              <p className="text-xs font-semibold text-gray-600">Total Licenses</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
+              <p className="text-xs text-gray-600 mt-1">All categories</p>
             </div>
-            <Award className="h-10 w-10 text-blue-600 opacity-60" />
+            <Award className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg shadow-sm border border-green-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-green-600 uppercase tracking-wide">Active</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">{stats.active}</p>
-              <p className="text-xs text-green-700 mt-1">Valid licenses</p>
+              <p className="text-xs font-semibold text-gray-600">Active</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.active}</p>
+              <p className="text-xs text-gray-600 mt-1">Valid licenses</p>
             </div>
-            <CheckCircle className="h-10 w-10 text-green-600 opacity-60" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg shadow-sm border border-yellow-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-yellow-600 uppercase tracking-wide">Expiring Soon</p>
-              <p className="text-3xl font-bold text-yellow-900 mt-1">{stats.expiringSoon}</p>
-              <p className="text-xs text-yellow-700 mt-1">Within 90 days</p>
+              <p className="text-xs font-semibold text-gray-600">Expiring Soon</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.expiringSoon}</p>
+              <p className="text-xs text-gray-600 mt-1">Within 90 days</p>
             </div>
-            <Clock className="h-10 w-10 text-yellow-600 opacity-60" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg shadow-sm border border-red-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-red-600 uppercase tracking-wide">Expired</p>
-              <p className="text-3xl font-bold text-red-900 mt-1">{stats.expired}</p>
-              <p className="text-xs text-red-700 mt-1">Need renewal</p>
+              <p className="text-xs font-semibold text-gray-600">Expired</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.expired}</p>
+              <p className="text-xs text-gray-600 mt-1">Need renewal</p>
             </div>
-            <AlertCircle className="h-10 w-10 text-red-600 opacity-60" />
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div className="relative">
             <label className="block text-sm font-medium text-gray-700 mb-1">Search</label>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search licenses..."
-                className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Categories</option>
               <option value="labor">Labor</option>
               <option value="factory">Factory</option>
@@ -282,7 +281,7 @@ export default function Page() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Status</option>
               <option value="active">Active</option>
               <option value="expiring_soon">Expiring Soon</option>
@@ -300,12 +299,12 @@ export default function Page() {
             const daysUntilExpiry = getDaysUntilExpiry(license.expiryDate);
 
             return (
-              <div key={license.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+              <div key={license.id} className="bg-white rounded-lg border border-gray-200 p-3">
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
-                      <h3 className="text-lg font-bold text-gray-900">{license.licenseName}</h3>
-                      <span className={`px-3 py-1 text-xs font-semibold rounded-full border-2 flex items-center gap-1 ${statusColors[license.status]}`}>
+                      <h3 className="text-sm font-semibold text-gray-900">{license.licenseName}</h3>
+                      <span className={`px-1.5 py-0.5 text-xs font-semibold rounded border-2 flex items-center gap-1 ${statusColors[license.status]}`}>
                         <StatusIcon className="h-3 w-3" />
                         {(license.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
@@ -320,48 +319,48 @@ export default function Page() {
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                   <div className="bg-gray-50 rounded-lg p-3">
-                    <p className="text-xs text-gray-600 uppercase font-medium mb-1">Issue Date</p>
-                    <p className="text-sm font-bold text-gray-900">
+                    <p className="text-xs text-gray-600 font-medium mb-1">Issue Date</p>
+                    <p className="text-sm font-semibold text-gray-900">
                       {dateText(license.issueDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                   <div className="bg-gray-50 rounded-lg p-3">
-                    <p className="text-xs text-gray-600 uppercase font-medium mb-1">Expiry Date</p>
-                    <p className="text-sm font-bold text-gray-900">
+                    <p className="text-xs text-gray-600 font-medium mb-1">Expiry Date</p>
+                    <p className="text-sm font-semibold text-gray-900">
                       {dateText(license.expiryDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                   <div className="bg-gray-50 rounded-lg p-3">
-                    <p className="text-xs text-gray-600 uppercase font-medium mb-1">Days Until Expiry</p>
-                    <p className={`text-sm font-bold ${daysUntilExpiry < 90 ? 'text-red-600' : 'text-green-600'}`}>
+                    <p className="text-xs text-gray-600 font-medium mb-1">Days Until Expiry</p>
+                    <p className={`text-sm font-semibold ${daysUntilExpiry < 90 ? 'text-red-600' : 'text-green-600'}`}>
                       {!(daysUntilExpiry <= 1000) ? 'Lifetime' : `${daysUntilExpiry} days`}
                     </p>
                   </div>
                   <div className="bg-gray-50 rounded-lg p-3">
-                    <p className="text-xs text-gray-600 uppercase font-medium mb-1">Renewal Frequency</p>
-                    <p className="text-sm font-bold text-gray-900">{(license.renewalFrequency ?? '').replace('_', ' ')}</p>
+                    <p className="text-xs text-gray-600 font-medium mb-1">Renewal Frequency</p>
+                    <p className="text-sm font-semibold text-gray-900">{(license.renewalFrequency ?? '').replace('_', ' ')}</p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
                   <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                    <p className="text-xs text-blue-600 uppercase font-medium mb-1">Location</p>
+                    <p className="text-xs text-blue-600 font-medium mb-1">Location</p>
                     <p className="text-sm text-blue-900">{license.location}</p>
                   </div>
                   <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-                    <p className="text-xs text-purple-600 uppercase font-medium mb-1">Applicable To</p>
+                    <p className="text-xs text-purple-600 font-medium mb-1">Applicable To</p>
                     <p className="text-sm text-purple-900">{license.applicableTo}</p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
                   <div className="bg-gray-50 rounded-lg p-3">
-                    <p className="text-xs text-gray-600 uppercase font-medium mb-1">Contact Person</p>
+                    <p className="text-xs text-gray-600 font-medium mb-1">Contact Person</p>
                     <p className="text-sm text-gray-900">{license.contactPerson}</p>
                   </div>
                   {license.lastRenewalDate && (
                     <div className="bg-gray-50 rounded-lg p-3">
-                      <p className="text-xs text-gray-600 uppercase font-medium mb-1">Last Renewal Date</p>
+                      <p className="text-xs text-gray-600 font-medium mb-1">Last Renewal Date</p>
                       <p className="text-sm text-gray-900">
                         {dateText(license.lastRenewalDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                       </p>
@@ -371,50 +370,49 @@ export default function Page() {
 
                 {license.remarks && (
                   <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-2">
-                    <p className="text-xs text-yellow-600 uppercase font-medium mb-1">Remarks</p>
+                    <p className="text-xs text-yellow-600 font-medium mb-1">Remarks</p>
                     <p className="text-sm text-yellow-900">{license.remarks}</p>
                   </div>
                 )}
 
                 <div className="flex gap-2">
-                  <button onClick={() => setDetailLicense(license)} className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 text-sm font-medium flex items-center gap-2">
-                    <FileText className="h-4 w-4" />
+                  <Button onClick={() => setDetailLicense(license)}>
+                    <FileText />
                     View Details
-                  </button>
-                  <button onClick={() => handleDownloadLicense(license)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm font-medium text-gray-700 flex items-center gap-2">
-                    <Download className="h-4 w-4" />
+                  </Button>
+                  <Button variant="outline" onClick={() => handleDownloadLicense(license)}>
+                    <Download />
                     Download License
-                  </button>
+                  </Button>
                   {(license.status === 'expiring_soon' || license.status === 'expired') && (
-                    <button
+                    <Button
                       onClick={() => handleInitiateRenewal(license.id)}
                       disabled={updatingId === license.id}
-                      className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-medium disabled:opacity-50"
                     >
                       {updatingId === license.id ? 'Initiating...' : 'Initiate Renewal'}
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
             );
           })
         ) : (
-          <div className="text-center py-12 bg-white rounded-lg shadow-sm border border-gray-200">
-            <Award className="h-12 w-12 text-gray-400 mb-2" />
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">No licenses found</h3>
+          <div className="text-center py-6 bg-white rounded-lg border border-gray-200">
+            <Award className="h-5 w-5 text-gray-400 mb-2" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">No licenses found</h3>
             <p className="text-gray-600">No licenses match the selected filters</p>
           </div>
         )}
       </div>
 
       {detailLicense && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-lg w-full max-w-lg max-h-[90vh] overflow-y-auto p-5">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-lg font-bold text-gray-900">License Details — {detailLicense.licenseNumber}</h2>
-              <button onClick={() => setDetailLicense(null)} className="text-gray-500 hover:text-gray-700 text-xl font-bold">&times;</button>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto p-3">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-base font-semibold text-gray-900">License Details — {detailLicense.licenseNumber}</h2>
+              <button onClick={() => setDetailLicense(null)} className="text-gray-500 hover:text-gray-700 text-xl font-semibold">&times;</button>
             </div>
-            <div className="grid grid-cols-2 gap-3 text-sm mb-3">
+            <div className="grid grid-cols-2 gap-2 text-sm mb-2">
               <div className="col-span-2"><span className="text-gray-500">License Name:</span> <span className="font-medium text-gray-900">{detailLicense.licenseName}</span></div>
               <div><span className="text-gray-500">Authority:</span> <span className="font-medium text-gray-900">{detailLicense.authority}</span></div>
               <div><span className="text-gray-500">Category:</span> <span className="font-medium text-gray-900">{detailLicense.category}</span></div>
@@ -428,38 +426,38 @@ export default function Page() {
               {detailLicense.lastRenewalDate && <div><span className="text-gray-500">Last Renewed:</span> <span className="font-medium text-gray-900">{detailLicense.lastRenewalDate}</span></div>}
             </div>
             {detailLicense.remarks && (
-              <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200 mb-3">
-                <p className="text-xs text-yellow-600 uppercase font-medium mb-1">Remarks</p>
+              <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200 mb-2">
+                <p className="text-xs text-yellow-600 font-medium mb-1">Remarks</p>
                 <p className="text-sm text-yellow-900">{detailLicense.remarks}</p>
               </div>
             )}
-            <div className="flex justify-end mt-4">
-              <button onClick={() => setDetailLicense(null)} className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm font-medium">Close</button>
+            <div className="flex justify-end mt-3">
+              <Button variant="outline" onClick={() => setDetailLicense(null)}>Close</Button>
             </div>
           </div>
         </div>
       )}
 
       {showAdd && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-lg w-full max-w-lg max-h-[90vh] overflow-y-auto p-5">
-            <h2 className="text-lg font-bold text-gray-900 mb-3">Add License</h2>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto p-3">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Add License</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
-                <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">License Number</label>
-                <input type="text" value={form.number} onChange={(e) => setForm({ ...form, number: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                <input type="text" value={form.number} onChange={(e) => setForm({ ...form, number: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Authority</label>
-                <input type="text" value={form.authority} onChange={(e) => setForm({ ...form, authority: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                <input type="text" value={form.authority} onChange={(e) => setForm({ ...form, authority: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-                <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="labor">Labor</option>
                   <option value="factory">Factory</option>
                   <option value="safety">Safety</option>
@@ -469,15 +467,15 @@ export default function Page() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Issue Date</label>
-                <input type="date" value={form.issueDate} onChange={(e) => setForm({ ...form, issueDate: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                <input type="date" value={form.issueDate} onChange={(e) => setForm({ ...form, issueDate: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Expiry Date</label>
-                <input type="date" value={form.expiryDate} onChange={(e) => setForm({ ...form, expiryDate: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                <input type="date" value={form.expiryDate} onChange={(e) => setForm({ ...form, expiryDate: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-                <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="active">Active</option>
                   <option value="expired">Expired</option>
                   <option value="pending_renewal">Renewal in progress</option>
@@ -485,12 +483,12 @@ export default function Page() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>
-                <input type="text" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                <input type="text" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
-            <div className="flex justify-end gap-2 mt-4">
-              <button onClick={() => setShowAdd(false)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm font-medium text-gray-700">Cancel</button>
-              <button onClick={handleSave} disabled={saving} className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 text-sm font-medium disabled:opacity-50">{saving ? 'Saving...' : 'Save'}</button>
+            <div className="flex justify-end gap-2 mt-3">
+              <Button variant="outline" onClick={() => setShowAdd(false)}>Cancel</Button>
+              <Button onClick={handleSave} disabled={saving}>{saving ? 'Saving...' : 'Save'}</Button>
             </div>
           </div>
         </div>

@@ -55,10 +55,10 @@ export default function StockAvailabilityReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
-            <div className="flex justify-between items-center mb-3">
+        <div className="p-3">
+            <div className="flex justify-between items-center mb-2">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Stock Availability</h1>
+                    <h1 className="text-xl font-semibold mb-2">Stock Availability</h1>
                     <p className="text-gray-600">Track stock levels and shortages</p>
                 </div>
                 <Button variant="outline" onClick={() => exportReport('Stock Availability', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
@@ -67,7 +67,7 @@ export default function StockAvailabilityReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 <ClickableKPICard
                     title="Total Items"
                     value={data.totalItems.toString()}
@@ -96,13 +96,13 @@ export default function StockAvailabilityReport() {
                 />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => router.push('/reports/inventory/stock/location')}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <Card className="cursor-pointer" onClick={() => router.push('/reports/inventory/stock/location')}>
                     <CardHeader><CardTitle>Warehouse Distribution</CardTitle></CardHeader>
                     <CardContent>
                         <div className="flex items-center justify-center h-40 bg-blue-50 rounded-lg border border-dashed border-blue-200">
                             <div className="text-center">
-                                <MapPin className="w-8 h-8 text-blue-500 mb-2" />
+                                <MapPin className="w-5 h-5 text-blue-500 mb-2" />
                                 <p className="text-blue-700 font-medium">View Stock by Location</p>
                                 <p className="text-sm text-blue-600">Click to analyze warehouses</p>
                             </div>
@@ -110,12 +110,12 @@ export default function StockAvailabilityReport() {
                     </CardContent>
                 </Card>
 
-                <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => router.push('/reports/inventory/stock/category')}>
+                <Card className="cursor-pointer" onClick={() => router.push('/reports/inventory/stock/category')}>
                     <CardHeader><CardTitle>Category Analysis</CardTitle></CardHeader>
                     <CardContent>
                         <div className="flex items-center justify-center h-40 bg-purple-50 rounded-lg border border-dashed border-purple-200">
                             <div className="text-center">
-                                <Package className="w-8 h-8 text-purple-500 mb-2" />
+                                <Package className="w-5 h-5 text-purple-500 mb-2" />
                                 <p className="text-purple-700 font-medium">View Stock by Category</p>
                                 <p className="text-sm text-purple-600">Click to see item breakdown</p>
                             </div>

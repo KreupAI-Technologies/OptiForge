@@ -1,5 +1,6 @@
 'use client'
 
+import { buttonVariants } from '@/components/ui/button';
 import { dateTimeText, percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
@@ -134,33 +135,33 @@ export default function SupportDashboard() {
   }
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Support Dashboard</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Support Dashboard</h1>
           <p className="text-gray-600 mt-1">ITSM and customer support overview</p>
         </div>
         <div className="flex items-center gap-2">
           <Link
             href="/support/omnichannel"
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg hover:from-purple-700 hover:to-pink-700 shadow-md"
+            className={buttonVariants()}
           >
-            <Inbox className="h-4 w-4" />
+            <Inbox />
             <span>Omnichannel Inbox</span>
           </Link>
           <Link
             href="/support/sla/settings"
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+            className={buttonVariants({ variant: 'outline' })}
           >
-            <Settings className="h-4 w-4" />
+            <Settings />
             <span>Settings</span>
           </Link>
           <Link
             href="/support/tickets/create"
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-cyan-600 rounded-lg hover:from-blue-700 hover:to-cyan-700"
+            className={buttonVariants()}
           >
-            <Ticket className="h-4 w-4" />
+            <Ticket />
             <span>Create Ticket</span>
           </Link>
         </div>
@@ -204,14 +205,14 @@ export default function SupportDashboard() {
       </div>
 
       {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
         {/* Recent Tickets */}
-        <div className="lg:col-span-2 bg-white rounded-lg shadow-sm border border-gray-200">
-          <div className="p-6 border-b border-gray-200">
+        <div className="lg:col-span-2 bg-white rounded-lg border border-gray-200">
+          <div className="p-3 border-b border-gray-200">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Ticket className="h-5 w-5 text-blue-600" />
-                <h2 className="text-lg font-semibold text-gray-900">Recent Tickets</h2>
+                <Ticket className="h-4 w-4 text-blue-600" />
+                <h2 className="text-base font-semibold text-gray-900">Recent Tickets</h2>
               </div>
               <Link href="/support/tickets" className="text-sm text-blue-600 hover:text-blue-700">
                 View All →
@@ -220,17 +221,17 @@ export default function SupportDashboard() {
           </div>
 
           <div className="divide-y divide-gray-200">
-            {loadError && <p className="p-4 text-sm text-red-600">{loadError}</p>}
+            {loadError && <p className="p-3 text-sm text-red-600">{loadError}</p>}
             {!isLoading && !loadError && recentTickets.length === 0 && (
-              <p className="p-4 text-sm text-gray-500">No tickets yet.</p>
+              <p className="p-3 text-sm text-gray-500">No tickets yet.</p>
             )}
             {recentTickets.map((ticket) => (
-              <div key={ticket.id} className="p-4 hover:bg-gray-50">
+              <div key={ticket.id} className="p-3 hover:bg-gray-50">
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-1">
                       <Link href={`/support/tickets/view/${ticket.id}`} className="text-xs font-mono text-blue-600 hover:underline">{ticket.ticketId}</Link>
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium border ${getPriorityColor(ticket.priority)}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getPriorityColor(ticket.priority)}`}>
                         {ticket.priority}
                       </span>
                     </div>
@@ -264,31 +265,31 @@ export default function SupportDashboard() {
         </div>
 
         {/* SLA Metrics */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-          <div className="p-6 border-b border-gray-200">
+        <div className="bg-white rounded-lg border border-gray-200">
+          <div className="p-3 border-b border-gray-200">
             <div className="flex items-center gap-2">
-              <Target className="h-5 w-5 text-green-600" />
-              <h2 className="text-lg font-semibold text-gray-900">SLA Performance</h2>
+              <Target className="h-4 w-4 text-green-600" />
+              <h2 className="text-base font-semibold text-gray-900">SLA Performance</h2>
             </div>
           </div>
 
-          <div className="p-6 space-y-2">
+          <div className="p-3 space-y-2">
             {slaMetrics.map((sla, index) => (
               <div key={index}>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm text-gray-700">{sla.metric}</span>
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-gray-900">
+                    <span className="text-sm font-semibold text-gray-900">
                       {typeof sla.value === 'number' && sla.value < 10 ? Number(sla.value ?? 0).toFixed(1) : sla.value}{typeof sla.value === 'number' && sla.value >= 10 ? '%' : ''}
                     </span>
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getSLAStatusColor(sla.status)}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getSLAStatusColor(sla.status)}`}>
                       {sla.status === 'met' ? '✓' : '!'}
                     </span>
                   </div>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
-                    className={`h-2 rounded-full transition-all ${
+                    className={`h-2 rounded-full ${
                       sla.status === 'met' ? 'bg-green-600' :
                       sla.status === 'near' ? 'bg-yellow-500' :
                       'bg-red-600'
@@ -318,17 +319,17 @@ export default function SupportDashboard() {
       </div>
 
       {/* Ticket Categories and Quick Actions */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {/* Ticket Categories */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-          <div className="p-6 border-b border-gray-200">
+        <div className="bg-white rounded-lg border border-gray-200">
+          <div className="p-3 border-b border-gray-200">
             <div className="flex items-center gap-2">
-              <BarChart3 className="h-5 w-5 text-purple-600" />
-              <h2 className="text-lg font-semibold text-gray-900">Tickets by Category</h2>
+              <BarChart3 className="h-4 w-4 text-purple-600" />
+              <h2 className="text-base font-semibold text-gray-900">Tickets by Category</h2>
             </div>
           </div>
 
-          <div className="p-6 space-y-3">
+          <div className="p-3 space-y-2">
             {categoryStats.map((cat, index) => (
               <div key={index}>
                 <div className="flex items-center justify-between mb-2">
@@ -337,7 +338,7 @@ export default function SupportDashboard() {
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
-                    className="bg-gradient-to-r from-purple-600 to-blue-600 h-2 rounded-full"
+                    className="bg-primary-600 h-2 rounded-full"
                     style={{ width: `${cat.percentage}%` }}
                   />
                 </div>
@@ -350,63 +351,63 @@ export default function SupportDashboard() {
         </div>
 
         {/* Quick Actions */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <div className="flex items-center gap-2 mb-3">
-            <Zap className="h-5 w-5 text-yellow-600" />
-            <h2 className="text-lg font-semibold text-gray-900">Quick Actions</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <div className="flex items-center gap-2 mb-2">
+            <Zap className="h-4 w-4 text-yellow-600" />
+            <h2 className="text-base font-semibold text-gray-900">Quick Actions</h2>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <Link
               href="/support/tickets/create"
-              className="bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-lg p-3 hover:from-blue-700 hover:to-cyan-700 text-left block"
+              className="bg-primary-600 text-white rounded-lg p-3 text-left block"
             >
-              <Ticket className="h-6 w-6 mb-2" />
+              <Ticket className="h-4 w-4 mb-2" />
               <h3 className="font-semibold text-sm">Create Ticket</h3>
               <p className="text-xs opacity-90 mt-1">New support ticket</p>
             </Link>
 
             <Link
               href="/support/tickets/create?type=incident"
-              className="bg-gradient-to-r from-red-600 to-pink-600 text-white rounded-lg p-3 hover:from-red-700 hover:to-pink-700 text-left block"
+              className="bg-red-600 text-white rounded-lg p-3 text-left block"
             >
-              <AlertCircle className="h-6 w-6 mb-2" />
+              <AlertCircle className="h-4 w-4 mb-2" />
               <h3 className="font-semibold text-sm">Report Incident</h3>
               <p className="text-xs opacity-90 mt-1">Critical issue</p>
             </Link>
 
             <Link
               href="/support/knowledge"
-              className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg p-3 hover:from-purple-700 hover:to-indigo-700 text-left block"
+              className="bg-primary-600 text-white rounded-lg p-3 text-left block"
             >
-              <MessageSquare className="h-6 w-6 mb-2" />
+              <MessageSquare className="h-4 w-4 mb-2" />
               <h3 className="font-semibold text-sm">Knowledge Base</h3>
               <p className="text-xs opacity-90 mt-1">Browse articles</p>
             </Link>
 
             <Link
               href="/it-admin/monitoring/health"
-              className="bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-lg p-3 hover:from-green-700 hover:to-emerald-700 text-left block"
+              className="bg-green-600 text-white rounded-lg p-3 text-left block"
             >
-              <Activity className="h-6 w-6 mb-2" />
+              <Activity className="h-4 w-4 mb-2" />
               <h3 className="font-semibold text-sm">System Status</h3>
               <p className="text-xs opacity-90 mt-1">Check health</p>
             </Link>
 
             <Link
               href="/support/changes/create"
-              className="bg-gradient-to-r from-orange-600 to-yellow-600 text-white rounded-lg p-3 hover:from-orange-700 hover:to-yellow-700 text-left block"
+              className="bg-orange-600 text-white rounded-lg p-3 text-left block"
             >
-              <Settings className="h-6 w-6 mb-2" />
+              <Settings className="h-4 w-4 mb-2" />
               <h3 className="font-semibold text-sm">Request Change</h3>
               <p className="text-xs opacity-90 mt-1">System change</p>
             </Link>
 
             <Link
               href="/support/assets/hardware"
-              className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg p-3 hover:from-indigo-700 hover:to-purple-700 text-left block"
+              className="bg-primary-600 text-white rounded-lg p-3 text-left block"
             >
-              <Shield className="h-6 w-6 mb-2" />
+              <Shield className="h-4 w-4 mb-2" />
               <h3 className="font-semibold text-sm">Asset Request</h3>
               <p className="text-xs opacity-90 mt-1">Hardware/Software</p>
             </Link>

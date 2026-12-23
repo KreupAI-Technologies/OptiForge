@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -21,7 +22,6 @@ import {
   Phone,
   Mail,
   MapPin,
-  Hash,
   TrendingUp,
   RefreshCw,
   Ban,
@@ -464,33 +464,35 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
   const progressSteps = getProgressSteps();
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 bg-blue-50 border border-blue-200 rounded-lg p-2 text-sm text-blue-700">
+        <div className="mb-2 bg-blue-50 border border-blue-200 rounded-lg p-2 text-sm text-blue-700">
           Loading…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center justify-between">
+        <div className="mb-2 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center justify-between">
           <span className="flex items-center">
             <AlertCircle className="h-4 w-4 mr-1" />
             {loadError}
           </span>
-          <button
+          <Button
+            variant="destructive"
+            size="sm"
             onClick={() => setReloadKey((k) => k + 1)}
-            className="ml-3 px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700"
+            className="ml-3"
           >
             Retry
-          </button>
+          </Button>
         </div>
       )}
       {notFound && !isLoading && (
-        <div className="mb-3 bg-yellow-50 border border-yellow-200 rounded-lg p-2 text-sm text-yellow-700">
+        <div className="mb-2 bg-yellow-50 border border-yellow-200 rounded-lg p-2 text-sm text-yellow-700">
           Payment not found.
         </div>
       )}
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={() => router.push('/finance/payments')}
           className="flex items-center text-gray-600 hover:text-gray-900 mb-2"
@@ -500,21 +502,18 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
         </button>
 
         <div className="flex items-start justify-between">
-          <div className="flex items-start space-x-4">
-            <div className="h-16 w-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center flex-shrink-0">
-              <CreditCard className="h-8 w-8 text-white" />
-            </div>
+          <div className="flex items-start space-x-3">
             <div>
               <div className="flex items-center space-x-3">
-                <h1 className="text-2xl font-bold text-gray-900">{payment.paymentNumber}</h1>
+                <h1 className="text-xl font-semibold text-gray-900">{payment.paymentNumber}</h1>
                 <span
-                  className={`px-3 py-1 text-sm font-semibold rounded-full border ${lookup(statusConfig, payment.status).color}`}
+                  className={`px-1.5 py-0.5 text-xs font-semibold rounded border ${lookup(statusConfig, payment.status).color}`}
                 >
                   <StatusIcon className="h-4 w-4 inline mr-1" />
                   {lookup(statusConfig, payment.status).label}
                 </span>
                 <span
-                  className={`px-3 py-1 text-xs font-semibold rounded-full ${
+                  className={`px-1.5 py-0.5 text-xs font-semibold rounded ${
                     payment.paymentType === 'received' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'
                   }`}
                 >
@@ -524,7 +523,7 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
               <p className="text-gray-600 mt-1">
                 {payment.partyType === 'customer' ? 'Customer' : 'Vendor'}: {payment.partyName}
               </p>
-              <div className="flex items-center space-x-4 mt-2 text-sm text-gray-500">
+              <div className="flex items-center space-x-3 mt-2 text-sm text-gray-500">
                 <div className="flex items-center">
                   <Calendar className="h-4 w-4 mr-1" />
                   Payment Date: {payment.paymentDate}
@@ -538,84 +537,83 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
           </div>
 
           <div className="flex items-center space-x-2">
-            <button
+            <Button
               onClick={() => router.push(`/finance/payments/edit/${payment.id}`)}
-              className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
             >
-              <Edit className="h-4 w-4" />
+              <Edit />
               <span>Edit</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleDownloadReceipt}
               disabled={actionLoading}
-              className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               <span>Download Receipt</span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>
       {actionError && (
-        <div className="mb-3 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center">
+        <div className="mb-2 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center">
           <AlertCircle className="h-4 w-4 mr-1" />
           {actionError}
         </div>
       )}
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Payment Amount</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Payment Amount</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {payment.currency} {(payment.paymentAmount ?? 0).toLocaleString('en-IN')}
               </p>
             </div>
-            <DollarSign className="h-8 w-8 text-green-600" />
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Transaction Fee</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Transaction Fee</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {payment.currency} {(payment.transactionFee ?? 0).toLocaleString('en-IN')}
               </p>
             </div>
-            <TrendingUp className="h-8 w-8 text-orange-600" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Net Amount</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Net Amount</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {payment.currency} {(payment.netAmount ?? 0).toLocaleString('en-IN')}
               </p>
             </div>
-            <Banknote className="h-8 w-8 text-blue-600" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="bg-white rounded-lg p-3 border border-purple-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-purple-600">Payment Date</p>
-              <p className="text-lg font-bold text-purple-900 mt-1">{payment.paymentDate}</p>
+              <p className="text-base font-semibold text-purple-900 mt-1">{payment.paymentDate}</p>
               <p className="text-xs text-purple-600 mt-1">Transaction: {payment.transactionDate}</p>
             </div>
-            <Calendar className="h-8 w-8 text-purple-600" />
+            <Calendar className="h-5 w-5 text-purple-600" />
           </div>
         </div>
       </div>
 
       {/* Progress Tracker */}
-      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">Payment Progress</h3>
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Payment Progress</h3>
         <div className="flex items-center justify-between">
           {progressSteps.map((step, index) => (
             <div key={index} className="flex items-center flex-1">
@@ -630,9 +628,9 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
                   }`}
                 >
                   {step.status === 'completed' ? (
-                    <Check className="h-6 w-6 text-green-600" />
+                    <Check className="h-4 w-4 text-green-600" />
                   ) : step.status === 'failed' ? (
-                    <X className="h-6 w-6 text-red-600" />
+                    <X className="h-4 w-4 text-red-600" />
                   ) : (
                     <div className="w-3 h-3 rounded-full bg-gray-400"></div>
                   )}
@@ -651,7 +649,7 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
               </div>
               {index < progressSteps.length - 1 && (
                 <ArrowRight
-                  className={`h-6 w-6 mx-4 ${
+                  className={`h-6 w-6 mx-3 ${
                     progressSteps[index + 1].status === 'completed' ? 'text-green-500' : 'text-gray-300'
                   }`}
                 />
@@ -662,8 +660,8 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-gray-200 mb-3">
-        <nav className="-mb-px flex space-x-8">
+      <div className="border-b border-gray-200 mb-2">
+        <nav className="-mb-px flex space-x-3">
           {['overview', 'details', 'activity'].map((tab) => (
             <button
               key={tab}
@@ -682,11 +680,10 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
 
       {/* Tab Content */}
       {activeTab === 'overview' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
           {/* Party Information */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-              <User className="h-5 w-5 mr-2 text-blue-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
               {payment.partyType === 'customer' ? 'Customer' : 'Vendor'} Information
             </h3>
             <div className="space-y-2">
@@ -730,8 +727,7 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
 
           {/* Invoice Reference */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-              <FileText className="h-5 w-5 mr-2 text-purple-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
               Invoice Reference
             </h3>
             <div className="space-y-2">
@@ -748,7 +744,7 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <p className="text-sm text-gray-500">Invoice Amount</p>
-                  <p className="font-bold text-gray-900">
+                  <p className="font-semibold text-gray-900">
                     {payment.currency} {(payment.invoiceAmount ?? 0).toLocaleString('en-IN')}
                   </p>
                 </div>
@@ -760,20 +756,20 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <p className="text-sm text-gray-500">Paid Amount</p>
-                  <p className="font-bold text-green-700">
+                  <p className="font-semibold text-green-700">
                     {payment.currency} {(payment.invoicePaidAmount ?? 0).toLocaleString('en-IN')}
                   </p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-500">Balance Amount</p>
-                  <p className={`font-bold ${payment.invoiceBalanceAmount > 0 ? 'text-orange-700' : 'text-green-700'}`}>
+                  <p className={`font-semibold ${payment.invoiceBalanceAmount > 0 ? 'text-orange-700' : 'text-green-700'}`}>
                     {payment.currency} {(payment.invoiceBalanceAmount ?? 0).toLocaleString('en-IN')}
                   </p>
                 </div>
               </div>
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                 <div className="flex items-start">
-                  <Info className="h-5 w-5 text-blue-600 mr-2 mt-0.5 flex-shrink-0" />
+                  <Info className="h-4 w-4 text-blue-600 mr-2 mt-0.5 flex-shrink-0" />
                   <div>
                     <p className="text-sm font-medium text-blue-900">Payment Status</p>
                     <p className="text-xs text-blue-700 mt-1">
@@ -789,8 +785,7 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
 
           {/* Payment Method Details */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-              <MethodIcon className="h-5 w-5 mr-2 text-green-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
               Payment Method Details
             </h3>
             <div className="space-y-2">
@@ -866,15 +861,15 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
 
           {/* Reconciliation Status */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-              <CheckCircle className="h-5 w-5 mr-2 text-indigo-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
+              <CheckCircle className="h-4 w-4 mr-2 text-indigo-600" />
               Reconciliation Status
             </h3>
             <div className="space-y-2">
               <div>
                 <p className="text-sm text-gray-500">Status</p>
                 <span
-                  className={`inline-block px-3 py-1 text-sm font-semibold rounded-full mt-1 ${
+                  className={`inline-block px-1.5 py-0.5 text-xs font-semibold rounded mt-1 ${
                     lookup(reconStatusConfig, payment.reconciliationStatus).color
                   }`}
                 >
@@ -904,14 +899,14 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
                 </div>
               )}
               {payment.reconciliationStatus === 'not_reconciled' && (
-                <button
+                <Button
                   onClick={handleReconcile}
                   disabled={actionLoading}
-                  className="w-full flex items-center justify-center space-x-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50"
+                  className="w-full"
                 >
-                  <CheckCircle className="h-4 w-4" />
+                  <CheckCircle />
                   <span>Reconcile Payment</span>
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -919,14 +914,13 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
       )}
 
       {activeTab === 'details' && (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {/* Transaction Details */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-              <Hash className="h-5 w-5 mr-2 text-blue-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
               Transaction Details
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
               <div>
                 <p className="text-sm text-gray-500">Payment Number</p>
                 <p className="font-mono text-gray-900 font-semibold">{payment.paymentNumber}</p>
@@ -956,11 +950,10 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
 
           {/* Amount Breakdown */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-              <DollarSign className="h-5 w-5 mr-2 text-green-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
               Amount Breakdown
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="flex justify-between items-center py-2 border-b border-gray-100">
                 <span className="text-gray-600">Payment Amount</span>
                 <span className="font-semibold text-gray-900">
@@ -973,9 +966,9 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
                   - {payment.currency} {(payment.transactionFee ?? 0).toLocaleString('en-IN')}
                 </span>
               </div>
-              <div className="flex justify-between items-center py-3 bg-green-50 rounded-lg px-4">
+              <div className="flex justify-between items-center py-2 bg-green-50 rounded-lg px-3">
                 <span className="font-semibold text-gray-900">Net Amount</span>
-                <span className="font-bold text-green-700 text-lg">
+                <span className="font-semibold text-green-700 text-base">
                   {payment.currency} {(payment.netAmount ?? 0).toLocaleString('en-IN')}
                 </span>
               </div>
@@ -984,11 +977,10 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
 
           {/* Bank & Transaction Details */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-              <Building className="h-5 w-5 mr-2 text-indigo-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
               Bank & Transaction Details
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
                 <p className="text-sm text-gray-500">Bank Name</p>
                 <p className="font-semibold text-gray-900">{payment.bankName}</p>
@@ -1010,7 +1002,7 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
 
           {/* Notes */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Notes</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Notes</h3>
             <div className="space-y-2">
               <div>
                 <p className="text-sm text-gray-500 mb-2">Payment Notes</p>
@@ -1029,7 +1021,7 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
 
           {/* Attachments */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Attachments</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Attachments</h3>
             <div className="space-y-2">
               {(payment.attachments ?? []).length === 0 && <p className="text-sm text-gray-500">No attachments</p>}
               {(payment.attachments ?? []).map((attachment, index) => (
@@ -1038,7 +1030,7 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
                   className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100"
                 >
                   <div className="flex items-center">
-                    <FileText className="h-5 w-5 text-blue-600 mr-3" />
+                    <FileText className="h-4 w-4 text-blue-600 mr-3" />
                     <span className="text-gray-900">{attachment.fileName}</span>
                   </div>
                   <a href={attachment.fileUrl} target="_blank" rel="noopener noreferrer" download className="text-blue-600 hover:text-blue-700 flex items-center">
@@ -1054,19 +1046,18 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
 
       {activeTab === 'activity' && (
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-            <Activity className="h-5 w-5 mr-2 text-purple-600" />
+          <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
             Activity Timeline
           </h3>
           <div className="space-y-2">
             {activityLoading && (
-              <div className="text-center py-8 text-gray-400 text-sm">Loading activity…</div>
+              <div className="text-center py-6 text-gray-400 text-sm">Loading activity…</div>
             )}
             {!activityLoading && activityLogs.length === 0 && (
-              <div className="text-center py-8 text-gray-400 text-sm">No activity records available.</div>
+              <div className="text-center py-6 text-gray-400 text-sm">No activity records available.</div>
             )}
             {activityLogs.map((log, index) => (
-              <div key={log.id} className="flex items-start space-x-4">
+              <div key={log.id} className="flex items-start space-x-3">
                 <div className="flex flex-col items-center">
                   <div
                     className={`w-10 h-10 rounded-full flex items-center justify-center ${
@@ -1080,18 +1071,18 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
                     }`}
                   >
                     {log.status === 'success' ? (
-                      <CheckCircle className="h-5 w-5 text-green-600" />
+                      <CheckCircle className="h-4 w-4 text-green-600" />
                     ) : log.status === 'error' ? (
-                      <XCircle className="h-5 w-5 text-red-600" />
+                      <XCircle className="h-4 w-4 text-red-600" />
                     ) : log.status === 'warning' ? (
-                      <AlertCircle className="h-5 w-5 text-yellow-600" />
+                      <AlertCircle className="h-4 w-4 text-yellow-600" />
                     ) : (
-                      <Bell className="h-5 w-5 text-blue-600" />
+                      <Bell className="h-4 w-4 text-blue-600" />
                     )}
                   </div>
                   {index < activityLogs.length - 1 && <div className="w-0.5 h-12 bg-gray-200 mt-2"></div>}
                 </div>
-                <div className="flex-1 pb-8">
+                <div className="flex-1 pb-3">
                   <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
                     <div className="flex items-start justify-between mb-2">
                       <h4 className="font-semibold text-gray-900">{log.action}</h4>
@@ -1111,65 +1102,61 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
       )}
 
       {/* Action Buttons */}
-      <div className="flex items-center justify-end space-x-3 mt-6 pt-6 border-t border-gray-200">
+      <div className="flex items-center justify-end space-x-3 mt-3 pt-3 border-t border-gray-200">
         {(payment.rawStatus === 'Draft' || payment.rawStatus === 'Submitted') && (
-          <button
+          <Button
             onClick={() => runStep(() => FinanceService.approvePayment(paymentId), 'Failed to approve payment')}
             disabled={actionLoading}
-            className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
           >
-            <CheckCircle className="h-4 w-4" />
+            <CheckCircle />
             <span>Approve</span>
-          </button>
+          </Button>
         )}
         {payment.rawStatus === 'Approved' && !payment.isPosted && (
-          <button
+          <Button
             onClick={() => runStep(() => FinanceService.postPayment(paymentId), 'Failed to post payment')}
             disabled={actionLoading}
-            className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
           >
-            <CheckCircle className="h-4 w-4" />
+            <CheckCircle />
             <span>Post to ledger</span>
-          </button>
+          </Button>
         )}
         {payment.status === 'completed' && payment.reconciliationStatus === 'not_reconciled' && (
-          <button
+          <Button
             onClick={handleReconcile}
             disabled={actionLoading}
-            className="flex items-center space-x-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50"
           >
-            <CheckCircle className="h-4 w-4" />
+            <CheckCircle />
             <span>Reconcile Payment</span>
-          </button>
+          </Button>
         )}
         {payment.status === 'completed' && (
-          <button
+          <Button
             onClick={handleRefund}
             disabled={actionLoading}
-            className="flex items-center space-x-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:opacity-50"
           >
-            <RefreshCw className="h-4 w-4" />
+            <RefreshCw />
             <span>Refund Payment</span>
-          </button>
+          </Button>
         )}
         {(payment.status === 'pending' || payment.status === 'processing') && (
-          <button
+          <Button
+            variant="destructive"
             onClick={handleCancel}
             disabled={actionLoading}
-            className="flex items-center space-x-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
           >
-            <Ban className="h-4 w-4" />
+            <Ban />
             <span>Cancel Payment</span>
-          </button>
+          </Button>
         )}
-        <button
+        <Button
+          variant="outline"
           onClick={handleDownloadReceipt}
           disabled={actionLoading}
-          className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
         >
-          <Receipt className="h-4 w-4" />
+          <Receipt />
           <span>Download Receipt</span>
-        </button>
+        </Button>
       </div>
     </div>
   );

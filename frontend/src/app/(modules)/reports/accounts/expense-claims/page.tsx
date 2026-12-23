@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -68,14 +69,14 @@ export default function ExpenseClaimsReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
+        <div className="p-3">
             <div className="flex justify-between items-center mb-3">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Expense Claims Report</h1>
+                    <h1 className="text-xl font-semibold mb-2">Expense Claims Report</h1>
                     <p className="text-gray-600">Employee expense tracking and analysis</p>
                 </div>
                 <div className="flex gap-2">
-                    <select value={period} onChange={(e) => setPeriod(e.target.value)} className="px-4 py-2 border rounded-lg">
+                    <select value={period} onChange={(e) => setPeriod(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                         <option value="this-month">This Month</option>
                         <option value="this-quarter">This Quarter</option>
                     </select>
@@ -86,7 +87,7 @@ export default function ExpenseClaimsReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 <ClickableKPICard
                     title="Total Claims"
                     value={data.totalClaims.toString()}
@@ -113,11 +114,11 @@ export default function ExpenseClaimsReport() {
                 />
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
                 <Card>
                     <CardHeader><CardTitle>Claims by Status</CardTitle></CardHeader>
                     <CardContent>
-                        <div className="space-y-3">
+                        <div className="space-y-2">
                             {(data.byStatus ?? []).map((item, idx) => (
                                 <div key={idx} className="cursor-pointer hover:bg-gray-50 p-1 rounded" onClick={() => router.push(`/reports/accounts/expense-claims/status?status=${item.status}`)}>
                                     <div className="flex justify-between mb-2">
@@ -136,7 +137,7 @@ export default function ExpenseClaimsReport() {
                 <Card>
                     <CardHeader><CardTitle>Claims by Category</CardTitle></CardHeader>
                     <CardContent>
-                        <div className="space-y-3">
+                        <div className="space-y-2">
                             {(data.byCategory ?? []).map((item) => (
                                 <div key={item.id} className="flex items-center justify-between cursor-pointer hover:bg-gray-50 p-1 rounded" onClick={() => router.push(`/reports/accounts/expense-claims/status?category=${item.category}`)}>
                                     <span className="font-medium">{item.category}</span>
@@ -156,29 +157,29 @@ export default function ExpenseClaimsReport() {
             <Card>
                 <CardHeader><CardTitle>Top Claimants</CardTitle></CardHeader>
                 <CardContent className="p-0">
-                    <table className="w-full">
-                        <thead className="bg-gray-50">
+                    <DataGrid>
+                        <thead>
                             <tr>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Employee</th>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Department</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Claims</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Total Amount</th>
+                                <th>Employee</th>
+                                <th>Department</th>
+                                <th className="text-center">Claims</th>
+                                <th className="text-right">Total Amount</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y">
+                        <tbody>
                             {(data.topClaimants ?? []).map((emp) => (
                                 <ClickableTableRow
                                     key={emp.id}
                                     onClick={() => router.push(`/hr/employees/view/${emp.id}`)}
                                 >
-                                    <td className="px-4 py-3 text-sm font-medium">{emp.name}</td>
-                                    <td className="px-4 py-3 text-sm">{emp.dept}</td>
-                                    <td className="px-4 py-3 text-center"><Badge variant="outline">{emp.claims}</Badge></td>
-                                    <td className="px-4 py-3 text-sm text-right font-semibold text-green-600">${(emp.amount ?? 0).toLocaleString()}</td>
+                                    <td className="font-medium">{emp.name}</td>
+                                    <td>{emp.dept}</td>
+                                    <td className="text-center"><Badge variant="outline">{emp.claims}</Badge></td>
+                                    <td className="text-right font-semibold text-green-600">${(emp.amount ?? 0).toLocaleString()}</td>
                                 </ClickableTableRow>
                             ))}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </CardContent>
             </Card>
         </div>

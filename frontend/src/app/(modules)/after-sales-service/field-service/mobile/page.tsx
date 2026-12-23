@@ -4,7 +4,7 @@ import { TechnicianDay } from '@/components/after-sales-service/field/Technician
 
 export default function FieldServiceMobilePage() {
   return (
-    <div className="p-4 bg-gray-50 min-h-screen">
+    <div className="p-3">
       <TechnicianDay />
     </div>
   );

@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ModalWrapper } from '@/components/ui/ModalWrapper'
@@ -71,16 +72,16 @@ export function SpendOpportunityModal({
       size="md"
       footer={
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 border rounded-lg">Close</button>
-          <button onClick={track} disabled={busy} className="px-4 py-2 bg-green-600 text-white rounded-lg disabled:opacity-50">
+          <Button variant="outline" onClick={onClose}>Close</Button>
+          <Button onClick={track} disabled={busy}>
             {busy ? 'Creating…' : 'Track as savings initiative'}
-          </button>
+          </Button>
         </div>
       }
     >
       {error && <div className="mb-2 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
       {o && (
-        <dl className="grid grid-cols-2 gap-3 text-sm">
+        <dl className="grid grid-cols-2 gap-2 text-sm">
           <div className="col-span-2">
             <dt className="text-gray-500">Description</dt>
             <dd>{o.description || '—'}</dd>

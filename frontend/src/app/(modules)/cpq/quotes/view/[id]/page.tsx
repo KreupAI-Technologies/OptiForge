@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import {
@@ -70,15 +72,15 @@ export default function QuoteViewPage() {
   const btn = 'px-3 py-2 text-sm rounded-lg border flex items-center gap-2 disabled:opacity-50';
 
   return (
-    <div className="min-h-screen bg-gray-50 px-4 py-3">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
+    <div className="p-3">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <div className="flex items-center gap-3">
-          <button onClick={() => router.push('/cpq/quotes')} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back to quotes">
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
-          <FileText className="w-6 h-6 text-blue-600" />
+          <Button variant="ghost" size="icon" onClick={() => router.push('/cpq/quotes')} aria-label="Back to quotes">
+            <ArrowLeft />
+          </Button>
+          <FileText className="w-4 h-4 text-blue-600" />
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{quote?.quoteNumber || 'Quote'}</h1>
+            <h1 className="text-xl font-semibold text-gray-900">{quote?.quoteNumber || 'Quote'}</h1>
             <p className="text-sm text-gray-500">Quote detail{quote ? ` · version ${quote.version}` : ''}</p>
           </div>
         </div>
@@ -177,29 +179,29 @@ export default function QuoteViewPage() {
       <Notice notice={notice} onClose={() => setNotice(null)} />
 
       {loading && (
-        <div className="text-center py-16">
+        <div className="text-center py-6">
           <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
           <p className="mt-3 text-gray-500">Loading quote…</p>
         </div>
       )}
 
       {!loading && error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-6 text-center text-red-700">{error}</div>
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-3 text-center text-red-700">{error}</div>
       )}
 
       {!loading && !error && quote && (
-        <div className="space-y-4">
-          <div className="bg-white rounded-xl border border-gray-200 p-4">
-            <div className="flex items-start justify-between gap-4">
+        <div className="space-y-2">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-lg font-semibold text-gray-900">{quote.name || quote.quoteNumber}</h2>
+                <h2 className="text-base font-semibold text-gray-900">{quote.name || quote.quoteNumber}</h2>
                 {quote.notes && <p className="text-sm text-gray-500 mt-1 whitespace-pre-line">{quote.notes}</p>}
               </div>
-              <span className={`px-3 py-1 rounded-full text-xs font-medium border ${QUOTE_STATUS_STYLE[quote.status] ?? ''}`}>
+              <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${QUOTE_STATUS_STYLE[quote.status] ?? ''}`}>
                 {quote.status}
               </span>
             </div>
-            <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-2 text-sm">
               <div className="flex items-start gap-2">
                 <User className="w-4 h-4 text-gray-400 mt-0.5" />
                 <div>
@@ -225,7 +227,7 @@ export default function QuoteViewPage() {
                 </div>
               </div>
             </div>
-            <div className="mt-4 grid grid-cols-1 md:grid-cols-4 gap-3 text-xs text-gray-600">
+            <div className="mt-3 grid grid-cols-1 md:grid-cols-4 gap-2 text-xs text-gray-600">
               <p>Created by: <span className="font-medium">{quote.createdBy || '—'}</span></p>
               <p>Approved by: <span className="font-medium">{quote.approvedBy || '—'}</span>{quote.approvedAt ? ` (${day(quote.approvedAt)})` : ''}</p>
               <p>Sent: <span className="font-medium">{quote.sentAt ? `${day(quote.sentAt)} by ${quote.sentBy ?? ''}` : '—'}</span></p>
@@ -253,46 +255,46 @@ export default function QuoteViewPage() {
             )}
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div className="flex items-center gap-2 px-4 py-3 border-b border-gray-200">
+          <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <div className="flex items-center gap-2 px-3 py-2 border-b border-gray-200">
               <Package className="w-4 h-4 text-gray-500" />
               <h3 className="font-semibold text-gray-900">Line items ({items.length})</h3>
             </div>
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50">
+            <DataGrid>
+              <thead>
                 <tr>
-                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">#</th>
-                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Item</th>
-                  <th className="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">Qty</th>
-                  <th className="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">List price</th>
-                  <th className="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">Disc %</th>
-                  <th className="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">Amount</th>
-                  <th className="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">Margin %</th>
+                  <th>#</th>
+                  <th>Item</th>
+                  <th className="text-right">Qty</th>
+                  <th className="text-right">List price</th>
+                  <th className="text-right">Disc %</th>
+                  <th className="text-right">Amount</th>
+                  <th className="text-right">Margin %</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody>
                 {items.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="px-4 py-6 text-center text-gray-500">No line items yet.</td>
+                    <td colSpan={7} className="text-center text-gray-500">No line items yet.</td>
                   </tr>
                 )}
                 {items.map((it) => (
                   <tr key={it.id}>
-                    <td className="px-4 py-2 text-gray-500">{it.lineNumber}</td>
-                    <td className="px-4 py-2">
+                    <td className="text-gray-500">{it.lineNumber}</td>
+                    <td>
                       <p className="font-medium text-gray-900">{it.name}</p>
                       <p className="text-xs text-gray-500">{it.sku}{it.description ? ` · ${it.description}` : ''}</p>
                     </td>
-                    <td className="px-4 py-2 text-right">{Number(it.quantity)} {it.unit ?? ''}</td>
-                    <td className="px-4 py-2 text-right">{money(it.listPrice, quote.currency)}</td>
-                    <td className="px-4 py-2 text-right">{Number(it.discountPercentage).toFixed(2)}</td>
-                    <td className="px-4 py-2 text-right font-medium">{money(it.extendedPrice, quote.currency)}</td>
-                    <td className="px-4 py-2 text-right">{it.marginPercentage != null ? Number(it.marginPercentage).toFixed(1) : '—'}</td>
+                    <td className="text-right">{Number(it.quantity)} {it.unit ?? ''}</td>
+                    <td className="text-right">{money(it.listPrice, quote.currency)}</td>
+                    <td className="text-right">{Number(it.discountPercentage).toFixed(2)}</td>
+                    <td className="text-right font-medium">{money(it.extendedPrice, quote.currency)}</td>
+                    <td className="text-right">{it.marginPercentage != null ? Number(it.marginPercentage).toFixed(1) : '—'}</td>
                   </tr>
                 ))}
               </tbody>
-            </table>
-            <div className="border-t border-gray-200 px-4 py-3 flex justify-end">
+            </DataGrid>
+            <div className="border-t border-gray-200 px-3 py-2 flex justify-end">
               <dl className="w-72 space-y-1 text-sm">
                 <Row k="Subtotal" v={money(quote.subtotal, quote.currency)} />
                 <Row k={`Discount (${Number(quote.discountPercentage).toFixed(2)}%)`} v={`- ${money(quote.totalDiscount, quote.currency)}`} />
@@ -307,7 +309,7 @@ export default function QuoteViewPage() {
           </div>
 
           {quote.termsAndConditions && (
-            <div className="bg-white rounded-xl border border-gray-200 p-4">
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
               <h3 className="font-semibold text-gray-900 mb-2">Terms and conditions</h3>
               <p className="text-sm text-gray-700 whitespace-pre-line">{quote.termsAndConditions}</p>
             </div>

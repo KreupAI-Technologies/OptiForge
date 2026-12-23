@@ -1,12 +1,31 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  ArrowLeft, Save, Plus, Trash2, Calendar, FileText, Search,
-  AlertCircle, CheckCircle, DollarSign, BookOpen, Copy, Loader,
-  TrendingUp, Edit2, File, List, Info, ArrowUpCircle, ArrowDownCircle,
-  Zap, Clock, FileCheck
+  ArrowLeft,
+  Save,
+  Plus,
+  Trash2,
+  Calendar,
+  FileText,
+  Search,
+  AlertCircle,
+  CheckCircle,
+  DollarSign,
+  Copy,
+  Loader,
+  TrendingUp,
+  Edit2,
+  File,
+  List,
+  Info,
+  ArrowUpCircle,
+  ArrowDownCircle,
+  Zap,
+  Clock,
+  FileCheck,
 } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
 
@@ -326,40 +345,40 @@ export default function AddJournalEntryPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 bg-blue-50 border border-blue-200 rounded-lg p-2 text-sm text-blue-700">
+        <div className="mb-2 bg-blue-50 border border-blue-200 rounded-lg p-2 text-sm text-blue-700">
           Loading…
         </div>
       )}
       {formError && (
-        <div className="mb-3 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center">
+        <div className="mb-2 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center">
           <AlertCircle className="h-4 w-4 mr-1" />
           {formError}
         </div>
       )}
       {notice && !formError && (
-        <div className="mb-3 bg-green-50 border border-green-200 rounded-lg p-2 text-sm text-green-700">{notice}</div>
+        <div className="mb-2 bg-green-50 border border-green-200 rounded-lg p-2 text-sm text-green-700">{notice}</div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center">
+        <div className="mb-2 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center">
           <AlertCircle className="h-4 w-4 mr-1" />
           {loadError}
         </div>
       )}
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="flex items-start justify-between mb-2">
-          <div className="flex items-start space-x-4">
-            <button
+          <div className="flex items-start space-x-3">
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => router.back()}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
             >
-              <ArrowLeft className="h-5 w-5 text-gray-600" />
-            </button>
+              <ArrowLeft />
+            </Button>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 flex items-center space-x-3">
-                <Plus className="h-8 w-8 text-blue-600" />
+              <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-3">
                 <span>Create Journal Entry</span>
               </h1>
               <p className="text-gray-600 mt-1">Add a new journal entry with double-entry bookkeeping</p>
@@ -367,24 +386,24 @@ export default function AddJournalEntryPage() {
           </div>
 
           <div className="flex items-center space-x-2">
-            <button
+            <Button
+              variant="outline"
               onClick={() => setShowTemplates(!showTemplates)}
-              className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <List className="h-4 w-4" />
+              <List />
               <span>Templates</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleCancel}
-              className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft />
               <span>Cancel</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={() => handleSave(true)}
               disabled={savingAsDraft || !isBalanced}
-              className="flex items-center space-x-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {savingAsDraft ? (
                 <Loader className="h-4 w-4 animate-spin" />
@@ -392,11 +411,10 @@ export default function AddJournalEntryPage() {
                 <Clock className="h-4 w-4" />
               )}
               <span>{savingAsDraft ? 'Saving...' : 'Save as Draft'}</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => handleSave(false)}
               disabled={!isBalanced || saving}
-              className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {saving ? (
                 <Loader className="h-4 w-4 animate-spin" />
@@ -404,14 +422,14 @@ export default function AddJournalEntryPage() {
                 <CheckCircle className="h-4 w-4" />
               )}
               <span>{saving ? 'Submitting...' : 'Submit for Approval'}</span>
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Balance Status */}
         {isBalanced ? (
           <div className="bg-green-50 border border-green-200 rounded-lg p-3 flex items-start space-x-3">
-            <CheckCircle className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
+            <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
               <h3 className="text-sm font-semibold text-green-900">Entry Balanced</h3>
               <p className="text-sm text-green-700 mt-1">
@@ -421,7 +439,7 @@ export default function AddJournalEntryPage() {
           </div>
         ) : (
           <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start space-x-3">
-            <AlertCircle className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="h-4 w-4 text-red-600 flex-shrink-0 mt-0.5" />
             <div className="flex-1 flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-semibold text-red-900">Entry Not Balanced</h3>
@@ -429,13 +447,13 @@ export default function AddJournalEntryPage() {
                   Difference: ₹{Math.abs(difference).toLocaleString()} ({difference > 0 ? 'Debit' : 'Credit'} excess)
                 </p>
               </div>
-              <button
+              <Button
+                variant="destructive"
                 onClick={handleAutoBalance}
-                className="flex items-center space-x-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
               >
-                <Zap className="h-4 w-4" />
+                <Zap />
                 <span>Auto Balance</span>
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -443,24 +461,24 @@ export default function AddJournalEntryPage() {
 
       {/* Templates Modal */}
       {showTemplates && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl  w-full mx-4 max-h-[90vh] overflow-hidden">
-            <div className="p-6 border-b border-gray-200">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg w-full mx-3 max-h-[90vh] overflow-hidden">
+            <div className="p-3 border-b border-gray-200">
               <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-bold text-gray-900 flex items-center">
-                  <List className="h-6 w-6 mr-2 text-blue-600" />
+                <h2 className="text-base font-semibold text-gray-900 flex items-center">
                   Journal Entry Templates
                 </h2>
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => setShowTemplates(false)}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
                 >
-                  <ArrowLeft className="h-5 w-5 text-gray-600" />
-                </button>
+                  <ArrowLeft />
+                </Button>
               </div>
             </div>
 
-            <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
+            <div className="p-3 overflow-y-auto max-h-[calc(90vh-120px)]">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {templates.length === 0 && (
                   <p className="text-sm text-gray-500">No saved templates. Journals saved as templates appear here.</p>
@@ -470,16 +488,16 @@ export default function AddJournalEntryPage() {
                   return (
                     <div
                       key={template.id}
-                      className="border border-gray-200 rounded-lg p-3 hover:border-blue-500 hover:shadow-lg transition-all cursor-pointer"
+                      className="border border-gray-200 rounded-lg p-3 hover:border-blue-500 cursor-pointer"
                       onClick={() => handleLoadTemplate(template)}
                     >
-                      <div className="flex items-start space-x-4">
+                      <div className="flex items-start space-x-3">
                         <div className="h-12 w-12 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
                           <IconComponent className="h-6 w-6 text-blue-600" />
                         </div>
                         <div className="flex-1">
                           <h3 className="font-semibold text-gray-900 mb-1">{template.name}</h3>
-                          <p className="text-sm text-gray-600 mb-3">{template.description}</p>
+                          <p className="text-sm text-gray-600 mb-2">{template.description}</p>
                           <div className="space-y-1">
                             {(template.lines ?? []).map((line, index) => (
                               <div key={index} className="text-xs text-gray-500 flex items-center space-x-2">
@@ -506,8 +524,7 @@ export default function AddJournalEntryPage() {
 
       {/* Entry Details Form */}
       <div className="bg-white border border-gray-200 rounded-lg p-3 mb-3">
-        <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-          <FileText className="h-5 w-5 mr-2 text-blue-600" />
+        <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
           Entry Details
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -516,12 +533,12 @@ export default function AddJournalEntryPage() {
               Entry Date *
             </label>
             <div className="relative">
-              <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="date"
                 value={entryDate}
                 onChange={(e) => setEntryDate(e.target.value)}
-                className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -533,7 +550,7 @@ export default function AddJournalEntryPage() {
             <select
               value={entryType}
               onChange={(e) => setEntryType(e.target.value as any)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               {JOURNAL_TYPES.map((t) => (
                 <option key={t} value={t}>{t}</option>
@@ -549,7 +566,7 @@ export default function AddJournalEntryPage() {
               type="text"
               value={referenceNumber}
               onChange={(e) => setReferenceNumber(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="INV-2025-001"
             />
           </div>
@@ -562,7 +579,7 @@ export default function AddJournalEntryPage() {
               type="text"
               value={sourceDocument}
               onChange={(e) => setSourceDocument(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Sales Invoice"
             />
           </div>
@@ -575,13 +592,13 @@ export default function AddJournalEntryPage() {
               type="text"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Enter description"
             />
           </div>
         </div>
 
-        <div className="mt-4">
+        <div className="mt-3">
           <label className="block text-sm font-medium text-gray-700 mb-1">
             Notes
           </label>
@@ -589,59 +606,57 @@ export default function AddJournalEntryPage() {
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={2}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             placeholder="Additional notes..."
           />
         </div>
       </div>
 
       {/* Journal Lines */}
-      <div className="bg-white border border-gray-200 rounded-lg overflow-hidden mb-3">
-        <div className="p-4 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-900 flex items-center">
-            <BookOpen className="h-5 w-5 mr-2 text-blue-600" />
+      <div className="bg-white border border-gray-200 rounded-lg overflow-hidden mb-2">
+        <div className="p-3 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
+          <h2 className="text-base font-semibold text-gray-900 flex items-center">
             Journal Lines ({journalLines.length})
           </h2>
-          <button
+          <Button
             onClick={handleAddLine}
-            className="flex items-center space-x-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             <span>Add Line</span>
-          </button>
+          </Button>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <table className="of-table">
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase w-16">#</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase" style={{ minWidth: '250px' }}>Account *</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase" style={{ minWidth: '200px' }}>Description</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase" style={{ minWidth: '150px' }}>Debit (₹)</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase" style={{ minWidth: '150px' }}>Credit (₹)</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase" style={{ minWidth: '120px' }}>Cost Center</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase w-24">Actions</th>
+                <th className="w-16">#</th>
+                <th style={{ minWidth: '250px' }}>Account *</th>
+                <th style={{ minWidth: '200px' }}>Description</th>
+                <th className="text-right" style={{ minWidth: '150px' }}>Debit (₹)</th>
+                <th className="text-right" style={{ minWidth: '150px' }}>Credit (₹)</th>
+                <th style={{ minWidth: '120px' }}>Cost Center</th>
+                <th className="text-center w-24">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {journalLines.map((line, index) => (
-                <tr key={line.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3">
-                    <span className="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-100 text-blue-700 font-semibold text-sm">
+                <tr key={line.id}>
+                  <td>
+                    <span className="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-100 text-blue-700 font-semibold">
                       {line.lineNumber}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="relative">
                       <button
                         onClick={() => setShowAccountSearch(showAccountSearch === index ? null : index)}
-                        className="w-full text-left px-3 py-2 border border-gray-300 rounded-lg hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full text-left px-3 py-2 border border-gray-300 rounded-lg hover:border-blue-500"
                       >
                         {line.accountCode ? (
                           <div>
                             <div className="font-mono font-semibold text-blue-600">{line.accountCode}</div>
-                            <div className="text-sm text-gray-600">{line.accountName}</div>
+                            <div className="text-gray-600">{line.accountName}</div>
                           </div>
                         ) : (
                           <div className="text-gray-400">Select account...</div>
@@ -649,16 +664,16 @@ export default function AddJournalEntryPage() {
                       </button>
 
                       {showAccountSearch === index && (
-                        <div className="absolute z-10 mt-1 w-full bg-white border border-gray-300 rounded-lg shadow-lg">
+                        <div className="absolute z-10 mt-1 w-full bg-white border border-gray-300 rounded-lg shadow-xl">
                           <div className="p-2">
                             <div className="relative">
-                              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                               <input
                                 type="text"
                                 value={accountSearchQuery}
                                 onChange={(e) => setAccountSearchQuery(e.target.value)}
                                 placeholder="Search accounts..."
-                                className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm"
                                 autoFocus
                               />
                             </div>
@@ -671,7 +686,7 @@ export default function AddJournalEntryPage() {
                                 className="w-full text-left px-4 py-2 hover:bg-blue-50 transition-colors"
                               >
                                 <div className="font-mono font-semibold text-blue-600">{account.code}</div>
-                                <div className="text-sm text-gray-700">{account.name}</div>
+                                <div className="text-gray-700">{account.name}</div>
                                 <div className="text-xs text-gray-500">{account.type} • Balance: ₹{(account.balance ?? 0).toLocaleString()}</div>
                               </button>
                             ))}
@@ -680,65 +695,67 @@ export default function AddJournalEntryPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <input
                       type="text"
                       value={line.description}
                       onChange={(e) => handleLineChange(line.id, 'description', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Line description"
                     />
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <input
                       type="number"
                       value={line.debitAmount || ''}
                       onChange={(e) => handleDebitChange(line.id, e.target.value)}
                       disabled={line.creditAmount > 0}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-right focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:bg-gray-50 disabled:text-gray-400"
+                      className="h-8 w-full text-right disabled:bg-gray-50 disabled:text-gray-400 rounded border border-gray-300 px-2 text-sm"
                       placeholder="0.00"
                       step="0.01"
                       min="0"
                     />
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <input
                       type="number"
                       value={line.creditAmount || ''}
                       onChange={(e) => handleCreditChange(line.id, e.target.value)}
                       disabled={line.debitAmount > 0}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-right focus:outline-none focus:ring-2 focus:ring-green-500 disabled:bg-gray-50 disabled:text-gray-400"
+                      className="h-8 w-full text-right disabled:bg-gray-50 disabled:text-gray-400 rounded border border-gray-300 px-2 text-sm"
                       placeholder="0.00"
                       step="0.01"
                       min="0"
                     />
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <input
                       type="text"
                       value={line.costCenter || ''}
                       onChange={(e) => handleLineChange(line.id, 'costCenter', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="CC-001"
                     />
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="flex items-center justify-center space-x-1">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleDuplicateLine(line.id)}
-                        className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors"
-
+                        className="h-7 w-7"
                       >
-                        <Copy className="h-4 w-4" />
-                      </button>
-                      <button
+                        <Copy />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleRemoveLine(line.id)}
                         disabled={journalLines.length <= 2}
-                        className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-
+                        className="text-red-700 h-7 w-7"
                       >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                        <Trash2 />
+                      </Button>
                     </div>
                   </td>
                 </tr>
@@ -746,35 +763,35 @@ export default function AddJournalEntryPage() {
             </tbody>
             <tfoot className="bg-gray-50 border-t-2 border-gray-300">
               <tr>
-                <td colSpan={3} className="px-4 py-4 text-right font-bold text-gray-900">
+                <td colSpan={3} className="text-right font-semibold text-gray-900">
                   Totals:
                 </td>
-                <td className="px-4 py-4 text-right">
+                <td className="text-right">
                   <div className="flex items-center justify-end space-x-2">
-                    <ArrowUpCircle className="h-5 w-5 text-orange-600" />
-                    <span className="font-bold text-orange-700 text-lg">
+                    <ArrowUpCircle className="h-4 w-4 text-orange-600" />
+                    <span className="font-semibold text-orange-700 text-base">
                       ₹{totalDebit.toLocaleString()}
                     </span>
                   </div>
                 </td>
-                <td className="px-4 py-4 text-right">
+                <td className="text-right">
                   <div className="flex items-center justify-end space-x-2">
-                    <ArrowDownCircle className="h-5 w-5 text-green-600" />
-                    <span className="font-bold text-green-700 text-lg">
+                    <ArrowDownCircle className="h-4 w-4 text-green-600" />
+                    <span className="font-semibold text-green-700 text-base">
                       ₹{totalCredit.toLocaleString()}
                     </span>
                   </div>
                 </td>
-                <td colSpan={2} className="px-4 py-4">
+                <td colSpan={2}>
                   {isBalanced ? (
                     <div className="flex items-center justify-center">
-                      <CheckCircle className="h-5 w-5 text-green-600 mr-2" />
-                      <span className="text-sm text-green-700 font-semibold">Balanced</span>
+                      <CheckCircle className="h-4 w-4 text-green-600 mr-2" />
+                      <span className="text-green-700 font-semibold">Balanced</span>
                     </div>
                   ) : (
                     <div className="flex items-center justify-center">
-                      <AlertCircle className="h-5 w-5 text-red-600 mr-2" />
-                      <span className="text-sm text-red-700 font-semibold">
+                      <AlertCircle className="h-4 w-4 text-red-600 mr-2" />
+                      <span className="text-red-700 font-semibold">
                         Diff: ₹{Math.abs(difference).toLocaleString()}
                       </span>
                     </div>
@@ -788,7 +805,7 @@ export default function AddJournalEntryPage() {
 
       {/* Info Box */}
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-start space-x-3">
-        <Info className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+        <Info className="h-4 w-4 text-blue-600 flex-shrink-0 mt-0.5" />
         <div className="text-sm text-blue-800">
           <p className="font-semibold mb-1">Important Notes:</p>
           <ul className="list-disc list-inside space-y-1">

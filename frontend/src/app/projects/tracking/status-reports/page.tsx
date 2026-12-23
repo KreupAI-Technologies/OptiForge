@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useEffect, useMemo, useState } from 'react';
 import { FileText, Search, Filter, PlusCircle, Download, Calendar, User, CheckCircle2, Clock, AlertTriangle, TrendingUp, Eye } from 'lucide-react';
@@ -81,8 +83,6 @@ export default function StatusReportsPage() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [reportTypeFilter, setReportTypeFilter] = useState<string>('all');
   const [projectFilter, setProjectFilter] = useState<string>('all');
-  const [page, setPage] = useState(1);
-  const pageSize = 10;
 
   const [reports, setReports] = useState<StatusReport[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -150,8 +150,6 @@ export default function StatusReportsPage() {
     });
   }, [reports, searchTerm, statusFilter, reportTypeFilter, projectFilter]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const pageData = filtered.slice((page - 1) * pageSize, page * pageSize);
 
   // Calculate stats (derived from fetched reports)
   const monthPrefix = new Date().toISOString().slice(0, 7); // YYYY-MM
@@ -192,106 +190,105 @@ export default function StatusReportsPage() {
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <FileText className="h-8 w-8 text-teal-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Status Reports
         </h1>
         <p className="text-gray-600 mt-2">Project status reports, milestones, and executive summaries</p>
       </div>
 
       {/* Action Bar */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2 justify-between">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder="Search reports by number, title, project..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div className="flex gap-2">
-            <button onClick={() => setShowFilters((v) => !v)} aria-pressed={showFilters} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Filter className="h-4 w-4" />
+            <Button variant="outline" onClick={() => setShowFilters((v) => !v)} aria-pressed={showFilters}>
+              <Filter />
               Filter
-            </button>
-            <button onClick={() => exportToCsv('status-reports', filtered)} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Download className="h-4 w-4" />
+            </Button>
+            <Button variant="outline" onClick={() => exportToCsv('status-reports', filtered)}>
+              <Download />
               Export
-            </button>
-            <button onClick={() => { setCreateError(null); setShowCreate(true); }} className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">
-              <PlusCircle className="h-4 w-4" />
+            </Button>
+            <Button onClick={() => { setCreateError(null); setShowCreate(true); }}>
+              <PlusCircle />
               Create Report
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3 border border-teal-200">
+      <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-teal-600 text-sm font-medium">Total Reports</p>
-              <p className="text-3xl font-bold text-teal-900 mt-1">{totalReports}</p>
+              <p className="text-gray-600 text-sm font-medium">Total Reports</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalReports}</p>
             </div>
-            <FileText className="h-12 w-12 text-teal-600 opacity-50" />
+            <FileText className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-blue-600 text-sm font-medium">This Month</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">{thisMonthReports}</p>
+              <p className="text-gray-600 text-sm font-medium">This Month</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{thisMonthReports}</p>
             </div>
-            <Calendar className="h-12 w-12 text-blue-600 opacity-50" />
+            <Calendar className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-green-600 text-sm font-medium">Published</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">{publishedReports}</p>
+              <p className="text-gray-600 text-sm font-medium">Published</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{publishedReports}</p>
             </div>
-            <CheckCircle2 className="h-12 w-12 text-green-600 opacity-50" />
+            <CheckCircle2 className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-yellow-600 text-sm font-medium">Draft</p>
-              <p className="text-3xl font-bold text-yellow-900 mt-1">{draftReports}</p>
+              <p className="text-gray-600 text-sm font-medium">Draft</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{draftReports}</p>
             </div>
-            <FileText className="h-12 w-12 text-yellow-600 opacity-50" />
+            <FileText className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-purple-600 text-sm font-medium">Pending Review</p>
-              <p className="text-3xl font-bold text-purple-900 mt-1">{pendingReview}</p>
+              <p className="text-gray-600 text-sm font-medium">Pending Review</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{pendingReview}</p>
             </div>
-            <Clock className="h-12 w-12 text-purple-600 opacity-50" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg p-3 border border-indigo-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-indigo-600 text-sm font-medium">Avg Turnaround</p>
-              <p className="text-3xl font-bold text-indigo-900 mt-1">{avgTurnaround}</p>
-              <p className="text-xs text-indigo-600 mt-1">days</p>
+              <p className="text-gray-600 text-sm font-medium">Avg Turnaround</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{avgTurnaround}</p>
+              <p className="text-xs text-gray-600 mt-1">days</p>
             </div>
-            <TrendingUp className="h-12 w-12 text-indigo-600 opacity-50" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className={`bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-2 ${showFilters ? '' : 'hidden'}`}>
+      <div className={`bg-white rounded-lg border border-gray-200 p-3 mb-2 ${showFilters ? '' : 'hidden'}`}>
         <div className="flex flex-col md:flex-row gap-3 items-center">
           <div className="flex items-center gap-2 mr-auto">
             <Filter className="h-4 w-4 text-gray-500" />
@@ -299,22 +296,22 @@ export default function StatusReportsPage() {
           </div>
           <select
             value={projectFilter}
-            onChange={(e) => { setProjectFilter(e.target.value); setPage(1); }}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+            onChange={(e) => { setProjectFilter(e.target.value);  }}
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {projects.map(p => <option key={p} value={p}>{p === 'all' ? 'All Projects' : p}</option>)}
           </select>
           <select
             value={reportTypeFilter}
-            onChange={(e) => { setReportTypeFilter(e.target.value); setPage(1); }}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+            onChange={(e) => { setReportTypeFilter(e.target.value);  }}
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {reportTypes.map(t => <option key={t} value={t}>{t === 'all' ? 'All Types' : t.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())}</option>)}
           </select>
           <select
             value={statusFilter}
-            onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+            onChange={(e) => { setStatusFilter(e.target.value);  }}
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="draft">Draft</option>
@@ -323,35 +320,35 @@ export default function StatusReportsPage() {
             <option value="approved">Approved</option>
             <option value="published">Published</option>
           </select>
-          <button
-            className="px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50"
-            onClick={() => { setStatusFilter('all'); setReportTypeFilter('all'); setProjectFilter('all'); setSearchTerm(''); setPage(1); }}
+          <Button
+            variant="outline"
+            onClick={() => { setStatusFilter('all'); setReportTypeFilter('all'); setProjectFilter('all'); setSearchTerm('');  }}
           >
             Reset
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Reports table */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Report</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Project</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Period</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Author</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Health</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Items</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Status</th>
-                <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600">Actions</th>
+                <th>Report</th>
+                <th>Project</th>
+                <th>Period</th>
+                <th>Author</th>
+                <th>Health</th>
+                <th>Items</th>
+                <th>Status</th>
+                <th className="text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200 bg-white">
-              {pageData.map(r => (
-                <tr key={r.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3">
+            <tbody>
+              {filtered.map(r => (
+                <tr key={r.id}>
+                  <td>
                     <div className="flex flex-col">
                       <span className="font-medium text-gray-900">{r.title}</span>
                       <div className="flex items-center gap-2 mt-1">
@@ -362,20 +359,20 @@ export default function StatusReportsPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="flex flex-col">
-                      <span className="text-sm text-gray-800">{r.project}</span>
+                      <span className="text-gray-800">{r.project}</span>
                       <span className="text-xs text-gray-500">{r.projectCode}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-2 text-sm text-gray-700">
+                  <td>
+                    <div className="flex items-center gap-2 text-gray-700">
                       <Calendar className="h-4 w-4 text-gray-500" />
                       {r.period}
                     </div>
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-2 text-sm text-gray-700">
+                  <td>
+                    <div className="flex items-center gap-2 text-gray-700">
                       <User className="h-4 w-4 text-gray-500" />
                       <div className="flex flex-col">
                         <span>{r.author}</span>
@@ -383,7 +380,7 @@ export default function StatusReportsPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="flex items-center gap-1">
                       <div className={`w-3 h-3 rounded-full ${getHealthColor(r.scheduleHealth)}`} />
                       <div className={`w-3 h-3 rounded-full ${getHealthColor(r.budgetHealth)}`} />
@@ -393,18 +390,18 @@ export default function StatusReportsPage() {
                       {r.overallStatus}
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="flex flex-col text-xs text-gray-600">
                       <span>R: {r.risks} | I: {r.issues}</span>
                       <span>CR: {r.changeRequests}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-sm">
-                    <span className={`px-2 py-1 text-xs rounded-full ${getStatusColor(r.status)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs rounded ${getStatusColor(r.status)}`}>
                       {(r.status ?? '').replace('-', ' ')}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="text-right">
                     <div className="flex justify-end gap-2">
                       <button onClick={() => setViewing(r)} aria-label="View report" className="text-gray-700 hover:text-gray-900 p-1">
                         <Eye className="h-4 w-4" />
@@ -418,50 +415,28 @@ export default function StatusReportsPage() {
               ))}
               {isLoading && (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-gray-500">Loading reports…</td>
+                  <td colSpan={8} className="text-center text-gray-500">Loading reports…</td>
                 </tr>
               )}
               {!isLoading && loadError && (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-red-600">{loadError}</td>
+                  <td colSpan={8} className="text-center text-red-600">{loadError}</td>
                 </tr>
               )}
-              {!isLoading && !loadError && pageData.length === 0 && (
+              {!isLoading && !loadError && filtered.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-gray-500">No reports found</td>
+                  <td colSpan={8} className="text-center text-gray-500">No reports found</td>
                 </tr>
               )}
             </tbody>
-          </table>
-        </div>
-        <div className="flex items-center justify-between p-3 border-t border-gray-200">
-          <div className="text-sm text-gray-600">
-            Showing {(page - 1) * pageSize + 1}-{Math.min(page * pageSize, filtered.length)} of {filtered.length}
-          </div>
-          <div className="flex gap-2">
-            <button
-              className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50"
-              onClick={() => setPage(Math.max(1, page - 1))}
-              disabled={page === 1}
-            >
-              Prev
-            </button>
-            <div className="px-2 text-sm flex items-center">{page} / {totalPages}</div>
-            <button
-              className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50"
-              onClick={() => setPage(Math.min(totalPages, page + 1))}
-              disabled={page === totalPages}
-            >
-              Next
-            </button>
-          </div>
+          </DataGrid>
         </div>
       </div>
 
       {/* Guidelines */}
-      <div className="mt-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-3 border border-blue-200">
-        <h3 className="text-lg font-semibold text-gray-800 mb-2 flex items-center gap-2">
-          <AlertTriangle className="h-5 w-5 text-blue-600" />
+      <div className="mt-3 bg-white rounded-lg p-3 border border-blue-200">
+        <h3 className="text-sm font-semibold text-gray-800 mb-2 flex items-center gap-2">
+          <AlertTriangle className="h-4 w-4 text-blue-600" />
           Status Reporting Guidelines
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-700">
@@ -490,23 +465,23 @@ export default function StatusReportsPage() {
       {showCreate && (
         <Shell title="Create Status Report" onClose={() => setShowCreate(false)} onSubmit={createReport} submitLabel="Create" busy={saving} error={createError}>
           <div className="grid grid-cols-2 gap-3 text-sm">
-            <label className="col-span-2">Title<input value={form.reportName} onChange={(e) => setForm({ ...form, reportName: e.target.value })} className="mt-1 w-full border rounded px-2 py-1" /></label>
-            <label>Type<select value={form.reportType} onChange={(e) => setForm({ ...form, reportType: e.target.value })} className="mt-1 w-full border rounded px-2 py-1">
+            <label className="col-span-2">Title<input value={form.reportName} onChange={(e) => setForm({ ...form, reportName: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" /></label>
+            <label>Type<select value={form.reportType} onChange={(e) => setForm({ ...form, reportType: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
               {reportTypes.filter((t) => t !== 'all').map((t) => <option key={t} value={t}>{t}</option>)}
             </select></label>
-            <label>Period<input value={form.frequency} placeholder="e.g. Week 50" onChange={(e) => setForm({ ...form, frequency: e.target.value })} className="mt-1 w-full border rounded px-2 py-1" /></label>
-            <label className="col-span-2">Project<input value={form.projectScope} onChange={(e) => setForm({ ...form, projectScope: e.target.value })} className="mt-1 w-full border rounded px-2 py-1" /></label>
-            <label className="col-span-2">Summary<textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} className="mt-1 w-full border rounded px-2 py-1" /></label>
+            <label>Period<input value={form.frequency} placeholder="e.g. Week 50" onChange={(e) => setForm({ ...form, frequency: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" /></label>
+            <label className="col-span-2">Project<input value={form.projectScope} onChange={(e) => setForm({ ...form, projectScope: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" /></label>
+            <label className="col-span-2">Summary<textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm" /></label>
           </div>
         </Shell>
       )}
       {viewing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={() => setViewing(null)}>
-          <div className="bg-white rounded-lg shadow-xl max-w-lg w-full p-5 text-sm" onClick={(e) => e.stopPropagation()}>
-            <div className="flex justify-between items-start mb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40" onClick={() => setViewing(null)}>
+          <div className="bg-white rounded-lg max-w-lg w-full p-3 text-sm" onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-between items-start mb-2">
               <div>
                 <p className="text-xs text-gray-500">{viewing.reportNumber}</p>
-                <h3 className="text-lg font-semibold text-gray-900">{viewing.title}</h3>
+                <h3 className="text-sm font-semibold text-gray-900">{viewing.title}</h3>
               </div>
               <button onClick={() => setViewing(null)} className="text-gray-500 hover:text-gray-800">Close</button>
             </div>
@@ -519,8 +494,8 @@ export default function StatusReportsPage() {
               <dt className="text-gray-500">Created</dt><dd>{viewing.createdDate ? dateText(viewing.createdDate, 'en-IN') : '-'}</dd>
             </dl>
             {viewing.summary && <p className="mt-3 text-gray-700 whitespace-pre-wrap">{viewing.summary}</p>}
-            <div className="mt-4 flex justify-end">
-              <button onClick={() => downloadReport(viewing)} className="flex items-center gap-2 px-3 py-1.5 bg-teal-600 text-white rounded hover:bg-teal-700"><Download className="h-4 w-4" /> Download</button>
+            <div className="mt-3 flex justify-end">
+              <Button size="sm" onClick={() => downloadReport(viewing)}><Download /> Download</Button>
             </div>
           </div>
         </div>

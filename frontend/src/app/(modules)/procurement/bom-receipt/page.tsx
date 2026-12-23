@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonVariants } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
@@ -120,20 +121,20 @@ export default function BOMReceiptPage() {
     };
 
     return (
-        <div className="w-full h-screen overflow-y-auto overflow-x-hidden bg-gray-50">
-            <div className="px-3 py-2 space-y-3">
+        <div className="w-full h-screen overflow-y-auto overflow-x-hidden">
+            <div className="px-3 py-2 space-y-2">
                 {/* Header */}
                 <div className="bg-white rounded-lg border border-gray-200 p-3">
                     <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
                             <Link
                                 href="/production/bom"
-                                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                                className={buttonVariants({ variant: 'ghost', size: 'icon' })}
                             >
-                                <ArrowLeft className="w-5 h-5" />
+                                <ArrowLeft />
                             </Link>
                             <div>
-                                <h1 className="text-3xl font-bold text-gray-900">
+                                <h1 className="text-xl font-semibold text-gray-900">
                                     BOM Receipt & Procurement Workflow
                                 </h1>
                                 <p className="text-sm text-gray-600 mt-1">
@@ -150,54 +151,54 @@ export default function BOMReceiptPage() {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-600">Total BOMs</p>
-                                <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+                                <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
                             </div>
-                            <Package className="w-8 h-8 text-gray-600" />
+                            <Package className="w-5 h-5 text-gray-600" />
                         </div>
                     </div>
                     <div className="bg-white p-3 rounded-lg border border-gray-200">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-600">Received</p>
-                                <p className="text-2xl font-bold text-gray-600">{stats.received}</p>
+                                <p className="text-xl font-semibold text-gray-600">{stats.received}</p>
                             </div>
-                            <AlertCircle className="w-8 h-8 text-gray-600" />
+                            <AlertCircle className="w-5 h-5 text-gray-600" />
                         </div>
                     </div>
                     <div className="bg-white p-3 rounded-lg border border-gray-200">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-600">In Progress</p>
-                                <p className="text-2xl font-bold text-yellow-600">{stats.inProgress}</p>
+                                <p className="text-xl font-semibold text-yellow-600">{stats.inProgress}</p>
                             </div>
-                            <Clock className="w-8 h-8 text-yellow-600" />
+                            <Clock className="w-5 h-5 text-yellow-600" />
                         </div>
                     </div>
                     <div className="bg-white p-3 rounded-lg border border-gray-200">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-600">PO Created</p>
-                                <p className="text-2xl font-bold text-green-600">{stats.completed}</p>
+                                <p className="text-xl font-semibold text-green-600">{stats.completed}</p>
                             </div>
-                            <CheckCircle className="w-8 w-8 text-green-600" />
+                            <CheckCircle className="w-5 text-green-600" />
                         </div>
                     </div>
                 </div>
 
                 {isLoading && (
-                    <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+                    <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
                         <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
                         Loading BOM receipts…
                     </div>
                 )}
                 {loadError && !isLoading && (
-                    <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                         <AlertCircle className="h-4 w-4" />
                         {loadError}
                     </div>
                 )}
                 {!isLoading && !loadError && receipts.length === 0 && (
-                    <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+                    <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
                         No BOM receipts found.
                     </div>
                 )}
@@ -205,15 +206,15 @@ export default function BOMReceiptPage() {
                 {/* BOMs List */}
                 <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
                     <div className="px-3 py-2 border-b border-gray-200 bg-gray-50">
-                        <h2 className="text-lg font-semibold text-gray-900">Received BOMs</h2>
+                        <h2 className="text-base font-semibold text-gray-900">Received BOMs</h2>
                     </div>
                     <div className="divide-y divide-gray-200">
                         {receipts.map((receipt) => (
-                            <div key={receipt.id} className="p-6 hover:bg-gray-50">
+                            <div key={receipt.id} className="p-3 hover:bg-gray-50">
                                 <div className="flex items-start justify-between">
                                     <div className="flex-1">
-                                        <div className="mb-3">
-                                            <h3 className="text-lg font-semibold text-gray-900">
+                                        <div className="mb-2">
+                                            <h3 className="text-sm font-semibold text-gray-900">
                                                 {receipt.bomCode} - {receipt.productName}
                                             </h3>
                                             <div className="flex items-center gap-2 text-sm text-gray-600 mt-1">
@@ -224,7 +225,7 @@ export default function BOMReceiptPage() {
                                             </div>
                                         </div>
 
-                                        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3 text-sm">
+                                        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 text-sm">
                                             <div>
                                                 <p className="text-xs text-gray-500">Total Items</p>
                                                 <p className="font-medium text-gray-900">{receipt.itemsCount} items</p>
@@ -251,19 +252,19 @@ export default function BOMReceiptPage() {
 
                                         <div className="flex items-center gap-2">
                                             <div className="bg-purple-50 border border-purple-200 rounded px-2 py-1 text-xs text-purple-800">
-                                                🔧 {receipt.category.accessories} Accessories
+                                                {receipt.category.accessories} Accessories
                                             </div>
                                             <div className="bg-pink-50 border border-pink-200 rounded px-2 py-1 text-xs text-pink-800">
-                                                🔩 {receipt.category.fittings} Fittings
+                                                {receipt.category.fittings} Fittings
                                             </div>
                                             <div className="bg-blue-50 border border-blue-200 rounded px-2 py-1 text-xs text-blue-800">
-                                                📦 {receipt.category.materials} Materials
+                                                {receipt.category.materials} Materials
                                             </div>
                                         </div>
                                     </div>
 
                                     <div className="ml-6 flex flex-col items-end gap-3">
-                                        <span className={`px-3 py-1 text-xs font-medium rounded-full flex items-center gap-1 border ${getStatusColor(receipt.status)}`}>
+                                        <span className={`px-1.5 py-0.5 text-xs font-medium rounded flex items-center gap-1 border ${getStatusColor(receipt.status)}`}>
                                             {getStatusIcon(receipt.status)}
                                             {receipt.status}
                                         </span>
@@ -271,16 +272,16 @@ export default function BOMReceiptPage() {
                                             {receipt.status === 'Received' && (
                                                 <Link
                                                     href="/procurement/requisitions/add"
-                                                    className="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-xs font-medium flex items-center gap-1"
+                                                    className={buttonVariants({ size: 'sm' })}
                                                 >
-                                                    <ShoppingCart className="w-4 h-4" />
+                                                    <ShoppingCart />
                                                     Generate PR
                                                 </Link>
                                             )}
                                             {receipt.prNumber && (
                                                 <Link
                                                     href={`/procurement/requisitions`}
-                                                    className="px-3 py-2 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 text-xs font-medium"
+                                                    className={buttonVariants({ variant: 'outline', size: 'sm' })}
                                                 >
                                                     View PR
                                                 </Link>
@@ -288,7 +289,7 @@ export default function BOMReceiptPage() {
                                             {receipt.poNumber && (
                                                 <Link
                                                     href={`/procurement/purchase-orders`}
-                                                    className="px-3 py-2 bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 text-xs font-medium"
+                                                    className={buttonVariants({ variant: 'outline', size: 'sm' })}
                                                 >
                                                     View PO
                                                 </Link>
@@ -304,7 +305,7 @@ export default function BOMReceiptPage() {
                 {/* Info Box */}
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                     <div className="flex items-start gap-3">
-                        <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5" />
+                        <AlertCircle className="w-4 h-4 text-blue-600 mt-0.5" />
                         <div>
                             <h3 className="text-sm font-medium text-blue-900">About BOM Receipt Workflow</h3>
                             <p className="text-sm text-blue-700 mt-1">

@@ -8,13 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Wrench,
-  CheckSquare,
-  Users
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckSquare, Users } from 'lucide-react';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import { ProductionJobService } from '@/services/ProductionJobService';
 
@@ -130,49 +124,49 @@ export default function FabricationPage() {
   // View 1: Project Selection
   if (!projectId) {
     return (
-      <div className="w-full py-2 space-y-6 px-3">
-        <div className="flex items-center gap-2 mb-3">
+      <div className="w-full py-2 space-y-2 px-3">
+        <div className="flex items-center gap-2 mb-2">
           <Button variant="ghost" onClick={() => router.back()} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Select Project for Fabrication</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Select Project for Fabrication</h1>
             <p className="text-sm text-gray-500 font-medium">Step 5.3: Track assembly progress and component integration</p>
           </div>
         </div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20">
+          <div className="flex flex-col items-center justify-center py-6">
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-            <p className="mt-4 text-gray-500 font-medium">Loading projects...</p>
+            <p className="mt-3 text-gray-500 font-medium">Loading projects...</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {projects.map((project) => (
-              <Card key={project.id} className="hover:shadow-md transition-shadow group border-none shadow-sm ring-1 ring-gray-200 overflow-hidden">
+              <Card key={project.id} className="group border-none ring-1 ring-gray-200 overflow-hidden">
                 <CardHeader className="pb-3 bg-gray-50/50 border-b">
                   <div className="flex justify-between items-start">
-                    <Badge variant="outline" className="mb-2 font-bold tracking-tighter bg-white">{project.projectCode}</Badge>
+                    <Badge variant="outline" className="mb-2 font-semibold bg-white">{project.projectCode}</Badge>
                     <Badge className={project.status === 'In Progress' ? 'bg-blue-100 text-blue-700' : ''}>{project.status}</Badge>
                   </div>
-                  <CardTitle className="text-xl line-clamp-1 font-bold">{project.name}</CardTitle>
+                  <CardTitle className="text-xl line-clamp-1 font-semibold">{project.name}</CardTitle>
                   <CardDescription className="font-medium">{project.clientName}</CardDescription>
                 </CardHeader>
-                <CardContent className="pt-4">
+                <CardContent className="pt-3">
                   <div className="space-y-2 text-sm text-gray-600">
                     <div className="flex justify-between">
-                      <span className="text-gray-400 uppercase text-[10px] tracking-widest pt-0.5">Type</span>
+                      <span className="text-gray-400 text-xs pt-0.5">Type</span>
                       <span className="font-medium">{project.projectType}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-400 uppercase text-[10px] tracking-widest pt-0.5">Location</span>
+                      <span className="text-gray-400 text-xs pt-0.5">Location</span>
                       <span className="font-medium truncate ml-2 text-right">{project.location}</span>
                     </div>
                   </div>
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold"
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
                     onClick={() => router.push(`${window.location.pathname}?projectId=${project.id}`)}
                   >
                     Select Project
@@ -188,15 +182,14 @@ export default function FabricationPage() {
 
   // View 2: Main Content
   return (
-    <div className="w-full py-2 space-y-4 px-3 font-sans">
-      <div className="flex items-center justify-between mb-3">
+    <div className="p-3 space-y-2 font-sans">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <Button variant="ghost" onClick={() => router.push(window.location.pathname)} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight flex items-center gap-2">
-              <Wrench className="h-6 w-6 text-yellow-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
               5.3 Fabrication & Assembly
             </h1>
             <p className="text-sm text-gray-500 font-medium">{selectedProject?.name}</p>
@@ -211,29 +204,29 @@ export default function FabricationPage() {
       </div>
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-20">
+        <div className="flex flex-col items-center justify-center py-6">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-          <p className="mt-4 text-gray-500 font-medium">Loading assembly jobs...</p>
+          <p className="mt-3 text-gray-500 font-medium">Loading assembly jobs...</p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-2">
           {jobs.map((job) => (
-            <Card key={job.id} className="border-none shadow-sm ring-1 ring-gray-200 overflow-hidden">
+            <Card key={job.id} className="border-none ring-1 ring-gray-200 overflow-hidden">
               <CardHeader className="bg-gray-50/50 border-b py-4">
                 <div className="flex justify-between items-center">
-                  <CardTitle className="flex items-center gap-2 font-bold text-gray-900">
+                  <CardTitle className="flex items-center gap-2 font-semibold text-gray-900">
                     {job.assemblyName}
-                    <Badge variant="outline" className="text-[10px] font-bold">{job.jobCode}</Badge>
+                    <Badge variant="outline" className="text-xs font-semibold">{job.jobCode}</Badge>
                   </CardTitle>
-                  <Badge className={`text-[10px] font-bold ${job.status === 'QC Ready' ? 'bg-purple-100 text-purple-800' :
+                  <Badge className={`text-xs font-semibold ${job.status === 'QC Ready' ? 'bg-purple-100 text-purple-800' :
                       job.status === 'In Progress' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'
                     }`}>{job.status}</Badge>
                 </div>
               </CardHeader>
-              <CardContent className="pt-4">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <CardContent className="pt-3">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                   <div className="space-y-2">
-                    <h4 className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Components</h4>
+                    <h4 className="text-xs font-semibold text-gray-500">Components</h4>
                     <ul className="list-disc list-inside text-sm font-medium text-gray-700">
                       {(job.components ?? []).map((comp, i) => (
                         <li key={i}>{comp}</li>
@@ -242,7 +235,7 @@ export default function FabricationPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <h4 className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Team</h4>
+                    <h4 className="text-xs font-semibold text-gray-500">Team</h4>
                     <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
                       <Users className="h-4 w-4" /> {job.assignedTeam}
                     </div>
@@ -251,18 +244,18 @@ export default function FabricationPage() {
                   <div className="flex flex-col justify-end gap-2">
                     <div className="w-full bg-gray-200 h-2 rounded-full overflow-hidden">
                       <div
-                        className="bg-yellow-500 h-full transition-all duration-500"
+                        className="bg-yellow-500 h-full"
                         style={{ width: `${job.progress}%` }}
                       />
                     </div>
                     <div className="flex justify-end">
                       {job.status !== 'QC Ready' && job.status !== 'Completed' && (
-                        <Button onClick={() => handleStatusUpdate(job.id)} disabled={savingId === job.id} className="bg-blue-600 hover:bg-blue-700 font-bold">
+                        <Button onClick={() => handleStatusUpdate(job.id)} disabled={savingId === job.id} className="bg-blue-600 hover:bg-blue-700 font-semibold">
                           {savingId === job.id ? 'Saving…' : job.status === 'Pending' ? 'Start Assembly' : 'Mark Ready for QC'}
                         </Button>
                       )}
                       {job.status === 'QC Ready' && (
-                        <Button variant="outline" disabled className="font-bold">
+                        <Button variant="outline" disabled className="font-semibold">
                           <CheckSquare className="mr-2 h-4 w-4" /> Awaiting QC
                         </Button>
                       )}

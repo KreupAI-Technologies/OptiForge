@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
@@ -341,7 +343,7 @@ export default function PlantMaster() {
     const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
-      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
         <Icon className="h-3 w-3" />
         {status}
       </span>
@@ -358,7 +360,7 @@ export default function PlantMaster() {
     };
     const config = lookup(typeConfig, type);
     return (
-      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
+      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
         {type}
       </span>
     );
@@ -398,14 +400,14 @@ export default function PlantMaster() {
   }, [plants, searchTerm, filterType, filterStatus]);
 
   return (
-    <div className="p-6 ">
-      <div className="mb-3">
-        <h2 className="text-2xl font-bold mb-2">Plant/Factory Master</h2>
+    <div className="p-3">
+      <div className="mb-2">
+        <h2 className="text-base font-semibold mb-2">Plant/Factory Master</h2>
         <p className="text-gray-600">Manage manufacturing facilities and plants</p>
       </div>
 
-      <div className="bg-white rounded-lg shadow">
-        <div className="p-4 border-b border-gray-200">
+      <div className="bg-white rounded-lg">
+        <div className="p-3 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between">
             <div className="flex flex-1 gap-2">
               <div className="relative flex-1 max-w-md">
@@ -415,13 +417,13 @@ export default function PlantMaster() {
                   placeholder="Search plants..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Types</option>
                 <option value="Manufacturing">Manufacturing</option>
@@ -433,7 +435,7 @@ export default function PlantMaster() {
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Status</option>
                 <option value="Active">Active</option>
@@ -442,64 +444,63 @@ export default function PlantMaster() {
                 <option value="Expansion">Expansion</option>
               </select>
             </div>
-            <button
+            <Button
               onClick={() => {
                 setSelectedPlant(null); setDraft(mapApiPlant({}));
                 setIsModalOpen(true);
                 setCurrentTab('basic');
               }}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Add Plant
-            </button>
+            </Button>
           </div>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Plant
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Type & Location
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Capacity
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Performance
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Workforce
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Infrastructure
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Status
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredPlants.map((plant) => (
-                <tr key={plant.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={plant.id}>
+                  <td>
                     <div>
-                      <div className="text-sm font-medium text-gray-900">{plant.name}</div>
-                      <div className="text-sm text-gray-500">{plant.code}</div>
+                      <div className="font-medium text-gray-900">{plant.name}</div>
+                      <div className="text-gray-500">{plant.code}</div>
                       <div className="text-xs text-gray-400">{plant.companyName}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="space-y-1">
                       {getTypeBadge(plant.type)}
-                      <div className="text-sm text-gray-600">
+                      <div className="text-gray-600">
                         <div className="flex items-center gap-1">
                           <MapPin className="h-3 w-3" />
                           {plant.address.city}, {plant.address.state}
@@ -507,16 +508,16 @@ export default function PlantMaster() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="w-32">
-                      <div className="text-sm font-medium mb-1">
+                      <div className="font-medium mb-1">
                         {plant.capacity.installed} {plant.capacity.unitOfMeasure}
                       </div>
                       {getCapacityUtilization(plant.capacity)}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm">
+                  <td>
+                    <div>
                       <div className={`font-medium ${getOEEColor(plant.performance.oee)}`}>
                         OEE: {plant.performance.oee}%
                       </div>
@@ -528,8 +529,8 @@ export default function PlantMaster() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm">
+                  <td>
+                    <div>
                       <div className="flex items-center gap-1">
                         <Users className="h-3 w-3 text-gray-400" />
                         <span>{plant.workforce.totalEmployees} employees</span>
@@ -539,8 +540,8 @@ export default function PlantMaster() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm">
+                  <td>
+                    <div>
                       <div className="flex items-center gap-1">
                         <Building2 className="h-3 w-3 text-gray-400" />
                         <span>{plant.infrastructure.totalArea} sq.m</span>
@@ -550,10 +551,10 @@ export default function PlantMaster() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     {getStatusBadge(plant.status)}
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleEdit(plant)}
@@ -572,15 +573,15 @@ export default function PlantMaster() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-hidden">
-            <div className="p-4 border-b border-gray-200">
-              <h3 className="text-lg font-semibold">
+            <div className="p-3 border-b border-gray-200">
+              <h3 className="text-sm font-semibold">
                 {selectedPlant ? 'Edit Plant' : 'Add New Plant'}
               </h3>
             </div>
@@ -601,7 +602,7 @@ export default function PlantMaster() {
               ))}
             </div>
 
-            <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]" onChange={onFieldChange}>
+            <div className="p-3 overflow-y-auto max-h-[calc(90vh-180px)]" onChange={onFieldChange}>
               {currentTab === 'basic' && (
                 <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-2">
@@ -613,7 +614,7 @@ export default function PlantMaster() {
                         type="text"
                         data-field="code"
                         defaultValue={draft?.code}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="PLT-XXX-000"
                       />
                     </div>
@@ -625,7 +626,7 @@ export default function PlantMaster() {
                         type="text"
                         data-field="name"
                         defaultValue={draft?.name}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Enter plant name"
                       />
                     </div>
@@ -637,7 +638,7 @@ export default function PlantMaster() {
                         Plant Type *
                       </label>
                       <select data-field="type" defaultValue={draft?.type || 'Manufacturing'}
-                              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                              className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                         <option value="Manufacturing">Manufacturing</option>
                         <option value="Assembly">Assembly</option>
                         <option value="Processing">Processing</option>
@@ -650,7 +651,7 @@ export default function PlantMaster() {
                         Status
                       </label>
                       <select data-field="status" defaultValue={draft?.status || 'Active'}
-                              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                              className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                         <option value="Active">Active</option>
                         <option value="Inactive">Inactive</option>
                         <option value="Maintenance">Maintenance</option>
@@ -665,7 +666,7 @@ export default function PlantMaster() {
                         Branch
                       </label>
                       <select data-field="branchId" defaultValue={draft?.branchId}
-                              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                              className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                         <option value="">None</option>
                         {branches.map((b) => (
                           <option key={b.id} value={b.id}>{b.name}</option>
@@ -683,7 +684,7 @@ export default function PlantMaster() {
                         type="text"
                         data-field="contact.plantManager"
                         defaultValue={draft?.contact.plantManager}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -694,7 +695,7 @@ export default function PlantMaster() {
                         type="text"
                         data-field="contact.productionHead"
                         defaultValue={draft?.contact.productionHead}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -708,7 +709,7 @@ export default function PlantMaster() {
                         type="text"
                         data-field="contact.phone"
                         defaultValue={draft?.contact.phone}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -719,7 +720,7 @@ export default function PlantMaster() {
                         type="email"
                         data-field="contact.email"
                         defaultValue={draft?.contact.email}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -732,7 +733,7 @@ export default function PlantMaster() {
                       type="date"
                       data-field="metadata.establishedDate"
                       defaultValue={draft?.metadata.establishedDate ? new Date(draft.metadata.establishedDate).toISOString().split('T')[0] : ''}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -748,7 +749,7 @@ export default function PlantMaster() {
                       type="text"
                       data-field="address.line1"
                       defaultValue={draft?.address.line1}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
@@ -760,7 +761,7 @@ export default function PlantMaster() {
                       type="text"
                       data-field="address.line2"
                       defaultValue={draft?.address.line2}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
@@ -773,7 +774,7 @@ export default function PlantMaster() {
                         type="text"
                         data-field="address.city"
                         defaultValue={draft?.address.city}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -784,7 +785,7 @@ export default function PlantMaster() {
                         type="text"
                         data-field="address.state"
                         defaultValue={draft?.address.state}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -798,7 +799,7 @@ export default function PlantMaster() {
                         type="text"
                         data-field="address.country"
                         defaultValue={draft?.address.country}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -809,7 +810,7 @@ export default function PlantMaster() {
                         type="text"
                         data-field="address.pincode"
                         defaultValue={draft?.address.pincode}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -824,7 +825,7 @@ export default function PlantMaster() {
                         step="0.000001"
                         data-field="address.coordinates.latitude"
                         defaultValue={draft?.address.coordinates?.latitude}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -836,7 +837,7 @@ export default function PlantMaster() {
                         step="0.000001"
                         data-field="address.coordinates.longitude"
                         defaultValue={draft?.address.coordinates?.longitude}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -854,7 +855,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="capacity.installed"
                         defaultValue={draft?.capacity.installed}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -865,7 +866,7 @@ export default function PlantMaster() {
                         type="text"
                         data-field="capacity.unitOfMeasure"
                         defaultValue={draft?.capacity.unitOfMeasure}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="units/day"
                       />
                     </div>
@@ -880,7 +881,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="capacity.utilized"
                         defaultValue={draft?.capacity.utilized}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -890,7 +891,7 @@ export default function PlantMaster() {
                       <input
                         type="number"
                         value={(draft?.capacity.installed ?? 0) - (draft?.capacity.utilized ?? 0)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         readOnly
                       />
                     </div>
@@ -905,7 +906,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="capacity.shiftCapacity"
                         defaultValue={draft?.capacity.shiftCapacity}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -916,7 +917,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="capacity.annualCapacity"
                         defaultValue={draft?.capacity.annualCapacity}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -931,7 +932,7 @@ export default function PlantMaster() {
                       max="100"
                       data-field="capacity.efficiency"
                       defaultValue={draft?.capacity.efficiency}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -948,7 +949,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="infrastructure.totalArea"
                         defaultValue={draft?.infrastructure.totalArea}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -959,7 +960,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="infrastructure.coveredArea"
                         defaultValue={draft?.infrastructure.coveredArea}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -970,7 +971,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="infrastructure.openArea"
                         defaultValue={draft?.infrastructure.openArea}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -984,7 +985,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="infrastructure.warehouseArea"
                         defaultValue={draft?.infrastructure.warehouseArea}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -995,7 +996,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="infrastructure.productionFloors"
                         defaultValue={draft?.infrastructure.productionFloors}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -1006,7 +1007,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="infrastructure.loadingBays"
                         defaultValue={draft?.infrastructure.loadingBays}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -1020,7 +1021,7 @@ export default function PlantMaster() {
                         type="text"
                         data-field="infrastructure.powerCapacity"
                         defaultValue={draft?.infrastructure.powerCapacity}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., 5000 KVA"
                       />
                     </div>
@@ -1032,7 +1033,7 @@ export default function PlantMaster() {
                         type="text"
                         data-field="infrastructure.waterCapacity"
                         defaultValue={draft?.infrastructure.waterCapacity}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., 100000 liters/day"
                       />
                     </div>
@@ -1045,7 +1046,7 @@ export default function PlantMaster() {
                     <textarea
                       data-field="infrastructure.wasteManagement"
                       defaultValue={draft?.infrastructure.wasteManagement}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                       rows={2}
                     />
                   </div>
@@ -1061,7 +1062,7 @@ export default function PlantMaster() {
                     <textarea
                       data-field="production.productLines" data-list
                       defaultValue={draft?.production.productLines?.join(', ')}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                       rows={2}
                       placeholder="Enter product lines (comma-separated)"
                     />
@@ -1074,7 +1075,7 @@ export default function PlantMaster() {
                     <textarea
                       data-field="production.processes" data-list
                       defaultValue={draft?.production.processes?.join(', ')}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                       rows={2}
                       placeholder="Enter processes (comma-separated)"
                     />
@@ -1087,7 +1088,7 @@ export default function PlantMaster() {
                     <textarea
                       data-field="production.technologies" data-list
                       defaultValue={draft?.production.technologies?.join(', ')}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                       rows={2}
                       placeholder="Enter technologies (comma-separated)"
                     />
@@ -1100,7 +1101,7 @@ export default function PlantMaster() {
                     <textarea
                       data-field="production.certifications" data-list
                       defaultValue={draft?.production.certifications?.join(', ')}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                       rows={2}
                       placeholder="Enter certifications (comma-separated)"
                     />
@@ -1113,7 +1114,7 @@ export default function PlantMaster() {
                     <textarea
                       data-field="production.qualityStandards" data-list
                       defaultValue={draft?.production.qualityStandards?.join(', ')}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                       rows={2}
                       placeholder="Enter quality standards (comma-separated)"
                     />
@@ -1132,7 +1133,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="workforce.totalEmployees"
                         defaultValue={draft?.workforce.totalEmployees}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -1143,7 +1144,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="workforce.shifts"
                         defaultValue={draft?.workforce.shifts}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -1157,7 +1158,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="workforce.skilled"
                         defaultValue={draft?.workforce.skilled}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -1168,7 +1169,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="workforce.semiSkilled"
                         defaultValue={draft?.workforce.semiSkilled}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -1179,7 +1180,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="workforce.unskilled"
                         defaultValue={draft?.workforce.unskilled}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -1193,7 +1194,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="workforce.contractual"
                         defaultValue={draft?.workforce.contractual}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -1204,7 +1205,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="workforce.administrative"
                         defaultValue={draft?.workforce.administrative}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -1222,7 +1223,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="equipment.totalMachines"
                         defaultValue={draft?.equipment.totalMachines}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -1233,7 +1234,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="equipment.avgAge"
                         defaultValue={draft?.equipment.avgAge}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -1247,7 +1248,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="equipment.cnc"
                         defaultValue={draft?.equipment.cnc}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -1258,7 +1259,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="equipment.conventional"
                         defaultValue={draft?.equipment.conventional}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -1272,7 +1273,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="equipment.automated"
                         defaultValue={draft?.equipment.automated}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -1283,7 +1284,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="equipment.robots"
                         defaultValue={draft?.equipment.robots}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -1293,7 +1294,7 @@ export default function PlantMaster() {
                       Maintenance Type
                     </label>
                     <select data-field="equipment.maintenanceType" defaultValue={draft?.equipment.maintenanceType || 'Preventive'}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                       <option value="Preventive">Preventive</option>
                       <option value="Predictive">Predictive</option>
                       <option value="Reactive">Reactive</option>
@@ -1316,7 +1317,7 @@ export default function PlantMaster() {
                         max="100"
                         data-field="performance.oee"
                         defaultValue={draft?.performance.oee}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -1329,7 +1330,7 @@ export default function PlantMaster() {
                         max="100"
                         data-field="performance.productivity"
                         defaultValue={draft?.performance.productivity}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -1346,7 +1347,7 @@ export default function PlantMaster() {
                         step="0.1"
                         data-field="performance.quality"
                         defaultValue={draft?.performance.quality}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -1359,7 +1360,7 @@ export default function PlantMaster() {
                         max="100"
                         data-field="performance.uptime"
                         defaultValue={draft?.performance.uptime}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -1373,7 +1374,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="performance.cycleTime"
                         defaultValue={draft?.performance.cycleTime}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -1384,7 +1385,7 @@ export default function PlantMaster() {
                         type="number"
                         data-field="performance.leadTime"
                         defaultValue={draft?.performance.leadTime}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -1400,12 +1401,12 @@ export default function PlantMaster() {
                       step="0.1"
                       data-field="performance.defectRate"
                       defaultValue={draft?.performance.defectRate}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
-                  <div className="border-t pt-4">
-                    <h4 className="font-medium mb-3">Operating Costs</h4>
+                  <div className="border-t pt-3">
+                    <h4 className="font-medium mb-2">Operating Costs</h4>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -1415,7 +1416,7 @@ export default function PlantMaster() {
                           type="number"
                           data-field="costs.operatingCost"
                           defaultValue={draft?.costs?.operatingCost}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                       </div>
                       <div>
@@ -1426,7 +1427,7 @@ export default function PlantMaster() {
                           type="number"
                           data-field="costs.maintenanceCost"
                           defaultValue={draft?.costs?.maintenanceCost}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                       </div>
                       <div>
@@ -1437,7 +1438,7 @@ export default function PlantMaster() {
                           type="number"
                           data-field="costs.energyCost"
                           defaultValue={draft?.costs?.energyCost}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                       </div>
                       <div>
@@ -1448,7 +1449,7 @@ export default function PlantMaster() {
                           type="number"
                           data-field="costs.laborCost"
                           defaultValue={draft?.costs?.laborCost}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                       </div>
                     </div>
@@ -1465,7 +1466,7 @@ export default function PlantMaster() {
                     <textarea
                       data-field="compliance.licenses" data-list
                       defaultValue={draft?.compliance.licenses?.join(', ')}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                       rows={2}
                       placeholder="Enter licenses (comma-separated)"
                     />
@@ -1478,7 +1479,7 @@ export default function PlantMaster() {
                     <textarea
                       data-field="compliance.permits" data-list
                       defaultValue={draft?.compliance.permits?.join(', ')}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                       rows={2}
                       placeholder="Enter permits (comma-separated)"
                     />
@@ -1493,10 +1494,10 @@ export default function PlantMaster() {
                         type="text"
                         data-field="compliance.safetyRating"
                         defaultValue={draft?.compliance.safetyRating}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
-                    <div className="flex items-center gap-2 mt-6">
+                    <div className="flex items-center gap-2 mt-3">
                       <input
                         type="checkbox"
                         data-field="compliance.environmentClearance"
@@ -1518,7 +1519,7 @@ export default function PlantMaster() {
                         type="date"
                         data-field="compliance.lastAuditDate"
                         defaultValue={draft?.compliance.lastAuditDate ? new Date(draft.compliance.lastAuditDate).toISOString().split('T')[0] : ''}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -1529,13 +1530,13 @@ export default function PlantMaster() {
                         type="date"
                         data-field="compliance.nextAuditDate"
                         defaultValue={draft?.compliance.nextAuditDate ? new Date(draft.compliance.nextAuditDate).toISOString().split('T')[0] : ''}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
 
-                  <div className="border-t pt-4">
-                    <h4 className="font-medium mb-3">System Integration</h4>
+                  <div className="border-t pt-3">
+                    <h4 className="font-medium mb-2">System Integration</h4>
                     <div className="space-y-3">
                       <label className="flex items-center gap-2">
                         <input
@@ -1579,19 +1580,18 @@ export default function PlantMaster() {
               )}
             </div>
 
-            <div className="p-4 border-t border-gray-200 flex justify-end gap-2">
-              <button
+            <div className="p-3 border-t border-gray-200 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSave}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
                 {selectedPlant ? 'Update' : 'Create'} Plant
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react'
 import { AlertTriangle, Bell, Clock, Wrench, X, Upload, CheckCircle2 } from 'lucide-react'
@@ -161,32 +162,32 @@ export function QualityAlertModal({ isOpen, onClose, onSubmit, context }: Qualit
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/50 backdrop-blur-sm">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-gray-950/40">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-orange-600 to-red-600 p-3 text-white">
+        <div className="p-3 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <AlertTriangle className="w-6 h-6" />
+              <AlertTriangle className="w-4 h-4" />
               <div>
-                <h2 className="text-2xl font-bold">Raise Quality Alert</h2>
-                <p className="text-orange-100 text-sm mt-1">
+                <h2 className="text-base font-semibold">Raise Quality Alert</h2>
+                <p className="text-gray-600 text-sm mt-1">
                   Report quality issues from shop floor terminal
                 </p>
               </div>
             </div>
             <button
               onClick={handleClose}
-              className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors"
+              className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
         {/* Form Content */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-3">
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Context Info */}
             {context && (
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
@@ -215,7 +216,7 @@ export function QualityAlertModal({ isOpen, onClose, onSubmit, context }: Qualit
               <select
                 value={formData.alertType}
                 onChange={(e) => setFormData(prev => ({ ...prev, alertType: e.target.value }))}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   errors.alertType ? 'border-red-500' : 'border-gray-300'
                 }`}
               >
@@ -240,7 +241,7 @@ export function QualityAlertModal({ isOpen, onClose, onSubmit, context }: Qualit
                 {(['low', 'medium', 'high', 'critical'] as const).map((severity) => (
                   <label
                     key={severity}
-                    className={`cursor-pointer border-2 rounded-lg p-3 text-center transition-all ${
+                    className={`cursor-pointer border-2 rounded-lg p-3 text-center ${
                       formData.severity === severity
                         ? getSeverityColor(severity)
                         : 'border-gray-200 hover:border-gray-300'
@@ -275,7 +276,7 @@ export function QualityAlertModal({ isOpen, onClose, onSubmit, context }: Qualit
                 onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                 placeholder="Describe the quality issue in detail..."
                 rows={4}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent resize-none ${
+                className={`w-full px-4 py-2 border rounded-lg resize-none ${
                   errors.description ? 'border-red-500' : 'border-gray-300'
                 }`}
               />
@@ -301,7 +302,7 @@ export function QualityAlertModal({ isOpen, onClose, onSubmit, context }: Qualit
                   setFormData(prev => ({ ...prev, affectedParts: parseInt(e.target.value) || 0 }))
                 }
                 min="0"
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   errors.affectedParts ? 'border-red-500' : 'border-gray-300'
                 }`}
               />
@@ -320,7 +321,7 @@ export function QualityAlertModal({ isOpen, onClose, onSubmit, context }: Qualit
                 onChange={(e) => setFormData(prev => ({ ...prev, immediateAction: e.target.value }))}
                 placeholder="Describe any immediate actions taken to address the issue..."
                 rows={3}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent resize-none"
+                className="py-1.5 w-full resize-none rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -332,7 +333,7 @@ export function QualityAlertModal({ isOpen, onClose, onSubmit, context }: Qualit
               <div className="space-y-3">
                 {!photoPreview ? (
                   <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-orange-500 transition-colors">
-                    <Upload className="w-8 h-8 text-gray-400 mb-2" />
+                    <Upload className="w-5 h-5 text-gray-400 mb-2" />
                     <span className="text-sm text-gray-600">Click to upload photo</span>
                     <span className="text-xs text-gray-500 mt-1">PNG, JPG, JPEG up to 10MB</span>
                     <input
@@ -371,7 +372,7 @@ export function QualityAlertModal({ isOpen, onClose, onSubmit, context }: Qualit
                     setFormData(prev => ({ ...prev, notifySupervisor: e.target.checked }))
                   }
                   disabled={formData.severity === 'high' || formData.severity === 'critical'}
-                  className="w-5 h-5 text-orange-600 border-gray-300 rounded focus:ring-orange-500"
+                  className="w-5 h-5 text-orange-600 border-gray-300 rounded"
                 />
                 <span className="text-sm font-medium text-gray-700">
                   Notify Supervisor
@@ -390,7 +391,7 @@ export function QualityAlertModal({ isOpen, onClose, onSubmit, context }: Qualit
                     onChange={(e) =>
                       setFormData(prev => ({ ...prev, stopProduction: e.target.checked }))
                     }
-                    className="w-5 h-5 text-red-600 border-gray-300 rounded focus:ring-red-500"
+                    className="w-5 h-5 text-red-600 border-gray-300 rounded"
                   />
                   <span className="text-sm font-medium text-gray-700">
                     Stop Production
@@ -404,7 +405,7 @@ export function QualityAlertModal({ isOpen, onClose, onSubmit, context }: Qualit
             {formData.severity === 'critical' && (
               <div className="bg-red-50 border-l-4 border-red-500 p-3 rounded">
                 <div className="flex items-start">
-                  <AlertTriangle className="w-5 h-5 text-red-500 mr-3 mt-0.5" />
+                  <AlertTriangle className="w-4 h-4 text-red-500 mr-3 mt-0.5" />
                   <div>
                     <h4 className="text-sm font-semibold text-red-800">Critical Alert</h4>
                     <p className="text-sm text-red-700 mt-1">
@@ -421,19 +422,18 @@ export function QualityAlertModal({ isOpen, onClose, onSubmit, context }: Qualit
         {/* Footer */}
         <div className="border-t border-gray-200 p-3 bg-gray-50">
           <div className="flex justify-end space-x-3">
-            <button
+            <Button
+              variant="outline"
               type="button"
               onClick={handleClose}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors font-medium"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleSubmit}
-              className="px-6 py-2 bg-gradient-to-r from-orange-600 to-red-600 text-white rounded-lg hover:from-orange-700 hover:to-red-700 transition-colors font-medium shadow-lg"
             >
               Raise Alert
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -581,32 +581,32 @@ export function SupervisorCallModal({ isOpen, onClose, onSubmit, context }: Supe
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/50 backdrop-blur-sm">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-gray-950/40">
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 p-3 text-white">
+        <div className="p-3 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <Bell className="w-6 h-6" />
+              <Bell className="w-4 h-4" />
               <div>
-                <h2 className="text-2xl font-bold">Request Supervisor</h2>
-                <p className="text-blue-100 text-sm mt-1">
+                <h2 className="text-base font-semibold">Request Supervisor</h2>
+                <p className="text-gray-600 text-sm mt-1">
                   Get assistance from your supervisor
                 </p>
               </div>
             </div>
             <button
               onClick={handleClose}
-              className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors"
+              className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
         {/* Form Content */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-3">
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Context Info */}
             {context && (
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
@@ -633,7 +633,7 @@ export function SupervisorCallModal({ isOpen, onClose, onSubmit, context }: Supe
               <select
                 value={formData.requestType}
                 onChange={(e) => setFormData(prev => ({ ...prev, requestType: e.target.value }))}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   errors.requestType ? 'border-red-500' : 'border-gray-300'
                 }`}
               >
@@ -658,7 +658,7 @@ export function SupervisorCallModal({ isOpen, onClose, onSubmit, context }: Supe
                 {(['normal', 'urgent', 'emergency'] as const).map((priority) => (
                   <label
                     key={priority}
-                    className={`cursor-pointer border-2 rounded-lg p-3 text-center transition-all ${
+                    className={`cursor-pointer border-2 rounded-lg p-3 text-center ${
                       formData.priority === priority
                         ? getPriorityColor(priority)
                         : 'border-gray-200 hover:border-gray-300'
@@ -700,7 +700,7 @@ export function SupervisorCallModal({ isOpen, onClose, onSubmit, context }: Supe
                 onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                 placeholder="Describe what assistance you need..."
                 rows={4}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none ${
+                className={`w-full px-4 py-2 border rounded-lg resize-none ${
                   errors.description ? 'border-red-500' : 'border-gray-300'
                 }`}
               />
@@ -722,7 +722,7 @@ export function SupervisorCallModal({ isOpen, onClose, onSubmit, context }: Supe
                 ].map((status) => (
                   <label
                     key={status.value}
-                    className={`flex items-center space-x-3 p-3 border-2 rounded-lg cursor-pointer transition-all ${
+                    className={`flex items-center space-x-3 p-3 border-2 rounded-lg cursor-pointer ${
                       formData.currentStatus === status.value
                         ? `${status.color} bg-gray-50`
                         : 'border-gray-200 hover:border-gray-300'
@@ -755,7 +755,7 @@ export function SupervisorCallModal({ isOpen, onClose, onSubmit, context }: Supe
               <select
                 value={formData.estimatedImpact}
                 onChange={(e) => setFormData(prev => ({ ...prev, estimatedImpact: e.target.value }))}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   errors.estimatedImpact ? 'border-red-500' : 'border-gray-300'
                 }`}
               >
@@ -781,7 +781,7 @@ export function SupervisorCallModal({ isOpen, onClose, onSubmit, context }: Supe
                 onChange={(e) => setFormData(prev => ({ ...prev, additionalNotes: e.target.value }))}
                 placeholder="Any other relevant information..."
                 rows={3}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                className="py-1.5 w-full resize-none rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -789,7 +789,7 @@ export function SupervisorCallModal({ isOpen, onClose, onSubmit, context }: Supe
             {formData.priority === 'emergency' && (
               <div className="bg-red-50 border-l-4 border-red-500 p-3 rounded">
                 <div className="flex items-start">
-                  <AlertTriangle className="w-5 h-5 text-red-500 mr-3 mt-0.5" />
+                  <AlertTriangle className="w-4 h-4 text-red-500 mr-3 mt-0.5" />
                   <div>
                     <h4 className="text-sm font-semibold text-red-800">Emergency Request</h4>
                     <p className="text-sm text-red-700 mt-1">
@@ -805,7 +805,7 @@ export function SupervisorCallModal({ isOpen, onClose, onSubmit, context }: Supe
             {formData.estimatedImpact === 'Production Stopped' && (
               <div className="bg-orange-50 border-l-4 border-orange-500 p-3 rounded">
                 <div className="flex items-start">
-                  <AlertTriangle className="w-5 h-5 text-orange-500 mr-3 mt-0.5" />
+                  <AlertTriangle className="w-4 h-4 text-orange-500 mr-3 mt-0.5" />
                   <div>
                     <h4 className="text-sm font-semibold text-orange-800">Production Stopped</h4>
                     <p className="text-sm text-orange-700 mt-1">
@@ -822,19 +822,18 @@ export function SupervisorCallModal({ isOpen, onClose, onSubmit, context }: Supe
         {/* Footer */}
         <div className="border-t border-gray-200 p-3 bg-gray-50">
           <div className="flex justify-end space-x-3">
-            <button
+            <Button
+              variant="outline"
               type="button"
               onClick={handleClose}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors font-medium"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleSubmit}
-              className="px-6 py-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 transition-colors font-medium shadow-lg"
             >
               Request Supervisor
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -968,25 +967,25 @@ export function QuickDowntimeModal({ isOpen, onClose, onSubmit, context }: Quick
   const showImpactWarning = formData.estimatedDuration > 30
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/50 backdrop-blur-sm">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-gray-950/40">
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-yellow-600 to-orange-600 p-3 text-white">
+        <div className="p-3 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <Clock className="w-6 h-6" />
+              <Clock className="w-4 h-4" />
               <div>
-                <h2 className="text-2xl font-bold">Log Downtime</h2>
-                <p className="text-yellow-100 text-sm mt-1">
+                <h2 className="text-base font-semibold">Log Downtime</h2>
+                <p className="text-gray-600 text-sm mt-1">
                   Record downtime event from shop floor terminal
                 </p>
               </div>
             </div>
             <button
               onClick={handleClose}
-              className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors"
+              className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -1018,7 +1017,7 @@ export function QuickDowntimeModal({ isOpen, onClose, onSubmit, context }: Quick
               <select
                 value={formData.category}
                 onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   errors.category ? 'border-red-500' : 'border-gray-300'
                 }`}
               >
@@ -1043,7 +1042,7 @@ export function QuickDowntimeModal({ isOpen, onClose, onSubmit, context }: Quick
                 type="datetime-local"
                 value={formData.startTime}
                 onChange={(e) => setFormData(prev => ({ ...prev, startTime: e.target.value }))}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   errors.startTime ? 'border-red-500' : 'border-gray-300'
                 }`}
               />
@@ -1064,7 +1063,7 @@ export function QuickDowntimeModal({ isOpen, onClose, onSubmit, context }: Quick
                   setFormData(prev => ({ ...prev, estimatedDuration: parseInt(e.target.value) || 0 }))
                 }
                 min="1"
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   errors.estimatedDuration ? 'border-red-500' : 'border-gray-300'
                 }`}
               />
@@ -1088,7 +1087,7 @@ export function QuickDowntimeModal({ isOpen, onClose, onSubmit, context }: Quick
                 onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                 placeholder="Describe the reason for downtime..."
                 rows={4}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent resize-none"
+                className="py-1.5 w-full resize-none rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -1107,7 +1106,7 @@ export function QuickDowntimeModal({ isOpen, onClose, onSubmit, context }: Quick
                       type="checkbox"
                       checked={formData.immediateActions.includes(action)}
                       onChange={() => handleActionToggle(action)}
-                      className="w-5 h-5 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"
+                      className="w-5 h-5 text-yellow-600 border-gray-300 rounded"
                     />
                     <span className="text-sm font-medium text-gray-700">{action}</span>
                     {formData.immediateActions.includes(action) && (
@@ -1122,7 +1121,7 @@ export function QuickDowntimeModal({ isOpen, onClose, onSubmit, context }: Quick
             {showImpactWarning && (
               <div className="bg-orange-50 border-l-4 border-orange-500 p-3 rounded">
                 <div className="flex items-start">
-                  <AlertTriangle className="w-5 h-5 text-orange-500 mr-3 mt-0.5" />
+                  <AlertTriangle className="w-4 h-4 text-orange-500 mr-3 mt-0.5" />
                   <div>
                     <h4 className="text-sm font-semibold text-orange-800">Extended Downtime</h4>
                     <p className="text-sm text-orange-700 mt-1">
@@ -1137,7 +1136,7 @@ export function QuickDowntimeModal({ isOpen, onClose, onSubmit, context }: Quick
             {/* Summary Card */}
             {formData.category && formData.estimatedDuration > 0 && (
               <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-                <h4 className="text-sm font-semibold text-gray-700 mb-3">Downtime Summary</h4>
+                <h4 className="text-sm font-semibold text-gray-700 mb-2">Downtime Summary</h4>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-gray-600">Category:</span>
@@ -1172,19 +1171,18 @@ export function QuickDowntimeModal({ isOpen, onClose, onSubmit, context }: Quick
         {/* Footer */}
         <div className="border-t border-gray-200 p-3 bg-gray-50">
           <div className="flex justify-end space-x-3">
-            <button
+            <Button
+              variant="outline"
               type="button"
               onClick={handleClose}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors font-medium"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleSubmit}
-              className="px-6 py-2 bg-gradient-to-r from-yellow-600 to-orange-600 text-white rounded-lg hover:from-yellow-700 hover:to-orange-700 transition-colors font-medium shadow-lg"
             >
               Log Downtime
-            </button>
+            </Button>
           </div>
         </div>
       </div>

@@ -1,7 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
-import { X, Building2, User, Mail, Phone, MapPin, DollarSign, Calendar, Briefcase, Shield } from 'lucide-react';
+import { X, Building2, Mail, Phone, MapPin, DollarSign, Calendar, Briefcase, Shield } from 'lucide-react';
 
 interface AddDepartmentModalProps {
   isOpen: boolean;
@@ -36,24 +37,22 @@ export function AddDepartmentModal({ isOpen, onClose, onSubmit }: AddDepartmentM
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-600 to-purple-600 px-3 py-2 flex justify-between items-center sticky top-0">
-          <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <Building2 className="h-5 w-5" />
+        <div className="px-3 py-2 flex justify-between items-center sticky top-0 bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
             Add New Department
           </h2>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-2">
           {/* Basic Information */}
           <div>
-            <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-              <Building2 className="h-5 w-5 text-indigo-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Department Information
             </h3>
 
@@ -66,7 +65,7 @@ export function AddDepartmentModal({ isOpen, onClose, onSubmit }: AddDepartmentM
                   type="text"
                   value={formData.code}
                   onChange={(e) => updateField('code', e.target.value.toUpperCase())}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g., PROD, QC, IT"
                   required
                   maxLength={10}
@@ -82,21 +81,21 @@ export function AddDepartmentModal({ isOpen, onClose, onSubmit }: AddDepartmentM
                   type="text"
                   value={formData.name}
                   onChange={(e) => updateField('name', e.target.value)}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g., Production, Quality Control"
                   required
                 />
               </div>
             </div>
 
-            <div className="mt-4">
+            <div className="mt-3">
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Department Description
               </label>
               <textarea
                 value={formData.description}
                 onChange={(e) => updateField('description', e.target.value)}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 rows={3}
                 placeholder="Brief description of department responsibilities and functions..."
               />
@@ -105,8 +104,7 @@ export function AddDepartmentModal({ isOpen, onClose, onSubmit }: AddDepartmentM
 
           {/* Department Head Information */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <h3 className="text-lg font-bold text-blue-900 mb-2 flex items-center gap-2">
-              <User className="h-5 w-5 text-blue-700" />
+            <h3 className="text-sm font-semibold text-blue-900 mb-2 flex items-center gap-2">
               Department Head Details
             </h3>
 
@@ -119,7 +117,7 @@ export function AddDepartmentModal({ isOpen, onClose, onSubmit }: AddDepartmentM
                   type="text"
                   value={formData.headOfDepartment}
                   onChange={(e) => updateField('headOfDepartment', e.target.value)}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Full name of department head"
                   required
                 />
@@ -135,7 +133,7 @@ export function AddDepartmentModal({ isOpen, onClose, onSubmit }: AddDepartmentM
                     type="email"
                     value={formData.headEmail}
                     onChange={(e) => updateField('headEmail', e.target.value)}
-                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="head@company.com"
                     required
                   />
@@ -150,7 +148,7 @@ export function AddDepartmentModal({ isOpen, onClose, onSubmit }: AddDepartmentM
                     type="tel"
                     value={formData.headPhone}
                     onChange={(e) => updateField('headPhone', e.target.value)}
-                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="+91 9876543210"
                     required
                   />
@@ -161,8 +159,7 @@ export function AddDepartmentModal({ isOpen, onClose, onSubmit }: AddDepartmentM
 
           {/* Location & Cost Center */}
           <div>
-            <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-              <MapPin className="h-5 w-5 text-indigo-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Location & Financial Details
             </h3>
 
@@ -176,7 +173,7 @@ export function AddDepartmentModal({ isOpen, onClose, onSubmit }: AddDepartmentM
                   type="text"
                   value={formData.location}
                   onChange={(e) => updateField('location', e.target.value)}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g., Plant 1 - Ground Floor"
                   required
                 />
@@ -191,14 +188,14 @@ export function AddDepartmentModal({ isOpen, onClose, onSubmit }: AddDepartmentM
                   type="text"
                   value={formData.costCenter}
                   onChange={(e) => updateField('costCenter', e.target.value.toUpperCase())}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g., CC-PROD-001"
                   required
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 mt-4">
+            <div className="grid grid-cols-2 gap-2 mt-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
                   <Calendar className="h-3 w-3" />
@@ -208,7 +205,7 @@ export function AddDepartmentModal({ isOpen, onClose, onSubmit }: AddDepartmentM
                   type="date"
                   value={formData.establishedDate}
                   onChange={(e) => updateField('establishedDate', e.target.value)}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 />
               </div>
@@ -222,7 +219,7 @@ export function AddDepartmentModal({ isOpen, onClose, onSubmit }: AddDepartmentM
                   type="number"
                   value={formData.budgetAllocation}
                   onChange={(e) => updateField('budgetAllocation', e.target.value)}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="₹ Amount"
                   min="0"
                 />
@@ -295,7 +292,7 @@ export function AddDepartmentModal({ isOpen, onClose, onSubmit }: AddDepartmentM
           {/* Info Banner */}
           <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
             <div className="flex items-start gap-2">
-              <Briefcase className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
+              <Briefcase className="h-4 w-4 text-amber-600 flex-shrink-0 mt-0.5" />
               <div className="text-sm text-amber-800">
                 <p className="font-medium mb-1">Important Notes:</p>
                 <ul className="list-disc list-inside space-y-1 text-amber-700">
@@ -309,21 +306,20 @@ export function AddDepartmentModal({ isOpen, onClose, onSubmit }: AddDepartmentM
           </div>
 
           {/* Action Buttons */}
-          <div className="flex justify-end gap-3 pt-4 border-t">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors flex items-center gap-2"
             >
-              <Building2 className="h-4 w-4" />
+              <Building2 />
               Create Department
-            </button>
+            </Button>
           </div>
         </form>
       </div>

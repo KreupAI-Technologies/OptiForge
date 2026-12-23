@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -53,13 +55,13 @@ export function InstallationDetail({ id }: { id: string }) {
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <div className="flex flex-wrap justify-between items-start gap-3">
         <div>
           <Link href="/after-sales-service/installations" className="text-sm text-blue-600">
             ← Installations
           </Link>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             {inst.installationNumber}
             <span className={`px-2 py-0.5 rounded text-xs ${INSTALL_STATUS_TONE[inst.status]}`}>{INSTALL_STATUS_LABEL[inst.status]}</span>
           </h1>
@@ -69,7 +71,7 @@ export function InstallationDetail({ id }: { id: string }) {
         </div>
         <div className="flex flex-wrap gap-2">
           {['pending', 'scheduled'].includes(inst.status) && (
-            <Link href={`/after-sales-service/installations/edit/${inst.id}`} className="px-3 py-2 text-sm rounded-lg border bg-white">
+            <Link href={`/after-sales-service/installations/edit/${inst.id}`} className={buttonVariants({ variant: 'outline' })}>
               Edit
             </Link>
           )}
@@ -83,9 +85,9 @@ export function InstallationDetail({ id }: { id: string }) {
             </button>
           ))}
           {['pending', 'cancelled'].includes(inst.status) && (
-            <button onClick={remove} className="px-3 py-2 text-sm rounded-lg border text-red-600 bg-white">
+            <Button variant="outline" onClick={remove} className="text-red-700">
               Delete
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -93,8 +95,8 @@ export function InstallationDetail({ id }: { id: string }) {
       {inst.cancellationReason && <p className="text-sm text-red-700">Cancelled: {inst.cancellationReason}</p>}
       {inst.hasIssues && <p className="text-sm text-red-700">Open issue: {inst.issueDescription}</p>}
 
-      <div className="grid lg:grid-cols-3 gap-4">
-        <section className="bg-white rounded-lg border p-4 grid grid-cols-2 gap-3 lg:col-span-2">
+      <div className="grid lg:grid-cols-3 gap-2">
+        <section className="bg-white rounded-lg border p-3 grid grid-cols-2 gap-2 lg:col-span-2">
           <Field label="Contact" value={[inst.customerContact, inst.customerPhone].filter(Boolean).join(' · ')} />
           <Field label="Email" value={inst.customerEmail} />
           <Field label="Site contact" value={[inst.siteContactPerson, inst.siteContactPhone].filter(Boolean).join(' · ')} />
@@ -114,7 +116,7 @@ export function InstallationDetail({ id }: { id: string }) {
           <Field label="Customer rating" value={inst.customerRating ? `${inst.customerRating} / 5` : null} />
         </section>
 
-        <section className="bg-white rounded-lg border p-4 space-y-2">
+        <section className="bg-white rounded-lg border p-3 space-y-2">
           <h2 className="font-semibold">Site survey</h2>
           {inst.siteSurvey ? (
             <>
@@ -137,13 +139,13 @@ export function InstallationDetail({ id }: { id: string }) {
         </section>
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-4">
-        <section className="bg-white rounded-lg border p-4 lg:col-span-2">
+      <div className="grid lg:grid-cols-3 gap-2">
+        <section className="bg-white rounded-lg border p-3 lg:col-span-2">
           <h2 className="font-semibold mb-2">Equipment ({inst.totalItems})</h2>
-          <table className="w-full text-sm">
-            <thead className="text-left text-gray-500">
+          <DataGrid>
+            <thead className="text-gray-500">
               <tr>
-                <th className="py-1">Product</th>
+                <th>Product</th>
                 <th>Qty</th>
                 <th>Serial</th>
                 <th>Warranty</th>
@@ -152,7 +154,7 @@ export function InstallationDetail({ id }: { id: string }) {
             <tbody>
               {(inst.equipmentItems ?? []).map((it, i) => (
                 <tr key={i} className="border-t">
-                  <td className="py-1">
+                  <td>
                     {it.productName}
                     {it.productCode && <span className="text-xs text-gray-500"> ({it.productCode})</span>}
                   </td>
@@ -172,7 +174,7 @@ export function InstallationDetail({ id }: { id: string }) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
           {inst.installationReport && (
             <div className="mt-3">
               <p className="text-xs text-gray-500">Report</p>
@@ -187,7 +189,7 @@ export function InstallationDetail({ id }: { id: string }) {
           )}
         </section>
 
-        <section className="bg-white rounded-lg border p-4 space-y-2">
+        <section className="bg-white rounded-lg border p-3 space-y-2">
           <h2 className="font-semibold">Progress · {inst.completionPercentage}%</h2>
           <div className="h-2 bg-gray-100 rounded">
             <div className="h-2 bg-blue-500 rounded" style={{ width: `${inst.completionPercentage}%` }} />
@@ -203,7 +205,7 @@ export function InstallationDetail({ id }: { id: string }) {
         </section>
       </div>
 
-      <section className="bg-white rounded-lg border p-4">
+      <section className="bg-white rounded-lg border p-3">
         <h2 className="font-semibold mb-2">History</h2>
         <ul className="space-y-1 text-sm">
           {[...inst.timeline].reverse().map((e, i) => (

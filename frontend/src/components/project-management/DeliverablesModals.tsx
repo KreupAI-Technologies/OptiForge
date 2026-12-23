@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react'
 import RecordAttachments from '@/components/procurement/RecordAttachments'
 import { AttachmentsService, type Attachment } from '@/services/attachments.service'
@@ -72,16 +73,16 @@ export function CreateDeliverableModal({ isOpen, onClose, onCreate }: CreateDeli
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl  w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 p-3 flex items-center justify-between">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Plus className="w-6 h-6 text-white" />
-            <h2 className="text-2xl font-bold text-white">Create Deliverable</h2>
+            <Plus className="w-4 h-4 text-gray-900" />
+            <h2 className="text-base font-semibold text-gray-900">Create Deliverable</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-blue-700 p-2 rounded-lg transition">
-            <X className="w-6 h-6" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-blue-700 p-2 rounded-lg transition">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -98,7 +99,7 @@ export function CreateDeliverableModal({ isOpen, onClose, onCreate }: CreateDeli
                 value={deliverableNumber}
                 onChange={(e) => setDeliverableNumber(e.target.value)}
                 placeholder="e.g., DEL-001"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               />
             </div>
@@ -110,7 +111,7 @@ export function CreateDeliverableModal({ isOpen, onClose, onCreate }: CreateDeli
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {deliverableTypes.map((t) => (
                   <option key={t} value={t}>
@@ -130,7 +131,7 @@ export function CreateDeliverableModal({ isOpen, onClose, onCreate }: CreateDeli
               value={deliverableName}
               onChange={(e) => setDeliverableName(e.target.value)}
               placeholder="Enter deliverable name"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               required
             />
           </div>
@@ -144,7 +145,7 @@ export function CreateDeliverableModal({ isOpen, onClose, onCreate }: CreateDeli
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe the deliverable..."
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -158,7 +159,7 @@ export function CreateDeliverableModal({ isOpen, onClose, onCreate }: CreateDeli
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
                 placeholder="0"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -169,7 +170,7 @@ export function CreateDeliverableModal({ isOpen, onClose, onCreate }: CreateDeli
               <select
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {units.map((u) => (
                   <option key={u} value={u}>
@@ -187,7 +188,7 @@ export function CreateDeliverableModal({ isOpen, onClose, onCreate }: CreateDeli
                 type="date"
                 value={plannedDate}
                 onChange={(e) => setPlannedDate(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -199,7 +200,7 @@ export function CreateDeliverableModal({ isOpen, onClose, onCreate }: CreateDeli
             <select
               value={assignedTo}
               onChange={(e) => setAssignedTo(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select team member...</option>
               <EmployeeOptions value={assignedTo} />
@@ -209,20 +210,19 @@ export function CreateDeliverableModal({ isOpen, onClose, onCreate }: CreateDeli
 
         {/* Footer */}
         <div className="bg-gray-50 px-3 py-2 flex items-center justify-between border-t border-gray-200">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleCreate}
             disabled={!deliverableName || !deliverableNumber || !assignedTo}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             Create Deliverable
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -240,21 +240,21 @@ export function EditDeliverableModal({ isOpen, onClose, deliverable, onUpdate }:
 
   if (!isOpen) return null
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-green-600 to-green-700 p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Edit className="w-6 h-6 text-white" />
-            <h2 className="text-2xl font-bold text-white">Edit Deliverable</h2>
+            <Edit className="w-4 h-4 text-gray-900" />
+            <h2 className="text-base font-semibold text-gray-900">Edit Deliverable</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-green-700 p-2 rounded-lg">
-            <X className="w-6 h-6" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-green-700 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
-            <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full px-3 py-2 border rounded-lg">
+            <select value={status} onChange={(e) => setStatus(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="Not Started">Not Started</option>
               <option value="In Progress">In Progress</option>
               <option value="Completed">Completed</option>
@@ -265,12 +265,12 @@ export function EditDeliverableModal({ isOpen, onClose, deliverable, onUpdate }:
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Progress (%)</label>
             <input type="range" min="0" max="100" value={progress} onChange={(e) => setProgress(parseInt(e.target.value))} className="w-full" />
-            <div className="text-center text-2xl font-bold text-green-600">{progress}%</div>
+            <div className="text-center text-xl font-semibold text-green-600">{progress}%</div>
           </div>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-between border-t">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Cancel</button>
-          <button onClick={() => onUpdate({ status, progress })} className="px-4 py-2 bg-green-600 text-white rounded-lg">Update</button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={() => onUpdate({ status, progress })}>Update</Button>
         </div>
       </div>
     </div>
@@ -281,18 +281,18 @@ export function EditDeliverableModal({ isOpen, onClose, deliverable, onUpdate }:
 export function UploadDocumentModal({ isOpen, onClose, deliverable }: any) {
   if (!isOpen || !deliverable?.id) return null
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-purple-600 to-purple-700 p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Upload className="w-6 h-6 text-white" />
-            <h2 className="text-2xl font-bold text-white">Documents, {deliverable.name ?? deliverable.title ?? 'deliverable'}</h2>
+            <Upload className="w-4 h-4 text-gray-900" />
+            <h2 className="text-base font-semibold text-gray-900">Documents, {deliverable.name ?? deliverable.title ?? 'deliverable'}</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-purple-700 p-2 rounded-lg">
-            <X className="w-6 h-6" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-purple-700 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="p-6">
+        <div className="p-3">
           <RecordAttachments
             entityType={DELIVERABLE_ENTITY}
             entityId={String(deliverable.id)}
@@ -300,7 +300,7 @@ export function UploadDocumentModal({ isOpen, onClose, deliverable }: any) {
           />
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end border-t">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Close</button>
+          <Button variant="outline" onClick={onClose}>Close</Button>
         </div>
       </div>
     </div>
@@ -323,18 +323,18 @@ export function VersionHistoryModal({ isOpen, onClose, deliverable }: any) {
 
   if (!isOpen) return null
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full">
-        <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <History className="w-6 h-6 text-white" />
-            <h2 className="text-2xl font-bold text-white">Document History</h2>
+            <History className="w-4 h-4 text-gray-900" />
+            <h2 className="text-base font-semibold text-gray-900">Document History</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-indigo-700 p-2 rounded-lg">
-            <X className="w-6 h-6" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-indigo-700 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="p-6">
+        <div className="p-3">
           {error && <p className="text-sm text-red-600">{error}</p>}
           {!error && files === null && <p className="text-sm text-gray-500">Loading…</p>}
           {files && files.length === 0 && <p className="text-sm text-gray-500">No documents uploaded for this deliverable yet.</p>}
@@ -357,7 +357,7 @@ export function VersionHistoryModal({ isOpen, onClose, deliverable }: any) {
           </div>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end border-t">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Close</button>
+          <Button variant="outline" onClick={onClose}>Close</Button>
         </div>
       </div>
     </div>
@@ -371,18 +371,18 @@ export function ReviewApprovalModal({ isOpen, onClose, deliverable, onSubmit }: 
 
   if (!isOpen) return null
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-orange-600 to-orange-700 p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <CheckSquare className="w-6 h-6 text-white" />
-            <h2 className="text-2xl font-bold text-white">Review & Approve</h2>
+            <CheckSquare className="w-4 h-4 text-gray-900" />
+            <h2 className="text-base font-semibold text-gray-900">Review & Approve</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-orange-700 p-2 rounded-lg">
-            <X className="w-6 h-6" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-orange-700 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Action</label>
             <div className="flex gap-2">
@@ -402,12 +402,12 @@ export function ReviewApprovalModal({ isOpen, onClose, deliverable, onSubmit }: 
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Comments</label>
-            <textarea value={comments} onChange={(e) => setComments(e.target.value)} rows={4} placeholder="Add your review comments..." className="w-full px-3 py-2 border rounded-lg" />
+            <textarea value={comments} onChange={(e) => setComments(e.target.value)} rows={4} placeholder="Add your review comments..." className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-between border-t">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Cancel</button>
-          <button onClick={() => onSubmit({ action, comments })} className="px-4 py-2 bg-orange-600 text-white rounded-lg">Submit Review</button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={() => onSubmit({ action, comments })}>Submit Review</Button>
         </div>
       </div>
     </div>
@@ -432,18 +432,18 @@ export function LinkToTasksModal({ isOpen, onClose, deliverable, onLink }: any) 
 
   if (!isOpen) return null
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-teal-600 to-teal-700 p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Link2 className="w-6 h-6 text-white" />
-            <h2 className="text-2xl font-bold text-white">Link to Tasks</h2>
+            <Link2 className="w-4 h-4 text-gray-900" />
+            <h2 className="text-base font-semibold text-gray-900">Link to Tasks</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-teal-700 p-2 rounded-lg">
-            <X className="w-6 h-6" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-teal-700 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="p-6">
+        <div className="p-3">
           <div className="space-y-2">
             {availableTasks.map((task) => (
               <label key={task} className="flex items-center gap-2 p-2 hover:bg-gray-50 rounded cursor-pointer">
@@ -459,8 +459,8 @@ export function LinkToTasksModal({ isOpen, onClose, deliverable, onLink }: any) 
           </div>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-between border-t">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Cancel</button>
-          <button onClick={() => onLink(selectedTasks)} className="px-4 py-2 bg-teal-600 text-white rounded-lg">Link Tasks</button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={() => onLink(selectedTasks)}>Link Tasks</Button>
         </div>
       </div>
     </div>
@@ -472,18 +472,18 @@ export function QualityChecklistModal({ isOpen, onClose, deliverable, onSave }: 
   const [checked, setChecked] = useState<string[]>(deliverable?.qualityChecks ?? [])
   if (!isOpen) return null
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full">
-        <div className="bg-gradient-to-r from-pink-600 to-pink-700 p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <ClipboardCheck className="w-6 h-6 text-white" />
-            <h2 className="text-2xl font-bold text-white">Quality Checklist</h2>
+            <ClipboardCheck className="w-4 h-4 text-gray-900" />
+            <h2 className="text-base font-semibold text-gray-900">Quality Checklist</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-pink-700 p-2 rounded-lg">
-            <X className="w-6 h-6" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-pink-700 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="p-6">
+        <div className="p-3">
           <p className="text-sm text-gray-600 mb-2">Complete the quality checklist for this deliverable</p>
           <div className="space-y-3">
             {['Specifications met', 'Documentation complete', 'Testing passed', 'Approval received'].map((item, index) => (
@@ -500,8 +500,8 @@ export function QualityChecklistModal({ isOpen, onClose, deliverable, onSave }: 
           </div>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-between border-t">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Cancel</button>
-          <button onClick={() => onSave({ qualityChecks: checked })} className="px-4 py-2 bg-pink-600 text-white rounded-lg">Save Checklist</button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={() => onSave({ qualityChecks: checked })}>Save Checklist</Button>
         </div>
       </div>
     </div>
@@ -512,15 +512,15 @@ export function QualityChecklistModal({ isOpen, onClose, deliverable, onSave }: 
 export function DeliverableTimelineModal({ isOpen, onClose, deliverable }: any) {
   if (!isOpen) return null
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full">
-        <div className="bg-gradient-to-r from-yellow-600 to-yellow-700 p-3 flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-white">Deliverable Timeline</h2>
-          <button onClick={onClose} className="text-white hover:bg-yellow-700 p-2 rounded-lg"><X className="w-6 h-6" /></button>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">Deliverable Timeline</h2>
+          <button onClick={onClose} className="text-gray-900 hover:bg-yellow-700 p-2 rounded-lg"><X className="w-4 h-4" /></button>
         </div>
-        <div className="p-6"><p className="text-gray-600">Timeline visualization for deliverable milestones</p></div>
+        <div className="p-3"><p className="text-gray-600">Timeline visualization for deliverable milestones</p></div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end border-t">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Close</button>
+          <Button variant="outline" onClick={onClose}>Close</Button>
         </div>
       </div>
     </div>
@@ -530,16 +530,16 @@ export function DeliverableTimelineModal({ isOpen, onClose, deliverable }: any) 
 export function StakeholderSignOffModal({ isOpen, onClose, deliverable, onSubmit }: any) {
   if (!isOpen) return null
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-red-600 to-red-700 p-3 flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-white">Stakeholder Sign-off</h2>
-          <button onClick={onClose} className="text-white hover:bg-red-700 p-2 rounded-lg"><X className="w-6 h-6" /></button>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">Stakeholder Sign-off</h2>
+          <button onClick={onClose} className="text-gray-900 hover:bg-red-700 p-2 rounded-lg"><X className="w-4 h-4" /></button>
         </div>
-        <div className="p-6"><p className="text-gray-600">Request and track stakeholder sign-offs</p></div>
+        <div className="p-3"><p className="text-gray-600">Request and track stakeholder sign-offs</p></div>
         <div className="bg-gray-50 px-3 py-2 flex justify-between border-t">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Cancel</button>
-          <button onClick={onSubmit} className="px-4 py-2 bg-red-600 text-white rounded-lg">Request Sign-off</button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="destructive" onClick={onSubmit}>Request Sign-off</Button>
         </div>
       </div>
     </div>
@@ -555,13 +555,13 @@ export function DeliverableTemplatesModal({ isOpen, onClose, onSelect }: any) {
 
   if (!isOpen) return null
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full">
-        <div className="bg-gradient-to-r from-cyan-600 to-cyan-700 p-3 flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-white">Deliverable Templates</h2>
-          <button onClick={onClose} className="text-white hover:bg-cyan-700 p-2 rounded-lg"><X className="w-6 h-6" /></button>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">Deliverable Templates</h2>
+          <button onClick={onClose} className="text-gray-900 hover:bg-cyan-700 p-2 rounded-lg"><X className="w-4 h-4" /></button>
         </div>
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {templates.map((t) => (
             <div key={t.id} className="border rounded-lg p-3 hover:bg-gray-50 cursor-pointer">
               <p className="font-semibold">{t.name}</p>
@@ -570,7 +570,7 @@ export function DeliverableTemplatesModal({ isOpen, onClose, onSelect }: any) {
           ))}
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end border-t">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Close</button>
+          <Button variant="outline" onClick={onClose}>Close</Button>
         </div>
       </div>
     </div>
@@ -582,19 +582,19 @@ export function ExportDeliverablesModal({ isOpen, onClose, onExport }: any) {
 
   if (!isOpen) return null
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-gray-600 to-gray-700 p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="bg-gray-600 p-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Download className="w-6 h-6 text-white" />
-            <h2 className="text-2xl font-bold text-white">Export Deliverables</h2>
+            <Download className="w-4 h-4 text-white" />
+            <h2 className="text-base font-semibold text-white">Export Deliverables</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-gray-700 p-2 rounded-lg"><X className="w-6 h-6" /></button>
+          <button onClick={onClose} className="text-white hover:bg-gray-700 p-2 rounded-lg"><X className="w-4 h-4" /></button>
         </div>
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Format</label>
-            <select value={format} onChange={(e) => setFormat(e.target.value)} className="w-full px-3 py-2 border rounded-lg">
+            <select value={format} onChange={(e) => setFormat(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="excel">Excel</option>
               <option value="pdf">PDF</option>
               <option value="csv">CSV</option>
@@ -602,11 +602,11 @@ export function ExportDeliverablesModal({ isOpen, onClose, onExport }: any) {
           </div>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-between border-t">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Cancel</button>
-          <button onClick={() => onExport(format)} className="px-4 py-2 bg-gray-600 text-white rounded-lg flex items-center gap-2">
-            <Download className="w-4 h-4" />
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="outline" onClick={() => onExport(format)}>
+            <Download />
             Export
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -616,19 +616,19 @@ export function ExportDeliverablesModal({ isOpen, onClose, onExport }: any) {
 export function DeliverableDependenciesModal({ isOpen, onClose, deliverable, onUpdate }: any) {
   if (!isOpen) return null
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full">
-        <div className="bg-gradient-to-r from-violet-600 to-violet-700 p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <GitBranch className="w-6 h-6 text-white" />
-            <h2 className="text-2xl font-bold text-white">Deliverable Dependencies</h2>
+            <GitBranch className="w-4 h-4 text-gray-900" />
+            <h2 className="text-base font-semibold text-gray-900">Deliverable Dependencies</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-violet-700 p-2 rounded-lg"><X className="w-6 h-6" /></button>
+          <button onClick={onClose} className="text-gray-900 hover:bg-violet-700 p-2 rounded-lg"><X className="w-4 h-4" /></button>
         </div>
-        <div className="p-6"><p className="text-gray-600">Manage dependencies between deliverables</p></div>
+        <div className="p-3"><p className="text-gray-600">Manage dependencies between deliverables</p></div>
         <div className="bg-gray-50 px-3 py-2 flex justify-between border-t">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Cancel</button>
-          <button onClick={onUpdate} className="px-4 py-2 bg-violet-600 text-white rounded-lg">Save Dependencies</button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={onUpdate}>Save Dependencies</Button>
         </div>
       </div>
     </div>

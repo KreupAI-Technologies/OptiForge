@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { exportTemplatesJson, importTemplatesJson } from '@/components/project-management/template-transfer';
 import { use } from 'react';
@@ -8,7 +9,6 @@ import { useRouter } from 'next/navigation';
 import { exportToCsv } from '@/lib/export';
 import {
   Building2,
-  User,
   Calendar,
   Users,
   Package,
@@ -22,12 +22,6 @@ import {
   Layers,
   FileUp,
   Settings,
-  FileDown,
-  Copy,
-  Trash2 as Trash,
-  Star,
-  Archive,
-  Share2,
 } from 'lucide-react';
 import { StepIndicator } from '@/components/ui/StepIndicator';
 import {
@@ -516,9 +510,9 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
   // Render all steps for preview mode
   const renderAllSteps = () => {
     return (
-      <div className="space-y-12">
+      <div className="space-y-2">
         {[0, 1, 2, 3, 4, 5].map((step) => (
-          <div key={step} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={step} className="bg-white rounded-lg border border-gray-200 p-3">
             {renderStepContent(step)}
           </div>
         ))}
@@ -535,7 +529,7 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
           <div className="space-y-3">
             <div className="flex items-center gap-2 mb-2">
               <Building2 className="w-5 h-5 text-blue-600" />
-              <h2 className="text-xl font-semibold text-gray-900">Basic Information</h2>
+              <h2 className="text-base font-semibold text-gray-900">Basic Information</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -548,7 +542,7 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
                   type="text"
                   value={formData.projectName}
                   onChange={(e) => updateFormData('projectName', e.target.value)}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.projectName ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2 border rounded-lg ${errors.projectName ? 'border-red-500' : 'border-gray-300'
                     }`}
                   placeholder="e.g., Taj Hotel Commercial Kitchen Installation"
                 />
@@ -600,7 +594,7 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
                   type="text"
                   value={formData.customerId}
                   onChange={(e) => updateFormData('customerId', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="CUST-XXX"
                 />
               </div>
@@ -636,7 +630,7 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
                   type="text"
                   value={formData.location}
                   onChange={(e) => updateFormData('location', e.target.value)}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.location ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2 border rounded-lg ${errors.location ? 'border-red-500' : 'border-gray-300'
                     }`}
                   placeholder="e.g., Mumbai, Maharashtra"
                 />
@@ -649,7 +643,7 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
                   value={formData.description}
                   onChange={(e) => updateFormData('description', e.target.value)}
                   rows={3}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Brief description of the project scope and objectives..."
                 />
               </div>
@@ -661,7 +655,7 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
           <div className="space-y-3">
             <div className="flex items-center gap-2 mb-2">
               <FileText className="w-5 h-5 text-blue-600" />
-              <h2 className="text-xl font-semibold text-gray-900">Scope & Requirements</h2>
+              <h2 className="text-base font-semibold text-gray-900">Scope & Requirements</h2>
             </div>
 
             <div className="space-y-2">
@@ -671,7 +665,7 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
                   value={formData.scope}
                   onChange={(e) => updateFormData('scope', e.target.value)}
                   rows={4}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Define the project scope, inclusions, and exclusions..."
                 />
               </div>
@@ -682,7 +676,7 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
                   value={formData.specialRequirements}
                   onChange={(e) => updateFormData('specialRequirements', e.target.value)}
                   rows={3}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Any special client requirements, certifications needed, etc..."
                 />
               </div>
@@ -693,7 +687,7 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
                   value={formData.safetyRequirements}
                   onChange={(e) => updateFormData('safetyRequirements', e.target.value)}
                   rows={3}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Safety protocols, PPE requirements, site restrictions..."
                 />
               </div>
@@ -703,12 +697,12 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
 
       case 5:
         return (
-          <div className="space-y-3">
+          <div className="space-y-2">
             <div className="flex items-center gap-2 mb-2">
-              <Paperclip className="w-5 h-5 text-blue-600" />
-              <h2 className="text-xl font-semibold text-gray-900">Project Attachments</h2>
+              <Paperclip className="w-4 h-4 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900">Project Attachments</h2>
             </div>
-            <div className="bg-blue-50 border border-blue-100 rounded-lg p-3 mb-3">
+            <div className="bg-blue-50 border border-blue-100 rounded-lg p-3 mb-2">
               <p className="text-sm text-blue-800">
                 Upload relevant project documents such as contracts, engineering drawings, site photos, or technical specifications.
               </p>
@@ -725,16 +719,16 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
 
       case 6:
         return (
-          <div className="space-y-3">
+          <div className="space-y-2">
             <div className="flex items-center gap-2 mb-2">
               <CheckCircle className="w-5 h-5 text-green-600" />
-              <h2 className="text-xl font-semibold text-gray-900">Review & Update Project</h2>
+              <h2 className="text-base font-semibold text-gray-900">Review & Update Project</h2>
             </div>
 
-            <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+            <div className="bg-gray-50 rounded-lg p-3 space-y-2">
               {/* Basic Info Summary */}
               <div>
-                <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Basic Information</h3>
+                <h3 className="text-sm font-semibold text-gray-500 mb-2">Basic Information</h3>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <span className="text-gray-500">Project Name:</span>
@@ -760,8 +754,8 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
               </div>
 
               {/* Timeline & Budget Summary */}
-              <div className="border-t pt-4">
-                <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Timeline & Budget</h3>
+              <div className="border-t pt-3">
+                <h3 className="text-sm font-semibold text-gray-500 mb-2">Timeline & Budget</h3>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <span className="text-gray-500">Duration:</span>
@@ -793,8 +787,8 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
               </div>
 
               {/* Team Summary */}
-              <div className="border-t pt-4">
-                <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Team</h3>
+              <div className="border-t pt-3">
+                <h3 className="text-sm font-semibold text-gray-500 mb-2">Team</h3>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <span className="text-gray-500">Project Manager:</span>
@@ -814,8 +808,8 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
               </div>
 
               {/* Deliverables Summary */}
-              <div className="border-t pt-4">
-                <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Deliverables</h3>
+              <div className="border-t pt-3">
+                <h3 className="text-sm font-semibold text-gray-500 mb-2">Deliverables</h3>
                 {(formData.deliverables ?? []).filter(d => d.name).length > 0 ? (
                   <ul className="space-y-2">
                     {(formData.deliverables ?? []).filter(d => d.name).map((d) => (
@@ -840,8 +834,8 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
               </div>
 
               {/* Attachments Summary */}
-              <div className="border-t pt-4">
-                <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Attachments</h3>
+              <div className="border-t pt-3">
+                <h3 className="text-sm font-semibold text-gray-500 mb-2">Attachments</h3>
                 {(formData.attachments ?? []).length > 0 ? (
                   <div className="flex flex-wrap gap-3">
                     {(formData.attachments ?? []).map((file) => (
@@ -864,26 +858,26 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <div className="w-full px-3 py-2">
         {/* Header */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Edit Project</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Edit Project</h1>
               <div className="flex items-center gap-2 mt-1">
                 <p className="text-sm text-gray-600">Phase 1: Project Initiation</p>
                 <div className="h-4 w-px bg-gray-300" />
                 <div className="flex bg-gray-100 p-0.5 rounded-lg border border-gray-200">
                   <button
                     onClick={() => setViewMode('wizard')}
-                    className={`px-3 py-1 text-xs font-medium rounded-md transition-all ${viewMode === 'wizard' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                    className={`px-3 py-1 text-xs font-medium rounded-md ${viewMode === 'wizard' ? 'bg-white text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
                   >
                     Wizard Mode
                   </button>
                   <button
                     onClick={() => setViewMode('preview')}
-                    className={`px-3 py-1 text-xs font-medium rounded-md transition-all ${viewMode === 'preview' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                    className={`px-3 py-1 text-xs font-medium rounded-md ${viewMode === 'preview' ? 'bg-white text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
                   >
                     Preview Mode
                   </button>
@@ -901,45 +895,45 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
           </div>
 
           {/* Template Quick Actions */}
-          <div className="flex flex-wrap gap-3 mt-6 pt-6 border-t border-gray-100">
-            <button
+          <div className="flex flex-wrap gap-3 mt-3 pt-3 border-t border-gray-100">
+            <Button
+              variant="outline"
               type="button"
               onClick={() => setShowImportTemplateModal(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-50 to-blue-100 text-blue-700 rounded-lg hover:from-blue-100 hover:to-blue-200 transition-all border border-blue-200 text-sm font-medium"
             >
               <Layers className="w-4 h-4" />
               Use Template
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               type="button"
               onClick={() => setShowCreateTemplateModal(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-50 to-green-100 text-green-700 rounded-lg hover:from-green-100 hover:to-green-200 transition-all border border-green-200 text-sm font-medium"
             >
               <Plus className="w-4 h-4" />
               Create Template
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               type="button"
               onClick={() => setShowImportTemplateModal(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-indigo-50 to-indigo-100 text-indigo-700 rounded-lg hover:from-indigo-100 hover:to-indigo-200 transition-all border border-indigo-200 text-sm font-medium"
             >
               <FileUp className="w-4 h-4" />
               Import Template
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               type="button"
               onClick={() => setShowTemplateSettingsModal(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-orange-50 to-orange-100 text-orange-700 rounded-lg hover:from-orange-100 hover:to-orange-200 transition-all border border-orange-200 text-sm font-medium"
             >
               <Settings className="w-4 h-4" />
               Template Settings
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Step Indicator - Only in Wizard Mode */}
         {viewMode === 'wizard' && (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
             <StepIndicator
               steps={STEPS}
               currentStep={currentStep}
@@ -951,26 +945,26 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
 
         {/* Form Content */}
         {viewMode === 'wizard' ? (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
             {renderStepContent()}
           </div>
         ) : (
-          <div className="mb-3">
+          <div className="mb-2">
             {renderAllSteps()}
           </div>
         )}
 
         {/* Navigation */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
-            <button
+            <Button
+              variant="ghost"
               type="button"
               onClick={() => router.push('/project-management')}
-              className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg"
             >
               <X className="w-5 h-5" />
               Cancel
-            </button>
+            </Button>
 
             <div className="flex items-center gap-3">
               {viewMode === 'wizard' && (
@@ -989,10 +983,9 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
               )}
 
               {(viewMode === 'preview' || currentStep < STEPS.length - 1) ? (
-                <button
+                <Button
                   type="button"
                   onClick={viewMode === 'preview' ? handleSubmit : goToNextStep}
-                  className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 >
                   {viewMode === 'preview' ? (
                     <>
@@ -1005,13 +998,12 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
                       <ArrowRight className="w-5 h-5" />
                     </>
                   )}
-                </button>
+                </Button>
               ) : (
-                <button
+                <Button
                   type="button"
                   onClick={handleSubmit}
                   disabled={isSubmitting}
-                  className="flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <>
@@ -1024,7 +1016,7 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
                       Update Project
                     </>
                   )}
-                </button>
+                </Button>
               )}
             </div>
           </div>

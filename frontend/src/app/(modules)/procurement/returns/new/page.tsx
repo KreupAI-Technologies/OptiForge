@@ -1,9 +1,11 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { AlertCircle, ArrowLeft, Loader2, PackageX, Undo2 } from 'lucide-react'
+import { AlertCircle, ArrowLeft, Loader2, PackageX } from 'lucide-react';
 import {
   purchaseReturnService,
   RETURN_REASONS,
@@ -63,8 +65,7 @@ function NewPurchaseReturn() {
         <ArrowLeft className="w-4 h-4" /> Purchase returns
       </Link>
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <Undo2 className="w-6 h-6 text-indigo-600" />
+        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
           Return rejected goods
         </h1>
         <p className="text-sm text-gray-600">
@@ -73,21 +74,21 @@ function NewPurchaseReturn() {
       </div>
 
       {loading ? (
-        <div className="bg-white rounded-xl shadow p-10 text-center text-gray-500">
-          <Loader2 className="w-6 h-6 animate-spin inline-block mr-2" />
+        <div className="bg-white rounded-lg p-3 text-center text-gray-500">
+          <Loader2 className="w-4 h-4 animate-spin inline-block mr-2" />
           Loading goods receipts with rejected goods...
         </div>
       ) : error ? (
         <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-center gap-3">
-          <AlertCircle className="h-5 w-5 text-red-600" />
+          <AlertCircle className="h-4 w-4 text-red-600" />
           <span className="text-red-700 text-sm">{error}</span>
-          <button onClick={load} className="ml-auto px-3 py-1 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700">
+          <Button variant="destructive" size="sm" onClick={load} className="ml-auto">
             Retry
-          </button>
+          </Button>
         </div>
       ) : receipts.length === 0 ? (
-        <div className="bg-white rounded-xl shadow p-10 text-center text-gray-500">
-          <PackageX className="w-10 h-10 mx-auto text-gray-300 mb-2" />
+        <div className="bg-white rounded-lg p-3 text-center text-gray-500">
+          <PackageX className="w-5 h-5 mx-auto text-gray-300 mb-2" />
           No inspected goods receipt has rejected goods waiting to be returned.
           <div className="mt-3">
             <Link href="/procurement/grn" className="text-indigo-700 hover:underline text-sm">
@@ -96,14 +97,14 @@ function NewPurchaseReturn() {
           </div>
         </div>
       ) : (
-        <div className="bg-white rounded-xl shadow border border-gray-100 p-4 space-y-4">
+        <div className="bg-white rounded-lg border border-gray-100 p-3 space-y-3">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <label className="text-sm">
               <span className="block text-gray-700 font-medium mb-1">Goods receipt</span>
               <select
                 value={grnId}
                 onChange={(e) => setGrnId(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg bg-white"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {receipts.map((g) => (
                   <option key={g.id} value={g.id}>
@@ -117,7 +118,7 @@ function NewPurchaseReturn() {
               <select
                 value={returnReason}
                 onChange={(e) => setReturnReason(e.target.value as ReturnReason)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg bg-white"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {RETURN_REASONS.map((r) => (
                   <option key={r} value={r}>
@@ -129,7 +130,7 @@ function NewPurchaseReturn() {
           </div>
 
           {selected && (
-            <div className="text-sm text-gray-600 flex flex-wrap gap-x-6 gap-y-1">
+            <div className="text-sm text-gray-600 flex flex-wrap gap-x-4 gap-y-1">
               <span>Received {formatDay(selected.grnDate)}</span>
               <span>PO {selected.purchaseOrderNumber || '—'}</span>
               <span>Warehouse {selected.warehouseName || '—'}</span>
@@ -137,35 +138,35 @@ function NewPurchaseReturn() {
           )}
 
           {selected && (
-            <table className="w-full text-sm border border-gray-100 rounded-lg overflow-hidden">
-              <thead className="bg-gray-50 text-xs uppercase text-gray-600">
-                <tr className="text-left">
-                  <th className="px-3 py-2">Item</th>
-                  <th className="px-3 py-2 text-right">Received</th>
-                  <th className="px-3 py-2 text-right">Rejected (to return)</th>
-                  <th className="px-3 py-2 text-right">Unit price</th>
-                  <th className="px-3 py-2">Inspection reason</th>
+            <DataGrid emptyText={null} className="rounded-lg overflow-hidden">
+              <thead className="text-gray-600">
+                <tr>
+                  <th>Item</th>
+                  <th className="text-right">Received</th>
+                  <th className="text-right">Rejected (to return)</th>
+                  <th className="text-right">Unit price</th>
+                  <th>Inspection reason</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody>
                 {(selected.lines ?? []).map((l) => (
                   <tr key={l.id}>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="font-medium">{l.itemCode}</div>
                       <div className="text-gray-500 text-xs">{l.itemName}</div>
                     </td>
-                    <td className="px-3 py-2 text-right">
+                    <td className="text-right">
                       {l.receivedQuantity} {l.uom}
                     </td>
-                    <td className="px-3 py-2 text-right font-medium text-red-700">
+                    <td className="text-right font-medium text-red-700">
                       {l.rejectedQuantity} {l.uom}
                     </td>
-                    <td className="px-3 py-2 text-right">{formatMoney(l.unitPrice)}</td>
-                    <td className="px-3 py-2">{l.rejectionReason || '—'}</td>
+                    <td className="text-right">{formatMoney(l.unitPrice)}</td>
+                    <td>{l.rejectionReason || '—'}</td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           )}
 
           <label className="text-sm block">
@@ -176,7 +177,7 @@ function NewPurchaseReturn() {
               maxLength={2000}
               rows={3}
               placeholder="What is wrong with the goods"
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </label>
 
@@ -187,17 +188,16 @@ function NewPurchaseReturn() {
           )}
 
           <div className="flex justify-end gap-2">
-            <Link href="/procurement/returns" className="px-3 py-2 border rounded-lg text-sm hover:bg-gray-50">
+            <Link href="/procurement/returns" className={buttonVariants({ variant: 'outline' })}>
               Cancel
             </Link>
-            <button
+            <Button
               onClick={create}
               disabled={saving || !selected || !reason.trim()}
-              className="px-3 py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2"
             >
               {saving && <Loader2 className="w-4 h-4 animate-spin" />}
               Create draft return
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -209,8 +209,8 @@ export default function NewPurchaseReturnPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-10 text-center text-gray-500">
-          <Loader2 className="w-6 h-6 animate-spin inline-block" />
+        <div className="p-3 text-center text-gray-500">
+          <Loader2 className="w-4 h-4 animate-spin inline-block" />
         </div>
       }
     >

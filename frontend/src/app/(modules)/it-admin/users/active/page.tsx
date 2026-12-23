@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -63,7 +64,7 @@ export default function ActiveUsersPage() {
           department: (u.department ?? '').toString(),
           role: (u.role ?? u.roleName ?? u.jobTitle ?? '').toString(),
           joinDate: (u.joinDate ?? u.createdAt ?? u.joinedAt ?? '').toString(),
-          avatar: (u.avatar ?? '👤').toString(),
+          avatar: (u.avatar ?? '').toString(),
         }));
         if (!cancelled) setActiveUsers(mapped);
       } catch (err) {
@@ -93,49 +94,47 @@ export default function ActiveUsersPage() {
   });
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-3">
+    <div className="p-3">
       <div className="w-full">
         {isLoading && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
             <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
             Loading users…
           </div>
         )}
         {loadError && !isLoading && (
-          <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             {loadError}
           </div>
         )}
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center justify-between mb-2">
           <div>
-            <h1 className="text-4xl font-bold text-slate-900 flex items-center gap-3">
-              <Users className="w-10 h-10 text-emerald-600" />
+            <h1 className="text-xl font-semibold text-slate-900 flex items-center gap-3">
               Active Users
             </h1>
             <p className="text-slate-600 mt-2">{filteredUsers.length} active users in system</p>
           </div>
-          <button 
+          <Button 
             onClick={() => router.push('/it-admin/users/create')}
-            className="px-3 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 flex items-center gap-2 font-medium"
           >
-            <Plus className="w-5 h-5" />
+            <Plus />
             Add New User
-          </button>
+          </Button>
         </div>
 
         {/* Search & Filters */}
-        <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-3 mb-3">
+        <div className="bg-white rounded-lg border border-slate-200 p-3 mb-3">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             {/* Search */}
             <div className="relative">
-              <Search className="absolute left-3 top-3 w-5 h-5 text-slate-400" />
+              <Search className="absolute left-3 top-3 w-4 h-4 text-slate-400" />
               <input
                 type="text"
                 placeholder="Search by name or email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -143,7 +142,7 @@ export default function ActiveUsersPage() {
             <select
               value={selectedDepartment}
               onChange={(e) => setSelectedDepartment(e.target.value)}
-              className="px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               {departments.map(dept => (
                 <option key={dept} value={dept}>
@@ -156,7 +155,7 @@ export default function ActiveUsersPage() {
             <select
               value={selectedRole}
               onChange={(e) => setSelectedRole(e.target.value)}
-              className="px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               {roles.map(role => (
                 <option key={role} value={role}>
@@ -168,24 +167,25 @@ export default function ActiveUsersPage() {
         </div>
 
         {/* Users Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
           {filteredUsers.map(user => (
-            <div key={user.id} className="bg-white rounded-lg shadow-sm border border-slate-200 hover:shadow-md transition p-3">
+            <div key={user.id} className="bg-white rounded-lg border border-slate-200 transition p-3">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <div className="text-4xl">{user.avatar}</div>
+                  <div className="text-xl">{user.avatar}</div>
                   <div>
-                    <h3 className="text-lg font-semibold text-slate-900">{user.name}</h3>
+                    <h3 className="text-sm font-semibold text-slate-900">{user.name}</h3>
                     <p className="text-sm text-slate-600">{user.role}</p>
                   </div>
                 </div>
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => setDeactivateFor(user)}
                   title="Deactivate user"
-                  className="p-2 hover:bg-red-50 rounded-lg text-slate-400 hover:text-red-600"
                 >
-                  <UserX className="w-5 h-5" />
-                </button>
+                  <UserX />
+                </Button>
               </div>
 
               <div className="space-y-2 mb-2">
@@ -205,34 +205,36 @@ export default function ActiveUsersPage() {
               </div>
 
               <div className="flex gap-2">
-                <button 
+                <Button
+                  variant="outline" 
                   onClick={() => router.push(`/it-admin/users/${user.id}`)}
-                  className="flex-1 px-3 py-2 bg-emerald-50 text-emerald-600 rounded-lg hover:bg-emerald-100 text-sm font-medium flex items-center justify-center gap-2"
+                  className="flex-1"
                 >
-                  <Eye className="w-4 h-4" />
+                  <Eye />
                   View
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={() => setResetFor(user)}
-                  className="flex-1 px-3 py-2 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 text-sm font-medium flex items-center justify-center gap-2"
+                  className="flex-1"
                 >
-                  <Lock className="w-4 h-4" />
+                  <Lock />
                   Reset Password
-                </button>
+                </Button>
               </div>
             </div>
           ))}
         </div>
 
         {filteredUsers.length === 0 && (
-          <div className="text-center py-12">
-            <Users className="w-12 h-12 text-slate-400 mb-2" />
+          <div className="text-center py-6">
+            <Users className="w-5 h-5 text-slate-400 mb-2" />
             <p className="text-slate-600">No active users found matching your filters</p>
           </div>
         )}
       </div>
     {notice && (
-        <div className="fixed bottom-4 right-4 z-50 rounded-lg bg-emerald-600 px-4 py-2 text-sm text-white shadow" onClick={() => setNotice(null)}>
+        <div className="fixed bottom-4 right-4 z-50 rounded-lg bg-emerald-600 px-3 py-2 text-sm text-white" onClick={() => setNotice(null)}>
           {notice}
         </div>
       )}

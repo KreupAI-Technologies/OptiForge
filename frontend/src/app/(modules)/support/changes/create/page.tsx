@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { FileText, Calendar, Clock, AlertCircle, Users, CheckCircle, Plus, X, Upload } from 'lucide-react'
@@ -173,23 +174,23 @@ export default function CreateChange() {
   }
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Request Change</h1>
+          <h1 className="text-xl font-semibold">Request Change</h1>
           <p className="text-gray-600 mt-1">Create a new change request following ITIL process</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => save(false)} disabled={submitting} className="px-4 py-2 border rounded-lg hover:bg-gray-50 disabled:opacity-50">
+          <Button variant="outline" onClick={() => save(false)} disabled={submitting}>
             Save as Draft
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Progress Steps */}
-      <div className="bg-white rounded-lg shadow-sm border p-3">
-        <div className="flex items-center justify-between mb-8">
+      <div className="bg-white rounded-lg border p-3">
+        <div className="flex items-center justify-between mb-2">
           {steps.map((step, index) => (
             <div key={step.number} className="flex items-center flex-1">
               <div className="flex flex-col items-center flex-1">
@@ -198,7 +199,7 @@ export default function CreateChange() {
                     ? 'bg-blue-600 text-white' 
                     : 'bg-gray-200 text-gray-600'
                 }`}>
-                  <step.icon className="h-6 w-6" />
+                  <step.icon className="h-4 w-4" />
                 </div>
                 <div className="text-center mt-2">
                   <div className={`text-sm font-medium ${
@@ -210,7 +211,7 @@ export default function CreateChange() {
                 </div>
               </div>
               {index < steps.length - 1 && (
-                <div className={`h-1 flex-1 mx-4 ${
+                <div className={`h-1 flex-1 mx-3 ${
                   currentStep > step.number ? 'bg-blue-600' : 'bg-gray-200'
                 }`} />
               )}
@@ -221,8 +222,7 @@ export default function CreateChange() {
         {/* Step 1: Basic Information */}
         {currentStep === 1 && (
           <div className="space-y-3">
-            <h2 className="text-xl font-semibold flex items-center gap-2">
-              <FileText className="h-5 w-5" />
+            <h2 className="text-base font-semibold flex items-center gap-2">
               Basic Information
             </h2>
 
@@ -236,7 +236,7 @@ export default function CreateChange() {
                   value={formData.title}
                   onChange={(e) => handleInputChange('title', e.target.value)}
                   placeholder="Brief description of the change"
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -247,7 +247,7 @@ export default function CreateChange() {
                 <select
                   value={formData.type}
                   onChange={(e) => handleInputChange('type', e.target.value)}
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="Standard">Standard - Pre-approved change</option>
                   <option value="Normal">Normal - Requires CAB approval</option>
@@ -262,7 +262,7 @@ export default function CreateChange() {
                 <select
                   value={formData.category}
                   onChange={(e) => handleInputChange('category', e.target.value)}
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select category...</option>
                   {categories.map(cat => (
@@ -278,7 +278,7 @@ export default function CreateChange() {
                 <select
                   value={formData.priority}
                   onChange={(e) => handleInputChange('priority', e.target.value)}
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="P0">P0 - Critical (Service Down)</option>
                   <option value="P1">P1 - High (Major Impact)</option>
@@ -294,7 +294,7 @@ export default function CreateChange() {
                 <select
                   value={formData.department}
                   onChange={(e) => handleInputChange('department', e.target.value)}
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select department...</option>
                   {departments.map(dept => (
@@ -312,7 +312,7 @@ export default function CreateChange() {
                   onChange={(e) => handleInputChange('description', e.target.value)}
                   rows={4}
                   placeholder="Detailed description of the change..."
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -325,7 +325,7 @@ export default function CreateChange() {
                   onChange={(e) => handleInputChange('reason', e.target.value)}
                   rows={3}
                   placeholder="Why is this change necessary?"
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -338,7 +338,7 @@ export default function CreateChange() {
                   onChange={(e) => handleInputChange('businessJustification', e.target.value)}
                   rows={3}
                   placeholder="Business case and expected benefits..."
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -348,8 +348,8 @@ export default function CreateChange() {
         {/* Step 2: Impact Assessment */}
         {currentStep === 2 && (
           <div className="space-y-3">
-            <h2 className="text-xl font-semibold flex items-center gap-2">
-              <AlertCircle className="h-5 w-5" />
+            <h2 className="text-base font-semibold flex items-center gap-2">
+              <AlertCircle className="h-4 w-4" />
               Impact Assessment
             </h2>
 
@@ -362,12 +362,12 @@ export default function CreateChange() {
                 {!systemsError && systems.length === 0 && (
                   <p className="text-sm text-gray-500 mb-2">No configuration items in the asset register yet (Support → Assets → Hardware).</p>
                 )}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2">
                   {systems.map(system => (
                     <div
                       key={system.id}
                       onClick={() => toggleSystem(system.id)}
-                      className={`p-4 border rounded-lg cursor-pointer transition-all ${
+                      className={`p-3 border rounded-lg cursor-pointer ${
                         formData.affectedSystems.includes(system.id)
                           ? 'border-blue-600 bg-blue-50'
                           : 'border-gray-300 hover:border-gray-400'
@@ -403,7 +403,7 @@ export default function CreateChange() {
                   <select
                     value={formData.affectedUsers}
                     onChange={(e) => handleInputChange('affectedUsers', e.target.value)}
-                    className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select range...</option>
                     <option value="1-10">1-10 users</option>
@@ -422,7 +422,7 @@ export default function CreateChange() {
                   <select
                     value={formData.estimatedDuration}
                     onChange={(e) => handleInputChange('estimatedDuration', e.target.value)}
-                    className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select duration...</option>
                     <option value="< 30 min">Less than 30 minutes</option>
@@ -444,7 +444,7 @@ export default function CreateChange() {
                   onChange={(e) => handleInputChange('impact', e.target.value)}
                   rows={4}
                   placeholder="Describe the potential impact on systems, users, and business operations..."
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -468,8 +468,7 @@ export default function CreateChange() {
         {/* Step 3: Implementation Plan */}
         {currentStep === 3 && (
           <div className="space-y-3">
-            <h2 className="text-xl font-semibold flex items-center gap-2">
-              <Calendar className="h-5 w-5" />
+            <h2 className="text-base font-semibold flex items-center gap-2">
               Implementation Plan
             </h2>
 
@@ -483,7 +482,7 @@ export default function CreateChange() {
                   value={formData.implementationDate}
                   onChange={(e) => handleInputChange('implementationDate', e.target.value)}
                   min={new Date().toISOString().split('T')[0]}
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -495,7 +494,7 @@ export default function CreateChange() {
                   type="time"
                   value={formData.implementationTime}
                   onChange={(e) => handleInputChange('implementationTime', e.target.value)}
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -508,7 +507,7 @@ export default function CreateChange() {
                   onChange={(e) => handleInputChange('rollbackPlan', e.target.value)}
                   rows={4}
                   placeholder="Detailed steps to rollback if the change fails..."
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -517,7 +516,7 @@ export default function CreateChange() {
                   Attachments
                 </label>
                 <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center hover:border-gray-400 cursor-pointer">
-                  <Upload className="h-8 w-8 text-gray-400 mb-2" />
+                  <Upload className="h-5 w-5 text-gray-400 mb-2" />
                   <p className="text-sm text-gray-600">Click to upload or drag and drop</p>
                   <p className="text-xs text-gray-500 mt-1">Implementation plans, diagrams, or documentation</p>
                 </div>
@@ -526,7 +525,7 @@ export default function CreateChange() {
 
             {/* Implementation Checklist */}
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-              <h3 className="font-medium text-blue-900 mb-3 flex items-center gap-2">
+              <h3 className="font-medium text-blue-900 mb-2 flex items-center gap-2">
                 <CheckCircle className="h-4 w-4" />
                 Pre-Implementation Checklist
               </h3>
@@ -549,16 +548,16 @@ export default function CreateChange() {
 
         {/* Step 4: Review & Submit */}
         {currentStep === 4 && (
-          <div className="space-y-3">
-            <h2 className="text-xl font-semibold flex items-center gap-2">
-              <CheckCircle className="h-5 w-5" />
+          <div className="space-y-2">
+            <h2 className="text-base font-semibold flex items-center gap-2">
+              <CheckCircle className="h-4 w-4" />
               Review & Submit
             </h2>
 
             <div className="space-y-2">
               {/* Basic Information Summary */}
               <div className="border rounded-lg p-3">
-                <h3 className="font-medium mb-3">Basic Information</h3>
+                <h3 className="font-medium mb-2">Basic Information</h3>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <span className="text-gray-600">Title:</span>
@@ -585,7 +584,7 @@ export default function CreateChange() {
 
               {/* Impact Summary */}
               <div className="border rounded-lg p-3">
-                <h3 className="font-medium mb-3">Impact Assessment</h3>
+                <h3 className="font-medium mb-2">Impact Assessment</h3>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <span className="text-gray-600">Affected Systems:</span>
@@ -604,7 +603,7 @@ export default function CreateChange() {
 
               {/* Implementation Summary */}
               <div className="border rounded-lg p-3">
-                <h3 className="font-medium mb-3">Implementation Plan</h3>
+                <h3 className="font-medium mb-2">Implementation Plan</h3>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <span className="text-gray-600">Date:</span>
@@ -641,36 +640,34 @@ export default function CreateChange() {
         )}
 
         {/* Navigation Buttons */}
-        <div className="flex justify-between mt-8 pt-6 border-t">
-          <button
+        <div className="flex justify-between mt-3 pt-3 border-t">
+          <Button
+            variant="outline"
             onClick={() => setCurrentStep(prev => Math.max(1, prev - 1))}
             disabled={currentStep === 1}
-            className="px-6 py-2 border rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Previous
-          </button>
+          </Button>
           
           {currentStep < 4 ? (
-            <button
+            <Button
               onClick={() => setCurrentStep(prev => Math.min(4, prev + 1))}
               disabled={!isStepValid(currentStep)}
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Next
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button
               onClick={handleSubmit}
               disabled={submitting || submitSuccess}
-              className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {submitting ? 'Submitting…' : submitSuccess ? 'Submitted' : 'Submit Change Request'}
-            </button>
+            </Button>
           )}
         </div>
 
         {submitError && (
-          <div className="mt-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mt-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertCircle className="h-4 w-4" />
             {submitError}
           </div>

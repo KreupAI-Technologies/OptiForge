@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText, percentText } from '@/lib/date-text';
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -16,7 +17,6 @@ import {
   XCircle,
   AlertTriangle,
   Clock,
-  DollarSign,
   Calendar,
   FileText,
   Download,
@@ -116,17 +116,17 @@ export function CreateChangeOrderModal({ isOpen, onClose, onCreate }: CreateChan
 
   const input = 'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500';
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Plus className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Create New Change Order</h2>
+            <Plus className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Create New Change Order</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">✕</button>
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">✕</button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">Project *</label>
@@ -181,7 +181,7 @@ export function CreateChangeOrderModal({ isOpen, onClose, onCreate }: CreateChan
           </div>
 
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-            <h3 className="text-sm font-semibold text-gray-900 mb-3">Impact Analysis</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Impact Analysis</h3>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Cost Impact (₹)</label>
@@ -205,21 +205,20 @@ export function CreateChangeOrderModal({ isOpen, onClose, onCreate }: CreateChan
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">Cancel</button>
-          <button
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button
+            variant="outline"
             onClick={() => save(false)}
             disabled={busy || !projectId || !title.trim()}
-            className="px-4 py-2 border border-blue-600 text-blue-700 rounded-lg hover:bg-blue-50 disabled:opacity-50"
           >
             Save Draft
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => save(true)}
             disabled={busy || !projectId || !title.trim() || !description.trim() || !reason.trim()}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
           >
             {busy ? 'Saving…' : 'Submit for Approval'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -276,16 +275,16 @@ export function EditChangeOrderModal({ isOpen, onClose, order, onUpdate }: EditC
 
   const input = 'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 disabled:bg-gray-100';
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-green-600 to-green-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <FileEdit className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Edit {order.changeOrderNumber}</h2>
+            <FileEdit className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Edit {order.changeOrderNumber}</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">✕</button>
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">✕</button>
         </div>
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {!editable && (
             <p className="text-sm bg-yellow-50 border border-yellow-200 rounded p-2 text-yellow-800">
               This change order is {order.status} and can no longer be edited.
@@ -324,11 +323,10 @@ export function EditChangeOrderModal({ isOpen, onClose, order, onUpdate }: EditC
           <ErrorLine error={error} />
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">Cancel</button>
-          <button onClick={save} disabled={busy || !editable || !title.trim()}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-300">
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={save} disabled={busy || !editable || !title.trim()}>
             {busy ? 'Saving…' : 'Save Changes'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -369,16 +367,16 @@ export function ApprovalModal({ isOpen, onClose, order, onSubmit, onDecide }: Ap
     });
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-purple-600 to-purple-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <CheckCircle className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Approve/Reject Change Order</h2>
+            <CheckCircle className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Approve/Reject Change Order</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">✕</button>
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">✕</button>
         </div>
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-sm">
             <p className="font-semibold text-gray-900">{order.changeOrderNumber} — {order.title}</p>
             <p className="text-gray-600">{order.projectName} · status {order.status}</p>
@@ -419,7 +417,7 @@ export function ApprovalModal({ isOpen, onClose, order, onSubmit, onDecide }: Ap
                   {decision === 'Approved' ? 'Approval remarks / conditions' : 'Rejection reason *'}
                 </label>
                 <textarea value={remarks} onChange={(e) => setRemarks(e.target.value)} rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <p className="text-xs text-gray-500">You cannot decide on a change order you raised or submitted yourself.</p>
             </>
@@ -427,11 +425,11 @@ export function ApprovalModal({ isOpen, onClose, order, onSubmit, onDecide }: Ap
           <ErrorLine error={error} />
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">Cancel</button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
           {draft && (
-            <button onClick={submit} disabled={busy} className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:bg-gray-300">
+            <Button onClick={submit} disabled={busy}>
               {busy ? 'Submitting…' : 'Submit for Approval'}
-            </button>
+            </Button>
           )}
           {awaiting && (
             <button
@@ -467,51 +465,50 @@ export function ImpactAnalysisModal({ isOpen, onClose, order }: ImpactAnalysisMo
   const scheduleImpactPercent = percentText(order.impactOnSchedule, 30, 2); // Assuming 30-day baseline
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-orange-600 to-orange-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <TrendingUp className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Impact Analysis</h2>
+            <TrendingUp className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Impact Analysis</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Change Order Info */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-1">{order.title}</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-1">{order.title}</h3>
             <p className="text-sm text-gray-600">{order.changeOrderNumber} | {order.projectName}</p>
           </div>
 
           {/* Cost Impact */}
-          <div className="bg-white border border-gray-200 rounded-lg p-5">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-              <DollarSign className="h-5 w-5 mr-2 text-orange-600" />
+          <div className="bg-white border border-gray-200 rounded-lg p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
               Cost Impact Analysis
             </h3>
             <div className="space-y-2">
               <div className="grid grid-cols-3 gap-2">
-                <div className="bg-blue-50 p-3 rounded-lg">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <p className="text-xs text-gray-600 mb-1">Original Budget</p>
-                  <p className="text-xl font-bold text-blue-700">₹{((Number(order.originalBudget) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="text-xl font-semibold text-gray-900">₹{((Number(order.originalBudget) || 0) / 100000).toFixed(2)}L</p>
                 </div>
-                <div className="bg-red-50 p-3 rounded-lg">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <p className="text-xs text-gray-600 mb-1">Cost Impact</p>
-                  <p className="text-xl font-bold text-red-700">+₹{((Number(order.impactOnCost) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="text-xl font-semibold text-gray-900">+₹{((Number(order.impactOnCost) || 0) / 100000).toFixed(2)}L</p>
                 </div>
-                <div className="bg-purple-50 p-3 rounded-lg">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <p className="text-xs text-gray-600 mb-1">Revised Budget</p>
-                  <p className="text-xl font-bold text-purple-700">₹{((Number(order.revisedBudget) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="text-xl font-semibold text-gray-900">₹{((Number(order.revisedBudget) || 0) / 100000).toFixed(2)}L</p>
                 </div>
               </div>
 
               <div>
                 <div className="flex justify-between text-sm mb-2">
                   <span className="font-medium text-gray-700">Budget Increase</span>
-                  <span className="font-bold text-red-600">{budgetImpactPercent}%</span>
+                  <span className="font-semibold text-red-600">{budgetImpactPercent}%</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-3">
                   <div
@@ -531,26 +528,25 @@ export function ImpactAnalysisModal({ isOpen, onClose, order }: ImpactAnalysisMo
           </div>
 
           {/* Schedule Impact */}
-          <div className="bg-white border border-gray-200 rounded-lg p-5">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-              <Calendar className="h-5 w-5 mr-2 text-orange-600" />
+          <div className="bg-white border border-gray-200 rounded-lg p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
               Schedule Impact Analysis
             </h3>
             <div className="space-y-2">
               <div className="grid grid-cols-3 gap-2">
                 <div className="bg-blue-50 p-3 rounded-lg">
                   <p className="text-xs text-gray-600 mb-1">Original End Date</p>
-                  <p className="text-lg font-bold text-blue-700">{order.originalEndDate}</p>
+                  <p className="text-base font-semibold text-blue-700">{order.originalEndDate}</p>
                 </div>
-                <div className={`p-4 rounded-lg ${order.impactOnSchedule > 0 ? 'bg-red-50' : 'bg-green-50'}`}>
+                <div className={`p-3 rounded-lg ${order.impactOnSchedule > 0 ? 'bg-red-50' : 'bg-green-50'}`}>
                   <p className="text-xs text-gray-600 mb-1">Schedule Impact</p>
-                  <p className={`text-lg font-bold ${order.impactOnSchedule > 0 ? 'text-red-700' : 'text-green-700'}`}>
+                  <p className={`text-base font-semibold ${order.impactOnSchedule > 0 ? 'text-red-700' : 'text-green-700'}`}>
                     {order.impactOnSchedule > 0 ? '+' : ''}{order.impactOnSchedule} days
                   </p>
                 </div>
                 <div className="bg-purple-50 p-3 rounded-lg">
                   <p className="text-xs text-gray-600 mb-1">Revised End Date</p>
-                  <p className="text-lg font-bold text-purple-700">{order.revisedEndDate}</p>
+                  <p className="text-base font-semibold text-purple-700">{order.revisedEndDate}</p>
                 </div>
               </div>
 
@@ -559,7 +555,7 @@ export function ImpactAnalysisModal({ isOpen, onClose, order }: ImpactAnalysisMo
                   <div>
                     <div className="flex justify-between text-sm mb-2">
                       <span className="font-medium text-gray-700">Schedule Change</span>
-                      <span className={`font-bold ${order.impactOnSchedule > 0 ? 'text-red-600' : 'text-green-600'}`}>
+                      <span className={`font-semibold ${order.impactOnSchedule > 0 ? 'text-red-600' : 'text-green-600'}`}>
                         {Math.abs(parseFloat(scheduleImpactPercent))}%
                       </span>
                     </div>
@@ -585,9 +581,8 @@ export function ImpactAnalysisModal({ isOpen, onClose, order }: ImpactAnalysisMo
           </div>
 
           {/* Resource Impact */}
-          <div className="bg-white border border-gray-200 rounded-lg p-5">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-              <Users className="h-5 w-5 mr-2 text-orange-600" />
+          <div className="bg-white border border-gray-200 rounded-lg p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
               Resource & Risk Assessment
             </h3>
             <div className="grid grid-cols-2 gap-2">
@@ -613,7 +608,7 @@ export function ImpactAnalysisModal({ isOpen, onClose, order }: ImpactAnalysisMo
           </div>
 
           {/* Recommendation */}
-          <div className="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-lg p-3">
+          <div className="bg-white border border-blue-200 rounded-lg p-3">
             <h4 className="text-sm font-semibold text-gray-900 mb-2">Recommendation</h4>
             <p className="text-sm text-gray-700">
               {parseFloat(budgetImpactPercent) < 5 && Math.abs(order.impactOnSchedule) < 7
@@ -626,12 +621,11 @@ export function ImpactAnalysisModal({ isOpen, onClose, order }: ImpactAnalysisMo
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end rounded-b-lg">
-          <button
+          <Button
             onClick={onClose}
-            className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700"
           >
             Close Analysis
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -671,16 +665,16 @@ export function ImplementationTrackingModal({ isOpen, onClose, order, onUpdateSt
     });
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Settings className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Implementation Tracking</h2>
+            <Settings className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Implementation Tracking</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">✕</button>
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">✕</button>
         </div>
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-sm">
             <p className="font-semibold text-gray-900">{order.changeOrderNumber} — {order.title}</p>
             <p className="text-gray-600">
@@ -712,18 +706,18 @@ export function ImplementationTrackingModal({ isOpen, onClose, order, onUpdateSt
                 <label className="block text-sm font-semibold text-gray-700 mb-2">Notes</label>
                 <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3}
                   placeholder="What was done, issues encountered..."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </>
           )}
           <ErrorLine error={error} />
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">Close</button>
+          <Button variant="outline" onClick={onClose}>Close</Button>
           {allowed && (
-            <button onClick={save} disabled={busy} className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:bg-gray-300">
+            <Button onClick={save} disabled={busy}>
               {busy ? 'Saving…' : 'Update Progress'}
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -754,16 +748,16 @@ export function ChangeOrderHistoryModal({ isOpen, onClose, order }: ChangeOrderH
     : [{ at: order.requestDate, by: order.requestedBy, action: 'Created', status: order.status }];
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-teal-600 to-teal-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <History className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Change Order History</h2>
+            <History className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Change Order History</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">✕</button>
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">✕</button>
         </div>
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           <p className="text-sm text-gray-700">
             <span className="font-semibold">{order.changeOrderNumber}</span> — {order.title}
           </p>
@@ -781,7 +775,7 @@ export function ChangeOrderHistoryModal({ isOpen, onClose, order }: ChangeOrderH
           </ol>
           {files.length > 0 && (
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-              <h4 className="text-sm font-semibold text-gray-900 mb-3">Attachments ({files.length})</h4>
+              <h4 className="text-sm font-semibold text-gray-900 mb-2">Attachments ({files.length})</h4>
               <div className="space-y-2">
                 {files.map((f) => (
                   <div key={f.id} className="flex items-center justify-between text-sm">
@@ -797,7 +791,7 @@ export function ChangeOrderHistoryModal({ isOpen, onClose, order }: ChangeOrderH
           )}
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end rounded-b-lg">
-          <button onClick={onClose} className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">Close</button>
+          <Button onClick={onClose}>Close</Button>
         </div>
       </div>
     </div>
@@ -843,20 +837,20 @@ export function BulkChangeOrderModal({ isOpen, onClose, orders, onBulkAction }: 
     });
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-yellow-500 to-yellow-600 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <FileEdit className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Bulk Actions</h2>
+            <FileEdit className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Bulk Actions</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">✕</button>
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">✕</button>
         </div>
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">Action</label>
             <select value={action} onChange={(e) => { setAction(e.target.value as BulkAction); setSelected([]); setResult(null); }}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg">
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="submit">Submit for approval (drafts)</option>
               <option value="approve">Approve (submitted)</option>
               <option value="reject">Reject (submitted)</option>
@@ -890,18 +884,17 @@ export function BulkChangeOrderModal({ isOpen, onClose, orders, onBulkAction }: 
                 {action === 'reject' ? 'Rejection reason *' : 'Remarks'}
               </label>
               <textarea value={remarks} onChange={(e) => setRemarks(e.target.value)} rows={2}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
           )}
           {result && <p className="text-sm text-gray-800 bg-yellow-50 border border-yellow-200 rounded p-2 whitespace-pre-line">{result}</p>}
           <ErrorLine error={error} />
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">Close</button>
-          <button onClick={apply} disabled={busy || selected.length === 0 || (action === 'reject' && !remarks.trim())}
-            className="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 disabled:bg-gray-300">
+          <Button variant="outline" onClick={onClose}>Close</Button>
+          <Button onClick={apply} disabled={busy || selected.length === 0 || (action === 'reject' && !remarks.trim())}>
             {busy ? 'Working…' : `Apply to ${selected.length}`}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -961,36 +954,36 @@ export function AttachmentManagementModal({ isOpen, onClose, order, onChanged }:
     });
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-pink-600 to-pink-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Upload className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Attachment Management</h2>
+            <Upload className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Attachment Management</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">✕</button>
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">✕</button>
         </div>
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <p className="text-sm text-gray-700">
               <span className="font-semibold">Change Order:</span> {order.changeOrderNumber} | {order.title}
             </p>
           </div>
           <div
-            className={`border-2 border-dashed rounded-lg p-8 text-center ${dragActive ? 'border-pink-500 bg-pink-50' : 'border-gray-300 bg-gray-50'}`}
+            className={`border-2 border-dashed rounded-lg p-3 text-center ${dragActive ? 'border-pink-500 bg-pink-50' : 'border-gray-300 bg-gray-50'}`}
             onDragEnter={handleDrag}
             onDragLeave={handleDrag}
             onDragOver={handleDrag}
             onDrop={handleDrop}
           >
-            <Upload className="h-12 w-12 text-gray-400 mb-3 mx-auto" />
+            <Upload className="h-5 w-5 text-gray-400 mb-3 mx-auto" />
             <p className="text-sm text-gray-600 mb-2">Drag and drop files here, or click to select</p>
             <input type="file" multiple onChange={(e) => e.target.files && setFiles(Array.from(e.target.files))} className="hidden" id="co-file-upload" />
             <label htmlFor="co-file-upload" className="inline-block px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 cursor-pointer">
               Select Files
             </label>
             {files.length > 0 && (
-              <ul className="mt-4 text-left text-sm text-gray-600 space-y-1">
+              <ul className="mt-3 text-left text-sm text-gray-600 space-y-1">
                 {files.map((f, i) => (
                   <li key={i} className="flex justify-between bg-white px-3 py-2 rounded border border-gray-200">
                     <span>{f.name}</span>
@@ -1001,13 +994,13 @@ export function AttachmentManagementModal({ isOpen, onClose, order, onChanged }:
             )}
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-gray-700 mb-3">Existing Attachments ({existing.length})</h3>
+            <h3 className="text-sm font-semibold text-gray-700 mb-2">Existing Attachments ({existing.length})</h3>
             <div className="space-y-2 max-h-64 overflow-y-auto">
               {existing.length === 0 && <p className="text-sm text-gray-500">No attachments yet.</p>}
               {existing.map((a) => (
                 <div key={a.id} className="flex items-center justify-between bg-gray-50 border border-gray-200 rounded-lg p-3">
                   <div className="flex items-center space-x-3">
-                    <FileText className="h-5 w-5 text-gray-600" />
+                    <FileText className="h-4 w-4 text-gray-600" />
                     <div>
                       <p className="text-sm font-medium text-gray-900">{a.fileName}</p>
                       <p className="text-xs text-gray-500">
@@ -1032,11 +1025,10 @@ export function AttachmentManagementModal({ isOpen, onClose, order, onChanged }:
           <ErrorLine error={error} />
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">Close</button>
-          <button onClick={upload} disabled={busy || files.length === 0}
-            className="px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 disabled:bg-gray-300">
+          <Button variant="outline" onClick={onClose}>Close</Button>
+          <Button onClick={upload} disabled={busy || files.length === 0}>
             {busy ? 'Uploading…' : `Upload ${files.length || ''} File(s)`}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1070,36 +1062,36 @@ export function FinancialImpactDashboardModal({ isOpen, onClose, orders }: Finan
   }, {} as Record<string, number>);
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-gray-700 to-gray-800 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 bg-gray-600 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
           <div className="flex items-center space-x-3">
-            <BarChart3 className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Financial Impact Dashboard</h2>
+            <BarChart3 className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Financial Impact Dashboard</h2>
           </div>
           <button onClick={onClose} className="text-white hover:text-gray-200">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Summary Cards */}
           <div className="grid grid-cols-3 gap-2">
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-5">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Total Cost Impact</p>
-              <p className="text-3xl font-bold text-blue-700">₹{(totalImpact / 100000).toFixed(2)}L</p>
+              <p className="text-xl font-semibold text-gray-900">₹{(totalImpact / 100000).toFixed(2)}L</p>
               <p className="text-xs text-gray-500 mt-1">{orders.length} change orders</p>
             </div>
-            <div className="bg-green-50 border border-green-200 rounded-lg p-5">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Approved Impact</p>
-              <p className="text-3xl font-bold text-green-700">₹{(approvedImpact / 100000).toFixed(2)}L</p>
+              <p className="text-xl font-semibold text-gray-900">₹{(approvedImpact / 100000).toFixed(2)}L</p>
               <p className="text-xs text-gray-500 mt-1">
                 {percentText(approvedImpact, totalImpact, 0)}% of total
               </p>
             </div>
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-5">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Pending Impact</p>
-              <p className="text-3xl font-bold text-yellow-700">₹{(pendingImpact / 100000).toFixed(2)}L</p>
+              <p className="text-xl font-semibold text-gray-900">₹{(pendingImpact / 100000).toFixed(2)}L</p>
               <p className="text-xs text-gray-500 mt-1">
                 {percentText(pendingImpact, totalImpact, 0)}% of total
               </p>
@@ -1107,9 +1099,9 @@ export function FinancialImpactDashboardModal({ isOpen, onClose, orders }: Finan
           </div>
 
           {/* By Change Type */}
-          <div className="bg-white border border-gray-200 rounded-lg p-5">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Cost Impact by Change Type</h3>
-            <div className="space-y-3">
+          <div className="bg-white border border-gray-200 rounded-lg p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Cost Impact by Change Type</h3>
+            <div className="space-y-2">
               {Object.entries(byType).map(([type, amount]) => {
                 const percentage = (amount / totalImpact) * 100;
                 return (
@@ -1133,8 +1125,8 @@ export function FinancialImpactDashboardModal({ isOpen, onClose, orders }: Finan
           </div>
 
           {/* Top Cost Impact Orders */}
-          <div className="bg-white border border-gray-200 rounded-lg p-5">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Top 5 Cost Impact Change Orders</h3>
+          <div className="bg-white border border-gray-200 rounded-lg p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Top 5 Cost Impact Change Orders</h3>
             <div className="space-y-2">
               {orders
                 .sort((a, b) => b.impactOnCost - a.impactOnCost)
@@ -1142,7 +1134,7 @@ export function FinancialImpactDashboardModal({ isOpen, onClose, orders }: Finan
                 .map((order, index) => (
                   <div key={order.id} className="flex items-center justify-between bg-gray-50 rounded-lg p-3">
                     <div className="flex items-center space-x-3">
-                      <div className="w-6 h-6 bg-gray-700 text-white rounded-full flex items-center justify-center text-xs font-bold">
+                      <div className="w-6 h-6 bg-gray-700 text-white rounded-full flex items-center justify-center text-xs font-semibold">
                         {index + 1}
                       </div>
                       <div>
@@ -1151,7 +1143,7 @@ export function FinancialImpactDashboardModal({ isOpen, onClose, orders }: Finan
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-sm font-bold text-red-600">₹{((Number(order.impactOnCost) || 0) / 100000).toFixed(2)}L</p>
+                      <p className="text-sm font-semibold text-red-600">₹{((Number(order.impactOnCost) || 0) / 100000).toFixed(2)}L</p>
                       <p className="text-xs text-gray-500">{order.status}</p>
                     </div>
                   </div>
@@ -1160,9 +1152,9 @@ export function FinancialImpactDashboardModal({ isOpen, onClose, orders }: Finan
           </div>
 
           {/* Status Distribution */}
-          <div className="bg-white border border-gray-200 rounded-lg p-5">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Change Orders by Status</h3>
-            <div className="grid grid-cols-3 gap-3">
+          <div className="bg-white border border-gray-200 rounded-lg p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Change Orders by Status</h3>
+            <div className="grid grid-cols-3 gap-2">
               {['Pending', 'Under Review', 'Approved', 'Rejected', 'In Progress', 'Completed'].map((status) => {
                 const count = orders.filter((o) => o.status === status).length;
                 const statusImpact = orders
@@ -1171,7 +1163,7 @@ export function FinancialImpactDashboardModal({ isOpen, onClose, orders }: Finan
                 return (
                   <div key={status} className="bg-gray-50 border border-gray-200 rounded-lg p-3">
                     <p className="text-xs text-gray-600">{status}</p>
-                    <p className="text-lg font-bold text-gray-900">{count}</p>
+                    <p className="text-base font-semibold text-gray-900">{count}</p>
                     <p className="text-xs text-gray-500">₹{(statusImpact / 100000).toFixed(2)}L</p>
                   </div>
                 );
@@ -1181,19 +1173,19 @@ export function FinancialImpactDashboardModal({ isOpen, onClose, orders }: Finan
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 flex items-center space-x-2"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             <span>Export Report</span>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-800"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1219,36 +1211,36 @@ export function ScheduleImpactAnalysisModal({ isOpen, onClose, orders }: Schedul
   const acceleratedOrders = orders.filter((o) => o.impactOnSchedule < 0);
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-red-600 to-red-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Calendar className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Schedule Impact Analysis</h2>
+            <Calendar className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Schedule Impact Analysis</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Summary Cards */}
           <div className="grid grid-cols-3 gap-2">
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-5">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Total Schedule Impact</p>
-              <p className="text-3xl font-bold text-blue-700">{totalScheduleImpact} days</p>
+              <p className="text-xl font-semibold text-gray-900">{totalScheduleImpact} days</p>
               <p className="text-xs text-gray-500 mt-1">Across {orders.length} change orders</p>
             </div>
-            <div className="bg-red-50 border border-red-200 rounded-lg p-5">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Delayed Orders</p>
-              <p className="text-3xl font-bold text-red-700">{delayedOrders.length}</p>
+              <p className="text-xl font-semibold text-gray-900">{delayedOrders.length}</p>
               <p className="text-xs text-gray-500 mt-1">
                 +{delayedOrders.reduce((sum, o) => sum + (Number(o.impactOnSchedule) || 0), 0)} days total
               </p>
             </div>
-            <div className="bg-green-50 border border-green-200 rounded-lg p-5">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Accelerated Orders</p>
-              <p className="text-3xl font-bold text-green-700">{acceleratedOrders.length}</p>
+              <p className="text-xl font-semibold text-gray-900">{acceleratedOrders.length}</p>
               <p className="text-xs text-gray-500 mt-1">
                 {acceleratedOrders.reduce((sum, o) => sum + (Number(o.impactOnSchedule) || 0), 0)} days saved
               </p>
@@ -1256,8 +1248,8 @@ export function ScheduleImpactAnalysisModal({ isOpen, onClose, orders }: Schedul
           </div>
 
           {/* Delayed Orders */}
-          <div className="bg-white border border-gray-200 rounded-lg p-5">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Change Orders Causing Delays</h3>
+          <div className="bg-white border border-gray-200 rounded-lg p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Change Orders Causing Delays</h3>
             <div className="space-y-2 max-h-64 overflow-y-auto">
               {delayedOrders
                 .sort((a, b) => b.impactOnSchedule - a.impactOnSchedule)
@@ -1268,7 +1260,7 @@ export function ScheduleImpactAnalysisModal({ isOpen, onClose, orders }: Schedul
                       <p className="text-xs text-gray-500">{order.changeOrderNumber} • {order.projectName}</p>
                     </div>
                     <div className="text-right ml-4">
-                      <p className="text-sm font-bold text-red-600">+{order.impactOnSchedule} days</p>
+                      <p className="text-sm font-semibold text-red-600">+{order.impactOnSchedule} days</p>
                       <p className="text-xs text-gray-500">{order.status}</p>
                     </div>
                   </div>
@@ -1278,8 +1270,8 @@ export function ScheduleImpactAnalysisModal({ isOpen, onClose, orders }: Schedul
 
           {/* Critical Path Impact */}
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-            <h3 className="text-sm font-semibold text-gray-900 mb-3">Critical Path Impact Warning</h3>
-            <p className="text-sm text-gray-700 mb-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Critical Path Impact Warning</h3>
+            <p className="text-sm text-gray-700 mb-2">
               The cumulative schedule impact of {totalScheduleImpact} days may affect project milestones and delivery commitments.
             </p>
             <div className="space-y-2">
@@ -1301,8 +1293,8 @@ export function ScheduleImpactAnalysisModal({ isOpen, onClose, orders }: Schedul
           </div>
 
           {/* Mitigation Recommendations */}
-          <div className="bg-white border border-gray-200 rounded-lg p-5">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Mitigation Recommendations</h3>
+          <div className="bg-white border border-gray-200 rounded-lg p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Mitigation Recommendations</h3>
             <ul className="space-y-2 text-sm text-gray-700">
               <li className="flex items-start">
                 <span className="text-red-600 mr-2">•</span>
@@ -1325,19 +1317,19 @@ export function ScheduleImpactAnalysisModal({ isOpen, onClose, orders }: Schedul
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 flex items-center space-x-2"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             <span>Export Report</span>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="destructive"
             onClick={onClose}
-            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1380,27 +1372,27 @@ export function ExportChangeOrdersModal({ isOpen, onClose, onExport }: ExportCha
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-violet-600 to-violet-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Download className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Export Change Orders</h2>
+            <Download className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Export Change Orders</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Export Format */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-3">Export Format</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               {[
-                { value: 'excel', label: 'Excel (.xlsx)', icon: '📊' },
-                { value: 'pdf', label: 'PDF Report', icon: '📄' },
-                { value: 'csv', label: 'CSV', icon: '📋' },
+                { value: 'excel', label: 'Excel (.xlsx)', icon: '' },
+                { value: 'pdf', label: 'PDF Report', icon: '' },
+                { value: 'csv', label: 'CSV', icon: '' },
               ].map((option) => (
                 <button
                   key={option.value}
@@ -1411,7 +1403,7 @@ export function ExportChangeOrdersModal({ isOpen, onClose, onExport }: ExportCha
                       : 'border-gray-200 bg-white hover:bg-gray-50'
                   }`}
                 >
-                  <div className="text-2xl mb-2">{option.icon}</div>
+                  <div className="text-xl mb-2">{option.icon}</div>
                   <div className="text-sm font-medium text-gray-900">{option.label}</div>
                 </button>
               ))}
@@ -1424,7 +1416,7 @@ export function ExportChangeOrdersModal({ isOpen, onClose, onExport }: ExportCha
             <select
               value={dateRange}
               onChange={(e) => setDateRange(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Time</option>
               <option value="today">Today</option>
@@ -1515,19 +1507,18 @@ export function ExportChangeOrdersModal({ isOpen, onClose, onExport }: ExportCha
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleExport}
-            className="px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 flex items-center space-x-2"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             <span>Export</span>
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1570,16 +1561,16 @@ export function StakeholderNotificationModal({ isOpen, onClose, order, onSendNot
     });
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-cyan-600 to-cyan-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Users className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Notify Stakeholders</h2>
+            <Users className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Notify Stakeholders</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">✕</button>
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">✕</button>
         </div>
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <h3 className="text-sm font-semibold text-gray-900">{order.title}</h3>
             <p className="text-xs text-gray-600 mt-1">{order.changeOrderNumber} | Status: {order.status}</p>
@@ -1588,18 +1579,18 @@ export function StakeholderNotificationModal({ isOpen, onClose, order, onSendNot
             <label className="block text-sm font-semibold text-gray-700 mb-2">Recipients (emails, comma separated) *</label>
             <textarea value={recipients} onChange={(e) => setRecipients(e.target.value)} rows={2}
               placeholder="client@example.com, finance@example.com"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500" />
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
             {invalid.length > 0 && <p className="text-xs text-red-600 mt-1">Not an email: {invalid.join(', ')}</p>}
           </div>
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">Subject *</label>
             <input value={subject} onChange={(e) => setSubject(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500" />
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">Message</label>
             <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={4}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500" />
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
           <label className="flex items-center space-x-2 text-sm text-gray-700">
             <input type="checkbox" checked={includeDetails} onChange={(e) => setIncludeDetails(e.target.checked)} />
@@ -1609,11 +1600,10 @@ export function StakeholderNotificationModal({ isOpen, onClose, order, onSendNot
           <ErrorLine error={error} />
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">Close</button>
-          <button onClick={send} disabled={busy || emails.length === 0 || invalid.length > 0 || !subject.trim()}
-            className="px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 disabled:bg-gray-300">
+          <Button variant="outline" onClick={onClose}>Close</Button>
+          <Button onClick={send} disabled={busy || emails.length === 0 || invalid.length > 0 || !subject.trim()}>
             {busy ? 'Sending…' : 'Send Email'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

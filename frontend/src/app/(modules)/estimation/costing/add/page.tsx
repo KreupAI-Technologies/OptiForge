@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { BOQ, estimationBOQService } from '@/services/estimation-boq.service';
@@ -313,32 +314,33 @@ export default function AddCostingPage() {
   ];
 
   return (
-    <div className="w-full h-screen flex flex-col bg-gray-50">
+    <div className="w-full h-screen flex flex-col">
       <div className="flex-1 overflow-y-auto">
         <div className="px-3 py-2">
           {submitError && (
-            <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
               {submitError}
             </div>
           )}
           {/* Header */}
-          <div className="mb-3 flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <button
+          <div className="mb-2 flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => router.back()}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
               >
-                <ArrowLeft className="h-5 w-5 text-gray-600" />
-              </button>
+                <ArrowLeft />
+              </Button>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Create New Cost Estimation</h1>
+                <h1 className="text-xl font-semibold text-gray-900">Create New Cost Estimation</h1>
                 <p className="text-sm text-gray-600">Multi-step costing with real-time calculations</p>
               </div>
             </div>
           </div>
 
           {/* Progress Steps */}
-          <div className="mb-3 bg-white rounded-lg border border-gray-200 p-3">
+          <div className="mb-2 bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between">
               {steps.map((step, index) => {
                 const Icon = step.icon;
@@ -364,12 +366,12 @@ export default function AddCostingPage() {
                             : 'border-gray-300 bg-white'
                         }`}
                       >
-                        <Icon className="h-5 w-5" />
+                        <Icon className="h-4 w-4" />
                       </div>
                       <span className="font-medium text-sm hidden md:block">{step.name}</span>
                     </button>
                     {index < steps.length - 1 && (
-                      <div className="flex-1 mx-4">
+                      <div className="flex-1 mx-3">
                         <div
                           className={`h-1 rounded ${
                             currentStep > step.id ? 'bg-green-600' : 'bg-gray-200'
@@ -389,8 +391,8 @@ export default function AddCostingPage() {
             {currentStep === 1 && (
               <div className="space-y-3">
                 <div className="flex items-center space-x-3 mb-2">
-                  <Building2 className="h-6 w-6 text-blue-600" />
-                  <h2 className="text-xl font-bold text-gray-900">Step 1: Basic Information</h2>
+                  <Building2 className="h-4 w-4 text-blue-600" />
+                  <h2 className="text-base font-semibold text-gray-900">Step 1: Basic Information</h2>
                 </div>
 
                 <div>
@@ -400,7 +402,7 @@ export default function AddCostingPage() {
                   <select
                     value={formData.boqId}
                     onChange={(e) => handleBOQSelection(e.target.value)}
-                    className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                    className={`w-full px-4 py-2 border rounded-lg ${
                       errors.boqNumber ? 'border-red-500' : 'border-gray-300'
                     }`}
                   >
@@ -426,7 +428,7 @@ export default function AddCostingPage() {
                       type="text"
                       value={formData.projectName}
                       onChange={(e) => updateFormData('projectName', e.target.value)}
-                      className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                      className={`w-full px-4 py-2 border rounded-lg ${
                         errors.projectName ? 'border-red-500' : 'border-gray-300'
                       }`}
                       placeholder="Enter project name"
@@ -439,7 +441,7 @@ export default function AddCostingPage() {
                       type="text"
                       value={formData.clientName}
                       onChange={(e) => updateFormData('clientName', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Enter client name"
                     />
                   </div>
@@ -449,7 +451,7 @@ export default function AddCostingPage() {
                     <select
                       value={formData.currency}
                       onChange={(e) => updateFormData('currency', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       {currencies.map(curr => (
                         <option key={curr} value={curr}>{curr}</option>
@@ -458,14 +460,13 @@ export default function AddCostingPage() {
                   </div>
                 </div>
 
-                <div className="flex justify-end pt-4">
-                  <button
+                <div className="flex justify-end pt-3">
+                  <Button
                     onClick={handleNext}
-                    className="flex items-center space-x-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                   >
                     <span>Next Step</span>
-                    <ArrowRight className="h-5 w-5" />
-                  </button>
+                    <ArrowRight />
+                  </Button>
                 </div>
               </div>
             )}
@@ -475,106 +476,109 @@ export default function AddCostingPage() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center space-x-3">
-                    <Package className="h-6 w-6 text-blue-600" />
-                    <h2 className="text-xl font-bold text-gray-900">Step 2: Cost Items</h2>
+                    <Package className="h-4 w-4 text-blue-600" />
+                    <h2 className="text-base font-semibold text-gray-900">Step 2: Cost Items</h2>
                   </div>
-                  <button
+                  <Button
                     onClick={addNewItem}
-                    className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
                   >
-                    <Plus className="h-5 w-5" />
+                    <Plus />
                     <span>Add Item</span>
-                  </button>
+                  </Button>
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead className="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200">
+                  <table className="of-table">
+                    <thead>
                       <tr>
-                        <th className="px-3 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Description *</th>
-                        <th className="px-3 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Category</th>
-                        <th className="px-3 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Unit</th>
-                        <th className="px-3 py-3 text-right text-xs font-semibold text-gray-700 uppercase">Qty</th>
-                        <th className="px-3 py-3 text-right text-xs font-semibold text-gray-700 uppercase">Unit Cost</th>
-                        <th className="px-3 py-3 text-right text-xs font-semibold text-gray-700 uppercase">Total</th>
-                        <th className="px-3 py-3 text-center text-xs font-semibold text-gray-700 uppercase">Actions</th>
+                        <th>Description *</th>
+                        <th>Category</th>
+                        <th>Unit</th>
+                        <th className="text-right">Qty</th>
+                        <th className="text-right">Unit Cost</th>
+                        <th className="text-right">Total</th>
+                        <th className="text-center">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200">
+                    <tbody>
                       {(formData.items ?? []).map((item, index) => (
-                        <tr key={item.id} className="hover:bg-gray-50">
-                          <td className="px-3 py-3">
+                        <tr key={item.id}>
+                          <td>
                             <input
                               type="text"
                               value={item.description}
                               onChange={(e) => updateItem(index, 'description', e.target.value)}
-                              className={`w-full min-w-[200px] px-2 py-1 text-sm border rounded ${
+                              className={`w-full min-w-[200px] px-2 py-1 border rounded ${
                                 errors[`item_${index}_description`] ? 'border-red-500' : 'border-gray-300'
                               }`}
                               placeholder="Item description"
                             />
                           </td>
-                          <td className="px-3 py-3">
+                          <td>
                             <select
                               value={item.category}
                               onChange={(e) => updateItem(index, 'category', e.target.value)}
-                              className="w-32 px-2 py-1 text-sm border border-gray-300 rounded"
+                              className="h-8 w-32 rounded border border-gray-300 px-2 text-sm"
                             >
                               {categories.map(cat => (
                                 <option key={cat} value={cat}>{cat.charAt(0).toUpperCase() + cat.slice(1)}</option>
                               ))}
                             </select>
                           </td>
-                          <td className="px-3 py-3">
+                          <td>
                             <select
                               value={item.unit}
                               onChange={(e) => updateItem(index, 'unit', e.target.value)}
-                              className="w-20 px-2 py-1 text-sm border border-gray-300 rounded"
+                              className="h-8 w-20 rounded border border-gray-300 px-2 text-sm"
                             >
                               {units.map(unit => (
                                 <option key={unit} value={unit}>{unit}</option>
                               ))}
                             </select>
                           </td>
-                          <td className="px-3 py-3">
+                          <td>
                             <input
                               type="number"
                               value={item.quantity}
                               onChange={(e) => updateItem(index, 'quantity', parseFloat(e.target.value) || 0)}
-                              className="w-24 px-2 py-1 text-sm text-right border border-gray-300 rounded"
+                              className="h-8 w-24 text-right rounded border border-gray-300 px-2 text-sm"
                               min="0"
                               step="0.01"
                             />
                           </td>
-                          <td className="px-3 py-3">
+                          <td>
                             <input
                               type="number"
                               value={item.unitCost}
                               onChange={(e) => updateItem(index, 'unitCost', parseFloat(e.target.value) || 0)}
-                              className="w-32 px-2 py-1 text-sm text-right border border-gray-300 rounded"
+                              className="h-8 w-32 text-right rounded border border-gray-300 px-2 text-sm"
                               min="0"
                               step="0.01"
                             />
                           </td>
-                          <td className="px-3 py-3 text-right">
-                            <span className="text-sm font-semibold text-gray-900">
+                          <td className="text-right">
+                            <span className="font-semibold text-gray-900">
                               ₹{(item.totalCost ?? 0).toLocaleString()}
                             </span>
                           </td>
-                          <td className="px-3 py-3">
+                          <td>
                             <div className="flex items-center justify-center space-x-1">
-                              <button
+                              <Button
+                                variant="ghost"
+                                size="icon"
                                 onClick={() => duplicateItem(index)}
-                                className="p-1 text-blue-600 hover:bg-blue-50 rounded"
+                                className="h-7 w-7"
                               >
-                                <Copy className="h-4 w-4" />
-                              </button>
-                              <button
+                                <Copy />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
                                 onClick={() => removeItem(index)}
-                                className="p-1 text-red-600 hover:bg-red-50 rounded"
+                                className="text-red-700 h-7 w-7"
                               >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
+                                <Trash2 />
+                              </Button>
                             </div>
                           </td>
                         </tr>
@@ -585,37 +589,36 @@ export default function AddCostingPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                   <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                    <p className="text-xs font-medium text-blue-600 uppercase mb-1">Materials</p>
-                    <p className="text-lg font-bold text-blue-900">₹{(formData.totalMaterialCost ?? 0).toLocaleString()}</p>
+                    <p className="text-xs font-medium text-blue-600 mb-1">Materials</p>
+                    <p className="text-base font-semibold text-blue-900">₹{(formData.totalMaterialCost ?? 0).toLocaleString()}</p>
                   </div>
                   <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-                    <p className="text-xs font-medium text-green-600 uppercase mb-1">Labor</p>
-                    <p className="text-lg font-bold text-green-900">₹{(formData.totalLaborCost ?? 0).toLocaleString()}</p>
+                    <p className="text-xs font-medium text-green-600 mb-1">Labor</p>
+                    <p className="text-base font-semibold text-green-900">₹{(formData.totalLaborCost ?? 0).toLocaleString()}</p>
                   </div>
                   <div className="bg-orange-50 rounded-lg p-3 border border-orange-200">
-                    <p className="text-xs font-medium text-orange-600 uppercase mb-1">Equipment</p>
-                    <p className="text-lg font-bold text-orange-900">₹{(formData.totalEquipmentCost ?? 0).toLocaleString()}</p>
+                    <p className="text-xs font-medium text-orange-600 mb-1">Equipment</p>
+                    <p className="text-base font-semibold text-orange-900">₹{(formData.totalEquipmentCost ?? 0).toLocaleString()}</p>
                   </div>
                   <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-                    <p className="text-xs font-medium text-purple-600 uppercase mb-1">Subtotal</p>
-                    <p className="text-lg font-bold text-purple-900">₹{(formData.subtotalCost ?? 0).toLocaleString()}</p>
+                    <p className="text-xs font-medium text-purple-600 mb-1">Subtotal</p>
+                    <p className="text-base font-semibold text-purple-900">₹{(formData.subtotalCost ?? 0).toLocaleString()}</p>
                   </div>
                 </div>
 
-                <div className="flex justify-between pt-4">
-                  <button
+                <div className="flex justify-between pt-3">
+                  <Button
+                    variant="outline"
                     onClick={handlePrevious}
-                    className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
                   >
                     Previous
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={handleNext}
-                    className="flex items-center space-x-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                   >
                     <span>Next Step</span>
-                    <ArrowRight className="h-5 w-5" />
-                  </button>
+                    <ArrowRight />
+                  </Button>
                 </div>
               </div>
             )}
@@ -624,8 +627,8 @@ export default function AddCostingPage() {
             {currentStep === 3 && (
               <div className="space-y-3">
                 <div className="flex items-center space-x-3 mb-2">
-                  <Percent className="h-6 w-6 text-blue-600" />
-                  <h2 className="text-xl font-bold text-gray-900">Step 3: Overheads & Profit Margin</h2>
+                  <Percent className="h-4 w-4 text-blue-600" />
+                  <h2 className="text-base font-semibold text-gray-900">Step 3: Overheads & Profit Margin</h2>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -637,7 +640,7 @@ export default function AddCostingPage() {
                       type="number"
                       value={formData.manufacturingOverheadPercent}
                       onChange={(e) => updateFormData('manufacturingOverheadPercent', parseFloat(e.target.value) || 0)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       min="0"
                       max="100"
                       step="0.1"
@@ -652,7 +655,7 @@ export default function AddCostingPage() {
                       type="number"
                       value={formData.administrativeOverheadPercent}
                       onChange={(e) => updateFormData('administrativeOverheadPercent', parseFloat(e.target.value) || 0)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       min="0"
                       max="100"
                       step="0.1"
@@ -667,7 +670,7 @@ export default function AddCostingPage() {
                       type="number"
                       value={formData.profitMarginPercent}
                       onChange={(e) => updateFormData('profitMarginPercent', parseFloat(e.target.value) || 0)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       min="0"
                       max="100"
                       step="0.1"
@@ -675,13 +678,13 @@ export default function AddCostingPage() {
                   </div>
                 </div>
 
-                <div className="bg-gradient-to-br from-gray-50 to-blue-50 rounded-lg p-3 border border-gray-200">
+                <div className="bg-white rounded-lg p-3 border border-gray-200">
                   <div className="flex items-center space-x-3 mb-2">
-                    <Calculator className="h-6 w-6 text-blue-600" />
-                    <h3 className="text-lg font-bold text-gray-900">Live Cost Calculation</h3>
+                    <Calculator className="h-4 w-4 text-blue-600" />
+                    <h3 className="text-sm font-semibold text-gray-900">Live Cost Calculation</h3>
                   </div>
 
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     <div className="flex justify-between py-2 border-b border-gray-300">
                       <span className="text-sm text-gray-700">Subtotal</span>
                       <span className="text-sm font-semibold">₹{(formData.subtotalCost ?? 0).toLocaleString()}</span>
@@ -695,34 +698,33 @@ export default function AddCostingPage() {
                       <span className="text-sm font-semibold">₹{(formData.subtotalCost * formData.administrativeOverheadPercent / 100).toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between py-2 border-b-2 border-gray-400">
-                      <span className="text-base font-bold">Total Cost</span>
-                      <span className="text-lg font-bold text-blue-900">₹{(formData.totalCost ?? 0).toLocaleString()}</span>
+                      <span className="text-base font-semibold">Total Cost</span>
+                      <span className="text-base font-semibold text-blue-900">₹{(formData.totalCost ?? 0).toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between py-2 border-b border-gray-300">
                       <span className="text-sm text-green-700">Profit Margin ({formData.profitMarginPercent}%)</span>
                       <span className="text-sm font-semibold text-green-900">₹{(formData.marginAmount ?? 0).toLocaleString()}</span>
                     </div>
-                    <div className="flex justify-between py-3 bg-blue-100 rounded-lg px-4">
-                      <span className="text-lg font-bold text-blue-900">Final Quoted Price</span>
-                      <span className="text-2xl font-bold text-blue-900">₹{(formData.finalPrice ?? 0).toLocaleString()}</span>
+                    <div className="flex justify-between rounded-lg px-3 py-2 bg-white border border-gray-200">
+                      <span className="text-base font-semibold text-gray-600">Final Quoted Price</span>
+                      <span className="text-xl font-semibold text-gray-900">₹{(formData.finalPrice ?? 0).toLocaleString()}</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex justify-between pt-4">
-                  <button
+                <div className="flex justify-between pt-3">
+                  <Button
+                    variant="outline"
                     onClick={handlePrevious}
-                    className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
                   >
                     Previous
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={handleNext}
-                    className="flex items-center space-x-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                   >
                     <span>Next Step</span>
-                    <ArrowRight className="h-5 w-5" />
-                  </button>
+                    <ArrowRight />
+                  </Button>
                 </div>
               </div>
             )}
@@ -731,13 +733,13 @@ export default function AddCostingPage() {
             {currentStep === 4 && (
               <div className="space-y-3">
                 <div className="flex items-center space-x-3 mb-2">
-                  <CheckCircle className="h-6 w-6 text-blue-600" />
-                  <h2 className="text-xl font-bold text-gray-900">Step 4: Review & Submit</h2>
+                  <CheckCircle className="h-4 w-4 text-blue-600" />
+                  <h2 className="text-base font-semibold text-gray-900">Step 4: Review & Submit</h2>
                 </div>
 
                 <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                  <h3 className="text-lg font-bold text-gray-900 mb-2">Cost Estimation Summary</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Cost Estimation Summary</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     <div>
                       <p className="text-sm text-gray-600 mb-1">Project Name</p>
                       <p className="text-base font-semibold text-gray-900">{formData.projectName}</p>
@@ -757,20 +759,20 @@ export default function AddCostingPage() {
                   </div>
                 </div>
 
-                <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-3 border border-green-200">
-                  <h3 className="text-lg font-bold text-gray-900 mb-2">Final Pricing</h3>
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Final Pricing</h3>
                   <div className="space-y-2">
                     <div className="flex justify-between">
                       <span>Total Cost:</span>
-                      <span className="font-bold">₹{(formData.totalCost ?? 0).toLocaleString()}</span>
+                      <span className="font-semibold">₹{(formData.totalCost ?? 0).toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Profit Margin ({formData.profitMarginPercent}%):</span>
-                      <span className="font-bold text-green-600">₹{(formData.marginAmount ?? 0).toLocaleString()}</span>
+                      <span className="font-semibold text-gray-600">₹{(formData.marginAmount ?? 0).toLocaleString()}</span>
                     </div>
-                    <div className="flex justify-between text-xl pt-2 border-t-2 border-green-300">
-                      <span className="font-bold">Final Quote Price:</span>
-                      <span className="font-bold text-green-900">₹{(formData.finalPrice ?? 0).toLocaleString()}</span>
+                    <div className="flex justify-between text-xl pt-2 border-t-2 border-gray-200">
+                      <span className="font-semibold">Final Quote Price:</span>
+                      <span className="font-semibold text-gray-600">₹{(formData.finalPrice ?? 0).toLocaleString()}</span>
                     </div>
                   </div>
                 </div>
@@ -781,18 +783,18 @@ export default function AddCostingPage() {
                     value={formData.notes}
                     onChange={(e) => updateFormData('notes', e.target.value)}
                     rows={4}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="Enter any additional notes or comments"
                   />
                 </div>
 
-                <div className="flex justify-between pt-4">
-                  <button
+                <div className="flex justify-between pt-3">
+                  <Button
+                    variant="outline"
                     onClick={handlePrevious}
-                    className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
                   >
                     Previous
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
@@ -801,14 +803,14 @@ export default function AddCostingPage() {
       </div>
 
       {/* Fixed Footer */}
-      <div className="border-t border-gray-200 bg-white px-3 py-4 flex-shrink-0">
+      <div className="border-t border-gray-200 bg-white px-3 py-3 flex-shrink-0">
         <div className="flex items-center justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={() => router.back()}
-            className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
           >
             Cancel
-          </button>
+          </Button>
           <div className="flex items-center space-x-3">
             <button
               onClick={handleSaveProgress}
@@ -818,18 +820,17 @@ export default function AddCostingPage() {
                   : 'border-blue-600 text-blue-600 hover:bg-blue-50'
               }`}
             >
-              <Save className="h-5 w-5" />
+              <Save className="h-4 w-4" />
               <span>{savedProgress ? 'Saved!' : 'Save Progress'}</span>
             </button>
             {currentStep === 4 && (
-              <button
+              <Button
                 onClick={handleSubmit}
                 disabled={isSubmitting}
-                className="flex items-center space-x-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60"
               >
-                <Send className="h-5 w-5" />
+                <Send />
                 <span>{isSubmitting ? 'Submitting...' : 'Submit Costing'}</span>
-              </button>
+              </Button>
             )}
           </div>
         </div>

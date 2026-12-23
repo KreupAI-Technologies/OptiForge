@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
@@ -137,28 +138,28 @@ export default function CustomStatusesPage() {
       value: statuses.length,
       subtitle: `${statuses.filter(s => s.isActive).length} active`,
       icon: Circle,
-      color: 'from-blue-500 to-blue-600'
+      color: 'bg-primary-600'
     },
     {
       label: 'Lead Statuses',
       value: getCategoryStats('lead').total,
       subtitle: `${getCategoryStats('lead').usage} uses`,
       icon: Users,
-      color: 'from-purple-500 to-purple-600'
+      color: 'bg-primary-600'
     },
     {
       label: 'Opportunity Statuses',
       value: getCategoryStats('opportunity').total,
       subtitle: `${getCategoryStats('opportunity').usage} uses`,
       icon: TrendingUp,
-      color: 'from-green-500 to-green-600'
+      color: 'bg-green-600'
     },
     {
       label: 'Customer Statuses',
       value: getCategoryStats('customer').total,
       subtitle: `${getCategoryStats('customer').usage} uses`,
       icon: CheckCircle,
-      color: 'from-orange-500 to-orange-600'
+      color: 'bg-orange-600'
     }
   ];
 
@@ -260,34 +261,33 @@ export default function CustomStatusesPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2  space-y-3">
+    <div className="p-3 space-y-2">
       {actionError && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{actionError}</div>
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
       )}
       {/* Header */}
       <div className="flex items-center justify-end">
-        <button
+        <Button
           onClick={() => setShowAddModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all"
         >
-          <Plus className="w-5 h-5" />
+          <Plus />
           Add Status
-        </button>
+        </Button>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
         {stats.map((stat, index) => {
           const Icon = stat.icon;
           return (
-            <div key={index} className={`bg-gradient-to-br ${stat.color} rounded-xl p-3 text-white`}>
+            <div key={index} className={` ${stat.color} rounded-lg p-3 text-white`}>
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-white/80 text-sm">{stat.label}</p>
-                  <p className="text-3xl font-bold mt-1">{stat.value}</p>
+                  <p className="text-xl font-semibold mt-1">{stat.value}</p>
                   <p className="text-white/70 text-xs mt-1">{stat.subtitle}</p>
                 </div>
-                <Icon className="w-12 h-12 text-white/30" />
+                <Icon className="w-5 h-5 text-white/30" />
               </div>
             </div>
           );
@@ -317,20 +317,20 @@ export default function CustomStatusesPage() {
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading statuses…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Statuses List */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         {filteredStatuses.map((status, index) => {
           const StatusIcon = getStatusIcon(status.icon);
           const isEditing = editingStatus === status.id;
@@ -340,28 +340,30 @@ export default function CustomStatusesPage() {
               key={status.id}
               className={`bg-white rounded-lg border-2 ${
                 status.isDefault ? 'border-blue-300 bg-blue-50/30' : 'border-gray-200'
-              } p-5 transition-all ${!status.isActive ? 'opacity-60' : ''}`}
+              } p-3 ${!status.isActive ? 'opacity-60' : ''}`}
             >
               <div className="flex items-center gap-2">
                 {/* Order Controls */}
                 <div className="flex flex-col gap-1">
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={() => moveStatus(index, 'up')}
                     disabled={index === 0 || filteredStatuses[index - 1].category !== status.category}
-                    className="p-1 hover:bg-gray-100 rounded disabled:opacity-30 disabled:cursor-not-allowed"
                   >
-                    <ArrowUp className="w-4 h-4 text-gray-600" />
-                  </button>
-                  <button
+                    <ArrowUp />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={() => moveStatus(index, 'down')}
                     disabled={
                       index === filteredStatuses.length - 1 ||
                       filteredStatuses[index + 1]?.category !== status.category
                     }
-                    className="p-1 hover:bg-gray-100 rounded disabled:opacity-30 disabled:cursor-not-allowed"
                   >
-                    <ArrowDown className="w-4 h-4 text-gray-600" />
-                  </button>
+                    <ArrowDown />
+                  </Button>
                 </div>
 
                 {/* Status Icon & Color */}
@@ -370,14 +372,14 @@ export default function CustomStatusesPage() {
                     className="w-12 h-12 rounded-lg flex items-center justify-center"
                     style={{ backgroundColor: status.color + '20' }}
                   >
-                    <StatusIcon className="w-6 h-6" style={{ color: status.color }} />
+                    <StatusIcon className="w-4 h-4" style={{ color: status.color }} />
                   </div>
                 </div>
 
                 {/* Status Details */}
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-1">
-                    <h3 className="text-lg font-semibold text-gray-900">{status.name}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900">{status.name}</h3>
                     {status.isDefault && (
                       <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs font-medium rounded">
                         Default
@@ -439,50 +441,54 @@ export default function CustomStatusesPage() {
                     }`}
                     title={status.isActive ? 'Active' : 'Inactive'}
                   >
-                    {status.isActive ? <Eye className="w-5 h-5" /> : <EyeOff className="w-5 h-5" />}
+                    {status.isActive ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                   </button>
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={() => handleEditStatus(status)}
-                    className="p-2 hover:bg-blue-50 rounded-lg transition-colors"
                     title="Edit Status"
                   >
-                    <Edit className="w-5 h-5 text-blue-600" />
-                  </button>
-                  <button
+                    <Edit />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={() => handleCopyStatus(status)}
-                    className="p-2 hover:bg-purple-50 rounded-lg transition-colors"
                     title="Copy Status"
                   >
-                    <Copy className="w-5 h-5 text-purple-600" />
-                  </button>
-                  <button
+                    <Copy />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={() => handleSettingsStatus(status)}
-                    className="p-2 hover:bg-gray-50 rounded-lg transition-colors"
                     title="Configure Status"
                   >
-                    <Settings className="w-5 h-5 text-gray-600" />
-                  </button>
-                  <button
+                    <Settings />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={() => handleDeleteClick(status)}
                     disabled={!status.canDelete}
-                    className="p-2 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                     title={status.canDelete ? 'Delete Status' : 'Cannot delete system status'}
                   >
-                    <Trash2 className="w-5 h-5 text-red-600" />
-                  </button>
+                    <Trash2 />
+                  </Button>
                 </div>
               </div>
 
               {/* Conversion Progress Bar */}
               {status.conversion && (
-                <div className="mt-4 pt-4 border-t border-gray-200">
+                <div className="mt-3 pt-3 border-t border-gray-200">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-medium text-gray-600">Conversion Rate</span>
                     <span className="text-xs font-semibold text-gray-900">{status.conversion.rate}%</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2">
                     <div
-                      className={`h-2 rounded-full transition-all ${
+                      className={`h-2 rounded-full ${
                         status.conversion.rate >= 70
                           ? 'bg-green-500'
                           : status.conversion.rate >= 50
@@ -503,16 +509,17 @@ export default function CustomStatusesPage() {
 
       {/* Add Status Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-3 max-w-2xl w-full mx-4">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-2xl font-bold text-gray-900">Add New Status</h2>
-              <button
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-3 max-w-2xl w-full mx-3">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-base font-semibold text-gray-900">Add New Status</h2>
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => setShowAddModal(false)}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
               >
-                <X className="w-5 h-5" />
-              </button>
+                <X />
+              </Button>
             </div>
             <div className="space-y-2">
               <div className="grid grid-cols-2 gap-2">
@@ -523,12 +530,12 @@ export default function CustomStatusesPage() {
                     value={draft.name}
                     onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                     placeholder="e.g., Pending Review"
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Category</label>
-                  <select value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                  <select value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                     <option value="opportunity">Opportunity</option>
                     <option value="lead">Lead</option>
                     <option value="customer">Customer</option>
@@ -541,7 +548,7 @@ export default function CustomStatusesPage() {
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Type</label>
-                  <select value={draft.type} onChange={(e) => setDraft({ ...draft, type: e.target.value })} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                  <select value={draft.type} onChange={(e) => setDraft({ ...draft, type: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                     <option value="open">Open</option>
                     <option value="won">Won (closes as won)</option>
                     <option value="lost">Lost (closes as lost)</option>
@@ -564,7 +571,7 @@ export default function CustomStatusesPage() {
                   onChange={(e) => setDraft({ ...draft, description: e.target.value })}
                   placeholder="Describe when this status should be used..."
                   rows={3}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div className="flex items-center gap-2">
@@ -573,24 +580,23 @@ export default function CustomStatusesPage() {
                     type="checkbox"
                     checked={draft.isActive}
                     onChange={(e) => setDraft({ ...draft, isActive: e.target.checked })}
-                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    className="rounded border-gray-300 text-blue-600"
                   />
                   <span className="text-sm text-gray-700">Active</span>
                 </label>
               </div>
-              <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-                <button
+              <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+                <Button
+                  variant="outline"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={handleCreateStatus}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                 >
                   Create Status
-                </button>
+                </Button>
               </div>
             </div>
           </div>

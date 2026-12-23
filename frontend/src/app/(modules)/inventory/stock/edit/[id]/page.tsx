@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, ArrowLeft, Save } from 'lucide-react';
@@ -78,13 +79,13 @@ export default function StockEditPage({ params }: { params: Promise<{ id: string
   };
 
   return (
-    <div className="p-6 w-full space-y-3">
+    <div className="p-3 space-y-3">
       <div className="flex items-center gap-2">
-        <button onClick={() => router.back()} aria-label="Back" className="p-2 hover:bg-gray-100 rounded-lg">
-          <ArrowLeft className="w-5 h-5 text-gray-600" />
-        </button>
+        <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Back">
+          <ArrowLeft />
+        </Button>
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Edit Stock Item</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Edit Stock Item</h1>
           <p className="text-gray-600 mt-1">
             {balance ? [balance.itemName, balance.itemCode, balance.warehouseName].filter(Boolean).join(' · ') : 'Loading…'}
           </p>
@@ -92,15 +93,15 @@ export default function StockEditPage({ params }: { params: Promise<{ id: string
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {error}
         </div>
       )}
 
       {levels && (
-        <form onSubmit={save} className="bg-white rounded-lg border border-gray-200 p-4 space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <form onSubmit={save} className="bg-white rounded-lg border border-gray-200 p-3 space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {LEVELS.map(({ key, label, hint }) => (
               <div key={key}>
                 <label htmlFor={key} className="block text-sm font-medium text-gray-700 mb-1">
@@ -113,7 +114,7 @@ export default function StockEditPage({ params }: { params: Promise<{ id: string
                   step="any"
                   value={levels[key]}
                   onChange={(e) => setLevels({ ...levels, [key]: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
                 <p className="mt-1 text-xs text-gray-500">{hint}</p>
               </div>
@@ -122,14 +123,13 @@ export default function StockEditPage({ params }: { params: Promise<{ id: string
           <p className="text-sm text-gray-600">
             These levels apply to the item in every warehouse. To change the quantity or value, post a stock adjustment.
           </p>
-          <button
+          <Button
             type="submit"
             disabled={saving}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
           >
-            <Save className="w-4 h-4" />
+            <Save />
             {saving ? 'Saving…' : 'Save Changes'}
-          </button>
+          </Button>
         </form>
       )}
     </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import { Eye, EyeOff, Key, Save, ShieldCheck } from 'lucide-react';
 import apiClient from '@/lib/api-client';
@@ -107,7 +108,7 @@ export default function SecurityPanel() {
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">Current Password</label>
           <div className="relative">
-            <Key className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Key className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type={show ? 'text' : 'password'}
               value={current}
@@ -121,7 +122,7 @@ export default function SecurityPanel() {
               onClick={() => setShow(!show)}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
             >
-              {show ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+              {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
         </div>
@@ -134,21 +135,20 @@ export default function SecurityPanel() {
           <input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" placeholder="Confirm new password" className={field} />
         </div>
         {note(pwMsg)}
-        <button
+        <Button
           onClick={changePassword}
           disabled={pwBusy}
-          className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
         >
-          <Save className="w-4 h-4" />
+          <Save />
           {pwBusy ? 'Changing…' : 'Change Password'}
-        </button>
+        </Button>
       </div>
 
-      <div className="border-t border-gray-200 pt-6 space-y-2">
+      <div className="border-t border-gray-200 pt-3 space-y-2">
         <h3 className="font-semibold text-gray-900 mb-2">Two-Factor Authentication</h3>
         {mfa?.enabled ? (
           <p className="flex items-center gap-2 text-green-700">
-            <ShieldCheck className="w-5 h-5" /> Two-factor sign-in is on ({mfa.recoveryCodesLeft} recovery codes left).
+            <ShieldCheck className="w-4 h-4" /> Two-factor sign-in is on ({mfa.recoveryCodesLeft} recovery codes left).
           </p>
         ) : setup ? (
           <div className="space-y-2">
@@ -166,9 +166,9 @@ export default function SecurityPanel() {
                 placeholder="123456"
                 className={`${field} max-w-[10rem]`}
               />
-              <button onClick={finishMfa} disabled={mfaBusy || code.trim().length < 6} className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50">
+              <Button onClick={finishMfa} disabled={mfaBusy || code.trim().length < 6}>
                 Verify & Enable
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
@@ -177,9 +177,9 @@ export default function SecurityPanel() {
               Add an extra layer of security to your account by enabling two-factor authentication.
               {mfa?.required && ' Your role requires it.'}
             </p>
-            <button onClick={startMfa} disabled={mfaBusy} className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50">
+            <Button onClick={startMfa} disabled={mfaBusy}>
               Enable 2FA
-            </button>
+            </Button>
           </>
         )}
         {note(mfaMsg)}

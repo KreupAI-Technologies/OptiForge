@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateText, dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -429,28 +431,28 @@ export default function CustomerPortalViewPage() {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-gray-50">
+    <div className="flex flex-col h-screen">
       {loadError && (
-        <div className="flex items-center gap-2 border-b border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="flex items-center gap-2 border-b border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           <span>{loadError}</span>
         </div>
       )}
       {isLoading && (
-        <div className="border-b border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="border-b border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           Loading portal…
         </div>
       )}
       {/* Header */}
       <div className="bg-white border-b border-gray-200 flex-shrink-0">
         <div className="px-3">
-          <div className="flex justify-between items-center py-4">
+          <div className="flex justify-between items-center py-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
+              <div className="w-10 h-10 rounded-full flex items-center justify-center font-semibold bg-primary-100 text-primary-800">
                 {(customerInfo.name ?? '').split(' ').map(n => n[0]).join('')}
               </div>
               <div>
-                <h1 className="text-xl font-bold text-gray-900">{customerInfo.company}</h1>
+                <h1 className="text-xl font-semibold text-gray-900">{customerInfo.company}</h1>
                 <p className="text-sm text-gray-600">{customerInfo.name}</p>
               </div>
             </div>
@@ -460,9 +462,9 @@ export default function CustomerPortalViewPage() {
               </span>
               <Link
                 href="/crm/customers/portal"
-                className="flex items-center gap-2 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg"
+                className={buttonVariants({ variant: 'ghost' })}
               >
-                <LogOut className="w-5 h-5" />
+                <LogOut />
                 <span className="hidden sm:inline">Back to portal users</span>
               </Link>
             </div>
@@ -473,7 +475,7 @@ export default function CustomerPortalViewPage() {
       {/* Navigation Tabs */}
       <div className="bg-white border-b border-gray-200 flex-shrink-0">
         <div className="px-3">
-          <div className="flex space-x-8 overflow-x-auto">
+          <div className="flex space-x-3 overflow-x-auto">
             <button
               onClick={() => setActiveTab('dashboard')}
               className={`py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${
@@ -571,25 +573,25 @@ export default function CustomerPortalViewPage() {
 
       {/* Content - Scrollable Area */}
       <div className="flex-1 overflow-auto">
-        <div className="px-3 py-8">
+        <div className="px-3 py-6">
           {/* Dashboard Tab */}
           {activeTab === 'dashboard' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Stats Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
                 <div className="bg-white rounded-lg border border-gray-200 p-3">
                   <div className="flex items-center justify-between mb-2">
-                    <Package className="w-8 h-8 text-blue-600" />
+                    <Package className="w-5 h-5 text-blue-600" />
                   </div>
-                  <div className="text-3xl font-bold mb-1">{mockOrders.length}</div>
+                  <div className="text-xl font-semibold mb-1">{mockOrders.length}</div>
                   <div className="text-sm text-gray-600">Total Orders</div>
                 </div>
 
                 <div className="bg-white rounded-lg border border-gray-200 p-3">
                   <div className="flex items-center justify-between mb-2">
-                    <DollarSign className="w-8 h-8 text-green-600" />
+                    <DollarSign className="w-5 h-5 text-green-600" />
                   </div>
-                  <div className="text-3xl font-bold mb-1">
+                  <div className="text-xl font-semibold mb-1">
                     ${(mockInvoices.reduce((sum, inv) => sum + (Number(inv.amount) || 0), 0) / 1000).toFixed(0)}K
                   </div>
                   <div className="text-sm text-gray-600">Total Invoiced</div>
@@ -599,15 +601,15 @@ export default function CustomerPortalViewPage() {
                   <div className="flex items-center justify-between mb-2">
                     <AlertCircle className={`w-8 h-8 ${customerInfo.currentBalance > 0 ? 'text-orange-600' : 'text-green-600'}`} />
                   </div>
-                  <div className="text-3xl font-bold mb-1">${(customerInfo.currentBalance ?? 0).toLocaleString()}</div>
+                  <div className="text-xl font-semibold mb-1">${(customerInfo.currentBalance ?? 0).toLocaleString()}</div>
                   <div className="text-sm text-gray-600">Current Balance</div>
                 </div>
 
                 <div className="bg-white rounded-lg border border-gray-200 p-3">
                   <div className="flex items-center justify-between mb-2">
-                    <MessageSquare className="w-8 h-8 text-purple-600" />
+                    <MessageSquare className="w-5 h-5 text-purple-600" />
                   </div>
-                  <div className="text-3xl font-bold mb-1">
+                  <div className="text-xl font-semibold mb-1">
                     {mockTickets.filter(t => t.status === 'open' || t.status === 'in-progress').length}
                   </div>
                   <div className="text-sm text-gray-600">Active Tickets</div>
@@ -616,19 +618,19 @@ export default function CustomerPortalViewPage() {
 
               {/* Account Summary */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold mb-2">Account Summary</h2>
+                <h2 className="text-base font-semibold mb-2">Account Summary</h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                   <div>
                     <p className="text-sm text-gray-600">Account Number</p>
-                    <p className="text-lg font-semibold">{customerInfo.accountNumber}</p>
+                    <p className="text-base font-semibold">{customerInfo.accountNumber}</p>
                   </div>
                   <div>
                     <p className="text-sm text-gray-600">Credit Limit</p>
-                    <p className="text-lg font-semibold">${(customerInfo.creditLimit ?? 0).toLocaleString()}</p>
+                    <p className="text-base font-semibold">${(customerInfo.creditLimit ?? 0).toLocaleString()}</p>
                   </div>
                   <div>
                     <p className="text-sm text-gray-600">Available Credit</p>
-                    <p className="text-lg font-semibold text-green-600">
+                    <p className="text-base font-semibold text-green-600">
                       ${(customerInfo.creditLimit - customerInfo.currentBalance).toLocaleString()}
                     </p>
                   </div>
@@ -637,9 +639,9 @@ export default function CustomerPortalViewPage() {
 
               {/* Recent Orders */}
               <div className="bg-white rounded-lg border border-gray-200">
-                <div className="p-6 border-b border-gray-200">
+                <div className="p-3 border-b border-gray-200">
                   <div className="flex justify-between items-center">
-                    <h2 className="text-lg font-semibold">Recent Orders</h2>
+                    <h2 className="text-base font-semibold">Recent Orders</h2>
                     <button
                       onClick={() => setActiveTab('orders')}
                       className="text-sm text-blue-600 hover:text-blue-700 flex items-center gap-1"
@@ -651,12 +653,12 @@ export default function CustomerPortalViewPage() {
                 </div>
                 <div className="divide-y divide-gray-200">
                   {mockOrders.slice(0, 3).map((order) => (
-                    <div key={order.id} className="p-6 hover:bg-gray-50">
+                    <div key={order.id} className="p-3 hover:bg-gray-50">
                       <div className="flex items-center justify-between">
                         <div className="flex-1">
                           <div className="flex items-center gap-3 mb-2">
                             <h3 className="font-semibold text-gray-900">{order.orderNumber}</h3>
-                            <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getOrderStatusColor(order.status)}`}>
+                            <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getOrderStatusColor(order.status)}`}>
                               {order.status}
                             </span>
                           </div>
@@ -668,7 +670,7 @@ export default function CustomerPortalViewPage() {
                           onClick={() => handleViewOrder(order)}
                           className="text-blue-600 hover:text-blue-700"
                         >
-                          <Eye className="w-5 h-5" />
+                          <Eye className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
@@ -677,14 +679,14 @@ export default function CustomerPortalViewPage() {
               </div>
 
               {/* Recent Activity */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <div className="bg-white rounded-lg border border-gray-200">
-                  <div className="p-6 border-b border-gray-200">
-                    <h2 className="text-lg font-semibold">Pending Invoices</h2>
+                  <div className="p-3 border-b border-gray-200">
+                    <h2 className="text-base font-semibold">Pending Invoices</h2>
                   </div>
                   <div className="divide-y divide-gray-200">
                     {mockInvoices.filter(inv => inv.status !== 'paid').map((invoice) => (
-                      <div key={invoice.id} className="p-4">
+                      <div key={invoice.id} className="p-3">
                         <div className="flex justify-between items-center">
                           <div>
                             <div className="font-medium">{invoice.invoiceNumber}</div>
@@ -692,7 +694,7 @@ export default function CustomerPortalViewPage() {
                           </div>
                           <div className="text-right">
                             <div className="font-semibold">${(invoice.amount ?? 0).toLocaleString()}</div>
-                            <span className={`px-2 py-1 rounded-full text-xs ${getInvoiceStatusColor(invoice.status)}`}>
+                            <span className={`px-1.5 py-0.5 rounded text-xs ${getInvoiceStatusColor(invoice.status)}`}>
                               {invoice.status}
                             </span>
                           </div>
@@ -703,12 +705,12 @@ export default function CustomerPortalViewPage() {
                 </div>
 
                 <div className="bg-white rounded-lg border border-gray-200">
-                  <div className="p-6 border-b border-gray-200">
-                    <h2 className="text-lg font-semibold">Active Support Tickets</h2>
+                  <div className="p-3 border-b border-gray-200">
+                    <h2 className="text-base font-semibold">Active Support Tickets</h2>
                   </div>
                   <div className="divide-y divide-gray-200">
                     {mockTickets.filter(t => t.status !== 'closed' && t.status !== 'resolved').map((ticket) => (
-                      <div key={ticket.id} className="p-4">
+                      <div key={ticket.id} className="p-3">
                         <div className="flex items-start gap-3">
                           <div className={`mt-1 p-1 rounded ${getTicketStatusColor(ticket.status)}`}>
                             {getTicketStatusIcon(ticket.status)}
@@ -736,37 +738,37 @@ export default function CustomerPortalViewPage() {
           {activeTab === 'orders' && (
             <div className="space-y-3">
               <div className="bg-white rounded-lg border border-gray-200">
-                <div className="p-6 border-b border-gray-200">
+                <div className="p-3 border-b border-gray-200">
                   <div className="flex justify-between items-center mb-2">
-                    <h2 className="text-xl font-semibold">My Orders</h2>
+                    <h2 className="text-base font-semibold">My Orders</h2>
                     <Link
                       href="/crm/quotes/create"
-                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+                      className={buttonVariants()}
                     >
-                      <Package className="w-4 h-4" />
+                      <Package />
                       New Quote
                     </Link>
                   </div>
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                     <input
                       type="text"
                       placeholder="Search orders..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
 
                 <div className="divide-y divide-gray-200">
                   {mockOrders.map((order) => (
-                    <div key={order.id} className="p-6 hover:bg-gray-50">
+                    <div key={order.id} className="p-3 hover:bg-gray-50">
                       <div className="flex items-start justify-between mb-2">
                         <div>
                           <div className="flex items-center gap-3 mb-2">
-                            <h3 className="text-lg font-semibold">{order.orderNumber}</h3>
-                            <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getOrderStatusColor(order.status)}`}>
+                            <h3 className="text-sm font-semibold">{order.orderNumber}</h3>
+                            <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getOrderStatusColor(order.status)}`}>
                               {order.status}
                             </span>
                           </div>
@@ -775,13 +777,13 @@ export default function CustomerPortalViewPage() {
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="text-lg font-bold text-gray-900">${(order.total ?? 0).toLocaleString()}</div>
+                          <div className="text-base font-semibold text-gray-900">${(order.total ?? 0).toLocaleString()}</div>
                           <div className="text-sm text-gray-600">{order.items} items</div>
                         </div>
                       </div>
 
                       {order.trackingNumber && (
-                        <div className="bg-blue-50 rounded-lg p-3 mb-3">
+                        <div className="bg-blue-50 rounded-lg p-3 mb-2">
                           <div className="text-sm text-blue-900">
                             Tracking Number: <span className="font-mono font-semibold">{order.trackingNumber}</span>
                           </div>
@@ -789,32 +791,32 @@ export default function CustomerPortalViewPage() {
                       )}
 
                       <div className="flex gap-2">
-                        <button
+                        <Button
+                          variant="outline"
                           onClick={() => handleViewOrder(order)}
-                          className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm flex items-center gap-2"
                         >
-                          <Eye className="w-4 h-4" />
+                          <Eye />
                           View Details
-                        </button>
+                        </Button>
                         {order.trackingNumber && (
-                          <button
+                          <Button
+                            variant="outline"
                             onClick={() => {
                               setToastMessage(`Tracking shipment ${order.trackingNumber}...`);
                               setShowToast(true);
                               setTimeout(() => setShowToast(false), 3000);
                             }}
-                            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                           >
                             Track Shipment
-                          </button>
+                          </Button>
                         )}
-                        <button
+                        <Button
+                          variant="outline"
                           onClick={() => handleDownload('Order', order.id)}
-                          className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm flex items-center gap-2"
                         >
-                          <Download className="w-4 h-4" />
+                          <Download />
                           Download
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   ))}
@@ -825,26 +827,26 @@ export default function CustomerPortalViewPage() {
 
           {/* Invoices Tab */}
           {activeTab === 'invoices' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="bg-white rounded-lg border border-gray-200">
-                <div className="p-6 border-b border-gray-200">
-                  <h2 className="text-xl font-semibold mb-2">Invoices</h2>
+                <div className="p-3 border-b border-gray-200">
+                  <h2 className="text-base font-semibold mb-2">Invoices</h2>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                    <div className="bg-green-50 rounded-lg p-3">
-                      <div className="text-sm text-green-600 mb-1">Paid</div>
-                      <div className="text-2xl font-bold text-green-900">
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                      <div className="text-sm text-gray-600 mb-1">Paid</div>
+                      <div className="text-xl font-semibold text-gray-900">
                         ${mockInvoices.filter(i => i.status === 'paid').reduce((sum, i) => sum + (Number(i.amount) || 0), 0).toLocaleString()}
                       </div>
                     </div>
-                    <div className="bg-yellow-50 rounded-lg p-3">
-                      <div className="text-sm text-yellow-600 mb-1">Pending</div>
-                      <div className="text-2xl font-bold text-yellow-900">
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                      <div className="text-sm text-gray-600 mb-1">Pending</div>
+                      <div className="text-xl font-semibold text-gray-900">
                         ${mockInvoices.filter(i => i.status === 'pending').reduce((sum, i) => sum + (Number(i.amount) || 0), 0).toLocaleString()}
                       </div>
                     </div>
-                    <div className="bg-red-50 rounded-lg p-3">
-                      <div className="text-sm text-red-600 mb-1">Overdue</div>
-                      <div className="text-2xl font-bold text-red-900">
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                      <div className="text-sm text-gray-600 mb-1">Overdue</div>
+                      <div className="text-xl font-semibold text-gray-900">
                         ${mockInvoices.filter(i => i.status === 'overdue').reduce((sum, i) => sum + (Number(i.amount) || 0), 0).toLocaleString()}
                       </div>
                     </div>
@@ -853,12 +855,12 @@ export default function CustomerPortalViewPage() {
 
                 <div className="divide-y divide-gray-200">
                   {mockInvoices.map((invoice) => (
-                    <div key={invoice.id} className="p-6 hover:bg-gray-50">
-                      <div className="flex items-start justify-between mb-3">
+                    <div key={invoice.id} className="p-3 hover:bg-gray-50">
+                      <div className="flex items-start justify-between mb-2">
                         <div>
                           <div className="flex items-center gap-3 mb-2">
-                            <h3 className="text-lg font-semibold">{invoice.invoiceNumber}</h3>
-                            <span className={`px-3 py-1 rounded-full text-xs font-medium ${getInvoiceStatusColor(invoice.status)}`}>
+                            <h3 className="text-sm font-semibold">{invoice.invoiceNumber}</h3>
+                            <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getInvoiceStatusColor(invoice.status)}`}>
                               {invoice.status}
                             </span>
                           </div>
@@ -867,32 +869,31 @@ export default function CustomerPortalViewPage() {
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="text-2xl font-bold text-gray-900">${(invoice.amount ?? 0).toLocaleString()}</div>
+                          <div className="text-xl font-semibold text-gray-900">${(invoice.amount ?? 0).toLocaleString()}</div>
                         </div>
                       </div>
 
                       <div className="flex gap-2">
-                        <button
+                        <Button
+                          variant="outline"
                           onClick={() => handleViewInvoice(invoice)}
-                          className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm flex items-center gap-2"
                         >
-                          <Eye className="w-4 h-4" />
+                          <Eye />
                           View Invoice
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="outline"
                           onClick={() => handleDownload('Invoice PDF', invoice.id)}
-                          className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm flex items-center gap-2"
                         >
-                          <Download className="w-4 h-4" />
+                          <Download />
                           Download PDF
-                        </button>
+                        </Button>
                         {invoice.status !== 'paid' && (
-                          <button
+                          <Button
                             onClick={() => handlePayInvoice(invoice)}
-                            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
                           >
                             Record Payment
-                          </button>
+                          </Button>
                         )}
                       </div>
                     </div>
@@ -904,41 +905,41 @@ export default function CustomerPortalViewPage() {
 
           {/* Receipts Tab */}
           {activeTab === 'receipts' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="bg-white rounded-lg border border-gray-200">
-                <div className="p-6 border-b border-gray-200">
+                <div className="p-3 border-b border-gray-200">
                   <div className="flex justify-between items-center mb-2">
-                    <h2 className="text-xl font-semibold">Payment Receipts</h2>
-                    <button
+                    <h2 className="text-base font-semibold">Payment Receipts</h2>
+                    <Button
+                      variant="outline"
                       onClick={() => handlePrint('All Receipts')}
-                      className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
                     >
-                      <Printer className="w-4 h-4" />
+                      <Printer />
                       Print All
-                    </button>
+                    </Button>
                   </div>
-                  <div className="bg-blue-50 rounded-lg p-3">
+                  <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                     <div className="flex items-center justify-between">
                       <div>
-                        <div className="text-sm text-blue-600 mb-1">Total Payments Received</div>
-                        <div className="text-2xl font-bold text-blue-900">
+                        <div className="text-sm text-gray-600 mb-1">Total Payments Received</div>
+                        <div className="text-xl font-semibold text-gray-900">
                           ${mockReceipts.reduce((sum, r) => sum + (Number(r.amount) || 0), 0).toLocaleString()}
                         </div>
                       </div>
-                      <Receipt className="w-12 h-12 text-blue-600 opacity-50" />
+                      <Receipt className="h-4 w-4 text-gray-400" />
                     </div>
                   </div>
                 </div>
 
                 <div className="divide-y divide-gray-200">
                   {mockReceipts.map((receipt) => (
-                    <div key={receipt.id} className="p-6 hover:bg-gray-50">
+                    <div key={receipt.id} className="p-3 hover:bg-gray-50">
                       <div className="flex items-start justify-between mb-2">
                         <div className="flex-1">
                           <div className="flex items-center gap-3 mb-2">
-                            <Receipt className="w-5 h-5 text-green-600" />
-                            <h3 className="text-lg font-semibold">{receipt.receiptNumber}</h3>
-                            <span className="px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">
+                            <Receipt className="w-4 h-4 text-green-600" />
+                            <h3 className="text-sm font-semibold">{receipt.receiptNumber}</h3>
+                            <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-green-100 text-green-700">
                               Paid
                             </span>
                           </div>
@@ -950,32 +951,32 @@ export default function CustomerPortalViewPage() {
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="text-2xl font-bold text-green-600">${(receipt.amount ?? 0).toLocaleString()}</div>
+                          <div className="text-xl font-semibold text-green-600">${(receipt.amount ?? 0).toLocaleString()}</div>
                         </div>
                       </div>
 
                       <div className="flex gap-2 ml-8">
-                        <button
+                        <Button
+                          variant="outline"
                           onClick={() => handleViewReceipt(receipt)}
-                          className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm flex items-center gap-2"
                         >
-                          <Eye className="w-4 h-4" />
+                          <Eye />
                           View Receipt
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="outline"
                           onClick={() => handleDownload('Receipt PDF', receipt.id)}
-                          className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm flex items-center gap-2"
                         >
-                          <Download className="w-4 h-4" />
+                          <Download />
                           Download PDF
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="outline"
                           onClick={() => handlePrint(`Receipt ${receipt.receiptNumber}`)}
-                          className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm flex items-center gap-2"
                         >
-                          <Printer className="w-4 h-4" />
+                          <Printer />
                           Print
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   ))}
@@ -988,48 +989,48 @@ export default function CustomerPortalViewPage() {
           {activeTab === 'statement' && (
             <div className="space-y-3">
               <div className="bg-white rounded-lg border border-gray-200">
-                <div className="p-6 border-b border-gray-200">
+                <div className="p-3 border-b border-gray-200">
                   <div className="flex justify-between items-center mb-2">
-                    <h2 className="text-xl font-semibold">Statement of Accounts</h2>
+                    <h2 className="text-base font-semibold">Statement of Accounts</h2>
                     <div className="flex gap-2">
-                      <button
+                      <Button
+                        variant="outline"
                         onClick={handleExport}
-                        className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
                       >
-                        <Download className="w-4 h-4" />
+                        <Download />
                         Export
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="outline"
                         onClick={() => handlePrint('Statement of Accounts')}
-                        className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
                       >
-                        <Printer className="w-4 h-4" />
+                        <Printer />
                         Print
-                      </button>
+                      </Button>
                     </div>
                   </div>
 
                   {/* Account Summary */}
                   <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-                    <div className="bg-blue-50 rounded-lg p-3">
-                      <div className="text-sm text-blue-600 mb-1">Opening Balance</div>
-                      <div className="text-xl font-bold text-blue-900">${(statementSummary?.opening ?? 0).toLocaleString()}</div>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                      <div className="text-sm text-gray-600 mb-1">Opening Balance</div>
+                      <div className="text-xl font-semibold text-gray-900">${(statementSummary?.opening ?? 0).toLocaleString()}</div>
                     </div>
-                    <div className="bg-red-50 rounded-lg p-3">
-                      <div className="text-sm text-red-600 mb-1">Total Debits</div>
-                      <div className="text-xl font-bold text-red-900">
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                      <div className="text-sm text-gray-600 mb-1">Total Debits</div>
+                      <div className="text-xl font-semibold text-gray-900">
                         ${statementTransactions.reduce((sum, t) => sum + (Number(t.debit) || 0), 0).toLocaleString()}
                       </div>
                     </div>
-                    <div className="bg-green-50 rounded-lg p-3">
-                      <div className="text-sm text-green-600 mb-1">Total Credits</div>
-                      <div className="text-xl font-bold text-green-900">
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                      <div className="text-sm text-gray-600 mb-1">Total Credits</div>
+                      <div className="text-xl font-semibold text-gray-900">
                         ${statementTransactions.reduce((sum, t) => sum + (Number(t.credit) || 0), 0).toLocaleString()}
                       </div>
                     </div>
-                    <div className="bg-orange-50 rounded-lg p-3">
-                      <div className="text-sm text-orange-600 mb-1">Closing Balance</div>
-                      <div className="text-xl font-bold text-orange-900">${(statementSummary?.closing ?? 0).toLocaleString()}</div>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                      <div className="text-sm text-gray-600 mb-1">Closing Balance</div>
+                      <div className="text-xl font-semibold text-gray-900">${(statementSummary?.closing ?? 0).toLocaleString()}</div>
                     </div>
                   </div>
 
@@ -1041,7 +1042,7 @@ export default function CustomerPortalViewPage() {
                         type="date"
                         value={statementFrom}
                         onChange={(e) => setStatementFrom(e.target.value)}
-                        className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -1050,17 +1051,16 @@ export default function CustomerPortalViewPage() {
                         type="date"
                         value={statementTo}
                         onChange={(e) => setStatementTo(e.target.value)}
-                        className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div className="flex items-end">
-                      <button
+                      <Button
                         type="button"
                         onClick={() => setStatementRange({ from: statementFrom, to: statementTo })}
-                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                       >
                         Apply Filter
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 </div>
@@ -1073,26 +1073,26 @@ export default function CustomerPortalViewPage() {
                 )}
                 {/* Transactions Table */}
                 <div className="overflow-x-auto">
-                  <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gray-50">
+                  <DataGrid search={false}>
+                    <thead>
                       <tr>
-                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
-                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Reference</th>
-                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
-                        <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Debit</th>
-                        <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Credit</th>
-                        <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Balance</th>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Reference</th>
+                        <th>Description</th>
+                        <th className="text-right">Debit</th>
+                        <th className="text-right">Credit</th>
+                        <th className="text-right">Balance</th>
                       </tr>
                     </thead>
-                    <tbody className="bg-white divide-y divide-gray-200">
+                    <tbody>
                       {statementTransactions.map((transaction) => (
-                        <tr key={transaction.id} className="hover:bg-gray-50">
-                          <td className="px-3 py-2 whitespace-nowrap text-sm">
+                        <tr key={transaction.id}>
+                          <td>
                             {dateText(transaction.date)}
                           </td>
-                          <td className="px-3 py-2 whitespace-nowrap">
-                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                          <td>
+                            <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                               transaction.type === 'invoice' ? 'bg-blue-100 text-blue-700' :
                               transaction.type === 'payment' ? 'bg-green-100 text-green-700' :
                               'bg-gray-100 text-gray-700'
@@ -1100,19 +1100,19 @@ export default function CustomerPortalViewPage() {
                               {transaction.type}
                             </span>
                           </td>
-                          <td className="px-3 py-2 whitespace-nowrap text-sm font-medium">
+                          <td className="font-medium">
                             {transaction.reference}
                           </td>
-                          <td className="px-3 py-2 text-sm text-gray-600">
+                          <td className="text-gray-600">
                             {transaction.description}
                           </td>
-                          <td className="px-3 py-2 whitespace-nowrap text-sm text-right text-red-600 font-medium">
+                          <td className="text-right text-red-600 font-medium">
                             {transaction.debit > 0 ? `$${(transaction.debit ?? 0).toLocaleString()}` : '-'}
                           </td>
-                          <td className="px-3 py-2 whitespace-nowrap text-sm text-right text-green-600 font-medium">
+                          <td className="text-right text-green-600 font-medium">
                             {transaction.credit > 0 ? `$${(transaction.credit ?? 0).toLocaleString()}` : '-'}
                           </td>
-                          <td className="px-3 py-2 whitespace-nowrap text-sm text-right font-semibold">
+                          <td className="text-right font-semibold">
                             ${(transaction.balance ?? 0).toLocaleString()}
                           </td>
                         </tr>
@@ -1120,21 +1120,21 @@ export default function CustomerPortalViewPage() {
                     </tbody>
                     <tfoot className="bg-gray-50">
                       <tr>
-                        <td colSpan={4} className="px-3 py-2 text-sm font-semibold text-right">
+                        <td colSpan={4} className="font-semibold text-right">
                           Total:
                         </td>
-                        <td className="px-3 py-2 whitespace-nowrap text-sm text-right text-red-600 font-bold">
+                        <td className="text-right text-red-600 font-semibold">
                           ${statementTransactions.reduce((sum, t) => sum + (Number(t.debit) || 0), 0).toLocaleString()}
                         </td>
-                        <td className="px-3 py-2 whitespace-nowrap text-sm text-right text-green-600 font-bold">
+                        <td className="text-right text-green-600 font-semibold">
                           ${statementTransactions.reduce((sum, t) => sum + (Number(t.credit) || 0), 0).toLocaleString()}
                         </td>
-                        <td className="px-3 py-2 whitespace-nowrap text-sm text-right font-bold">
+                        <td className="text-right font-semibold">
                           ${(customerInfo.currentBalance ?? 0).toLocaleString()}
                         </td>
                       </tr>
                     </tfoot>
-                  </table>
+                  </DataGrid>
                 </div>
               </div>
             </div>
@@ -1142,26 +1142,25 @@ export default function CustomerPortalViewPage() {
 
           {/* Support Tab */}
           {activeTab === 'support' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="bg-white rounded-lg border border-gray-200">
-                <div className="p-6 border-b border-gray-200">
+                <div className="p-3 border-b border-gray-200">
                   <div className="flex justify-between items-center">
-                    <h2 className="text-xl font-semibold">Support Tickets</h2>
-                    <button
+                    <h2 className="text-base font-semibold">Support Tickets</h2>
+                    <Button
                       type="button"
                       onClick={() => setNewTicketOpen(true)}
                       disabled={!portalCustomerId}
-                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50"
                     >
-                      <MessageSquare className="w-4 h-4" />
+                      <MessageSquare />
                       New Ticket
-                    </button>
+                    </Button>
                   </div>
                 </div>
 
                 <div className="divide-y divide-gray-200">
                   {mockTickets.map((ticket) => (
-                    <div key={ticket.id} className="p-6 hover:bg-gray-50">
+                    <div key={ticket.id} className="p-3 hover:bg-gray-50">
                       <div className="flex items-start gap-2">
                         <div className={`mt-1 p-2 rounded-lg ${getTicketStatusColor(ticket.status)}`}>
                           {getTicketStatusIcon(ticket.status)}
@@ -1173,12 +1172,12 @@ export default function CustomerPortalViewPage() {
                               {ticket.priority} priority
                             </span>
                           </div>
-                          <div className="text-sm text-gray-600 mb-3">
+                          <div className="text-sm text-gray-600 mb-2">
                             {ticket.ticketNumber} • Created: {dateText(ticket.createdAt)} •
                             Last Update: {dateText(ticket.lastUpdate)}
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className={`px-3 py-1 rounded-full text-xs font-medium ${getTicketStatusColor(ticket.status)}`}>
+                            <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getTicketStatusColor(ticket.status)}`}>
                               {ticket.status}
                             </span>
                             <button
@@ -1203,27 +1202,27 @@ export default function CustomerPortalViewPage() {
           {activeTab === 'documents' && (
             <div className="space-y-3">
               <div className="bg-white rounded-lg border border-gray-200">
-                <div className="p-6 border-b border-gray-200">
-                  <h2 className="text-xl font-semibold mb-2">Document Library</h2>
+                <div className="p-3 border-b border-gray-200">
+                  <h2 className="text-base font-semibold mb-2">Document Library</h2>
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                     <input
                       type="text"
                       placeholder="Search documents..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
 
                 <div className="divide-y divide-gray-200">
                   {mockDocuments.map((document) => (
-                    <div key={document.id} className="p-6 hover:bg-gray-50">
+                    <div key={document.id} className="p-3 hover:bg-gray-50">
                       <div className="flex items-start justify-between">
                         <div className="flex items-start gap-2 flex-1">
-                          <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                            <FileText className="w-6 h-6 text-blue-600" />
+                          <div className="flex-shrink-0 text-gray-400">
+                            <FileText className="h-4 w-4" />
                           </div>
                           <div className="flex-1">
                             <h3 className="font-semibold text-gray-900 mb-1">{document.name}</h3>
@@ -1238,18 +1237,20 @@ export default function CustomerPortalViewPage() {
                           </div>
                         </div>
                         <div className="flex gap-2">
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => handleViewDocument(document)}
-                            className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
                           >
-                            <Eye className="w-5 h-5" />
-                          </button>
-                          <button
+                            <Eye />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => handleDownload('Document', document.id)}
-                            className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
                           >
-                            <Download className="w-5 h-5" />
-                          </button>
+                            <Download />
+                          </Button>
                         </div>
                       </div>
                     </div>
@@ -1263,18 +1264,18 @@ export default function CustomerPortalViewPage() {
 
       {/* Order View Modal */}
       {showOrderModal && selectedOrder && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
           <div className="bg-white rounded-lg p-3 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-start mb-2">
               <div>
-                <h3 className="text-xl font-bold">{selectedOrder.orderNumber}</h3>
+                <h3 className="text-sm font-semibold">{selectedOrder.orderNumber}</h3>
                 <p className="text-sm text-gray-500">Order Date: {dateText(selectedOrder.date)}</p>
               </div>
               <button
                 onClick={() => setShowOrderModal(false)}
                 className="text-gray-400 hover:text-gray-600"
               >
-                <XCircle className="h-5 w-5" />
+                <XCircle className="h-4 w-4" />
               </button>
             </div>
 
@@ -1282,22 +1283,22 @@ export default function CustomerPortalViewPage() {
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <p className="text-sm text-gray-600">Status</p>
-                  <span className={`inline-block mt-1 px-3 py-1 rounded-full text-xs font-medium border ${getOrderStatusColor(selectedOrder.status)}`}>
+                  <span className={`inline-block mt-1 px-1.5 py-0.5 rounded text-xs font-medium border ${getOrderStatusColor(selectedOrder.status)}`}>
                     {selectedOrder.status}
                   </span>
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Total Amount</p>
-                  <p className="text-lg font-bold">${(selectedOrder.total ?? 0).toLocaleString()}</p>
+                  <p className="text-base font-semibold">${(selectedOrder.total ?? 0).toLocaleString()}</p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Items</p>
-                  <p className="text-lg font-semibold">{selectedOrder.items}</p>
+                  <p className="text-base font-semibold">{selectedOrder.items}</p>
                 </div>
                 {selectedOrder.trackingNumber && (
                   <div>
                     <p className="text-sm text-gray-600">Tracking Number</p>
-                    <p className="text-lg font-mono font-semibold">{selectedOrder.trackingNumber}</p>
+                    <p className="text-base font-mono font-semibold">{selectedOrder.trackingNumber}</p>
                   </div>
                 )}
               </div>
@@ -1308,19 +1309,18 @@ export default function CustomerPortalViewPage() {
               </div>
             </div>
 
-            <div className="mt-6 flex justify-end gap-2">
-              <button
+            <div className="mt-3 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setShowOrderModal(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Close
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => handleDownload('Order', selectedOrder.id)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
                 Download
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1328,18 +1328,18 @@ export default function CustomerPortalViewPage() {
 
       {/* Invoice View Modal */}
       {showInvoiceModal && selectedInvoice && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
           <div className="bg-white rounded-lg p-3 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-start mb-2">
               <div>
-                <h3 className="text-xl font-bold">{selectedInvoice.invoiceNumber}</h3>
+                <h3 className="text-sm font-semibold">{selectedInvoice.invoiceNumber}</h3>
                 <p className="text-sm text-gray-500">Issue Date: {dateText(selectedInvoice.date)}</p>
               </div>
               <button
                 onClick={() => setShowInvoiceModal(false)}
                 className="text-gray-400 hover:text-gray-600"
               >
-                <XCircle className="h-5 w-5" />
+                <XCircle className="h-4 w-4" />
               </button>
             </div>
 
@@ -1347,21 +1347,21 @@ export default function CustomerPortalViewPage() {
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <p className="text-sm text-gray-600">Status</p>
-                  <span className={`inline-block mt-1 px-3 py-1 rounded-full text-xs font-medium ${getInvoiceStatusColor(selectedInvoice.status)}`}>
+                  <span className={`inline-block mt-1 px-1.5 py-0.5 rounded text-xs font-medium ${getInvoiceStatusColor(selectedInvoice.status)}`}>
                     {selectedInvoice.status}
                   </span>
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Amount Due</p>
-                  <p className="text-2xl font-bold">${(selectedInvoice.amount ?? 0).toLocaleString()}</p>
+                  <p className="text-xl font-semibold">${(selectedInvoice.amount ?? 0).toLocaleString()}</p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Due Date</p>
-                  <p className="text-lg font-semibold">{dateText(selectedInvoice.dueDate)}</p>
+                  <p className="text-base font-semibold">{dateText(selectedInvoice.dueDate)}</p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Days Until Due</p>
-                  <p className="text-lg font-semibold">
+                  <p className="text-base font-semibold">
                     {Math.ceil((new Date(selectedInvoice.dueDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days
                   </p>
                 </div>
@@ -1373,29 +1373,28 @@ export default function CustomerPortalViewPage() {
               </div>
             </div>
 
-            <div className="mt-6 flex justify-end gap-2">
-              <button
+            <div className="mt-3 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setShowInvoiceModal(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Close
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => handleDownload('Invoice PDF', selectedInvoice.id)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Download PDF
-              </button>
+              </Button>
               {selectedInvoice.status !== 'paid' && (
-                <button
+                <Button
                   onClick={() => {
                     setShowInvoiceModal(false);
                     handlePayInvoice(selectedInvoice);
                   }}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 >
                   Record Payment
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -1404,38 +1403,38 @@ export default function CustomerPortalViewPage() {
 
       {/* Receipt View Modal */}
       {showReceiptModal && selectedReceipt && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
           <div className="bg-white rounded-lg p-3 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-start mb-2">
               <div>
-                <h3 className="text-xl font-bold">{selectedReceipt.receiptNumber}</h3>
+                <h3 className="text-sm font-semibold">{selectedReceipt.receiptNumber}</h3>
                 <p className="text-sm text-gray-500">Payment Date: {dateText(selectedReceipt.date)}</p>
               </div>
               <button
                 onClick={() => setShowReceiptModal(false)}
                 className="text-gray-400 hover:text-gray-600"
               >
-                <XCircle className="h-5 w-5" />
+                <XCircle className="h-4 w-4" />
               </button>
             </div>
 
             <div className="space-y-2">
-              <div className="bg-green-50 rounded-lg p-3 mb-2">
+              <div className="rounded-lg mb-2 px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center gap-2 mb-2">
-                  <CheckCircle className="w-5 h-5 text-green-600" />
-                  <p className="text-sm font-semibold text-green-900">Payment Confirmed</p>
+                  <CheckCircle className="h-4 w-4 text-gray-400" />
+                  <p className="text-sm font-semibold text-gray-600">Payment Confirmed</p>
                 </div>
-                <p className="text-3xl font-bold text-green-900">${(selectedReceipt.amount ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">${(selectedReceipt.amount ?? 0).toLocaleString()}</p>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <p className="text-sm text-gray-600">Invoice Number</p>
-                  <p className="text-lg font-semibold">{selectedReceipt.invoiceNumber}</p>
+                  <p className="text-base font-semibold">{selectedReceipt.invoiceNumber}</p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Payment Method</p>
-                  <p className="text-lg font-semibold">{selectedReceipt.paymentMethod}</p>
+                  <p className="text-base font-semibold">{selectedReceipt.paymentMethod}</p>
                 </div>
                 <div className="col-span-2">
                   <p className="text-sm text-gray-600">Transaction ID</p>
@@ -1444,25 +1443,24 @@ export default function CustomerPortalViewPage() {
               </div>
             </div>
 
-            <div className="mt-6 flex justify-end gap-2">
-              <button
+            <div className="mt-3 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setShowReceiptModal(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Close
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => handleDownload('Receipt PDF', selectedReceipt.id)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Download PDF
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => handlePrint(`Receipt ${selectedReceipt.receiptNumber}`)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
                 Print
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1470,18 +1468,18 @@ export default function CustomerPortalViewPage() {
 
       {/* Document View Modal */}
       {showDocumentModal && selectedDocument && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
           <div className="bg-white rounded-lg p-3  w-full max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-start mb-2">
               <div>
-                <h3 className="text-xl font-bold">{selectedDocument.name}</h3>
+                <h3 className="text-sm font-semibold">{selectedDocument.name}</h3>
                 <p className="text-sm text-gray-500">Uploaded: {dateText(selectedDocument.uploadDate)}</p>
               </div>
               <button
                 onClick={() => setShowDocumentModal(false)}
                 className="text-gray-400 hover:text-gray-600"
               >
-                <XCircle className="h-5 w-5" />
+                <XCircle className="h-4 w-4" />
               </button>
             </div>
 
@@ -1489,39 +1487,38 @@ export default function CustomerPortalViewPage() {
               <div className="grid grid-cols-3 gap-2">
                 <div>
                   <p className="text-sm text-gray-600">Category</p>
-                  <span className="inline-block mt-1 px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm">
+                  <span className="inline-block mt-1 px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs">
                     {selectedDocument.category}
                   </span>
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">File Type</p>
-                  <p className="text-lg font-semibold">{selectedDocument.type}</p>
+                  <p className="text-base font-semibold">{selectedDocument.type}</p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">File Size</p>
-                  <p className="text-lg font-semibold">{selectedDocument.size}</p>
+                  <p className="text-base font-semibold">{selectedDocument.size}</p>
                 </div>
               </div>
 
-              <div className="bg-gray-100 rounded-lg p-8 text-center">
-                <FileText className="w-16 h-16 text-gray-400 mb-2" />
+              <div className="bg-gray-100 rounded-lg p-3 text-center">
+                <FileText className="w-5 h-5 text-gray-400 mb-2" />
                 <p className="text-gray-600">Document preview would be displayed here</p>
               </div>
             </div>
 
-            <div className="mt-6 flex justify-end gap-2">
-              <button
+            <div className="mt-3 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setShowDocumentModal(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Close
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => handleDownload('Document', selectedDocument.id)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
                 Download
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1529,25 +1526,25 @@ export default function CustomerPortalViewPage() {
 
       {/* Payment Modal */}
       {showPaymentModal && selectedInvoice && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
           <div className="bg-white rounded-lg p-3 max-w-md w-full">
             <div className="flex justify-between items-start mb-2">
               <div>
-                <h3 className="text-xl font-bold">Record Payment</h3>
+                <h3 className="text-sm font-semibold">Record Payment</h3>
                 <p className="text-sm text-gray-500">{selectedInvoice.invoiceNumber}</p>
               </div>
               <button
                 onClick={() => setShowPaymentModal(false)}
                 className="text-gray-400 hover:text-gray-600"
               >
-                <XCircle className="h-5 w-5" />
+                <XCircle className="h-4 w-4" />
               </button>
             </div>
 
             <div className="space-y-2">
-              <div className="bg-blue-50 rounded-lg p-3">
-                <p className="text-sm text-blue-600 mb-1">Still owed</p>
-                <p className="text-3xl font-bold text-blue-900">${(selectedInvoice.amountDue ?? 0).toLocaleString()}</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-sm text-gray-600 mb-1">Still owed</p>
+                <p className="text-xl font-semibold text-gray-900">${(selectedInvoice.amountDue ?? 0).toLocaleString()}</p>
               </div>
               <p className="text-xs text-gray-500">
                 Records the payment as a draft receipt in Finance &gt; Payments. It settles the invoice once it is approved and posted there.
@@ -1558,7 +1555,7 @@ export default function CustomerPortalViewPage() {
                 <select
                   value={payment.method}
                   onChange={(e) => setPayment((p) => ({ ...p, method: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   {PAYMENT_METHODS.map((m) => (
                     <option key={m}>{m}</option>
@@ -1575,7 +1572,7 @@ export default function CustomerPortalViewPage() {
                     step="0.01"
                     value={payment.amount}
                     onChange={(e) => setPayment((p) => ({ ...p, amount: e.target.value }))}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -1584,7 +1581,7 @@ export default function CustomerPortalViewPage() {
                     type="date"
                     value={payment.date}
                     onChange={(e) => setPayment((p) => ({ ...p, date: e.target.value }))}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -1595,26 +1592,25 @@ export default function CustomerPortalViewPage() {
                   type="text"
                   value={payment.reference}
                   onChange={(e) => setPayment((p) => ({ ...p, reference: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               {paymentError && <p className="text-sm text-red-600">{paymentError}</p>}
             </div>
 
-            <div className="mt-6 flex justify-end gap-2">
-              <button
+            <div className="mt-3 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setShowPaymentModal(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handlePaymentSubmit}
                 disabled={paymentSaving}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
                 {paymentSaving ? 'Recording…' : 'Record Payment'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1622,30 +1618,30 @@ export default function CustomerPortalViewPage() {
 
       {/* Toast Notification */}
       {showToast && (
-        <div className="fixed bottom-4 right-4 bg-green-600 text-white px-3 py-2 rounded-lg shadow-lg flex items-center gap-2 z-50">
+        <div className="fixed bottom-4 right-4 bg-green-600 text-white px-3 py-2 rounded-lg shadow-xl flex items-center gap-2 z-50">
           <CheckCircle className="h-4 w-4" />
           {toastMessage}
         </div>
       )}
       {ticketError && (
-        <div className="fixed bottom-4 left-4 z-50 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{ticketError}</div>
+        <div className="fixed bottom-4 left-4 z-50 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{ticketError}</div>
       )}
 
       {ticketDetail && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3" role="dialog" aria-modal="true">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col">
-            <div className="flex justify-between items-start px-4 py-3 border-b">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" role="dialog" aria-modal="true">
+          <div className="bg-white rounded-lg w-full max-w-lg max-h-[90vh] flex flex-col">
+            <div className="flex justify-between items-start px-3 py-2 border-b">
               <div>
                 <h2 className="font-semibold text-gray-900">{ticketDetail.subject}</h2>
                 <p className="text-xs text-gray-500">
                   {ticketDetail.ticketNumber} · {ticketDetail.status} · {ticketDetail.priority} priority
                 </p>
               </div>
-              <button type="button" onClick={() => setTicketDetail(null)} aria-label="Close" className="p-1 rounded hover:bg-gray-100">
-                <XCircle className="h-5 w-5" />
-              </button>
+              <Button variant="ghost" size="icon" type="button" onClick={() => setTicketDetail(null)} aria-label="Close">
+                <XCircle />
+              </Button>
             </div>
-            <div className="p-4 space-y-3 text-sm overflow-y-auto">
+            <div className="p-3 space-y-2 text-sm overflow-y-auto">
               <p className="whitespace-pre-wrap text-gray-800">{ticketDetail.description}</p>
               <dl className="grid grid-cols-3 gap-2">
                 <dt className="text-gray-500">Assigned to</dt>
@@ -1743,16 +1739,16 @@ function PortalNewTicketDialog({
     <Shell title="New support ticket" subtitle={customerName} onClose={onClose} onSubmit={save} submitLabel="Create ticket" busy={busy} error={error}>
       <label className="block text-sm">
         <span className="block font-medium text-gray-700 mb-1">Subject</span>
-        <input className="w-full px-3 py-2 border border-gray-300 rounded-lg" value={subject} onChange={(e) => setSubject(e.target.value)} />
+        <input className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={subject} onChange={(e) => setSubject(e.target.value)} />
       </label>
       <label className="block text-sm">
         <span className="block font-medium text-gray-700 mb-1">Description</span>
-        <textarea className="w-full px-3 py-2 border border-gray-300 rounded-lg" rows={5} value={description} onChange={(e) => setDescription(e.target.value)} />
+        <textarea className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" rows={5} value={description} onChange={(e) => setDescription(e.target.value)} />
       </label>
       <div className="grid grid-cols-2 gap-3">
         <label className="block text-sm">
           <span className="block font-medium text-gray-700 mb-1">Type</span>
-          <select className="w-full px-3 py-2 border border-gray-300 rounded-lg" value={type} onChange={(e) => setType(e.target.value)}>
+          <select className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={type} onChange={(e) => setType(e.target.value)}>
             <option value="issue">Issue</option>
             <option value="question">Question</option>
             <option value="feature_request">Feature request</option>
@@ -1762,7 +1758,7 @@ function PortalNewTicketDialog({
         </label>
         <label className="block text-sm">
           <span className="block font-medium text-gray-700 mb-1">Priority</span>
-          <select className="w-full px-3 py-2 border border-gray-300 rounded-lg" value={priority} onChange={(e) => setPriority(e.target.value)}>
+          <select className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={priority} onChange={(e) => setPriority(e.target.value)}>
             <option value="low">Low</option>
             <option value="medium">Medium</option>
             <option value="high">High</option>

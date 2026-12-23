@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -63,10 +64,10 @@ export default function WarrantyClaimsReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
-            <div className="flex justify-between items-center mb-3">
+        <div className="p-3">
+            <div className="flex justify-between items-center mb-2">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Warranty Claims Report</h1>
+                    <h1 className="text-xl font-semibold mb-2">Warranty Claims Report</h1>
                     <p className="text-gray-600">Product warranty tracking</p>
                 </div>
                 <Button variant="outline" onClick={() => exportReport('Warranty Claims Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
@@ -75,7 +76,7 @@ export default function WarrantyClaimsReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
                 <ClickableKPICard
                     title="Total Claims"
                     value={data.totalClaims.toString()}
@@ -110,29 +111,29 @@ export default function WarrantyClaimsReport() {
             <Card>
                 <CardHeader><CardTitle>Claims by Product</CardTitle></CardHeader>
                 <CardContent className="p-0">
-                    <table className="w-full">
-                        <thead className="bg-gray-50">
+                    <DataGrid>
+                        <thead>
                             <tr>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Product</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Total Claims</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Approved</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Claim Value</th>
+                                <th>Product</th>
+                                <th className="text-center">Total Claims</th>
+                                <th className="text-center">Approved</th>
+                                <th className="text-right">Claim Value</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y">
+                        <tbody>
                             {(data.byProduct ?? []).map((prod) => (
                                 <ClickableTableRow
                                     key={prod.id}
                                     onClick={() => router.push(`/after-sales-service/warranties`)}
                                 >
-                                    <td className="px-4 py-3 text-sm font-medium text-blue-600">{prod.product}</td>
-                                    <td className="px-4 py-3 text-center"><Badge variant="outline">{prod.claims}</Badge></td>
-                                    <td className="px-4 py-3 text-center text-green-600 font-semibold">{prod.approved}</td>
-                                    <td className="px-4 py-3 text-sm text-right font-semibold">${((Number(prod.value) || 0) / 1000).toFixed(0)}K</td>
+                                    <td className="font-medium text-blue-600">{prod.product}</td>
+                                    <td className="text-center"><Badge variant="outline">{prod.claims}</Badge></td>
+                                    <td className="text-center text-green-600 font-semibold">{prod.approved}</td>
+                                    <td className="text-right font-semibold">${((Number(prod.value) || 0) / 1000).toFixed(0)}K</td>
                                 </ClickableTableRow>
                             ))}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </CardContent>
             </Card>
         </div>

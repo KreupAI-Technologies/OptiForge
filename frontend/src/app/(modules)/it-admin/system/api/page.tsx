@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -119,13 +121,13 @@ export default function ApiCataloguePage() {
   const used = data?.routes.filter((r) => r.requests > 0).length ?? 0;
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2 w-full max-w-full">
-      <div className="mb-3 flex items-center gap-2">
-        <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back">
-          <ArrowLeft className="w-5 h-5 text-gray-600" />
-        </button>
+    <div className="p-3">
+      <div className="mb-2 flex items-center gap-2">
+        <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Back">
+          <ArrowLeft />
+        </Button>
         <div className="flex-1">
-          <h1 className="text-2xl font-bold text-gray-900">API catalogue</h1>
+          <h1 className="text-xl font-semibold text-gray-900">API catalogue</h1>
           <p className="text-sm text-gray-500 mt-1">
             Every route this server serves, read from its code, with who may call it.
           </p>
@@ -135,29 +137,29 @@ export default function ApiCataloguePage() {
             href={SWAGGER_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-4 py-2 border border-gray-300 bg-white text-gray-700 rounded-lg hover:bg-gray-50 text-sm font-medium flex items-center gap-2"
+            className={buttonVariants({ variant: 'outline' })}
           >
-            <ExternalLink className="w-4 h-4" />
+            <ExternalLink />
             Swagger UI
           </a>
         )}
       </div>
 
-      {error && <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>}
+      {error && <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
       {!data && !error && <p className="text-sm text-gray-500">Loading routes…</p>}
 
       {data && (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3">
-            <div className="bg-white rounded-xl border border-gray-200 p-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
               <p className="text-sm text-gray-600">Routes</p>
-              <p className="text-2xl font-bold text-gray-900">{(data.total ?? 0).toLocaleString()}</p>
+              <p className="text-xl font-semibold text-gray-900">{(data.total ?? 0).toLocaleString()}</p>
             </div>
-            <div className="bg-white rounded-xl border border-gray-200 p-3">
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
               <p className="text-sm text-gray-600">Called on this server since {dateTimeText(data.usageSince)}</p>
-              <p className="text-2xl font-bold text-gray-900">{used.toLocaleString()}</p>
+              <p className="text-xl font-semibold text-gray-900">{used.toLocaleString()}</p>
             </div>
-            <div className="bg-white rounded-xl border border-gray-200 p-3 text-sm text-gray-700">
+            <div className="bg-white rounded-lg border border-gray-200 p-3 text-sm text-gray-700">
               <p className="font-medium text-gray-900 mb-1">Authentication</p>
               <p>
                 Sign in with <span className="font-mono">POST /api/v1/auth/login</span>. The browser keeps an HttpOnly
@@ -167,17 +169,17 @@ export default function ApiCataloguePage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3 flex flex-wrap items-center gap-2">
+          <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3 flex flex-wrap items-center gap-2">
             <div className="relative flex-1 min-w-[220px]">
               <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search path, summary or area"
-                className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm"
+                className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
-            <select value={tag} onChange={(e) => setTag(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm" aria-label="Area">
+            <select value={tag} onChange={(e) => setTag(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm" aria-label="Area">
               <option value="all">All areas ({data.total})</option>
               {tags.map(([t, n]) => (
                 <option key={t} value={t}>
@@ -188,7 +190,7 @@ export default function ApiCataloguePage() {
             <select
               value={access}
               onChange={(e) => setAccess(e.target.value as AccessFilter)}
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
               aria-label="Access"
             >
               <option value="all">Any access</option>
@@ -204,16 +206,16 @@ export default function ApiCataloguePage() {
             <span className="text-sm text-gray-500">{(filtered.length ?? 0).toLocaleString()} shown</span>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
-            <table className="w-full text-sm">
+          <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
+            <DataGrid search={false}>
               <thead>
-                <tr className="text-left text-xs text-gray-500 border-b border-gray-200">
-                  <th className="py-2 px-3">Route</th>
-                  <th className="py-2 px-3">Area</th>
-                  <th className="py-2 px-3">Who may call</th>
-                  <th className="py-2 px-3 text-right">Requests</th>
-                  <th className="py-2 px-3 text-right">Avg ms</th>
-                  <th className="py-2 px-3 text-right">5xx</th>
+                <tr className="text-gray-500">
+                  <th>Route</th>
+                  <th>Area</th>
+                  <th>Who may call</th>
+                  <th className="text-right">Requests</th>
+                  <th className="text-right">Avg ms</th>
+                  <th className="text-right">5xx</th>
                 </tr>
               </thead>
               <tbody>
@@ -222,44 +224,45 @@ export default function ApiCataloguePage() {
                   const t = tries[k];
                   return (
                     <React.Fragment key={k}>
-                      <tr className="border-b border-gray-100 hover:bg-gray-50 cursor-pointer" onClick={() => setOpen(open === k ? null : k)}>
-                        <td className="py-2 px-3">
+                      <tr className="cursor-pointer" onClick={() => setOpen(open === k ? null : k)}>
+                        <td>
                           <div className="flex items-center gap-2">
-                            <span className={`px-2 py-0.5 rounded border text-xs font-bold ${METHOD_CLS[r.method] ?? 'bg-gray-50 text-gray-700 border-gray-200'}`}>
+                            <span className={`px-2 py-0.5 rounded border text-xs font-semibold ${METHOD_CLS[r.method] ?? 'bg-gray-50 text-gray-700 border-gray-200'}`}>
                               {r.method}
                             </span>
                             <span className="font-mono text-gray-900 break-all">{r.path}</span>
                           </div>
                           {r.summary && <p className="text-xs text-gray-500 mt-0.5">{r.summary}</p>}
                         </td>
-                        <td className="py-2 px-3 text-gray-700">{r.tag}</td>
-                        <td className="py-2 px-3">
+                        <td className="text-gray-700">{r.tag}</td>
+                        <td>
                           <AccessLabel access={r.access} />
                         </td>
-                        <td className="py-2 px-3 text-right tabular-nums">{(r.requests ?? 0).toLocaleString()}</td>
-                        <td className="py-2 px-3 text-right tabular-nums">{r.avgMs ?? '-'}</td>
-                        <td className="py-2 px-3 text-right tabular-nums">{r.errors5xx}</td>
+                        <td className="text-right tabular-nums">{(r.requests ?? 0).toLocaleString()}</td>
+                        <td className="text-right tabular-nums">{r.avgMs ?? '-'}</td>
+                        <td className="text-right tabular-nums">{r.errors5xx}</td>
                       </tr>
                       {open === k && (
-                        <tr className="border-b border-gray-100 bg-gray-50">
-                          <td colSpan={6} className="px-3 py-3">
+                        <tr className="bg-gray-50">
+                          <td colSpan={6}>
                             <div className="flex flex-wrap items-center gap-2">
-                              <button
+                              <Button
+                                variant="outline"
+                                size="sm"
                                 onClick={() => copy(`${API_ORIGIN}${r.path}`)}
-                                className="px-3 py-1.5 border border-gray-300 bg-white rounded-lg text-xs font-medium flex items-center gap-1"
                               >
                                 {copied === `${API_ORIGIN}${r.path}` ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                                 Copy URL
-                              </button>
+                              </Button>
                               {canTry(r) ? (
-                                <button
+                                <Button
+                                  size="sm"
                                   onClick={() => void tryRoute(r)}
                                   disabled={t?.busy}
-                                  className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-medium flex items-center gap-1 disabled:opacity-50"
                                 >
-                                  <Play className="w-3.5 h-3.5" />
+                                  <Play />
                                   {t?.busy ? 'Sending…' : 'Send with my session'}
-                                </button>
+                                </Button>
                               ) : (
                                 <span className="text-xs text-gray-500">
                                   Only GET routes without path parameters can be sent from here
@@ -284,15 +287,15 @@ export default function ApiCataloguePage() {
                   );
                 })}
               </tbody>
-            </table>
+            </DataGrid>
             {filtered.length > shown && (
               <div className="p-3 text-center">
-                <button onClick={() => setShown((n) => n + PAGE)} className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50">
+                <Button variant="outline" onClick={() => setShown((n) => n + PAGE)}>
                   Show {Math.min(PAGE, filtered.length - shown)} more
-                </button>
+                </Button>
               </div>
             )}
-            {!filtered.length && <p className="p-6 text-center text-sm text-gray-500">No route matches these filters.</p>}
+            {!filtered.length && <p className="p-3 text-center text-sm text-gray-500">No route matches these filters.</p>}
           </div>
         </>
       )}

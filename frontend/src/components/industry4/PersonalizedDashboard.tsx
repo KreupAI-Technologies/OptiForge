@@ -123,7 +123,7 @@ const FiguresContext = createContext<DashboardFigures | null>(null);
 const pctText = (v: number | null | undefined) => (v == null ? '—' : `${v.toFixed(1)}%`);
 
 function Empty({ text }: { text: string }) {
-  return <p className="text-sm text-gray-400 text-center py-4">{text}</p>;
+  return <p className="text-sm text-gray-400 text-center py-3">{text}</p>;
 }
 
 function WidgetContent({ type }: { type: string }) {
@@ -143,7 +143,7 @@ function WidgetContent({ type }: { type: string }) {
               />
             </svg>
             <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-2xl font-bold">{f.avgOee == null ? '—' : `${Math.round(v)}%`}</span>
+              <span className="text-xl font-semibold">{f.avgOee == null ? '—' : `${Math.round(v)}%`}</span>
             </div>
           </div>
           <p className="text-sm text-gray-500 mt-2">{f.avgOee == null ? 'No OEE records yet' : 'Average OEE (recorded)'}</p>
@@ -157,10 +157,10 @@ function WidgetContent({ type }: { type: string }) {
         <div className="space-y-2">
           <div className="flex justify-between items-center">
             <div>
-              <p className="text-3xl font-bold text-green-600">{(f.produced ?? 0).toLocaleString()}</p>
+              <p className="text-xl font-semibold text-green-600">{(f.produced ?? 0).toLocaleString()}</p>
               <p className="text-sm text-gray-500">Units produced on open work orders</p>
             </div>
-            <Target className="w-12 h-12 text-green-200" />
+            <Target className="w-5 h-5 text-green-200" />
           </div>
           <div className="flex justify-between text-sm">
             <span className="text-gray-500">Planned: {(f.planned ?? 0).toLocaleString()}</span>
@@ -192,7 +192,7 @@ function WidgetContent({ type }: { type: string }) {
     case 'quality-score':
       return (
         <div className="flex flex-col items-center justify-center h-full">
-          <div className="text-4xl font-bold text-blue-600">{pctText(f.qualityRate)}</div>
+          <div className="text-xl font-semibold text-blue-600">{pctText(f.qualityRate)}</div>
           <p className="text-sm text-gray-500 mt-1">Good units / units produced</p>
         </div>
       );
@@ -200,7 +200,7 @@ function WidgetContent({ type }: { type: string }) {
     case 'defect-rate':
       return (
         <div className="flex flex-col items-center justify-center h-full">
-          <div className="text-4xl font-bold text-amber-600">{pctText(f.defectRate)}</div>
+          <div className="text-xl font-semibold text-amber-600">{pctText(f.defectRate)}</div>
           <p className="text-sm text-gray-500 mt-1">Rejected / units produced</p>
         </div>
       );
@@ -250,7 +250,7 @@ function WidgetContent({ type }: { type: string }) {
                 <kpi.icon className={`w-4 h-4 ${kpi.color}`} />
                 <span className="text-xs text-gray-500">{kpi.label}</span>
               </div>
-              <p className={`text-2xl font-bold ${kpi.color}`}>{kpi.value}</p>
+              <p className={`text-xl font-semibold ${kpi.color}`}>{kpi.value}</p>
             </div>
           ))}
         </div>
@@ -260,15 +260,15 @@ function WidgetContent({ type }: { type: string }) {
       return (
         <div className="grid grid-cols-3 gap-2 text-center">
           <div className="bg-green-50 dark:bg-green-900/30 p-2 rounded">
-            <p className="text-lg font-bold text-green-600">{f.inProgress}</p>
+            <p className="text-base font-semibold text-green-600">{f.inProgress}</p>
             <p className="text-xs text-gray-500">In progress</p>
           </div>
           <div className="bg-blue-50 dark:bg-blue-900/30 p-2 rounded">
-            <p className="text-lg font-bold text-blue-600">{f.openOrders}</p>
+            <p className="text-base font-semibold text-blue-600">{f.openOrders}</p>
             <p className="text-xs text-gray-500">Open orders</p>
           </div>
           <div className="bg-red-50 dark:bg-red-900/30 p-2 rounded">
-            <p className="text-lg font-bold text-red-600">{f.lateOrders}</p>
+            <p className="text-base font-semibold text-red-600">{f.lateOrders}</p>
             <p className="text-xs text-gray-500">Late</p>
           </div>
         </div>
@@ -341,36 +341,38 @@ function DraggableWidget({
           <div className="flex items-center gap-1">
             {isEditMode && (
               <>
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => onToggleVisibility(widget.id)}
-                  className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
                 >
                   {widget.isVisible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-                </button>
+                </Button>
                 <select
                   value={widget.size}
                   onChange={(e) => onResize(widget.id, e.target.value as WidgetSize)}
-                  className="text-xs border rounded px-1 py-0.5 bg-white dark:bg-gray-800"
+                  className="h-8 dark:bg-gray-800 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="small">S</option>
                   <option value="medium">M</option>
                   <option value="large">L</option>
                   <option value="full">Full</option>
                 </select>
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => onRemove(widget.id)}
-                  className="p-1 hover:bg-red-100 dark:hover:bg-red-900/50 rounded text-red-600"
+                  className="text-red-700"
                 >
-                  <X className="w-4 h-4" />
-                </button>
+                  <X />
+                </Button>
               </>
             )}
-            <button
+            <Button
+              variant="ghost"
               onClick={() => onToggleCollapse(widget.id)}
-              className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
             >
               {widget.isCollapsed ? <Maximize2 className="w-4 h-4" /> : <Minimize2 className="w-4 h-4" />}
-            </button>
+            </Button>
           </div>
         </CardHeader>
         {!widget.isCollapsed && (
@@ -421,7 +423,7 @@ function WidgetPalette({
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="flex flex-wrap gap-1 mb-3">
+        <div className="flex flex-wrap gap-1 mb-2">
           <button
             onClick={() => setFilter('all')}
             className={`px-2 py-1 rounded text-xs ${filter === 'all' ? 'bg-blue-600 text-white' : 'bg-gray-100 dark:bg-gray-700'}`}
@@ -580,9 +582,6 @@ export function PersonalizedDashboard({
         <CardContent className="py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-gradient-to-br from-violet-600 to-purple-600 rounded-lg">
-                <Layout className="w-5 h-5 text-white" />
-              </div>
               <div>
                 <h2 className="font-semibold">Personalized Dashboard</h2>
                 <p className="text-sm text-gray-500 capitalize">
@@ -652,7 +651,7 @@ export function PersonalizedDashboard({
           {widgets.length === 0 && (
             <Card>
               <CardContent className="py-12 text-center text-gray-500">
-                <Layout className="w-12 h-12 mb-2 opacity-50" />
+                <Layout className="w-5 h-5 mb-2 opacity-50" />
                 <p>No widgets added yet</p>
                 <p className="text-sm">Click "Customize" to add widgets to your dashboard</p>
               </CardContent>

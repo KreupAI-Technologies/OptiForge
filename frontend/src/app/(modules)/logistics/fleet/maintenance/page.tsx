@@ -1,11 +1,12 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { LogisticsService } from '@/services/logistics.service';
 import { toast } from '@/hooks/use-toast';
 import RecordAttachments from '@/components/procurement/RecordAttachments';
 import {
-  Settings,
   Plus,
   Edit2,
   Eye,
@@ -303,29 +304,27 @@ export default function FleetMaintenancePage() {
       .sort((a, b) => (b.actualDate || b.scheduledDate).localeCompare(a.actualDate || a.scheduledDate));
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Settings className="w-7 h-7 text-orange-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Fleet Maintenance
           </h1>
           <p className="text-gray-600 mt-1">Service and repair jobs for the company's vehicles</p>
         </div>
-        <button
+        <Button
           onClick={openNew}
-          className="flex items-center space-x-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700"
         >
-          <Plus className="w-4 h-4" />
+          <Plus />
           <span>Schedule Maintenance</span>
-        </button>
+        </Button>
       </div>
 
       {loadError && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
         {[
           { title: 'Total Jobs', value: stats.total, icon: Wrench, color: 'text-gray-700' },
           { title: 'Scheduled', value: stats.scheduled, icon: Calendar, color: 'text-blue-600' },
@@ -333,17 +332,17 @@ export default function FleetMaintenancePage() {
           { title: 'Overdue', value: stats.overdue, icon: AlertTriangle, color: 'text-red-600' },
           { title: 'Completed Cost', value: `₹${(stats.completedCost ?? 0).toLocaleString('en-IN')}`, icon: DollarSign, color: 'text-green-600' },
         ].map((s) => (
-          <div key={s.title} className="bg-white rounded-lg shadow p-3 flex items-center justify-between">
+          <div key={s.title} className="bg-white rounded-lg p-3 flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">{s.title}</p>
-              <p className={`text-2xl font-bold ${s.color}`}>{s.value}</p>
+              <p className={`text-xl font-semibold ${s.color}`}>{s.value}</p>
             </div>
             <s.icon className={`w-7 h-7 ${s.color}`} />
           </div>
         ))}
       </div>
 
-      <div className="bg-white rounded-lg shadow p-3 flex flex-col md:flex-row gap-3">
+      <div className="bg-white rounded-lg p-3 flex flex-col md:flex-row gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <input
@@ -354,14 +353,14 @@ export default function FleetMaintenancePage() {
             className={`${input} pl-9`}
           />
         </div>
-        <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg">
+        <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="all">All statuses</option>
           {STATUSES.map((s) => (
             <option key={s} value={s}>{label(s)}</option>
           ))}
           <option value="overdue">Overdue</option>
         </select>
-        <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg">
+        <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="all">All types</option>
           {TYPES.map((t) => (
             <option key={t} value={t}>{label(t)}</option>
@@ -369,29 +368,29 @@ export default function FleetMaintenancePage() {
         </select>
       </div>
 
-      <div className="bg-white rounded-lg shadow overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-xs uppercase text-gray-500">
+      <div className="bg-white rounded-lg overflow-x-auto">
+        <DataGrid search={false}>
+          <thead className="text-gray-500">
             <tr>
-              <th className="px-3 py-2 text-left">Job</th>
-              <th className="px-3 py-2 text-left">Vehicle</th>
-              <th className="px-3 py-2 text-left">Type</th>
-              <th className="px-3 py-2 text-left">Scheduled</th>
-              <th className="px-3 py-2 text-left">Service centre</th>
-              <th className="px-3 py-2 text-right">Cost</th>
-              <th className="px-3 py-2 text-left">Status</th>
-              <th className="px-3 py-2 text-left">Actions</th>
+              <th>Job</th>
+              <th>Vehicle</th>
+              <th>Type</th>
+              <th>Scheduled</th>
+              <th>Service centre</th>
+              <th className="text-right">Cost</th>
+              <th>Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody>
             {loading && (
               <tr>
-                <td colSpan={8} className="px-3 py-6 text-center text-gray-500">Loading maintenance jobs…</td>
+                <td colSpan={8} className="text-center text-gray-500">Loading maintenance jobs…</td>
               </tr>
             )}
             {!loading && filtered.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-3 py-6 text-center text-gray-500">
+                <td colSpan={8} className="text-center text-gray-500">
                   {jobs.length === 0 ? 'No maintenance jobs yet.' : 'No jobs match the filters.'}
                 </td>
               </tr>
@@ -400,59 +399,59 @@ export default function FleetMaintenancePage() {
               const overdue = isOverdue(job, today);
               const final = job.status === 'completed' || job.status === 'cancelled';
               return (
-                <tr key={job.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={job.id}>
+                  <td>
                     <div className="font-medium text-gray-900">{job.code}</div>
                     <div className="text-xs text-gray-500 max-w-xs truncate">{job.description}</div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="text-gray-900">{job.vehicleNumber || '—'}</div>
                     <div className="text-xs text-gray-500">{job.vehicleType}</div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     {label(job.maintenanceType)}
                     {job.category && <div className="text-xs text-gray-500">{label(job.category)}</div>}
                   </td>
-                  <td className="px-3 py-2">{job.scheduledDate || '—'}</td>
-                  <td className="px-3 py-2">{job.serviceCenterName || '—'}</td>
-                  <td className="px-3 py-2 text-right">₹{(job.totalCost ?? 0).toLocaleString('en-IN')}</td>
-                  <td className="px-3 py-2">
+                  <td>{job.scheduledDate || '—'}</td>
+                  <td>{job.serviceCenterName || '—'}</td>
+                  <td className="text-right">₹{(job.totalCost ?? 0).toLocaleString('en-IN')}</td>
+                  <td>
                     <span className={`px-2 py-1 text-xs font-medium rounded border ${STATUS_STYLE[overdue ? 'overdue' : job.status]}`}>
                       {overdue ? 'Overdue' : label(job.status)}
                     </span>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center gap-2">
-                      <button onClick={() => setViewing(job)} className="inline-flex items-center gap-1 px-2 py-1 border border-gray-300 rounded hover:bg-gray-50">
-                        <Eye className="w-4 h-4 text-gray-600" /> View
-                      </button>
+                      <Button variant="outline" size="sm" onClick={() => setViewing(job)}>
+                        <Eye /> View
+                      </Button>
                       {!final && (
-                        <button onClick={() => openEdit(job)} className="inline-flex items-center gap-1 px-2 py-1 border border-gray-300 rounded hover:bg-gray-50">
-                          <Edit2 className="w-4 h-4 text-gray-600" /> Edit
-                        </button>
+                        <Button variant="outline" size="sm" onClick={() => openEdit(job)}>
+                          <Edit2 /> Edit
+                        </Button>
                       )}
-                      <button onClick={() => setDocsFor(job)} className="inline-flex items-center gap-1 px-2 py-1 border border-gray-300 rounded hover:bg-gray-50">
-                        <FileText className="w-4 h-4 text-gray-600" /> Documents
-                      </button>
+                      <Button variant="outline" size="sm" onClick={() => setDocsFor(job)}>
+                        <FileText /> Documents
+                      </Button>
                     </div>
                   </td>
                 </tr>
               );
             })}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       {formOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="px-5 py-3 border-b border-gray-200 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-gray-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="px-3 py-2 border-b border-gray-200 flex items-center justify-between">
+              <h2 className="text-base font-semibold text-gray-900">
                 {editing ? `Edit ${editing.code}` : 'Schedule Maintenance'}
               </h2>
               <button onClick={() => setFormOpen(false)} className="text-gray-400 hover:text-gray-600 text-xl leading-none">×</button>
             </div>
-            <div className="p-5 space-y-3 text-sm">
+            <div className="p-3 space-y-3 text-sm">
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">
                   <span className="block font-medium text-gray-700 mb-1">Vehicle *</span>
@@ -586,15 +585,14 @@ export default function FleetMaintenancePage() {
                 <textarea rows={2} value={formData.remarks} onChange={(e) => setFormData({ ...formData, remarks: e.target.value })} className={input} />
               </label>
             </div>
-            <div className="px-5 py-3 border-t border-gray-200 flex justify-end gap-2">
-              <button onClick={() => setFormOpen(false)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
-              <button
+            <div className="px-3 py-2 border-t border-gray-200 flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setFormOpen(false)}>Cancel</Button>
+              <Button
                 onClick={submit}
                 disabled={isSaving}
-                className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSaving ? 'Saving...' : editing ? 'Save' : 'Schedule'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -617,13 +615,13 @@ export default function FleetMaintenancePage() {
           ['Completed by', viewing.completedBy || '—'],
         ];
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setViewing(null)}>
-            <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-              <div className="px-5 py-3 border-b border-gray-200 flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-gray-900">Maintenance {viewing.code}</h2>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setViewing(null)}>
+            <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+              <div className="px-3 py-2 border-b border-gray-200 flex items-center justify-between">
+                <h2 className="text-base font-semibold text-gray-900">Maintenance {viewing.code}</h2>
                 <button onClick={() => setViewing(null)} className="text-gray-400 hover:text-gray-600 text-xl leading-none">×</button>
               </div>
-              <div className="p-5 space-y-4 text-sm">
+              <div className="p-3 space-y-2 text-sm">
                 <p className="text-gray-700">{viewing.description}</p>
                 <dl className="grid grid-cols-3 gap-x-3 gap-y-1.5">
                   {rows.map(([k, v]) => (
@@ -674,13 +672,13 @@ export default function FleetMaintenancePage() {
       })()}
 
       {docsFor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setDocsFor(null)}>
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="px-5 py-3 border-b border-gray-200 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-gray-900">Documents, {docsFor.code}</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setDocsFor(null)}>
+          <div className="bg-white rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="px-3 py-2 border-b border-gray-200 flex items-center justify-between">
+              <h2 className="text-base font-semibold text-gray-900">Documents, {docsFor.code}</h2>
               <button onClick={() => setDocsFor(null)} className="text-gray-400 hover:text-gray-600 text-xl leading-none">×</button>
             </div>
-            <div className="p-5">
+            <div className="p-3">
               <RecordAttachments
                 entityType="vehicle-maintenance"
                 entityId={docsFor.id}

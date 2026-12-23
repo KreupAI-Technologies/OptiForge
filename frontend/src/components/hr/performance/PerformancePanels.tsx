@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import { Award, CheckCircle, Plus, Search, Send, Star, ThumbsUp, X } from 'lucide-react';
 import apiClient from '@/lib/api-client';
@@ -44,32 +46,32 @@ export function Dialog({
   children: React.ReactNode;
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" role="dialog" aria-modal="true">
       <form
         onSubmit={(e) => {
           e.preventDefault();
           onSubmit?.();
         }}
-        className="bg-gray-800 rounded-lg border border-gray-700 shadow-xl max-w-lg w-full max-h-[85vh] flex flex-col"
+        className="bg-gray-800 rounded-lg border border-gray-700 max-w-lg w-full max-h-[85vh] flex flex-col"
       >
-        <div className="flex items-start justify-between px-5 pt-4">
+        <div className="flex items-start justify-between px-3 pt-3">
           <div>
-            <h2 className="text-lg font-semibold text-white">{title}</h2>
+            <h2 className="text-base font-semibold text-white">{title}</h2>
             {subtitle && <p className="text-sm text-gray-400">{subtitle}</p>}
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-white">
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="px-5 py-3 space-y-3 overflow-y-auto">{children}</div>
-        <div className="px-5 pb-4 space-y-2">
-          {error && <div className="rounded-lg border border-red-900 bg-red-900/30 px-4 py-2 text-sm text-red-300">{error}</div>}
+        <div className="px-3 py-2 space-y-2 overflow-y-auto">{children}</div>
+        <div className="px-3 pb-3 space-y-2">
+          {error && <div className="rounded-lg border border-red-900 bg-red-900/30 px-3 py-2 text-sm text-red-300">{error}</div>}
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={onClose} className="px-4 py-2 border border-gray-600 text-gray-300 rounded-lg hover:bg-gray-700 text-sm">Close</button>
+            <Button variant="outline" type="button" onClick={onClose}>Close</Button>
             {onSubmit && (
-              <button type="submit" disabled={busy} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm disabled:opacity-50">
+              <Button type="submit" disabled={busy}>
                 {busy ? 'Saving…' : submitLabel}
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -110,11 +112,11 @@ export function Pill({ status }: { status?: string | null }) {
 }
 
 function Empty({ text }: { text: string }) {
-  return <div className="bg-gray-800 rounded-lg p-8 border border-gray-700 text-center text-gray-400 text-sm">{text}</div>;
+  return <div className="bg-gray-800 rounded-lg p-3 border border-gray-700 text-center text-gray-400 text-sm">{text}</div>;
 }
 
 function Banner({ error }: { error: string | null }) {
-  return error ? <div className="rounded-lg border border-red-900 bg-red-900/30 px-4 py-2 text-sm text-red-300">{error}</div> : null;
+  return error ? <div className="rounded-lg border border-red-900 bg-red-900/30 px-3 py-2 text-sm text-red-300">{error}</div> : null;
 }
 
 interface EmployeeOption {
@@ -162,7 +164,7 @@ const RatingPicker = ({ value, onChange }: { value: number; onChange: (n: number
   <div className="flex gap-1" role="radiogroup" aria-label="Rating">
     {[1, 2, 3, 4, 5].map((n) => (
       <button key={n} type="button" onClick={() => onChange(n)} aria-label={`${n} of 5`} className={n <= value ? 'text-yellow-400' : 'text-gray-600'}>
-        <Star className="h-6 w-6" fill={n <= value ? 'currentColor' : 'none'} />
+        <Star className="h-4 w-4" fill={n <= value ? 'currentColor' : 'none'} />
       </button>
     ))}
   </div>
@@ -216,10 +218,10 @@ export function GoalForm({ onSaved }: { onSaved: () => void }) {
         }
       });
   return (
-    <div className="bg-gray-800 rounded-lg p-6 border border-gray-700 space-y-4">
-      <h3 className="text-lg font-semibold text-white">Set Goal</h3>
-      {msg && <div className="rounded-lg border border-green-900 bg-green-900/30 px-4 py-2 text-sm text-green-300">{msg}</div>}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="bg-gray-800 rounded-lg p-3 border border-gray-700 space-y-3">
+      <h3 className="text-sm font-semibold text-white">Set Goal</h3>
+      {msg && <div className="rounded-lg border border-green-900 bg-green-900/30 px-3 py-2 text-sm text-green-300">{msg}</div>}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div className="md:col-span-2"><label className={label}>Goal</label><input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} className={input} placeholder="e.g. Cut scrap on line 2 by 10%" /></div>
         <div className="md:col-span-2"><label className={label}>Description</label><textarea value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} className={`${input} h-20`} /></div>
         <div>
@@ -245,8 +247,8 @@ export function GoalForm({ onSaved }: { onSaved: () => void }) {
       </div>
       <Banner error={act.error} />
       <div className="flex gap-2">
-        <button disabled={act.busy} onClick={() => save('draft')} className="px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 disabled:opacity-50">Save as Draft</button>
-        <button disabled={act.busy} onClick={() => save('not_started')} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">Submit Goal</button>
+        <Button variant="outline" disabled={act.busy} onClick={() => save('draft')}>Save as Draft</Button>
+        <Button disabled={act.busy} onClick={() => save('not_started')}>Submit Goal</Button>
       </div>
     </div>
   );
@@ -260,33 +262,33 @@ export function GoalsList({ goals, title, onChanged, onAdd }: { goals: GoalRecor
   const act = useAction();
   const shown = goals.filter((g) => (!status || g.status === status) && (!q || `${g.title} ${g.data?.owner ?? ''}`.toLowerCase().includes(q.toLowerCase())));
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-lg font-semibold text-white">{title}</h3>
+        <h3 className="text-sm font-semibold text-white">{title}</h3>
         <div className="flex gap-2">
           <div className="relative">
             <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search goals or owners…" className="pl-9 pr-3 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 text-sm" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search goals or owners…" className="h-8 pl-9 bg-gray-700 rounded border border-gray-300 px-2 text-sm" />
           </div>
-          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status" className="bg-gray-700 text-gray-200 rounded-lg px-3 py-2 border border-gray-600 text-sm">
+          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status" className="h-8 bg-gray-700 text-gray-200 rounded border border-gray-300 px-2 text-sm">
             <option value="">All statuses</option>
             <option value="draft">Draft</option>
             <option value="not_started">Not started</option>
             <option value="in_progress">In progress</option>
             <option value="completed">Completed</option>
           </select>
-          <button onClick={onAdd} className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"><Plus className="h-4 w-4" />Add Goal</button>
+          <Button onClick={onAdd}><Plus />Add Goal</Button>
         </div>
       </div>
       {shown.length === 0 ? (
         <Empty text={goals.length ? 'No goal matches.' : 'No goals yet.'} />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           {shown.map((g) => {
             const pct = num(g.data?.progress);
             const done = ['completed', 'cancelled'].includes(String(g.status));
             return (
-              <div key={g.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
+              <div key={g.id} className="bg-gray-800 rounded-lg p-3 border border-gray-700">
                 <div className="flex items-start justify-between mb-2">
                   <div>
                     <h4 className="text-white font-medium">{g.title}</h4>
@@ -295,7 +297,7 @@ export function GoalsList({ goals, title, onChanged, onAdd }: { goals: GoalRecor
                   <Pill status={g.status} />
                 </div>
                 <div className="h-2 bg-gray-700 rounded-full overflow-hidden mb-1"><div className="h-full bg-blue-500" style={{ width: `${pct}%` }} /></div>
-                <p className="text-xs text-gray-400 mb-3">{pct}% · weight {g.data?.weight ?? '-'}%</p>
+                <p className="text-xs text-gray-400 mb-2">{pct}% · weight {g.data?.weight ?? '-'}%</p>
                 <div className="flex gap-3 text-sm">
                   <button onClick={() => setOpen({ kind: 'view', g })} className="text-blue-400 hover:text-blue-300">View Details</button>
                   {!done && (
@@ -379,19 +381,19 @@ export function CyclesPanel({ cycles, reviews, onChanged }: { cycles: ReviewCycl
         }
       });
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white">Review Cycles</h3>
-        <button onClick={() => { act.setError(null); setAdding(true); }} className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"><Plus className="h-4 w-4" />Create Cycle</button>
+        <h3 className="text-sm font-semibold text-white">Review Cycles</h3>
+        <Button onClick={() => { act.setError(null); setAdding(true); }}><Plus />Create Cycle</Button>
       </div>
-      {msg && <div className="rounded-lg border border-green-900 bg-green-900/30 px-4 py-2 text-sm text-green-300">{msg}</div>}
+      {msg && <div className="rounded-lg border border-green-900 bg-green-900/30 px-3 py-2 text-sm text-green-300">{msg}</div>}
       <Banner error={quick.error} />
       {cycles.length === 0 ? (
         <Empty text="No review cycle yet." />
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {cycles.map((c) => (
-            <div key={c.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
+            <div key={c.id} className="bg-gray-800 rounded-lg p-3 border border-gray-700">
               <div className="flex items-start justify-between">
                 <div>
                   <h4 className="text-white font-medium">{c.cycleName}</h4>
@@ -474,29 +476,29 @@ export function ReviewsPanel({ reviews, cycles, stage, title, onChanged }: { rev
       });
   };
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-lg font-semibold text-white">{title}</h3>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search employee or department…" className="px-3 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 text-sm" />
+        <h3 className="text-sm font-semibold text-white">{title}</h3>
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search employee or department…" className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm" />
       </div>
       {shown.length === 0 ? (
         <Empty text={stage === 'all' ? 'No reviews. Launch a review cycle to open them.' : `Nothing waiting at "${stage}".`} />
       ) : (
         <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-900">
-              <tr>{['Employee', 'Cycle', 'Stage', 'Self', 'Manager', 'Final', 'Actions'].map((h) => <th key={h} className="px-4 py-3 text-left text-xs text-gray-400 uppercase">{h}</th>)}</tr>
+          <DataGrid search={false} emptyText={null}>
+            <thead>
+              <tr>{['Employee', 'Cycle', 'Stage', 'Self', 'Manager', 'Final', 'Actions'].map((h) => <th key={h}>{h}</th>)}</tr>
             </thead>
-            <tbody className="divide-y divide-gray-700">
+            <tbody>
               {shown.map((r) => (
                 <tr key={r.id}>
-                  <td className="px-4 py-3"><p className="text-white">{r.employeeName ?? r.employeeId}</p><p className="text-xs text-gray-500">{r.reviewNumber} · {r.department ?? ''}</p></td>
-                  <td className="px-4 py-3 text-gray-300">{cycleName(r.reviewCycleId)}</td>
-                  <td className="px-4 py-3"><Pill status={r.status} /></td>
-                  <td className="px-4 py-3 text-gray-300">{r.selfRating != null ? num(r.selfRating) : '-'}</td>
-                  <td className="px-4 py-3 text-gray-300">{r.managerRating != null ? num(r.managerRating) : '-'}</td>
-                  <td className="px-4 py-3 text-white">{r.finalRating != null ? `${num(r.finalRating)} · ${r.overallRating ?? ''}` : '-'}</td>
-                  <td className="px-4 py-3">
+                  <td><p className="text-white">{r.employeeName ?? r.employeeId}</p><p className="text-xs text-gray-500">{r.reviewNumber} · {r.department ?? ''}</p></td>
+                  <td className="text-gray-300">{cycleName(r.reviewCycleId)}</td>
+                  <td><Pill status={r.status} /></td>
+                  <td className="text-gray-300">{r.selfRating != null ? num(r.selfRating) : '-'}</td>
+                  <td className="text-gray-300">{r.managerRating != null ? num(r.managerRating) : '-'}</td>
+                  <td className="text-white">{r.finalRating != null ? `${num(r.finalRating)} · ${r.overallRating ?? ''}` : '-'}</td>
+                  <td>
                     <div className="flex flex-wrap gap-2">
                       {(r.status === 'Self Assessment' || r.status === 'Scheduled') && <button onClick={() => show('self', r)} className="text-blue-400 hover:text-blue-300">Self-assess</button>}
                       {r.status === 'Manager Review' && <button onClick={() => show('manager', r)} className="text-blue-400 hover:text-blue-300">Review</button>}
@@ -509,7 +511,7 @@ export function ReviewsPanel({ reviews, cycles, stage, title, onChanged }: { rev
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       )}
       {open && open.kind !== 'view' && (
@@ -596,9 +598,9 @@ export function FeedbackForm({ onSent }: { onSent: () => void }) {
         }
       });
   return (
-    <div className="bg-gray-800 rounded-lg p-6 border border-gray-700 space-y-4">
-      <h3 className="text-lg font-semibold text-white">Give Feedback</h3>
-      {msg && <div className="rounded-lg border border-green-900 bg-green-900/30 px-4 py-2 text-sm text-green-300">{msg}</div>}
+    <div className="bg-gray-800 rounded-lg p-3 border border-gray-700 space-y-3">
+      <h3 className="text-sm font-semibold text-white">Give Feedback</h3>
+      {msg && <div className="rounded-lg border border-green-900 bg-green-900/30 px-3 py-2 text-sm text-green-300">{msg}</div>}
       <div><label className={label}>To</label><EmployeeSelect value={f.to} onChange={(to) => setF({ ...f, to })} employees={employees} /></div>
       <div className="flex gap-2">
         {[['praise', 'Praise'], ['constructive', 'Constructive'], ['suggestion', 'Suggestion']].map(([k, v]) => (
@@ -608,7 +610,7 @@ export function FeedbackForm({ onSent }: { onSent: () => void }) {
       <div><label className={label}>Feedback</label><textarea value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} className={`${input} h-24`} /></div>
       <label className="flex items-center gap-2 text-sm text-gray-300"><input type="checkbox" checked={f.anonymous} onChange={(e) => setF({ ...f, anonymous: e.target.checked })} />Send anonymously</label>
       <Banner error={act.error} />
-      <button disabled={act.busy} onClick={send} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"><Send className="h-4 w-4" />Send Feedback</button>
+      <Button disabled={act.busy} onClick={send}><Send />Send Feedback</Button>
     </div>
   );
 }
@@ -629,11 +631,11 @@ export function FeedbackList({ search = '' }: { search?: string }) {
   const q = search.trim().toLowerCase();
   const hit = (f: FeedbackItem) => !q || [f.fromName, f.toName, f.message].join(' ').toLowerCase().includes(q);
   const block = (title: string, items: FeedbackItem[], who: (f: FeedbackItem) => string) => (
-    <div className="space-y-3">
-      <h3 className="text-lg font-semibold text-white">{title}</h3>
+    <div className="space-y-2">
+      <h3 className="text-sm font-semibold text-white">{title}</h3>
       {!items.length && <Empty text="None yet." />}
       {items.map((f) => (
-        <div key={f.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
+        <div key={f.id} className="bg-gray-800 rounded-lg p-3 border border-gray-700">
           <div className="flex justify-between mb-1">
             <p className="text-white font-medium">{who(f)}</p>
             <span className="text-xs text-gray-500">{f.date}</span>
@@ -645,7 +647,7 @@ export function FeedbackList({ search = '' }: { search?: string }) {
     </div>
   );
   return (
-    <div className="space-y-6">
+    <div className="space-y-2">
       <Banner error={error} />
       {block('Received', received.filter(hit), (f) => (f.anonymous ? 'Anonymous colleague' : f.fromName ?? 'Colleague'))}
       {block('Given', given.filter(hit), (f) => `To ${f.toName ?? ''}${f.anonymous ? ' (sent anonymously)' : ''}`)}
@@ -673,18 +675,18 @@ export function RecognitionPanel({ recognitions, onChanged }: { recognitions: Re
         }
       });
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white">Recognition Wall</h3>
-        <button onClick={() => { act.setError(null); setGiving(true); }} className="flex items-center gap-2 px-3 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 text-sm"><Award className="h-4 w-4" />Give Recognition</button>
+        <h3 className="text-sm font-semibold text-white">Recognition Wall</h3>
+        <Button onClick={() => { act.setError(null); setGiving(true); }}><Award />Give Recognition</Button>
       </div>
       <Banner error={quick.error} />
       {recognitions.length === 0 ? (
         <Empty text="No recognition yet." />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           {recognitions.map((r) => (
-            <div key={r.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
+            <div key={r.id} className="bg-gray-800 rounded-lg p-3 border border-gray-700">
               <div className="flex justify-between">
                 <p className="text-white font-medium">{r.title}</p>
                 <span className="text-xs text-gray-500">{String(r.createdAt ?? '').slice(0, 10)}</span>
@@ -748,30 +750,30 @@ export function KpiPanel({ kpis, onChanged }: { kpis: KpiRow[]; onChanged: () =>
         }
       });
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white">KPI Master</h3>
-        <button onClick={() => { act.setError(null); setAdding(true); }} className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"><Plus className="h-4 w-4" />Create KPI</button>
+        <h3 className="text-sm font-semibold text-white">KPI Master</h3>
+        <Button onClick={() => { act.setError(null); setAdding(true); }}><Plus />Create KPI</Button>
       </div>
       {kpis.length === 0 ? (
         <Empty text="No KPI defined." />
       ) : (
         <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-900"><tr>{['Code', 'KPI', 'Category', 'Type', 'Target', 'Frequency'].map((h) => <th key={h} className="px-4 py-3 text-left text-xs text-gray-400 uppercase">{h}</th>)}</tr></thead>
-            <tbody className="divide-y divide-gray-700">
+          <DataGrid search={false} emptyText={null}>
+            <thead><tr>{['Code', 'KPI', 'Category', 'Type', 'Target', 'Frequency'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+            <tbody>
               {kpis.map((k) => (
                 <tr key={k.id}>
-                  <td className="px-4 py-3 text-gray-400">{k.kpiCode}</td>
-                  <td className="px-4 py-3 text-white">{k.kpiName}</td>
-                  <td className="px-4 py-3 text-gray-300">{k.category}</td>
-                  <td className="px-4 py-3 text-gray-300">{k.kpiType}</td>
-                  <td className="px-4 py-3 text-gray-300">{k.defaultTarget != null ? `${num(k.defaultTarget)} ${k.measurementUnit ?? ''}` : '-'}</td>
-                  <td className="px-4 py-3 text-gray-300">{k.measurementFrequency ?? '-'}</td>
+                  <td className="text-gray-400">{k.kpiCode}</td>
+                  <td className="text-white">{k.kpiName}</td>
+                  <td className="text-gray-300">{k.category}</td>
+                  <td className="text-gray-300">{k.kpiType}</td>
+                  <td className="text-gray-300">{k.defaultTarget != null ? `${num(k.defaultTarget)} ${k.measurementUnit ?? ''}` : '-'}</td>
+                  <td className="text-gray-300">{k.measurementFrequency ?? '-'}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       )}
       {adding && (
@@ -850,10 +852,10 @@ export function PipForm({ onSaved }: { onSaved: () => void }) {
         }
       });
   return (
-    <div className="bg-gray-800 rounded-lg p-6 border border-gray-700 space-y-4">
-      <h3 className="text-lg font-semibold text-white">Create Performance Improvement Plan</h3>
-      {msg && <div className="rounded-lg border border-green-900 bg-green-900/30 px-4 py-2 text-sm text-green-300">{msg}</div>}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="bg-gray-800 rounded-lg p-3 border border-gray-700 space-y-3">
+      <h3 className="text-sm font-semibold text-white">Create Performance Improvement Plan</h3>
+      {msg && <div className="rounded-lg border border-green-900 bg-green-900/30 px-3 py-2 text-sm text-green-300">{msg}</div>}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div><label className={label}>Employee</label><EmployeeSelect value={f.employeeId} onChange={(employeeId) => setF({ ...f, employeeId })} employees={employees} /></div>
         <div><label className={label}>Manager</label><EmployeeSelect value={f.managerId} onChange={(managerId) => setF({ ...f, managerId })} employees={employees} /></div>
         <div><label className={label}>Start</label><input type="date" value={f.startDate} onChange={(e) => setF({ ...f, startDate: e.target.value })} className={input} /></div>
@@ -863,8 +865,8 @@ export function PipForm({ onSaved }: { onSaved: () => void }) {
       </div>
       <Banner error={act.error} />
       <div className="flex gap-2">
-        <button disabled={act.busy} onClick={() => save('draft')} className="px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 disabled:opacity-50">Save Draft</button>
-        <button disabled={act.busy} onClick={() => save('active')} className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50">Initiate PIP</button>
+        <Button variant="outline" disabled={act.busy} onClick={() => save('draft')}>Save Draft</Button>
+        <Button variant="destructive" disabled={act.busy} onClick={() => save('active')}>Initiate PIP</Button>
       </div>
     </div>
   );
@@ -886,7 +888,7 @@ export function PipList({ pips, onChanged }: { pips: PipRow[]; onChanged: () => 
       {pips.map((p) => {
         const left = p.endDate ? Math.ceil((new Date(p.endDate).getTime() - Date.now()) / 86_400_000) : null;
         return (
-          <div key={p.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
+          <div key={p.id} className="bg-gray-800 rounded-lg p-3 border border-gray-700">
             <div className="flex items-start justify-between">
               <div>
                 <h4 className="text-white font-medium">{p.employeeName}</h4>

@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { exportToCsv } from '@/lib/export';
 import {
@@ -212,12 +214,12 @@ export function VendorComparisonMatrix({
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
       {/* Header */}
       <div className="px-3 py-2 border-b border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+            <h2 className="text-base font-semibold text-gray-900 dark:text-white">
               Vendor Comparison Matrix
             </h2>
             <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -230,7 +232,7 @@ export function VendorComparisonMatrix({
                 type="checkbox"
                 checked={highlightBest}
                 onChange={(e) => setHighlightBest(e.target.checked)}
-                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                className="rounded border-gray-300 text-blue-600"
               />
               <span className="text-gray-600 dark:text-gray-400">Highlight best values</span>
             </label>
@@ -247,24 +249,24 @@ export function VendorComparisonMatrix({
               <Filter className="h-4 w-4" />
               {preferredOnly ? 'Preferred only' : 'Filter'}
             </button>
-            <button
+            <Button
+              variant="outline"
               onClick={exportComparison}
               disabled={sortedVendors.length === 0}
-              className="flex items-center gap-2 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               Export
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Vendor Selection */}
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-3 flex flex-wrap gap-2">
           {vendors.map(vendor => (
             <button
               key={vendor.id}
               onClick={() => toggleVendor(vendor.id)}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-sm transition-colors ${
+              className={`flex items-center gap-2 px-1.5 py-0.5 rounded text-xs transition-colors ${
                 selectedVendors.includes(vendor.id)
                   ? 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300'
                   : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400'
@@ -286,11 +288,11 @@ export function VendorComparisonMatrix({
 
       {/* Comparison Table */}
       <div className="overflow-x-auto">
-        <table className="w-full">
+        <DataGrid>
           {/* Vendor Headers */}
           <thead>
             <tr className="bg-gray-50 dark:bg-gray-700/50">
-              <th className="px-3 py-2 text-left text-sm font-medium text-gray-500 dark:text-gray-400 w-48">
+              <th className="dark:text-gray-400 w-48">
                 <button
                   onClick={() => {
                     if (sortBy === 'overallScore') {
@@ -307,7 +309,7 @@ export function VendorComparisonMatrix({
                 </button>
               </th>
               {sortedVendors.map(vendor => (
-                <th key={vendor.id} className="px-4 py-4 text-center min-w-[200px]">
+                <th key={vendor.id} className="text-center min-w-[200px]">
                   <div className="space-y-2">
                     <div className="flex items-center justify-center gap-2">
                       <span className="font-semibold text-gray-900 dark:text-white">
@@ -320,7 +322,7 @@ export function VendorComparisonMatrix({
                     <div className="text-xs text-gray-500 dark:text-gray-400">
                       {vendor.location}
                     </div>
-                    <div className={`inline-flex px-3 py-1 rounded-full text-sm font-medium ${getScoreColor(vendor.overallScore)}`}>
+                    <div className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium ${getScoreColor(vendor.overallScore)}`}>
                       Score: {vendor.overallScore}
                     </div>
                   </div>
@@ -329,13 +331,13 @@ export function VendorComparisonMatrix({
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+          <tbody className="dark:divide-gray-700">
             {/* Key Metrics Section */}
             <tr>
-              <td colSpan={sortedVendors.length + 1} className="px-3 py-2 bg-gray-100 dark:bg-gray-700">
+              <td colSpan={sortedVendors.length + 1} className="bg-gray-100 dark:bg-gray-700">
                 <button
                   onClick={() => toggleSection('metrics')}
-                  className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300"
+                  className="flex items-center gap-2 font-medium text-gray-700 dark:text-gray-300"
                 >
                   {expandedSections.includes('metrics') ? (
                     <ChevronUp className="h-4 w-4" />
@@ -350,11 +352,11 @@ export function VendorComparisonMatrix({
             {expandedSections.includes('metrics') && comparisonCriteria.map(criteria => {
               const Icon = criteria.icon;
               return (
-                <tr key={criteria.key} className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                  <td className="px-3 py-2">
+                <tr key={criteria.key} className="dark:hover:bg-gray-700/50">
+                  <td>
                     <div className="flex items-center gap-2">
                       <Icon className="h-4 w-4 text-gray-400" />
-                      <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      <span className="font-medium text-gray-700 dark:text-gray-300">
                         {criteria.label}
                       </span>
                     </div>
@@ -375,7 +377,7 @@ export function VendorComparisonMatrix({
                         }`}
                       >
                         <div className="flex flex-col items-center gap-1">
-                          <span className={`text-sm font-medium ${
+                          <span className={`font-medium ${
                             isBest ? 'text-green-700 dark:text-green-400' : 'text-gray-900 dark:text-white'
                           }`}>
                             {formatValue(value, criteria.format)}
@@ -397,10 +399,10 @@ export function VendorComparisonMatrix({
 
             {/* Certifications Section */}
             <tr>
-              <td colSpan={sortedVendors.length + 1} className="px-3 py-2 bg-gray-100 dark:bg-gray-700">
+              <td colSpan={sortedVendors.length + 1} className="bg-gray-100 dark:bg-gray-700">
                 <button
                   onClick={() => toggleSection('certifications')}
-                  className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300"
+                  className="flex items-center gap-2 font-medium text-gray-700 dark:text-gray-300"
                 >
                   {expandedSections.includes('certifications') ? (
                     <ChevronUp className="h-4 w-4" />
@@ -414,14 +416,14 @@ export function VendorComparisonMatrix({
 
             {expandedSections.includes('certifications') && (
               <>
-                <tr className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                  <td className="px-3 py-2">
-                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <tr className="dark:hover:bg-gray-700/50">
+                  <td>
+                    <span className="font-medium text-gray-700 dark:text-gray-300">
                       Certifications
                     </span>
                   </td>
                   {sortedVendors.map(vendor => (
-                    <td key={vendor.id} className="px-4 py-3">
+                    <td key={vendor.id}>
                       <div className="flex flex-wrap justify-center gap-1">
                         {(vendor.metrics.certifications ?? []).map(cert => (
                           <span
@@ -435,38 +437,38 @@ export function VendorComparisonMatrix({
                     </td>
                   ))}
                 </tr>
-                <tr className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                  <td className="px-3 py-2">
-                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <tr className="dark:hover:bg-gray-700/50">
+                  <td>
+                    <span className="font-medium text-gray-700 dark:text-gray-300">
                       Payment Terms
                     </span>
                   </td>
                   {sortedVendors.map(vendor => (
-                    <td key={vendor.id} className="px-4 py-3 text-center text-sm text-gray-600 dark:text-gray-400">
+                    <td key={vendor.id} className="text-center text-gray-600 dark:text-gray-400">
                       {vendor.metrics.paymentTerms}
                     </td>
                   ))}
                 </tr>
-                <tr className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                  <td className="px-3 py-2">
-                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <tr className="dark:hover:bg-gray-700/50">
+                  <td>
+                    <span className="font-medium text-gray-700 dark:text-gray-300">
                       Warranty Period
                     </span>
                   </td>
                   {sortedVendors.map(vendor => (
-                    <td key={vendor.id} className="px-4 py-3 text-center text-sm text-gray-600 dark:text-gray-400">
+                    <td key={vendor.id} className="text-center text-gray-600 dark:text-gray-400">
                       {vendor.metrics.warrantyPeriod}
                     </td>
                   ))}
                 </tr>
-                <tr className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                  <td className="px-3 py-2">
-                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <tr className="dark:hover:bg-gray-700/50">
+                  <td>
+                    <span className="font-medium text-gray-700 dark:text-gray-300">
                       Support Level
                     </span>
                   </td>
                   {sortedVendors.map(vendor => (
-                    <td key={vendor.id} className="px-4 py-3 text-center">
+                    <td key={vendor.id} className="text-center">
                       <span className={`px-2 py-0.5 rounded text-xs font-medium ${
                         vendor.metrics.supportLevel === 'Premium'
                           ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300'
@@ -482,10 +484,10 @@ export function VendorComparisonMatrix({
 
             {/* Strengths & Weaknesses Section */}
             <tr>
-              <td colSpan={sortedVendors.length + 1} className="px-3 py-2 bg-gray-100 dark:bg-gray-700">
+              <td colSpan={sortedVendors.length + 1} className="bg-gray-100 dark:bg-gray-700">
                 <button
                   onClick={() => toggleSection('analysis')}
-                  className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300"
+                  className="flex items-center gap-2 font-medium text-gray-700 dark:text-gray-300"
                 >
                   {expandedSections.includes('analysis') ? (
                     <ChevronUp className="h-4 w-4" />
@@ -499,14 +501,14 @@ export function VendorComparisonMatrix({
 
             {expandedSections.includes('analysis') && (
               <>
-                <tr className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                  <td className="px-3 py-2">
-                    <span className="text-sm font-medium text-green-600 dark:text-green-400">
+                <tr className="dark:hover:bg-gray-700/50">
+                  <td>
+                    <span className="font-medium text-green-600 dark:text-green-400">
                       Strengths
                     </span>
                   </td>
                   {sortedVendors.map(vendor => (
-                    <td key={vendor.id} className="px-4 py-3">
+                    <td key={vendor.id}>
                       <ul className="space-y-1">
                         {(vendor.strengths ?? []).map((strength, idx) => (
                           <li key={idx} className="flex items-start gap-1 text-xs text-gray-600 dark:text-gray-400">
@@ -518,14 +520,14 @@ export function VendorComparisonMatrix({
                     </td>
                   ))}
                 </tr>
-                <tr className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                  <td className="px-3 py-2">
-                    <span className="text-sm font-medium text-red-600 dark:text-red-400">
+                <tr className="dark:hover:bg-gray-700/50">
+                  <td>
+                    <span className="font-medium text-red-600 dark:text-red-400">
                       Weaknesses
                     </span>
                   </td>
                   {sortedVendors.map(vendor => (
-                    <td key={vendor.id} className="px-4 py-3">
+                    <td key={vendor.id}>
                       <ul className="space-y-1">
                         {(vendor.weaknesses ?? []).map((weakness, idx) => (
                           <li key={idx} className="flex items-start gap-1 text-xs text-gray-600 dark:text-gray-400">
@@ -540,7 +542,7 @@ export function VendorComparisonMatrix({
               </>
             )}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       {/* Actions Footer */}
@@ -552,18 +554,19 @@ export function VendorComparisonMatrix({
           <div className="flex gap-2">
             {sortedVendors.slice(0, 2).map(vendor => (
               <div key={vendor.id} className="flex gap-2">
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => onViewDetails?.(vendor.id)}
-                  className="px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300"
                 >
                   View {(vendor.name ?? '').split(' ')[0]}
-                </button>
-                <button
+                </Button>
+                <Button
+                  size="sm"
                   onClick={() => onRequestQuote?.(vendor.id)}
-                  className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 >
                   Request Quote
-                </button>
+                </Button>
               </div>
             ))}
           </div>

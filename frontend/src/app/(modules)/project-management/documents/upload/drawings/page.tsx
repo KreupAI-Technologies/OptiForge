@@ -91,13 +91,13 @@ export default function UploadDrawingsPage() {
   };
 
   return (
-    <div className="w-full py-2 space-y-3">
-      <div className="flex items-center gap-2 mb-3">
+    <div className="p-3 space-y-2">
+      <div className="flex items-center gap-2 mb-2">
         <Button variant="ghost" onClick={() => router.back()} className="p-0 hover:bg-transparent">
-          <ArrowLeft className="w-6 h-6 text-gray-600" />
+          <ArrowLeft className="w-4 h-4 text-gray-600" />
         </Button>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Upload Technical Drawings</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Upload Technical Drawings</h1>
           <p className="text-sm text-gray-500">Submit architectural, structural, and MEP drawings for review</p>
         </div>
       </div>
@@ -179,7 +179,7 @@ export default function UploadDrawingsPage() {
             </CardHeader>
             <CardContent className="flex-1 flex flex-col">
               <div
-                className={`border-2 border-dashed rounded-lg p-10 text-center transition-colors flex flex-col items-center justify-center flex-grow min-h-[200px] ${isDragging ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:bg-gray-50'
+                className={`border-2 border-dashed rounded-lg p-3 text-center transition-colors flex flex-col items-center justify-center flex-grow min-h-[200px] ${isDragging ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:bg-gray-50'
                   }`}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
@@ -194,11 +194,11 @@ export default function UploadDrawingsPage() {
                   onChange={handleFileChange}
                 />
                 <label htmlFor="file-upload" className="cursor-pointer flex flex-col items-center gap-2 w-full h-full justify-center">
-                  <div className={`p-4 rounded-full ${isDragging ? 'bg-blue-100' : 'bg-blue-50'}`}>
+                  <div className={`p-3 rounded-full ${isDragging ? 'bg-blue-100' : 'bg-blue-50'}`}>
                     <Layers className={`w-8 h-8 ${isDragging ? 'text-blue-700' : 'text-blue-600'}`} />
                   </div>
                   <div>
-                    <span className="text-lg font-medium text-gray-900 block">
+                    <span className="text-base font-medium text-gray-900 block">
                       {isDragging ? 'Drop files now' : 'Drop drawings here or click to upload'}
                     </span>
                     <span className="text-sm text-gray-500 mt-1 block">
@@ -209,17 +209,17 @@ export default function UploadDrawingsPage() {
               </div>
 
               {files.length > 0 && (
-                <div className="mt-6 space-y-3">
+                <div className="mt-3 space-y-2">
                   <h3 className="text-sm font-medium text-gray-700">Selected Files ({files.length})</h3>
-                  <div className="grid grid-cols-1 gap-3 max-h-[300px] overflow-y-auto pr-2">
+                  <div className="grid grid-cols-1 gap-2 max-h-[300px] overflow-y-auto pr-2">
                     {files.map((file, index) => (
-                      <div key={index} className="flex items-center justify-between p-3 bg-white border rounded-lg shadow-sm">
+                      <div key={index} className="flex items-center justify-between p-3 bg-white border rounded-lg">
                         <div className="flex items-center gap-3 overflow-hidden">
                           <div className="p-2 bg-gray-100 rounded">
                             {(file.name ?? '').endsWith('.dwg') ? (
-                              <PenTool className="w-5 h-5 text-purple-600" />
+                              <PenTool className="w-4 h-4 text-purple-600" />
                             ) : (
-                              <FileImage className="w-5 h-5 text-red-600" />
+                              <FileImage className="w-4 h-4 text-red-600" />
                             )}
                           </div>
                           <div className="min-w-0">
@@ -244,9 +244,9 @@ export default function UploadDrawingsPage() {
               )}
             </CardContent>
             {uploadError && (
-              <div className="mx-6 mb-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{uploadError}</div>
+              <div className="mx-3 mb-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{uploadError}</div>
             )}
-            <div className="p-6 border-t bg-gray-50 rounded-b-lg flex justify-end gap-3">
+            <div className="p-3 border-t bg-gray-50 rounded-b-lg flex justify-end gap-3">
               <Button variant="outline" onClick={() => setFiles([])}>Clear All</Button>
               <Button
                 onClick={handleSubmit}
@@ -262,16 +262,16 @@ export default function UploadDrawingsPage() {
 
       {/* PDF Preview Modal */}
       {previewFile && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3">
-          <div className={`bg-white rounded-lg shadow-xl flex flex-col transition-all duration-200 ${isMaximized ? 'w-full h-full' : 'w-full  h-[80vh]'}`}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className={`bg-white rounded-lg flex flex-col ${isMaximized ? 'w-full h-full' : 'w-full  h-[80vh]'}`}>
             <div className="flex items-center justify-between p-3 border-b">
-              <h3 className="text-lg font-semibold">{previewFile.name}</h3>
+              <h3 className="text-sm font-semibold">{previewFile.name}</h3>
               <div className="flex items-center gap-2">
                 <Button variant="ghost" size="sm" onClick={() => setIsMaximized(!isMaximized)}>
                   {isMaximized ? 'Minimize' : 'Maximize'}
                 </Button>
                 <Button variant="ghost" size="sm" onClick={() => setPreviewFile(null)}>
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" />
                 </Button>
               </div>
             </div>

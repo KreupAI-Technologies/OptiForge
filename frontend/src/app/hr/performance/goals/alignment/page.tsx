@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { GitBranch, AlertCircle, Target, ArrowRight, Loader2 } from 'lucide-react';
+import { AlertCircle, Target, ArrowRight, Loader2 } from 'lucide-react';
 import { HrPerformanceService } from '@/services/hr-performance.service';
 import { HEALTH_LABEL } from '@/components/hr/performance/GoalsBoard';
 
@@ -98,10 +98,9 @@ export default function GoalAlignmentPage() {
   const alignedCount = goals.filter((g) => g.parentGoalId || g.parentTitle).length;
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="p-3 space-y-2">
       <div className="mb-1">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <GitBranch className="h-8 w-8 text-purple-600" />
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Goal Alignment
         </h1>
         <p className="text-gray-600 mt-2">Cascade organizational goals and view parent/child linkage</p>
@@ -109,47 +108,47 @@ export default function GoalAlignmentPage() {
 
       {/* Summary */}
       {!isLoading && !loadError && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <div className="bg-white rounded-lg border border-gray-200 p-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <p className="text-xs text-gray-500">Total Goals</p>
-            <p className="text-2xl font-bold text-gray-900">{goals.length}</p>
+            <p className="text-xl font-semibold text-gray-900">{goals.length}</p>
           </div>
-          <div className="bg-white rounded-lg border border-gray-200 p-4">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <p className="text-xs text-gray-500">Aligned (Cascaded)</p>
-            <p className="text-2xl font-bold text-purple-600">{alignedCount}</p>
+            <p className="text-xl font-semibold text-purple-600">{alignedCount}</p>
           </div>
-          <div className="bg-white rounded-lg border border-gray-200 p-4">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <p className="text-xs text-gray-500">Top-Level Goals</p>
-            <p className="text-2xl font-bold text-indigo-600">{(alignment.roots ?? []).length}</p>
+            <p className="text-xl font-semibold text-indigo-600">{(alignment.roots ?? []).length}</p>
           </div>
         </div>
       )}
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
         {isLoading ? (
-          <div className="flex items-center justify-center py-16 text-gray-500">
-            <Loader2 className="w-6 h-6 animate-spin mr-2" />
+          <div className="flex items-center justify-center py-6 text-gray-500">
+            <Loader2 className="w-4 h-4 animate-spin mr-2" />
             Loading goal alignment…
           </div>
         ) : loadError ? (
-          <div className="flex items-center gap-2 py-12 justify-center text-red-600">
-            <AlertCircle className="w-5 h-5" />
+          <div className="flex items-center gap-2 py-6 justify-center text-red-600">
+            <AlertCircle className="w-4 h-4" />
             <span>{loadError}</span>
           </div>
         ) : goals.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-gray-500">
-            <Target className="w-10 h-10 mb-2 text-gray-300" />
+          <div className="flex flex-col items-center justify-center py-6 text-gray-500">
+            <Target className="w-5 h-5 mb-2 text-gray-300" />
             <p>No goals found to align.</p>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-2">
             {(alignment.roots ?? []).map((root) => {
               const children = alignment.childrenOf.get(root.id) ?? [];
               return (
                 <div key={root.id} className="border border-gray-200 rounded-lg overflow-hidden">
                   <div className="flex items-center justify-between p-3 bg-purple-50 border-b border-purple-100">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-purple-600 text-white">
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded bg-purple-600 text-white capitalize">
                         {root.goalType}
                       </span>
                       <div>
@@ -168,7 +167,7 @@ export default function GoalAlignmentPage() {
                         <li key={c.id} className="flex items-center justify-between p-3 pl-8">
                           <div className="flex items-center gap-2">
                             <ArrowRight className="w-4 h-4 text-gray-300" />
-                            <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-gray-100 text-gray-600">
+                            <span className="text-xs font-semibold px-2 py-0.5 rounded bg-gray-100 text-gray-600 capitalize">
                               {c.goalType}
                             </span>
                             <div>

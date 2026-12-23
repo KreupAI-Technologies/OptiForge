@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Files, Download, Eye, AlertCircle, Send } from 'lucide-react';
@@ -65,28 +66,28 @@ export default function OtherPoliciesPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Other Policies</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Other Policies</h1>
         <p className="text-sm text-gray-600 mt-1">Additional company policies and guidelines</p>
       </div>
 
       {loading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading policies…
         </div>
       )}
       {loadError && !loading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-        <h2 className="text-lg font-semibold text-gray-900 mb-2">Available Policies</h2>
-        <div className="space-y-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <h2 className="text-base font-semibold text-gray-900 mb-2">Available Policies</h2>
+        <div className="space-y-2">
           {policies.map((policy) => (
             <div key={policy.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition-colors">
               <div className="flex-1">
@@ -97,28 +98,27 @@ export default function OtherPoliciesPage() {
                 </p>
               </div>
               <div className="flex gap-2 ml-4">
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => handleDownload(policy.fileUrl)}
-                  className="px-4 py-2 text-blue-600 hover:bg-blue-100 rounded-lg font-medium text-sm flex items-center gap-2"
                 >
-                  <Eye className="h-4 w-4" />
+                  <Eye />
                   View
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="ghost"
                   onClick={() => handleDownload(policy.fileUrl)}
-                  className="px-4 py-2 text-blue-600 hover:bg-blue-100 rounded-lg font-medium text-sm flex items-center gap-2"
                 >
-                  <Download className="h-4 w-4" />
+                  <Download />
                   Download
-                </button>
+                </Button>
                 {policy.status === 'draft' && (
-                  <button
+                  <Button
                     onClick={() => handlePublish(policy.id)}
-                    className="px-4 py-2 text-white bg-blue-600 hover:bg-blue-700 rounded-lg font-medium text-sm flex items-center gap-2"
                   >
-                    <Send className="h-4 w-4" />
+                    <Send />
                     Publish
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>

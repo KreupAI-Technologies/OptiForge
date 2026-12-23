@@ -9,8 +9,8 @@ type Metrics = ReturnType<typeof talentMetrics>;
 
 function Bars({ title, rows, total, empty }: { title: string; rows: Array<{ label: string; count: number }>; total: number; empty: string }) {
   return (
-    <div className="rounded-lg bg-white p-4 shadow-sm">
-      <h3 className="mb-3 font-semibold text-gray-900">{title}</h3>
+    <div className="rounded-lg bg-white p-3">
+      <h3 className="mb-2 font-semibold text-gray-900">{title}</h3>
       {total === 0 ? (
         <p className="text-sm text-gray-500">{empty}</p>
       ) : (
@@ -56,7 +56,7 @@ export default function TalentAnalytics() {
     >
       {m && (
         <>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
             <StatCard label="Headcount" value={m.headcount} tone="text-blue-600" />
             <StatCard label="Net growth (12 mo)" value={m.netGrowth == null ? '—' : `${m.netGrowth > 0 ? '+' : ''}${m.netGrowth}%`} tone="text-green-600" />
             <StatCard label="Joiners / leavers (12 mo)" value={`${m.joiners} / ${m.leavers}`} />
@@ -66,7 +66,7 @@ export default function TalentAnalytics() {
             <StatCard label="On probation" value={m.probation} tone="text-amber-600" />
             <StatCard label="Completed reviews" value={m.reviewed} tone="text-purple-600" />
           </div>
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid gap-2 lg:grid-cols-3">
             <Bars title="By department" rows={m.departments} total={m.headcount} empty="No employees." />
             <Bars title="Gender mix" rows={m.gender} total={m.headcount} empty="No employees." />
             <Bars title="Review ratings" rows={m.ratings} total={m.reviewed} empty="No completed performance reviews yet." />

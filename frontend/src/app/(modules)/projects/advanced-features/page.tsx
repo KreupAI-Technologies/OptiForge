@@ -99,14 +99,13 @@ export default function ProjectsAdvancedFeatures() {
   const ActiveComponent = tabs.find(t => t.id === activeTab)?.component || ProjectHealthScoring
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50">
-      <div className="space-y-3">
+    <div className="min-h-screen">
+      <div className="space-y-2">
         {/* Header */}
-        <div className="bg-white shadow-lg p-3">
+        <div className="bg-white p-3">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3">
-                <Rocket className="h-10 w-10 text-blue-600" />
+              <h1 className="text-xl font-semibold text-gray-900 mb-2 flex items-center gap-3">
                 Projects Advanced Features
               </h1>
               <p className="text-gray-600">
@@ -119,7 +118,7 @@ export default function ProjectsAdvancedFeatures() {
         {/* Live Portfolio KPIs */}
         <div className="px-3">
           {kpiLoading ? (
-            <div className="flex items-center gap-2 text-sm text-gray-500 bg-white shadow-sm rounded-lg p-3">
+            <div className="flex items-center gap-2 text-sm text-gray-500 bg-white rounded-lg p-3">
               <Loader2 className="h-4 w-4 animate-spin" /> Loading portfolio metrics…
             </div>
           ) : kpiError ? (
@@ -127,41 +126,41 @@ export default function ProjectsAdvancedFeatures() {
               <AlertCircle className="h-4 w-4" /> {kpiError}
             </div>
           ) : kpis ? (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <div className="bg-white rounded-lg shadow-sm p-3 border border-gray-100">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+              <div className="bg-white rounded-lg p-3 border border-gray-100">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-xs text-gray-500">Project Plans</p>
-                    <p className="text-2xl font-bold text-gray-900">{kpis.projects}</p>
+                    <p className="text-xl font-semibold text-gray-900">{kpis.projects}</p>
                   </div>
-                  <Rocket className="h-7 w-7 text-blue-500" />
+                  <Rocket className="h-4 w-4 text-blue-500" />
                 </div>
               </div>
-              <div className="bg-white rounded-lg shadow-sm p-3 border border-gray-100">
+              <div className="bg-white rounded-lg p-3 border border-gray-100">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-xs text-gray-500">Active Projects</p>
-                    <p className="text-2xl font-bold text-green-600">{kpis.activeProjects}</p>
+                    <p className="text-xl font-semibold text-green-600">{kpis.activeProjects}</p>
                   </div>
-                  <Gauge className="h-7 w-7 text-green-500" />
+                  <Gauge className="h-4 w-4 text-green-500" />
                 </div>
               </div>
-              <div className="bg-white rounded-lg shadow-sm p-3 border border-gray-100">
+              <div className="bg-white rounded-lg p-3 border border-gray-100">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-xs text-gray-500">Milestones</p>
-                    <p className="text-2xl font-bold text-purple-600">{kpis.milestones}</p>
+                    <p className="text-xl font-semibold text-purple-600">{kpis.milestones}</p>
                   </div>
-                  <Flag className="h-7 w-7 text-purple-500" />
+                  <Flag className="h-4 w-4 text-purple-500" />
                 </div>
               </div>
-              <div className="bg-white rounded-lg shadow-sm p-3 border border-gray-100">
+              <div className="bg-white rounded-lg p-3 border border-gray-100">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-xs text-gray-500">Resources</p>
-                    <p className="text-2xl font-bold text-orange-600">{kpis.resources}</p>
+                    <p className="text-xl font-semibold text-orange-600">{kpis.resources}</p>
                   </div>
-                  <Users className="h-7 w-7 text-orange-500" />
+                  <Users className="h-4 w-4 text-orange-500" />
                 </div>
               </div>
             </div>
@@ -169,7 +168,7 @@ export default function ProjectsAdvancedFeatures() {
         </div>
 
         {/* Tab Navigation */}
-        <div className="bg-white shadow-md">
+        <div className="bg-white">
           <div className="flex overflow-x-auto">
             {tabs.map((tab) => {
               const Icon = tab.icon
@@ -177,13 +176,13 @@ export default function ProjectsAdvancedFeatures() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 px-3 py-2 font-medium transition-all whitespace-nowrap border-b-2 ${
+                  className={`flex items-center gap-2 px-3 py-2 font-medium whitespace-nowrap border-b-2 ${
                     activeTab === tab.id
                       ? 'border-blue-600 text-blue-600 bg-blue-50'
                       : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                   }`}
                 >
-                  <Icon className="h-5 w-5" />
+                  <Icon className="h-4 w-4" />
                   {tab.label}
                 </button>
               )
@@ -192,12 +191,12 @@ export default function ProjectsAdvancedFeatures() {
         </div>
 
         {/* Content Area */}
-        <div className="p-6">
+        <div className="p-3">
           <ActiveComponent />
         </div>
 
         {/* Footer */}
-        <div className="bg-white shadow-lg p-3 text-center">
+        <div className="bg-white p-3 text-center">
           <p className="text-sm text-gray-600">
             Projects Advanced Features • Health scoring, financial consolidation, resource optimization, change management, and stakeholder engagement
           </p>

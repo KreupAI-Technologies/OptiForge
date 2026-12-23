@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { use, useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -53,7 +55,7 @@ const list = (d: any): any[] => (Array.isArray(d) ? d : Array.isArray(d?.data) ?
 
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="p-4 bg-gray-50 rounded-lg">
+    <div className="p-3 bg-gray-50 rounded-lg">
       <div className="text-sm text-gray-600 mb-1">{label}</div>
       <div className="font-semibold text-gray-900 whitespace-pre-wrap">{value || '—'}</div>
     </div>
@@ -151,22 +153,22 @@ export default function ViewLeavePage({ params: paramsPromise }: { params: Promi
   const decided = status === 'approved' || status === 'rejected';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-3">
+    <div className="p-3">
       <div className="w-full">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <button
+            <Button
+              variant="outline"
               onClick={() => router.push('/hr/leave')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
             >
-              <ArrowLeft className="w-5 h-5 text-gray-600" />
+              <ArrowLeft />
               <span className="text-gray-700">Back</span>
-            </button>
+            </Button>
             <div>
               <div className="flex items-center gap-3">
-                <h1 className="text-3xl font-bold text-gray-900">Leave Request {view?.number}</h1>
+                <h1 className="text-xl font-semibold text-gray-900">Leave Request {view?.number}</h1>
                 {view && (
-                  <span className={`px-3 py-1 rounded-full text-sm font-medium flex items-center gap-1.5 ${statusConfig.color}`}>
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium flex items-center gap-1.5 ${statusConfig.color}`}>
                     {statusConfig.icon}
                     {statusConfig.label}
                   </span>
@@ -183,109 +185,107 @@ export default function ViewLeavePage({ params: paramsPromise }: { params: Promi
             <div className="flex flex-wrap gap-2">
               {(status === 'submitted' || status === 'on hold') && (
                 <>
-                  <button
+                  <Button
+                    variant="destructive"
                     onClick={() => {
                       const reason = prompt('Reason for rejecting this leave:');
                       if (reason) act('reject', () => LeaveService.rejectLeave(params.id, reason));
                     }}
                     disabled={busy !== null}
-                    className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium flex items-center gap-2 disabled:opacity-50"
                   >
-                    <XCircle className="w-4 h-4" />
+                    <XCircle />
                     {busy === 'reject' ? 'Rejecting…' : 'Reject'}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={() => {
                       if (confirm('Approve this leave request?')) act('approve', () => LeaveService.approveLeave(params.id));
                     }}
                     disabled={busy !== null}
-                    className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium flex items-center gap-2 disabled:opacity-50"
                   >
-                    <CheckCircle2 className="w-4 h-4" />
+                    <CheckCircle2 />
                     {busy === 'approve' ? 'Approving…' : 'Approve'}
-                  </button>
+                  </Button>
                 </>
               )}
               {(status === 'draft' || status === 'rejected') && (
                 <>
-                  <button
+                  <Button
                     onClick={() => act('submit', () => LeaveService.submitLeave(params.id))}
                     disabled={busy !== null}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2 disabled:opacity-50"
                   >
-                    <Send className="w-4 h-4" />
+                    <Send />
                     {busy === 'submit' ? 'Submitting…' : 'Submit'}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="outline"
                     onClick={() => router.push(`/hr/leave/edit/${params.id}`)}
-                    className="px-4 py-2 border border-gray-300 bg-white text-gray-800 rounded-lg hover:bg-gray-50 font-medium flex items-center gap-2"
                   >
-                    <Edit2 className="w-4 h-4" />
+                    <Edit2 />
                     Edit
-                  </button>
+                  </Button>
                 </>
               )}
               {(status === 'submitted' || status === 'approved' || status === 'on hold') && (
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => {
                     const reason = prompt('Reason for cancelling this leave (optional):');
                     if (reason !== null) act('cancel', () => LeaveService.withdrawLeave(params.id, reason || undefined));
                   }}
                   disabled={busy !== null}
-                  className="px-4 py-2 border border-gray-300 bg-white text-gray-800 rounded-lg hover:bg-gray-50 font-medium flex items-center gap-2 disabled:opacity-50"
                 >
-                  <Ban className="w-4 h-4" />
+                  <Ban />
                   {busy === 'cancel' ? 'Cancelling…' : 'Cancel leave'}
-                </button>
+                </Button>
               )}
               {status === 'draft' && (
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => {
                     if (confirm('Delete this draft?'))
                       act('delete', () => LeaveService.deleteLeaveApplication(params.id), () => router.push('/hr/leave'));
                   }}
                   disabled={busy !== null}
-                  className="px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-800 font-medium flex items-center gap-2 disabled:opacity-50"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 />
                   {busy === 'delete' ? 'Deleting…' : 'Delete'}
-                </button>
+                </Button>
               )}
             </div>
           )}
         </div>
 
-        {loadError && <div className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{loadError}</div>}
-        {actionError && <div className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{actionError}</div>}
+        {loadError && <div className="mb-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{loadError}</div>}
+        {actionError && <div className="mb-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{actionError}</div>}
         {isLoading && !view && <div className="text-gray-500 text-sm mb-2">Loading…</div>}
 
         {view && (
           <>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
-              <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-3 rounded-xl text-white">
-                <Calendar className="w-8 h-8 mb-3 opacity-80" />
-                <div className="text-3xl font-bold mb-1">{view.totalDays}</div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
+              <div className="bg-primary-600 p-3 rounded-lg text-white">
+                <Calendar className="w-5 h-5 mb-3 opacity-80" />
+                <div className="text-xl font-semibold mb-1">{view.totalDays}</div>
                 <div className="text-blue-100 text-sm">Days requested</div>
               </div>
-              <div className="bg-gradient-to-br from-purple-500 to-purple-600 p-3 rounded-xl text-white">
-                <FileText className="w-8 h-8 mb-3 opacity-80" />
-                <div className="text-2xl font-bold mb-1">{view.leaveType || '—'}</div>
+              <div className="bg-primary-600 p-3 rounded-lg text-white">
+                <FileText className="w-5 h-5 mb-3 opacity-80" />
+                <div className="text-xl font-semibold mb-1">{view.leaveType || '—'}</div>
                 <div className="text-purple-100 text-sm">Leave type</div>
               </div>
-              <div className="bg-gradient-to-br from-green-500 to-green-600 p-3 rounded-xl text-white">
-                <User className="w-8 h-8 mb-3 opacity-80" />
-                <div className="text-2xl font-bold mb-1">{view.department || '—'}</div>
+              <div className="bg-green-600 p-3 rounded-lg text-white">
+                <User className="w-5 h-5 mb-3 opacity-80" />
+                <div className="text-xl font-semibold mb-1">{view.department || '—'}</div>
                 <div className="text-green-100 text-sm">Department</div>
               </div>
-              <div className="bg-gradient-to-br from-orange-500 to-orange-600 p-3 rounded-xl text-white">
-                <Clock className="w-8 h-8 mb-3 opacity-80" />
-                <div className="text-2xl font-bold mb-1">{fmtDay(view.appliedDate)}</div>
+              <div className="bg-orange-600 p-3 rounded-lg text-white">
+                <Clock className="w-5 h-5 mb-3 opacity-80" />
+                <div className="text-xl font-semibold mb-1">{fmtDay(view.appliedDate)}</div>
                 <div className="text-orange-100 text-sm">Applied</div>
               </div>
             </div>
 
-            <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
-              <div className="border-b border-gray-200 px-6 flex gap-6">
+            <div className="bg-white rounded-lg border border-gray-200">
+              <div className="border-b border-gray-200 px-3 flex gap-3">
                 {(
                   [
                     ['details', 'Details'],
@@ -306,11 +306,11 @@ export default function ViewLeavePage({ params: paramsPromise }: { params: Promi
                 ))}
               </div>
 
-              <div className="p-6">
+              <div className="p-3">
                 {activeTab === 'details' && (
-                  <div className="space-y-3">
-                    <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                      <User className="w-5 h-5 text-blue-600" /> Employee
+                  <div className="space-y-2">
+                    <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                       Employee
                     </h3>
                     <div className="grid grid-cols-2 gap-2">
                       <Field label="Name" value={view.employeeName} />
@@ -318,8 +318,8 @@ export default function ViewLeavePage({ params: paramsPromise }: { params: Promi
                       <Field label="Department" value={view.department} />
                       <Field label="Designation" value={view.position} />
                     </div>
-                    <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                      <Calendar className="w-5 h-5 text-blue-600" /> Leave
+                    <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                       Leave
                     </h3>
                     <div className="grid grid-cols-2 gap-2">
                       <Field label="Leave type" value={view.leaveType} />
@@ -334,7 +334,7 @@ export default function ViewLeavePage({ params: paramsPromise }: { params: Promi
                       <Field label="Handover to" value={view.handoverTo} />
                     </div>
                     {decided && (
-                      <div className={`p-4 rounded-lg border ${status === 'approved' ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'}`}>
+                      <div className={`p-3 rounded-lg border ${status === 'approved' ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'}`}>
                         <div className="font-semibold text-gray-900">
                           {status === 'approved'
                             ? `Approved by ${view.approvedBy || '—'} on ${fmtTime(view.approvedDate)}`
@@ -347,9 +347,9 @@ export default function ViewLeavePage({ params: paramsPromise }: { params: Promi
                 )}
 
                 {activeTab === 'history' && (
-                  <div className="space-y-4">
+                  <div className="space-y-2">
                     <div>
-                      <h3 className="text-lg font-bold text-gray-900 mb-2">This request</h3>
+                      <h3 className="text-sm font-semibold text-gray-900 mb-2">This request</h3>
                       <div className="space-y-2">
                         {steps.map((s, i) => (
                           <div key={`${s.stage}-${i}`} className="flex gap-3">
@@ -359,11 +359,11 @@ export default function ViewLeavePage({ params: paramsPromise }: { params: Promi
                               }`}
                             >
                               {s.state === 'done' ? (
-                                <CheckCircle2 className="w-5 h-5 text-green-600" />
+                                <CheckCircle2 className="w-4 h-4 text-green-600" />
                               ) : s.state === 'waiting' ? (
-                                <Clock className="w-5 h-5 text-yellow-600" />
+                                <Clock className="w-4 h-4 text-yellow-600" />
                               ) : (
-                                <XCircle className="w-5 h-5 text-red-600" />
+                                <XCircle className="w-4 h-4 text-red-600" />
                               )}
                             </div>
                             <div className="flex-1">
@@ -381,38 +381,38 @@ export default function ViewLeavePage({ params: paramsPromise }: { params: Promi
                       )}
                     </div>
                     <div>
-                      <h3 className="text-lg font-bold text-gray-900 mb-2">Other leave by {view.employeeName || 'this employee'}</h3>
+                      <h3 className="text-sm font-semibold text-gray-900 mb-2">Other leave by {view.employeeName || 'this employee'}</h3>
                       {pastLeave.length === 0 ? (
                         <p className="text-sm text-gray-500">No other leave applications.</p>
                       ) : (
-                        <table className="w-full text-sm">
+                        <DataGrid emptyText={null}>
                           <thead>
-                            <tr className="border-b text-left text-gray-500">
-                              <th className="py-2">Number</th>
-                              <th className="py-2">Type</th>
-                              <th className="py-2">From</th>
-                              <th className="py-2">To</th>
-                              <th className="py-2">Days</th>
-                              <th className="py-2">Status</th>
+                            <tr className="text-gray-500">
+                              <th>Number</th>
+                              <th>Type</th>
+                              <th>From</th>
+                              <th>To</th>
+                              <th>Days</th>
+                              <th>Status</th>
                             </tr>
                           </thead>
                           <tbody>
                             {pastLeave.map((l) => (
                               <tr
                                 key={l.id}
-                                className="border-b last:border-0 hover:bg-gray-50 cursor-pointer"
+                                className="last:border-0 cursor-pointer"
                                 onClick={() => router.push(`/hr/leave/view/${l.id}`)}
                               >
-                                <td className="py-2 font-medium text-blue-700">{l.applicationNumber ?? '—'}</td>
-                                <td className="py-2">{leaveTypes.find((t) => t.id === l.leaveTypeId)?.name ?? '—'}</td>
-                                <td className="py-2">{fmtDay(String(l.fromDate ?? ''))}</td>
-                                <td className="py-2">{fmtDay(String(l.toDate ?? ''))}</td>
-                                <td className="py-2">{Number(l.totalDays ?? 0)}</td>
-                                <td className="py-2">{l.status}</td>
+                                <td className="font-medium text-blue-700">{l.applicationNumber ?? '—'}</td>
+                                <td>{leaveTypes.find((t) => t.id === l.leaveTypeId)?.name ?? '—'}</td>
+                                <td>{fmtDay(String(l.fromDate ?? ''))}</td>
+                                <td>{fmtDay(String(l.toDate ?? ''))}</td>
+                                <td>{Number(l.totalDays ?? 0)}</td>
+                                <td>{l.status}</td>
                               </tr>
                             ))}
                           </tbody>
-                        </table>
+                        </DataGrid>
                       )}
                     </div>
                   </div>
@@ -420,20 +420,20 @@ export default function ViewLeavePage({ params: paramsPromise }: { params: Promi
 
                 {activeTab === 'documents' && (
                   <div>
-                    <h3 className="text-lg font-bold text-gray-900 mb-2">Attached documents</h3>
+                    <h3 className="text-sm font-semibold text-gray-900 mb-2">Attached documents</h3>
                     {(view.attachments ?? []).length > 0 ? (
                       <div className="space-y-2">
                         {(view.attachments ?? []).map((doc, i) => (
-                          <div key={`${doc.url}-${i}`} className="p-4 bg-gray-50 rounded-lg border border-gray-200 flex items-center justify-between">
+                          <div key={`${doc.url}-${i}`} className="p-3 bg-gray-50 rounded-lg border border-gray-200 flex items-center justify-between">
                             <div className="flex items-center gap-3">
-                              <FileText className="w-5 h-5 text-blue-600" />
+                              <FileText className="w-4 h-4 text-blue-600" />
                               <span className="font-semibold text-gray-900">{doc.name}</span>
                             </div>
                             <a
                               href={AttachmentsService.resolveUrl(doc.url)}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
+                              className={buttonVariants()}
                             >
                               Open
                             </a>
@@ -441,8 +441,8 @@ export default function ViewLeavePage({ params: paramsPromise }: { params: Promi
                         ))}
                       </div>
                     ) : (
-                      <div className="text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
-                        <FileText className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+                      <div className="text-center py-6 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
+                        <FileText className="w-5 h-5 text-gray-400 mx-auto mb-3" />
                         <p className="text-gray-600">No documents attached</p>
                       </div>
                     )}
@@ -450,13 +450,13 @@ export default function ViewLeavePage({ params: paramsPromise }: { params: Promi
                 )}
 
                 {activeTab === 'insights' && (
-                  <div className="space-y-3">
-                    <div className="p-4 rounded-xl border border-blue-200 bg-blue-50">
-                      <h4 className="font-bold text-gray-900 mb-2">Leave balance {year}</h4>
+                  <div className="space-y-2">
+                    <div className="p-3 rounded-lg border border-blue-200 bg-blue-50">
+                      <h4 className="font-semibold text-gray-900 mb-2">Leave balance {year}</h4>
                       {balanceView.length === 0 ? (
                         <p className="text-sm text-gray-600">No leave balances are recorded for this employee in {year}.</p>
                       ) : (
-                        <div className="space-y-3">
+                        <div className="space-y-2">
                           {balanceView.map((b) => {
                             const pct = b.entitled > 0 ? Math.max(0, Math.min(100, (b.free / b.entitled) * 100)) : 0;
                             return (
@@ -477,8 +477,8 @@ export default function ViewLeavePage({ params: paramsPromise }: { params: Promi
                       )}
                     </div>
 
-                    <div className="p-4 rounded-xl border border-green-200 bg-green-50">
-                      <h4 className="font-bold text-gray-900 mb-2">
+                    <div className="p-3 rounded-lg border border-green-200 bg-green-50">
+                      <h4 className="font-semibold text-gray-900 mb-2">
                         Department cover{view.department ? ` — ${view.department}` : ''}
                       </h4>
                       {coverage.length === 0 ? (
@@ -496,7 +496,7 @@ export default function ViewLeavePage({ params: paramsPromise }: { params: Promi
                               <div className="text-xs text-gray-600">
                                 {d.weekday} {fmtDay(d.date).replace(/ \d{4}$/, '')}
                               </div>
-                              <div className="text-lg font-bold text-gray-900">{d.available ?? '—'}</div>
+                              <div className="text-base font-semibold text-gray-900">{d.available ?? '—'}</div>
                               <div className="text-xs text-gray-600">
                                 {(d.colleaguesOnLeave ?? []).length ? `${(d.colleaguesOnLeave ?? []).length} also away` : 'colleagues in'}
                               </div>
@@ -506,15 +506,15 @@ export default function ViewLeavePage({ params: paramsPromise }: { params: Promi
                       )}
                     </div>
 
-                    <div className="p-4 rounded-xl border border-orange-200 bg-orange-50">
-                      <h4 className="font-bold text-gray-900 mb-2">Checks</h4>
+                    <div className="p-3 rounded-lg border border-orange-200 bg-orange-50">
+                      <h4 className="font-semibold text-gray-900 mb-2">Checks</h4>
                       <div className="space-y-2">
                         {checks.map((c) => (
                           <div key={c.label} className="flex items-start gap-2 p-3 bg-white rounded-lg">
                             {c.ok ? (
-                              <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
+                              <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0" />
                             ) : (
-                              <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0" />
+                              <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0" />
                             )}
                             <div>
                               <div className="font-semibold text-gray-900 text-sm">{c.label}</div>

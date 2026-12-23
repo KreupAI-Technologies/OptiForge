@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateText, timeText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import { CreditCard, Calendar, MapPin, CheckCircle, XCircle, AlertTriangle, Download, Link as LinkIcon, Search } from 'lucide-react';
@@ -232,7 +233,7 @@ export default function Page() {
         <div>
           <div className="text-sm font-semibold text-gray-900">{v}</div>
           <div className="flex items-center gap-2 mt-1">
-            <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${getCategoryColor(row.merchantCategory)}`}>
+            <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${getCategoryColor(row.merchantCategory)}`}>
               {row.merchantCategory}
             </span>
           </div>
@@ -252,7 +253,7 @@ export default function Page() {
       key: 'amount', label: 'Amount', sortable: true,
       render: (v: number, row: CardTransaction) => (
         <div>
-          <div className="text-sm font-bold text-gray-900">₹{v.toLocaleString('en-IN')}</div>
+          <div className="text-sm font-semibold text-gray-900">₹{v.toLocaleString('en-IN')}</div>
           {row.gstAmount && (
             <div className="text-xs text-gray-500">GST: ₹{row.gstAmount}</div>
           )}
@@ -263,7 +264,7 @@ export default function Page() {
       key: 'status', label: 'Status', sortable: true,
       render: (v: string, row: CardTransaction) => (
         <div>
-          <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(v)}`}>
+          <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded ${getStatusColor(v)}`}>
             {v.charAt(0).toUpperCase() + v.slice(1)}
           </span>
           {row.linkedExpenseId && (
@@ -277,38 +278,41 @@ export default function Page() {
       render: (_: any, row: CardTransaction) => (
         <div className="flex gap-2">
           {row.status === 'captured' && (
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => handleLinkTransaction(row)}
               disabled={actionId === row.id}
-              className="p-1 hover:bg-green-100 rounded disabled:opacity-40"
               title="Link to expense"
             >
-              <LinkIcon className="h-4 w-4 text-green-600" />
-            </button>
+              <LinkIcon />
+            </Button>
           )}
           {row.status === 'unmatched' && (
             <>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => handleLinkTransaction(row)}
                 disabled={actionId === row.id}
-                className="p-1 hover:bg-green-100 rounded disabled:opacity-40"
                 title="Link to expense"
               >
-                <LinkIcon className="h-4 w-4 text-green-600" />
-              </button>
-              <button
+                <LinkIcon />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => handleMarkPersonal(row)}
                 disabled={actionId === row.id}
-                className="p-1 hover:bg-purple-100 rounded disabled:opacity-40"
                 title="Mark as personal"
               >
-                <XCircle className="h-4 w-4 text-purple-600" />
-              </button>
+                <XCircle />
+              </Button>
             </>
           )}
           {row.receiptUrl && (
-            <a href={row.receiptUrl} target="_blank" rel="noopener noreferrer" className="p-1 hover:bg-blue-100 rounded" title="Download receipt">
-              <Download className="h-4 w-4 text-blue-600" />
+            <a href={row.receiptUrl} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'ghost', size: 'icon' })} title="Download receipt">
+              <Download />
             </a>
           )}
         </div>
@@ -326,94 +330,93 @@ export default function Page() {
   ];
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <CreditCard className="h-8 w-8 text-blue-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Card Transactions
         </h1>
         <p className="text-gray-600 mt-2">Auto-captured corporate credit card transactions</p>
       </div>
 
       {loadError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex items-center justify-between">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 flex items-center justify-between">
           <span>{loadError}</span>
           <button onClick={loadTransactions} className="underline font-medium">Retry</button>
         </div>
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-7 gap-2 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-7 gap-2 mb-2">
         <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Txns</p>
-              <p className="text-2xl font-bold text-blue-600">{stats.totalTransactions}</p>
+              <p className="text-xl font-semibold text-blue-600">{stats.totalTransactions}</p>
             </div>
-            <CreditCard className="h-10 w-10 text-blue-400" />
+            <CreditCard className="h-5 w-5 text-blue-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Amount</p>
-              <p className="text-xl font-bold text-indigo-600">₹{((Number(stats.totalAmount) || 0) / 1000).toFixed(1)}k</p>
+              <p className="text-xl font-semibold text-indigo-600">₹{((Number(stats.totalAmount) || 0) / 1000).toFixed(1)}k</p>
             </div>
-            <Calendar className="h-10 w-10 text-indigo-400" />
+            <Calendar className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-green-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Linked</p>
-              <p className="text-2xl font-bold text-green-600">{stats.linked}</p>
+              <p className="text-xl font-semibold text-green-600">{stats.linked}</p>
             </div>
-            <CheckCircle className="h-10 w-10 text-green-400" />
+            <CheckCircle className="h-5 w-5 text-green-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-yellow-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Unmatched</p>
-              <p className="text-2xl font-bold text-yellow-600">{stats.unmatched}</p>
+              <p className="text-xl font-semibold text-yellow-600">{stats.unmatched}</p>
             </div>
-            <AlertTriangle className="h-10 w-10 text-yellow-400" />
+            <AlertTriangle className="h-5 w-5 text-yellow-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Personal</p>
-              <p className="text-2xl font-bold text-purple-600">{stats.personal}</p>
+              <p className="text-xl font-semibold text-purple-600">{stats.personal}</p>
             </div>
-            <XCircle className="h-10 w-10 text-purple-400" />
+            <XCircle className="h-5 w-5 text-purple-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-red-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Disputed</p>
-              <p className="text-2xl font-bold text-red-600">{stats.disputed}</p>
+              <p className="text-xl font-semibold text-red-600">{stats.disputed}</p>
             </div>
-            <AlertTriangle className="h-10 w-10 text-red-400" />
+            <AlertTriangle className="h-5 w-5 text-red-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-teal-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Linked Amt</p>
-              <p className="text-xl font-bold text-teal-600">₹{((Number(stats.linkedAmount) || 0) / 1000).toFixed(1)}k</p>
+              <p className="text-xl font-semibold text-teal-600">₹{((Number(stats.linkedAmount) || 0) / 1000).toFixed(1)}k</p>
             </div>
-            <CheckCircle className="h-10 w-10 text-teal-400" />
+            <CheckCircle className="h-5 w-5 text-teal-400" />
           </div>
         </div>
       </div>
 
       {/* Main Content Area */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         {/* Toolbar & Tabs */}
         <div className="border-b border-gray-200">
-          <div className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-2">
+          <div className="p-3 flex flex-col md:flex-row md:items-center justify-between gap-2">
             {/* Search */}
             <div className="relative w-full md:w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
@@ -422,7 +425,7 @@ export default function Page() {
                 placeholder="Search merchant, ID..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -431,29 +434,28 @@ export default function Page() {
                 type="month"
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(e.target.value)}
-                className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               />
               <select
                 value={selectedEmployee}
                 onChange={(e) => setSelectedEmployee(e.target.value)}
-                className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Employees</option>
                 {employeeOptions.map(([code, name]) => (
                   <option key={code} value={code}>{name || code}</option>
                 ))}
               </select>
-              <button
+              <Button
                 onClick={() => exportToCsv(`card-transactions-${selectedMonth}`, filteredTransactions)}
-                disabled={filteredTransactions.length === 0}
-                className="disabled:opacity-50 flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm gap-2">
-                <Download className="h-4 w-4" />
+                disabled={filteredTransactions.length === 0}>
+                <Download />
                 Export
-              </button>
+              </Button>
             </div>
           </div>
 
-          <div className="px-4 flex overflow-x-auto hide-scrollbar gap-1">
+          <div className="px-3 flex overflow-x-auto hide-scrollbar gap-1">
             {transactionTabs.map((tab) => (
               <button
                 key={tab.id}
@@ -474,8 +476,8 @@ export default function Page() {
       </div>
 
       {/* Transaction Status Info */}
-      <div className="mt-6 bg-white border border-gray-200 rounded-lg p-3">
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">Transaction Status Guide</h3>
+      <div className="mt-3 bg-white border border-gray-200 rounded-lg p-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Transaction Status Guide</h3>
         <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
           <div className="p-3 bg-blue-50 border-l-4 border-blue-600 rounded-lg">
             <h4 className="font-semibold text-blue-900 mb-1">Captured</h4>
@@ -501,7 +503,7 @@ export default function Page() {
       </div>
 
       {/* Info Box */}
-      <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-3">
+      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-blue-900 mb-2">Auto-Capture System</h3>
         <ul className="text-sm text-blue-800 space-y-1">
           <li>• Transactions are automatically synced from bank within 24 hours</li>

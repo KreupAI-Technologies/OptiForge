@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Users, Search, Filter, PlusCircle, UserPlus, Shield, Mail } from 'lucide-react';
@@ -95,89 +97,88 @@ export default function TeamManagementPage() {
   const departmentCount = useMemo(() => new Set(team.map(m => m.department).filter(Boolean)).size, [team]);
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <Users className="h-8 w-8 text-teal-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Team Management
         </h1>
         <p className="text-gray-600 mt-2">Manage project teams and roles</p>
       </div>
 
       {/* Action Bar */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2 justify-between">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder="Search team members..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div className="flex gap-2">
-            <button onClick={() => setShowFilters((v) => !v)} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Filter className="h-4 w-4" />
+            <Button variant="outline" onClick={() => setShowFilters((v) => !v)}>
+              <Filter />
               Filter
-            </button>
-            <button onClick={() => setAdding(true)} className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">
-              <UserPlus className="h-4 w-4" />
+            </Button>
+            <Button onClick={() => setAdding(true)}>
+              <UserPlus />
               Add Team Member
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3 border border-teal-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-teal-600 text-sm font-medium">Team Members</p>
-              <p className="text-3xl font-bold text-teal-900 mt-1">{totalMembers}</p>
+              <p className="text-gray-600 text-sm font-medium">Team Members</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalMembers}</p>
             </div>
-            <Users className="h-12 w-12 text-teal-600 opacity-50" />
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-blue-600 text-sm font-medium">Project Managers</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">{projectManagers}</p>
+              <p className="text-gray-600 text-sm font-medium">Project Managers</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{projectManagers}</p>
             </div>
-            <Users className="h-12 w-12 text-blue-600 opacity-50" />
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-green-600 text-sm font-medium">Active Projects</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">{activeProjects}</p>
+              <p className="text-gray-600 text-sm font-medium">Active Projects</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{activeProjects}</p>
             </div>
-            <Users className="h-12 w-12 text-green-600 opacity-50" />
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-purple-600 text-sm font-medium">Departments</p>
-              <p className="text-3xl font-bold text-purple-900 mt-1">{departmentCount}</p>
+              <p className="text-gray-600 text-sm font-medium">Departments</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{departmentCount}</p>
             </div>
-            <Users className="h-12 w-12 text-purple-600 opacity-50" />
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      {showFilters && <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-2">
+      {showFilters && <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-center gap-3">
           <Filter className="h-4 w-4 text-gray-500" />
-          <select value={deptFilter} onChange={(e)=>setDeptFilter(e.target.value)} className="px-3 py-2 border rounded-lg text-sm">
+          <select value={deptFilter} onChange={(e)=>setDeptFilter(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             {depts.map(d => <option key={d} value={d}>{d==='all'?'All Departments':d}</option>)}
           </select>
-          <select value={statusFilter} onChange={(e)=>setStatusFilter(e.target.value as any)} className="px-3 py-2 border rounded-lg text-sm">
+          <select value={statusFilter} onChange={(e)=>setStatusFilter(e.target.value as any)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="all">All Status</option>
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
@@ -186,58 +187,58 @@ export default function TeamManagementPage() {
       </div>}
 
       {/* Table */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Member</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Role</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Department</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Projects</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Status</th>
-                <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600">Actions</th>
+                <th>Member</th>
+                <th>Role</th>
+                <th>Department</th>
+                <th>Projects</th>
+                <th>Status</th>
+                <th className="text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200 bg-white">
+            <tbody>
               {isLoading && (
-                <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-500">Loading team members…</td></tr>
+                <tr><td colSpan={6} className="text-center text-gray-500">Loading team members…</td></tr>
               )}
               {!isLoading && loadError && (
-                <tr><td colSpan={6} className="px-4 py-8 text-center text-red-600">{loadError}</td></tr>
+                <tr><td colSpan={6} className="text-center text-red-600">{loadError}</td></tr>
               )}
               {!isLoading && !loadError && filtered.map(m => (
-                <tr key={m.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3">
+                <tr key={m.id}>
+                  <td>
                     <div className="flex flex-col">
                       <span className="font-medium text-gray-900">{m.name}</span>
                       <span className="text-xs text-gray-500">{m.id} • {m.email}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-700">{m.role}</td>
-                  <td className="px-4 py-3 text-sm text-gray-700">{m.department}</td>
-                  <td className="px-4 py-3 text-sm text-gray-700">{m.projects}</td>
-                  <td className="px-4 py-3 text-sm">
-                    <span className={`px-2 py-1 text-xs rounded-full ${m.active?'bg-green-50 text-green-700':'bg-gray-100 text-gray-700'}`}>{m.active?'Active':'Inactive'}</span>
+                  <td className="text-gray-700">{m.role}</td>
+                  <td className="text-gray-700">{m.department}</td>
+                  <td className="text-gray-700">{m.projects}</td>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs rounded ${m.active?'bg-green-50 text-green-700':'bg-gray-100 text-gray-700'}`}>{m.active?'Active':'Inactive'}</span>
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="text-right">
                     <div className="flex justify-end gap-3">
                       <button
                         disabled={!m.email}
                         title={m.email ? `Email ${m.email}` : 'No email on file'}
                         onClick={() => { window.location.href = `mailto:${m.email}`; }}
-                        className="text-gray-700 hover:text-gray-900 text-sm flex items-center gap-1 disabled:opacity-40"
+                        className="text-gray-700 hover:text-gray-900 flex items-center gap-1 disabled:opacity-40"
                       ><Mail className="h-4 w-4" /> Contact</button>
-                      <button onClick={() => router.push('/it-admin/users')} className="text-teal-700 hover:text-teal-900 text-sm flex items-center gap-1"><Shield className="h-4 w-4" /> Permissions</button>
+                      <button onClick={() => router.push('/it-admin/users')} className="text-teal-700 hover:text-teal-900 flex items-center gap-1"><Shield className="h-4 w-4" /> Permissions</button>
                     </div>
                   </td>
                 </tr>
               ))}
               {!isLoading && !loadError && filtered.length===0 && (
-                <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-500">No team members</td></tr>
+                <tr><td colSpan={6} className="text-center text-gray-500">No team members</td></tr>
               )}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
       {adding && (

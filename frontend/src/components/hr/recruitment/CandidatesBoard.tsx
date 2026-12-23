@@ -1,9 +1,11 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Download, Plus, RefreshCw, Search, Users, X } from 'lucide-react';
+import { Download, Plus, RefreshCw, Search, X } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import {
   Candidate,
@@ -104,15 +106,16 @@ export default function CandidatesBoard() {
   };
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="p-3 space-y-2">
       <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><Users className="h-6 w-6 text-blue-600" /> Candidates</h1>
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2"> Candidates</h1>
           <p className="text-sm text-gray-500">Applied → screening → interviews → offer → hired.</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => reload()} className="px-3 py-2 rounded-lg border text-sm flex items-center gap-1"><RefreshCw className="h-4 w-4" /> Refresh</button>
-          <button
+          <Button variant="outline" onClick={() => reload()}><RefreshCw /> Refresh</Button>
+          <Button
+            variant="outline"
             onClick={() =>
               exportToCsv('candidates', shown.map((c) => ({
                 Number: c.candidateNumber, Name: `${c.firstName} ${c.lastName}`, Email: c.email, Phone: c.phone ?? '',
@@ -120,14 +123,12 @@ export default function CandidatesBoard() {
                 'Expected CTC': c.expectedSalary ?? '', Applied: day(c.createdAt),
               })))
             }
-            className="px-3 py-2 rounded-lg border text-sm flex items-center gap-1"
           >
-            <Download className="h-4 w-4" /> Export
-          </button>
-          <button onClick={() => setDialog({ kind: 'add' })} disabled={!openReqs.length} title={openReqs.length ? '' : 'No open requisition'}
-            className="px-3 py-2 rounded-lg bg-blue-600 text-white text-sm flex items-center gap-1 disabled:opacity-50">
-            <Plus className="h-4 w-4" /> Add candidate
-          </button>
+            <Download /> Export
+          </Button>
+          <Button onClick={() => setDialog({ kind: 'add' })} disabled={!openReqs.length} title={openReqs.length ? '' : 'No open requisition'}>
+            <Plus /> Add candidate
+          </Button>
         </div>
       </div>
       <RecruitmentTabs />
@@ -135,7 +136,7 @@ export default function CandidatesBoard() {
       <div className="flex flex-wrap gap-2">
         {ALL_STAGES.map((s) => (
           <button key={s} onClick={() => setStage(stage === s ? '' : s)}
-            className={`px-3 py-1.5 rounded-full text-xs border ${stage === s ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700'}`}>
+            className={`px-1.5 py-0.5 rounded text-xs border ${stage === s ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700'}`}>
             {s} ({counts[s] ?? 0})
           </button>
         ))}
@@ -153,52 +154,52 @@ export default function CandidatesBoard() {
       {error && <p className="text-sm text-red-600">{error}</p>}
       {notice && <p className="text-sm text-green-700">{notice}</p>}
 
-      <div className="flex gap-4 items-start">
+      <div className="flex gap-3 items-start">
         <div className="flex-1 bg-white border rounded-lg overflow-x-auto">
-          <table className="min-w-full text-sm">
-            <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
+          <DataGrid search={false}>
+            <thead className="text-gray-500">
               <tr>
-                <th className="px-3 py-2">Candidate</th>
-                <th className="px-3 py-2">Requisition</th>
-                <th className="px-3 py-2">Experience</th>
-                <th className="px-3 py-2">Expected CTC</th>
-                <th className="px-3 py-2">Source</th>
-                <th className="px-3 py-2">Stage</th>
+                <th>Candidate</th>
+                <th>Requisition</th>
+                <th>Experience</th>
+                <th>Expected CTC</th>
+                <th>Source</th>
+                <th>Stage</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody>
               {loading && !rows.length ? (
-                <tr><td colSpan={6} className="px-3 py-6 text-center text-gray-500">Loading…</td></tr>
+                <tr><td colSpan={6} className="text-center text-gray-500">Loading…</td></tr>
               ) : !shown.length ? (
-                <tr><td colSpan={6} className="px-3 py-6 text-center text-gray-500">No candidates.</td></tr>
+                <tr><td colSpan={6} className="text-center text-gray-500">No candidates.</td></tr>
               ) : (
                 shown.map((c) => (
                   <tr key={c.id} onClick={() => open(c)} className={`cursor-pointer hover:bg-blue-50 ${selected?.id === c.id ? 'bg-blue-50' : ''}`}>
-                    <td className="px-3 py-2">
+                    <td>
                       <p className="font-medium text-gray-900">{c.firstName} {c.lastName}</p>
                       <p className="text-xs text-gray-500">{c.candidateNumber} · {c.email}</p>
                     </td>
-                    <td className="px-3 py-2 text-xs">{c.requisitionNumber}<p className="text-gray-500">{c.requisitionTitle}</p></td>
-                    <td className="px-3 py-2">{c.experienceYears != null ? `${c.experienceYears} yrs` : '—'}</td>
-                    <td className="px-3 py-2">{money(c.expectedSalary)}</td>
-                    <td className="px-3 py-2">{c.source}</td>
-                    <td className="px-3 py-2"><Badge value={c.stage} /></td>
+                    <td>{c.requisitionNumber}<p className="text-gray-500">{c.requisitionTitle}</p></td>
+                    <td>{c.experienceYears != null ? `${c.experienceYears} yrs` : '—'}</td>
+                    <td>{money(c.expectedSalary)}</td>
+                    <td>{c.source}</td>
+                    <td><Badge value={c.stage} /></td>
                   </tr>
                 ))
               )}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {selected && (
-          <aside className="w-[26rem] shrink-0 bg-white border rounded-lg p-4 space-y-3">
+          <aside className="w-[26rem] shrink-0 bg-white border rounded-lg p-3 space-y-2">
             <div className="flex justify-between items-start">
               <div>
                 <h2 className="font-semibold text-gray-900">{selected.firstName} {selected.lastName}</h2>
                 <p className="text-xs text-gray-500">{selected.candidateNumber} · {selected.email}{selected.phone ? ` · ${selected.phone}` : ''}</p>
                 <p className="text-xs text-gray-500">{selected.requisition?.requisitionNumber} — {selected.requisition?.title}</p>
               </div>
-              <button onClick={() => setSelected(null)} aria-label="Close" className="p-1 rounded hover:bg-gray-100"><X className="h-4 w-4" /></button>
+              <Button variant="ghost" size="icon" onClick={() => setSelected(null)} aria-label="Close"><X /></Button>
             </div>
             <div className="flex items-center gap-2"><Badge value={selected.stage} />{selected.rating ? <span className="text-xs text-gray-600">Rating {selected.rating}/5</span> : null}</div>
             {selected.rejectionReason && <p className="text-xs text-red-600">{selected.rejectionReason}</p>}

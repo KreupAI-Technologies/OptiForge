@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState } from 'react'
 import { Download, Calendar, FileText, X, CheckCircle2, AlertCircle } from 'lucide-react'
@@ -176,42 +177,40 @@ export function OperatorExportModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+        className="absolute inset-0 bg-gray-950/40"
         onClick={handleClose}
       />
 
       {/* Modal */}
-      <div className="relative w-full max-w-2xl bg-white rounded-xl shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div className="relative w-full max-w-2xl bg-white rounded-lg max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 z-10 bg-gradient-to-r from-green-600 to-green-700 text-white px-3 py-2 rounded-t-xl">
+        <div className="sticky top-0 z-10 px-3 py-2 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-white/20 rounded-lg">
-                <Download className="w-5 h-5" />
-              </div>
               <div>
-                <h2 className="text-xl font-bold">Export Operator Performance</h2>
-                <p className="text-green-100 text-sm">{operatorName}</p>
+                <h2 className="text-base font-semibold">Export Operator Performance</h2>
+                <p className="text-gray-600 text-sm">{operatorName}</p>
               </div>
             </div>
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={handleClose}
               disabled={isExporting}
-              className="p-2 hover:bg-white/20 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <X className="w-5 h-5" />
-            </button>
+              <X />
+            </Button>
           </div>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-2">
           {/* Format Selection */}
-          <div className="space-y-3">
+          <div className="space-y-2">
             <label className="block text-sm font-medium text-gray-700">
               Export Format <span className="text-red-500">*</span>
             </label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               {[
                 { value: 'excel', label: 'Excel', icon: FileText },
                 { value: 'pdf', label: 'PDF', icon: FileText },
@@ -221,16 +220,14 @@ export function OperatorExportModal({
                   key={value}
                   type="button"
                   onClick={() => updateFormData({ format: value as 'excel' | 'pdf' | 'csv' })}
-                  className={`
-                    flex items-center justify-center gap-2 p-3 rounded-lg border-2 transition-all
-                    ${
+                  className={`flex items-center justify-center gap-2 p-3 rounded-lg border-2 ${
                       formData.format === value
                         ? 'border-green-600 bg-green-50 text-green-700'
                         : 'border-gray-200 hover:border-green-300 text-gray-600'
                     }
                   `}
                 >
-                  <Icon className="w-5 h-5" />
+                  <Icon className="w-4 h-4" />
                   <span className="font-medium">{label}</span>
                 </button>
               ))}
@@ -252,14 +249,12 @@ export function OperatorExportModal({
               <div className="space-y-2">
                 <label className="block text-xs text-gray-600">From Date</label>
                 <div className="relative">
-                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                   <input
                     type="date"
                     value={formData.dateFrom}
                     onChange={(e) => updateFormData({ dateFrom: e.target.value })}
-                    className={`
-                      w-full pl-10 pr-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent
-                      ${errors.dateFrom || errors.dateRange ? 'border-red-300' : 'border-gray-300'}
+                    className={`w-full pl-10 pr-4 py-2.5 border rounded-lg ${errors.dateFrom || errors.dateRange ? 'border-red-300' : 'border-gray-300'}
                     `}
                     disabled={isExporting}
                   />
@@ -272,14 +267,12 @@ export function OperatorExportModal({
               <div className="space-y-2">
                 <label className="block text-xs text-gray-600">To Date</label>
                 <div className="relative">
-                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                   <input
                     type="date"
                     value={formData.dateTo}
                     onChange={(e) => updateFormData({ dateTo: e.target.value })}
-                    className={`
-                      w-full pl-10 pr-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent
-                      ${errors.dateTo || errors.dateRange ? 'border-red-300' : 'border-gray-300'}
+                    className={`w-full pl-10 pr-4 py-2.5 border rounded-lg ${errors.dateTo || errors.dateRange ? 'border-red-300' : 'border-gray-300'}
                     `}
                     disabled={isExporting}
                   />
@@ -311,7 +304,7 @@ export function OperatorExportModal({
                     onChange={(e) =>
                       updateFormData({ includeEfficiency: e.target.checked })
                     }
-                    className="w-5 h-5 rounded border-gray-300 text-green-600 focus:ring-green-500 cursor-pointer"
+                    className="w-5 h-5 rounded border-gray-300 text-green-600 cursor-pointer"
                     disabled={isExporting}
                   />
                 </div>
@@ -333,7 +326,7 @@ export function OperatorExportModal({
                     onChange={(e) =>
                       updateFormData({ includeQuality: e.target.checked })
                     }
-                    className="w-5 h-5 rounded border-gray-300 text-green-600 focus:ring-green-500 cursor-pointer"
+                    className="w-5 h-5 rounded border-gray-300 text-green-600 cursor-pointer"
                     disabled={isExporting}
                   />
                 </div>
@@ -355,7 +348,7 @@ export function OperatorExportModal({
                     onChange={(e) =>
                       updateFormData({ includeDowntime: e.target.checked })
                     }
-                    className="w-5 h-5 rounded border-gray-300 text-green-600 focus:ring-green-500 cursor-pointer"
+                    className="w-5 h-5 rounded border-gray-300 text-green-600 cursor-pointer"
                     disabled={isExporting}
                   />
                 </div>
@@ -377,7 +370,7 @@ export function OperatorExportModal({
                     onChange={(e) =>
                       updateFormData({ includeProductionSummary: e.target.checked })
                     }
-                    className="w-5 h-5 rounded border-gray-300 text-green-600 focus:ring-green-500 cursor-pointer"
+                    className="w-5 h-5 rounded border-gray-300 text-green-600 cursor-pointer"
                     disabled={isExporting}
                   />
                 </div>
@@ -401,7 +394,7 @@ export function OperatorExportModal({
 
           {/* Submit Error */}
           {errors.submit && (
-            <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+            <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
               <p className="text-sm text-red-600 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4" />
                 {errors.submit}
@@ -412,7 +405,7 @@ export function OperatorExportModal({
           {/* Export Info */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <div className="flex gap-3">
-              <CheckCircle2 className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
               <div className="text-sm text-blue-800">
                 <p className="font-medium mb-1">Export will include:</p>
                 <ul className="space-y-1 text-blue-700">
@@ -425,19 +418,18 @@ export function OperatorExportModal({
           </div>
 
           {/* Actions */}
-          <div className="flex justify-end gap-3 pt-4 border-t">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={handleClose}
               disabled={isExporting}
-              className="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={isExporting}
-              className="px-6 py-2.5 bg-gradient-to-r from-green-600 to-green-700 text-white rounded-lg hover:from-green-700 hover:to-green-800 transition-all shadow-lg shadow-green-500/30 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               {isExporting ? (
                 <>
@@ -450,7 +442,7 @@ export function OperatorExportModal({
                   Export Data
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -618,42 +610,40 @@ export function LogExportModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+        className="absolute inset-0 bg-gray-950/40"
         onClick={handleClose}
       />
 
       {/* Modal */}
-      <div className="relative w-full max-w-2xl bg-white rounded-xl shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div className="relative w-full max-w-2xl bg-white rounded-lg max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 z-10 bg-gradient-to-r from-green-600 to-green-700 text-white px-3 py-2 rounded-t-xl">
+        <div className="sticky top-0 z-10 px-3 py-2 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-white/20 rounded-lg">
-                <Download className="w-5 h-5" />
-              </div>
               <div>
-                <h2 className="text-xl font-bold">Export Shop Floor Logs</h2>
-                <p className="text-green-100 text-sm">{formatDateRange()}</p>
+                <h2 className="text-base font-semibold">Export Shop Floor Logs</h2>
+                <p className="text-gray-600 text-sm">{formatDateRange()}</p>
               </div>
             </div>
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={handleClose}
               disabled={isExporting}
-              className="p-2 hover:bg-white/20 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <X className="w-5 h-5" />
-            </button>
+              <X />
+            </Button>
           </div>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-2">
           {/* Format Selection */}
-          <div className="space-y-3">
+          <div className="space-y-2">
             <label className="block text-sm font-medium text-gray-700">
               Export Format <span className="text-red-500">*</span>
             </label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               {[
                 { value: 'excel', label: 'Excel', icon: FileText },
                 { value: 'pdf', label: 'PDF', icon: FileText },
@@ -663,16 +653,14 @@ export function LogExportModal({
                   key={value}
                   type="button"
                   onClick={() => updateFormData({ format: value as 'excel' | 'pdf' | 'csv' })}
-                  className={`
-                    flex items-center justify-center gap-2 p-3 rounded-lg border-2 transition-all
-                    ${
+                  className={`flex items-center justify-center gap-2 p-3 rounded-lg border-2 ${
                       formData.format === value
                         ? 'border-green-600 bg-green-50 text-green-700'
                         : 'border-gray-200 hover:border-green-300 text-gray-600'
                     }
                   `}
                 >
-                  <Icon className="w-5 h-5" />
+                  <Icon className="w-4 h-4" />
                   <span className="font-medium">{label}</span>
                 </button>
               ))}
@@ -694,14 +682,12 @@ export function LogExportModal({
               <div className="space-y-2">
                 <label className="block text-xs text-gray-600">From Date</label>
                 <div className="relative">
-                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                   <input
                     type="date"
                     value={formData.dateFrom}
                     onChange={(e) => updateFormData({ dateFrom: e.target.value })}
-                    className={`
-                      w-full pl-10 pr-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent
-                      ${errors.dateFrom || errors.dateRange ? 'border-red-300' : 'border-gray-300'}
+                    className={`w-full pl-10 pr-4 py-2.5 border rounded-lg ${errors.dateFrom || errors.dateRange ? 'border-red-300' : 'border-gray-300'}
                     `}
                     disabled={isExporting}
                   />
@@ -714,14 +700,12 @@ export function LogExportModal({
               <div className="space-y-2">
                 <label className="block text-xs text-gray-600">To Date</label>
                 <div className="relative">
-                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                   <input
                     type="date"
                     value={formData.dateTo}
                     onChange={(e) => updateFormData({ dateTo: e.target.value })}
-                    className={`
-                      w-full pl-10 pr-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent
-                      ${errors.dateTo || errors.dateRange ? 'border-red-300' : 'border-gray-300'}
+                    className={`w-full pl-10 pr-4 py-2.5 border rounded-lg ${errors.dateTo || errors.dateRange ? 'border-red-300' : 'border-gray-300'}
                     `}
                     disabled={isExporting}
                   />
@@ -750,12 +734,12 @@ export function LogExportModal({
               </span>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <label className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer border-2 border-transparent hover:border-green-300 transition-all">
+              <label className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer border-2 border-transparent hover:border-green-300">
                 <input
                   type="checkbox"
                   checked={formData.logTypes.production}
                   onChange={(e) => updateLogTypes({ production: e.target.checked })}
-                  className="w-5 h-5 rounded border-gray-300 text-green-600 focus:ring-green-500 cursor-pointer"
+                  className="w-5 h-5 rounded border-gray-300 text-green-600 cursor-pointer"
                   disabled={isExporting}
                 />
                 <div>
@@ -764,12 +748,12 @@ export function LogExportModal({
                 </div>
               </label>
 
-              <label className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer border-2 border-transparent hover:border-green-300 transition-all">
+              <label className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer border-2 border-transparent hover:border-green-300">
                 <input
                   type="checkbox"
                   checked={formData.logTypes.quality}
                   onChange={(e) => updateLogTypes({ quality: e.target.checked })}
-                  className="w-5 h-5 rounded border-gray-300 text-green-600 focus:ring-green-500 cursor-pointer"
+                  className="w-5 h-5 rounded border-gray-300 text-green-600 cursor-pointer"
                   disabled={isExporting}
                 />
                 <div>
@@ -778,12 +762,12 @@ export function LogExportModal({
                 </div>
               </label>
 
-              <label className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer border-2 border-transparent hover:border-green-300 transition-all">
+              <label className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer border-2 border-transparent hover:border-green-300">
                 <input
                   type="checkbox"
                   checked={formData.logTypes.downtime}
                   onChange={(e) => updateLogTypes({ downtime: e.target.checked })}
-                  className="w-5 h-5 rounded border-gray-300 text-green-600 focus:ring-green-500 cursor-pointer"
+                  className="w-5 h-5 rounded border-gray-300 text-green-600 cursor-pointer"
                   disabled={isExporting}
                 />
                 <div>
@@ -792,12 +776,12 @@ export function LogExportModal({
                 </div>
               </label>
 
-              <label className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer border-2 border-transparent hover:border-green-300 transition-all">
+              <label className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer border-2 border-transparent hover:border-green-300">
                 <input
                   type="checkbox"
                   checked={formData.logTypes.materialRequest}
                   onChange={(e) => updateLogTypes({ materialRequest: e.target.checked })}
-                  className="w-5 h-5 rounded border-gray-300 text-green-600 focus:ring-green-500 cursor-pointer"
+                  className="w-5 h-5 rounded border-gray-300 text-green-600 cursor-pointer"
                   disabled={isExporting}
                 />
                 <div>
@@ -828,7 +812,7 @@ export function LogExportModal({
                     onChange={(e) =>
                       updateFormData({ includeOperatorDetails: e.target.checked })
                     }
-                    className="w-5 h-5 rounded border-gray-300 text-green-600 focus:ring-green-500 cursor-pointer"
+                    className="w-5 h-5 rounded border-gray-300 text-green-600 cursor-pointer"
                     disabled={isExporting}
                   />
                 </div>
@@ -850,7 +834,7 @@ export function LogExportModal({
                     onChange={(e) =>
                       updateFormData({ includeTimestamps: e.target.checked })
                     }
-                    className="w-5 h-5 rounded border-gray-300 text-green-600 focus:ring-green-500 cursor-pointer"
+                    className="w-5 h-5 rounded border-gray-300 text-green-600 cursor-pointer"
                     disabled={isExporting}
                   />
                 </div>
@@ -872,7 +856,7 @@ export function LogExportModal({
                     onChange={(e) =>
                       updateFormData({ includeStationInfo: e.target.checked })
                     }
-                    className="w-5 h-5 rounded border-gray-300 text-green-600 focus:ring-green-500 cursor-pointer"
+                    className="w-5 h-5 rounded border-gray-300 text-green-600 cursor-pointer"
                     disabled={isExporting}
                   />
                 </div>
@@ -890,7 +874,7 @@ export function LogExportModal({
 
           {/* Submit Error */}
           {errors.submit && (
-            <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+            <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
               <p className="text-sm text-red-600 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4" />
                 {errors.submit}
@@ -901,7 +885,7 @@ export function LogExportModal({
           {/* Export Info */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <div className="flex gap-3">
-              <CheckCircle2 className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
               <div className="text-sm text-blue-800">
                 <p className="font-medium mb-1">Export will include:</p>
                 <ul className="space-y-1 text-blue-700">
@@ -914,19 +898,18 @@ export function LogExportModal({
           </div>
 
           {/* Actions */}
-          <div className="flex justify-end gap-3 pt-4 border-t">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={handleClose}
               disabled={isExporting}
-              className="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={isExporting}
-              className="px-6 py-2.5 bg-gradient-to-r from-green-600 to-green-700 text-white rounded-lg hover:from-green-700 hover:to-green-800 transition-all shadow-lg shadow-green-500/30 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               {isExporting ? (
                 <>
@@ -939,7 +922,7 @@ export function LogExportModal({
                   Export Logs
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

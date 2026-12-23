@@ -1,5 +1,7 @@
 'use client';
 
+import { cn } from '@/lib/utils';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateText, percentOf } from '@/lib/date-text';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
@@ -9,13 +11,12 @@ import {
   Clock,
   CheckCircle,
   AlertCircle,
-  TrendingUp,
   Calendar,
   Plus,
   Search,
   Download,
   Send,
-  Eye
+  Eye,
 } from 'lucide-react';
 import Link from 'next/link';
 import { Invoice, InvoiceService, InvoiceStatus, InvoiceType } from '@/services/invoice.service';
@@ -155,104 +156,105 @@ export default function InvoicesPage() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 px-3 py-2">
-      <div className="space-y-3">
+    <div className="p-3">
+      <div className="space-y-2">
         {isLoading && (
-          <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
             <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
             Loading invoices…
           </div>
         )}
         {loadError && !isLoading && (
-          <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertCircle className="h-4 w-4" />
             {loadError}
           </div>
         )}
         {/* Inline Header */}
         <div className="flex items-center justify-between gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => window.history.back()}
-            className="p-2 hover:bg-white/50 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-700" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div className="flex items-center gap-3 ml-auto">
-            <button
+            <Button
+              variant="outline"
               onClick={exportAll}
               disabled={!invoices.length}
-              className="px-4 py-2 text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg transition-colors disabled:opacity-50"
             >
-              <Download className="w-4 h-4 inline mr-2" />
+              <Download />
               Export
-            </button>
+            </Button>
             <Link
               href="/sales/invoices/create"
-              className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-colors flex items-center gap-2"
+              className={buttonVariants()}
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               Create Invoice
             </Link>
           </div>
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
           <Link href="/sales/invoices/pending">
-            <div className="bg-gradient-to-br from-yellow-500 to-orange-600 rounded-xl p-3 text-white shadow-lg cursor-pointer hover:shadow-xl transition-shadow">
+            <div className="bg-amber-600 rounded-lg p-3 text-white cursor-pointer">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-yellow-100 text-sm font-medium">Pending Invoices</p>
-                  <p className="text-3xl font-bold mt-2">₹{((Number(summaryData.pending.total) || 0) / 100000).toFixed(1)}L</p>
+                  <p className="text-xl font-semibold mt-2">₹{((Number(summaryData.pending.total) || 0) / 100000).toFixed(1)}L</p>
                   <p className="text-yellow-100 text-xs mt-1">{summaryData.pending.count} invoices</p>
                 </div>
-                <div className="bg-white/20 p-3 rounded-lg">
-                  <Clock className="w-8 h-8" />
+                <div className="flex-shrink-0 text-gray-400">
+                  <Clock className="h-4 w-4" />
                 </div>
               </div>
             </div>
           </Link>
 
           <Link href="/sales/invoices/paid">
-            <div className="bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl p-3 text-white shadow-lg cursor-pointer hover:shadow-xl transition-shadow">
+            <div className="bg-green-600 rounded-lg p-3 text-white cursor-pointer">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-green-100 text-sm font-medium">Paid Invoices</p>
-                  <p className="text-3xl font-bold mt-2">₹{((Number(summaryData.paid.total) || 0) / 10000000).toFixed(2)}Cr</p>
+                  <p className="text-xl font-semibold mt-2">₹{((Number(summaryData.paid.total) || 0) / 10000000).toFixed(2)}Cr</p>
                   <p className="text-green-100 text-xs mt-1">{summaryData.paid.count} invoices</p>
                 </div>
-                <div className="bg-white/20 p-3 rounded-lg">
-                  <CheckCircle className="w-8 h-8" />
+                <div className="flex-shrink-0 text-gray-400">
+                  <CheckCircle className="h-4 w-4" />
                 </div>
               </div>
             </div>
           </Link>
 
           <Link href="/sales/invoices/overdue">
-            <div className="bg-gradient-to-br from-red-500 to-pink-600 rounded-xl p-3 text-white shadow-lg cursor-pointer hover:shadow-xl transition-shadow">
+            <div className="bg-red-600 rounded-lg p-3 text-white cursor-pointer">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-red-100 text-sm font-medium">Overdue Invoices</p>
-                  <p className="text-3xl font-bold mt-2">₹{((Number(summaryData.overdue.total) || 0) / 100000).toFixed(1)}L</p>
+                  <p className="text-xl font-semibold mt-2">₹{((Number(summaryData.overdue.total) || 0) / 100000).toFixed(1)}L</p>
                   <p className="text-red-100 text-xs mt-1">{summaryData.overdue.count} invoices</p>
                 </div>
-                <div className="bg-white/20 p-3 rounded-lg">
-                  <AlertCircle className="w-8 h-8" />
+                <div className="flex-shrink-0 text-gray-400">
+                  <AlertCircle className="h-4 w-4" />
                 </div>
               </div>
             </div>
           </Link>
 
           <Link href="/sales/invoices/credit-notes">
-            <div className="bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl p-3 text-white shadow-lg cursor-pointer hover:shadow-xl transition-shadow">
+            <div className="bg-primary-600 rounded-lg p-3 text-white cursor-pointer">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-purple-100 text-sm font-medium">Credit Notes</p>
-                  <p className="text-3xl font-bold mt-2">₹{((Number(summaryData.creditNotes.total) || 0) / 100000).toFixed(1)}L</p>
+                  <p className="text-xl font-semibold mt-2">₹{((Number(summaryData.creditNotes.total) || 0) / 100000).toFixed(1)}L</p>
                   <p className="text-purple-100 text-xs mt-1">{summaryData.creditNotes.count} notes</p>
                 </div>
-                <div className="bg-white/20 p-3 rounded-lg">
-                  <FileText className="w-8 h-8" />
+                <div className="flex-shrink-0 text-gray-400">
+                  <FileText className="h-4 w-4" />
                 </div>
               </div>
             </div>
@@ -261,15 +263,15 @@ export default function InvoicesPage() {
 
         {/* Quick Actions */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Quick Actions</h3>
-            <div className="space-y-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Quick Actions</h3>
+            <div className="space-y-2">
               <Link
                 href="/sales/invoices/create"
-                className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg transition-colors"
+                className={buttonVariants({ variant: 'ghost' })}
               >
                 <div className="bg-blue-100 p-2 rounded-lg">
-                  <Plus className="w-5 h-5 text-blue-600" />
+                  <Plus className="w-4 h-4 text-blue-600" />
                 </div>
                 <div>
                   <p className="font-medium text-gray-900">Create New Invoice</p>
@@ -278,10 +280,10 @@ export default function InvoicesPage() {
               </Link>
               <Link
                 href="/sales/invoices/pending"
-                className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg transition-colors"
+                className={buttonVariants({ variant: 'ghost' })}
               >
                 <div className="bg-yellow-100 p-2 rounded-lg">
-                  <Send className="w-5 h-5 text-yellow-600" />
+                  <Send className="w-4 h-4 text-yellow-600" />
                 </div>
                 <div>
                   <p className="font-medium text-gray-900">Send Reminders</p>
@@ -290,10 +292,10 @@ export default function InvoicesPage() {
               </Link>
               <Link
                 href="/sales/invoices/overdue"
-                className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg transition-colors"
+                className={buttonVariants({ variant: 'ghost' })}
               >
                 <div className="bg-red-100 p-2 rounded-lg">
-                  <AlertCircle className="w-5 h-5 text-red-600" />
+                  <AlertCircle className="w-4 h-4 text-red-600" />
                 </div>
                 <div>
                   <p className="font-medium text-gray-900">Review Overdue</p>
@@ -303,23 +305,23 @@ export default function InvoicesPage() {
             </div>
           </div>
 
-          <div className="md:col-span-2 bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+          <div className="md:col-span-2 bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-semibold text-gray-900">Recent Invoices</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Recent Invoices</h3>
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
                   type="text"
                   placeholder="Search..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9 pr-4 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 pl-9 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {!isLoading && !loadError && recentInvoices.length === 0 && (
-                <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-6 text-center text-sm text-gray-500">
+                <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-3 text-center text-sm text-gray-500">
                   No invoices found.
                 </div>
               )}
@@ -327,7 +329,7 @@ export default function InvoicesPage() {
                 <Link
                   key={invoice.id}
                   href={`/sales/invoices/${invoice.id}`}
-                  className="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg transition-colors border border-gray-100"
+                  className={cn(buttonVariants({ variant: 'outline' }), 'justify-between')}
                 >
                   <div className="flex items-center gap-3">
                     <div className={`p-2 rounded-lg ${getStatusColor(invoice.status)}`}>
@@ -349,27 +351,26 @@ export default function InvoicesPage() {
         </div>
 
         {/* Overview */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-blue-600" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Overview
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
             <div className="text-center">
               <p className="text-sm text-gray-600 mb-2">Total Invoiced</p>
-              <p className="text-2xl font-bold text-gray-900">₹{(invoices.reduce((t, i) => t + (Number(i.totalAmount) || 0), 0) / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold text-gray-900">₹{(invoices.reduce((t, i) => t + (Number(i.totalAmount) || 0), 0) / 10000000).toFixed(2)}Cr</p>
             </div>
             <div className="text-center">
               <p className="text-sm text-gray-600 mb-2">Collection Rate</p>
-              <p className="text-2xl font-bold text-green-600">{collectionRate === null ? '—' : `${collectionRate}%`}</p>
+              <p className="text-xl font-semibold text-green-600">{collectionRate === null ? '—' : `${collectionRate}%`}</p>
             </div>
             <div className="text-center">
               <p className="text-sm text-gray-600 mb-2">Avg Payment Time</p>
-              <p className="text-2xl font-bold text-gray-900">{avgDaysToPay === null ? '—' : `${avgDaysToPay} days`}</p>
+              <p className="text-xl font-semibold text-gray-900">{avgDaysToPay === null ? '—' : `${avgDaysToPay} days`}</p>
             </div>
             <div className="text-center">
               <p className="text-sm text-gray-600 mb-2">Outstanding</p>
-              <p className="text-2xl font-bold text-orange-600">₹{((summaryData.pending.total + summaryData.overdue.total) / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-orange-600">₹{((summaryData.pending.total + summaryData.overdue.total) / 100000).toFixed(1)}L</p>
             </div>
           </div>
         </div>

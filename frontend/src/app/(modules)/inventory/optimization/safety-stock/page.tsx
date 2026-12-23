@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
 import { useToast } from '@/hooks/use-toast';
@@ -7,19 +9,18 @@ import { apiErrorMessage } from '@/services/warehouse-task.service';
 import { useRouter } from 'next/navigation';
 import { inventoryService } from '@/services/InventoryService';
 import {
-    ArrowLeft,
-    ShieldCheck,
-    TrendingUp,
-    TrendingDown,
-    DollarSign,
-    AlertTriangle,
-    RefreshCw,
-    Info,
-    Sliders,
-    Download,
-    Save,
-    ChevronDown,
-    ChevronUp
+  ArrowLeft,
+  ShieldCheck,
+  TrendingUp,
+  TrendingDown,
+  DollarSign,
+  AlertTriangle,
+  RefreshCw,
+  Info,
+  Download,
+  Save,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 
 interface SafetyStockItem {
@@ -147,7 +148,7 @@ const SafetyStockPage = () => {
     const investmentDiff = totalProjectedInvestment - totalCurrentInvestment;
 
     return (
-        <div className="w-full h-full p-3 space-y-3 bg-gray-50 min-h-screen">
+        <div className="w-full h-full p-3 space-y-2 bg-gray-50 min-h-screen">
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                 <div>
@@ -159,36 +160,34 @@ const SafetyStockPage = () => {
                         Back to Optimization
                     </button>
                     <div className="flex items-center gap-2">
-                        <h1 className="text-2xl font-bold text-gray-900">Safety Stock Optimization</h1>
-                        <ShieldCheck className="w-6 h-6 text-blue-600" />
+                        <h1 className="text-xl font-semibold text-gray-900">Safety Stock Optimization</h1>
+                        <ShieldCheck className="w-4 h-4 text-blue-600" />
                     </div>
                     <p className="text-gray-600">Balance inventory costs against stockout risks using statistical models</p>
                 </div>
                 <div className="flex gap-3">
-                    <button onClick={() => exportToCsv('safety-stock-analysis', items)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700 bg-white shadow-sm transition-all">
-                        <Download className="w-4 h-4" />
+                    <Button variant="outline" onClick={() => exportToCsv('safety-stock-analysis', items)}>
+                        <Download />
                         Export Analysis
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                         onClick={loadItems}
-                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 shadow-sm transition-all"
                     >
-                        <RefreshCw className="w-4 h-4" />
+                        <RefreshCw />
                         Refresh
-                    </button>
+                    </Button>
                 </div>
             </div>
 
             {/* Control Panel */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
                 {/* Service Level Slider */}
-                <div className="bg-white p-3 rounded-xl shadow-sm border border-gray-200 lg:col-span-2">
+                <div className="bg-white p-3 rounded-lg border border-gray-200 lg:col-span-2">
                     <div className="flex items-center justify-between mb-2">
-                        <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                            <Sliders className="w-5 h-5 text-gray-500" />
+                        <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
                             Target Service Level
                         </h2>
-                        <span className="text-2xl font-bold text-blue-600">{serviceLevel}%</span>
+                        <span className="text-xl font-semibold text-blue-600">{serviceLevel}%</span>
                     </div>
 
                     <input
@@ -208,8 +207,8 @@ const SafetyStockPage = () => {
                         <span>99.9% (Critical)</span>
                     </div>
 
-                    <div className="mt-6 bg-blue-50 p-3 rounded-lg border border-blue-100 flex gap-2 items-start">
-                        <Info className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+                    <div className="mt-3 bg-blue-50 p-3 rounded-lg border border-blue-100 flex gap-2 items-start">
+                        <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
                         <div>
                             <p className="text-sm font-medium text-blue-900">What does this mean?</p>
                             <p className="text-sm text-blue-700 mt-1">
@@ -223,18 +222,18 @@ const SafetyStockPage = () => {
 
                 {/* Impact Analysis Cards */}
                 <div className="space-y-2">
-                    <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-200">
+                    <div className="bg-white p-3 rounded-lg border border-gray-200">
                         <p className="text-sm font-medium text-gray-500 mb-1">Total Safety Stock Investment</p>
-                        <p className="text-2xl font-bold text-gray-900">${totalProjectedInvestment.toLocaleString()}</p>
+                        <p className="text-xl font-semibold text-gray-900">${totalProjectedInvestment.toLocaleString()}</p>
                         <div className={`text-sm mt-1 flex items-center gap-1 ${investmentDiff >= 0 ? 'text-red-600' : 'text-green-600'}`}>
                             {investmentDiff >= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
                             {investmentDiff >= 0 ? '+' : ''}${Math.abs(investmentDiff).toLocaleString()} vs Current
                         </div>
                     </div>
 
-                    <div className={`p-5 rounded-xl shadow-sm border ${serviceLevel >= 95 ? 'bg-green-50 border-green-200' : 'bg-yellow-50 border-yellow-200'}`}>
+                    <div className={`p-3 rounded-lg border ${serviceLevel >= 95 ? 'bg-green-50 border-green-200' : 'bg-yellow-50 border-yellow-200'}`}>
                         <p className={`text-sm font-medium mb-1 ${serviceLevel >= 95 ? 'text-green-800' : 'text-yellow-800'}`}>Stockout Risk Factor</p>
-                        <p className={`text-2xl font-bold ${serviceLevel >= 95 ? 'text-green-900' : 'text-yellow-900'}`}>
+                        <p className={`text-xl font-semibold ${serviceLevel >= 95 ? 'text-green-900' : 'text-yellow-900'}`}>
                             {(100 - serviceLevel).toFixed(1)}%
                         </p>
                         <p className={`text-sm mt-1 ${serviceLevel >= 95 ? 'text-green-700' : 'text-yellow-700'}`}>
@@ -245,31 +244,31 @@ const SafetyStockPage = () => {
             </div>
 
             {/* Optimization Table */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-                <div className="p-6 border-b border-gray-200">
-                    <h3 className="text-lg font-semibold text-gray-900">Optimization Recommendations</h3>
+            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                <div className="p-3 border-b border-gray-200">
+                    <h3 className="text-sm font-semibold text-gray-900">Optimization Recommendations</h3>
                 </div>
                 <div className="overflow-x-auto">
-                    <table className="w-full text-left">
-                        <thead className="bg-gray-50 border-b border-gray-200">
+                    <DataGrid>
+                        <thead>
                             <tr>
-                                <th className="px-3 py-2 text-xs font-semibold text-gray-600 uppercase">Item</th>
-                                <th className="px-3 py-2 text-xs font-semibold text-gray-600 uppercase">Input Factors</th>
-                                <th className="px-3 py-2 text-right text-xs font-semibold text-gray-600 uppercase">Current SS</th>
-                                <th className="px-3 py-2 text-right text-xs font-semibold text-blue-600 uppercase bg-blue-50">Recommended SS</th>
-                                <th className="px-3 py-2 text-right text-xs font-semibold text-gray-600 uppercase">Est. Annual Cost</th>
-                                <th className="px-3 py-2 text-right text-xs font-semibold text-gray-600 uppercase">Action</th>
+                                <th>Item</th>
+                                <th>Input Factors</th>
+                                <th className="text-right">Current SS</th>
+                                <th className="text-right text-blue-600 bg-blue-50">Recommended SS</th>
+                                <th className="text-right">Est. Annual Cost</th>
+                                <th className="text-right">Action</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-200">
+                        <tbody>
                             {items.map((item) => {
                                 const recommended = calculateRecommendedSafetyStock(item);
                                 const diff = recommended - item.currentSafetystock;
                                 const holdingCost = calculateHoldingCost(item, recommended);
 
                                 return (
-                                    <tr key={item.id} className="hover:bg-gray-50 transition-colors">
-                                        <td className="px-3 py-2">
+                                    <tr key={item.id}>
+                                        <td>
                                             <div>
                                                 <p className="font-medium text-gray-900">{item.itemName}</p>
                                                 <p className="text-xs text-gray-500">{item.itemCode}</p>
@@ -278,7 +277,7 @@ const SafetyStockPage = () => {
                                                 </span>
                                             </div>
                                         </td>
-                                        <td className="px-3 py-2">
+                                        <td>
                                             <div className="text-xs text-gray-600 space-y-1">
                                                 <div className="flex justify-between w-40">
                                                     <span>Avg Demand:</span>
@@ -290,12 +289,12 @@ const SafetyStockPage = () => {
                                                 </div>
                                             </div>
                                         </td>
-                                        <td className="px-3 py-2 text-right">
-                                            <span className="text-sm font-medium text-gray-700">{item.currentSafetystock}</span>
+                                        <td className="text-right">
+                                            <span className="font-medium text-gray-700">{item.currentSafetystock}</span>
                                         </td>
-                                        <td className="px-3 py-2 text-right bg-blue-50/50">
+                                        <td className="text-right bg-blue-50/50">
                                             <div className="flex flex-col items-end">
-                                                <span className="text-lg font-bold text-blue-700">{recommended}</span>
+                                                <span className="text-base font-semibold text-blue-700">{recommended}</span>
                                                 {diff !== 0 && (
                                                     <span className={`text-xs ${diff > 0 ? 'text-red-500' : 'text-green-500'} flex items-center`}>
                                                         {diff > 0 ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
@@ -304,15 +303,15 @@ const SafetyStockPage = () => {
                                                 )}
                                             </div>
                                         </td>
-                                        <td className="px-3 py-2 text-right">
-                                            <span className="text-sm text-gray-600">${holdingCost}/yr</span>
+                                        <td className="text-right">
+                                            <span className="text-gray-600">${holdingCost}/yr</span>
                                         </td>
-                                        <td className="px-3 py-2 text-right">
+                                        <td className="text-right">
                                             <button
                                                 onClick={() => handleApply(item, recommended)}
                                                 disabled={!item.itemId || recommended === item.currentSafetystock}
                                                 title="Set the item's safety stock to the recommended value"
-                                                className="text-sm font-medium text-blue-600 hover:text-blue-800 disabled:text-gray-400"
+                                                className="font-medium text-blue-600 hover:text-blue-800 disabled:text-gray-400"
                                             >
                                                 Apply
                                             </button>
@@ -321,7 +320,7 @@ const SafetyStockPage = () => {
                                 );
                             })}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </div>
             </div>
         </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import { dateText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -69,14 +70,14 @@ export default function PettyCashReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
+        <div className="p-3">
             <div className="flex justify-between items-center mb-3">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Petty Cash Report</h1>
+                    <h1 className="text-xl font-semibold mb-2">Petty Cash Report</h1>
                     <p className="text-gray-600">Petty cash tracking and reconciliation</p>
                 </div>
                 <div className="flex gap-2">
-                    <select value={period} onChange={(e) => setPeriod(e.target.value)} className="px-4 py-2 border rounded-lg">
+                    <select value={period} onChange={(e) => setPeriod(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                         <option value="this-month">This Month</option>
                         <option value="last-month">Last Month</option>
                     </select>
@@ -87,7 +88,7 @@ export default function PettyCashReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 <ClickableKPICard
                     title="Opening Balance"
                     value={`$${(data.openingBalance ?? 0).toLocaleString()}`}
@@ -114,11 +115,11 @@ export default function PettyCashReport() {
                 />
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
                 <Card>
                     <CardHeader><CardTitle>Expenses by Category</CardTitle></CardHeader>
                     <CardContent>
-                        <div className="space-y-3">
+                        <div className="space-y-2">
                             {(data.byCategory ?? []).map((item) => (
                                 <div key={item.id} className="cursor-pointer hover:bg-gray-50 p-1 rounded" onClick={() => router.push(`/reports/accounts/petty-cash/transactions?category=${item.category}`)}>
                                     <div className="flex justify-between mb-2">
@@ -137,11 +138,11 @@ export default function PettyCashReport() {
                 <Card>
                     <CardHeader><CardTitle>Cash Flow Summary</CardTitle></CardHeader>
                     <CardContent>
-                        <div className="space-y-3">
+                        <div className="space-y-2">
                             <div className="flex justify-between pb-2 border-b"><span className="text-gray-600">Opening Balance:</span><span className="font-semibold">${(data.openingBalance ?? 0).toLocaleString()}</span></div>
                             <div className="flex justify-between pb-2 border-b"><span className="text-gray-600">Total Disbursed:</span><span className="font-semibold text-red-600">-${(data.totalDisbursed ?? 0).toLocaleString()}</span></div>
                             <div className="flex justify-between pb-2 border-b"><span className="text-gray-600">Replenished:</span><span className="font-semibold text-green-600">+${(data.totalReplenished ?? 0).toLocaleString()}</span></div>
-                            <div className="flex justify-between pt-2 font-bold text-lg"><span>Closing Balance:</span><span className="text-purple-600">${(data.closingBalance ?? 0).toLocaleString()}</span></div>
+                            <div className="flex justify-between pt-2 font-semibold text-base"><span>Closing Balance:</span><span className="text-purple-600">${(data.closingBalance ?? 0).toLocaleString()}</span></div>
                         </div>
                     </CardContent>
                 </Card>
@@ -150,29 +151,29 @@ export default function PettyCashReport() {
             <Card>
                 <CardHeader><CardTitle>Recent Transactions</CardTitle></CardHeader>
                 <CardContent className="p-0">
-                    <table className="w-full">
-                        <thead className="bg-gray-50">
+                    <DataGrid>
+                        <thead>
                             <tr>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Date</th>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Description</th>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Custodian</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Amount</th>
+                                <th>Date</th>
+                                <th>Description</th>
+                                <th>Custodian</th>
+                                <th className="text-right">Amount</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y">
+                        <tbody>
                             {(data.recentTransactions ?? []).map((txn) => (
                                 <ClickableTableRow
                                     key={txn.id}
                                     onClick={() => router.push(`/finance/petty-cash`)}
                                 >
-                                    <td className="px-4 py-3 text-sm">{dateText(txn.date)}</td>
-                                    <td className="px-4 py-3 text-sm">{txn.description}</td>
-                                    <td className="px-4 py-3 text-sm">{txn.custodian}</td>
-                                    <td className="px-4 py-3 text-sm text-right font-semibold text-red-600">-${txn.amount}</td>
+                                    <td>{dateText(txn.date)}</td>
+                                    <td>{txn.description}</td>
+                                    <td>{txn.custodian}</td>
+                                    <td className="text-right font-semibold text-red-600">-${txn.amount}</td>
                                 </ClickableTableRow>
                             ))}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </CardContent>
             </Card>
         </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -56,23 +57,24 @@ export default function ViewPriceListPage() {
     }
   };
 
-  if (loading) return <div className="p-6 text-sm text-gray-600">Loading…</div>;
+  if (loading) return <div className="p-3 text-sm text-gray-600">Loading…</div>;
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3 space-y-3 max-w-5xl">
+    <div className="p-3 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3">
-          <button onClick={() => router.push('/estimation/pricing')} className="p-2 hover:bg-white rounded-lg" aria-label="Back">
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={() => router.push('/estimation/pricing')} aria-label="Back">
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{p?.priceListName ?? 'Price list'}</h1>
-            {p && <span className={`inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${statusClass[p.status] ?? statusClass.draft}`}>{cap(p.status)}</span>}
+            <h1 className="text-xl font-semibold text-gray-900">{p?.priceListName ?? 'Price list'}</h1>
+            {p && <span className={`inline-block mt-1 px-1.5 py-0.5 rounded text-xs font-semibold ${statusClass[p.status] ?? statusClass.draft}`}>{cap(p.status)}</span>}
           </div>
         </div>
         {p && (
           <div className="flex flex-wrap gap-2">
-            <button
+            <Button
+              variant="outline"
               disabled={busy}
               onClick={() =>
                 run(async () => {
@@ -81,11 +83,11 @@ export default function ViewPriceListPage() {
                   setP(await estimationPriceListService.update('', id, { status: next }));
                 }, 'Failed to change the status')
               }
-              className="px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm flex items-center gap-2 hover:bg-gray-50"
             >
-              <Power className="w-4 h-4" /> {p.status === 'active' ? 'Deactivate' : 'Activate'}
-            </button>
-            <button
+              <Power /> {p.status === 'active' ? 'Deactivate' : 'Activate'}
+            </Button>
+            <Button
+              variant="outline"
               disabled={busy}
               onClick={() =>
                 run(async () => {
@@ -97,21 +99,22 @@ export default function ViewPriceListPage() {
                   router.push(`/estimation/pricing/edit/${copy.id}`);
                 }, 'Failed to duplicate')
               }
-              className="px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm flex items-center gap-2 hover:bg-gray-50"
             >
-              <Copy className="w-4 h-4" /> Duplicate
-            </button>
-            <button onClick={() => router.push(`/estimation/pricing/edit/${id}`)} className="px-3 py-2 bg-blue-600 text-white rounded-lg text-sm flex items-center gap-2 hover:bg-blue-700">
-              <Edit className="w-4 h-4" /> Edit
-            </button>
+              <Copy /> Duplicate
+            </Button>
+            <Button onClick={() => router.push(`/estimation/pricing/edit/${id}`)}>
+              <Edit /> Edit
+            </Button>
             {!confirmDelete ? (
-              <button onClick={() => setConfirmDelete(true)} className="px-3 py-2 bg-white border border-red-300 text-red-700 rounded-lg text-sm flex items-center gap-2 hover:bg-red-50">
-                <Trash2 className="w-4 h-4" /> Delete
-              </button>
+              <Button variant="outline" onClick={() => setConfirmDelete(true)} className="text-red-700">
+                <Trash2 /> Delete
+              </Button>
             ) : (
               <span className="flex items-center gap-2 text-sm">
                 Delete this price list?
-                <button
+                <Button
+                  variant="destructive"
+                  size="sm"
                   disabled={busy}
                   onClick={() =>
                     run(async () => {
@@ -119,11 +122,10 @@ export default function ViewPriceListPage() {
                       router.push('/estimation/pricing');
                     }, 'Failed to delete')
                   }
-                  className="px-3 py-1.5 bg-red-600 text-white rounded-lg"
                 >
                   Delete
-                </button>
-                <button onClick={() => setConfirmDelete(false)} className="px-3 py-1.5 border border-gray-300 rounded-lg">Keep</button>
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => setConfirmDelete(false)}>Keep</Button>
               </span>
             )}
           </div>
@@ -131,14 +133,14 @@ export default function ViewPriceListPage() {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" /> {error}
         </div>
       )}
 
       {p && (
-        <div className="bg-white rounded-xl border border-gray-200 p-3">
-          <dl className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <dl className="grid grid-cols-1 md:grid-cols-3 gap-2 text-sm">
             {[
               ['Type', cap(p.priceType)],
               ['Customer segment', p.customerSegment || '—'],

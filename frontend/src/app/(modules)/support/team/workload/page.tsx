@@ -172,11 +172,11 @@ export default function TeamWorkload() {
   }
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Team Workload</h1>
+          <h1 className="text-xl font-semibold">Team Workload</h1>
           <p className="text-gray-600 mt-1">Monitor team workload distribution and capacity</p>
         </div>
         <div className="flex gap-2">
@@ -196,13 +196,13 @@ export default function TeamWorkload() {
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading team workload…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
@@ -210,77 +210,77 @@ export default function TeamWorkload() {
 
       {/* Overall Statistics */}
       <div className="grid grid-cols-6 gap-2">
-        <div className="bg-white rounded-lg shadow-sm border p-3">
+        <div className="bg-white rounded-lg border p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Agents</p>
-              <p className="text-2xl font-bold mt-1">{overallStats.totalAgents}</p>
+              <p className="text-xl font-semibold mt-1">{overallStats.totalAgents}</p>
             </div>
-            <Users className="h-8 w-8 text-blue-600" />
+            <Users className="h-5 w-5 text-blue-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border p-3">
+        <div className="bg-white rounded-lg border p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Active Agents</p>
-              <p className="text-2xl font-bold mt-1">{overallStats.activeAgents}</p>
+              <p className="text-xl font-semibold mt-1">{overallStats.activeAgents}</p>
             </div>
-            <CheckCircle className="h-8 w-8 text-green-600" />
+            <CheckCircle className="h-5 w-5 text-green-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border p-3">
+        <div className="bg-white rounded-lg border p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Active Tickets</p>
-              <p className="text-2xl font-bold mt-1">{overallStats.totalActiveTickets}</p>
+              <p className="text-xl font-semibold mt-1">{overallStats.totalActiveTickets}</p>
             </div>
-            <Clock className="h-8 w-8 text-yellow-600" />
+            <Clock className="h-5 w-5 text-yellow-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border p-3">
+        <div className="bg-white rounded-lg border p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Utilization</p>
-              <p className="text-2xl font-bold mt-1">{overallStats.avgUtilization}%</p>
+              <p className="text-xl font-semibold mt-1">{overallStats.avgUtilization}%</p>
             </div>
-            <BarChart3 className="h-8 w-8 text-purple-600" />
+            <BarChart3 className="h-5 w-5 text-purple-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border p-3">
+        <div className="bg-white rounded-lg border p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Overloaded</p>
-              <p className="text-2xl font-bold mt-1">{overallStats.overloadedAgents}</p>
+              <p className="text-xl font-semibold mt-1">{overallStats.overloadedAgents}</p>
             </div>
-            <AlertCircle className="h-8 w-8 text-red-600" />
+            <AlertCircle className="h-5 w-5 text-red-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border p-3">
+        <div className="bg-white rounded-lg border p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Available Capacity</p>
-              <p className="text-2xl font-bold mt-1">{overallStats.availableCapacity}</p>
+              <p className="text-xl font-semibold mt-1">{overallStats.availableCapacity}</p>
             </div>
-            <TrendingUp className="h-8 w-8 text-green-600" />
+            <TrendingUp className="h-5 w-5 text-green-600" />
           </div>
         </div>
       </div>
 
       {/* Team Summary Cards */}
-      <div className="bg-white rounded-lg shadow-sm border p-3">
-        <h2 className="text-xl font-semibold mb-2">Team Summary</h2>
+      <div className="bg-white rounded-lg border p-3">
+        <h2 className="text-base font-semibold mb-2">Team Summary</h2>
         <div className="grid grid-cols-3 gap-2">
           {teamSummaries.map((team) => (
             <div key={team.teamName} className="border rounded-lg p-3">
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center justify-between mb-2">
                 <h3 className="font-semibold">{team.teamName}</h3>
                 {team.overloadedAgents > 0 && (
-                  <AlertCircle className="h-5 w-5 text-red-600" />
+                  <AlertCircle className="h-4 w-4 text-red-600" />
                 )}
               </div>
               <div className="space-y-2">
@@ -294,7 +294,7 @@ export default function TeamWorkload() {
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600">Utilization:</span>
-                  <span className={`font-bold ${getUtilizationTextColor(team.avgUtilization)}`}>
+                  <span className={`font-semibold ${getUtilizationTextColor(team.avgUtilization)}`}>
                     {team.avgUtilization}%
                   </span>
                 </div>
@@ -311,11 +311,11 @@ export default function TeamWorkload() {
       </div>
 
       {/* Filter */}
-      <div className="bg-white rounded-lg shadow-sm border p-3">
+      <div className="bg-white rounded-lg border p-3">
         <select
           value={selectedTeam}
           onChange={(e) => setSelectedTeam(e.target.value)}
-          className="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="All">All Teams</option>
           <option value="Infrastructure">Infrastructure</option>
@@ -330,11 +330,11 @@ export default function TeamWorkload() {
       {/* Agent Workload Cards */}
       <div className="grid grid-cols-2 gap-2">
         {filteredAgents.map((agent) => (
-          <div key={agent.agentId} className="bg-white rounded-lg shadow-sm border p-3">
+          <div key={agent.agentId} className="bg-white rounded-lg border p-3">
             {/* Agent Header */}
             <div className="flex items-start justify-between mb-2">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
+                <div className="w-12 h-12 rounded-full flex items-center justify-center font-semibold bg-primary-100 text-primary-800">
                   {agent.avatar}
                 </div>
                 <div>
@@ -342,7 +342,7 @@ export default function TeamWorkload() {
                   <p className="text-sm text-gray-600">{agent.team}</p>
                 </div>
               </div>
-              <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(agent.status)}`}>
+              <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(agent.status)}`}>
                 {agent.status}
               </span>
             </div>
@@ -351,13 +351,13 @@ export default function TeamWorkload() {
             <div className="mb-2">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-gray-600">Utilization</span>
-                <span className={`text-lg font-bold ${getUtilizationTextColor(agent.capacity.utilizationRate)}`}>
+                <span className={`text-base font-semibold ${getUtilizationTextColor(agent.capacity.utilizationRate)}`}>
                   {agent.capacity.utilizationRate}%
                 </span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-3">
                 <div
-                  className={`h-3 rounded-full transition-all ${getUtilizationColor(agent.capacity.utilizationRate)}`}
+                  className={`h-3 rounded-full ${getUtilizationColor(agent.capacity.utilizationRate)}`}
                   style={{ width: `${Math.min(agent.capacity.utilizationRate, 100)}%` }}
                 />
               </div>
@@ -368,30 +368,30 @@ export default function TeamWorkload() {
             </div>
 
             {/* Current Load by Priority */}
-            <div className="mb-2 pb-4 border-b">
+            <div className="mb-2 pb-3 border-b">
               <p className="text-sm text-gray-600 mb-2">Current Load by Priority</p>
               <div className="grid grid-cols-4 gap-2">
                 <div className="text-center">
                   <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center mb-1">
-                    <span className="text-red-700 font-bold">{agent.currentLoad.priority1}</span>
+                    <span className="text-red-700 font-semibold">{agent.currentLoad.priority1}</span>
                   </div>
                   <span className="text-xs text-gray-600">P1</span>
                 </div>
                 <div className="text-center">
                   <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center mb-1">
-                    <span className="text-orange-700 font-bold">{agent.currentLoad.priority2}</span>
+                    <span className="text-orange-700 font-semibold">{agent.currentLoad.priority2}</span>
                   </div>
                   <span className="text-xs text-gray-600">P2</span>
                 </div>
                 <div className="text-center">
                   <div className="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center mb-1">
-                    <span className="text-yellow-700 font-bold">{agent.currentLoad.priority3}</span>
+                    <span className="text-yellow-700 font-semibold">{agent.currentLoad.priority3}</span>
                   </div>
                   <span className="text-xs text-gray-600">P3</span>
                 </div>
                 <div className="text-center">
                   <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center mb-1">
-                    <span className="text-green-700 font-bold">{agent.currentLoad.priority4}</span>
+                    <span className="text-green-700 font-semibold">{agent.currentLoad.priority4}</span>
                   </div>
                   <span className="text-xs text-gray-600">P4</span>
                 </div>
@@ -399,7 +399,7 @@ export default function TeamWorkload() {
             </div>
 
             {/* Schedule & Activity */}
-            <div className="grid grid-cols-2 gap-2 mb-3">
+            <div className="grid grid-cols-2 gap-2 mb-2">
               <div>
                 <p className="text-xs text-gray-600">Shift</p>
                 <p className="text-sm font-medium">{agent.schedule.shift}</p>

@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle, Clock, Search, Star, Users } from 'lucide-react';
 import { HrPerformanceService, type ReviewRow } from '@/services/hr-performance.service';
@@ -77,34 +79,34 @@ export default function PeerReviewsPage() {
   };
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-3">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <Users className="w-7 h-7 text-purple-600" /> Peer Reviews
+        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
+           Peer Reviews
         </h1>
         <p className="text-sm text-gray-600">Give feedback on colleagues whose performance review is open.</p>
       </div>
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-2">
         {[
           ['Open reviews', stats.total, Users],
           ['Feedback given', stats.given, CheckCircle],
           ['Still to give', stats.total - stats.given, Clock],
         ].map(([label, value, Icon]: any) => (
-          <div key={label} className="bg-white rounded-xl border border-gray-200 p-3">
+          <div key={label} className="bg-white rounded-lg border border-gray-200 p-3">
             <p className="text-sm text-gray-600 flex items-center gap-2"><Icon className="w-4 h-4" /> {label}</p>
-            <p className="text-2xl font-bold text-gray-900">{value}</p>
+            <p className="text-xl font-semibold text-gray-900">{value}</p>
           </div>
         ))}
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" /> {error}
         </div>
       )}
       {notice && (
-        <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+        <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
           <CheckCircle className="h-4 w-4" /> {notice}
         </div>
       )}
@@ -112,40 +114,41 @@ export default function PeerReviewsPage() {
       <div className="flex flex-wrap gap-2">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search colleague…" className="pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm w-64" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search colleague…" className="h-8 pl-9 w-64 rounded border border-gray-300 px-2 text-sm" />
         </div>
-        <select value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+        <select value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="all">All</option>
           <option value="pending">Still to give</option>
           <option value="given">Given</option>
         </select>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-xs uppercase text-gray-500">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
+        <DataGrid search={false}>
+          <thead className="text-gray-500">
             <tr>
-              <th className="px-3 py-2 text-left">Colleague</th>
-              <th className="px-3 py-2 text-left">Department</th>
-              <th className="px-3 py-2 text-left">Period</th>
-              <th className="px-3 py-2 text-left">Review due</th>
-              <th className="px-3 py-2" />
+              <th>Colleague</th>
+              <th>Department</th>
+              <th>Period</th>
+              <th>Review due</th>
+              <th />
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
-            {loading && <tr><td colSpan={5} className="px-3 py-6 text-center text-gray-500">Loading…</td></tr>}
-            {!loading && visible.length === 0 && <tr><td colSpan={5} className="px-3 py-6 text-center text-gray-500">No open reviews to give feedback on.</td></tr>}
+          <tbody>
+            {loading && <tr><td colSpan={5} className="text-center text-gray-500">Loading…</td></tr>}
+            {!loading && visible.length === 0 && <tr><td colSpan={5} className="text-center text-gray-500">No open reviews to give feedback on.</td></tr>}
             {visible.map((r) => (
-              <tr key={r.id} className="hover:bg-gray-50">
-                <td className="px-3 py-2 font-medium text-gray-900">{r.employeeName || r.employeeCode || '—'}</td>
-                <td className="px-3 py-2">{r.department || '—'}</td>
-                <td className="px-3 py-2">{periodLabel(r.reviewPeriodFrom, r.reviewPeriodTo) || '—'}</td>
-                <td className="px-3 py-2">{r.scheduledDate ? String(r.scheduledDate).slice(0, 10) : '—'}</td>
-                <td className="px-3 py-2 text-right">
+              <tr key={r.id}>
+                <td className="font-medium text-gray-900">{r.employeeName || r.employeeCode || '—'}</td>
+                <td>{r.department || '—'}</td>
+                <td>{periodLabel(r.reviewPeriodFrom, r.reviewPeriodTo) || '—'}</td>
+                <td>{r.scheduledDate ? String(r.scheduledDate).slice(0, 10) : '—'}</td>
+                <td className="text-right">
                   {r.feedbackGiven ? (
                     <span className="text-xs text-green-700 font-medium">Given</span>
                   ) : (
-                    <button
+                    <Button
+                      size="sm"
                       onClick={() => {
                         setActive(r);
                         setRatings(EMPTY);
@@ -153,22 +156,21 @@ export default function PeerReviewsPage() {
                         setNotice(null);
                         setError(null);
                       }}
-                      className="px-3 py-1.5 bg-purple-600 text-white rounded-lg text-xs hover:bg-purple-700"
                     >
                       Give feedback
-                    </button>
+                    </Button>
                   )}
                 </td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       {active && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg p-4 space-y-3">
-            <h2 className="text-lg font-bold text-gray-900">Feedback for {active.employeeName}</h2>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-lg p-3 space-y-3">
+            <h2 className="text-base font-semibold text-gray-900">Feedback for {active.employeeName}</h2>
             {CRITERIA.map(([key, label]) => (
               <div key={key} className="flex items-center justify-between">
                 <span className="text-sm text-gray-700">{label}</span>
@@ -181,12 +183,12 @@ export default function PeerReviewsPage() {
                 </div>
               </div>
             ))}
-            <textarea rows={4} value={comments} onChange={(e) => setComments(e.target.value)} placeholder="What should they keep doing, and what could they do better?" className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+            <textarea rows={4} value={comments} onChange={(e) => setComments(e.target.value)} placeholder="What should they keep doing, and what could they do better?" className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
             <div className="flex justify-end gap-2">
-              <button onClick={() => setActive(null)} className="px-4 py-2 border border-gray-300 rounded-lg text-sm">Cancel</button>
-              <button disabled={busy} onClick={submit} className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm hover:bg-purple-700 disabled:opacity-50">
+              <Button variant="outline" onClick={() => setActive(null)}>Cancel</Button>
+              <Button disabled={busy} onClick={submit}>
                 {busy ? 'Submitting…' : 'Submit feedback'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -252,6 +252,14 @@ function ListGrid({
   };
 
   const header = (c: GridColumn): ReactNode => {
+    if (c.role === 'select' && narrowed) {
+      // The page's "select all" covers every row it knows of, hidden ones too.
+      return cloneElement(
+        c.head,
+        { key: c.id },
+        <input type="checkbox" disabled readOnly checked={false} aria-label="Select all" title="Clear search and filters to select all rows" />,
+      );
+    }
     if (c.role !== 'data') return cloneElement(c.head, { key: c.id });
     const col = table.getColumn(c.id)!;
     const direction = col.getIsSorted();

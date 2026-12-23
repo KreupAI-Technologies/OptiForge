@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { ArrowLeft, BarChart3, PieChart, TrendingUp, TrendingDown, DollarSign, Percent, Package, FileText, AlertCircle } from 'lucide-react'
@@ -123,30 +124,31 @@ export default function BOQAnalysisPage() {
   }
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Inline Header */}
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="h-5 w-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">BOQ Analysis</h1>
+            <h1 className="text-xl font-semibold text-gray-900">BOQ Analysis</h1>
             <p className="text-sm text-gray-600 mt-1">Detailed cost analysis and breakdown for kitchen projects</p>
           </div>
         </div>
       </div>
 
       {/* Project Selector */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <label className="block text-sm font-medium text-gray-700 mb-2">Select Project</label>
         <select
           value={selectedProject}
           onChange={(e) => setSelectedProject(e.target.value)}
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
+          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
         >
           {projects.map(project => (
             <option key={project.id} value={project.id}>
@@ -157,19 +159,19 @@ export default function BOQAnalysisPage() {
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading BOQ analysis…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && !selectedProjectData && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No BOQ records found.
         </div>
       )}
@@ -177,44 +179,44 @@ export default function BOQAnalysisPage() {
       {selectedProjectData && (
         <>
       {/* Project Overview */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-start justify-between mb-2">
           <div>
-            <h2 className="text-xl font-bold text-gray-900">{selectedProjectData.projectName}</h2>
+            <h2 className="text-base font-semibold text-gray-900">{selectedProjectData.projectName}</h2>
             <p className="text-sm text-gray-600 mt-1">{selectedProjectData.projectCode} • {selectedProjectData.location}</p>
           </div>
-          <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(selectedProjectData.status)}`}>
+          <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(selectedProjectData.status)}`}>
             {(selectedProjectData.status ?? '').toUpperCase()}
           </span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-            <p className="text-sm text-blue-700 mb-1">Total Project Value</p>
-            <p className="text-2xl font-bold text-blue-900">₹{((Number(selectedProjectData.totalValue) || 0) / 100000).toFixed(2)}L</p>
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <p className="text-sm text-gray-600 mb-1">Total Project Value</p>
+            <p className="text-xl font-semibold text-gray-900">₹{((Number(selectedProjectData.totalValue) || 0) / 100000).toFixed(2)}L</p>
           </div>
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-            <p className="text-sm text-green-700 mb-1">Material Cost</p>
-            <p className="text-2xl font-bold text-green-900">₹{((Number(selectedProjectData.materialCost) || 0) / 100000).toFixed(2)}L</p>
-            <p className="text-xs text-green-700 mt-1">{percentText(selectedProjectData.materialCost, selectedProjectData.totalValue, 1)}% of total</p>
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <p className="text-sm text-gray-600 mb-1">Material Cost</p>
+            <p className="text-xl font-semibold text-gray-900">₹{((Number(selectedProjectData.materialCost) || 0) / 100000).toFixed(2)}L</p>
+            <p className="text-xs text-gray-600 mt-1">{percentText(selectedProjectData.materialCost, selectedProjectData.totalValue, 1)}% of total</p>
           </div>
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
-            <p className="text-sm text-purple-700 mb-1">Labor Cost</p>
-            <p className="text-2xl font-bold text-purple-900">₹{((Number(selectedProjectData.laborCost) || 0) / 100000).toFixed(2)}L</p>
-            <p className="text-xs text-purple-700 mt-1">{percentText(selectedProjectData.laborCost, selectedProjectData.totalValue, 1)}% of total</p>
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <p className="text-sm text-gray-600 mb-1">Labor Cost</p>
+            <p className="text-xl font-semibold text-gray-900">₹{((Number(selectedProjectData.laborCost) || 0) / 100000).toFixed(2)}L</p>
+            <p className="text-xs text-gray-600 mt-1">{percentText(selectedProjectData.laborCost, selectedProjectData.totalValue, 1)}% of total</p>
           </div>
-          <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
-            <p className="text-sm text-orange-700 mb-1">Profit Margin</p>
-            <p className="text-2xl font-bold text-orange-900">{selectedProjectData.profitMargin}%</p>
-            <p className="text-xs text-orange-700 mt-1">₹{((selectedProjectData.totalValue * selectedProjectData.profitMargin) / 100 / 1000).toFixed(0)}K profit</p>
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <p className="text-sm text-gray-600 mb-1">Profit Margin</p>
+            <p className="text-xl font-semibold text-gray-900">{selectedProjectData.profitMargin}%</p>
+            <p className="text-xs text-gray-600 mt-1">₹{((selectedProjectData.totalValue * selectedProjectData.profitMargin) / 100 / 1000).toFixed(0)}K profit</p>
           </div>
         </div>
       </div>
 
       {/* Cost Breakdown Chart */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-semibold text-gray-900">Cost Breakdown</h2>
-          <PieChart className="h-5 w-5 text-gray-600" />
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-base font-semibold text-gray-900">Cost Breakdown</h2>
+          <PieChart className="h-4 w-4 text-gray-600" />
         </div>
         <div className="space-y-2">
           {costBreakdown.map((item, index) => (
@@ -238,15 +240,15 @@ export default function BOQAnalysisPage() {
       </div>
 
       {/* Category-wise Analysis */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-semibold text-gray-900">Category-wise Analysis</h2>
-          <BarChart3 className="h-5 w-5 text-gray-600" />
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-base font-semibold text-gray-900">Category-wise Analysis</h2>
+          <BarChart3 className="h-4 w-4 text-gray-600" />
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
           {(selectedProjectData.categories ?? []).map((category, index) => (
-            <div key={index} className="border border-gray-200 rounded-lg p-3 hover:shadow-md transition-shadow">
-              <div className="flex items-start justify-between mb-3">
+            <div key={index} className="border border-gray-200 rounded-lg p-3">
+              <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <Package className="h-4 w-4 text-blue-600" />
@@ -257,14 +259,14 @@ export default function BOQAnalysisPage() {
                 {getTrendIcon(category.trend)}
               </div>
 
-              <div className="grid grid-cols-2 gap-3 mb-3">
+              <div className="grid grid-cols-2 gap-2 mb-2">
                 <div className="bg-blue-50 rounded-lg p-2 border border-blue-200">
                   <p className="text-xs text-blue-700">Value</p>
-                  <p className="font-bold text-blue-900">₹{((Number(category.value) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="font-semibold text-blue-900">₹{((Number(category.value) || 0) / 100000).toFixed(2)}L</p>
                 </div>
                 <div className="bg-purple-50 rounded-lg p-2 border border-purple-200">
                   <p className="text-xs text-purple-700">% of Total</p>
-                  <p className="font-bold text-purple-900">{Number(category.percentage ?? 0).toFixed(1)}%</p>
+                  <p className="font-semibold text-purple-900">{Number(category.percentage ?? 0).toFixed(1)}%</p>
                 </div>
               </div>
 
@@ -286,46 +288,46 @@ export default function BOQAnalysisPage() {
       </div>
 
       {/* Summary Statistics */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg p-3 border border-indigo-200">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-3 bg-indigo-200 rounded-lg">
-              <DollarSign className="h-6 w-6 text-indigo-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <DollarSign className="h-4 w-4" />
             </div>
-            <h3 className="font-semibold text-indigo-900">Total Investment</h3>
+            <h3 className="font-semibold text-gray-600">Total Investment</h3>
           </div>
-          <p className="text-3xl font-bold text-indigo-900 mb-2">₹{((Number(selectedProjectData.totalValue) || 0) / 100000).toFixed(2)}L</p>
+          <p className="text-xl font-semibold text-gray-900 mb-2">₹{((Number(selectedProjectData.totalValue) || 0) / 100000).toFixed(2)}L</p>
           <div className="space-y-1 text-sm">
-            <p className="text-indigo-700">Direct Costs: ₹{((selectedProjectData.materialCost + selectedProjectData.laborCost) / 100000).toFixed(2)}L</p>
-            <p className="text-indigo-700">Indirect Costs: ₹{((selectedProjectData.overheadCost + selectedProjectData.contingency) / 100000).toFixed(2)}L</p>
+            <p className="text-gray-600">Direct Costs: ₹{((selectedProjectData.materialCost + selectedProjectData.laborCost) / 100000).toFixed(2)}L</p>
+            <p className="text-gray-600">Indirect Costs: ₹{((selectedProjectData.overheadCost + selectedProjectData.contingency) / 100000).toFixed(2)}L</p>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-3 bg-green-200 rounded-lg">
-              <Percent className="h-6 w-6 text-green-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Percent className="h-4 w-4" />
             </div>
-            <h3 className="font-semibold text-green-900">Profitability</h3>
+            <h3 className="font-semibold text-gray-600">Profitability</h3>
           </div>
-          <p className="text-3xl font-bold text-green-900 mb-2">{selectedProjectData.profitMargin}%</p>
+          <p className="text-xl font-semibold text-gray-900 mb-2">{selectedProjectData.profitMargin}%</p>
           <div className="space-y-1 text-sm">
-            <p className="text-green-700">Profit Amount: ₹{((selectedProjectData.totalValue * selectedProjectData.profitMargin) / 100 / 1000).toFixed(0)}K</p>
-            <p className="text-green-700">ROI: {(selectedProjectData.profitMargin / (100 - selectedProjectData.profitMargin) * 100).toFixed(1)}%</p>
+            <p className="text-gray-600">Profit Amount: ₹{((selectedProjectData.totalValue * selectedProjectData.profitMargin) / 100 / 1000).toFixed(0)}K</p>
+            <p className="text-gray-600">ROI: {(selectedProjectData.profitMargin / (100 - selectedProjectData.profitMargin) * 100).toFixed(1)}%</p>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-3 bg-orange-200 rounded-lg">
-              <FileText className="h-6 w-6 text-orange-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <FileText className="h-4 w-4" />
             </div>
-            <h3 className="font-semibold text-orange-900">Risk Buffer</h3>
+            <h3 className="font-semibold text-gray-600">Risk Buffer</h3>
           </div>
-          <p className="text-3xl font-bold text-orange-900 mb-2">₹{((Number(selectedProjectData.contingency) || 0) / 1000).toFixed(0)}K</p>
+          <p className="text-xl font-semibold text-gray-900 mb-2">₹{((Number(selectedProjectData.contingency) || 0) / 1000).toFixed(0)}K</p>
           <div className="space-y-1 text-sm">
-            <p className="text-orange-700">Contingency: {percentText(selectedProjectData.contingency, selectedProjectData.totalValue, 1)}%</p>
-            <p className="text-orange-700">Overhead: ₹{((Number(selectedProjectData.overheadCost) || 0) / 1000).toFixed(0)}K</p>
+            <p className="text-gray-600">Contingency: {percentText(selectedProjectData.contingency, selectedProjectData.totalValue, 1)}%</p>
+            <p className="text-gray-600">Overhead: ₹{((Number(selectedProjectData.overheadCost) || 0) / 1000).toFixed(0)}K</p>
           </div>
         </div>
       </div>

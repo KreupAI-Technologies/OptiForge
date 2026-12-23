@@ -90,10 +90,10 @@ export function ItemPicker({
           if (value) onPick(null);
         }}
         placeholder={placeholder}
-        className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       />
       {open && (hits.length > 0 || error) && (
-        <ul className="absolute z-20 mt-1 max-h-56 w-72 overflow-auto rounded border border-gray-200 bg-white shadow-lg">
+        <ul className="absolute z-20 mt-1 max-h-56 w-72 overflow-auto rounded border border-gray-200 bg-white shadow-xl">
           {error && <li className="px-2 py-1 text-xs text-red-600">{error}</li>}
           {hits.map((h) => (
             <li key={h.id}>
@@ -149,7 +149,7 @@ export function WarehouseSelect({
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className={`px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 ${className}`}
+      className={`px-2 py-1 border border-gray-300 rounded text-sm ${className}`}
     >
       <option value="">Warehouse</option>
       {warehouses.map((w) => (

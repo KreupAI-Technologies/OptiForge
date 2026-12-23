@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import apiClient from '@/lib/api-client';
@@ -277,22 +278,21 @@ const CompanyMaster: React.FC = () => {
     if (!mounted) return null;
 
     return createPortal(
-      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999]">
-        <div className="bg-white rounded-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl relative">
+      <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-[9999]">
+        <div className="bg-white rounded-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto relative">
           <div className="flex justify-between items-center p-3 border-b sticky top-0 bg-white z-10">
-            <h2 className="text-xl font-semibold flex items-center gap-2">
-              <Building2 className="h-5 w-5" />
+            <h2 className="text-base font-semibold flex items-center gap-2">
               {modalMode === 'create' ? 'Create Company' : modalMode === 'edit' ? 'Edit Company' : 'Company Details'}
             </h2>
             <button
               onClick={() => setIsModalOpen(false)}
               className="text-gray-500 hover:text-gray-700"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="p-6 space-y-3">
+          <form onSubmit={handleSubmit} className="p-3 space-y-2">
             {/* Basic Information */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
@@ -301,7 +301,7 @@ const CompanyMaster: React.FC = () => {
                   type="text"
                   value={formData.registrationNumber || ''}
                   onChange={(e) => setFormData({ ...formData, registrationNumber: e.target.value, code: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g., KAI"
                   disabled={isViewMode}
                   required
@@ -312,7 +312,7 @@ const CompanyMaster: React.FC = () => {
                 <select
                   value={formData.type || ''}
                   onChange={(e) => setFormData({ ...formData, type: e.target.value as Company['type'] })}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   disabled={isViewMode}
                   required
                 >
@@ -331,7 +331,7 @@ const CompanyMaster: React.FC = () => {
                   type="text"
                   value={formData.name || ''}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Full company name"
                   disabled={isViewMode}
                   required
@@ -343,7 +343,7 @@ const CompanyMaster: React.FC = () => {
                   type="text"
                   value={formData.shortName || ''}
                   onChange={(e) => setFormData({ ...formData, shortName: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Short name"
                   disabled={isViewMode}
                   required
@@ -357,7 +357,7 @@ const CompanyMaster: React.FC = () => {
                 <select
                   value={formData.status || 'active'}
                   onChange={(e) => setFormData({ ...formData, status: e.target.value as Company['status'] })}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   disabled={isViewMode}
                 >
                   <option value="active">Active</option>
@@ -371,15 +371,15 @@ const CompanyMaster: React.FC = () => {
                   type="date"
                   value={formData.incorporationDate ? new Date(formData.incorporationDate).toISOString().split('T')[0] : ''}
                   onChange={(e) => setFormData({ ...formData, incorporationDate: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   disabled={isViewMode}
                 />
               </div>
             </div>
 
             {/* Registration Details */}
-            <div className="border-t pt-4">
-              <h3 className="text-lg font-medium mb-3">Registration Details</h3>
+            <div className="border-t pt-3">
+              <h3 className="text-sm font-medium mb-2">Registration Details</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <div>
                   <label className="block text-sm font-medium mb-1">Registration Number</label>
@@ -387,7 +387,7 @@ const CompanyMaster: React.FC = () => {
                     type="text"
                     value={formData.registrationNumber || ''}
                     onChange={(e) => setFormData({ ...formData, registrationNumber: e.target.value })}
-                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     disabled={isViewMode}
                   />
                 </div>
@@ -397,7 +397,7 @@ const CompanyMaster: React.FC = () => {
                     type="text"
                     value={formData.taxId || ''}
                     onChange={(e) => setFormData({ ...formData, taxId: e.target.value })}
-                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     disabled={isViewMode}
                   />
                 </div>
@@ -405,8 +405,8 @@ const CompanyMaster: React.FC = () => {
             </div>
 
             {/* Address Information */}
-            <div className="border-t pt-4">
-              <h3 className="text-lg font-medium mb-3">Address Information</h3>
+            <div className="border-t pt-3">
+              <h3 className="text-sm font-medium mb-2">Address Information</h3>
               <div className="space-y-2">
                 <div>
                   <label className="block text-sm font-medium mb-1">Address Line 1</label>
@@ -417,7 +417,7 @@ const CompanyMaster: React.FC = () => {
                       ...formData,
                       address: { ...formData.address, line1: e.target.value }
                     })}
-                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     disabled={isViewMode}
                   />
                 </div>
@@ -430,7 +430,7 @@ const CompanyMaster: React.FC = () => {
                       ...formData,
                       address: { ...formData.address, line2: e.target.value }
                     })}
-                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     disabled={isViewMode}
                   />
                 </div>
@@ -444,7 +444,7 @@ const CompanyMaster: React.FC = () => {
                         ...formData,
                         address: { ...formData.address, city: e.target.value }
                       })}
-                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       disabled={isViewMode}
                     />
                   </div>
@@ -457,7 +457,7 @@ const CompanyMaster: React.FC = () => {
                         ...formData,
                         address: { ...formData.address, state: e.target.value }
                       })}
-                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       disabled={isViewMode}
                     />
                   </div>
@@ -470,7 +470,7 @@ const CompanyMaster: React.FC = () => {
                         ...formData,
                         address: { ...formData.address, country: e.target.value }
                       })}
-                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       disabled={isViewMode}
                     />
                   </div>
@@ -483,7 +483,7 @@ const CompanyMaster: React.FC = () => {
                         ...formData,
                         address: { ...formData.address, postalCode: e.target.value }
                       })}
-                      className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       disabled={isViewMode}
                     />
                   </div>
@@ -492,8 +492,8 @@ const CompanyMaster: React.FC = () => {
             </div>
 
             {/* Contact Information */}
-            <div className="border-t pt-4">
-              <h3 className="text-lg font-medium mb-3">Contact Information</h3>
+            <div className="border-t pt-3">
+              <h3 className="text-sm font-medium mb-2">Contact Information</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <div>
                   <label className="block text-sm font-medium mb-1">Phone</label>
@@ -504,7 +504,7 @@ const CompanyMaster: React.FC = () => {
                       ...formData,
                       contact: { ...formData.contact, phone: e.target.value }
                     })}
-                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     disabled={isViewMode}
                   />
                 </div>
@@ -517,7 +517,7 @@ const CompanyMaster: React.FC = () => {
                       ...formData,
                       contact: { ...formData.contact, email: e.target.value }
                     })}
-                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     disabled={isViewMode}
                   />
                 </div>
@@ -530,7 +530,7 @@ const CompanyMaster: React.FC = () => {
                       ...formData,
                       contact: { ...formData.contact, website: e.target.value }
                     })}
-                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     disabled={isViewMode}
                   />
                 </div>
@@ -543,7 +543,7 @@ const CompanyMaster: React.FC = () => {
                       ...formData,
                       contact: { ...formData.contact, fax: e.target.value }
                     })}
-                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     disabled={isViewMode}
                   />
                 </div>
@@ -551,22 +551,21 @@ const CompanyMaster: React.FC = () => {
             </div>
 
             {/* Modal Actions */}
-            <div className="flex justify-end gap-3 pt-4 border-t sticky bottom-0 bg-white p-3 z-10 border-t">
-              <button
+            <div className="flex justify-end gap-3 pt-3 border-t sticky bottom-0 bg-white p-3 z-10">
+              <Button
+                variant="outline"
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 {isViewMode ? 'Close' : 'Cancel'}
-              </button>
+              </Button>
               {!isViewMode && (
-                <button
+                <Button
                   type="submit"
-                  className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 flex items-center gap-2"
                 >
-                  <Save className="h-4 w-4" />
+                  <Save />
                   {modalMode === 'create' ? 'Create Company' : 'Update Company'}
-                </button>
+                </Button>
               )}
             </div>
           </form>
@@ -579,29 +578,28 @@ const CompanyMaster: React.FC = () => {
 
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3 space-y-3">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Company Master</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Company Master</h1>
           <p className="text-gray-500 text-sm">Manage your organization structure and legal entities</p>
         </div>
         <div className="flex gap-3">
-          <button onClick={() => exportReport('Companies', filteredCompanies)} className="px-3 py-2 border rounded-lg hover:bg-gray-50 flex items-center gap-2 text-gray-600">
-            <Download className="h-4 w-4" />
+          <Button variant="outline" onClick={() => exportReport('Companies', filteredCompanies)}>
+            <Download />
             Export
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleCreateCompany}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 shadow-sm transition-all"
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             Add Company
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-3 mb-3">
+      <div className="bg-white rounded-lg p-3 mb-3">
         <div className="flex flex-wrap gap-2 items-center">
           <div className="flex items-center border rounded-lg px-3 py-2 flex-1 min-w-64">
             <Search className="h-4 w-4 text-gray-400 mr-2" />
@@ -614,7 +612,7 @@ const CompanyMaster: React.FC = () => {
             />
           </div>
           <select
-            className="px-3 py-2 border rounded-lg"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
           >
@@ -624,7 +622,7 @@ const CompanyMaster: React.FC = () => {
             <option value="suspended">Suspended</option>
           </select>
           <select
-            className="px-3 py-2 border rounded-lg"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
           >
@@ -639,29 +637,29 @@ const CompanyMaster: React.FC = () => {
 
       {/* Companies Grid */}
       {isLoading ? (
-        <div className="bg-white rounded-lg shadow p-8">
+        <div className="bg-white rounded-lg p-3">
           <div className="text-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mb-2"></div>
             <p className="text-gray-500">Loading companies...</p>
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-2">
           {filteredCompanies.map((company) => (
-            <div key={company.id} className="bg-white rounded-lg shadow hover:shadow-lg transition-shadow">
-              <div className="p-6">
+            <div key={company.id} className="bg-white rounded-lg">
+              <div className="p-3">
                 <div className="flex justify-between items-start mb-2">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                      <Building2 className="h-6 w-6 text-blue-600" />
+                    <div className="flex-shrink-0 text-gray-400">
+                      <Building2 className="h-4 w-4" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-lg">{company.shortName}</h3>
+                      <h3 className="font-semibold text-sm">{company.shortName}</h3>
                       <p className="text-sm text-gray-600">{company.code}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-1">
-                    <span className={`px-2 py-1 rounded-full text-xs flex items-center gap-1 ${getStatusColor(company.status)}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-xs flex items-center gap-1 ${getStatusColor(company.status)}`}>
                       {getStatusIcon(company.status)}
                       {company.status}
                     </span>
@@ -671,7 +669,7 @@ const CompanyMaster: React.FC = () => {
                 <div className="space-y-2 mb-2">
                   <p className="font-medium">{company.name}</p>
                   <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <span className={`px-2 py-1 rounded-full text-xs ${getTypeColor(company.type)}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-xs ${getTypeColor(company.type)}`}>
                       {company.type}
                     </span>
                     {company.parentCompany && (
@@ -695,29 +693,32 @@ const CompanyMaster: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex justify-between items-center pt-4 border-t">
+                <div className="flex justify-between items-center pt-3 border-t">
                   <div className="flex gap-2">
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => handleViewCompany(company)}
-                      className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded"
                       title="View Details"
                     >
-                      <Eye className="h-4 w-4" />
-                    </button>
-                    <button
+                      <Eye />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => handleEditCompany(company)}
-                      className="p-2 text-gray-600 hover:text-green-600 hover:bg-green-50 rounded"
                       title="Edit Company"
                     >
-                      <Edit3 className="h-4 w-4" />
-                    </button>
-                    <button
+                      <Edit3 />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => handleDeleteCompany(company.id)}
-                      className="p-2 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded"
                       title="Delete Company"
                     >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                      <Trash2 />
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -727,10 +728,10 @@ const CompanyMaster: React.FC = () => {
       )}
 
       {filteredCompanies.length === 0 && !isLoading && (
-        <div className="bg-white rounded-lg shadow p-8">
+        <div className="bg-white rounded-lg p-3">
           <div className="text-center">
-            <Building2 className="h-12 w-12 text-gray-400 mb-2" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No companies found</h3>
+            <Building2 className="h-5 w-5 text-gray-400 mb-2" />
+            <h3 className="text-sm font-medium text-gray-900 mb-2">No companies found</h3>
             <p className="text-gray-500 mb-2">
               {searchTerm || filterStatus !== 'all' || filterType !== 'all'
                 ? 'Try adjusting your search or filters'
@@ -738,13 +739,12 @@ const CompanyMaster: React.FC = () => {
               }
             </p>
             {!searchTerm && filterStatus === 'all' && filterType === 'all' && (
-              <button
+              <Button
                 onClick={handleCreateCompany}
-                className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 flex items-center gap-2"
               >
-                <Plus className="h-4 w-4" />
+                <Plus />
                 Add Company
-              </button>
+              </Button>
             )}
           </div>
         </div>

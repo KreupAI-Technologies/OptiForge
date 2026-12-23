@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { FileText, Search, Download, Plus, Eye, Edit, Copy, Star, TrendingUp, Trash2 } from 'lucide-react'
@@ -44,25 +45,25 @@ export default function CPQContractsTemplatesPage() {
   const label = (v: ContractType) => CONTRACT_TYPES.find((t) => t.value === v)?.label ?? v
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       <Notice notice={notice} onClose={() => setNotice(null)} />
-      <div className="mb-3 flex justify-end gap-3">
-        <button
+      <div className="mb-2 flex justify-end gap-3">
+        <Button
+          variant="outline"
           onClick={() => exportToCsv('contract-templates', shown.map((t) => ({ name: t.name, type: label(t.contractType), clauses: t.clauses?.length ?? 0, termMonths: t.defaultTermMonths ?? '', usage: t.usageCount, default: t.isDefault, active: t.isActive })))}
           disabled={!shown.length}
-          className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2 disabled:opacity-50"
         >
-          <Download className="h-4 w-4" /> Export
-        </button>
-        <button onClick={() => setDialog({ kind: 'edit', template: { contractType: 'standard', isActive: true, defaultTermMonths: 12, clauses: [] } })} className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
-          <Plus className="h-4 w-4" /> Create Template
-        </button>
+          <Download /> Export
+        </Button>
+        <Button onClick={() => setDialog({ kind: 'edit', template: { contractType: 'standard', isActive: true, defaultTermMonths: 12, clauses: [] } })}>
+          <Plus /> Create Template
+        </Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3">
-        <Stat label="Templates" value={templates.length} icon={<FileText className="h-8 w-8 text-blue-600" />} />
-        <Stat label="Active" value={templates.filter((t) => t.isActive).length} icon={<Star className="h-8 w-8 text-yellow-500" />} />
-        <Stat label="Contracts generated" value={templates.reduce((s, t) => s + Number(t.usageCount || 0), 0)} icon={<TrendingUp className="h-8 w-8 text-purple-600" />} />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+        <Stat label="Templates" value={templates.length} icon={<FileText className="h-5 w-5 text-blue-600" />} />
+        <Stat label="Active" value={templates.filter((t) => t.isActive).length} icon={<Star className="h-5 w-5 text-yellow-500" />} />
+        <Stat label="Contracts generated" value={templates.reduce((s, t) => s + Number(t.usageCount || 0), 0)} icon={<TrendingUp className="h-5 w-5 text-purple-600" />} />
       </div>
 
       <div className="mb-3 flex flex-wrap gap-2">
@@ -75,15 +76,15 @@ export default function CPQContractsTemplatesPage() {
         <Tab active={type === 'default'} onClick={() => setType('default')}>Defaults ({templates.filter((t) => t.isDefault).length})</Tab>
         <div className="relative ml-auto w-full md:w-72">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search templates…" className="w-full pl-9 pr-3 py-1.5 border border-gray-300 rounded-lg text-sm" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search templates…" className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm" />
         </div>
       </div>
 
       {loading && <p className="text-sm text-gray-500">Loading templates…</p>}
-      {!loading && !shown.length && <p className="rounded-lg border bg-gray-50 p-4 text-sm text-gray-600">No contract templates found.</p>}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+      {!loading && !shown.length && <p className="rounded-lg border bg-gray-50 p-3 text-sm text-gray-600">No contract templates found.</p>}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
         {shown.map((t) => (
-          <div key={t.id} className={`bg-white rounded-lg border border-gray-200 p-4 ${t.isActive ? '' : 'opacity-60'}`}>
+          <div key={t.id} className={`bg-white rounded-lg border border-gray-200 p-3 ${t.isActive ? '' : 'opacity-60'}`}>
             <div className="flex items-start justify-between">
               <div>
                 <h3 className="font-semibold text-gray-900">{t.name}</h3>
@@ -94,18 +95,19 @@ export default function CPQContractsTemplatesPage() {
             {t.description && <p className="mt-2 text-sm text-gray-600 line-clamp-2">{t.description}</p>}
             <p className="mt-2 text-xs text-gray-500">{t.clauses?.length ?? 0} clauses · {t.defaultTermMonths ?? '—'} months · used {t.usageCount}× · updated {day(t.updatedAt)}</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <button onClick={() => router.push(`/cpq/contracts/generate?templateId=${t.id}`)} disabled={!t.isActive} className="px-3 py-1.5 text-sm rounded-lg bg-blue-600 text-white disabled:opacity-50">
+              <Button size="sm" onClick={() => router.push(`/cpq/contracts/generate?templateId=${t.id}`)} disabled={!t.isActive}>
                 Use Template
-              </button>
-              <button onClick={() => setDialog({ kind: 'preview', template: t })} className="p-1.5 rounded-lg border border-gray-300" aria-label="Preview" title="Preview"><Eye className="h-4 w-4" /></button>
-              <button onClick={() => setDialog({ kind: 'edit', template: t })} className="p-1.5 rounded-lg border border-gray-300" aria-label="Edit" title="Edit"><Edit className="h-4 w-4" /></button>
-              <button
-                onClick={() => setDialog({ kind: 'edit', template: { name: `${t.name} (copy)`, description: t.description, contractType: t.contractType, clauses: t.clauses, defaultTermMonths: t.defaultTermMonths, category: t.category, isActive: true } })}
-                className="p-1.5 rounded-lg border border-gray-300" aria-label="Duplicate" title="Duplicate"
+              </Button>
+              <Button variant="ghost" size="icon" onClick={() => setDialog({ kind: 'preview', template: t })} aria-label="Preview" title="Preview"><Eye /></Button>
+              <Button variant="ghost" size="icon" onClick={() => setDialog({ kind: 'edit', template: t })} aria-label="Edit" title="Edit"><Edit /></Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setDialog({ kind: 'edit', template: { name: `${t.name} (copy)`, description: t.description, contractType: t.contractType, clauses: t.clauses, defaultTermMonths: t.defaultTermMonths, category: t.category, isActive: true } })} aria-label="Duplicate" title="Duplicate"
               >
-                <Copy className="h-4 w-4" />
-              </button>
-              <button onClick={() => setDialog({ kind: 'delete', template: t })} className="p-1.5 rounded-lg border border-red-200 text-red-600" aria-label="Delete" title="Delete"><Trash2 className="h-4 w-4" /></button>
+                <Copy />
+              </Button>
+              <Button variant="ghost" size="icon" onClick={() => setDialog({ kind: 'delete', template: t })} className="text-red-700" aria-label="Delete" title="Delete"><Trash2 /></Button>
             </div>
           </div>
         ))}
@@ -188,7 +190,7 @@ function TemplateDialog({ template, onClose, onSaved }: { template: Partial<Cont
           </select>
         </label>
         <label className="block text-sm font-medium text-gray-700">Default term (months)<input type="number" min={1} className={inputCls} value={form.defaultTermMonths ?? 12} onChange={(e) => setForm({ ...form, defaultTermMonths: Number(e.target.value) })} /></label>
-        <div className="space-y-1 pt-6 text-sm">
+        <div className="space-y-1 pt-3 text-sm">
           <label className="flex items-center gap-2"><input type="checkbox" checked={form.isDefault ?? false} onChange={(e) => setForm({ ...form, isDefault: e.target.checked })} /> Default for this type</label>
           <label className="flex items-center gap-2"><input type="checkbox" checked={form.isActive ?? true} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} /> Active</label>
         </div>
@@ -219,10 +221,10 @@ function Tab({ active, onClick, children }: { active: boolean; onClick: () => vo
 
 function Stat({ label, value, icon }: { label: string; value: number; icon: React.ReactNode }) {
   return (
-    <div className="bg-white rounded-lg p-4 border border-gray-200 flex items-center justify-between">
+    <div className="bg-white rounded-lg p-3 border border-gray-200 flex items-center justify-between">
       <div>
         <p className="text-sm text-gray-600">{label}</p>
-        <p className="text-2xl font-bold text-gray-900">{value}</p>
+        <p className="text-xl font-semibold text-gray-900">{value}</p>
       </div>
       {icon}
     </div>

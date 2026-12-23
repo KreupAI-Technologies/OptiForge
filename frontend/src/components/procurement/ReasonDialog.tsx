@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react'
 import { Loader2, X } from 'lucide-react'
 
@@ -41,15 +42,15 @@ export default function ReasonDialog({ title, label, confirmLabel, required, ton
 
   const btn = tone === 'danger' ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-600 hover:bg-blue-700'
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <form onSubmit={submit} className="w-full max-w-md rounded-lg bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b px-4 py-3">
-          <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+      <form onSubmit={submit} className="w-full max-w-md rounded-lg bg-white">
+        <div className="flex items-center justify-between border-b px-3 py-2">
+          <h2 className="text-base font-semibold text-gray-900">{title}</h2>
           <button type="button" onClick={onClose} className="text-gray-500 hover:text-gray-700" aria-label="Close">
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="space-y-2 px-4 py-3">
+        <div className="space-y-2 px-3 py-2">
           {error && <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
           <label className="block text-sm">
             <span className="mb-1 block font-medium text-gray-700">
@@ -61,14 +62,14 @@ export default function ReasonDialog({ title, label, confirmLabel, required, ton
               onChange={(e) => setText(e.target.value)}
               rows={3}
               autoFocus
-              className="w-full rounded-lg border border-gray-300 px-3 py-2"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </label>
         </div>
-        <div className="flex justify-end gap-2 border-t px-4 py-3">
-          <button type="button" onClick={onClose} className="rounded-lg border border-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-50">
+        <div className="flex justify-end gap-2 border-t px-3 py-2">
+          <Button variant="outline" type="button" onClick={onClose}>
             Back
-          </button>
+          </Button>
           <button type="submit" disabled={busy} className={`flex items-center gap-2 rounded-lg px-4 py-2 text-white disabled:opacity-50 ${btn}`}>
             {busy && <Loader2 className="h-4 w-4 animate-spin" />}
             {confirmLabel}

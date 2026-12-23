@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { AlertCircle, Calendar, CheckCircle, Target, TrendingUp } from 'lucide-react';
+import { AlertCircle, Calendar, CheckCircle, Target } from 'lucide-react';
 import { HrPagesService, type KpiStatus, type KpiTrackingRow } from '@/services/hr-pages.service';
 
 const STATUS: Record<KpiStatus, { label: string; colour: string }> = {
@@ -59,10 +60,9 @@ export default function KPITrackingPage() {
   };
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-3">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <TrendingUp className="h-8 w-8 text-purple-600" />
+        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
           KPI Tracking
         </h1>
         <p className="text-gray-500 mt-1">
@@ -71,25 +71,25 @@ export default function KPITrackingPage() {
       </div>
 
       {loadError && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" /> {loadError}
         </div>
       )}
       {isLoading && <p className="text-sm text-gray-500">Loading…</p>}
       {!isLoading && !loadError && kpis.length === 0 && <p className="text-sm text-gray-500">No KPIs assigned yet.</p>}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
         {kpis.map((kpi) => {
           const st = STATUS[kpi.status] ?? STATUS['not-started'];
           const pct = kpi.progressPercent == null ? 0 : Math.min(Number(kpi.progressPercent), 100);
           return (
-            <div key={kpi.id} className="bg-white rounded-xl shadow-sm border border-gray-200 p-3 flex flex-col">
+            <div key={kpi.id} className="bg-white rounded-lg border border-gray-200 p-3 flex flex-col">
               <div className="flex justify-between items-start mb-2 gap-2">
                 <div>
                   <h3 className="font-semibold text-gray-900">{kpi.title}</h3>
                   <p className="text-xs text-gray-500">{[kpi.employeeName, kpi.period].filter(Boolean).join(' · ')}</p>
                 </div>
-                <span className={`px-2 py-1 rounded-full text-xs font-medium border ${st.colour}`}>{st.label}</span>
+                <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${st.colour}`}>{st.label}</span>
               </div>
               {kpi.description && <p className="text-sm text-gray-500 mb-2">{kpi.description}</p>}
               <div className="space-y-1 mt-auto">
@@ -111,16 +111,17 @@ export default function KPITrackingPage() {
                     {kpi.targetType === 'lower_better' ? ' · lower is better' : ''}
                   </span>
                 </div>
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => {
                     setSelected(kpi);
                     setValue(kpi.actualValue == null ? '' : String(kpi.actualValue));
                     setSaveError(null);
                   }}
-                  className="mt-2 w-full px-3 py-2 border border-purple-200 text-purple-700 rounded-lg text-sm hover:bg-purple-50"
+                  className="mt-2 w-full"
                 >
                   Record value
-                </button>
+                </Button>
               </div>
             </div>
           );
@@ -128,9 +129,9 @@ export default function KPITrackingPage() {
       </div>
 
       {selected && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-          <form onSubmit={save} className="bg-white rounded-xl shadow-xl w-full max-w-md p-4 space-y-3">
-            <h3 className="text-lg font-bold text-gray-900">Record value: {selected.title}</h3>
+        <div className="fixed inset-0 bg-gray-950/40 z-50 flex items-center justify-center p-3">
+          <form onSubmit={save} className="bg-white rounded-lg w-full max-w-md p-3 space-y-3">
+            <h3 className="text-sm font-semibold text-gray-900">Record value: {selected.title}</h3>
             <p className="text-sm text-gray-500">
               Target {selected.targetValue ?? selected.target ?? '—'} {selected.unit}
               {selected.targetType === 'lower_better' ? ' (lower is better)' : ''}.
@@ -142,16 +143,16 @@ export default function KPITrackingPage() {
               required
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Measured value"
             />
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setSelected(null)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+              <Button variant="outline" type="button" onClick={() => setSelected(null)}>
                 Cancel
-              </button>
-              <button type="submit" disabled={saving || value === ''} className="px-3 py-2 bg-purple-600 text-white rounded-lg text-sm disabled:opacity-50 flex items-center gap-1">
-                <CheckCircle className="h-4 w-4" /> {saving ? 'Saving…' : 'Save'}
-              </button>
+              </Button>
+              <Button type="submit" disabled={saving || value === ''}>
+                <CheckCircle /> {saving ? 'Saving…' : 'Save'}
+              </Button>
             </div>
           </form>
         </div>

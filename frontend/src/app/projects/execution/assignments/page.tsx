@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useEffect, useMemo, useState } from 'react';
 import { UserPlus, Search, Filter, PlusCircle, Users, Calendar, Clock, AlertTriangle, CheckCircle2, User } from 'lucide-react';
@@ -136,101 +138,100 @@ export default function TaskAssignmentsPage() {
     : 0;
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <UserPlus className="h-8 w-8 text-teal-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Task Assignments
         </h1>
         <p className="text-gray-600 mt-2">Assign and manage resource allocation to project tasks</p>
       </div>
 
       {/* Action Bar */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2 justify-between">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder="Search assignments..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div className="flex gap-2">
-            <button onClick={() => setShowFilters((v) => !v)} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Filter className="h-4 w-4" />
+            <Button variant="outline" onClick={() => setShowFilters((v) => !v)}>
+              <Filter />
               Filter
-            </button>
-            <button onClick={() => setCreating(true)} className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">
-              <PlusCircle className="h-4 w-4" />
+            </Button>
+            <Button onClick={() => setCreating(true)}>
+              <PlusCircle />
               New Assignment
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3 border border-teal-200">
+      <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-teal-600 text-sm font-medium">Total Assignments</p>
-              <p className="text-3xl font-bold text-teal-900 mt-1">{totalAssignments}</p>
+              <p className="text-gray-600 text-sm font-medium">Total Assignments</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalAssignments}</p>
             </div>
-            <UserPlus className="h-12 w-12 text-teal-600 opacity-50" />
+            <UserPlus className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-blue-600 text-sm font-medium">Active</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">{activeAssignments}</p>
+              <p className="text-gray-600 text-sm font-medium">Active</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{activeAssignments}</p>
             </div>
-            <Users className="h-12 w-12 text-blue-600 opacity-50" />
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-green-600 text-sm font-medium">Completed</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">{completedAssignments}</p>
+              <p className="text-gray-600 text-sm font-medium">Completed</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{completedAssignments}</p>
             </div>
-            <CheckCircle2 className="h-12 w-12 text-green-600 opacity-50" />
+            <CheckCircle2 className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-purple-600 text-sm font-medium">Estimated Hours</p>
-              <p className="text-3xl font-bold text-purple-900 mt-1">{totalEstimated}</p>
+              <p className="text-gray-600 text-sm font-medium">Estimated Hours</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalEstimated}</p>
             </div>
-            <Clock className="h-12 w-12 text-purple-600 opacity-50" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-orange-600 text-sm font-medium">Actual Hours</p>
-              <p className="text-3xl font-bold text-orange-900 mt-1">{totalActual}</p>
+              <p className="text-gray-600 text-sm font-medium">Actual Hours</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalActual}</p>
             </div>
-            <Clock className="h-12 w-12 text-orange-600 opacity-50" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg p-3 border border-indigo-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-indigo-600 text-sm font-medium">Avg Utilization</p>
-              <p className="text-3xl font-bold text-indigo-900 mt-1">{avgUtilization}%</p>
+              <p className="text-gray-600 text-sm font-medium">Avg Utilization</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{avgUtilization}%</p>
             </div>
-            <Users className="h-12 w-12 text-indigo-600 opacity-50" />
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className={`bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-2 ${showFilters ? '' : 'hidden'}`}>
+      <div className={`bg-white rounded-lg border border-gray-200 p-3 mb-2 ${showFilters ? '' : 'hidden'}`}>
         <div className="flex flex-col md:flex-row items-center gap-3">
           <div className="flex items-center gap-2 mr-auto">
             <Filter className="h-4 w-4 text-gray-500" />
@@ -239,7 +240,7 @@ export default function TaskAssignmentsPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as any)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="assigned">Assigned</option>
@@ -251,7 +252,7 @@ export default function TaskAssignmentsPage() {
           <select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value as any)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Priorities</option>
             <option value="critical">Critical</option>
@@ -262,75 +263,75 @@ export default function TaskAssignmentsPage() {
           <select
             value={deptFilter}
             onChange={(e) => setDeptFilter(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {departments.map(d => (
               <option key={d} value={d}>{d === 'all' ? 'All Departments' : d}</option>
             ))}
           </select>
-          <button
+          <Button
+            variant="outline"
             onClick={() => {
               setSearchTerm('');
               setStatusFilter('all');
               setPriorityFilter('all');
               setDeptFilter('all');
             }}
-            className="px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50"
           >
             Reset
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Assignments table */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Assignment</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Task</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Resource</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Project</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Duration</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Effort</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Utilization</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Priority</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Status</th>
+                <th>Assignment</th>
+                <th>Task</th>
+                <th>Resource</th>
+                <th>Project</th>
+                <th>Duration</th>
+                <th>Effort</th>
+                <th>Utilization</th>
+                <th>Priority</th>
+                <th>Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200 bg-white">
+            <tbody>
               {filtered.map(a => (
-                <tr key={a.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3">
+                <tr key={a.id}>
+                  <td>
                     <div className="flex flex-col">
                       <span className="font-medium text-gray-900">{a.assignmentNumber}</span>
                       <span className="text-xs text-gray-500">by {a.assignedBy}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="flex flex-col">
                       <span className="font-medium text-gray-800">{a.taskName}</span>
                       <span className="text-xs text-gray-500">{a.taskCode}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="flex items-center gap-2">
                       <User className="h-4 w-4 text-gray-500" />
                       <div className="flex flex-col">
-                        <span className="text-sm font-medium text-gray-900">{a.resourceName}</span>
+                        <span className="font-medium text-gray-900">{a.resourceName}</span>
                         <span className="text-xs text-gray-500">{a.resourceRole} • {a.department}</span>
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-700">
+                  <td className="text-gray-700">
                     <div className="flex flex-col">
                       <span className="font-medium">{a.projectName}</span>
                       <span className="text-xs text-gray-500">{a.projectCode}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-2 text-sm text-gray-700">
+                  <td>
+                    <div className="flex items-center gap-2 text-gray-700">
                       <Calendar className="h-4 w-4 text-gray-500" />
                       <div className="flex flex-col">
                         <span className="text-xs">{a.startDate}</span>
@@ -338,15 +339,15 @@ export default function TaskAssignmentsPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="flex flex-col text-sm">
+                  <td>
+                    <div className="flex flex-col">
                       <span className="text-gray-900">{a.actualHours}h / {a.estimatedHours}h</span>
                       <span className="text-xs text-gray-500">
                         {a.estimatedHours > 0 ? percentOf(a.actualHours, a.estimatedHours) : 0}% complete
                       </span>
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="w-32">
                       <div className="h-2 w-full bg-gray-100 rounded">
                         <div
@@ -363,9 +364,9 @@ export default function TaskAssignmentsPage() {
                       <div className="mt-1 text-xs text-gray-600">{a.utilizationPercent}%</div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-sm">
+                  <td>
                     <span
-                      className={`px-2 py-1 text-xs rounded-full ${
+                      className={`px-1.5 py-0.5 text-xs rounded ${
                         a.priority === 'critical'
                           ? 'bg-red-50 text-red-700'
                           : a.priority === 'high'
@@ -378,9 +379,9 @@ export default function TaskAssignmentsPage() {
                       {a.priority}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-sm">
+                  <td>
                     <span
-                      className={`px-2 py-1 text-xs rounded-full ${
+                      className={`px-1.5 py-0.5 text-xs rounded ${
                         a.status === 'completed'
                           ? 'bg-green-50 text-green-700'
                           : a.status === 'in-progress'
@@ -399,7 +400,7 @@ export default function TaskAssignmentsPage() {
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="px-4 py-8 text-center text-gray-500">
+                  <td colSpan={9} className="text-center text-gray-500">
                     {isLoading
                       ? 'Loading assignments...'
                       : loadError
@@ -409,14 +410,14 @@ export default function TaskAssignmentsPage() {
                 </tr>
               )}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Guidelines */}
-      <div className="mt-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-3 border border-blue-200">
-        <h3 className="text-lg font-semibold text-gray-800 mb-2 flex items-center gap-2">
-          <AlertTriangle className="h-5 w-5 text-blue-600" />
+      <div className="mt-3 bg-white rounded-lg p-3 border border-blue-200">
+        <h3 className="text-sm font-semibold text-gray-800 mb-2 flex items-center gap-2">
+          <AlertTriangle className="h-4 w-4 text-blue-600" />
           Resource Assignment Guidelines
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-700">

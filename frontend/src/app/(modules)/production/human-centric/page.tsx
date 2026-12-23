@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -342,12 +343,12 @@ export default function HumanCentricPage() {
   }, []);
 
   const views: { id: ViewType; name: string; icon: string; description: string }[] = [
-    { id: 'personalized', name: 'Personalized Dashboard', icon: '🎨', description: 'Customizable widget layout' },
-    { id: 'role-based', name: 'Role-Based Views', icon: '👔', description: 'Pre-configured interfaces' },
-    { id: 'workstation', name: 'Operator Workstation', icon: '🏭', description: 'Shop floor interface' },
-    { id: 'skills', name: 'Skill Matrix', icon: '📊', description: 'Skills gap analysis' },
+    { id: 'personalized', name: 'Personalized Dashboard', icon: '', description: 'Customizable widget layout' },
+    { id: 'role-based', name: 'Role-Based Views', icon: '', description: 'Pre-configured interfaces' },
+    { id: 'workstation', name: 'Operator Workstation', icon: '', description: 'Shop floor interface' },
+    { id: 'skills', name: 'Skill Matrix', icon: '', description: 'Skills gap analysis' },
     { id: 'workload', name: 'Workload Balance', icon: '⚖️', description: 'Team distribution' },
-    { id: 'ergonomics', name: 'Ergonomic Alerts', icon: '🧘', description: 'Wellness & breaks' },
+    { id: 'ergonomics', name: 'Ergonomic Alerts', icon: '', description: 'Wellness & breaks' },
   ];
 
   const renderContent = () => {
@@ -399,7 +400,7 @@ export default function HumanCentricPage() {
           <>
             <NoticeBar notice={workloadRunner.notice} onClose={() => workloadRunner.setNotice(null)} />
             {(shopFloor.error || workCenters.error) && (
-              <div className="mb-3 rounded-lg border border-red-700 bg-red-900/20 p-3 text-sm text-red-300">
+              <div className="mb-2 rounded-lg border border-red-700 bg-red-900/20 p-3 text-sm text-red-300">
                 {shopFloor.error || workCenters.error}
               </div>
             )}
@@ -447,9 +448,9 @@ export default function HumanCentricPage() {
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-3">
-              <span className="text-3xl">👥</span>
+              <span className="text-xl"></span>
               <div>
-                <h1 className="text-2xl font-bold text-white">Human-Centric Design</h1>
+                <h1 className="text-xl font-semibold text-white">Human-Centric Design</h1>
                 <p className="text-gray-400">Industry 5.0 - People-focused manufacturing interfaces</p>
               </div>
             </div>
@@ -460,8 +461,8 @@ export default function HumanCentricPage() {
               <p className="text-sm text-gray-400">Feature Category</p>
               <p className="text-white font-medium">Industry 5.0 - Human-Centric</p>
             </div>
-            <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center">
-              <span className="text-2xl">🌱</span>
+            <div className="w-12 h-12 bg-green-600 rounded-lg flex items-center justify-center">
+              <span className="text-xl"></span>
             </div>
           </div>
         </div>
@@ -474,9 +475,9 @@ export default function HumanCentricPage() {
             <button
               key={view.id}
               onClick={() => setCurrentView(view.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium whitespace-nowrap transition-all ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium whitespace-nowrap ${
                 currentView === view.id
-                  ? 'bg-green-600 text-white shadow-lg shadow-green-600/30'
+                  ? 'bg-green-600 text-white'
                   : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white'
               }`}
             >
@@ -493,11 +494,11 @@ export default function HumanCentricPage() {
       </div>
 
       {/* Main Content */}
-      <div className="p-6">
+      <div className="p-3">
         {/* Live Skill Matrix Records */}
-        <div className="mb-3 bg-gray-900/50 border border-gray-800 rounded-xl p-4">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-lg font-semibold text-white">Live Skill Matrix Records</h3>
+        <div className="mb-2 bg-gray-900/50 border border-gray-800 rounded-lg p-3">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-sm font-semibold text-white">Live Skill Matrix Records</h3>
             <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
           </div>
           {smLoading && (
@@ -511,38 +512,38 @@ export default function HumanCentricPage() {
           )}
           {!smLoading && !smError && skillMatrices.length > 0 && (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <DataGrid emptyText={null}>
                 <thead>
-                  <tr className="text-left text-gray-500 border-b border-gray-800">
-                    <th className="py-2 pr-4 font-medium">Employee</th>
-                    <th className="py-2 pr-4 font-medium">Skill</th>
-                    <th className="py-2 pr-4 font-medium">Level</th>
-                    <th className="py-2 pr-4 font-medium">Department</th>
+                  <tr className="text-gray-500">
+                    <th className="pr-4">Employee</th>
+                    <th className="pr-4">Skill</th>
+                    <th className="pr-4">Level</th>
+                    <th className="pr-4">Department</th>
                   </tr>
                 </thead>
                 <tbody>
                   {skillMatrices.map((m: any, i: number) => (
-                    <tr key={m.id ?? i} className="border-b border-gray-800/50">
-                      <td className="py-2 pr-4 text-white">{m.employeeName ?? m.name ?? m.id ?? '—'}</td>
-                      <td className="py-2 pr-4 text-gray-400">{m.skillName ?? m.skill ?? '—'}</td>
-                      <td className="py-2 pr-4 text-gray-400">{m.level ?? m.proficiency ?? '—'}</td>
-                      <td className="py-2 pr-4 text-gray-400">{m.department ?? '—'}</td>
+                    <tr key={m.id ?? i}>
+                      <td className="pr-4 text-white">{m.employeeName ?? m.name ?? m.id ?? '—'}</td>
+                      <td className="pr-4 text-gray-400">{m.skillName ?? m.skill ?? '—'}</td>
+                      <td className="pr-4 text-gray-400">{m.level ?? m.proficiency ?? '—'}</td>
+                      <td className="pr-4 text-gray-400">{m.department ?? '—'}</td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           )}
         </div>
 
         {/* Feature Info Card */}
-        <div className="mb-3 bg-gradient-to-r from-green-900/30 to-emerald-900/30 border border-green-700/50 rounded-xl p-3">
+        <div className="mb-2 border border-gray-200 rounded-lg p-3 bg-white text-gray-900">
           <div className="flex items-start gap-2">
-            <div className="w-12 h-12 bg-green-600/20 rounded-lg flex items-center justify-center flex-shrink-0">
-              <span className="text-2xl">{views.find(v => v.id === currentView)?.icon}</span>
+            <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center flex-shrink-0">
+              <span className="text-xl">{views.find(v => v.id === currentView)?.icon}</span>
             </div>
             <div className="flex-1">
-              <h3 className="text-lg font-semibold text-white mb-1">
+              <h3 className="text-sm font-semibold text-gray-900 mb-1">
                 {views.find(v => v.id === currentView)?.name}
               </h3>
               <p className="text-gray-400 text-sm">
@@ -561,7 +562,7 @@ export default function HumanCentricPage() {
               </p>
             </div>
             <div className="flex-shrink-0">
-              <span className="px-3 py-1 bg-green-600/20 text-green-400 text-sm font-medium rounded-full">
+              <span className="px-1.5 py-0.5 bg-green-600/20 text-green-400 text-xs font-medium rounded">
                 Industry 5.0
               </span>
             </div>
@@ -569,7 +570,7 @@ export default function HumanCentricPage() {
         </div>
 
         {/* Content Area */}
-        <div className={currentView === 'workstation' ? '' : 'bg-gray-900/30 rounded-xl'}>
+        <div className={currentView === 'workstation' ? '' : 'bg-gray-900/30 rounded-lg'}>
           {renderContent()}
         </div>
       </div>

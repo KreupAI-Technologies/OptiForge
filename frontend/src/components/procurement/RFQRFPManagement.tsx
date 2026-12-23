@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useMemo } from 'react'
 import { procurementRFQService, type ProcurementRFQ } from '@/services/procurement-rfq.service'
 import { money } from '@/components/ui/LiveTabShell'
@@ -438,114 +440,112 @@ export default function RFQRFPManagement() {
   const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899']
 
   return (
-    <div className="p-6 space-y-3 bg-gray-50 min-h-screen">
+    <div className="p-3 space-y-2 bg-gray-50 min-h-screen">
       {/* Header */}
-      <div className="bg-white rounded-xl shadow-sm p-3 border border-gray-200">
-        <div className="flex items-center justify-between mb-3">
+      <div className="bg-white rounded-lg p-3 border border-gray-200">
+        <div className="flex items-center justify-between mb-2">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-              <FileText className="w-8 h-8 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
               RFQ/RFP Management
             </h1>
             <p className="text-gray-600 mt-2">Manage requests for quotations and proposals efficiently</p>
           </div>
           <div className="flex items-center gap-3">
-            <button
+            <Button
+              variant="ghost"
               onClick={handleRefresh}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition flex items-center gap-2"
               title="Refresh Data"
             >
-              <RefreshCw className="w-4 h-4" />
-            </button>
-            <button
+              <RefreshCw />
+            </Button>
+            <Button
+              variant="ghost"
               onClick={handleSettings}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition flex items-center gap-2"
               title="RFQ Settings"
             >
-              <Settings className="w-4 h-4" />
-            </button>
-            <button
+              <Settings />
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleExport}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition flex items-center gap-2"
               title="Export Report"
             >
-              <Download className="w-4 h-4" />
+              <Download />
               Export
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleCreateRFQ}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2"
               title="Create New RFQ/RFP"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               New RFQ/RFP
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Key Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-3 rounded-lg">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-blue-600 text-sm font-medium">Total RFQs</span>
-              <FileText className="w-5 h-5 text-blue-600" />
+              <span className="text-gray-600 text-sm font-medium">Total RFQs</span>
+              <FileText className="h-4 w-4 text-gray-400" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{kpi.total}</div>
+            <div className="text-xl font-semibold text-gray-900">{kpi.total}</div>
             <div className="text-sm text-gray-600">{kpi.awarded} awarded</div>
           </div>
-          <div className="bg-gradient-to-br from-green-50 to-green-100 p-3 rounded-lg">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-green-600 text-sm font-medium">Active RFQs</span>
-              <Clock className="w-5 h-5 text-green-600" />
+              <span className="text-gray-600 text-sm font-medium">Active RFQs</span>
+              <Clock className="h-4 w-4 text-gray-400" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{kpi.active}</div>
-            <div className="text-sm text-orange-600">{kpi.closingSoon} closing within 7 days</div>
+            <div className="text-xl font-semibold text-gray-900">{kpi.active}</div>
+            <div className="text-sm text-gray-600">{kpi.closingSoon} closing within 7 days</div>
           </div>
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-3 rounded-lg">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-purple-600 text-sm font-medium">Open Value</span>
-              <DollarSign className="w-5 h-5 text-purple-600" />
+              <span className="text-gray-600 text-sm font-medium">Open Value</span>
+              <DollarSign className="h-4 w-4 text-gray-400" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{money(kpi.openValue)}</div>
+            <div className="text-xl font-semibold text-gray-900">{money(kpi.openValue)}</div>
             <div className="text-sm text-gray-600">Estimated budget out for quotes</div>
           </div>
-          <div className="bg-gradient-to-br from-amber-50 to-amber-100 p-3 rounded-lg">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-amber-600 text-sm font-medium">Response Rate</span>
-              <Users className="w-5 h-5 text-amber-600" />
+              <span className="text-gray-600 text-sm font-medium">Response Rate</span>
+              <Users className="h-4 w-4 text-gray-400" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{pct(kpi.responseRate)}</div>
+            <div className="text-xl font-semibold text-gray-900">{pct(kpi.responseRate)}</div>
             <div className="text-sm text-gray-600">{kpi.responded} quotes / {kpi.invited} invitations</div>
           </div>
-          <div className="bg-gradient-to-br from-rose-50 to-rose-100 p-3 rounded-lg">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-rose-600 text-sm font-medium">Cycle Time</span>
-              <Timer className="w-5 h-5 text-rose-600" />
+              <span className="text-gray-600 text-sm font-medium">Cycle Time</span>
+              <Timer className="h-4 w-4 text-gray-400" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{kpi.avgCycleDays === null ? '—' : `${kpi.avgCycleDays}d`}</div>
+            <div className="text-xl font-semibold text-gray-900">{kpi.avgCycleDays === null ? '—' : `${kpi.avgCycleDays}d`}</div>
             <div className="text-sm text-gray-600">RFQ date to award</div>
           </div>
-          <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 p-3 rounded-lg">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-emerald-600 text-sm font-medium">Savings vs Budget</span>
-              <TrendingUp className="w-5 h-5 text-emerald-600" />
+              <span className="text-gray-600 text-sm font-medium">Savings vs Budget</span>
+              <TrendingUp className="h-4 w-4 text-gray-400" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{savings.basis ? money(savings.total) : '—'}</div>
+            <div className="text-xl font-semibold text-gray-900">{savings.basis ? money(savings.total) : '—'}</div>
             <div className="text-sm text-gray-600">{savings.basis} awarded RFQs with a budget</div>
           </div>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="flex gap-1 p-1 bg-gray-100 rounded-t-xl">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="flex gap-1 p-1 bg-gray-100 rounded-t-lg">
           {['overview', 'rfqs', 'responses', 'evaluation', 'analytics', 'templates'].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
                 activeTab === tab
-                  ? 'bg-white text-blue-600 shadow-sm'
+                  ? 'bg-white text-blue-600'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -554,13 +554,13 @@ export default function RFQRFPManagement() {
           ))}
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           {activeTab === 'overview' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* RFQ Activity Trend */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">RFQ Activity Trend</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">RFQ Activity Trend</h3>
                   <ResponsiveContainer width="100%" height={300}>
                     <AreaChart data={trend}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
@@ -576,9 +576,9 @@ export default function RFQRFPManagement() {
                 </div>
 
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">RFQs by Department</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">RFQs by Department</h3>
                   {departments.length === 0 ? (
-                    <p className="text-sm text-gray-500 py-12 text-center">No RFQs yet.</p>
+                    <p className="text-sm text-gray-500 py-6 text-center">No RFQs yet.</p>
                   ) : (
                     <ResponsiveContainer width="100%" height={300}>
                       <RePieChart>
@@ -604,23 +604,23 @@ export default function RFQRFPManagement() {
 
               {/* Active RFQs Dashboard */}
               <div className="bg-white border border-gray-200 rounded-lg">
-                <div className="p-4 border-b border-gray-200">
-                  <h3 className="text-lg font-semibold text-gray-900">Active RFQs Requiring Attention</h3>
+                <div className="p-3 border-b border-gray-200">
+                  <h3 className="text-sm font-semibold text-gray-900">Active RFQs Requiring Attention</h3>
                 </div>
-                <div className="p-4 space-y-3">
+                <div className="p-3 space-y-2">
                   {rfqList.filter(rfq => rfq.status !== 'awarded' && rfq.status !== 'cancelled').map((rfq) => (
                     <div key={rfq.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-1">
                           <span className="font-medium text-gray-900">{rfq.number}</span>
-                          <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${
                             rfq.type === 'RFP' ? 'bg-purple-100 text-purple-700' :
                             rfq.type === 'RFQ' ? 'bg-blue-100 text-blue-700' :
                             'bg-gray-100 text-gray-700'
                           }`}>
                             {rfq.type}
                           </span>
-                          <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${
                             rfq.priority === 'urgent' ? 'bg-red-100 text-red-700' :
                             rfq.priority === 'high' ? 'bg-orange-100 text-orange-700' :
                             rfq.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
@@ -659,13 +659,13 @@ export default function RFQRFPManagement() {
                             {rfq.status}
                           </div>
                         </div>
-                        <button
+                        <Button
+                          variant="outline"
                           onClick={() => handleViewRFQ(rfq)}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                         >
-                          <Eye className="w-4 h-4 text-gray-600" />
+                          <Eye />
                           <span className="text-gray-700">View</span>
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   ))}
@@ -679,19 +679,19 @@ export default function RFQRFPManagement() {
               {/* Filters */}
               <div className="flex items-center gap-2 mb-2">
                 <div className="flex items-center gap-2 flex-1">
-                  <Search className="w-5 h-5 text-gray-400" />
+                  <Search className="w-4 h-4 text-gray-400" />
                   <input
                     type="text"
                     placeholder="Search RFQs/RFPs..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <select
                   value={filterType}
                   onChange={(e) => setFilterType(e.target.value)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Types</option>
                   <option value="rfq">RFQ</option>
@@ -702,7 +702,7 @@ export default function RFQRFPManagement() {
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value)}
                   aria-label="Filter by status"
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Statuses</option>
                   <option value="draft">Draft</option>
@@ -716,38 +716,38 @@ export default function RFQRFPManagement() {
 
               {/* RFQ Table */}
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gray-50 border-y border-gray-200">
+                <DataGrid search={false} emptyText={null}>
+                  <thead>
                     <tr>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">RFQ ID</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Title</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Type</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Category</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Value</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Deadline</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Responses</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Status</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Actions</th>
+                      <th>RFQ ID</th>
+                      <th>Title</th>
+                      <th>Type</th>
+                      <th>Category</th>
+                      <th>Value</th>
+                      <th>Deadline</th>
+                      <th>Responses</th>
+                      <th>Status</th>
+                      <th>Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody>
                     {rfqList
                       .filter((rfq) => filterType === 'all' || (rfq.type ?? '').toLowerCase() === filterType)
                       .filter((rfq) => filterStatus === 'all' || rfq.status === filterStatus)
                       .filter((rfq) => rowMatches(rfq, searchTerm))
                       .map((rfq) => (
-                      <tr key={rfq.id} className="hover:bg-gray-50">
-                        <td className="px-4 py-3">
+                      <tr key={rfq.id}>
+                        <td>
                           <span className="font-medium text-blue-600">{rfq.number}</span>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <div>
                             <div className="font-medium text-gray-900">{rfq.title}</div>
-                            <div className="text-sm text-gray-500">{rfq.items} items</div>
+                            <div className="text-gray-500">{rfq.items} items</div>
                           </div>
                         </td>
-                        <td className="px-4 py-3">
-                          <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                        <td>
+                          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${
                             rfq.type === 'RFP' ? 'bg-purple-100 text-purple-700' :
                             rfq.type === 'RFQ' ? 'bg-blue-100 text-blue-700' :
                             'bg-gray-100 text-gray-700'
@@ -755,21 +755,21 @@ export default function RFQRFPManagement() {
                             {rfq.type}
                           </span>
                         </td>
-                        <td className="px-4 py-3">
-                          <span className="text-sm text-gray-900">{rfq.category}</span>
+                        <td>
+                          <span className="text-gray-900">{rfq.category}</span>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <span className="font-medium text-gray-900">${((Number(rfq.estimatedValue) || 0) / 1000).toFixed(0)}K</span>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <div>
-                            <div className="text-sm text-gray-900">{rfq.responseDeadline}</div>
+                            <div className="text-gray-900">{rfq.responseDeadline}</div>
                             <div className="text-xs text-gray-500">
                               {Math.ceil((new Date(rfq.responseDeadline).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <div className="flex items-center gap-2">
                             <div className="flex -space-x-2">
                               {Array.from({ length: Math.min(3, rfq.responsesReceived) }).map((_, i) => (
@@ -781,11 +781,11 @@ export default function RFQRFPManagement() {
                                 </div>
                               )}
                             </div>
-                            <span className="text-sm text-gray-600">{rfq.responsesReceived}/{rfq.bidders}</span>
+                            <span className="text-gray-600">{rfq.responsesReceived}/{rfq.bidders}</span>
                           </div>
                         </td>
-                        <td className="px-4 py-3">
-                          <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
+                        <td>
+                          <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${
                             rfq.status === 'published' ? 'bg-blue-100 text-blue-700' :
                             rfq.status === 'bidding' ? 'bg-yellow-100 text-yellow-700' :
                             rfq.status === 'evaluation' ? 'bg-purple-100 text-purple-700' :
@@ -800,82 +800,83 @@ export default function RFQRFPManagement() {
                             {rfq.status}
                           </span>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <div className="flex items-center gap-2">
-                            <button
+                            <Button
+                              variant="outline"
+                              size="sm"
                               onClick={() => handleViewRFQ(rfq)}
-                              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                               title="View Details"
                             >
-                              <Eye className="w-4 h-4 text-gray-600" />
+                              <Eye />
                               <span className="text-gray-700">View</span>
-                            </button>
+                            </Button>
                           </div>
                         </td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             </div>
           )}
 
           {activeTab === 'responses' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Response Overview */}
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-                <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
-                  <div className="text-blue-600 text-sm font-medium mb-1">Total Responses</div>
-                  <div className="text-2xl font-bold text-gray-900">{bidCounts.total}</div>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <div className="text-gray-600 text-sm font-medium mb-1">Total Responses</div>
+                  <div className="text-xl font-semibold text-gray-900">{bidCounts.total}</div>
                   <div className="text-sm text-gray-600">Across all RFQs</div>
                 </div>
-                <div className="bg-yellow-50 p-3 rounded-lg border border-yellow-200">
-                  <div className="text-yellow-600 text-sm font-medium mb-1">Under Review</div>
-                  <div className="text-2xl font-bold text-gray-900">{bidCounts.open}</div>
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <div className="text-gray-600 text-sm font-medium mb-1">Under Review</div>
+                  <div className="text-xl font-semibold text-gray-900">{bidCounts.open}</div>
                   <div className="text-sm text-gray-600">Not yet shortlisted or rejected</div>
                 </div>
-                <div className="bg-green-50 p-3 rounded-lg border border-green-200">
-                  <div className="text-green-600 text-sm font-medium mb-1">Shortlisted</div>
-                  <div className="text-2xl font-bold text-gray-900">{bidCounts.shortlisted}</div>
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <div className="text-gray-600 text-sm font-medium mb-1">Shortlisted</div>
+                  <div className="text-xl font-semibold text-gray-900">{bidCounts.shortlisted}</div>
                   <div className="text-sm text-gray-600">For final selection</div>
                 </div>
-                <div className="bg-purple-50 p-3 rounded-lg border border-purple-200">
-                  <div className="text-purple-600 text-sm font-medium mb-1">Awarded</div>
-                  <div className="text-2xl font-bold text-gray-900">{bidCounts.awarded}</div>
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <div className="text-gray-600 text-sm font-medium mb-1">Awarded</div>
+                  <div className="text-xl font-semibold text-gray-900">{bidCounts.awarded}</div>
                   <div className="text-sm text-gray-600">Winning bids</div>
                 </div>
               </div>
 
               {/* Bid Responses Table */}
               <div className="bg-white border border-gray-200 rounded-lg">
-                <div className="p-4 border-b border-gray-200 flex items-center justify-between">
-                  <h3 className="text-lg font-semibold text-gray-900">Bid Responses</h3>
-                  <button
+                <div className="p-3 border-b border-gray-200 flex items-center justify-between">
+                  <h3 className="text-sm font-semibold text-gray-900">Bid Responses</h3>
+                  <Button
+                    size="sm"
                     onClick={handleCompareBids}
                     disabled={checkedBidIds.length < 2}
-                    className="px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2"
                     title="Select two or more bids to compare them"
                   >
-                    <GitCompare className="w-4 h-4" />
+                    <GitCompare />
                     Compare Selected
-                  </button>
+                  </Button>
                 </div>
                 {bidsLoading && (
-                  <div className="p-4 text-sm text-gray-500">Loading bids…</div>
+                  <div className="p-3 text-sm text-gray-500">Loading bids…</div>
                 )}
                 {bidsError && (
-                  <div className="p-4 text-sm text-red-600 flex items-center gap-2">
+                  <div className="p-3 text-sm text-red-600 flex items-center gap-2">
                     <AlertCircle className="w-4 h-4" /> {bidsError}
                   </div>
                 )}
                 {!bidsLoading && !bidsError && bidResponses.length === 0 && (
-                  <div className="p-4 text-sm text-gray-500">No bids submitted yet.</div>
+                  <div className="p-3 text-sm text-gray-500">No bids submitted yet.</div>
                 )}
                 <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead className="bg-gray-50">
+                  <DataGrid search={false} emptyText={null}>
+                    <thead>
                       <tr>
-                        <th className="px-4 py-3 text-left">
+                        <th>
                           <input
                             type="checkbox"
                             aria-label="Select all bids"
@@ -884,18 +885,18 @@ export default function RFQRFPManagement() {
                             className="rounded border-gray-300"
                           />
                         </th>
-                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Supplier</th>
-                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">RFQ</th>
-                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Amount</th>
-                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Notes</th>
-                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Status</th>
-                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Actions</th>
+                        <th>Supplier</th>
+                        <th>RFQ</th>
+                        <th>Amount</th>
+                        <th>Notes</th>
+                        <th>Status</th>
+                        <th>Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200">
+                    <tbody>
                       {bidResponses.map((bid) => (
-                        <tr key={bid.id} className="hover:bg-gray-50">
-                          <td className="px-4 py-3">
+                        <tr key={bid.id}>
+                          <td>
                             <input
                               type="checkbox"
                               aria-label={`Select the bid of ${bid.supplier}`}
@@ -907,23 +908,23 @@ export default function RFQRFPManagement() {
                               className="rounded border-gray-300"
                             />
                           </td>
-                          <td className="px-4 py-3">
+                          <td>
                             <div>
                               <div className="font-medium text-gray-900">{bid.supplier}</div>
-                              <div className="text-sm text-gray-500">Submitted: {bid.submittedDate}</div>
+                              <div className="text-gray-500">Submitted: {bid.submittedDate}</div>
                             </div>
                           </td>
-                          <td className="px-4 py-3">
-                            <span className="text-sm text-blue-600">{rfqNumberById.get(bid.rfqId) ?? bid.rfqId}</span>
+                          <td>
+                            <span className="text-blue-600">{rfqNumberById.get(bid.rfqId) ?? bid.rfqId}</span>
                           </td>
-                          <td className="px-4 py-3">
+                          <td>
                             <span className="font-medium text-gray-900">{money(bid.totalAmount)}</span>
                           </td>
-                          <td className="px-4 py-3">
-                            <span className="text-sm text-gray-600">{bid.notes || '—'}</span>
+                          <td>
+                            <span className="text-gray-600">{bid.notes || '—'}</span>
                           </td>
-                          <td className="px-4 py-3">
-                            <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                          <td>
+                            <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${
                               bid.status === 'shortlisted' ? 'bg-green-100 text-green-700' :
                               bid.status === 'under_review' ? 'bg-yellow-100 text-yellow-700' :
                               bid.status === 'rejected' ? 'bg-red-100 text-red-700' :
@@ -933,40 +934,43 @@ export default function RFQRFPManagement() {
                               {(bid.status ?? '').replace('_', ' ')}
                             </span>
                           </td>
-                          <td className="px-4 py-3">
+                          <td>
                             <div className="flex items-center gap-2">
-                              <button
+                              <Button
+                                variant="outline"
+                                size="sm"
                                 onClick={() => handleViewBidResponse(bid)}
-                                className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                                 title="View Bid Details"
                               >
-                                <Eye className="w-4 h-4 text-gray-600" />
+                                <Eye />
                                 <span className="text-gray-700">View</span>
-                              </button>
-                              <button
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
                                 onClick={() => handleApproveReject(bid, 'approve')}
                                 disabled={bidActionId === bid.id || bid.status === 'shortlisted' || bid.status === 'awarded'}
-                                className="inline-flex items-center gap-1.5 px-3 py-2 border border-green-300 rounded-lg hover:bg-green-50 text-sm disabled:cursor-not-allowed disabled:opacity-50"
                                 title="Shortlist this bid"
                               >
-                                <ThumbsUp className="w-4 h-4 text-green-600" />
+                                <ThumbsUp />
                                 <span className="text-green-700">Shortlist</span>
-                              </button>
-                              <button
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
                                 onClick={() => handleApproveReject(bid, 'reject')}
                                 disabled={bidActionId === bid.id || bid.status === 'rejected'}
-                                className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm disabled:cursor-not-allowed disabled:opacity-50"
                                 title="Reject this bid"
                               >
-                                <XCircle className="w-4 h-4 text-red-600" />
+                                <XCircle />
                                 <span className="text-red-700">Reject</span>
-                              </button>
+                              </Button>
                             </div>
                           </td>
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </DataGrid>
                 </div>
               </div>
             </div>
@@ -975,13 +979,13 @@ export default function RFQRFPManagement() {
           {activeTab === 'evaluation' && (
             <div className="space-y-3">
               <div className="bg-white border border-gray-200 rounded-lg">
-                <div className="p-4 border-b border-gray-200 flex items-center justify-between gap-2">
-                  <h3 className="text-lg font-semibold text-gray-900">Quote Comparison</h3>
+                <div className="p-3 border-b border-gray-200 flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold text-gray-900">Quote Comparison</h3>
                   {comparable.length > 0 && (
                     <select
                       value={compareRfq?.id ?? ''}
                       onChange={(e) => setCompareRfqId(e.target.value)}
-                      className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                      className="h-8 rounded border border-gray-300 px-2 text-sm"
                     >
                       {comparable.map((r) => (
                         <option key={r.id} value={r.id}>
@@ -991,11 +995,11 @@ export default function RFQRFPManagement() {
                     </select>
                   )}
                 </div>
-                <div className="p-4">
+                <div className="p-3">
                   {!compareRfq ? (
                     <p className="text-sm text-gray-500">No RFQ has received a quote yet.</p>
                   ) : (
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                       <ResponsiveContainer width="100%" height={260}>
                         <BarChart data={comparison}>
                           <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
@@ -1009,34 +1013,34 @@ export default function RFQRFPManagement() {
                           </Bar>
                         </BarChart>
                       </ResponsiveContainer>
-                      <table className="w-full">
-                        <thead className="bg-gray-50">
+                      <DataGrid search={false} emptyText={null}>
+                        <thead>
                           <tr>
-                            <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Vendor</th>
-                            <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Quoted Total</th>
-                            <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">vs Budget</th>
-                            <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Longest Lead Time</th>
-                            <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Payment Terms</th>
-                            <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Evaluation Score</th>
-                            <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Status</th>
+                            <th>Vendor</th>
+                            <th>Quoted Total</th>
+                            <th>vs Budget</th>
+                            <th>Longest Lead Time</th>
+                            <th>Payment Terms</th>
+                            <th>Evaluation Score</th>
+                            <th>Status</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-200">
+                        <tbody>
                           {comparison.map((c) => (
                             <tr key={c.id}>
-                              <td className="px-4 py-2 font-medium">{c.vendorName}</td>
-                              <td className="px-4 py-2">{money(c.total)}</td>
+                              <td className="font-medium">{c.vendorName}</td>
+                              <td>{money(c.total)}</td>
                               <td className={`px-4 py-2 ${c.vsBudgetPct !== null && c.vsBudgetPct > 0 ? 'text-red-600' : 'text-green-600'}`}>
                                 {c.vsBudgetPct === null ? '—' : `${c.vsBudgetPct > 0 ? '+' : ''}${c.vsBudgetPct}%`}
                               </td>
-                              <td className="px-4 py-2">{c.leadTimeDays === null ? '—' : `${c.leadTimeDays} days`}</td>
-                              <td className="px-4 py-2">{c.paymentTerms}</td>
-                              <td className="px-4 py-2">{c.score ?? 'Not evaluated'}</td>
-                              <td className="px-4 py-2">{c.awarded ? 'Awarded' : c.status}</td>
+                              <td>{c.leadTimeDays === null ? '—' : `${c.leadTimeDays} days`}</td>
+                              <td>{c.paymentTerms}</td>
+                              <td>{c.score ?? 'Not evaluated'}</td>
+                              <td>{c.awarded ? 'Awarded' : c.status}</td>
                             </tr>
                           ))}
                         </tbody>
-                      </table>
+                      </DataGrid>
                     </div>
                   )}
                 </div>
@@ -1045,11 +1049,11 @@ export default function RFQRFPManagement() {
           )}
 
           {activeTab === 'analytics' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Supplier Participation</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Supplier Participation</h3>
                 {suppliers.length === 0 ? (
-                  <p className="text-sm text-gray-500 py-12 text-center">No vendors invited yet.</p>
+                  <p className="text-sm text-gray-500 py-6 text-center">No vendors invited yet.</p>
                 ) : (
                   <ResponsiveContainer width="100%" height={300}>
                     <BarChart data={suppliers}>
@@ -1066,7 +1070,7 @@ export default function RFQRFPManagement() {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                 {[
                   {
                     title: 'Response Time Analysis',
@@ -1101,7 +1105,7 @@ export default function RFQRFPManagement() {
                 ].map((panel) => (
                   <div key={panel.title} className="bg-white border border-gray-200 rounded-lg p-3">
                     <h4 className="font-semibold text-gray-900 mb-2">{panel.title}</h4>
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                       {(panel.rows ?? []).map(([label, value]) => (
                         <div key={label} className="flex items-center justify-between">
                           <span className="text-sm text-gray-600">{label}</span>
@@ -1117,8 +1121,8 @@ export default function RFQRFPManagement() {
           )}
 
           {activeTab === 'templates' && (
-            <div className="space-y-3">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">RFQ/RFP Templates</h3>
+            <div className="space-y-2">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">RFQ/RFP Templates</h3>
 
               {templatesLoading && (
                 <div className="text-sm text-gray-500">Loading templates…</div>
@@ -1135,28 +1139,29 @@ export default function RFQRFPManagement() {
               {/* Template Library */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                 {templates.map((template) => (
-                  <div key={template.id} className="bg-white border border-gray-200 rounded-lg p-3 hover:shadow-md transition">
-                    <div className="flex items-start justify-between mb-3">
-                      <FileText className="w-8 h-8 text-blue-600" />
-                      <button
+                  <div key={template.id} className="bg-white border border-gray-200 rounded-lg p-3 transition">
+                    <div className="flex items-start justify-between mb-2">
+                      <FileText className="w-5 h-5 text-blue-600" />
+                      <Button
+                        variant="outline"
                         onClick={() => handleDeleteTemplate(template.id)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-red-50 text-sm"
                         title="Delete Template"
                       >
-                        <XCircle className="w-4 h-4 text-red-600" />
+                        <XCircle />
                         <span className="text-red-700">Delete</span>
-                      </button>
+                      </Button>
                     </div>
                     <h4 className="font-semibold text-gray-900 mb-1">{template.name}</h4>
-                    <div className="text-sm text-gray-600 mb-3">{template.category || template.type}</div>
+                    <div className="text-sm text-gray-600 mb-2">{template.category || template.type}</div>
                     <div className="flex gap-2">
-                      <button
+                      <Button
+                        size="sm"
                         onClick={() => handleUseTemplate(template.name)}
-                        className="flex-1 px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition text-sm"
+                        className="flex-1"
                         title="Use This Template"
                       >
                         Use Template
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 ))}
@@ -1164,22 +1169,21 @@ export default function RFQRFPManagement() {
 
               {/* Template Actions */}
               <div className="flex justify-end gap-3">
-                <button
+                <Button
+                  variant="outline"
                   onClick={handleCreateTemplate}
-                  className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition flex items-center gap-2"
                   title="Import Template from File"
                 >
-                  <Upload className="w-4 h-4" />
+                  <Upload />
                   Import Template
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={handleCreateTemplate}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2"
                   title="Create New RFQ/RFP Template"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus />
                   Create New Template
-                </button>
+                </Button>
               </div>
             </div>
           )}
@@ -1286,19 +1290,19 @@ export default function RFQRFPManagement() {
 
       {/* Create Template Modal (replaces window.prompt) */}
       {createTemplateOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md">
-            <div className="flex items-center justify-between p-4 border-b border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900">New RFQ Template</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="bg-white rounded-lg w-full max-w-md">
+            <div className="flex items-center justify-between p-3 border-b border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-900">New RFQ Template</h3>
               <button
                 onClick={() => setCreateTemplateOpen(false)}
                 className="text-gray-400 hover:text-gray-600"
                 title="Close"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-4 space-y-3">
+            <div className="p-3 space-y-3">
               <label className="block text-sm font-medium text-gray-700">Template name</label>
               <input
                 type="text"
@@ -1306,7 +1310,7 @@ export default function RFQRFPManagement() {
                 onChange={(e) => setNewTemplateName(e.target.value)}
                 placeholder="e.g. Standard RFQ"
                 autoFocus
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
               {templatesError && (
                 <div className="text-sm text-red-600 flex items-center gap-2">
@@ -1314,22 +1318,21 @@ export default function RFQRFPManagement() {
                 </div>
               )}
             </div>
-            <div className="flex justify-end gap-3 p-4 border-t border-gray-200">
-              <button
+            <div className="flex justify-end gap-3 p-3 border-t border-gray-200">
+              <Button
+                variant="outline"
                 onClick={() => setCreateTemplateOpen(false)}
                 disabled={templateSubmitting}
-                className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={confirmCreateTemplate}
                 disabled={templateSubmitting}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {templateSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
                 Create Template
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1337,19 +1340,19 @@ export default function RFQRFPManagement() {
 
       {/* Reject Bid Modal (replaces window.prompt) */}
       {rejectBidModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md">
-            <div className="flex items-center justify-between p-4 border-b border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900">Reject Bid</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="bg-white rounded-lg w-full max-w-md">
+            <div className="flex items-center justify-between p-3 border-b border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-900">Reject Bid</h3>
               <button
                 onClick={() => setRejectBidModal(null)}
                 className="text-gray-400 hover:text-gray-600"
                 title="Close"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-4 space-y-3">
+            <div className="p-3 space-y-3">
               <label className="block text-sm font-medium text-gray-700">Reason for rejection</label>
               <textarea
                 value={rejectBidReason}
@@ -1357,7 +1360,7 @@ export default function RFQRFPManagement() {
                 rows={4}
                 placeholder="Optional: explain why this bid is being rejected"
                 autoFocus
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               />
               {bidsError && (
                 <div className="text-sm text-red-600 flex items-center gap-2">
@@ -1365,22 +1368,22 @@ export default function RFQRFPManagement() {
                 </div>
               )}
             </div>
-            <div className="flex justify-end gap-3 p-4 border-t border-gray-200">
-              <button
+            <div className="flex justify-end gap-3 p-3 border-t border-gray-200">
+              <Button
+                variant="outline"
                 onClick={() => setRejectBidModal(null)}
                 disabled={rejectBidSubmitting}
-                className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="destructive"
                 onClick={confirmRejectBid}
                 disabled={rejectBidSubmitting}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {rejectBidSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
                 Reject Bid
-              </button>
+              </Button>
             </div>
           </div>
         </div>

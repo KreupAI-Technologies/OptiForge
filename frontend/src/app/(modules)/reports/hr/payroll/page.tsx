@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -65,10 +66,10 @@ export default function PayrollReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
-            <div className="flex justify-between items-center mb-3">
+        <div className="p-3">
+            <div className="flex justify-between items-center mb-2">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Payroll Report</h1>
+                    <h1 className="text-xl font-semibold mb-2">Payroll Report</h1>
                     <p className="text-gray-600">Employee compensation analysis</p>
                 </div>
                 <Button variant="outline" onClick={() => exportReport('Payroll Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
@@ -77,7 +78,7 @@ export default function PayrollReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 <ClickableKPICard
                     title="Total Payroll"
                     value={`$${((Number(data.totalPayroll) || 0) / 1000).toFixed(0)}K`}
@@ -104,7 +105,7 @@ export default function PayrollReport() {
                 />
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
                 <Card>
                     <CardHeader><CardTitle>Deduction Breakdown</CardTitle></CardHeader>
                     <CardContent>
@@ -128,17 +129,17 @@ export default function PayrollReport() {
             <Card>
                 <CardHeader><CardTitle>Payroll by Department</CardTitle></CardHeader>
                 <CardContent className="p-0">
-                    <table className="w-full">
-                        <thead className="bg-gray-50">
+                    <DataGrid>
+                        <thead>
                             <tr>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Department</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Employees</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Gross</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Deductions</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Net</th>
+                                <th>Department</th>
+                                <th className="text-center">Employees</th>
+                                <th className="text-right">Gross</th>
+                                <th className="text-right">Deductions</th>
+                                <th className="text-right">Net</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y">
+                        <tbody>
                             {(data.byDepartment ?? []).map((dept, idx) => (
                                 <ClickableTableRow
                                     key={idx}
@@ -146,15 +147,15 @@ export default function PayrollReport() {
                                     basePath="/reports/hr/payroll/department"
                                     queryParam="department"
                                 >
-                                    <td className="px-4 py-3 text-sm font-medium">{dept.dept}</td>
-                                    <td className="px-4 py-3 text-center text-sm">{dept.employees}</td>
-                                    <td className="px-4 py-3 text-sm text-right text-blue-600">${((Number(dept.gross) || 0) / 1000).toFixed(0)}K</td>
-                                    <td className="px-4 py-3 text-sm text-right text-red-600">${((Number(dept.deductions) || 0) / 1000).toFixed(0)}K</td>
-                                    <td className="px-4 py-3 text-sm text-right font-semibold text-green-600">${((Number(dept.net) || 0) / 1000).toFixed(0)}K</td>
+                                    <td className="font-medium">{dept.dept}</td>
+                                    <td className="text-center">{dept.employees}</td>
+                                    <td className="text-right text-blue-600">${((Number(dept.gross) || 0) / 1000).toFixed(0)}K</td>
+                                    <td className="text-right text-red-600">${((Number(dept.deductions) || 0) / 1000).toFixed(0)}K</td>
+                                    <td className="text-right font-semibold text-green-600">${((Number(dept.net) || 0) / 1000).toFixed(0)}K</td>
                                 </ClickableTableRow>
                             ))}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </CardContent>
             </Card>
         </div>

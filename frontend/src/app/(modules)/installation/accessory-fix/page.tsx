@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -7,17 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
-import {
-    ArrowLeft,
-    ArrowRight,
-    Settings,
-    CheckCircle2,
-    Wrench,
-    Search,
-    Loader2,
-    FolderKanban,
-    Building2
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Wrench, Search, Loader2, FolderKanban, Building2 } from 'lucide-react';
 
 interface ProjectInfo {
     id: string;
@@ -155,14 +146,11 @@ function AccessoryFixPageContent() {
     if (!selectedProject) {
         return (
             <div className="w-full h-screen overflow-y-auto bg-gray-50">
-                <div className="px-4 py-4 space-y-4">
-                    <div className="bg-white rounded-lg border p-4">
+                <div className="px-3 py-3 space-y-3">
+                    <div className="bg-white rounded-lg border p-3">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                                <Settings className="h-5 w-5 text-orange-600" />
-                            </div>
                             <div>
-                                <h1 className="text-2xl font-bold text-gray-900">Accessory Fix</h1>
+                                <h1 className="text-xl font-semibold text-gray-900">Accessory Fix</h1>
                                 <p className="text-sm text-gray-600">Select a project to install accessories</p>
                             </div>
                         </div>
@@ -175,23 +163,23 @@ function AccessoryFixPageContent() {
                             placeholder="Search projects..."
                             value={projectSearch}
                             onChange={(e) => setProjectSearch(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
 
                     {isLoadingProjects ? (
-                        <div className="flex items-center justify-center py-12">
-                            <Loader2 className="h-8 w-8 animate-spin text-orange-600" />
+                        <div className="flex items-center justify-center py-6">
+                            <Loader2 className="h-5 w-5 animate-spin text-orange-600" />
                             <span className="ml-2 text-gray-600">Loading projects...</span>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                             {filteredProjects.map((project) => (
-                                <Card key={project.id} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => handleProjectSelect(project)}>
+                                <Card key={project.id} className="cursor-pointer" onClick={() => handleProjectSelect(project)}>
                                     <CardHeader className="pb-2">
                                         <div className="flex items-start justify-between">
                                             <div className="flex items-center gap-2">
-                                                <FolderKanban className="h-5 w-5 text-orange-600" />
+                                                <FolderKanban className="h-4 w-4 text-orange-600" />
                                                 <CardTitle className="text-base">{project.name}</CardTitle>
                                             </div>
                                             <Badge variant="outline" className="capitalize">{project.status}</Badge>
@@ -221,11 +209,10 @@ function AccessoryFixPageContent() {
     }
 
     return (
-        <div className="w-full py-2 space-y-8">
+        <div className="w-full py-2 space-y-2">
             <div className="flex justify-between items-center">
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-bold flex items-center gap-2">
-                        <Settings className="h-8 w-8 text-orange-600" />
+                    <h1 className="text-xl font-semibold flex items-center gap-2">
                         8.6 Accessory Fix
                     </h1>
                     <p className="text-muted-foreground">
@@ -255,22 +242,22 @@ function AccessoryFixPageContent() {
                 </CardHeader>
                 <CardContent>
                     <div className="rounded-md border">
-                        <table className="w-full text-sm text-left">
+                        <DataGrid search={false}>
                             <thead className="bg-muted/50 text-muted-foreground">
                                 <tr>
-                                    <th className="p-4 font-medium">Accessory Name</th>
-                                    <th className="p-4 font-medium">Location</th>
-                                    <th className="p-4 font-medium">Status</th>
-                                    <th className="p-4 font-medium text-right">Actions</th>
+                                    <th>Accessory Name</th>
+                                    <th>Location</th>
+                                    <th>Status</th>
+                                    <th className="text-right">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {accessories.map((item) => (
                                     <tr key={item.id} className="border-t hover:bg-muted/50">
-                                        <td className="p-4 font-medium">{item.name}</td>
-                                        <td className="p-4">{item.location}</td>
-                                        <td className="p-4">{getStatusBadge(item.status)}</td>
-                                        <td className="p-4 text-right">
+                                        <td className="font-medium">{item.name}</td>
+                                        <td>{item.location}</td>
+                                        <td>{getStatusBadge(item.status)}</td>
+                                        <td className="text-right">
                                             <div className="flex justify-end gap-2">
                                                 {item.status === 'Pending' && (
                                                     <Button
@@ -298,7 +285,7 @@ function AccessoryFixPageContent() {
                                     </tr>
                                 ))}
                             </tbody>
-                        </table>
+                        </DataGrid>
                     </div>
                 </CardContent>
             </Card>

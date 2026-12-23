@@ -137,14 +137,11 @@ function ProjectClosurePageContent() {
     if (!selectedProject) {
         return (
             <div className="w-full h-screen overflow-y-auto bg-gray-50">
-                <div className="px-4 py-4 space-y-4">
-                    <div className="bg-white rounded-lg border p-4">
+                <div className="px-3 py-3 space-y-3">
+                    <div className="bg-white rounded-lg border p-3">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                                <Archive className="h-5 w-5 text-orange-600" />
-                            </div>
                             <div>
-                                <h1 className="text-2xl font-bold text-gray-900">Project Closure</h1>
+                                <h1 className="text-xl font-semibold text-gray-900">Project Closure</h1>
                                 <p className="text-sm text-gray-600">Select a project to close</p>
                             </div>
                         </div>
@@ -157,23 +154,23 @@ function ProjectClosurePageContent() {
                             placeholder="Search projects..."
                             value={projectSearch}
                             onChange={(e) => setProjectSearch(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
 
                     {isLoadingProjects ? (
-                        <div className="flex items-center justify-center py-12">
-                            <Loader2 className="h-8 w-8 animate-spin text-orange-600" />
+                        <div className="flex items-center justify-center py-6">
+                            <Loader2 className="h-5 w-5 animate-spin text-orange-600" />
                             <span className="ml-2 text-gray-600">Loading projects...</span>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                             {filteredProjects.map((project) => (
-                                <Card key={project.id} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => handleProjectSelect(project)}>
+                                <Card key={project.id} className="cursor-pointer" onClick={() => handleProjectSelect(project)}>
                                     <CardHeader className="pb-2">
                                         <div className="flex items-start justify-between">
                                             <div className="flex items-center gap-2">
-                                                <FolderKanban className="h-5 w-5 text-orange-600" />
+                                                <FolderKanban className="h-4 w-4 text-orange-600" />
                                                 <CardTitle className="text-base">{project.name}</CardTitle>
                                             </div>
                                             <Badge variant="outline" className="capitalize">{project.status}</Badge>
@@ -203,11 +200,10 @@ function ProjectClosurePageContent() {
     }
 
     return (
-        <div className="w-full py-2 space-y-8">
+        <div className="w-full py-2 space-y-3">
             <div className="flex justify-between items-center">
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-bold flex items-center gap-2">
-                        <Archive className="h-8 w-8 text-orange-600" />
+                    <h1 className="text-xl font-semibold flex items-center gap-2">
                         8.12 Project Closure
                     </h1>
                     <p className="text-muted-foreground">
@@ -229,12 +225,9 @@ function ProjectClosurePageContent() {
 
             {closed ? (
                 <Card className="bg-green-50 border-green-200">
-                    <CardContent className="pt-6 text-center py-12">
-                        <div className="h-20 w-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-3">
-                            <CheckCircle2 className="h-10 w-10" />
-                        </div>
-                        <h2 className="text-3xl font-bold text-green-800 mb-2">Project Successfully Closed!</h2>
-                        <p className="text-green-700 max-w-md mb-8">
+                    <CardContent className="pt-3 text-center py-12">
+                        <h2 className="text-base font-semibold text-green-800 mb-2">Project Successfully Closed!</h2>
+                        <p className="text-green-700 max-w-md mb-2">
                             Thank you for your hard work. The project {selectedProject.name} has been marked completed.
                         </p>
                         <div className="flex justify-center gap-2">
@@ -268,7 +261,7 @@ function ProjectClosurePageContent() {
                                     <div className="font-medium capitalize">{selectedProject.status}</div>
                                 </div>
                             </div>
-                            <div className="pt-4 border-t">
+                            <div className="pt-3 border-t">
                                 <h4 className="font-medium mb-2">Deliverables Status</h4>
                                 <ul className="space-y-2 text-sm">
                                     {[
@@ -304,9 +297,9 @@ function ProjectClosurePageContent() {
                                         <button
                                             key={star}
                                             onClick={() => setRating(star)}
-                                            className={`p-1 hover:scale-110 transition-transform ${star <= rating ? 'text-yellow-500' : 'text-gray-300'}`}
+                                            className={`p-1 ${star <= rating ? 'text-yellow-500' : 'text-gray-300'}`}
                                         >
-                                            <Star className="h-8 w-8 fill-current" />
+                                            <Star className="h-5 w-5 fill-current" />
                                         </button>
                                     ))}
                                 </div>
@@ -314,7 +307,7 @@ function ProjectClosurePageContent() {
                             <div>
                                 <label className="text-sm font-medium block mb-2">Closure Notes</label>
                                 <textarea
-                                    className="w-full border rounded-md p-3 text-sm h-32"
+                                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                                     placeholder="Enter any final notes, lessons learned, or issues encountered..."
                                     value={feedback}
                                     onChange={(e) => setFeedback(e.target.value)}

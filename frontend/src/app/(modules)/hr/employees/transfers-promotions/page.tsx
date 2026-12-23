@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { TrendingUp, Search, Filter, Plus, ArrowRight, Award, Building2, Calendar, CheckCircle, Clock, XCircle } from 'lucide-react';
@@ -142,7 +143,7 @@ export default function TransfersPromotionsPage() {
     { id: 'type', accessor: 'type', label: 'Type', sortable: true,
       render: (v: string) => {
         const colors = { promotion: 'bg-green-100 text-green-700', transfer: 'bg-blue-100 text-blue-700', both: 'bg-purple-100 text-purple-700' };
-        return <span className={`px-2 py-1 rounded-full text-xs font-medium ${colors[v as keyof typeof colors]}`}>{v.toUpperCase()}</span>;
+        return <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${colors[v as keyof typeof colors]}`}>{v.toUpperCase()}</span>;
       }
     },
     { id: 'fromDesignation', accessor: 'fromDesignation', label: 'From → To', sortable: true,
@@ -187,89 +188,88 @@ export default function TransfersPromotionsPage() {
     },
     { id: 'actions', label: 'Actions',
       render: (_: any, row: TransferPromotion) => (
-        <button
+        <Button
+          size="sm"
           onClick={() => setSelectedRequest(row)}
-          className="px-3 py-1.5 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700 transition-colors"
         >
           View Status
-        </button>
+        </Button>
       )
     }
   ];
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2"><TrendingUp className="h-8 w-8 text-green-600" />Transfers & Promotions</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">Transfers & Promotions</h1>
         <p className="text-gray-600 mt-2">Manage employee career movements and progressions</p>
       </div>
 
       {actionError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {actionError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
         <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Total Activities</p><p className="text-2xl font-bold text-indigo-600">{stats.total}</p></div>
-          <TrendingUp className="w-8 h-8 text-indigo-400" /></div>
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Total Activities</p><p className="text-xl font-semibold text-indigo-600">{stats.total}</p></div>
+          <TrendingUp className="w-5 h-5 text-indigo-400" /></div>
         </div>
         <div className="bg-white border-2 border-green-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Promotions</p><p className="text-2xl font-bold text-green-600">{stats.promotions}</p></div>
-          <Award className="w-8 h-8 text-green-400" /></div>
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Promotions</p><p className="text-xl font-semibold text-green-600">{stats.promotions}</p></div>
+          <Award className="w-5 h-5 text-green-400" /></div>
         </div>
         <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Transfers</p><p className="text-2xl font-bold text-blue-600">{stats.transfers}</p></div>
-          <Building2 className="w-8 h-8 text-blue-400" /></div>
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Transfers</p><p className="text-xl font-semibold text-blue-600">{stats.transfers}</p></div>
+          <Building2 className="w-5 h-5 text-blue-400" /></div>
         </div>
         <div className="bg-white border-2 border-yellow-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Pending</p><p className="text-2xl font-bold text-yellow-600">{stats.pending}</p></div>
-          <Clock className="w-8 h-8 text-yellow-400" /></div>
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Pending</p><p className="text-xl font-semibold text-yellow-600">{stats.pending}</p></div>
+          <Clock className="w-5 h-5 text-yellow-400" /></div>
         </div>
         <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Avg Increment</p><p className="text-xl font-bold text-purple-600">{stats.avgIncrement}%</p></div>
-          <TrendingUp className="w-8 h-8 text-purple-400" /></div>
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Avg Increment</p><p className="text-xl font-semibold text-purple-600">{stats.avgIncrement}%</p></div>
+          <TrendingUp className="w-5 h-5 text-purple-400" /></div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold text-gray-700">All Transfers & Promotions</h2>
+            <h2 className="text-base font-semibold text-gray-700">All Transfers & Promotions</h2>
             <span className="text-sm text-gray-500">({filteredData.length} records)</span>
           </div>
-          <button
+          <Button
             onClick={() => setIsNewRequestModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             New Request
-          </button>
+          </Button>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
-          <div className="flex-1 relative"><Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+          <div className="flex-1 relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
             <input type="text" placeholder="Search by name or code..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent" />
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm" />
           </div>
           <button onClick={() => setShowFilters(!showFilters)}
             className={`flex items-center gap-2 px-4 py-2 border rounded-lg transition-colors ${showFilters ? 'bg-green-50 border-green-300 text-green-700' : 'border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
-            <Filter className="w-5 h-5" />Filters
+            <Filter className="w-4 h-4" />Filters
           </button>
         </div>
 
         {showFilters && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-4 pt-4 border-t">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3 pt-3 border-t">
             <div><label className="block text-sm font-medium text-gray-700 mb-2">Type</label>
-              <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+              <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 {types.map(type => <option key={type} value={type}>{type === 'all' ? 'All Types' : type.toUpperCase()}</option>)}
               </select>
             </div>
             <div><label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
-              <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+              <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 {statuses.map(status => <option key={status} value={status}>{status === 'all' ? 'All Statuses' : status.toUpperCase()}</option>)}
               </select>
             </div>
@@ -278,11 +278,11 @@ export default function TransfersPromotionsPage() {
       </div>
 
       {loading ? (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8 text-center text-gray-500">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 text-center text-gray-500">
           Loading transfers & promotions...
         </div>
       ) : error ? (
-        <div className="bg-white rounded-lg shadow-sm border border-red-200 p-8 text-center text-red-600">
+        <div className="bg-white rounded-lg border border-red-200 p-3 text-center text-red-600">
           {error}
         </div>
       ) : (

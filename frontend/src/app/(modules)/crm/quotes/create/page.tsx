@@ -1,9 +1,28 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Save, Send, Eye, Plus, X, Search, Calculator, Percent, DollarSign, Calendar, User, Building2, Mail, Phone, FileText, Package, Trash2 } from 'lucide-react';
+import {
+  Save,
+  Send,
+  Eye,
+  Plus,
+  X,
+  Search,
+  Percent,
+  DollarSign,
+  Calendar,
+  User,
+  Building2,
+  Mail,
+  Phone,
+  FileText,
+  Package,
+  Trash2,
+} from 'lucide-react';
 import { crmService } from '@/services/crm.service';
 
 interface QuoteItem {
@@ -34,7 +53,7 @@ interface ProductOption {
 
 export default function CreateQuotePage() {
   return (
-    <Suspense fallback={<div className="p-4 text-sm text-gray-500">Loading…</div>}>
+    <Suspense fallback={<div className="p-3 text-sm text-gray-500">Loading…</div>}>
       <CreateQuoteForm />
     </Suspense>
   );
@@ -240,45 +259,43 @@ function CreateQuoteForm() {
 
   return (
     <div className="w-full h-full px-3 py-2 ">
-      <div className="mb-8">
-        <div className="flex flex-col items-end gap-2 mb-3">
+      <div className="mb-2">
+        <div className="flex flex-col items-end gap-2 mb-2">
           {submitError && (
             <p className="text-sm text-red-600">{submitError}</p>
           )}
           <div className="flex gap-3 justify-end">
             {templateName && <span className="self-center text-sm text-gray-500">From template: {templateName}</span>}
-            <button type="button" onClick={() => setShowPreview(true)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Eye className="w-4 h-4" />
+            <Button variant="outline" type="button" onClick={() => setShowPreview(true)}>
+              <Eye />
               Preview
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               type="button"
               onClick={() => handleSave('draft')}
               disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-60"
             >
-              <Save className="w-4 h-4" />
+              <Save />
               {saving ? 'Saving…' : 'Save Draft'}
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               onClick={() => handleSave('sent')}
               disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60"
             >
-              <Send className="w-4 h-4" />
+              <Send />
               Send Quote
-            </button>
+            </Button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
           {/* Main Form - Left Side */}
-          <div className="lg:col-span-2 space-y-3">
+          <div className="lg:col-span-2 space-y-2">
             {/* Quote Details */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <FileText className="w-5 h-5" />
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Quote Details
               </h2>
 
@@ -290,7 +307,7 @@ function CreateQuoteForm() {
                     value={quoteName}
                     onChange={(e) => setQuoteName(e.target.value)}
                     placeholder="e.g., Enterprise Software Package Q4 2024"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -301,7 +318,7 @@ function CreateQuoteForm() {
                       type="number"
                       value={validityDays}
                       onChange={(e) => setValidityDays(Number(e.target.value))}
-                      className="w-32 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-32 rounded border border-gray-300 px-2 text-sm"
                     />
                     <span className="text-sm text-gray-600">
                       Valid until: {validUntil.toLocaleDateString()}
@@ -313,8 +330,7 @@ function CreateQuoteForm() {
 
             {/* Customer Selection */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <User className="w-5 h-5" />
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Customer
               </h2>
 
@@ -323,7 +339,7 @@ function CreateQuoteForm() {
                   <div className="flex justify-between items-start">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
-                        <Building2 className="w-5 h-5 text-blue-600" />
+                        <Building2 className="w-4 h-4 text-blue-600" />
                         <h3 className="font-semibold text-gray-900">{selectedCustomer.company}</h3>
                       </div>
                       <div className="space-y-1 text-sm">
@@ -345,30 +361,31 @@ function CreateQuoteForm() {
                       onClick={() => setSelectedCustomer(null)}
                       className="text-gray-400 hover:text-gray-600"
                     >
-                      <X className="w-5 h-5" />
+                      <X className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
               ) : (
                 <div>
-                  <button
+                  <Button
+                    variant="ghost"
                     onClick={() => setShowCustomerSearch(true)}
-                    className="w-full px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-400 hover:bg-blue-50 text-gray-600 hover:text-blue-600 flex items-center justify-center gap-2"
+                    className="w-full"
                   >
-                    <Search className="w-5 h-5" />
+                    <Search />
                     Select Customer
-                  </button>
+                  </Button>
 
                   {showCustomerSearch && (
-                    <div className="mt-4 border border-gray-200 rounded-lg p-3">
+                    <div className="mt-3 border border-gray-200 rounded-lg p-3">
                       <div className="relative mb-3">
-                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                         <input
                           type="text"
                           placeholder="Search customers..."
                           value={customerSearchTerm}
                           onChange={(e) => setCustomerSearchTerm(e.target.value)}
-                          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         />
                       </div>
                       <div className="max-h-64 overflow-y-auto space-y-2">
@@ -396,8 +413,7 @@ function CreateQuoteForm() {
 
             {/* Line Items */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <Package className="w-5 h-5" />
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Line Items
               </h2>
 
@@ -405,7 +421,7 @@ function CreateQuoteForm() {
                 <div className="space-y-2 mb-2">
                   {items.map((item, index) => (
                     <div key={item.id} className="border border-gray-200 rounded-lg p-3">
-                      <div className="flex justify-between items-start mb-3">
+                      <div className="flex justify-between items-start mb-2">
                         <div className="flex-1">
                           <div className="font-medium text-gray-900">{item.productName}</div>
                           <div className="text-sm text-gray-600">{item.description}</div>
@@ -426,7 +442,7 @@ function CreateQuoteForm() {
                             value={item.quantity}
                             onChange={(e) => updateItem(item.id, 'quantity', Number(e.target.value))}
                             min="1"
-                            className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           />
                         </div>
                         <div>
@@ -437,7 +453,7 @@ function CreateQuoteForm() {
                             onChange={(e) => updateItem(item.id, 'unitPrice', Number(e.target.value))}
                             min="0"
                             step="0.01"
-                            className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           />
                         </div>
                         <div>
@@ -448,7 +464,7 @@ function CreateQuoteForm() {
                             onChange={(e) => updateItem(item.id, 'discount', Number(e.target.value))}
                             min="0"
                             max="100"
-                            className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           />
                         </div>
                         <div>
@@ -459,7 +475,7 @@ function CreateQuoteForm() {
                             onChange={(e) => updateItem(item.id, 'tax', Number(e.target.value))}
                             min="0"
                             max="100"
-                            className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           />
                         </div>
                         <div>
@@ -473,30 +489,31 @@ function CreateQuoteForm() {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-8 text-gray-500 mb-2">
-                  <Package className="w-12 h-12 mb-2 text-gray-400" />
+                <div className="text-center py-6 text-gray-500 mb-2">
+                  <Package className="w-5 h-5 mb-2 text-gray-400" />
                   <p>No items added yet</p>
                 </div>
               )}
 
-              <button
+              <Button
+                variant="ghost"
                 onClick={() => setShowProductSearch(true)}
-                className="w-full px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-400 hover:bg-blue-50 text-gray-600 hover:text-blue-600 flex items-center justify-center gap-2"
+                className="w-full"
               >
-                <Plus className="w-5 h-5" />
+                <Plus />
                 Add Product/Service
-              </button>
+              </Button>
 
               {showProductSearch && (
-                <div className="mt-4 border border-gray-200 rounded-lg p-3">
+                <div className="mt-3 border border-gray-200 rounded-lg p-3">
                   <div className="relative mb-3">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                     <input
                       type="text"
                       placeholder="Search products..."
                       value={productSearchTerm}
                       onChange={(e) => setProductSearchTerm(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div className="max-h-64 overflow-y-auto space-y-2">
@@ -511,7 +528,7 @@ function CreateQuoteForm() {
                             <div className="font-medium text-gray-900">{product.name}</div>
                             <div className="text-sm text-gray-600">{product.description}</div>
                           </div>
-                          <div className="text-lg font-semibold text-blue-600">
+                          <div className="text-base font-semibold text-blue-600">
                             ${(product.price ?? 0).toLocaleString()}
                           </div>
                         </div>
@@ -524,7 +541,7 @@ function CreateQuoteForm() {
 
             {/* Notes and Terms */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">Additional Information</h2>
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Additional Information</h2>
 
               <div className="space-y-2">
                 <div>
@@ -534,7 +551,7 @@ function CreateQuoteForm() {
                     onChange={(e) => setNotes(e.target.value)}
                     rows={3}
                     placeholder="Internal notes (not visible to customer)"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -545,7 +562,7 @@ function CreateQuoteForm() {
                     onChange={(e) => setTermsAndConditions(e.target.value)}
                     rows={4}
                     placeholder="Terms and conditions (visible to customer)"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -555,8 +572,7 @@ function CreateQuoteForm() {
           {/* Summary - Right Side */}
           <div className="lg:col-span-1">
             <div className="bg-white rounded-lg border border-gray-200 p-3 sticky top-8">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <Calculator className="w-5 h-5" />
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Quote Summary
               </h2>
 
@@ -585,12 +601,12 @@ function CreateQuoteForm() {
                       onChange={(e) => setGlobalDiscount(Number(e.target.value))}
                       min="0"
                       step="0.01"
-                      className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                     />
                     <select
                       value={globalDiscountType}
                       onChange={(e) => setGlobalDiscountType(e.target.value as 'percentage' | 'fixed')}
-                      className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="percentage">%</option>
                       <option value="fixed">$</option>
@@ -617,10 +633,10 @@ function CreateQuoteForm() {
                 </div>
 
                 {/* Grand Total */}
-                <div className="pt-4 border-t-2 border-gray-300">
+                <div className="pt-3 border-t-2 border-gray-300">
                   <div className="flex justify-between items-center">
-                    <span className="text-lg font-semibold text-gray-900">Grand Total</span>
-                    <span className="text-2xl font-bold text-blue-600">
+                    <span className="text-base font-semibold text-gray-900">Grand Total</span>
+                    <span className="text-xl font-semibold text-blue-600">
                       ${grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </div>
@@ -631,7 +647,7 @@ function CreateQuoteForm() {
                   <div className="bg-green-50 border border-green-200 rounded-lg p-3">
                     <div className="flex justify-between items-center text-green-700">
                       <span className="text-sm font-medium">Total Savings</span>
-                      <span className="text-lg font-bold">
+                      <span className="text-base font-semibold">
                         ${(itemDiscounts + globalDiscountAmount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
                     </div>
@@ -642,7 +658,7 @@ function CreateQuoteForm() {
                 )}
 
                 {/* Quote Info */}
-                <div className="pt-4 border-t border-gray-200 space-y-2 text-sm">
+                <div className="pt-3 border-t border-gray-200 space-y-2 text-sm">
                   <div className="flex items-center gap-2 text-gray-600">
                     <Calendar className="w-4 h-4" />
                     <span>Valid until: {validUntil.toLocaleDateString()}</span>
@@ -658,20 +674,20 @@ function CreateQuoteForm() {
         </div>
       </div>
       {showPreview && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3" role="dialog" aria-modal="true">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between items-start px-6 py-4 border-b">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" role="dialog" aria-modal="true">
+          <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-start px-3 py-3 border-b">
               <div>
-                <h2 className="text-xl font-semibold text-gray-900">{quoteName || 'Untitled quote'}</h2>
+                <h2 className="text-base font-semibold text-gray-900">{quoteName || 'Untitled quote'}</h2>
                 <p className="text-sm text-gray-500">
                   {quoteNumber} · valid until {validUntil.toLocaleDateString()}
                 </p>
               </div>
-              <button type="button" onClick={() => setShowPreview(false)} aria-label="Close preview" className="p-1 rounded hover:bg-gray-100">
-                <X className="h-5 w-5" />
-              </button>
+              <Button variant="ghost" size="icon" type="button" onClick={() => setShowPreview(false)} aria-label="Close preview">
+                <X />
+              </Button>
             </div>
-            <div className="px-6 py-4 space-y-4 text-sm">
+            <div className="px-3 py-3 space-y-2 text-sm">
               <div>
                 <div className="text-gray-500">Customer</div>
                 {selectedCustomer ? (
@@ -683,35 +699,35 @@ function CreateQuoteForm() {
                   <div className="text-amber-700">No customer selected yet</div>
                 )}
               </div>
-              <table className="w-full">
+              <DataGrid search={false}>
                 <thead>
-                  <tr className="border-b text-left text-gray-500">
-                    <th className="py-2">Item</th>
-                    <th className="py-2 text-right">Qty</th>
-                    <th className="py-2 text-right">Unit price</th>
-                    <th className="py-2 text-right">Disc %</th>
-                    <th className="py-2 text-right">Tax %</th>
-                    <th className="py-2 text-right">Total</th>
+                  <tr className="text-gray-500">
+                    <th>Item</th>
+                    <th className="text-right">Qty</th>
+                    <th className="text-right">Unit price</th>
+                    <th className="text-right">Disc %</th>
+                    <th className="text-right">Tax %</th>
+                    <th className="text-right">Total</th>
                   </tr>
                 </thead>
                 <tbody>
                   {items.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="py-3 text-center text-gray-500">No items added</td>
+                      <td colSpan={6} className="text-center text-gray-500">No items added</td>
                     </tr>
                   )}
                   {items.map((item) => (
-                    <tr key={item.id} className="border-b">
-                      <td className="py-2">{item.productName}</td>
-                      <td className="py-2 text-right">{item.quantity}</td>
-                      <td className="py-2 text-right">{Number(item.unitPrice ?? 0).toFixed(2)}</td>
-                      <td className="py-2 text-right">{item.discount}</td>
-                      <td className="py-2 text-right">{item.tax}</td>
-                      <td className="py-2 text-right">{Number(item.total ?? 0).toFixed(2)}</td>
+                    <tr key={item.id}>
+                      <td>{item.productName}</td>
+                      <td className="text-right">{item.quantity}</td>
+                      <td className="text-right">{Number(item.unitPrice ?? 0).toFixed(2)}</td>
+                      <td className="text-right">{item.discount}</td>
+                      <td className="text-right">{item.tax}</td>
+                      <td className="text-right">{Number(item.total ?? 0).toFixed(2)}</td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
               <div className="ml-auto w-64 space-y-1">
                 <div className="flex justify-between"><span>Subtotal</span><span>{subtotal.toFixed(2)}</span></div>
                 <div className="flex justify-between"><span>Discounts</span><span>-{(itemDiscounts + globalDiscountAmount).toFixed(2)}</span></div>
@@ -729,13 +745,13 @@ function CreateQuoteForm() {
                 <p className="whitespace-pre-wrap">{termsAndConditions}</p>
               </div>
             </div>
-            <div className="px-6 py-3 border-t bg-gray-50 flex justify-end gap-2">
-              <button type="button" onClick={() => window.print()} className="px-4 py-2 text-sm rounded-lg border border-gray-300 bg-white">
+            <div className="px-3 py-2 border-t bg-gray-50 flex justify-end gap-2">
+              <Button variant="outline" type="button" onClick={() => window.print()}>
                 Print
-              </button>
-              <button type="button" onClick={() => setShowPreview(false)} className="px-4 py-2 text-sm rounded-lg bg-blue-600 text-white">
+              </Button>
+              <Button type="button" onClick={() => setShowPreview(false)}>
                 Back to editing
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText, percentOf } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { TrendingUp, Download, MapPin, Plane, Hotel, Users, Calendar, AlertCircle } from 'lucide-react';
@@ -159,124 +161,122 @@ export default function TravelAnalyticsPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3 flex justify-between items-start">
+    <div className="p-3">
+      <div className="mb-2 flex justify-between items-start">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <TrendingUp className="h-7 w-7 text-purple-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Travel Analytics
           </h1>
           <p className="text-sm text-gray-600 mt-1">Travel expense insights and trends</p>
         </div>
-        <button
+        <Button
           onClick={handleExportToExcel}
-          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2 font-medium"
         >
-          <Download className="h-5 w-5" />
+          <Download />
           Export Report
-        </button>
+        </Button>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading travel data…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-sm border border-purple-200 p-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-purple-700">Total Trips</p>
-            <Plane className="h-8 w-8 text-purple-400" />
+            <p className="text-sm text-gray-600">Total Trips</p>
+            <Plane className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-3xl font-bold text-purple-900">{stats.trips}</p>
-          <p className="text-xs text-purple-600 mt-1">{stats.days} total days</p>
+          <p className="text-xl font-semibold text-gray-900">{stats.trips}</p>
+          <p className="text-xs text-gray-600 mt-1">{stats.days} total days</p>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow-sm border border-blue-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-blue-700">Total Cost</p>
-            <MapPin className="h-8 w-8 text-blue-400" />
+            <p className="text-sm text-gray-600">Total Cost</p>
+            <MapPin className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-3xl font-bold text-blue-900">₹{((Number(stats.cost) || 0) / 100000).toFixed(1)}L</p>
-          <p className="text-xs text-blue-600 mt-1">All travel expenses</p>
+          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.cost) || 0) / 100000).toFixed(1)}L</p>
+          <p className="text-xs text-gray-600 mt-1">All travel expenses</p>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg shadow-sm border border-green-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-green-700">Avg Per Trip</p>
-            <TrendingUp className="h-8 w-8 text-green-400" />
+            <p className="text-sm text-gray-600">Avg Per Trip</p>
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-3xl font-bold text-green-900">₹{((Number(stats.avgCostPerTrip) || 0) / 1000).toFixed(1)}k</p>
-          <p className="text-xs text-green-600 mt-1">Average trip cost</p>
+          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.avgCostPerTrip) || 0) / 1000).toFixed(1)}k</p>
+          <p className="text-xs text-gray-600 mt-1">Average trip cost</p>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg shadow-sm border border-orange-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-orange-700">Avg Per Day</p>
-            <Hotel className="h-8 w-8 text-orange-400" />
+            <p className="text-sm text-gray-600">Avg Per Day</p>
+            <Hotel className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-3xl font-bold text-orange-900">₹{((Number(stats.avgCostPerDay) || 0) / 1000).toFixed(1)}k</p>
-          <p className="text-xs text-orange-600 mt-1">Daily average</p>
+          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.avgCostPerDay) || 0) / 1000).toFixed(1)}k</p>
+          <p className="text-xs text-gray-600 mt-1">Daily average</p>
         </div>
       </div>
 
       {/* Cost Breakdown */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center gap-2 mb-2">
-            <Plane className="h-5 w-5 text-blue-600" />
+            <Plane className="h-4 w-4 text-blue-600" />
             <p className="text-sm font-medium text-gray-700">Flight</p>
           </div>
-          <p className="text-2xl font-bold text-gray-900">₹{((Number(stats.flight) || 0) / 1000).toFixed(0)}k</p>
+          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.flight) || 0) / 1000).toFixed(0)}k</p>
           <p className="text-xs text-gray-500 mt-1">{stats.cost > 0 ? percentOf(stats.flight, stats.cost) : 0}% of total</p>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center gap-2 mb-2">
-            <Hotel className="h-5 w-5 text-purple-600" />
+            <Hotel className="h-4 w-4 text-purple-600" />
             <p className="text-sm font-medium text-gray-700">Hotel</p>
           </div>
-          <p className="text-2xl font-bold text-gray-900">₹{((Number(stats.hotel) || 0) / 1000).toFixed(0)}k</p>
+          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.hotel) || 0) / 1000).toFixed(0)}k</p>
           <p className="text-xs text-gray-500 mt-1">{stats.cost > 0 ? percentOf(stats.hotel, stats.cost) : 0}% of total</p>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center gap-2 mb-2">
-            <Users className="h-5 w-5 text-green-600" />
+            <Users className="h-4 w-4 text-green-600" />
             <p className="text-sm font-medium text-gray-700">Meals</p>
           </div>
-          <p className="text-2xl font-bold text-gray-900">₹{((Number(stats.meals) || 0) / 1000).toFixed(0)}k</p>
+          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.meals) || 0) / 1000).toFixed(0)}k</p>
           <p className="text-xs text-gray-500 mt-1">{stats.cost > 0 ? percentOf(stats.meals, stats.cost) : 0}% of total</p>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center gap-2 mb-2">
-            <MapPin className="h-5 w-5 text-orange-600" />
+            <MapPin className="h-4 w-4 text-orange-600" />
             <p className="text-sm font-medium text-gray-700">Transport</p>
           </div>
-          <p className="text-2xl font-bold text-gray-900">₹{((Number(stats.transport) || 0) / 1000).toFixed(0)}k</p>
+          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.transport) || 0) / 1000).toFixed(0)}k</p>
           <p className="text-xs text-gray-500 mt-1">{stats.cost > 0 ? percentOf(stats.transport, stats.cost) : 0}% of total</p>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Year</label>
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value={currentYear}>{currentYear}</option>
               <option value={currentYear - 1}>{currentYear - 1}</option>
@@ -288,7 +288,7 @@ export default function TravelAnalyticsPage() {
             <select
               value={selectedDepartment}
               onChange={(e) => setSelectedDepartment(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Departments</option>
               {Array.from(new Set(travelData.map(t => t.department))).map(dept => (
@@ -300,12 +300,11 @@ export default function TravelAnalyticsPage() {
       </div>
 
       {/* By Destination */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-        <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-          <MapPin className="h-5 w-5 text-purple-600" />
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
           Travel by Destination
         </h2>
-        <div className="space-y-3">
+        <div className="space-y-2">
           {destinationSummary.map((dest) => (
             <div key={dest.destination} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
               <div className="flex-1">
@@ -322,51 +321,51 @@ export default function TravelAnalyticsPage() {
       </div>
 
       {/* Travel Details Table */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-        <div className="p-4 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">Travel Details</h2>
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+        <div className="p-3 border-b border-gray-200">
+          <h2 className="text-base font-semibold text-gray-900">Travel Details</h2>
         </div>
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Employee</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Destination</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Purpose</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Dates</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Days</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Total Cost</th>
+                <th>Employee</th>
+                <th>Destination</th>
+                <th>Purpose</th>
+                <th>Dates</th>
+                <th>Days</th>
+                <th>Total Cost</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredData.map((trip) => (
-                <tr key={trip.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={trip.id}>
+                  <td>
                     <div>
-                      <div className="text-sm font-medium text-gray-900">{trip.employeeName}</div>
+                      <div className="font-medium text-gray-900">{trip.employeeName}</div>
                       <div className="text-xs text-gray-500">{trip.department}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2 text-sm font-medium text-gray-900">{trip.destination}</td>
-                  <td className="px-3 py-2 text-sm text-gray-700">{trip.purpose}</td>
-                  <td className="px-3 py-2">
+                  <td className="font-medium text-gray-900">{trip.destination}</td>
+                  <td className="text-gray-700">{trip.purpose}</td>
+                  <td>
                     <div className="text-xs text-gray-600">
                       {dateText(trip.startDate, 'en-IN', { day: 'numeric', month: 'short' })} -
                       {' '}
                       {dateText(trip.endDate, 'en-IN', { day: 'numeric', month: 'short' })}
                     </div>
                   </td>
-                  <td className="px-3 py-2 text-sm text-gray-700">{trip.days}</td>
-                  <td className="px-3 py-2 text-sm font-semibold text-gray-900">₹{(trip.totalCost ?? 0).toLocaleString('en-IN')}</td>
+                  <td className="text-gray-700">{trip.days}</td>
+                  <td className="font-semibold text-gray-900">₹{(trip.totalCost ?? 0).toLocaleString('en-IN')}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Info Box */}
-      <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-3">
+      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-blue-900 mb-2">Travel Expense Guidelines</h3>
         <ul className="text-sm text-blue-800 space-y-1">
           <li>• All travel must be pre-approved by department head</li>

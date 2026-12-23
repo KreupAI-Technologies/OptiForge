@@ -30,13 +30,13 @@ export default function ProjectFinancialsPage() {
   };
 
   if (isLoading && projects.length === 0) {
-    return <div className="p-6">Loading projects...</div>;
+    return <div className="p-3">Loading projects...</div>;
   }
 
   return (
-    <div className="w-full px-2 py-4 space-y-3">
+    <div className="p-3 space-y-3">
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold">Project Financials</h1>
+        <h1 className="text-xl font-semibold">Project Financials</h1>
         <div className="w-[300px]">
           <Select value={selectedProject} onValueChange={setSelectedProject}>
             <SelectTrigger>

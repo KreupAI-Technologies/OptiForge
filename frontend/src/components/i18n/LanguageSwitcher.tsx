@@ -433,21 +433,16 @@ export function LanguageSwitcher({
       <div className={`relative ${className}`}>
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className={`
-            flex items-center gap-2 bg-white dark:bg-gray-800
-            border border-gray-300 dark:border-gray-600 rounded-lg
-            hover:bg-gray-50 dark:hover:bg-gray-700
-            transition-colors
-            ${buttonSizeClasses[size]}
+          className={`flex items-center gap-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors ${buttonSizeClasses[size]}
             ${sizeClasses[size]}
           `}
           aria-expanded={isOpen}
           aria-haspopup="listbox"
         >
-          {showFlags && <span className="text-lg">{currentLanguage.flag}</span>}
+          {showFlags && <span className="text-base">{currentLanguage.flag}</span>}
           {!compact && <span>{getDisplayName(currentLanguage)}</span>}
           <svg
-            className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+            className={`w-4 h-4 ${isOpen ? 'rotate-180' : ''}`}
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -464,11 +459,7 @@ export function LanguageSwitcher({
             />
             <ul
               role="listbox"
-              className={`
-                absolute z-20 mt-1 w-48 max-h-60 overflow-auto
-                bg-white dark:bg-gray-800 rounded-lg shadow-lg
-                border border-gray-200 dark:border-gray-700
-                ${sizeClasses[size]}
+              className={`absolute z-20 mt-1 w-48 max-h-60 overflow-auto bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 ${sizeClasses[size]}
               `}
             >
               {languages.map((lang) => (
@@ -480,13 +471,10 @@ export function LanguageSwitcher({
                     setLanguage(lang.code);
                     setIsOpen(false);
                   }}
-                  className={`
-                    flex items-center gap-2 px-3 py-2 cursor-pointer
-                    hover:bg-gray-100 dark:hover:bg-gray-700
-                    ${lang.code === currentLanguage.code ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400' : ''}
+                  className={`flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 ${lang.code === currentLanguage.code ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400' : ''}
                   `}
                 >
-                  {showFlags && <span className="text-lg">{lang.flag}</span>}
+                  {showFlags && <span className="text-base">{lang.flag}</span>}
                   <span className="flex-1">{getDisplayName(lang)}</span>
                   {lang.code === currentLanguage.code && (
                     <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
@@ -512,10 +500,7 @@ export function LanguageSwitcher({
             role="radio"
             aria-checked={lang.code === currentLanguage.code}
             onClick={() => setLanguage(lang.code)}
-            className={`
-              flex items-center gap-1.5 rounded-full
-              transition-colors
-              ${buttonSizeClasses[size]}
+            className={`flex items-center gap-1.5 rounded-full transition-colors ${buttonSizeClasses[size]}
               ${sizeClasses[size]}
               ${lang.code === currentLanguage.code
                 ? 'bg-blue-600 text-white'
@@ -542,9 +527,7 @@ export function LanguageSwitcher({
             aria-checked={lang.code === currentLanguage.code}
             aria-label={lang.name}
             onClick={() => setLanguage(lang.code)}
-            className={`
-              p-1.5 rounded-md text-xl transition-all
-              ${lang.code === currentLanguage.code
+            className={`p-1.5 rounded-md text-xl ${lang.code === currentLanguage.code
                 ? 'bg-blue-100 dark:bg-blue-900/30 ring-2 ring-blue-500'
                 : 'hover:bg-gray-100 dark:hover:bg-gray-800 opacity-60 hover:opacity-100'
               }
@@ -567,10 +550,7 @@ export function LanguageSwitcher({
               role="option"
               aria-selected={lang.code === currentLanguage.code}
               onClick={() => setLanguage(lang.code)}
-              className={`
-                w-full flex items-center gap-3 px-3 py-2 rounded-lg
-                transition-colors text-left
-                ${sizeClasses[size]}
+              className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors text-left ${sizeClasses[size]}
                 ${lang.code === currentLanguage.code
                   ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400'
                   : 'hover:bg-gray-100 dark:hover:bg-gray-800'
@@ -636,12 +616,7 @@ export function LanguageSelect({
       value={selectedCode}
       onChange={(e) => onChange?.(e.target.value as LanguageCode)}
       disabled={disabled}
-      className={`
-        w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600
-        bg-white dark:bg-gray-800
-        focus:outline-none focus:ring-2 focus:ring-blue-500
-        disabled:opacity-50 disabled:cursor-not-allowed
-        ${className}
+      className={`w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed ${className}
       `}
     >
       {languages.map((lang) => (

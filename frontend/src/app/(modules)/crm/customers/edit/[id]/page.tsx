@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
@@ -623,23 +624,24 @@ export default function EditCustomerPage() {
       <div className="flex-1 overflow-y-auto">
         <div className="px-3 py-2">
           {/* Header */}
-          <div className="mb-3 flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <button
+          <div className="mb-2 flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => router.back()}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
               >
-                <ArrowLeft className="h-5 w-5 text-gray-600" />
-              </button>
+                <ArrowLeft />
+              </Button>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Edit Customer</h1>
+                <h1 className="text-xl font-semibold text-gray-900">Edit Customer</h1>
                 <p className="text-sm text-gray-600">Update customer profile information - ID: {customerId}</p>
               </div>
             </div>
           </div>
 
           {/* Progress Steps */}
-          <div className="mb-3 bg-white rounded-lg border border-gray-200 p-3">
+          <div className="mb-2 bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between">
               {steps.map((step, index) => {
                 const Icon = step.icon;
@@ -664,12 +666,12 @@ export default function EditCustomerPage() {
                             : 'border-gray-300 bg-white'
                         }`}
                       >
-                        <Icon className="h-5 w-5" />
+                        <Icon className="h-4 w-4" />
                       </div>
                       <span className="font-medium text-sm hidden md:block">{step.name}</span>
                     </button>
                     {index < steps.length - 1 && (
-                      <div className="flex-1 mx-4">
+                      <div className="flex-1 mx-3">
                         <div
                           className={`h-1 rounded ${
                             currentStep > step.id ? 'bg-green-600' : 'bg-gray-200'
@@ -687,13 +689,13 @@ export default function EditCustomerPage() {
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             {/* Step 1: General Data */}
             {currentStep === 1 && (
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div className="flex items-center space-x-3 mb-2">
-                  <Building2 className="h-6 w-6 text-blue-600" />
-                  <h2 className="text-xl font-bold text-gray-900">General Data</h2>
+                  <Building2 className="h-4 w-4 text-blue-600" />
+                  <h2 className="text-base font-semibold text-gray-900">General Data</h2>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Customer Number <span className="text-red-500">*</span>
@@ -702,7 +704,7 @@ export default function EditCustomerPage() {
                       type="text"
                       value={formData.customerNumber}
                       onChange={(e) => updateFormData('customerNumber', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50"
+                      className="h-8 w-full bg-gray-50 rounded border border-gray-300 px-2 text-sm"
                       placeholder="CUST-2025-0001"
                       disabled
                     />
@@ -716,7 +718,7 @@ export default function EditCustomerPage() {
                       type="text"
                       value={formData.customerName}
                       onChange={(e) => updateFormData('customerName', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Modern Kitchen Designs Ltd"
                     />
                   </div>
@@ -727,7 +729,7 @@ export default function EditCustomerPage() {
                       type="text"
                       value={formData.legalName}
                       onChange={(e) => updateFormData('legalName', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Modern Kitchen Designs Limited"
                     />
                   </div>
@@ -738,7 +740,7 @@ export default function EditCustomerPage() {
                       type="text"
                       value={formData.tradeName}
                       onChange={(e) => updateFormData('tradeName', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="MKD Kitchens"
                     />
                   </div>
@@ -750,7 +752,7 @@ export default function EditCustomerPage() {
                     <select
                       value={formData.customerGroup}
                       onChange={(e) => updateFormData('customerGroup', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Group</option>
                       <option value="wholesale">Wholesale</option>
@@ -766,7 +768,7 @@ export default function EditCustomerPage() {
                     <select
                       value={formData.customerClassification}
                       onChange={(e) => updateFormData('customerClassification', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Classification</option>
                       <option value="A">A - High Value</option>
@@ -782,7 +784,7 @@ export default function EditCustomerPage() {
                     <select
                       value={formData.industrySector}
                       onChange={(e) => updateFormData('industrySector', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Industry</option>
                       {industries.map(ind => (
@@ -796,7 +798,7 @@ export default function EditCustomerPage() {
                     <select
                       value={formData.companySize}
                       onChange={(e) => updateFormData('companySize', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Size</option>
                       {companySizes.map(size => (
@@ -808,12 +810,12 @@ export default function EditCustomerPage() {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Annual Revenue</label>
                     <div className="relative">
-                      <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <input
                         type="text"
                         value={formData.annualRevenue}
                         onChange={(e) => updateFormData('annualRevenue', e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         placeholder="5000000"
                       />
                     </div>
@@ -825,7 +827,7 @@ export default function EditCustomerPage() {
                       type="text"
                       value={formData.udyamNumber}
                       onChange={(e) => updateFormData('udyamNumber', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="UDYAM-MH-12-1234567"
                     />
                   </div>
@@ -836,7 +838,7 @@ export default function EditCustomerPage() {
                       type="text"
                       value={formData.gstNumber}
                       onChange={(e) => updateFormData('gstNumber', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="27AAAAA0000A1Z5"
                     />
                   </div>
@@ -847,7 +849,7 @@ export default function EditCustomerPage() {
                       type="text"
                       value={formData.panNumber}
                       onChange={(e) => updateFormData('panNumber', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="AAAPL1234C"
                     />
                   </div>
@@ -858,7 +860,7 @@ export default function EditCustomerPage() {
                       type="text"
                       value={formData.tanNumber}
                       onChange={(e) => updateFormData('tanNumber', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="MUMM12345A"
                     />
                   </div>
@@ -868,7 +870,7 @@ export default function EditCustomerPage() {
                     <select
                       value={formData.gstRegistrationType}
                       onChange={(e) => updateFormData('gstRegistrationType', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Type</option>
                       {gstTypes.map((type) => (
@@ -880,12 +882,12 @@ export default function EditCustomerPage() {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Website</label>
                     <div className="relative">
-                      <Globe className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                      <Globe className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <input
                         type="url"
                         value={formData.website}
                         onChange={(e) => updateFormData('website', e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         placeholder="https://www.company.com"
                       />
                     </div>
@@ -896,12 +898,12 @@ export default function EditCustomerPage() {
                       General Email <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <input
                         type="email"
                         value={formData.generalEmail}
                         onChange={(e) => updateFormData('generalEmail', e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         placeholder="info@company.com"
                       />
                     </div>
@@ -912,43 +914,42 @@ export default function EditCustomerPage() {
                       General Phone <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
-                      <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                      <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <input
                         type="tel"
                         value={formData.generalPhone}
                         onChange={(e) => updateFormData('generalPhone', e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         placeholder="+1 (555) 123-4567"
                       />
                     </div>
                   </div>
                 </div>
 
-                <div className="flex justify-end pt-4">
-                  <button
+                <div className="flex justify-end pt-3">
+                  <Button
                     onClick={() => setCurrentStep(2)}
-                    className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                   >
                     Next Step
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
 
             {/* Step 2: Address Management */}
             {currentStep === 2 && (
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div className="flex items-center space-x-3 mb-2">
-                  <MapPin className="h-6 w-6 text-blue-600" />
-                  <h2 className="text-xl font-bold text-gray-900">Address Management</h2>
+                  <MapPin className="h-4 w-4 text-blue-600" />
+                  <h2 className="text-base font-semibold text-gray-900">Address Management</h2>
                 </div>
 
                 {/* Existing Addresses */}
                 <div className="space-y-2">
-                  <h3 className="text-lg font-semibold text-gray-900">Existing Addresses</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">Existing Addresses</h3>
                   {(formData.addresses ?? []).length === 0 ? (
-                    <div className="text-center py-8 border border-dashed border-gray-300 rounded-lg">
-                      <MapPin className="h-12 w-12 text-gray-400 mb-3" />
+                    <div className="text-center py-6 border border-dashed border-gray-300 rounded-lg">
+                      <MapPin className="h-5 w-5 text-gray-400 mb-3" />
                       <p className="text-gray-500">No addresses added yet</p>
                     </div>
                   ) : (
@@ -956,14 +957,14 @@ export default function EditCustomerPage() {
                       {(formData.addresses ?? []).map((address) => (
                         <div key={address.id} className="border border-gray-300 rounded-lg p-3">
                           <div className="flex items-start justify-between mb-2">
-                            <span className="inline-flex px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium capitalize">
+                            <span className="inline-flex px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-medium capitalize">
                               {address.addressType}
                             </span>
                             <button
                               onClick={() => removeAddress(address.id)}
                               className="text-red-600 hover:text-red-700"
                             >
-                              <X className="h-5 w-5" />
+                              <X className="h-4 w-4" />
                             </button>
                           </div>
                           <div className="text-sm text-gray-700 space-y-1">
@@ -992,14 +993,14 @@ export default function EditCustomerPage() {
 
                 {/* Add New Address */}
                 <div className="border border-gray-300 rounded-lg p-3 bg-gray-50">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Add New Address</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Add New Address</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Address Type</label>
                       <select
                         value={newAddress.addressType}
                         onChange={(e) => setNewAddress({...newAddress, addressType: e.target.value as any})}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="billing">Billing</option>
                         <option value="shipping">Shipping</option>
@@ -1014,7 +1015,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={newAddress.buildingFlat}
                         onChange={(e) => setNewAddress({...newAddress, buildingFlat: e.target.value})}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Building 123, 4th Floor"
                       />
                     </div>
@@ -1025,7 +1026,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={newAddress.localityArea}
                         onChange={(e) => setNewAddress({...newAddress, localityArea: e.target.value})}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Andheri Industrial Estate"
                       />
                     </div>
@@ -1036,7 +1037,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={newAddress.city}
                         onChange={(e) => setNewAddress({...newAddress, city: e.target.value})}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Mumbai"
                       />
                     </div>
@@ -1046,7 +1047,7 @@ export default function EditCustomerPage() {
                       <select
                         value={newAddress.state}
                         onChange={(e) => setNewAddress({...newAddress, state: e.target.value})}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select State</option>
                         {indianStates.map((state) => (
@@ -1061,7 +1062,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={newAddress.pinCode}
                         onChange={(e) => setNewAddress({...newAddress, pinCode: e.target.value})}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="400001"
                       />
                     </div>
@@ -1072,7 +1073,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={newAddress.country}
                         onChange={(e) => setNewAddress({...newAddress, country: e.target.value})}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="India"
                       />
                     </div>
@@ -1083,7 +1084,7 @@ export default function EditCustomerPage() {
                           type="checkbox"
                           checked={newAddress.isDefaultBilling}
                           onChange={(e) => setNewAddress({...newAddress, isDefaultBilling: e.target.checked})}
-                          className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                          className="w-5 h-5 text-blue-600 border-gray-300 rounded"
                         />
                         <span className="text-sm font-medium text-gray-700">Set as Default Billing</span>
                       </label>
@@ -1092,55 +1093,54 @@ export default function EditCustomerPage() {
                           type="checkbox"
                           checked={newAddress.isDefaultShipping}
                           onChange={(e) => setNewAddress({...newAddress, isDefaultShipping: e.target.checked})}
-                          className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                          className="w-5 h-5 text-blue-600 border-gray-300 rounded"
                         />
                         <span className="text-sm font-medium text-gray-700">Set as Default Shipping</span>
                       </label>
                     </div>
 
                     <div className="md:col-span-2">
-                      <button
+                      <Button
                         onClick={addAddress}
-                        className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center space-x-2"
+                        className="w-full"
                       >
-                        <Plus className="h-5 w-5" />
+                        <Plus />
                         <span>Add Address</span>
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex justify-between pt-4">
-                  <button
+                <div className="flex justify-between pt-3">
+                  <Button
+                    variant="outline"
                     onClick={() => setCurrentStep(1)}
-                    className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
                   >
                     Previous
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={() => setCurrentStep(3)}
-                    className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                   >
                     Next Step
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
 
             {/* Step 3: Contact Persons */}
             {currentStep === 3 && (
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div className="flex items-center space-x-3 mb-2">
-                  <Users className="h-6 w-6 text-blue-600" />
-                  <h2 className="text-xl font-bold text-gray-900">Contact Persons</h2>
+                  <Users className="h-4 w-4 text-blue-600" />
+                  <h2 className="text-base font-semibold text-gray-900">Contact Persons</h2>
                 </div>
 
                 {/* Existing Contacts */}
                 <div className="space-y-2">
-                  <h3 className="text-lg font-semibold text-gray-900">Existing Contacts</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">Existing Contacts</h3>
                   {(formData.contacts ?? []).length === 0 ? (
-                    <div className="text-center py-8 border border-dashed border-gray-300 rounded-lg">
-                      <Users className="h-12 w-12 text-gray-400 mb-3" />
+                    <div className="text-center py-6 border border-dashed border-gray-300 rounded-lg">
+                      <Users className="h-5 w-5 text-gray-400 mb-3" />
                       <p className="text-gray-500">No contacts added yet</p>
                     </div>
                   ) : (
@@ -1149,7 +1149,7 @@ export default function EditCustomerPage() {
                         <div key={contact.id} className="border border-gray-300 rounded-lg p-3">
                           <div className="flex items-start justify-between mb-2">
                             <div>
-                              <span className="inline-flex px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm font-medium capitalize mb-2">
+                              <span className="inline-flex px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded text-xs font-medium capitalize mb-2">
                                 {(contact.role ?? '').replace('_', ' ')}
                               </span>
                               {contact.isPrimary && (
@@ -1162,7 +1162,7 @@ export default function EditCustomerPage() {
                               onClick={() => removeContact(contact.id)}
                               className="text-red-600 hover:text-red-700"
                             >
-                              <X className="h-5 w-5" />
+                              <X className="h-4 w-4" />
                             </button>
                           </div>
                           <div className="text-sm text-gray-700 space-y-1">
@@ -1194,14 +1194,14 @@ export default function EditCustomerPage() {
 
                 {/* Add New Contact */}
                 <div className="border border-gray-300 rounded-lg p-3 bg-gray-50">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Add New Contact</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Add New Contact</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Role</label>
                       <select
                         value={newContact.role}
                         onChange={(e) => setNewContact({...newContact, role: e.target.value as any})}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="primary">Primary</option>
                         <option value="billing">Billing</option>
@@ -1218,7 +1218,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={newContact.firstName}
                         onChange={(e) => setNewContact({...newContact, firstName: e.target.value})}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="John"
                       />
                     </div>
@@ -1229,7 +1229,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={newContact.lastName}
                         onChange={(e) => setNewContact({...newContact, lastName: e.target.value})}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Smith"
                       />
                     </div>
@@ -1240,7 +1240,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={newContact.title}
                         onChange={(e) => setNewContact({...newContact, title: e.target.value})}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Sales Manager"
                       />
                     </div>
@@ -1251,7 +1251,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={newContact.department}
                         onChange={(e) => setNewContact({...newContact, department: e.target.value})}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Sales"
                       />
                     </div>
@@ -1262,7 +1262,7 @@ export default function EditCustomerPage() {
                         type="email"
                         value={newContact.email}
                         onChange={(e) => setNewContact({...newContact, email: e.target.value})}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="john.smith@company.com"
                       />
                     </div>
@@ -1273,7 +1273,7 @@ export default function EditCustomerPage() {
                         type="tel"
                         value={newContact.phone}
                         onChange={(e) => setNewContact({...newContact, phone: e.target.value})}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="+1 (555) 123-4567"
                       />
                     </div>
@@ -1284,7 +1284,7 @@ export default function EditCustomerPage() {
                         type="tel"
                         value={newContact.mobile}
                         onChange={(e) => setNewContact({...newContact, mobile: e.target.value})}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="+1 (555) 987-6543"
                       />
                     </div>
@@ -1294,7 +1294,7 @@ export default function EditCustomerPage() {
                       <select
                         value={newContact.preferredContactMethod}
                         onChange={(e) => setNewContact({...newContact, preferredContactMethod: e.target.value as any})}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="email">Email</option>
                         <option value="phone">Phone</option>
@@ -1308,62 +1308,61 @@ export default function EditCustomerPage() {
                           type="checkbox"
                           checked={newContact.isPrimary}
                           onChange={(e) => setNewContact({...newContact, isPrimary: e.target.checked})}
-                          className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                          className="w-5 h-5 text-blue-600 border-gray-300 rounded"
                         />
                         <span className="text-sm font-medium text-gray-700">Set as Primary Contact</span>
                       </label>
                     </div>
 
                     <div className="md:col-span-2">
-                      <button
+                      <Button
                         onClick={addContact}
-                        className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center space-x-2"
+                        className="w-full"
                       >
-                        <Plus className="h-5 w-5" />
+                        <Plus />
                         <span>Add Contact</span>
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex justify-between pt-4">
-                  <button
+                <div className="flex justify-between pt-3">
+                  <Button
+                    variant="outline"
                     onClick={() => setCurrentStep(2)}
-                    className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
                   >
                     Previous
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={() => setCurrentStep(4)}
-                    className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                   >
                     Next Step
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
 
             {/* Step 4: Financial & Credit */}
             {currentStep === 4 && (
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div className="flex items-center space-x-3 mb-2">
-                  <DollarSign className="h-6 w-6 text-blue-600" />
-                  <h2 className="text-xl font-bold text-gray-900">Financial & Credit Management</h2>
+                  <DollarSign className="h-4 w-4 text-blue-600" />
+                  <h2 className="text-base font-semibold text-gray-900">Financial & Credit Management</h2>
                 </div>
 
                 {/* Credit Information */}
                 <div className="border border-gray-300 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Credit Information</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Credit Information</h3>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Credit Limit</label>
                       <div className="relative">
-                        <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                        <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                         <input
                           type="number"
                           value={formData.creditLimit}
                           onChange={(e) => updateFormData('creditLimit', e.target.value)}
-                          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                           placeholder="50000"
                         />
                       </div>
@@ -1372,12 +1371,12 @@ export default function EditCustomerPage() {
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Credit Used</label>
                       <div className="relative">
-                        <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                        <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                         <input
                           type="number"
                           value={formData.creditUsed}
                           onChange={(e) => updateFormData('creditUsed', e.target.value)}
-                          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                           placeholder="15000"
                         />
                       </div>
@@ -1386,11 +1385,11 @@ export default function EditCustomerPage() {
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Available Credit</label>
                       <div className="relative">
-                        <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                        <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                         <input
                           type="number"
                           value={formData.availableCredit}
-                          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg bg-gray-50"
+                          className="h-8 w-full pl-8 bg-gray-50 rounded border border-gray-300 px-2 text-sm"
                           placeholder="35000"
                           disabled
                         />
@@ -1402,7 +1401,7 @@ export default function EditCustomerPage() {
                       <select
                         value={formData.creditStatus}
                         onChange={(e) => updateFormData('creditStatus', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select Status</option>
                         <option value="approved">Approved</option>
@@ -1418,7 +1417,7 @@ export default function EditCustomerPage() {
                           type="checkbox"
                           checked={formData.creditCheckRequired}
                           onChange={(e) => updateFormData('creditCheckRequired', e.target.checked)}
-                          className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                          className="w-5 h-5 text-blue-600 border-gray-300 rounded"
                         />
                         <span className="text-sm font-medium text-gray-700">Credit Check Required for Orders</span>
                       </label>
@@ -1428,14 +1427,14 @@ export default function EditCustomerPage() {
 
                 {/* Payment Terms */}
                 <div className="border border-gray-300 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Payment Terms</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Payment Terms</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Payment Terms</label>
                       <select
                         value={formData.paymentTerms}
                         onChange={(e) => updateFormData('paymentTerms', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         {paymentTermsOptions.map(term => (
                           <option key={term} value={term}>{term}</option>
@@ -1448,7 +1447,7 @@ export default function EditCustomerPage() {
                       <select
                         value={formData.paymentMethod}
                         onChange={(e) => updateFormData('paymentMethod', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         {paymentMethodOptions.map(method => (
                           <option key={method} value={method}>{method}</option>
@@ -1462,7 +1461,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.dunningProcedure}
                         onChange={(e) => updateFormData('dunningProcedure', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Standard"
                       />
                     </div>
@@ -1473,7 +1472,7 @@ export default function EditCustomerPage() {
                           type="checkbox"
                           checked={formData.interestCalculation}
                           onChange={(e) => updateFormData('interestCalculation', e.target.checked)}
-                          className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                          className="w-5 h-5 text-blue-600 border-gray-300 rounded"
                         />
                         <span className="text-sm font-medium text-gray-700">Enable Interest Calculation on Overdue</span>
                       </label>
@@ -1483,14 +1482,14 @@ export default function EditCustomerPage() {
 
                 {/* Bank Details */}
                 <div className="border border-gray-300 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Bank Details</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Bank Details</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Bank Name</label>
                       <select
                         value={formData.bankDetails.bankName}
                         onChange={(e) => updateFormData('bankDetails', {...formData.bankDetails, bankName: e.target.value})}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select Bank</option>
                         {indianBanks.map((bank) => (
@@ -1505,7 +1504,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.bankDetails.accountNumber}
                         onChange={(e) => updateFormData('bankDetails', {...formData.bankDetails, accountNumber: e.target.value})}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="****1234"
                       />
                     </div>
@@ -1516,7 +1515,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.bankDetails.ifscCode}
                         onChange={(e) => updateFormData('bankDetails', {...formData.bankDetails, ifscCode: e.target.value})}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="HDFC0001234"
                       />
                     </div>
@@ -1527,7 +1526,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.bankDetails.branchName}
                         onChange={(e) => updateFormData('bankDetails', {...formData.bankDetails, branchName: e.target.value})}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Andheri West, Mumbai"
                       />
                     </div>
@@ -1538,7 +1537,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.bankDetails.upiId}
                         onChange={(e) => updateFormData('bankDetails', {...formData.bankDetails, upiId: e.target.value})}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="companyname@hdfcbank"
                       />
                     </div>
@@ -1547,14 +1546,14 @@ export default function EditCustomerPage() {
 
                 {/* Pricing & Tax */}
                 <div className="border border-gray-300 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Pricing & Tax Configuration</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Pricing & Tax Configuration</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Preferred Currency</label>
                       <select
                         value={formData.preferredCurrency}
                         onChange={(e) => updateFormData('preferredCurrency', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         {currencies.map(curr => (
                           <option key={curr} value={curr}>{curr}</option>
@@ -1568,7 +1567,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.exchangeRateType}
                         onChange={(e) => updateFormData('exchangeRateType', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Standard"
                       />
                     </div>
@@ -1579,7 +1578,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.priceListAssignment}
                         onChange={(e) => updateFormData('priceListAssignment', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Wholesale Price List"
                       />
                     </div>
@@ -1590,7 +1589,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.discountGroup}
                         onChange={(e) => updateFormData('discountGroup', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Tier 1"
                       />
                     </div>
@@ -1601,7 +1600,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.taxClassification}
                         onChange={(e) => updateFormData('taxClassification', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Taxable"
                       />
                     </div>
@@ -1612,7 +1611,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.taxIdEin}
                         onChange={(e) => updateFormData('taxIdEin', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="12-3456789"
                       />
                     </div>
@@ -1623,7 +1622,7 @@ export default function EditCustomerPage() {
                           type="checkbox"
                           checked={formData.taxExempt}
                           onChange={(e) => updateFormData('taxExempt', e.target.checked)}
-                          className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                          className="w-5 h-5 text-blue-600 border-gray-300 rounded"
                         />
                         <span className="text-sm font-medium text-gray-700">Tax Exempt</span>
                       </label>
@@ -1636,7 +1635,7 @@ export default function EditCustomerPage() {
                           type="text"
                           value={formData.taxExemptReason}
                           onChange={(e) => updateFormData('taxExemptReason', e.target.value)}
-                          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Non-profit organization"
                         />
                       </div>
@@ -1644,34 +1643,33 @@ export default function EditCustomerPage() {
                   </div>
                 </div>
 
-                <div className="flex justify-between pt-4">
-                  <button
+                <div className="flex justify-between pt-3">
+                  <Button
+                    variant="outline"
                     onClick={() => setCurrentStep(3)}
-                    className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
                   >
                     Previous
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={() => setCurrentStep(5)}
-                    className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                   >
                     Next Step
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
 
             {/* Step 5: Sales & Marketing */}
             {currentStep === 5 && (
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div className="flex items-center space-x-3 mb-2">
-                  <ShoppingCart className="h-6 w-6 text-blue-600" />
-                  <h2 className="text-xl font-bold text-gray-900">Sales & Marketing</h2>
+                  <ShoppingCart className="h-4 w-4 text-blue-600" />
+                  <h2 className="text-base font-semibold text-gray-900">Sales & Marketing</h2>
                 </div>
 
                 {/* Sales Organization */}
                 <div className="border border-gray-300 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Sales Organization</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Sales Organization</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Sales Organization</label>
@@ -1679,7 +1677,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.salesOrganization}
                         onChange={(e) => updateFormData('salesOrganization', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="US East"
                       />
                     </div>
@@ -1690,7 +1688,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.distributionChannel}
                         onChange={(e) => updateFormData('distributionChannel', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Direct Sales"
                       />
                     </div>
@@ -1701,7 +1699,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.division}
                         onChange={(e) => updateFormData('division', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Kitchen & Bath"
                       />
                     </div>
@@ -1712,7 +1710,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.salesOffice}
                         onChange={(e) => updateFormData('salesOffice', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="New York"
                       />
                     </div>
@@ -1723,7 +1721,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.salesGroup}
                         onChange={(e) => updateFormData('salesGroup', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Commercial Sales"
                       />
                     </div>
@@ -1734,7 +1732,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.territoryAssignment}
                         onChange={(e) => updateFormData('territoryAssignment', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Northeast"
                       />
                     </div>
@@ -1743,14 +1741,14 @@ export default function EditCustomerPage() {
 
                 {/* Account Management */}
                 <div className="border border-gray-300 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Account Management</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Account Management</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Account Manager</label>
                       <select
                         value={formData.accountManager}
                         onChange={(e) => updateFormData('accountManager', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select Account Manager</option>
                         <EmployeeOptions value={formData.accountManager} />
@@ -1762,7 +1760,7 @@ export default function EditCustomerPage() {
                       <select
                         value={formData.salesRepresentative}
                         onChange={(e) => updateFormData('salesRepresentative', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select Sales Rep</option>
                         <option value="john-williams">John Williams</option>
@@ -1777,7 +1775,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.customerHierarchy}
                         onChange={(e) => updateFormData('customerHierarchy', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="National Account"
                       />
                     </div>
@@ -1788,7 +1786,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.marketSegment}
                         onChange={(e) => updateFormData('marketSegment', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Mid-Market"
                       />
                     </div>
@@ -1798,7 +1796,7 @@ export default function EditCustomerPage() {
                       <select
                         value={formData.abcClassificationSales}
                         onChange={(e) => updateFormData('abcClassificationSales', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select Classification</option>
                         <option value="A">A - High Volume</option>
@@ -1813,7 +1811,7 @@ export default function EditCustomerPage() {
                           type="checkbox"
                           checked={formData.preferredVendorStatus}
                           onChange={(e) => updateFormData('preferredVendorStatus', e.target.checked)}
-                          className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                          className="w-5 h-5 text-blue-600 border-gray-300 rounded"
                         />
                         <span className="text-sm font-medium text-gray-700">Preferred Vendor Status</span>
                       </label>
@@ -1823,7 +1821,7 @@ export default function EditCustomerPage() {
 
                 {/* Sales Blocks */}
                 <div className="border border-gray-300 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Sales Blocks & Controls</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Sales Blocks & Controls</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div className="md:col-span-2">
                       <label className="flex items-center space-x-2">
@@ -1831,7 +1829,7 @@ export default function EditCustomerPage() {
                           type="checkbox"
                           checked={formData.salesBlock}
                           onChange={(e) => updateFormData('salesBlock', e.target.checked)}
-                          className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                          className="w-5 h-5 text-blue-600 border-gray-300 rounded"
                         />
                         <span className="text-sm font-medium text-gray-700">Sales Block Enabled</span>
                       </label>
@@ -1843,7 +1841,7 @@ export default function EditCustomerPage() {
                           type="text"
                           value={formData.salesBlockReason}
                           onChange={(e) => updateFormData('salesBlockReason', e.target.value)}
-                          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Reason for sales block"
                         />
                       </div>
@@ -1855,7 +1853,7 @@ export default function EditCustomerPage() {
                           type="checkbox"
                           checked={formData.deliveryBlock}
                           onChange={(e) => updateFormData('deliveryBlock', e.target.checked)}
-                          className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                          className="w-5 h-5 text-blue-600 border-gray-300 rounded"
                         />
                         <span className="text-sm font-medium text-gray-700">Delivery Block Enabled</span>
                       </label>
@@ -1867,7 +1865,7 @@ export default function EditCustomerPage() {
                           type="text"
                           value={formData.deliveryBlockReason}
                           onChange={(e) => updateFormData('deliveryBlockReason', e.target.value)}
-                          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Reason for delivery block"
                         />
                       </div>
@@ -1879,7 +1877,7 @@ export default function EditCustomerPage() {
                           type="checkbox"
                           checked={formData.billingBlock}
                           onChange={(e) => updateFormData('billingBlock', e.target.checked)}
-                          className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                          className="w-5 h-5 text-blue-600 border-gray-300 rounded"
                         />
                         <span className="text-sm font-medium text-gray-700">Billing Block Enabled</span>
                       </label>
@@ -1891,7 +1889,7 @@ export default function EditCustomerPage() {
                           type="text"
                           value={formData.billingBlockReason}
                           onChange={(e) => updateFormData('billingBlockReason', e.target.value)}
-                          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Reason for billing block"
                         />
                       </div>
@@ -1901,14 +1899,14 @@ export default function EditCustomerPage() {
 
                 {/* Delivery Terms */}
                 <div className="border border-gray-300 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Delivery Terms</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Delivery Terms</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Incoterms</label>
                       <select
                         value={formData.incoterms}
                         onChange={(e) => updateFormData('incoterms', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         {incotermsOptions.map(term => (
                           <option key={term} value={term}>{term}</option>
@@ -1922,7 +1920,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.shippingConditions}
                         onChange={(e) => updateFormData('shippingConditions', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Standard"
                       />
                     </div>
@@ -1932,7 +1930,7 @@ export default function EditCustomerPage() {
                       <select
                         value={formData.deliveryPriority}
                         onChange={(e) => updateFormData('deliveryPriority', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="high">High</option>
                         <option value="medium">Medium</option>
@@ -1946,7 +1944,7 @@ export default function EditCustomerPage() {
                           type="checkbox"
                           checked={formData.partialDeliveryAllowed}
                           onChange={(e) => updateFormData('partialDeliveryAllowed', e.target.checked)}
-                          className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                          className="w-5 h-5 text-blue-600 border-gray-300 rounded"
                         />
                         <span className="text-sm font-medium text-gray-700">Partial Delivery Allowed</span>
                       </label>
@@ -1959,7 +1957,7 @@ export default function EditCustomerPage() {
                           type="number"
                           value={formData.maxPartialDeliveries}
                           onChange={(e) => updateFormData('maxPartialDeliveries', e.target.value)}
-                          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="3"
                         />
                       </div>
@@ -1967,41 +1965,40 @@ export default function EditCustomerPage() {
                   </div>
                 </div>
 
-                <div className="flex justify-between pt-4">
-                  <button
+                <div className="flex justify-between pt-3">
+                  <Button
+                    variant="outline"
                     onClick={() => setCurrentStep(4)}
-                    className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
                   >
                     Previous
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={() => setCurrentStep(6)}
-                    className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                   >
                     Next Step
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
 
             {/* Step 6: Logistics & Shipping */}
             {currentStep === 6 && (
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div className="flex items-center space-x-3 mb-2">
-                  <Truck className="h-6 w-6 text-blue-600" />
-                  <h2 className="text-xl font-bold text-gray-900">Logistics & Shipping</h2>
+                  <Truck className="h-4 w-4 text-blue-600" />
+                  <h2 className="text-base font-semibold text-gray-900">Logistics & Shipping</h2>
                 </div>
 
                 {/* Shipping Configuration */}
                 <div className="border border-gray-300 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Shipping Configuration</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Shipping Configuration</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Shipping Method</label>
                       <select
                         value={formData.shippingMethod}
                         onChange={(e) => updateFormData('shippingMethod', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         {shippingMethodOptions.map(method => (
                           <option key={method} value={method}>{method}</option>
@@ -2015,7 +2012,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.preferredCarrier}
                         onChange={(e) => updateFormData('preferredCarrier', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="FedEx"
                       />
                     </div>
@@ -2025,7 +2022,7 @@ export default function EditCustomerPage() {
                       <select
                         value={formData.freightTerms}
                         onChange={(e) => updateFormData('freightTerms', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         {freightTermsOptions.map(term => (
                           <option key={term} value={term}>{term}</option>
@@ -2039,7 +2036,7 @@ export default function EditCustomerPage() {
                           type="checkbox"
                           checked={formData.insuranceRequired}
                           onChange={(e) => updateFormData('insuranceRequired', e.target.checked)}
-                          className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                          className="w-5 h-5 text-blue-600 border-gray-300 rounded"
                         />
                         <span className="text-sm font-medium text-gray-700">Insurance Required</span>
                       </label>
@@ -2051,7 +2048,7 @@ export default function EditCustomerPage() {
                         value={formData.shippingInstructions}
                         onChange={(e) => updateFormData('shippingInstructions', e.target.value)}
                         rows={3}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Call 24 hours before delivery"
                       />
                     </div>
@@ -2060,7 +2057,7 @@ export default function EditCustomerPage() {
 
                 {/* Warehouse & Dock Information */}
                 <div className="border border-gray-300 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Warehouse & Dock Information</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Warehouse & Dock Information</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Warehouse Assignment</label>
@@ -2068,7 +2065,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.warehouseAssignment}
                         onChange={(e) => updateFormData('warehouseAssignment', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Warehouse A"
                       />
                     </div>
@@ -2079,7 +2076,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.pickingLocation}
                         onChange={(e) => updateFormData('pickingLocation', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Zone B-12"
                       />
                     </div>
@@ -2090,7 +2087,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.loadingUnloadingTimes}
                         onChange={(e) => updateFormData('loadingUnloadingTimes', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="30 minutes"
                       />
                     </div>
@@ -2101,7 +2098,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.dockHours}
                         onChange={(e) => updateFormData('dockHours', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="8:00 AM - 5:00 PM"
                       />
                     </div>
@@ -2112,7 +2109,7 @@ export default function EditCustomerPage() {
                         type="number"
                         value={formData.deliveryTolerance}
                         onChange={(e) => updateFormData('deliveryTolerance', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="5"
                       />
                     </div>
@@ -2123,7 +2120,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.routeSchedule}
                         onChange={(e) => updateFormData('routeSchedule', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Tuesday/Thursday"
                       />
                     </div>
@@ -2134,7 +2131,7 @@ export default function EditCustomerPage() {
                         value={formData.specialHandlingRequirements}
                         onChange={(e) => updateFormData('specialHandlingRequirements', e.target.value)}
                         rows={3}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Fragile items - Handle with care"
                       />
                     </div>
@@ -2143,7 +2140,7 @@ export default function EditCustomerPage() {
 
                 {/* Packing & Labeling */}
                 <div className="border border-gray-300 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Packing & Labeling</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Packing & Labeling</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Packing Requirements</label>
@@ -2151,7 +2148,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.packingRequirements}
                         onChange={(e) => updateFormData('packingRequirements', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Shrink wrap pallets"
                       />
                     </div>
@@ -2162,7 +2159,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.labelingRequirements}
                         onChange={(e) => updateFormData('labelingRequirements', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Barcode labels on all packages"
                       />
                     </div>
@@ -2171,7 +2168,7 @@ export default function EditCustomerPage() {
 
                 {/* Delivery Preferences */}
                 <div className="border border-gray-300 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Delivery Preferences</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Delivery Preferences</h3>
                   <div className="space-y-2">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Preferred Delivery Days</label>
@@ -2198,51 +2195,50 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.deliveryTimeWindow}
                         onChange={(e) => updateFormData('deliveryTimeWindow', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="8:00 AM - 11:00 AM"
                       />
                     </div>
                   </div>
                 </div>
 
-                <div className="flex justify-between pt-4">
-                  <button
+                <div className="flex justify-between pt-3">
+                  <Button
+                    variant="outline"
                     onClick={() => setCurrentStep(5)}
-                    className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
                   >
                     Previous
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={() => setCurrentStep(7)}
-                    className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                   >
                     Next Step
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
 
             {/* Step 7: Additional Information */}
             {currentStep === 7 && (
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div className="flex items-center space-x-3 mb-2">
-                  <FileText className="h-6 w-6 text-blue-600" />
-                  <h2 className="text-xl font-bold text-gray-900">Additional Information</h2>
+                  <FileText className="h-4 w-4 text-blue-600" />
+                  <h2 className="text-base font-semibold text-gray-900">Additional Information</h2>
                 </div>
 
                 {/* Account Status */}
                 <div className="border border-gray-300 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Account Status</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Account Status</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Customer Since</label>
                       <div className="relative">
-                        <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                        <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                         <input
                           type="date"
                           value={formData.customerSince}
                           onChange={(e) => updateFormData('customerSince', e.target.value)}
-                          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         />
                       </div>
                     </div>
@@ -2252,7 +2248,7 @@ export default function EditCustomerPage() {
                       <select
                         value={formData.accountStatus}
                         onChange={(e) => updateFormData('accountStatus', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="active">Active</option>
                         <option value="inactive">Inactive</option>
@@ -2267,7 +2263,7 @@ export default function EditCustomerPage() {
                       <select
                         value={formData.businessRelationshipType}
                         onChange={(e) => updateFormData('businessRelationshipType', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="b2b">B2B (Business to Business)</option>
                         <option value="b2c">B2C (Business to Consumer)</option>
@@ -2280,7 +2276,7 @@ export default function EditCustomerPage() {
                       <select
                         value={formData.customerLifecycleStage}
                         onChange={(e) => updateFormData('customerLifecycleStage', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="prospect">Prospect</option>
                         <option value="new">New</option>
@@ -2296,7 +2292,7 @@ export default function EditCustomerPage() {
                       <select
                         value={formData.riskRating}
                         onChange={(e) => updateFormData('riskRating', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="low">Low Risk</option>
                         <option value="medium">Medium Risk</option>
@@ -2310,7 +2306,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.complianceStatus}
                         onChange={(e) => updateFormData('complianceStatus', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Compliant"
                       />
                     </div>
@@ -2319,7 +2315,7 @@ export default function EditCustomerPage() {
 
                 {/* Contract Information */}
                 <div className="border border-gray-300 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Contract Information</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Contract Information</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Contract Number</label>
@@ -2327,7 +2323,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.contractNumber}
                         onChange={(e) => updateFormData('contractNumber', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="CNT-2025-1234"
                       />
                     </div>
@@ -2338,7 +2334,7 @@ export default function EditCustomerPage() {
                         type="text"
                         value={formData.serviceLevelAgreement}
                         onChange={(e) => updateFormData('serviceLevelAgreement', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Standard SLA - 48 hour response"
                       />
                     </div>
@@ -2349,7 +2345,7 @@ export default function EditCustomerPage() {
                         type="date"
                         value={formData.contractStartDate}
                         onChange={(e) => updateFormData('contractStartDate', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
 
@@ -2359,7 +2355,7 @@ export default function EditCustomerPage() {
                         type="date"
                         value={formData.contractEndDate}
                         onChange={(e) => updateFormData('contractEndDate', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -2367,7 +2363,7 @@ export default function EditCustomerPage() {
 
                 {/* Certifications */}
                 <div className="border border-gray-300 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Required Certifications</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Required Certifications</h3>
                   <div className="flex flex-wrap gap-2">
                     {certificationOptions.map(cert => (
                       <button
@@ -2387,7 +2383,7 @@ export default function EditCustomerPage() {
 
                 {/* Notes & Instructions */}
                 <div className="border border-gray-300 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Notes & Instructions</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Notes & Instructions</h3>
                   <div className="space-y-2">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Special Instructions</label>
@@ -2395,7 +2391,7 @@ export default function EditCustomerPage() {
                         value={formData.specialInstructions}
                         onChange={(e) => updateFormData('specialInstructions', e.target.value)}
                         rows={4}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Enter any special handling instructions, delivery preferences, or important notes..."
                       />
                     </div>
@@ -2406,7 +2402,7 @@ export default function EditCustomerPage() {
                         value={formData.internalNotes}
                         onChange={(e) => updateFormData('internalNotes', e.target.value)}
                         rows={4}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Internal notes for team members (not visible to customer)..."
                       />
                     </div>
@@ -2415,12 +2411,12 @@ export default function EditCustomerPage() {
 
                 {/* Tags */}
                 <div className="border border-gray-300 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Tags</h3>
-                  <div className="flex flex-wrap gap-2 mb-3">
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Tags</h3>
+                  <div className="flex flex-wrap gap-2 mb-2">
                     {(formData.tags ?? []).map(tag => (
                       <span
                         key={tag}
-                        className="inline-flex items-center px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm"
+                        className="inline-flex items-center px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs"
                       >
                         <Tag className="h-3 w-3 mr-1" />
                         {tag}
@@ -2439,24 +2435,23 @@ export default function EditCustomerPage() {
                       value={newTag}
                       onChange={(e) => setNewTag(e.target.value)}
                       onKeyPress={(e) => e.key === 'Enter' && addTag()}
-                      className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                       placeholder="Add a tag and press Enter"
                     />
-                    <button
+                    <Button
                       onClick={addTag}
-                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2"
                     >
-                      <Plus className="h-5 w-5" />
+                      <Plus />
                       <span>Add</span>
-                    </button>
+                    </Button>
                   </div>
                 </div>
 
                 {/* Custom Fields */}
                 <div className="border border-gray-300 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Custom Fields</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Custom Fields</h3>
                   {(formData.customFields ?? []).length > 0 && (
-                    <div className="mb-3 space-y-2">
+                    <div className="mb-2 space-y-2">
                       {(formData.customFields ?? []).map((field, index) => (
                         <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200">
                           <div>
@@ -2467,31 +2462,31 @@ export default function EditCustomerPage() {
                             onClick={() => removeCustomField(index)}
                             className="text-red-600 hover:text-red-700"
                           >
-                            <X className="h-5 w-5" />
+                            <X className="h-4 w-4" />
                           </button>
                         </div>
                       ))}
                     </div>
                   )}
-                  <button
+                  <Button
                     onClick={addCustomField}
-                    className="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center justify-center space-x-2"
+                    className="w-full"
                   >
-                    <Plus className="h-5 w-5" />
+                    <Plus />
                     <span>Add Custom Field</span>
-                  </button>
+                  </Button>
                 </div>
 
                 {/* Consent & Compliance */}
                 <div className="border border-gray-300 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Consent & Compliance</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Consent & Compliance</h3>
                   <div className="space-y-3">
                     <label className="flex items-center space-x-2">
                       <input
                         type="checkbox"
                         checked={formData.dataPrivacyConsent}
                         onChange={(e) => updateFormData('dataPrivacyConsent', e.target.checked)}
-                        className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                        className="w-5 h-5 text-blue-600 border-gray-300 rounded"
                       />
                       <span className="text-sm font-medium text-gray-700">Data Privacy Consent (GDPR/CCPA)</span>
                     </label>
@@ -2500,20 +2495,20 @@ export default function EditCustomerPage() {
                         type="checkbox"
                         checked={formData.marketingConsent}
                         onChange={(e) => updateFormData('marketingConsent', e.target.checked)}
-                        className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                        className="w-5 h-5 text-blue-600 border-gray-300 rounded"
                       />
                       <span className="text-sm font-medium text-gray-700">Marketing Communications Consent</span>
                     </label>
                   </div>
                 </div>
 
-                <div className="flex justify-start pt-4">
-                  <button
+                <div className="flex justify-start pt-3">
+                  <Button
+                    variant="outline"
                     onClick={() => setCurrentStep(6)}
-                    className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
                   >
                     Previous
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
@@ -2522,21 +2517,20 @@ export default function EditCustomerPage() {
       </div>
 
       {/* Fixed Footer with Update Button */}
-      <div className="border-t border-gray-200 bg-white px-3 py-4 flex-shrink-0">
+      <div className="border-t border-gray-200 bg-white px-3 py-3 flex-shrink-0">
         <div className="flex items-center justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={() => router.back()}
-            className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="flex items-center space-x-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
-            <Save className="h-5 w-5" />
+            <Save />
             <span>Update Customer</span>
-          </button>
+          </Button>
         </div>
       </div>
     </div>

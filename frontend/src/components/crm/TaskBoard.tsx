@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
@@ -94,9 +95,9 @@ const TaskCard: React.FC<{
   const isOverdue = task.dueDate && new Date(task.dueDate) < new Date();
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-md transition-shadow cursor-pointer group">
+    <div className="bg-white rounded-lg border border-gray-200 p-3 cursor-pointer group">
       {/* Header */}
-      <div className="flex items-start justify-between mb-3">
+      <div className="flex items-start justify-between mb-2">
         <div className="flex items-start space-x-2 flex-1">
           <button
             onClick={() =>
@@ -109,9 +110,9 @@ const TaskCard: React.FC<{
             className="mt-0.5"
           >
             {task.status === 'completed' ? (
-              <CheckCircle className="h-5 w-5 text-green-600 fill-current" />
+              <CheckCircle className="h-4 w-4 text-green-600 fill-current" />
             ) : (
-              <Circle className="h-5 w-5 text-gray-400 hover:text-blue-600" />
+              <Circle className="h-4 w-4 text-gray-400 hover:text-blue-600" />
             )}
           </button>
           <div className="flex-1 min-w-0">
@@ -137,33 +138,36 @@ const TaskCard: React.FC<{
           </button>
 
           {showActions && (
-            <div className="absolute right-0 top-full mt-1 w-40 bg-white rounded-lg border border-gray-200 shadow-lg z-10">
+            <div className="absolute right-0 top-full mt-1 w-40 bg-white rounded-lg border border-gray-200 shadow-xl z-10">
               {onView && (
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => onView(task.id)}
-                  className="w-full flex items-center space-x-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                  className="w-full"
                 >
-                  <Eye className="h-4 w-4" />
+                  <Eye />
                   <span>View</span>
-                </button>
+                </Button>
               )}
               {onEdit && (
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => onEdit(task.id)}
-                  className="w-full flex items-center space-x-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                  className="w-full"
                 >
-                  <Edit className="h-4 w-4" />
+                  <Edit />
                   <span>Edit</span>
-                </button>
+                </Button>
               )}
               {onDelete && (
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => onDelete(task.id)}
-                  className="w-full flex items-center space-x-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50"
+                  className="text-red-700 w-full"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 />
                   <span>Delete</span>
-                </button>
+                </Button>
               )}
             </div>
           )}
@@ -171,15 +175,15 @@ const TaskCard: React.FC<{
       </div>
 
       {/* Priority & Related */}
-      <div className="flex items-center space-x-2 mb-3">
+      <div className="flex items-center space-x-2 mb-2">
         <span
-          className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-xs font-semibold border ${priorityConfig.color}`}
+          className={`inline-flex items-center space-x-1 px-1.5 py-0.5 rounded text-xs font-semibold border ${priorityConfig.color}`}
         >
           <PriorityIcon className="h-3 w-3" />
           <span>{task.priority}</span>
         </span>
         {task.relatedTo && (
-          <span className="px-2 py-0.5 bg-gray-100 text-gray-700 rounded-full text-xs">
+          <span className="px-1.5 py-0.5 bg-gray-100 text-gray-700 rounded text-xs">
             {task.relatedTo.type}: {task.relatedTo.name}
           </span>
         )}
@@ -187,7 +191,7 @@ const TaskCard: React.FC<{
 
       {/* Tags */}
       {task.tags && (task.tags ?? []).length > 0 && (
-        <div className="flex flex-wrap gap-1 mb-3">
+        <div className="flex flex-wrap gap-1 mb-2">
           {(task.tags ?? []).map((tag, index) => (
             <span
               key={index}
@@ -213,7 +217,7 @@ const TaskCard: React.FC<{
                   className="w-6 h-6 rounded-full"
                 />
               ) : (
-                <div className="w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-xs font-bold">
+                <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold bg-primary-100 text-primary-800">
                   {task.assignedTo.name
                     .split(' ')
                     .map((n) => n[0])
@@ -316,46 +320,46 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
   return (
     <div className={className}>
       {/* Stats Bar */}
-      <div className="grid grid-cols-6 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-gray-500 to-gray-600 rounded-lg p-3 text-white">
+      <div className="grid grid-cols-6 gap-2 mb-2">
+        <div className="bg-gray-600 rounded-lg p-3 text-white">
           <p className="text-sm opacity-90">Total</p>
-          <p className="text-2xl font-bold">{stats.total}</p>
+          <p className="text-xl font-semibold">{stats.total}</p>
         </div>
-        <div className="bg-gradient-to-br from-gray-500 to-gray-600 rounded-lg p-3 text-white">
+        <div className="bg-gray-600 rounded-lg p-3 text-white">
           <p className="text-sm opacity-90">To Do</p>
-          <p className="text-2xl font-bold">{stats.todo}</p>
+          <p className="text-xl font-semibold">{stats.todo}</p>
         </div>
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
+        <div className="bg-primary-600 rounded-lg p-3 text-white">
           <p className="text-sm opacity-90">In Progress</p>
-          <p className="text-2xl font-bold">{stats.inProgress}</p>
+          <p className="text-xl font-semibold">{stats.inProgress}</p>
         </div>
-        <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
+        <div className="bg-primary-600 rounded-lg p-3 text-white">
           <p className="text-sm opacity-90">Review</p>
-          <p className="text-2xl font-bold">{stats.review}</p>
+          <p className="text-xl font-semibold">{stats.review}</p>
         </div>
-        <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
+        <div className="bg-green-600 rounded-lg p-3 text-white">
           <p className="text-sm opacity-90">Completed</p>
-          <p className="text-2xl font-bold">{stats.completed}</p>
+          <p className="text-xl font-semibold">{stats.completed}</p>
         </div>
-        <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-lg p-3 text-white">
+        <div className="bg-red-600 rounded-lg p-3 text-white">
           <p className="text-sm opacity-90">Overdue</p>
-          <p className="text-2xl font-bold">{stats.overdue}</p>
+          <p className="text-xl font-semibold">{stats.overdue}</p>
         </div>
       </div>
 
       {/* Toolbar */}
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-4 flex-1">
+          <div className="flex items-center space-x-3 flex-1">
             {/* Search */}
             <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search tasks..."
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -365,7 +369,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
                 <select
                   value={priorityFilter}
                   onChange={(e) => setPriorityFilter(e.target.value)}
-                  className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Priorities</option>
                   <option value="critical">Critical</option>
@@ -378,7 +382,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
                 <select
                   value={assigneeFilter}
                   onChange={(e) => setAssigneeFilter(e.target.value)}
-                  className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Assignees</option>
                   <option value="unassigned">Unassigned</option>
@@ -390,13 +394,12 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
 
           {/* Add Task Button */}
           {onAddTask && (
-            <button
+            <Button
               onClick={onAddTask}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               <span>New Task</span>
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -410,13 +413,13 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
             return (
               <div key={column.status} className={`rounded-lg ${column.color} p-3`}>
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-bold text-gray-900">{column.label}</h3>
-                  <span className="px-2 py-0.5 bg-white rounded-full text-sm font-semibold">
+                  <h3 className="font-semibold text-gray-900">{column.label}</h3>
+                  <span className="px-1.5 py-0.5 bg-white rounded text-xs font-semibold">
                     {columnTasks.length}
                   </span>
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-2">
                   {columnTasks.map((task) => (
                     <TaskCard
                       key={task.id}
@@ -430,7 +433,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
                 </div>
 
                 {columnTasks.length === 0 && (
-                  <div className="text-center py-8 text-gray-500 text-sm">No tasks</div>
+                  <div className="text-center py-6 text-gray-500 text-sm">No tasks</div>
                 )}
               </div>
             );
@@ -443,7 +446,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
         <div className="bg-white rounded-lg border border-gray-200">
           <div className="divide-y divide-gray-200">
             {filteredTasks.map((task) => (
-              <div key={task.id} className="p-4">
+              <div key={task.id} className="p-3">
                 <TaskCard
                   task={task}
                   onEdit={onEditTask}
@@ -456,8 +459,8 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
           </div>
 
           {filteredTasks.length === 0 && (
-            <div className="text-center py-12 text-gray-500">
-              <CheckCircle className="h-12 w-12 mb-3 text-gray-400" />
+            <div className="text-center py-6 text-gray-500">
+              <CheckCircle className="h-5 w-5 mb-3 text-gray-400" />
               <p>No tasks found</p>
             </div>
           )}

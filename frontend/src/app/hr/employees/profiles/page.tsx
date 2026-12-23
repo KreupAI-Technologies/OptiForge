@@ -1,11 +1,29 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { exportToCsv } from '@/lib/export';
 import { AttachmentsService } from '@/services/attachments.service';
-import { User, Search, Plus, Edit, Eye, Mail, Phone, MapPin, Calendar, Briefcase, Filter, Download, Upload, Building2, Users, Award, Clock, X } from 'lucide-react';
+import {
+  Search,
+  Plus,
+  Edit,
+  Eye,
+  Mail,
+  Phone,
+  MapPin,
+  Calendar,
+  Filter,
+  Download,
+  Upload,
+  Building2,
+  Users,
+  Award,
+  Clock,
+  X,
+} from 'lucide-react';
 import DataTable from '@/components/DataTable';
 import StatusBadge, { BadgeStatus } from '@/components/StatusBadge';
 import { employeeFormErrors, employeeFormToApi, emptyEmployeeForm } from '@/components/hr/employee-form';
@@ -346,86 +364,85 @@ export default function EmployeeProfilesPage() {
   ];
 
   return (
-    <div className="p-6">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <User className="h-8 w-8 text-indigo-600" />
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Employee Profiles
         </h1>
         <p className="text-gray-600 mt-2">Comprehensive employee information and profiles</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
           Loading employee profiles…
         </div>
       )}
       {loadError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
-      {importNote && <div className="mb-3 p-3 rounded-lg bg-blue-50 text-sm text-blue-800">{importNote}</div>}
+      {importNote && <div className="mb-2 p-3 rounded-lg bg-blue-50 text-sm text-blue-800">{importNote}</div>}
       {actionError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {actionError}
         </div>
       )}
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
         <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Profiles</p>
-              <p className="text-2xl font-bold text-indigo-600">{stats.total}</p>
+              <p className="text-xl font-semibold text-indigo-600">{stats.total}</p>
             </div>
-            <Users className="w-8 h-8 text-indigo-400" />
+            <Users className="w-5 h-5 text-indigo-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-green-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Active Employees</p>
-              <p className="text-2xl font-bold text-green-600">{stats.active}</p>
+              <p className="text-xl font-semibold text-green-600">{stats.active}</p>
             </div>
-            <Award className="w-8 h-8 text-green-400" />
+            <Award className="w-5 h-5 text-green-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-orange-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">On Probation</p>
-              <p className="text-2xl font-bold text-orange-600">{stats.onProbation}</p>
+              <p className="text-xl font-semibold text-orange-600">{stats.onProbation}</p>
             </div>
-            <Clock className="w-8 h-8 text-orange-400" />
+            <Clock className="w-5 h-5 text-orange-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Remote Workers</p>
-              <p className="text-2xl font-bold text-blue-600">{stats.remote}</p>
+              <p className="text-xl font-semibold text-blue-600">{stats.remote}</p>
             </div>
-            <MapPin className="w-8 h-8 text-blue-400" />
+            <MapPin className="w-5 h-5 text-blue-400" />
           </div>
         </div>
       </div>
 
       {/* Action Bar */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold text-gray-700">All Employee Profiles</h2>
+            <h2 className="text-base font-semibold text-gray-700">All Employee Profiles</h2>
             <span className="text-sm text-gray-500">({filteredData.length} profiles)</span>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={() => exportToCsv('employee-profiles', filteredData as unknown as Record<string, unknown>[])} className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
-              <Download className="h-4 w-4" />
+            <Button variant="outline" onClick={() => exportToCsv('employee-profiles', filteredData as unknown as Record<string, unknown>[])}>
+              <Download />
               Export
-            </button>
+            </Button>
             <label title="CSV or Excel with columns employeeCode, firstName, lastName, dateOfBirth, gender, email, phone, department (name or code), designation (title or code), joiningDate, address, grossSalary, basicSalary (monthly)" className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 cursor-pointer">
               <Upload className="h-4 w-4" />
               {importing ? 'Importing…' : 'Import'}
@@ -433,9 +450,9 @@ export default function EmployeeProfilesPage() {
             </label>
             <Link
               href="/hr/employees/add"
-              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+              className={buttonVariants()}
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Add Profile
             </Link>
           </div>
@@ -443,16 +460,16 @@ export default function EmployeeProfilesPage() {
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
             <input
               type="text"
               placeholder="Search by name, code, email, or phone..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <button
@@ -461,7 +478,7 @@ export default function EmployeeProfilesPage() {
               showFilters ? 'bg-indigo-50 border-indigo-300 text-indigo-700' : 'border-gray-300 text-gray-700 hover:bg-gray-50'
             }`}
           >
-            <Filter className="w-5 h-5" />
+            <Filter className="w-4 h-4" />
             Filters
             {activeFilterCount > 0 && (
               <span className="bg-indigo-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
@@ -472,13 +489,13 @@ export default function EmployeeProfilesPage() {
         </div>
 
         {showFilters && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-4 pt-4 border-t">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3 pt-3 border-t">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
               <select
                 value={selectedDepartment}
                 onChange={(e) => setSelectedDepartment(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {departments.map(dept => (
                   <option key={dept} value={dept}>{dept === 'all' ? 'All Departments' : dept}</option>
@@ -490,7 +507,7 @@ export default function EmployeeProfilesPage() {
               <select
                 value={selectedDesignation}
                 onChange={(e) => setSelectedDesignation(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {designations.map(des => (
                   <option key={des} value={des}>{des === 'all' ? 'All Designations' : des}</option>
@@ -502,7 +519,7 @@ export default function EmployeeProfilesPage() {
               <select
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="active">Active</option>
@@ -519,29 +536,29 @@ export default function EmployeeProfilesPage() {
 
       {/* Profile Details Modal */}
       {selectedProfile && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
           <div className="bg-white rounded-lg  w-full max-h-[90vh] overflow-y-auto">
             {/* Header with gradient */}
             <div className="relative">
-              <div className="h-32 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
+              <div className="h-32 bg-primary-600"></div>
               <button
                 onClick={() => setSelectedProfile(null)}
                 className="absolute top-4 right-4 bg-white bg-opacity-20 hover:bg-opacity-30 text-white rounded-full p-2"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
               <div className="absolute -bottom-16 left-8">
-                <div className="h-32 w-32 rounded-full bg-white border-4 border-white shadow-xl flex items-center justify-center">
-                  <span className="text-5xl font-bold text-indigo-600">{selectedProfile.avatar}</span>
+                <div className="h-32 w-32 rounded-full bg-white border-4 border-white flex items-center justify-center">
+                  <span className="text-xl font-semibold text-indigo-600">{selectedProfile.avatar}</span>
                 </div>
               </div>
             </div>
 
             {/* Profile Content */}
-            <div className="pt-20 px-8 pb-8">
+            <div className="pt-3 px-3 pb-3">
               {/* Name and Title */}
-              <div className="mb-3">
-                <h2 className="text-3xl font-bold text-gray-900 mb-1">{selectedProfile.name}</h2>
+              <div className="mb-2">
+                <h2 className="text-base font-semibold text-gray-900 mb-1">{selectedProfile.name}</h2>
                 <p className="text-xl text-gray-600">{selectedProfile.designation}</p>
                 <p className="text-sm text-gray-500">{selectedProfile.department} Department</p>
                 <div className="flex items-center gap-2 mt-3">
@@ -551,16 +568,15 @@ export default function EmployeeProfilesPage() {
               </div>
 
               {/* Grid Layout */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
                 {/* Left Column - Contact & Personal */}
-                <div className="space-y-3">
+                <div className="space-y-2">
                   {/* Contact Information */}
                   <div className="bg-gray-50 rounded-lg p-3">
-                    <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-                      <Mail className="w-5 h-5 text-indigo-600" />
+                    <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                       Contact Information
                     </h3>
-                    <div className="space-y-3 text-sm">
+                    <div className="space-y-2 text-sm">
                       <div className="flex items-center gap-2 text-indigo-600">
                         <Mail className="w-4 h-4" />
                         {selectedProfile.email}
@@ -581,7 +597,7 @@ export default function EmployeeProfilesPage() {
 
                   {/* Personal Information */}
                   <div className="bg-gray-50 rounded-lg p-3">
-                    <h3 className="text-lg font-bold text-gray-900 mb-2">Personal Information</h3>
+                    <h3 className="text-sm font-semibold text-gray-900 mb-2">Personal Information</h3>
                     <div className="space-y-2 text-sm">
                       <div className="flex justify-between">
                         <span className="text-gray-600">Date of Birth:</span>
@@ -606,7 +622,7 @@ export default function EmployeeProfilesPage() {
 
                   {/* Emergency Contact */}
                   <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-                    <h3 className="text-lg font-bold text-red-900 mb-3">Emergency Contact</h3>
+                    <h3 className="text-sm font-semibold text-red-900 mb-2">Emergency Contact</h3>
                     <div className="space-y-2 text-sm">
                       <div className="flex justify-between">
                         <span className="text-red-700">Name:</span>
@@ -625,11 +641,10 @@ export default function EmployeeProfilesPage() {
                 </div>
 
                 {/* Middle Column - Employment & Education */}
-                <div className="space-y-3">
+                <div className="space-y-2">
                   {/* Employment Details */}
                   <div className="bg-gray-50 rounded-lg p-3">
-                    <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-                      <Briefcase className="w-5 h-5 text-indigo-600" />
+                    <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                       Employment Details
                     </h3>
                     <div className="space-y-2 text-sm">
@@ -668,8 +683,8 @@ export default function EmployeeProfilesPage() {
 
                   {/* Education */}
                   <div className="bg-gray-50 rounded-lg p-3">
-                    <h3 className="text-lg font-bold text-gray-900 mb-2">Education</h3>
-                    <div className="space-y-3">
+                    <h3 className="text-sm font-semibold text-gray-900 mb-2">Education</h3>
+                    <div className="space-y-2">
                       {(selectedProfile.education ?? []).map((edu, idx) => (
                         <div key={idx} className="border-l-4 border-indigo-500 pl-3">
                           <div className="font-semibold text-gray-900 text-sm">{edu.degree}</div>
@@ -683,8 +698,8 @@ export default function EmployeeProfilesPage() {
                   {/* Previous Experience */}
                   {(selectedProfile.experience ?? []).length > 0 && (
                     <div className="bg-gray-50 rounded-lg p-3">
-                      <h3 className="text-lg font-bold text-gray-900 mb-2">Previous Experience</h3>
-                      <div className="space-y-3">
+                      <h3 className="text-sm font-semibold text-gray-900 mb-2">Previous Experience</h3>
+                      <div className="space-y-2">
                         {(selectedProfile.experience ?? []).map((exp, idx) => (
                           <div key={idx} className="border-l-4 border-blue-500 pl-3">
                             <div className="font-semibold text-gray-900 text-sm">{exp.position}</div>
@@ -698,13 +713,13 @@ export default function EmployeeProfilesPage() {
                 </div>
 
                 {/* Right Column - Skills & Statutory */}
-                <div className="space-y-3">
+                <div className="space-y-2">
                   {/* Skills */}
                   <div className="bg-gray-50 rounded-lg p-3">
-                    <h3 className="text-lg font-bold text-gray-900 mb-2">Skills</h3>
+                    <h3 className="text-sm font-semibold text-gray-900 mb-2">Skills</h3>
                     <div className="flex flex-wrap gap-2">
                       {(selectedProfile.skills ?? []).map((skill, idx) => (
-                        <span key={idx} className="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-xs font-medium">
+                        <span key={idx} className="px-1.5 py-0.5 bg-indigo-100 text-indigo-700 rounded text-xs font-medium">
                           {skill}
                         </span>
                       ))}
@@ -714,8 +729,7 @@ export default function EmployeeProfilesPage() {
                   {/* Certifications */}
                   {(selectedProfile.certifications ?? []).length > 0 && (
                     <div className="bg-gray-50 rounded-lg p-3">
-                      <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-                        <Award className="w-5 h-5 text-indigo-600" />
+                      <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                         Certifications
                       </h3>
                       <div className="space-y-2">
@@ -732,7 +746,7 @@ export default function EmployeeProfilesPage() {
                   {/* Statutory Information */}
                   {(selectedProfile.aadharNumber || selectedProfile.panNumber) && (
                     <div className="bg-gray-50 rounded-lg p-3">
-                      <h3 className="text-lg font-bold text-gray-900 mb-2">Statutory Information</h3>
+                      <h3 className="text-sm font-semibold text-gray-900 mb-2">Statutory Information</h3>
                       <div className="space-y-2 text-sm">
                         {selectedProfile.aadharNumber && (
                           <div className="flex justify-between">
@@ -765,7 +779,7 @@ export default function EmployeeProfilesPage() {
                   {/* Bank Details */}
                   {selectedProfile.bankAccount && (
                     <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                      <h3 className="text-lg font-bold text-green-900 mb-3">Bank Account</h3>
+                      <h3 className="text-sm font-semibold text-green-900 mb-2">Bank Account</h3>
                       <div className="space-y-2 text-sm">
                         <div className="flex justify-between">
                           <span className="text-green-700">Bank Name:</span>
@@ -786,15 +800,15 @@ export default function EmployeeProfilesPage() {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex justify-end gap-3 mt-6 pt-6 border-t">
-                <Link href={`/hr/employees/edit/${selectedProfile.id}`} className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
-                  <Edit className="w-4 h-4 inline mr-2" />
+              <div className="flex justify-end gap-3 mt-3 pt-3 border-t">
+                <Link href={`/hr/employees/edit/${selectedProfile.id}`} className={buttonVariants({ variant: 'outline' })}>
+                  <Edit />
                   Edit Profile
                 </Link>
-                <button onClick={() => window.print()} className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
-                  <Download className="w-4 h-4 inline mr-2" />
+                <Button onClick={() => window.print()}>
+                  <Download />
                   Download PDF
-                </button>
+                </Button>
               </div>
             </div>
           </div>

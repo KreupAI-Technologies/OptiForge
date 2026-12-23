@@ -148,7 +148,7 @@ export default function VendorEvaluationDialog({
         <select
           value={vendorId}
           onChange={(e) => setVendorId(e.target.value)}
-          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+          className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
         >
           <option value="">Choose a vendor…</option>
           {vendors.map((v) => (
@@ -164,7 +164,7 @@ export default function VendorEvaluationDialog({
           <select
             value={form.evaluationPeriod}
             onChange={(e) => setForm({ ...form, evaluationPeriod: e.target.value as (typeof PERIODS)[number] })}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+            className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
           >
             {PERIODS.map((p) => (
               <option key={p}>{p}</option>
@@ -177,7 +177,7 @@ export default function VendorEvaluationDialog({
             type="date"
             value={form.evaluationPeriodStart}
             onChange={(e) => setForm({ ...form, evaluationPeriodStart: e.target.value })}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+            className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
           />
         </label>
         <label className="block text-sm">
@@ -186,7 +186,7 @@ export default function VendorEvaluationDialog({
             type="date"
             value={form.evaluationPeriodEnd}
             onChange={(e) => setForm({ ...form, evaluationPeriodEnd: e.target.value })}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+            className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
           />
         </label>
       </div>
@@ -203,7 +203,7 @@ export default function VendorEvaluationDialog({
               max={100}
               value={scores[k]}
               onChange={(e) => setScores({ ...scores, [k]: e.target.value })}
-              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+              className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </label>
         ))}
@@ -217,7 +217,7 @@ export default function VendorEvaluationDialog({
           value={form.notes}
           onChange={(e) => setForm({ ...form, notes: e.target.value })}
           rows={2}
-          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+          className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
         />
       </label>
     </Shell>

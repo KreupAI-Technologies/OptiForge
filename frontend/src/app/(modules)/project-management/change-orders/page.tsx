@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect, useCallback } from 'react';
 import { exportToCsv } from '@/lib/export';
 import { changeOrdersService, ChangeOrderRecord } from '@/services/project-change-orders.service';
@@ -27,8 +29,6 @@ export default function ChangeOrdersPage() {
  const [filterPriority, setFilterPriority] = useState<string>('all');
  const [showAddModal, setShowAddModal] = useState(false);
  const [selectedOrder, setSelectedOrder] = useState<ChangeOrder | null>(null);
- const [currentPage, setCurrentPage] = useState(1);
- const itemsPerPage = 10;
 
  // Modal states
  const [showCreateModal, setShowCreateModal] = useState(false);
@@ -99,9 +99,6 @@ export default function ChangeOrdersPage() {
   return matchesSearch && matchesStatus && matchesPriority;
  });
 
- const totalPages = Math.ceil(filteredOrders.length / itemsPerPage);
- const startIndex = (currentPage - 1) * itemsPerPage;
- const paginatedOrders = filteredOrders.slice(startIndex, startIndex + itemsPerPage);
 
  const getStatusColor = (status: string) => {
   switch (status) {
@@ -141,14 +138,14 @@ export default function ChangeOrdersPage() {
   switch (status) {
    case 'Approved':
    case 'Completed':
-    return <CheckCircle className="h-5 w-5 text-green-600" />;
+    return <CheckCircle className="h-4 w-4 text-green-600" />;
    case 'Rejected':
-    return <XCircle className="h-5 w-5 text-red-600" />;
+    return <XCircle className="h-4 w-4 text-red-600" />;
    case 'Submitted':
    case 'Draft':
-    return <Clock className="h-5 w-5 text-blue-600" />;
+    return <Clock className="h-4 w-4 text-blue-600" />;
    case 'In Progress':
-    return <AlertTriangle className="h-5 w-5 text-purple-600" />;
+    return <AlertTriangle className="h-4 w-4 text-purple-600" />;
    default:
     return null;
   }
@@ -243,7 +240,7 @@ export default function ChangeOrdersPage() {
 
  return (
   <div className="w-full h-screen overflow-y-auto overflow-x-hidden">
-   <div className="px-3 py-2 space-y-3">
+   <div className="px-3 py-2 space-y-2">
     {loading && (
      <div className="text-sm text-gray-500">Loading change orders…</div>
     )}
@@ -259,42 +256,41 @@ export default function ChangeOrdersPage() {
     {/* Header Actions */}
     <div className="flex justify-between mb-2">
      <div className="flex gap-2">
-      <button
+      <Button
+       variant="outline"
        onClick={() => setShowFinancialDashboard(true)}
-       className="flex items-center space-x-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
       >
-       <BarChart3 className="h-5 w-5" />
+       <BarChart3 />
        <span>Financial Dashboard</span>
-      </button>
-      <button
+      </Button>
+      <Button
+       variant="outline"
        onClick={() => setShowScheduleAnalysis(true)}
-       className="flex items-center space-x-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
       >
-       <Calendar className="h-5 w-5" />
+       <Calendar />
        <span>Schedule Analysis</span>
-      </button>
-      <button
+      </Button>
+      <Button
+       variant="outline"
        onClick={() => setShowBulkActions(true)}
-       className="flex items-center space-x-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
       >
-       <FileEdit className="h-5 w-5" />
+       <FileEdit />
        <span>Bulk Actions</span>
-      </button>
-      <button
+      </Button>
+      <Button
+       variant="outline"
        onClick={() => setShowExport(true)}
-       className="flex items-center space-x-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
       >
-       <Download className="h-5 w-5" />
+       <Download />
        <span>Export</span>
-      </button>
+      </Button>
      </div>
-     <button
+     <Button
       onClick={() => setShowCreateModal(true)}
-      className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
      >
-      <Plus className="h-5 w-5" />
+      <Plus />
       <span>New Change Order</span>
-     </button>
+     </Button>
     </div>
 
     {/* Statistics Cards */}
@@ -303,63 +299,63 @@ export default function ChangeOrdersPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Total Orders</p>
-       <p className="text-2xl font-bold text-gray-900">{stats.totalOrders}</p>
+       <p className="text-xl font-semibold text-gray-900">{stats.totalOrders}</p>
       </div>
-      <FileEdit className="h-8 w-8 text-blue-600" />
+      <FileEdit className="h-5 w-5 text-blue-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Drafts</p>
-       <p className="text-2xl font-bold text-yellow-600">{stats.pending}</p>
+       <p className="text-xl font-semibold text-yellow-600">{stats.pending}</p>
       </div>
-      <Clock className="h-8 w-8 text-yellow-600" />
+      <Clock className="h-5 w-5 text-yellow-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Awaiting Approval</p>
-       <p className="text-2xl font-bold text-blue-600">{stats.underReview}</p>
+       <p className="text-xl font-semibold text-blue-600">{stats.underReview}</p>
       </div>
-      <AlertTriangle className="h-8 w-8 text-blue-600" />
+      <AlertTriangle className="h-5 w-5 text-blue-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Approved</p>
-       <p className="text-2xl font-bold text-green-600">{stats.approved}</p>
+       <p className="text-xl font-semibold text-green-600">{stats.approved}</p>
       </div>
-      <CheckCircle className="h-8 w-8 text-green-600" />
+      <CheckCircle className="h-5 w-5 text-green-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Rejected</p>
-       <p className="text-2xl font-bold text-red-600">{stats.rejected}</p>
+       <p className="text-xl font-semibold text-red-600">{stats.rejected}</p>
       </div>
-      <XCircle className="h-8 w-8 text-red-600" />
+      <XCircle className="h-5 w-5 text-red-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Cost Impact</p>
-       <p className="text-2xl font-bold text-purple-600">₹{((Number(stats.totalCostImpact) || 0) / 100000).toFixed(1)}L</p>
+       <p className="text-xl font-semibold text-purple-600">₹{((Number(stats.totalCostImpact) || 0) / 100000).toFixed(1)}L</p>
       </div>
-      <DollarSign className="h-8 w-8 text-purple-600" />
+      <DollarSign className="h-5 w-5 text-purple-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Avg Delay</p>
-       <p className="text-2xl font-bold text-orange-600">{stats.avgScheduleImpact}d</p>
+       <p className="text-xl font-semibold text-orange-600">{stats.avgScheduleImpact}d</p>
       </div>
-      <Calendar className="h-8 w-8 text-orange-600" />
+      <Calendar className="h-5 w-5 text-orange-600" />
      </div>
     </div>
    </div>
@@ -374,7 +370,7 @@ export default function ChangeOrdersPage() {
        placeholder="Search by number, project, title..."
        value={searchQuery}
        onChange={(e) => setSearchQuery(e.target.value)}
-       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       />
      </div>
      <div>
@@ -382,7 +378,7 @@ export default function ChangeOrdersPage() {
       <select
        value={filterStatus}
        onChange={(e) => setFilterStatus(e.target.value)}
-       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       >
        <option value="all">All Status</option>
        <option value="Draft">Draft</option>
@@ -398,7 +394,7 @@ export default function ChangeOrdersPage() {
       <select
        value={filterPriority}
        onChange={(e) => setFilterPriority(e.target.value)}
-       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       >
        <option value="all">All Priority</option>
        <option value="Critical">Critical</option>
@@ -413,60 +409,60 @@ export default function ChangeOrdersPage() {
    {/* Change Orders Table */}
    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
     <div className="overflow-x-auto">
-     <table className="w-full">
-      <thead className="bg-gray-50 border-b border-gray-200">
+     <DataGrid search={false}>
+      <thead>
        <tr>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Change Order
         </th>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Project / Title
         </th>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Type / Priority
         </th>
-        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th className="text-right">
          Cost Impact
         </th>
-        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th className="text-center">
          Schedule Impact
         </th>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Status
         </th>
-        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th className="text-center">
          Actions
         </th>
        </tr>
       </thead>
-      <tbody className="bg-white divide-y divide-gray-200">
-       {paginatedOrders.map((order) => (
-        <tr key={order.id} className="hover:bg-gray-50">
-         <td className="px-4 py-4">
+      <tbody>
+       {filteredOrders.map((order) => (
+        <tr key={order.id}>
+         <td>
           <div>
-           <div className="text-sm font-medium text-gray-900">{order.changeOrderNumber}</div>
+           <div className="font-medium text-gray-900">{order.changeOrderNumber}</div>
            <div className="text-xs text-gray-500">{order.requestDate}</div>
            <div className="text-xs text-gray-500">{order.requestedBy}</div>
           </div>
          </td>
-         <td className="px-4 py-4">
-          <div className="text-sm font-medium text-gray-900">{order.projectId}</div>
-          <div className="text-sm text-gray-600">{order.projectName}</div>
+         <td>
+          <div className="font-medium text-gray-900">{order.projectId}</div>
+          <div className="text-gray-600">{order.projectName}</div>
           <div className="text-xs text-gray-500">{order.title}</div>
          </td>
-         <td className="px-4 py-4">
-          <div className="text-sm text-gray-900 mb-1">{order.changeType}</div>
-          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getPriorityColor(order.priority)}`}>
+         <td>
+          <div className="text-gray-900 mb-1">{order.changeType}</div>
+          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getPriorityColor(order.priority)}`}>
            {order.priority}
           </span>
          </td>
-         <td className="px-4 py-4 text-right">
-          <div className="text-sm font-medium text-gray-900">
+         <td className="text-right">
+          <div className="font-medium text-gray-900">
            ₹{((Number(order.impactOnCost) || 0) / 100000).toFixed(2)}L
           </div>
          </td>
-         <td className="px-4 py-4 text-center">
-          <div className={`text-sm font-semibold ${
+         <td className="text-center">
+          <div className={`font-semibold ${
            order.impactOnSchedule > 0 ? 'text-red-600' :
            order.impactOnSchedule < 0 ? 'text-green-600' :
            'text-gray-600'
@@ -474,128 +470,90 @@ export default function ChangeOrdersPage() {
            {order.impactOnSchedule > 0 ? '+' : ''}{order.impactOnSchedule} days
           </div>
          </td>
-         <td className="px-4 py-4">
+         <td>
           <div className="flex items-center space-x-2">
            {getStatusIcon(order.status)}
-           <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(order.status)}`}>
+           <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(order.status)}`}>
             {order.status}
            </span>
           </div>
          </td>
-         <td className="px-4 py-4 text-center">
+         <td className="text-center">
           <div className="flex items-center justify-center gap-2">
            <button
             onClick={() => setSelectedOrder(order)}
             className="text-blue-600 hover:text-blue-800"
             title="View Details"
            >
-            <Eye className="h-5 w-5" />
+            <Eye className="h-4 w-4" />
            </button>
            <button
             onClick={() => openEditModal(order)}
             className="text-green-600 hover:text-green-800"
             title="Edit"
            >
-            <Edit className="h-5 w-5" />
+            <Edit className="h-4 w-4" />
            </button>
            <button
             onClick={() => openApprovalModal(order)}
             className="text-purple-600 hover:text-purple-800"
             title="Approve/Reject"
            >
-            <CheckCircle className="h-5 w-5" />
+            <CheckCircle className="h-4 w-4" />
            </button>
            <button
             onClick={() => openImpactAnalysis(order)}
             className="text-orange-600 hover:text-orange-800"
             title="Impact Analysis"
            >
-            <TrendingUp className="h-5 w-5" />
+            <TrendingUp className="h-4 w-4" />
            </button>
            <button
             onClick={() => openImplementationTracking(order)}
             className="text-indigo-600 hover:text-indigo-800"
             title="Implementation"
            >
-            <Settings className="h-5 w-5" />
+            <Settings className="h-4 w-4" />
            </button>
            <button
             onClick={() => openHistory(order)}
             className="text-teal-600 hover:text-teal-800"
             title="History"
            >
-            <History className="h-5 w-5" />
+            <History className="h-4 w-4" />
            </button>
            <button
             onClick={() => openAttachments(order)}
             className="text-pink-600 hover:text-pink-800"
             title="Attachments"
            >
-            <Upload className="h-5 w-5" />
+            <Upload className="h-4 w-4" />
            </button>
            <button
             onClick={() => openNotification(order)}
             className="text-cyan-600 hover:text-cyan-800"
             title="Notify Stakeholders"
            >
-            <Users className="h-5 w-5" />
+            <Users className="h-4 w-4" />
            </button>
           </div>
          </td>
         </tr>
        ))}
       </tbody>
-     </table>
+     </DataGrid>
     </div>
 
     {/* Pagination */}
-    <div className="bg-gray-50 px-4 py-3 border-t border-gray-200">
-     <div className="flex items-center justify-between">
-      <div className="text-sm text-gray-700">
-       Showing <span className="font-medium">{startIndex + 1}</span> to{' '}
-       <span className="font-medium">{Math.min(startIndex + itemsPerPage, filteredOrders.length)}</span> of{' '}
-       <span className="font-medium">{filteredOrders.length}</span> change orders
-      </div>
-      <div className="flex space-x-2">
-       <button
-        onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-        disabled={currentPage === 1}
-        className="px-3 py-1 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-       >
-        Previous
-       </button>
-       {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-        <button
-         key={page}
-         onClick={() => setCurrentPage(page)}
-         className={`px-3 py-1 border rounded-md text-sm font-medium ${
-          currentPage === page
-           ? 'bg-blue-600 text-white border-blue-600'
-           : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
-         }`}
-        >
-         {page}
-        </button>
-       ))}
-       <button
-        onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-        disabled={currentPage === totalPages}
-        className="px-3 py-1 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-       >
-        Next
-       </button>
-      </div>
-     </div>
-    </div>
    </div>
 
    {/* View Details Modal */}
    {selectedOrder && (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-     <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+     <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
       <div className="sticky top-0 bg-white border-b border-gray-200 px-3 py-2 flex justify-between items-center">
        <div>
-        <h2 className="text-xl font-bold text-gray-900">{selectedOrder.changeOrderNumber}</h2>
+        <h2 className="text-base font-semibold text-gray-900">{selectedOrder.changeOrderNumber}</h2>
         <p className="text-sm text-gray-600">{selectedOrder.projectName}</p>
        </div>
        <button
@@ -606,23 +564,23 @@ export default function ChangeOrdersPage() {
        </button>
       </div>
 
-      <div className="p-6 space-y-3">
+      <div className="p-3 space-y-2">
        {/* Status & Priority */}
-       <div className="flex items-center space-x-4">
-        <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(selectedOrder.status)}`}>
+       <div className="flex items-center space-x-3">
+        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(selectedOrder.status)}`}>
          {selectedOrder.status}
         </span>
-        <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getPriorityColor(selectedOrder.priority)}`}>
+        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getPriorityColor(selectedOrder.priority)}`}>
          {selectedOrder.priority} Priority
         </span>
-        <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
          {selectedOrder.changeType}
         </span>
        </div>
 
        {/* Title & Description */}
        <div>
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">{selectedOrder.title}</h3>
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">{selectedOrder.title}</h3>
         <p className="text-gray-700">{selectedOrder.description}</p>
        </div>
 
@@ -633,9 +591,9 @@ export default function ChangeOrdersPage() {
        </div>
 
        {/* Impact Analysis */}
-       <div className="grid grid-cols-2 gap-3">
+       <div className="grid grid-cols-2 gap-2">
         <div>
-         <h4 className="text-sm font-semibold text-gray-900 mb-3">Cost Impact</h4>
+         <h4 className="text-sm font-semibold text-gray-900 mb-2">Cost Impact</h4>
          <div className="space-y-2">
           <div className="flex justify-between text-sm">
            <span className="text-gray-600">Original Budget:</span>
@@ -647,12 +605,12 @@ export default function ChangeOrdersPage() {
           </div>
           <div className="flex justify-between text-sm border-t pt-2">
            <span className="text-gray-900 font-semibold">Impact:</span>
-           <span className="font-bold text-red-600">+₹{((Number(selectedOrder.impactOnCost) || 0) / 100000).toFixed(2)}L</span>
+           <span className="font-semibold text-red-600">+₹{((Number(selectedOrder.impactOnCost) || 0) / 100000).toFixed(2)}L</span>
           </div>
          </div>
         </div>
         <div>
-         <h4 className="text-sm font-semibold text-gray-900 mb-3">Schedule Impact</h4>
+         <h4 className="text-sm font-semibold text-gray-900 mb-2">Schedule Impact</h4>
          <div className="space-y-2">
           <div className="flex justify-between text-sm">
            <span className="text-gray-600">Original End Date:</span>
@@ -664,7 +622,7 @@ export default function ChangeOrdersPage() {
           </div>
           <div className="flex justify-between text-sm border-t pt-2">
            <span className="text-gray-900 font-semibold">Impact:</span>
-           <span className={`font-bold ${
+           <span className={`font-semibold ${
             selectedOrder.impactOnSchedule > 0 ? 'text-red-600' :
             selectedOrder.impactOnSchedule < 0 ? 'text-green-600' :
             'text-gray-600'
@@ -679,7 +637,7 @@ export default function ChangeOrdersPage() {
        {/* Timeline */}
        {selectedOrder.approvalDate && (
         <div className="bg-gray-50 p-3 rounded-lg">
-         <h4 className="text-sm font-semibold text-gray-900 mb-3">Timeline</h4>
+         <h4 className="text-sm font-semibold text-gray-900 mb-2">Timeline</h4>
          <div className="space-y-2 text-sm">
           <div className="flex items-center space-x-2">
            <CheckCircle className="h-4 w-4 text-green-600" />
@@ -718,20 +676,19 @@ export default function ChangeOrdersPage() {
        </div>
 
        {/* Actions */}
-       <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
-        <button
+       <div className="flex justify-end space-x-3 pt-3 border-t border-gray-200">
+        <Button
+         variant="outline"
          onClick={() => openAttachments(selectedOrder)}
-         className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 flex items-center space-x-2"
         >
-         <Download className="h-4 w-4" />
+         <Download />
          <span>Download ({selectedOrder.attachments})</span>
-        </button>
-        <button
+        </Button>
+        <Button
          onClick={() => setSelectedOrder(null)}
-         className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
         >
          Close
-        </button>
+        </Button>
        </div>
       </div>
      </div>

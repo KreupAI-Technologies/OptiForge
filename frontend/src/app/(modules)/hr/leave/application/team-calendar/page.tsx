@@ -1,14 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
-import {
-    Calendar,
-    ChevronLeft,
-    ChevronRight,
-    Users,
-    Filter
-} from 'lucide-react';
+import { Calendar, ChevronLeft, ChevronRight, Filter } from 'lucide-react';
 import { LeaveService, leaveStatusKey } from '@/services/leave.service';
 
 const capitalizeStatus = (s: any): TeamLeave['status'] =>
@@ -100,24 +95,23 @@ export default function TeamLeaveCalendarPage() {
     const upcomingLeaves = teamLeaves.filter(leave => new Date(leave.startDate) >= new Date()).slice(0, 5);
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 p-3">
-            <div className="w-full space-y-3">
-                {isLoading && (<div className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-4 py-3 text-sm text-blue-300">Loading…</div>)}
-                {loadError && !isLoading && (<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{loadError}</div>)}
+        <div className="p-3 bg-gray-900">
+            <div className="w-full space-y-2">
+                {isLoading && (<div className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm text-blue-300">Loading…</div>)}
+                {loadError && !isLoading && (<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{loadError}</div>)}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                     <div>
-                        <h1 className="text-3xl font-bold text-white flex items-center gap-3">
-                            <Calendar className="w-8 h-8 text-purple-500" />
+                        <h1 className="text-xl font-semibold text-white flex items-center gap-3">
                             Team Leave Calendar
                         </h1>
                         <p className="text-gray-400 mt-1">View team members&apos; leave schedule</p>
                     </div>
                     <div className="flex items-center gap-2">
-                        <Filter className="w-5 h-5 text-gray-400" />
+                        <Filter className="w-4 h-4 text-gray-400" />
                         <select
                             value={departmentFilter}
                             onChange={(e) => setDepartmentFilter(e.target.value)}
-                            className="px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                            className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
                         >
                             <option value="all">All Departments</option>
                             {departments.map(dept => (
@@ -127,55 +121,57 @@ export default function TeamLeaveCalendarPage() {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                    <div className="bg-blue-500/10 border border-blue-500/30 rounded-xl p-4">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+                    <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3">
                         <div className="flex items-center gap-2">
                             <div className="w-3 h-3 rounded-full bg-blue-500"></div>
                             <p className="text-blue-400 text-sm">Annual Leave</p>
                         </div>
-                        <p className="text-3xl font-bold text-white mt-1">{teamLeaves.filter(l => l.leaveType === 'Annual Leave').length}</p>
+                        <p className="text-xl font-semibold text-white mt-1">{teamLeaves.filter(l => l.leaveType === 'Annual Leave').length}</p>
                     </div>
-                    <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4">
+                    <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-3">
                         <div className="flex items-center gap-2">
                             <div className="w-3 h-3 rounded-full bg-red-500"></div>
                             <p className="text-red-400 text-sm">Sick Leave</p>
                         </div>
-                        <p className="text-3xl font-bold text-white mt-1">{teamLeaves.filter(l => l.leaveType === 'Sick Leave').length}</p>
+                        <p className="text-xl font-semibold text-white mt-1">{teamLeaves.filter(l => l.leaveType === 'Sick Leave').length}</p>
                     </div>
-                    <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4">
+                    <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-3">
                         <div className="flex items-center gap-2">
                             <div className="w-3 h-3 rounded-full bg-green-500"></div>
                             <p className="text-green-400 text-sm">Casual Leave</p>
                         </div>
-                        <p className="text-3xl font-bold text-white mt-1">{teamLeaves.filter(l => l.leaveType === 'Casual Leave').length}</p>
+                        <p className="text-xl font-semibold text-white mt-1">{teamLeaves.filter(l => l.leaveType === 'Casual Leave').length}</p>
                     </div>
-                    <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-4">
+                    <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-3">
                         <div className="flex items-center gap-2">
                             <div className="w-3 h-3 rounded-full bg-purple-500"></div>
                             <p className="text-purple-400 text-sm">Comp Off</p>
                         </div>
-                        <p className="text-3xl font-bold text-white mt-1">{teamLeaves.filter(l => l.leaveType === 'Compensatory Off').length}</p>
+                        <p className="text-xl font-semibold text-white mt-1">{teamLeaves.filter(l => l.leaveType === 'Compensatory Off').length}</p>
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-4 gap-3">
-                    <div className="lg:col-span-3 bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 border border-gray-700">
-                        <div className="flex items-center justify-between mb-4">
-                            <button
+                <div className="grid grid-cols-1 lg:grid-cols-4 gap-2">
+                    <div className="lg:col-span-3 bg-gray-800/50 rounded-lg p-3 border border-gray-700">
+                        <div className="flex items-center justify-between mb-2">
+                            <Button
+                                variant="ghost"
+                                size="icon"
                                 onClick={() => navigateMonth(-1)}
-                                className="p-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg"
                             >
-                                <ChevronLeft className="w-5 h-5" />
-                            </button>
-                            <h2 className="text-xl font-semibold text-white">
+                                <ChevronLeft />
+                            </Button>
+                            <h2 className="text-base font-semibold text-white">
                                 {currentMonth.toLocaleString('default', { month: 'long', year: 'numeric' })}
                             </h2>
-                            <button
+                            <Button
+                                variant="ghost"
+                                size="icon"
                                 onClick={() => navigateMonth(1)}
-                                className="p-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg"
                             >
-                                <ChevronRight className="w-5 h-5" />
-                            </button>
+                                <ChevronRight />
+                            </Button>
                         </div>
 
                         <div className="grid grid-cols-7 gap-1">
@@ -204,14 +200,14 @@ export default function TeamLeaveCalendarPage() {
                                             {dayLeaves.slice(0, 2).map(leave => (
                                                 <div
                                                     key={leave.id}
-                                                    className={`${getLeaveColor(leave.leaveType)} px-1 py-0.5 rounded text-[10px] text-white truncate ${leave.status === 'Pending' ? 'opacity-60' : ''}`}
+                                                    className={`${getLeaveColor(leave.leaveType)} px-1 py-0.5 rounded text-xs text-white truncate ${leave.status === 'Pending' ? 'opacity-60' : ''}`}
                                                     title={`${leave.employeeName} - ${leave.leaveType}`}
                                                 >
                                                     {(leave.employeeName ?? '').split(' ')[0]}
                                                 </div>
                                             ))}
                                             {dayLeaves.length > 2 && (
-                                                <p className="text-[10px] text-gray-400">+{dayLeaves.length - 2} more</p>
+                                                <p className="text-xs text-gray-400">+{dayLeaves.length - 2} more</p>
                                             )}
                                         </div>
                                     </div>
@@ -220,12 +216,11 @@ export default function TeamLeaveCalendarPage() {
                         </div>
                     </div>
 
-                    <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 border border-gray-700">
-                        <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-                            <Users className="w-5 h-5 text-gray-400" />
+                    <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700">
+                        <h3 className="text-sm font-semibold text-white mb-2 flex items-center gap-2">
                             Upcoming Leaves
                         </h3>
-                        <div className="space-y-3">
+                        <div className="space-y-2">
                             {upcomingLeaves.map(leave => (
                                 <div key={leave.id} className="p-3 bg-gray-700/50 rounded-lg">
                                     <div className="flex items-center gap-2 mb-1">
@@ -236,14 +231,14 @@ export default function TeamLeaveCalendarPage() {
                                     <p className="text-xs text-gray-500 mt-1">
                                         {dateText(leave.startDate)} - {dateText(leave.endDate)}
                                     </p>
-                                    <span className={`inline-block mt-2 px-2 py-0.5 rounded text-[10px] ${leave.status === 'Approved' ? 'bg-green-500/20 text-green-400' : 'bg-yellow-500/20 text-yellow-400'}`}>
+                                    <span className={`inline-block mt-2 px-2 py-0.5 rounded text-xs ${leave.status === 'Approved' ? 'bg-green-500/20 text-green-400' : 'bg-yellow-500/20 text-yellow-400'}`}>
                                         {leave.status}
                                     </span>
                                 </div>
                             ))}
                         </div>
 
-                        <div className="mt-4 pt-4 border-t border-gray-700">
+                        <div className="mt-3 pt-3 border-t border-gray-700">
                             <h4 className="text-sm font-medium text-gray-400 mb-2">Legend</h4>
                             <div className="space-y-2">
                                 <div className="flex items-center gap-2">

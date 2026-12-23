@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Laptop, User, Calendar, Package, IndianRupee, CheckCircle, AlertCircle } from 'lucide-react';
@@ -147,51 +148,51 @@ export default function Page() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Laptop Assets</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Laptop Assets</h1>
         <p className="text-sm text-gray-600 mt-1">Manage and track laptop inventory</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading laptops…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-          <p className="text-sm font-medium text-blue-600">Total Laptops</p>
-          <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Total Laptops</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
         </div>
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-          <p className="text-sm font-medium text-blue-600">Allocated</p>
-          <p className="text-2xl font-bold text-blue-900 mt-1">{stats.allocated}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Allocated</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.allocated}</p>
         </div>
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-          <p className="text-sm font-medium text-green-600">Available</p>
-          <p className="text-2xl font-bold text-green-900 mt-1">{stats.available}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Available</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.available}</p>
         </div>
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
-          <p className="text-sm font-medium text-orange-600">In Maintenance</p>
-          <p className="text-2xl font-bold text-orange-900 mt-1">{stats.maintenance}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">In Maintenance</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.maintenance}</p>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Status</option>
               <option value="available">Available</option>
               <option value="allocated">Allocated</option>
@@ -201,7 +202,7 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Brand</label>
-            <select value={selectedBrand} onChange={(e) => setSelectedBrand(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedBrand} onChange={(e) => setSelectedBrand(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Brands</option>
               <option value="Dell">Dell</option>
               <option value="HP">HP</option>
@@ -209,9 +210,9 @@ export default function Page() {
             </select>
           </div>
           <div className="flex items-end">
-            <button onClick={() => setShowAdd(true)} className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+            <Button onClick={() => setShowAdd(true)} className="w-full">
               Add Laptop
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -219,20 +220,20 @@ export default function Page() {
       {/* Laptops List */}
       <div className="space-y-2">
         {filteredLaptops.map(laptop => (
-          <div key={laptop.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={laptop.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="h-12 w-12 bg-indigo-50 rounded-lg flex items-center justify-center">
-                    <Laptop className="h-6 w-6 text-indigo-600" />
+                  <div className="flex-shrink-0 text-gray-400">
+                    <Laptop className="h-4 w-4" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-gray-900">{laptop.brand} {laptop.model}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900">{laptop.brand} {laptop.model}</h3>
                     <p className="text-sm text-gray-600">Asset Tag: {laptop.assetTag} • S/N: {laptop.serialNumber}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[laptop.status]}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[laptop.status]}`}>
                     {(laptop.status ?? '').charAt(0).toUpperCase() + (laptop.status ?? '').slice(1)}
                   </span>
                   <span className={`font-semibold ${conditionColors[laptop.condition]}`}>
@@ -241,33 +242,33 @@ export default function Page() {
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Purchase Cost</p>
-                <p className="text-2xl font-bold text-blue-600">₹{(laptop.cost ?? 0).toLocaleString('en-IN')}</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Purchase Cost</p>
+                <p className="text-xl font-semibold text-blue-600">₹{(laptop.cost ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 py-4 border-y border-gray-200">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 py-3 border-y border-gray-200">
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Processor</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Processor</p>
                 <p className="text-sm font-semibold text-gray-900">{laptop.processor}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">RAM</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">RAM</p>
                 <p className="text-sm font-semibold text-gray-900">{laptop.ram}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Storage</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Storage</p>
                 <p className="text-sm font-semibold text-gray-900">{laptop.storage}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Location</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Location</p>
                 <p className="text-sm font-semibold text-gray-900">{laptop.location}</p>
               </div>
             </div>
 
             {laptop.assignedTo && (
               <div className="bg-blue-50 rounded-lg p-3 mb-2">
-                <p className="text-xs text-blue-600 uppercase font-medium mb-1">Assigned To</p>
+                <p className="text-xs text-blue-600 font-medium mb-1">Assigned To</p>
                 <p className="text-sm font-semibold text-blue-900 flex items-center gap-1">
                   <User className="h-4 w-4" />
                   {laptop.assignedTo} • {laptop.employeeCode} • {laptop.department}
@@ -277,14 +278,14 @@ export default function Page() {
 
             <div className="grid grid-cols-2 gap-2 mb-2">
               <div className="bg-gray-50 rounded-lg p-3">
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Purchase Date</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Purchase Date</p>
                 <p className="text-sm text-gray-700 flex items-center gap-1">
                   <Calendar className="h-4 w-4" />
                   {dateText(laptop.purchaseDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
               <div className="bg-gray-50 rounded-lg p-3">
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Warranty Until</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Warranty Until</p>
                 <p className="text-sm text-gray-700 flex items-center gap-1">
                   <CheckCircle className="h-4 w-4" />
                   {dateText(laptop.warranty, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -310,34 +311,34 @@ export default function Page() {
       </div>
 
       {showAdd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setShowAdd(false)}>
-          <div className="bg-white rounded-lg shadow-xl max-w-lg w-full p-5 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-lg font-bold text-gray-900 mb-3">Add Laptop</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setShowAdd(false)}>
+          <div className="bg-white rounded-lg max-w-lg w-full p-3 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Add Laptop</h2>
             <div className="space-y-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Brand</label>
-                <input type="text" value={addForm.brand} onChange={(e) => setAddForm({ ...addForm, brand: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+                <input type="text" value={addForm.brand} onChange={(e) => setAddForm({ ...addForm, brand: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Model</label>
-                <input type="text" value={addForm.model} onChange={(e) => setAddForm({ ...addForm, model: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+                <input type="text" value={addForm.model} onChange={(e) => setAddForm({ ...addForm, model: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Serial Number</label>
-                <input type="text" value={addForm.serialNumber} onChange={(e) => setAddForm({ ...addForm, serialNumber: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+                <input type="text" value={addForm.serialNumber} onChange={(e) => setAddForm({ ...addForm, serialNumber: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Cost</label>
-                <input type="number" value={addForm.cost} onChange={(e) => setAddForm({ ...addForm, cost: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+                <input type="number" value={addForm.cost} onChange={(e) => setAddForm({ ...addForm, cost: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>
-                <input type="text" value={addForm.location} onChange={(e) => setAddForm({ ...addForm, location: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+                <input type="text" value={addForm.location} onChange={(e) => setAddForm({ ...addForm, location: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
-            <div className="flex justify-end gap-2 mt-4">
-              <button onClick={() => setShowAdd(false)} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">Cancel</button>
-              <button onClick={handleAdd} disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm disabled:opacity-50">Save</button>
+            <div className="flex justify-end gap-2 mt-3">
+              <Button variant="outline" onClick={() => setShowAdd(false)}>Cancel</Button>
+              <Button onClick={handleAdd} disabled={saving}>Save</Button>
             </div>
           </div>
         </div>

@@ -1,7 +1,7 @@
 ﻿'use client'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, BarChart3, Loader2, AlertCircle } from 'lucide-react'
+import { ArrowLeft, Loader2, AlertCircle } from 'lucide-react';
 import { SelfServiceBI, DrillThroughAnalysis, GovernedDataModels, MLForecasting, ExportScheduling, RoleBasedInsights, KPIAlerts } from '@/components/reports'
 import { reportsManagementService, ReportsOverview } from '@/services/reports-management.service'
 
@@ -56,14 +56,14 @@ export default function ReportsAdvancedFeaturesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50">
-      <div className="space-y-3">
-        <div className="bg-white shadow-lg p-3">
+    <div className="min-h-screen">
+      <div className="space-y-2">
+        <div className="bg-white p-3">
           <button onClick={() => router.push('/reports')} className="flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-2">
-            <ArrowLeft className="h-5 w-5" />Back to Reports
+            <ArrowLeft className="h-4 w-4" />Back to Reports
           </button>
-          <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-            <BarChart3 className="h-10 w-10 text-blue-600" />Reports & Analytics - Advanced Features
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
+            Reports & Analytics - Advanced Features
           </h1>
 
           {/* Live Reporting KPIs */}
@@ -83,9 +83,9 @@ export default function ReportsAdvancedFeaturesPage() {
                 { label: 'Scheduled Reports', value: kpis.scheduledReports },
                 { label: 'Dashboards', value: kpis.dashboards },
               ].map((k) => (
-                <div key={k.label} className="rounded-lg border border-gray-100 bg-gradient-to-br from-slate-50 to-blue-50 px-3 py-2">
+                <div key={k.label} className="rounded-lg border border-gray-100 bg-white px-3 py-2">
                   <p className="text-xs text-gray-500">{k.label}</p>
-                  <p className="text-xl font-bold text-gray-900">{k.value}</p>
+                  <p className="text-xl font-semibold text-gray-900">{k.value}</p>
                 </div>
               ))}
             </div>
@@ -93,7 +93,7 @@ export default function ReportsAdvancedFeaturesPage() {
             <div className="mt-3 text-sm text-gray-400">No reporting metrics available yet.</div>
           )}
         </div>
-        <div className="bg-white shadow-lg">
+        <div className="bg-white">
           <nav className="flex overflow-x-auto border-b">
             {tabs.map((tab) => (
               <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={activeTab === tab.id ? 'px-3 py-2 border-b-2 border-blue-600 text-blue-600 font-medium whitespace-nowrap' : 'px-3 py-2 text-gray-600 whitespace-nowrap hover:text-gray-900'}>

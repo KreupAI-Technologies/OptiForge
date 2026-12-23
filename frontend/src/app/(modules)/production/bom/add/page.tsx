@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import type { JSX } from 'react';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
@@ -23,7 +25,6 @@ import {
   Clock,
   Percent,
   Box,
-  ListTree,
   AlertCircle,
   CheckCircle,
   Info,
@@ -40,7 +41,6 @@ import {
   TrendingUp,
   Link2,
   Factory,
-  Settings,
   FileSpreadsheet,
   BookTemplate,
 } from 'lucide-react';
@@ -190,7 +190,6 @@ export default function BOMAddPage() {
   const [savingTemplate, setSavingTemplate] = useState(false);
   const [showSaveTemplateModal, setShowSaveTemplateModal] = useState(false);
   const [templateName, setTemplateName] = useState('');
-
 
   useEffect(() => {
     (async () => {
@@ -810,20 +809,21 @@ export default function BOMAddPage() {
     });
 
     const rows: JSX.Element[] = [
-      <tr key={component.id} className="hover:bg-gray-50 border-b border-gray-200">
-        <td className="px-3 py-2">
+      <tr key={component.id}>
+        <td>
           <div className="flex items-center space-x-2" style={{ paddingLeft: `${component.level * 24}px` }}>
             {hasChildren ? (
-              <button
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => toggleComponent(component.id)}
-                className="p-0.5 hover:bg-gray-200 rounded"
               >
                 {isExpanded ? (
                   <ChevronDown className="h-4 w-4 text-gray-600" />
                 ) : (
                   <ChevronRight className="h-4 w-4 text-gray-600" />
                 )}
-              </button>
+              </Button>
             ) : (
               <span className="w-5"></span>
             )}
@@ -832,12 +832,12 @@ export default function BOMAddPage() {
             </span>
           </div>
         </td>
-        <td className="px-3 py-2">
+        <td>
           <div className="relative">
             {!component.itemCode ? (
               <button
                 onClick={() => setShowItemSearch(component.id)}
-                className="w-full px-3 py-2 border-2 border-dashed border-gray-300 rounded-lg text-left text-sm text-gray-500 hover:bg-blue-50 hover:border-blue-400 flex items-center justify-between"
+                className="w-full px-3 py-2 border-2 border-dashed border-gray-300 rounded-lg text-left text-gray-500 hover:bg-blue-50 hover:border-blue-400 flex items-center justify-between"
               >
                 <span>Click to select item...</span>
                 <Search className="h-4 w-4" />
@@ -845,18 +845,20 @@ export default function BOMAddPage() {
             ) : (
               <div className="flex items-center space-x-2">
                 <div className="flex-1">
-                  <div className="font-mono text-sm font-semibold text-gray-900">{component.itemCode}</div>
+                  <div className="font-mono font-semibold text-gray-900">{component.itemCode}</div>
                   <div className="text-xs text-gray-600">{component.itemName}</div>
-                  <span className={`inline-block px-2 py-0.5 text-xs font-semibold rounded-full mt-1 ${itemTypeColors[component.itemType]}`}>
+                  <span className={`inline-block px-1.5 py-0.5 text-xs font-semibold rounded mt-1 ${itemTypeColors[component.itemType]}`}>
                     {itemTypeLabels[component.itemType]}
                   </span>
                 </div>
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => setShowItemSearch(component.id)}
-                  className="p-1 hover:bg-gray-200 rounded"
+                  className="h-7 w-7"
                 >
-                  <Search className="h-4 w-4 text-gray-600" />
-                </button>
+                  <Search />
+                </Button>
               </div>
             )}
 
@@ -865,31 +867,33 @@ export default function BOMAddPage() {
                 <div className="p-3 border-b border-gray-200 bg-gray-50">
                   <div className="flex items-center space-x-2 mb-2">
                     <div className="relative flex-1">
-                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <input
                         type="text"
                         placeholder="Search by code or name..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm"
                         autoFocus
                       />
                     </div>
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => {
                         setShowItemSearch(null);
                         setSearchQuery('');
                         setItemTypeFilter('');
                       }}
-                      className="p-2 hover:bg-gray-200 rounded"
+                      className="h-7 w-7"
                     >
-                      <X className="h-4 w-4" />
-                    </button>
+                      <X />
+                    </Button>
                   </div>
                   <select
                     value={itemTypeFilter}
                     onChange={(e) => setItemTypeFilter(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {itemTypeFilters.map((filter) => (
                       <option key={filter.value} value={filter.value}>
@@ -908,11 +912,11 @@ export default function BOMAddPage() {
                       >
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
-                            <div className="font-mono text-sm font-semibold text-gray-900">{item.code}</div>
-                            <div className="text-sm text-gray-700 mt-0.5">{item.name}</div>
+                            <div className="font-mono font-semibold text-gray-900">{item.code}</div>
+                            <div className="text-gray-700 mt-0.5">{item.name}</div>
                             <div className="text-xs text-gray-500 mt-0.5">{item.description}</div>
                             <div className="flex items-center space-x-2 mt-2">
-                              <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${itemTypeColors[item.type as keyof typeof itemTypeColors]}`}>
+                              <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${itemTypeColors[item.type as keyof typeof itemTypeColors]}`}>
                                 {itemTypeLabels[item.type as keyof typeof itemTypeLabels]}
                               </span>
                               <span className="text-xs text-gray-600">Stock: <span className="font-semibold">{item.stock}</span></span>
@@ -920,7 +924,7 @@ export default function BOMAddPage() {
                             </div>
                           </div>
                           <div className="text-right ml-4">
-                            <div className="flex items-center text-lg font-bold text-green-700">
+                            <div className="flex items-center text-base font-semibold text-green-700">
                               <IndianRupee className="h-4 w-4" />
                               <span>{Number(item.cost ?? 0).toFixed(2)}</span>
                             </div>
@@ -930,9 +934,9 @@ export default function BOMAddPage() {
                       </button>
                     ))
                   ) : (
-                    <div className="px-4 py-8 text-center text-gray-500">
-                      <Package className="h-8 w-8 mb-2 text-gray-400" />
-                      <p className="text-sm">No items found</p>
+                    <div className="px-3 py-6 text-center text-gray-500">
+                      <Package className="h-5 w-5 mb-2 text-gray-400" />
+                      <p>No items found</p>
                     </div>
                   )}
                 </div>
@@ -940,48 +944,48 @@ export default function BOMAddPage() {
             )}
           </div>
         </td>
-        <td className="px-3 py-2">
+        <td>
           <input
             type="number"
             value={component.quantity}
             onChange={(e) => handleQuantityChange(component.id, parseFloat(e.target.value) || 0)}
-            className="w-24 px-2 py-1 border border-gray-300 rounded text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-8 w-24 text-center rounded border border-gray-300 px-2 text-sm"
             step="0.01"
             min="0"
           />
         </td>
-        <td className="px-3 py-2 text-center">
-          <span className="text-sm text-gray-700">{component.uom || '-'}</span>
+        <td className="text-center">
+          <span className="text-gray-700">{component.uom || '-'}</span>
         </td>
-        <td className="px-3 py-2">
+        <td>
           <input
             type="number"
             value={component.scrapPercent}
             onChange={(e) => handleScrapPercentChange(component.id, parseFloat(e.target.value) || 0)}
-            className="w-20 px-2 py-1 border border-gray-300 rounded text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-8 w-20 text-center rounded border border-gray-300 px-2 text-sm"
             step="0.1"
             min="0"
             max="100"
           />
         </td>
-        <td className="px-3 py-2 text-center">
-          <span className={`text-sm font-semibold ${component.stockAvailable > 0 ? 'text-green-700' : 'text-red-700'}`}>
+        <td className="text-center">
+          <span className={`font-semibold ${component.stockAvailable > 0 ? 'text-green-700' : 'text-red-700'}`}>
             {component.stockAvailable}
           </span>
         </td>
-        <td className="px-3 py-2">
-          <div className="flex items-center justify-end text-gray-900 text-sm">
+        <td>
+          <div className="flex items-center justify-end text-gray-900">
             <IndianRupee className="h-3.5 w-3.5" />
             <span>{Number(component.costPerUnit ?? 0).toFixed(2)}</span>
           </div>
         </td>
-        <td className="px-3 py-2">
-          <div className="flex items-center justify-end text-blue-900 font-semibold text-sm">
+        <td>
+          <div className="flex items-center justify-end text-gray-900 font-semibold">
             <IndianRupee className="h-4 w-4" />
             <span>{Number(component.extendedCost ?? 0).toFixed(2)}</span>
           </div>
         </td>
-        <td className="px-3 py-2">
+        <td>
           <select
             value={component.makeOrBuy}
             onChange={(e) => {
@@ -998,30 +1002,32 @@ export default function BOMAddPage() {
               };
               setComponents(updateMakeOrBuy(components));
             }}
-            className="px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="make">Make</option>
             <option value="buy">Buy</option>
           </select>
         </td>
-        <td className="px-3 py-2">
+        <td>
           <div className="flex items-center space-x-1">
             {component.level < 3 && (
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => addComponent(component.level + 1, component.id)}
-                className="p-1 hover:bg-blue-100 rounded text-blue-600"
-
+                className="h-7 w-7"
               >
-                <Plus className="h-4 w-4" />
-              </button>
+                <Plus />
+              </Button>
             )}
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => removeComponent(component.id)}
-              className="p-1 hover:bg-red-100 rounded text-red-600"
-
+              className="text-red-700 h-7 w-7"
             >
-              <Trash2 className="h-4 w-4" />
-            </button>
+              <Trash2 />
+            </Button>
           </div>
         </td>
       </tr>,
@@ -1046,7 +1052,7 @@ export default function BOMAddPage() {
   const suggestedPrice40 = grandTotal * 1.4;
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Header */}
       <div className="mb-3">
         <button
@@ -1058,12 +1064,9 @@ export default function BOMAddPage() {
         </button>
 
         <div className="flex items-start justify-between">
-          <div className="flex items-start space-x-4">
-            <div className="h-16 w-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center flex-shrink-0">
-              <Plus className="h-8 w-8 text-white" />
-            </div>
+          <div className="flex items-start space-x-3">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Create New Bill of Materials</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Create New Bill of Materials</h1>
               <p className="text-sm text-gray-500 mt-1">BOM Number: <span className="font-semibold text-gray-700">{bom.bomNumber || 'assigned on save'}</span></p>
             </div>
           </div>
@@ -1076,62 +1079,60 @@ export default function BOMAddPage() {
               onChange={handleExcelFileSelected}
               className="hidden"
             />
-            <button
+            <Button
+              variant="outline"
               onClick={() => excelInputRef.current?.click()}
               disabled={excelImporting}
-              className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <FileSpreadsheet className="h-4 w-4" />
+              <FileSpreadsheet />
               <span>{excelImporting ? 'Importing…' : 'Import from Excel'}</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={openSaveTemplateModal}
               disabled={savingTemplate || components.length === 0}
-              className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <BookTemplate className="h-4 w-4" />
+              <BookTemplate />
               <span>{savingTemplate ? 'Saving…' : 'Save as Template'}</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={() => handleSave('draft')}
               disabled={saving}
-              className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <FileText className="h-4 w-4" />
+              <FileText />
               <span>{saving ? 'Saving…' : 'Save as Draft'}</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => handleSave('submit')}
               disabled={saving}
-              className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <CheckCircle className="h-4 w-4" />
+              <CheckCircle />
               <span>{saving ? 'Saving…' : 'Submit for Approval'}</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => handleSave('activate')}
               disabled={saving}
-              className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Save className="h-4 w-4" />
+              <Save />
               <span>{saving ? 'Saving…' : 'Activate'}</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleCancel}
-              className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              <X className="h-4 w-4" />
+              <X />
               <span>Cancel</span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Validation Errors */}
       {validationErrors.length > 0 && (
-        <div className="mb-3 bg-red-50 border border-red-200 rounded-lg p-3">
+        <div className="mb-2 bg-red-50 border border-red-200 rounded-lg p-3">
           <div className="flex items-start space-x-2">
-            <AlertCircle className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="h-4 w-4 text-red-600 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
               <h4 className="text-sm font-semibold text-red-900 mb-2">Please fix the following errors:</h4>
               <ul className="list-disc list-inside space-y-1">
@@ -1146,17 +1147,17 @@ export default function BOMAddPage() {
 
       {/* Save Error */}
       {saveError && (
-        <div className="mb-3 bg-red-50 border border-red-200 rounded-lg p-3 flex items-start space-x-2">
-          <AlertCircle className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
+        <div className="mb-2 bg-red-50 border border-red-200 rounded-lg p-3 flex items-start space-x-2">
+          <AlertCircle className="h-4 w-4 text-red-600 flex-shrink-0 mt-0.5" />
           <p className="text-sm text-red-700">{saveError}</p>
         </div>
       )}
 
       {/* Action Message (Excel import / template save) */}
       {actionMessage && (
-        <div className="mb-3 bg-green-50 border border-green-200 rounded-lg p-3 flex items-start justify-between space-x-2">
+        <div className="mb-2 bg-green-50 border border-green-200 rounded-lg p-3 flex items-start justify-between space-x-2">
           <div className="flex items-start space-x-2">
-            <CheckCircle className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
+            <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0 mt-0.5" />
             <p className="text-sm text-green-700">{actionMessage}</p>
           </div>
           <button onClick={() => setActionMessage(null)} className="text-green-600 hover:text-green-800">
@@ -1167,8 +1168,7 @@ export default function BOMAddPage() {
 
       {/* BOM Details Form */}
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center space-x-2">
-          <Package className="h-5 w-5 text-blue-600" />
+        <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
           <span>BOM Header Information</span>
         </h3>
 
@@ -1181,7 +1181,7 @@ export default function BOMAddPage() {
             <select
               value={bom.productCode}
               onChange={(e) => handleProductChange(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">-- Select a product to create BOM --</option>
               {products.map((product) => (
@@ -1198,7 +1198,7 @@ export default function BOMAddPage() {
             <select
               value={bom.bomType}
               onChange={(e) => setBom({ ...bom, bomType: e.target.value as any })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="manufacturing">Manufacturing BOM</option>
               <option value="engineering">Engineering BOM</option>
@@ -1214,7 +1214,7 @@ export default function BOMAddPage() {
               type="text"
               value={bom.version}
               onChange={(e) => setBom({ ...bom, version: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="V1.0, V1.1, etc."
             />
           </div>
@@ -1226,7 +1226,7 @@ export default function BOMAddPage() {
               type="date"
               value={bom.effectiveDate}
               onChange={(e) => setBom({ ...bom, effectiveDate: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -1237,7 +1237,7 @@ export default function BOMAddPage() {
               type="number"
               value={bom.batchSize}
               onChange={(e) => setBom({ ...bom, batchSize: parseInt(e.target.value) || 0 })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="10"
               min="1"
             />
@@ -1250,7 +1250,7 @@ export default function BOMAddPage() {
               type="number"
               value={bom.leadTime}
               onChange={(e) => setBom({ ...bom, leadTime: parseInt(e.target.value) || 0 })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="7"
               min="0"
             />
@@ -1263,7 +1263,7 @@ export default function BOMAddPage() {
               type="number"
               value={bom.scrapPercentage}
               onChange={(e) => setBom({ ...bom, scrapPercentage: parseFloat(e.target.value) || 0 })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="3.5"
               step="0.1"
               min="0"
@@ -1274,12 +1274,12 @@ export default function BOMAddPage() {
 
         {/* Product Details (Auto-populated) */}
         {selectedProduct && (
-          <div className="mt-4 p-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-200">
+          <div className="mt-3 p-3 bg-white rounded-lg border border-blue-200">
             <h4 className="text-sm font-semibold text-blue-900 mb-2 flex items-center space-x-2">
               <CheckCircle className="h-4 w-4" />
               <span>Product Details (Auto-populated)</span>
             </h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 text-sm">
               <div>
                 <span className="font-medium text-blue-700">Product Code:</span>{' '}
                 <span className="text-blue-900 font-semibold">{selectedProduct.code}</span>
@@ -1310,24 +1310,23 @@ export default function BOMAddPage() {
       </div>
 
       {/* Component Entry Methods */}
-      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center space-x-2">
-          <Settings className="h-5 w-5 text-purple-600" />
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
           <span>Component Entry Methods</span>
         </h3>
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <button
             onClick={() => {
               setEntryMethod('manual');
               addComponent(0);
             }}
-            className={`p-4 border-2 rounded-lg text-left transition-all ${entryMethod === 'manual'
+            className={`p-4 border-2 rounded-lg text-left ${entryMethod === 'manual'
                 ? 'border-blue-500 bg-blue-50'
                 : 'border-gray-300 hover:border-blue-300 hover:bg-gray-50'
               }`}
           >
-            <Plus className="h-6 w-6 text-blue-600 mb-2" />
+            <Plus className="h-4 w-4 text-blue-600 mb-2" />
             <div className="font-semibold text-gray-900">Manual Entry</div>
             <div className="text-xs text-gray-600 mt-1">Add components one by one</div>
           </button>
@@ -1337,12 +1336,12 @@ export default function BOMAddPage() {
               setEntryMethod('copy');
               setShowCopyModal(true);
             }}
-            className={`p-4 border-2 rounded-lg text-left transition-all ${entryMethod === 'copy'
+            className={`p-4 border-2 rounded-lg text-left ${entryMethod === 'copy'
                 ? 'border-green-500 bg-green-50'
                 : 'border-gray-300 hover:border-green-300 hover:bg-gray-50'
               }`}
           >
-            <Copy className="h-6 w-6 text-green-600 mb-2" />
+            <Copy className="h-4 w-4 text-green-600 mb-2" />
             <div className="font-semibold text-gray-900">Copy from Existing</div>
             <div className="text-xs text-gray-600 mt-1">Select product to copy from</div>
           </button>
@@ -1352,12 +1351,12 @@ export default function BOMAddPage() {
               setEntryMethod('import');
               openImportModal();
             }}
-            className={`p-4 border-2 rounded-lg text-left transition-all ${entryMethod === 'import'
+            className={`p-4 border-2 rounded-lg text-left ${entryMethod === 'import'
                 ? 'border-purple-500 bg-purple-50'
                 : 'border-gray-300 hover:border-purple-300 hover:bg-gray-50'
               }`}
           >
-            <Upload className="h-6 w-6 text-purple-600 mb-2" />
+            <Upload className="h-4 w-4 text-purple-600 mb-2" />
             <div className="font-semibold text-gray-900">Import Components (JSON)</div>
             <div className="text-xs text-gray-600 mt-1">Paste parsed component rows</div>
           </button>
@@ -1368,12 +1367,12 @@ export default function BOMAddPage() {
               loadTemplates();
             }}
             disabled={loadingTemplates}
-            className={`p-4 border-2 rounded-lg text-left transition-all disabled:opacity-60 ${entryMethod === 'template'
+            className={`p-4 border-2 rounded-lg text-left disabled:opacity-60 ${entryMethod === 'template'
                 ? 'border-orange-500 bg-orange-50'
                 : 'border-gray-300 hover:border-orange-300 hover:bg-gray-50'
               }`}
           >
-            <BookTemplate className="h-6 w-6 text-orange-600 mb-2" />
+            <BookTemplate className="h-4 w-4 text-orange-600 mb-2" />
             <div className="font-semibold text-gray-900">Use Template</div>
             <div className="text-xs text-gray-600 mt-1">
               {loadingTemplates ? 'Loading templates…' : 'Common assembly templates'}
@@ -1383,64 +1382,62 @@ export default function BOMAddPage() {
       </div>
 
       {/* Components Section */}
-      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-lg font-bold text-gray-900 flex items-center space-x-2">
-            <ListTree className="h-5 w-5 text-green-600" />
+          <h3 className="text-sm font-semibold text-gray-900 flex items-center space-x-2">
             <span>Multi-Level Component Table</span>
           </h3>
           <div className="flex items-center space-x-2">
-            <button
+            <Button
+              variant="outline"
               onClick={() => setShowPreview(!showPreview)}
-              className="flex items-center space-x-2 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              <Eye className="h-4 w-4" />
+              <Eye />
               <span>{showPreview ? 'Hide' : 'Preview'} Tree</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => addComponent(0)}
-              className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               <span>Add Component</span>
-            </button>
+            </Button>
           </div>
         </div>
 
         {components.length === 0 ? (
-          <div className="py-12 text-center border-2 border-dashed border-gray-300 rounded-lg">
-            <Package className="h-12 w-12 text-gray-400 mb-3" />
+          <div className="py-6 text-center border-2 border-dashed border-gray-300 rounded-lg">
+            <Package className="h-5 w-5 text-gray-400 mb-3" />
             <p className="text-gray-600 font-medium">No components added yet</p>
             <p className="text-sm text-gray-500 mt-1">Click "Add Component" to start building your BOM</p>
-            <button
+            <Button
               onClick={() => addComponent(0)}
-              className="mt-4 flex items-center space-x-2 px-6 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              className="mt-3"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               <span>Add First Component</span>
-            </button>
+            </Button>
           </div>
         ) : (
           <div className="overflow-x-auto border border-gray-200 rounded-lg">
-            <table className="w-full">
-              <thead className="bg-gradient-to-r from-gray-100 to-gray-50 border-b border-gray-200">
+            <DataGrid search={false} emptyText={null}>
+              <thead>
                 <tr>
-                  <th className="px-3 py-3 text-left text-xs font-bold text-gray-700 uppercase">Level</th>
-                  <th className="px-3 py-3 text-left text-xs font-bold text-gray-700 uppercase">Item Code & Details</th>
-                  <th className="px-3 py-3 text-center text-xs font-bold text-gray-700 uppercase">Qty/Unit</th>
-                  <th className="px-3 py-3 text-center text-xs font-bold text-gray-700 uppercase">UOM</th>
-                  <th className="px-3 py-3 text-center text-xs font-bold text-gray-700 uppercase">Scrap %</th>
-                  <th className="px-3 py-3 text-center text-xs font-bold text-gray-700 uppercase">Stock</th>
-                  <th className="px-3 py-3 text-right text-xs font-bold text-gray-700 uppercase">Cost/Unit</th>
-                  <th className="px-3 py-3 text-right text-xs font-bold text-gray-700 uppercase">Extended</th>
-                  <th className="px-3 py-3 text-center text-xs font-bold text-gray-700 uppercase">Make/Buy</th>
-                  <th className="px-3 py-3 text-center text-xs font-bold text-gray-700 uppercase">Actions</th>
+                  <th>Level</th>
+                  <th>Item Code & Details</th>
+                  <th className="text-center">Qty/Unit</th>
+                  <th className="text-center">UOM</th>
+                  <th className="text-center">Scrap %</th>
+                  <th className="text-center">Stock</th>
+                  <th className="text-right">Cost/Unit</th>
+                  <th className="text-right">Extended</th>
+                  <th className="text-center">Make/Buy</th>
+                  <th className="text-center">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {components.map((component) => renderComponentRow(component))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         )}
       </div>
@@ -1448,48 +1445,47 @@ export default function BOMAddPage() {
       {/* Cost Summary Section */}
       {components.length > 0 && (
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center space-x-2">
-            <IndianRupee className="h-5 w-5 text-green-600" />
+          <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
             <span>Cost Summary & Pricing</span>
           </h3>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
             {/* Cost Breakdown */}
-            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-5 border border-blue-200">
-              <h4 className="text-md font-bold text-gray-900 mb-2">Cost Breakdown</h4>
-              <div className="space-y-3">
+            <div className="bg-white rounded-lg p-3 border border-blue-200">
+              <h4 className="text-md font-semibold text-gray-900 mb-2">Cost Breakdown</h4>
+              <div className="space-y-2">
                 <div className="flex justify-between items-center pb-2 border-b border-blue-200">
                   <span className="text-sm font-medium text-gray-700">Material Cost:</span>
-                  <div className="flex items-center text-lg font-bold text-gray-900">
+                  <div className="flex items-center text-base font-semibold text-gray-900">
                     <IndianRupee className="h-4 w-4" />
                     <span>{materialCost.toFixed(2)}</span>
                   </div>
                 </div>
                 <div className="flex justify-between items-center pb-2 border-b border-blue-200">
                   <span className="text-sm font-medium text-gray-700">Labor Cost (Est.):</span>
-                  <div className="flex items-center text-lg font-bold text-gray-900">
+                  <div className="flex items-center text-base font-semibold text-gray-900">
                     <IndianRupee className="h-4 w-4" />
                     <span>{laborCost.toFixed(2)}</span>
                   </div>
                 </div>
                 <div className="flex justify-between items-center pb-2 border-b border-blue-200">
                   <span className="text-sm font-medium text-gray-700">Overhead (Est.):</span>
-                  <div className="flex items-center text-lg font-bold text-gray-900">
+                  <div className="flex items-center text-base font-semibold text-gray-900">
                     <IndianRupee className="h-4 w-4" />
                     <span>{overheadCost.toFixed(2)}</span>
                   </div>
                 </div>
                 <div className="flex justify-between items-center pb-2 border-b border-blue-200">
                   <span className="text-sm font-medium text-gray-700">Scrap Cost ({bom.scrapPercentage}%):</span>
-                  <div className="flex items-center text-lg font-bold text-orange-700">
+                  <div className="flex items-center text-base font-semibold text-orange-700">
                     <IndianRupee className="h-4 w-4" />
                     <span>{scrapCost.toFixed(2)}</span>
                   </div>
                 </div>
-                <div className="flex justify-between items-center pt-3 bg-gradient-to-r from-green-100 to-emerald-100 px-4 py-3 rounded-lg border border-green-300">
-                  <span className="text-md font-bold text-green-800">Total Product Cost:</span>
-                  <div className="flex items-center text-2xl font-bold text-green-800">
-                    <IndianRupee className="h-6 w-6" />
+                <div className="flex justify-between items-center pt-3 rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <span className="text-md font-semibold text-gray-600">Total Product Cost:</span>
+                  <div className="flex items-center text-xl font-semibold text-gray-900">
+                    <IndianRupee className="h-4 w-4 text-gray-400" />
                     <span>{grandTotal.toFixed(2)}</span>
                   </div>
                 </div>
@@ -1497,29 +1493,29 @@ export default function BOMAddPage() {
             </div>
 
             {/* Suggested Pricing */}
-            <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-5 border border-green-200">
-              <h4 className="text-md font-bold text-gray-900 mb-2 flex items-center space-x-2">
-                <TrendingUp className="h-5 w-5 text-green-600" />
+            <div className="bg-white rounded-lg p-3 border border-green-200">
+              <h4 className="text-md font-semibold text-gray-900 mb-2 flex items-center space-x-2">
+                <TrendingUp className="h-4 w-4 text-green-600" />
                 <span>Suggested Selling Price (with margin)</span>
               </h4>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div className="flex justify-between items-center pb-2 border-b border-green-200">
                   <span className="text-sm font-medium text-gray-700">Total Cost:</span>
-                  <div className="flex items-center text-lg font-bold text-gray-900">
+                  <div className="flex items-center text-base font-semibold text-gray-900">
                     <IndianRupee className="h-4 w-4" />
                     <span>{grandTotal.toFixed(2)}</span>
                   </div>
                 </div>
                 <div className="flex justify-between items-center pb-2 border-b border-green-200">
                   <span className="text-sm font-medium text-gray-700">Price with 30% Margin:</span>
-                  <div className="flex items-center text-lg font-bold text-blue-700">
+                  <div className="flex items-center text-base font-semibold text-blue-700">
                     <IndianRupee className="h-4 w-4" />
                     <span>{suggestedPrice30.toFixed(2)}</span>
                   </div>
                 </div>
                 <div className="flex justify-between items-center pb-2 border-b border-green-200">
                   <span className="text-sm font-medium text-gray-700">Price with 40% Margin:</span>
-                  <div className="flex items-center text-lg font-bold text-green-700">
+                  <div className="flex items-center text-base font-semibold text-green-700">
                     <IndianRupee className="h-4 w-4" />
                     <span>{suggestedPrice40.toFixed(2)}</span>
                   </div>
@@ -1536,13 +1532,13 @@ export default function BOMAddPage() {
 
       {/* Copy from Existing Modal */}
       {showCopyModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full m-4">
-            <div className="p-6 border-b border-gray-200">
-              <h3 className="text-lg font-bold text-gray-900">Copy from Existing BOM</h3>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg max-w-2xl w-full m-4">
+            <div className="p-3 border-b border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-900">Copy from Existing BOM</h3>
               <p className="text-sm text-gray-600 mt-1">Select a product to copy BOM structure from</p>
             </div>
-            <div className="p-6">
+            <div className="p-3">
               {existingBOMs.length === 0 ? (
                 <EmptyState
                   size="sm"
@@ -1576,20 +1572,19 @@ export default function BOMAddPage() {
                 </div>
               )}
             </div>
-            <div className="p-6 border-t border-gray-200 flex justify-end space-x-2">
-              <button
+            <div className="p-3 border-t border-gray-200 flex justify-end space-x-2">
+              <Button
+                variant="outline"
                 onClick={() => setShowCopyModal(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleCopyFromExisting}
                 disabled={!selectedCopyBOM}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Copy BOM
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1597,15 +1592,15 @@ export default function BOMAddPage() {
 
       {/* Import Components (JSON) Modal */}
       {showImportModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
-            <div className="p-6 border-b border-gray-200 flex items-center justify-between">
-              <h3 className="text-lg font-bold text-gray-900">Import Components (JSON)</h3>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-2xl">
+            <div className="p-3 border-b border-gray-200 flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-gray-900">Import Components (JSON)</h3>
               <button onClick={() => setShowImportModal(false)}>
-                <X className="h-5 w-5 text-gray-500" />
+                <X className="h-4 w-4 text-gray-500" />
               </button>
             </div>
-            <div className="p-6 space-y-3">
+            <div className="p-3 space-y-3">
               <p className="text-sm text-gray-600">
                 Paste a JSON array of parsed component rows. Recognised fields:
                 <code className="mx-1 text-xs bg-gray-100 px-1 rounded">
@@ -1617,7 +1612,7 @@ export default function BOMAddPage() {
                 onChange={(e) => setImportText(e.target.value)}
                 rows={10}
                 placeholder='[{"itemCode":"RM-001","itemName":"Steel Sheet","quantity":2,"uom":"KG","unitCost":85}]'
-                className="w-full border border-gray-300 rounded-lg p-3 font-mono text-xs"
+                className="py-1.5 w-full font-mono rounded border border-gray-300 px-2 text-sm"
               />
               {importError && (
                 <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -1625,20 +1620,19 @@ export default function BOMAddPage() {
                 </div>
               )}
             </div>
-            <div className="p-6 border-t border-gray-200 flex justify-end space-x-2">
-              <button
+            <div className="p-3 border-t border-gray-200 flex justify-end space-x-2">
+              <Button
+                variant="outline"
                 onClick={() => setShowImportModal(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleImportRows}
                 disabled={!importText.trim()}
-                className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Import Rows
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1646,17 +1640,17 @@ export default function BOMAddPage() {
 
       {/* Assembly Template Modal */}
       {showTemplateModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-lg">
-            <div className="p-6 border-b border-gray-200 flex items-center justify-between">
-              <h3 className="text-lg font-bold text-gray-900">Use Assembly Template</h3>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-lg">
+            <div className="p-3 border-b border-gray-200 flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-gray-900">Use Assembly Template</h3>
               <button onClick={() => setShowTemplateModal(false)}>
-                <X className="h-5 w-5 text-gray-500" />
+                <X className="h-4 w-4 text-gray-500" />
               </button>
             </div>
-            <div className="p-6 max-h-96 overflow-y-auto">
+            <div className="p-3 max-h-96 overflow-y-auto">
               {templates.length === 0 ? (
-                <div className="text-sm text-gray-500 text-center py-8">
+                <div className="text-sm text-gray-500 text-center py-6">
                   No assembly templates available.
                 </div>
               ) : (
@@ -1689,20 +1683,19 @@ export default function BOMAddPage() {
                 </div>
               )}
             </div>
-            <div className="p-6 border-t border-gray-200 flex justify-end space-x-2">
-              <button
+            <div className="p-3 border-t border-gray-200 flex justify-end space-x-2">
+              <Button
+                variant="outline"
                 onClick={() => setShowTemplateModal(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleApplyTemplate}
                 disabled={!selectedTemplateId}
-                className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Apply Template
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1710,12 +1703,12 @@ export default function BOMAddPage() {
 
       {/* Save as Assembly Template Modal */}
       {showSaveTemplateModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-md">
-            <div className="p-6 border-b border-gray-200 flex items-center justify-between">
-              <h3 className="text-lg font-bold text-gray-900">Save as Assembly Template</h3>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-md">
+            <div className="p-3 border-b border-gray-200 flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-gray-900">Save as Assembly Template</h3>
               <button onClick={() => setShowSaveTemplateModal(false)}>
-                <X className="h-5 w-5 text-gray-500" />
+                <X className="h-4 w-4 text-gray-500" />
               </button>
             </div>
             <form
@@ -1723,7 +1716,7 @@ export default function BOMAddPage() {
                 e.preventDefault();
                 handleSaveAsTemplate();
               }}
-              className="p-6 space-y-4"
+              className="p-3 space-y-3"
             >
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -1736,28 +1729,27 @@ export default function BOMAddPage() {
                   autoFocus
                   required
                   placeholder="e.g. Standard Kitchen Cabinet Assembly"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
                 <p className="text-xs text-gray-500 mt-1">
                   Saves the current {components.length} component{components.length === 1 ? '' : 's'} as a reusable template.
                 </p>
               </div>
             </form>
-            <div className="p-6 border-t border-gray-200 flex justify-end space-x-2">
-              <button
+            <div className="p-3 border-t border-gray-200 flex justify-end space-x-2">
+              <Button
+                variant="outline"
                 onClick={() => setShowSaveTemplateModal(false)}
                 disabled={savingTemplate}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSaveAsTemplate}
                 disabled={savingTemplate || !templateName.trim()}
-                className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {savingTemplate ? 'Saving…' : 'Save Template'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

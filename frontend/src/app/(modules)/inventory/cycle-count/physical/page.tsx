@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { inventoryService } from '@/services/InventoryService';
 import {
@@ -195,12 +196,11 @@ export default function PhysicalCountPage() {
   const completionRate = totalItems > 0 ? (countedItems / totalItems) * 100 : 0;
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <Scan className="w-8 h-8 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Physical Count{plan?.countNumber ? ` - ${plan.countNumber}` : ''}</span>
           </h1>
           <p className="text-gray-600 mt-1">
@@ -212,7 +212,7 @@ export default function PhysicalCountPage() {
             aria-label="Count session"
             value={planId}
             onChange={(e) => setPlanId(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {plans.length === 0 && <option value="">No open counts</option>}
             {plans.map((p) => (
@@ -221,14 +221,14 @@ export default function PhysicalCountPage() {
               </option>
             ))}
           </select>
-          <button onClick={saveProgress} disabled={saving || !planId} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2 disabled:opacity-50">
-            <Save className="w-4 h-4" />
+          <Button variant="outline" onClick={saveProgress} disabled={saving || !planId}>
+            <Save />
             <span>Save Progress</span>
-          </button>
-          <button onClick={submitCount} disabled={saving || !planId} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2 disabled:opacity-50">
-            <Send className="w-4 h-4" />
+          </Button>
+          <Button onClick={submitCount} disabled={saving || !planId}>
+            <Send />
             <span>Submit Count</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -239,50 +239,50 @@ export default function PhysicalCountPage() {
       )}
 
       {/* Progress Summary */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-8 h-8 text-blue-600" />
-            <span className="text-2xl font-bold text-blue-900">{totalItems}</span>
+            <Package className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{totalItems}</span>
           </div>
-          <div className="text-sm font-medium text-blue-700">Total Items</div>
-          <div className="text-xs text-blue-600 mt-1">To Count</div>
+          <div className="text-sm font-medium text-gray-600">Total Items</div>
+          <div className="text-xs text-gray-600 mt-1">To Count</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-8 h-8 text-green-600" />
-            <span className="text-2xl font-bold text-green-900">{countedItems}</span>
+            <CheckCircle className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{countedItems}</span>
           </div>
-          <div className="text-sm font-medium text-green-700">Items Counted</div>
-          <div className="text-xs text-green-600 mt-1">{completionRate.toFixed(0)}% Complete</div>
+          <div className="text-sm font-medium text-gray-600">Items Counted</div>
+          <div className="text-xs text-gray-600 mt-1">{completionRate.toFixed(0)}% Complete</div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <AlertCircle className="w-8 h-8 text-red-600" />
-            <span className="text-2xl font-bold text-red-900">{varianceItems}</span>
+            <AlertCircle className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{varianceItems}</span>
           </div>
-          <div className="text-sm font-medium text-red-700">Variances Found</div>
-          <div className="text-xs text-red-600 mt-1">Needs Review</div>
+          <div className="text-sm font-medium text-gray-600">Variances Found</div>
+          <div className="text-xs text-gray-600 mt-1">Needs Review</div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <BarChart3 className="w-8 h-8 text-purple-600" />
-            <span className="text-2xl font-bold text-purple-900">
+            <BarChart3 className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">
               {((countedItems - varianceItems) / countedItems * 100 || 0).toFixed(0)}%
             </span>
           </div>
-          <div className="text-sm font-medium text-purple-700">Accuracy Rate</div>
-          <div className="text-xs text-purple-600 mt-1">Match Rate</div>
+          <div className="text-sm font-medium text-gray-600">Accuracy Rate</div>
+          <div className="text-xs text-gray-600 mt-1">Match Rate</div>
         </div>
       </div>
 
       {/* Scan Mode Toggle */}
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-lg font-semibold text-gray-900">Count Mode</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Count Mode</h3>
           <div className="flex items-center space-x-3">
             <button
               onClick={() => setScanMode('barcode')}
@@ -312,7 +312,7 @@ export default function PhysicalCountPage() {
         {scanMode === 'barcode' && (
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <div className="flex items-center space-x-3">
-              <Scan className="w-8 h-8 text-blue-600" />
+              <Scan className="w-5 h-5 text-blue-600" />
               <div className="flex-1">
                 <input
                   type="text"
@@ -326,11 +326,11 @@ export default function PhysicalCountPage() {
                     if (hit) incrementQty(hit.id);
                     setBarcodeInput('');
                   }}
-                  className="w-full px-4 py-3 border-2 border-blue-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg"
+                  className="w-full px-4 py-3 border-2 border-blue-300 rounded-lg text-lg"
                   autoFocus
                 />
               </div>
-              <Camera className="w-6 h-6 text-blue-600 cursor-pointer hover:text-blue-800" />
+              <Camera className="w-4 h-4 text-blue-600 cursor-pointer hover:text-blue-800" />
             </div>
             <p className="text-sm text-blue-700 mt-2">
               Scan the barcode or type the item code to quickly locate and count items
@@ -340,83 +340,87 @@ export default function PhysicalCountPage() {
       </div>
 
       {/* Count Items Table */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="bg-white rounded-lg overflow-hidden">
         <div className="px-3 py-2 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900">Items to Count</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Items to Count</h3>
         </div>
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <table className="of-table">
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item Code</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item Name</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Batch/Serial</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">System Qty</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Physical Count</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Variance</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th>Item Code</th>
+                <th>Item Name</th>
+                <th>Location</th>
+                <th>Batch/Serial</th>
+                <th>System Qty</th>
+                <th>Physical Count</th>
+                <th>Variance</th>
+                <th>Status</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {countItems.map((item) => (
-                <tr key={item.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                <tr key={item.id}>
+                  <td className="font-medium text-gray-900">
                     {item.itemCode}
                   </td>
-                  <td className="px-3 py-2 text-sm text-gray-900">{item.itemName}</td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
+                  <td className="text-gray-900">{item.itemName}</td>
+                  <td className="text-gray-600">
                     <div className="flex items-center space-x-1">
                       <MapPin className="w-4 h-4 text-gray-400" />
                       <span>{item.location}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 text-sm text-gray-600">
+                  <td className="text-gray-600">
                     {item.batchNumber && <div className="text-xs">Batch: {item.batchNumber}</div>}
                     {item.serialNumber && <div className="text-xs">S/N: {item.serialNumber}</div>}
                     {!item.batchNumber && !item.serialNumber && <span className="text-gray-400">-</span>}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm font-semibold text-gray-900">
+                  <td className="font-semibold text-gray-900">
                     {item.systemQty} {item.uom}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="flex items-center space-x-2">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => decrementQty(item.id)}
-                        className="p-1 rounded bg-gray-100 hover:bg-gray-200 text-gray-700"
+                        className="h-7 w-7"
                       >
-                        <Minus className="w-4 h-4" />
-                      </button>
+                        <Minus />
+                      </Button>
                       <input
                         type="number"
                         value={item.physicalQty ?? ''}
                         onChange={(e) => updatePhysicalQty(item.id, parseInt(e.target.value) || 0)}
-                        className="w-20 px-3 py-2 border border-gray-300 rounded-lg text-center font-semibold focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-20 text-center rounded border border-gray-300 px-2 text-sm"
                         placeholder="0"
                       />
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => incrementQty(item.id)}
-                        className="p-1 rounded bg-gray-100 hover:bg-gray-200 text-gray-700"
+                        className="h-7 w-7"
                       >
-                        <Plus className="w-4 h-4" />
-                      </button>
+                        <Plus />
+                      </Button>
                       <span className="text-xs text-gray-500">{item.uom}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     {item.physicalQty !== null ? (
-                      <span className={`text-sm font-semibold ${
+                      <span className={`font-semibold ${
                         item.variance === 0 ? 'text-green-600' :
                         item.variance > 0 ? 'text-blue-600' : 'text-red-600'
                       }`}>
                         {item.variance > 0 ? '+' : ''}{item.variance} {item.uom}
                       </span>
                     ) : (
-                      <span className="text-sm text-gray-400">-</span>
+                      <span className="text-gray-400">-</span>
                     )}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(item.status)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(item.status)}`}>
                       {item.status === 'pending' && 'Pending'}
                       {item.status === 'counted' && 'Counted'}
                       {item.status === 'variance' && 'Variance'}

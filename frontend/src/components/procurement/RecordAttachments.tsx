@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { FileText, Loader2, Trash2, Upload } from 'lucide-react'
 import { Attachment, AttachmentsService } from '@/services/attachments.service'
@@ -67,18 +68,17 @@ export default function RecordAttachments({ entityType, entityId, readOnly, hint
       {error && <div className="mb-2 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
       {!readOnly && (
         <div className="rounded-lg border-2 border-dashed border-gray-300 p-3 text-center">
-          <Upload className="mx-auto mb-2 h-10 w-10 text-gray-400" />
+          <Upload className="mx-auto mb-2 h-5 w-5 text-gray-400" />
           <p className="mb-2 text-sm text-gray-600">{hint ?? 'Upload specifications, drawings, or quotes'}</p>
           <input ref={input} type="file" multiple className="hidden" onChange={(e) => upload(e.target.files)} />
-          <button
+          <Button
             type="button"
             onClick={() => input.current?.click()}
             disabled={busy}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
           >
             {busy && <Loader2 className="h-4 w-4 animate-spin" />}
             Browse Files
-          </button>
+          </Button>
         </div>
       )}
       {files.length > 0 ? (
@@ -91,19 +91,21 @@ export default function RecordAttachments({ entityType, entityId, readOnly, hint
                 rel="noreferrer"
                 className="flex items-center gap-2 text-sm text-blue-700 hover:underline"
               >
-                <FileText className="h-5 w-5" />
+                <FileText className="h-4 w-4" />
                 {f.fileName}
               </a>
               {!readOnly && (
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   onClick={() => remove(f.id)}
                   disabled={busy}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-red-300 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50"
+                  className="text-red-700"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 />
                   Delete
-                </button>
+                </Button>
               )}
             </div>
           ))}

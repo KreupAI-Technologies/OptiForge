@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { LogisticsService } from '@/services/logistics.service';
@@ -198,106 +199,106 @@ export default function DockManagementPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {loadError && (
-        <div className="mb-3 bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-lg text-sm">
+        <div className="mb-2 bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-sm">
           {loadError}
         </div>
       )}
-      <div className="mb-3 flex items-center gap-2">
-        <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-          <ArrowLeft className="w-5 h-5 text-gray-600" />
-        </button>
+      <div className="mb-2 flex items-center gap-2">
+        <Button variant="ghost" size="icon" onClick={() => router.back()}>
+          <ArrowLeft />
+        </Button>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Dock Door Management</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Dock Door Management</h1>
           <p className="text-sm text-gray-500 mt-1">Real-time dock door operations and scheduling</p>
         </div>
-        <button
+        <Button
           type="button"
           onClick={() => { setCreateError(null); setDraft(emptyDraft); setCreating(true); }}
-          className="ml-auto inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 transition-colors"
+          className="ml-auto"
         >
-          <Plus className="w-4 h-4" />
+          <Plus />
           New Dock Door
-        </button>
+        </Button>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 mb-3">
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-xl p-3 shadow-sm">
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 mb-2">
+        <div className="bg-primary-600 text-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <Truck className="w-7 h-7 opacity-80" />
-            <span className="text-2xl font-bold">{dockStats.total}</span>
+            <Truck className="w-4 h-4 opacity-80" />
+            <span className="text-xl font-semibold">{dockStats.total}</span>
           </div>
           <p className="text-xs font-medium opacity-90">Total Docks</p>
         </div>
 
-        <div className="bg-gradient-to-br from-green-500 to-green-600 text-white rounded-xl p-3 shadow-sm">
+        <div className="bg-green-600 text-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-7 h-7 opacity-80" />
-            <span className="text-2xl font-bold">{dockStats.available}</span>
+            <CheckCircle className="w-4 h-4 opacity-80" />
+            <span className="text-xl font-semibold">{dockStats.available}</span>
           </div>
           <p className="text-xs font-medium opacity-90">Available</p>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-400 to-blue-500 text-white rounded-xl p-3 shadow-sm">
+        <div className="bg-primary-600 text-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="w-7 h-7 opacity-80" />
-            <span className="text-2xl font-bold">{dockStats.loading}</span>
+            <TrendingUp className="w-4 h-4 opacity-80" />
+            <span className="text-xl font-semibold">{dockStats.loading}</span>
           </div>
           <p className="text-xs font-medium opacity-90">Loading</p>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-500 to-purple-600 text-white rounded-xl p-3 shadow-sm">
+        <div className="bg-primary-600 text-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-7 h-7 opacity-80" />
-            <span className="text-2xl font-bold">{dockStats.unloading}</span>
+            <Package className="w-4 h-4 opacity-80" />
+            <span className="text-xl font-semibold">{dockStats.unloading}</span>
           </div>
           <p className="text-xs font-medium opacity-90">Unloading</p>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-500 to-yellow-600 text-white rounded-xl p-3 shadow-sm">
+        <div className="bg-amber-600 text-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <AlertTriangle className="w-7 h-7 opacity-80" />
-            <span className="text-2xl font-bold">{dockStats.occupied}</span>
+            <AlertTriangle className="w-4 h-4 opacity-80" />
+            <span className="text-xl font-semibold">{dockStats.occupied}</span>
           </div>
           <p className="text-xs font-medium opacity-90">Occupied</p>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-xl p-3 shadow-sm">
+        <div className="bg-orange-600 text-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <Clock className="w-7 h-7 opacity-80" />
-            <span className="text-2xl font-bold">{dockStats.reserved}</span>
+            <Clock className="w-4 h-4 opacity-80" />
+            <span className="text-xl font-semibold">{dockStats.reserved}</span>
           </div>
           <p className="text-xs font-medium opacity-90">Reserved</p>
         </div>
 
-        <div className="bg-gradient-to-br from-red-500 to-red-600 text-white rounded-xl p-3 shadow-sm">
+        <div className="bg-red-600 text-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <AlertTriangle className="w-7 h-7 opacity-80" />
-            <span className="text-2xl font-bold">{dockStats.maintenance}</span>
+            <AlertTriangle className="w-4 h-4 opacity-80" />
+            <span className="text-xl font-semibold">{dockStats.maintenance}</span>
           </div>
           <p className="text-xs font-medium opacity-90">Maintenance</p>
         </div>
 
-        <div className="bg-gradient-to-br from-indigo-500 to-indigo-600 text-white rounded-xl p-3 shadow-sm">
+        <div className="bg-primary-600 text-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="w-7 h-7 opacity-80" />
-            <span className="text-2xl font-bold">{dockStats.utilization}%</span>
+            <TrendingUp className="w-4 h-4 opacity-80" />
+            <span className="text-xl font-semibold">{dockStats.utilization}%</span>
           </div>
           <p className="text-xs font-medium opacity-90">Utilization</p>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col gap-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search by dock no, vehicle no, carrier, or appointment..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -305,7 +306,7 @@ export default function DockManagementPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="available">Available</option>
@@ -319,7 +320,7 @@ export default function DockManagementPage() {
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
               <option value="inbound">Inbound</option>
@@ -337,12 +338,12 @@ export default function DockManagementPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {filteredDocks.map((dock) => (
-          <div key={dock.id} className="bg-white rounded-xl border-2 border-gray-200 p-3 hover:shadow-lg transition-shadow">
+          <div key={dock.id} className="bg-white rounded-lg border-2 border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div>
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-xl font-bold text-gray-900">{dock.dockNo}</h3>
-                  <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(dock.status)}`}>
+                  <h3 className="text-sm font-semibold text-gray-900">{dock.dockNo}</h3>
+                  <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(dock.status)}`}>
                     {dock.status}
                   </span>
                   <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-gray-100 text-gray-700">
@@ -356,48 +357,48 @@ export default function DockManagementPage() {
                 )}
               </div>
 
-              <button
+              <Button
+                variant="outline"
                 type="button"
                 onClick={() => { setSaveError(null); setEditing(dock); }}
                 title="Edit dock assignment"
-                className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 transition-colors"
               >
-                <Edit className="w-4 h-4 text-gray-600" />
+                <Edit />
                 <span className="text-gray-700">Edit</span>
-              </button>
+              </Button>
             </div>
 
             {dock.status === 'available' ? (
-              <div className="bg-green-50 border border-green-200 rounded-lg p-8 text-center">
-                <CheckCircle className="w-12 h-12 text-green-600 mb-3" />
-                <p className="text-lg font-semibold text-green-900">Dock Available</p>
+              <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-center">
+                <CheckCircle className="w-5 h-5 text-green-600 mb-3" />
+                <p className="text-base font-semibold text-green-900">Dock Available</p>
                 <p className="text-sm text-green-700 mt-1">{dock.notes || 'Ready for next shipment'}</p>
               </div>
             ) : dock.status === 'maintenance' ? (
-              <div className="bg-red-50 border border-red-200 rounded-lg p-8 text-center">
-                <AlertTriangle className="w-12 h-12 text-red-600 mb-3" />
-                <p className="text-lg font-semibold text-red-900">Under Maintenance</p>
+              <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-center">
+                <AlertTriangle className="w-5 h-5 text-red-600 mb-3" />
+                <p className="text-base font-semibold text-red-900">Under Maintenance</p>
                 <p className="text-sm text-red-700 mt-1">{dock.notes}</p>
                 <p className="text-xs text-red-600 mt-2">Assigned to: {dock.workerAssigned}</p>
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-2 gap-3 mb-2">
+                <div className="grid grid-cols-2 gap-2 mb-2">
                   <div className="bg-blue-50 rounded-lg p-3">
                     <p className="text-xs text-blue-600 font-medium mb-1">Vehicle & Carrier</p>
-                    <p className="text-sm font-bold text-blue-900">{dock.vehicleNo}</p>
+                    <p className="text-sm font-semibold text-blue-900">{dock.vehicleNo}</p>
                     <p className="text-xs text-blue-700 mt-0.5">{dock.carrierName}</p>
                   </div>
 
                   <div className="bg-purple-50 rounded-lg p-3">
                     <p className="text-xs text-purple-600 font-medium mb-1">Appointment</p>
-                    <p className="text-sm font-bold text-purple-900">{dock.appointmentNo}</p>
+                    <p className="text-sm font-semibold text-purple-900">{dock.appointmentNo}</p>
                     <p className="text-xs text-purple-700 mt-0.5">{dock.orderNo}</p>
                   </div>
                 </div>
 
                 <div className="bg-gray-50 rounded-lg p-3 mb-2">
-                  <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div className="grid grid-cols-2 gap-2 text-xs">
                     <div>
                       <p className="text-gray-500">Scheduled</p>
                       <p className="font-medium text-gray-900">{dock.scheduledTime || 'N/A'}</p>
@@ -419,18 +420,18 @@ export default function DockManagementPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3 mb-2">
+                <div className="grid grid-cols-3 gap-2 mb-2">
                   <div className="bg-green-50 rounded-lg p-2 text-center">
                     <p className="text-xs text-green-600 font-medium">Items</p>
-                    <p className="text-lg font-bold text-green-900">{dock.itemsCount}</p>
+                    <p className="text-base font-semibold text-green-900">{dock.itemsCount}</p>
                   </div>
                   <div className="bg-orange-50 rounded-lg p-2 text-center">
                     <p className="text-xs text-orange-600 font-medium">Pallets</p>
-                    <p className="text-lg font-bold text-orange-900">{dock.palletCount}</p>
+                    <p className="text-base font-semibold text-orange-900">{dock.palletCount}</p>
                   </div>
                   <div className="bg-indigo-50 rounded-lg p-2 text-center">
                     <p className="text-xs text-indigo-600 font-medium">Progress</p>
-                    <p className="text-lg font-bold text-indigo-900">{dock.currentProgress}%</p>
+                    <p className="text-base font-semibold text-indigo-900">{dock.currentProgress}%</p>
                   </div>
                 </div>
 
@@ -442,7 +443,7 @@ export default function DockManagementPage() {
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">
                       <div
-                        className={`h-2 rounded-full transition-all ${getProgressColor(dock.currentProgress)}`}
+                        className={`h-2 rounded-full ${getProgressColor(dock.currentProgress)}`}
                         style={{ width: `${dock.currentProgress}%` }}
                       />
                     </div>
@@ -467,14 +468,14 @@ export default function DockManagementPage() {
       </div>
 
       {filteredDocks.length === 0 && (
-        <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
-          <Truck className="w-16 h-16 text-gray-400 mb-2" />
-          <p className="text-gray-500 text-lg mb-2">No dock doors found</p>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+          <Truck className="w-5 h-5 text-gray-400 mb-2" />
+          <p className="text-gray-500 text-base mb-2">No dock doors found</p>
           <p className="text-sm text-gray-400">Try adjusting your search or filter criteria</p>
         </div>
       )}
 
-      <div className="mt-6 bg-blue-50 border border-blue-200 rounded-xl p-3">
+      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-blue-900 mb-2">Dock Status Guide:</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-blue-700">
           <div><span className="font-medium">Available:</span> Dock ready for next shipment</div>
@@ -487,15 +488,15 @@ export default function DockManagementPage() {
       </div>
 
       {creating && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md">
-            <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
-              <h2 className="text-lg font-bold text-gray-900">New Dock Door</h2>
-              <button onClick={() => setCreating(false)} className="p-1 hover:bg-gray-100 rounded">
-                <X className="w-5 h-5 text-gray-500" />
-              </button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="bg-white rounded-lg w-full max-w-md">
+            <div className="flex items-center justify-between border-b border-gray-200 px-3 py-2">
+              <h2 className="text-base font-semibold text-gray-900">New Dock Door</h2>
+              <Button variant="ghost" size="icon" onClick={() => setCreating(false)}>
+                <X />
+              </Button>
             </div>
-            <div className="p-4 space-y-3">
+            <div className="p-3 space-y-3">
               {createError && (
                 <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded text-sm">
                   {createError}
@@ -508,7 +509,7 @@ export default function DockManagementPage() {
                   value={draft.doorNo}
                   onChange={(e) => setDraft({ ...draft, doorNo: e.target.value })}
                   placeholder="e.g. DOCK-05"
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -517,7 +518,7 @@ export default function DockManagementPage() {
                   type="text"
                   value={draft.doorName}
                   onChange={(e) => setDraft({ ...draft, doorName: e.target.value })}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -525,7 +526,7 @@ export default function DockManagementPage() {
                 <select
                   value={draft.type}
                   onChange={(e) => setDraft({ ...draft, type: e.target.value as DockDoor['type'] })}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="inbound">Inbound</option>
                   <option value="outbound">Outbound</option>
@@ -537,7 +538,7 @@ export default function DockManagementPage() {
                 <select
                   value={draft.status}
                   onChange={(e) => setDraft({ ...draft, status: e.target.value as DockDoor['status'] })}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="available">Available</option>
                   <option value="occupied">Occupied</option>
@@ -553,7 +554,7 @@ export default function DockManagementPage() {
                   type="text"
                   value={draft.location}
                   onChange={(e) => setDraft({ ...draft, location: e.target.value })}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -562,7 +563,7 @@ export default function DockManagementPage() {
                   type="text"
                   value={draft.carrier}
                   onChange={(e) => setDraft({ ...draft, carrier: e.target.value })}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -571,7 +572,7 @@ export default function DockManagementPage() {
                   type="text"
                   value={draft.assignedTo}
                   onChange={(e) => setDraft({ ...draft, assignedTo: e.target.value })}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -580,40 +581,39 @@ export default function DockManagementPage() {
                   value={draft.notes}
                   onChange={(e) => setDraft({ ...draft, notes: e.target.value })}
                   rows={2}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
-            <div className="flex justify-end gap-2 border-t border-gray-200 px-4 py-3">
-              <button
+            <div className="flex justify-end gap-2 border-t border-gray-200 px-3 py-2">
+              <Button
+                variant="outline"
                 onClick={() => setCreating(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleCreate}
                 disabled={createSaving}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 disabled:opacity-50"
               >
                 {createSaving && <Loader2 className="w-4 h-4 animate-spin" />}
                 Create Dock Door
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       )}
 
       {editing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md">
-            <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
-              <h2 className="text-lg font-bold text-gray-900">Edit Dock {editing.dockNo}</h2>
-              <button onClick={() => setEditing(null)} className="p-1 hover:bg-gray-100 rounded">
-                <X className="w-5 h-5 text-gray-500" />
-              </button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="bg-white rounded-lg w-full max-w-md">
+            <div className="flex items-center justify-between border-b border-gray-200 px-3 py-2">
+              <h2 className="text-base font-semibold text-gray-900">Edit Dock {editing.dockNo}</h2>
+              <Button variant="ghost" size="icon" onClick={() => setEditing(null)}>
+                <X />
+              </Button>
             </div>
-            <div className="p-4 space-y-3">
+            <div className="p-3 space-y-3">
               {saveError && (
                 <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded text-sm">
                   {saveError}
@@ -624,7 +624,7 @@ export default function DockManagementPage() {
                 <select
                   value={editing.status}
                   onChange={(e) => setEditing({ ...editing, status: e.target.value as DockDoor['status'] })}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="available">Available</option>
                   <option value="occupied">Occupied</option>
@@ -639,7 +639,7 @@ export default function DockManagementPage() {
                 <select
                   value={editing.type}
                   onChange={(e) => setEditing({ ...editing, type: e.target.value as DockDoor['type'] })}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="inbound">Inbound</option>
                   <option value="outbound">Outbound</option>
@@ -652,7 +652,7 @@ export default function DockManagementPage() {
                   type="text"
                   value={editing.vehicleNo}
                   onChange={(e) => setEditing({ ...editing, vehicleNo: e.target.value })}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -661,7 +661,7 @@ export default function DockManagementPage() {
                   type="text"
                   value={editing.carrierName}
                   onChange={(e) => setEditing({ ...editing, carrierName: e.target.value })}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -670,7 +670,7 @@ export default function DockManagementPage() {
                   type="text"
                   value={editing.workerAssigned}
                   onChange={(e) => setEditing({ ...editing, workerAssigned: e.target.value })}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -679,7 +679,7 @@ export default function DockManagementPage() {
                   type="number"
                   value={editing.waitTime}
                   onChange={(e) => setEditing({ ...editing, waitTime: Number(e.target.value) })}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -688,25 +688,24 @@ export default function DockManagementPage() {
                   value={editing.notes}
                   onChange={(e) => setEditing({ ...editing, notes: e.target.value })}
                   rows={2}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
-            <div className="flex justify-end gap-2 border-t border-gray-200 px-4 py-3">
-              <button
+            <div className="flex justify-end gap-2 border-t border-gray-200 px-3 py-2">
+              <Button
+                variant="outline"
                 onClick={() => setEditing(null)}
-                className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSaveEdit}
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 disabled:opacity-50"
               >
                 {saving && <Loader2 className="w-4 h-4 animate-spin" />}
                 Save Changes
-              </button>
+              </Button>
             </div>
           </div>
         </div>

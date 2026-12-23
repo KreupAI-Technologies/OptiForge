@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -160,40 +161,39 @@ export default function BidBoard({
   };
 
   return (
-    <div className="w-full px-4 py-4 space-y-4">
+    <div className="w-full px-3 py-3 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <button type="button" onClick={() => window.history.back()} aria-label="Back" className="p-2 rounded-lg hover:bg-gray-100">
-            <ArrowLeft className="h-5 w-5" />
-          </button>
+          <Button variant="ghost" size="icon" type="button" onClick={() => window.history.back()} aria-label="Back">
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
+            <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
             <p className="text-sm text-gray-600">{subtitle}</p>
           </div>
         </div>
         <div className="flex gap-2">
-          <button type="button" onClick={load} className="px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white hover:bg-gray-50 inline-flex items-center gap-2">
-            <RefreshCw className="h-4 w-4" /> Refresh
-          </button>
-          <button type="button" onClick={exportRows} disabled={!visible.length}
-            className="px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white hover:bg-gray-50 inline-flex items-center gap-2 disabled:opacity-50">
-            <Download className="h-4 w-4" /> Export
-          </button>
+          <Button variant="outline" type="button" onClick={load}>
+            <RefreshCw /> Refresh
+          </Button>
+          <Button variant="outline" type="button" onClick={exportRows} disabled={!visible.length}>
+            <Download /> Export
+          </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <div className="bg-white border rounded-lg p-3">
           <p className="text-xs text-gray-500">Bids</p>
-          <p className="text-2xl font-bold">{rows.length}</p>
+          <p className="text-xl font-semibold">{rows.length}</p>
         </div>
         <div className="bg-white border rounded-lg p-3">
           <p className="text-xs text-gray-500">Value</p>
-          <p className="text-2xl font-bold">{money(rows.reduce((s, r) => s + (value(r) || 0), 0))}</p>
+          <p className="text-xl font-semibold">{money(rows.reduce((s, r) => s + (value(r) || 0), 0))}</p>
         </div>
         <div className="bg-white border rounded-lg p-3">
           <p className="text-xs text-gray-500">{winRate === null ? 'Awaiting a decision' : 'Win rate (decided here)'}</p>
-          <p className="text-2xl font-bold">
+          <p className="text-xl font-semibold">
             {winRate === null ? rows.filter((r) => [BidStatus.SUBMITTED, BidStatus.SHORTLISTED].includes(bidOf(r))).length : `${winRate}%`}
           </p>
         </div>
@@ -203,10 +203,10 @@ export default function BidBoard({
         <div className="relative flex-1 min-w-[220px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search RFP, title, customer…"
-            className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm" />
+            className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm" />
         </div>
         {stageOptions.length > 1 && (
-          <select value={stage} onChange={(e) => setStage(e.target.value as 'all' | BidStatus)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+          <select value={stage} onChange={(e) => setStage(e.target.value as 'all' | BidStatus)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="all">All</option>
             {stageOptions.map((s) => (
               <option key={s} value={s}>{BID_LABEL[s]}</option>
@@ -218,20 +218,20 @@ export default function BidBoard({
       {notice && <div className="p-3 rounded-lg bg-green-50 text-green-800 text-sm">{notice}</div>}
       {error && <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm">{error}</div>}
       {loading ? (
-        <div className="p-6 text-gray-500 text-sm">Loading bids…</div>
+        <div className="p-3 text-gray-500 text-sm">Loading bids…</div>
       ) : !visible.length ? (
-        <div className="p-6 text-gray-500 text-sm bg-white border rounded-lg">No bids here.</div>
+        <div className="p-3 text-gray-500 text-sm bg-white border rounded-lg">No bids here.</div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {visible.map((r) => {
             const left = validityLeft(r);
             return (
-              <div key={r.id} className="bg-white border rounded-lg p-4">
+              <div key={r.id} className="bg-white border rounded-lg p-3">
                 <div className="flex flex-wrap justify-between gap-3">
                   <div className="space-y-1 flex-1 min-w-[240px]">
                     <div className="flex items-center gap-2 flex-wrap">
                       <Link href={`/sales/rfp/view/${r.id}`} className="font-semibold text-gray-900 hover:underline">{r.rfpNumber}</Link>
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${TONE[bidOf(r)]}`}>{BID_LABEL[bidOf(r)]}</span>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${TONE[bidOf(r)]}`}>{BID_LABEL[bidOf(r)]}</span>
                       {left !== null && [BidStatus.SUBMITTED, BidStatus.SHORTLISTED].includes(bidOf(r)) && (
                         <span className={`text-xs ${left < 0 ? 'text-red-600' : left <= 7 ? 'text-amber-600' : 'text-gray-500'}`}>
                           {left < 0 ? `Validity ended ${-left} days ago` : `Valid ${left} more days`}
@@ -254,7 +254,7 @@ export default function BidBoard({
                     )}
                   </div>
                   <div className="text-right space-y-2">
-                    <p className="text-lg font-bold text-gray-900">{money(value(r), r.currency)}</p>
+                    <p className="text-base font-semibold text-gray-900">{money(value(r), r.currency)}</p>
                     <div className="flex flex-wrap gap-2 justify-end">{actions(r)}</div>
                   </div>
                 </div>

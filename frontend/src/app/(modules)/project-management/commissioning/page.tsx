@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { exportToCsv } from '@/lib/export';
@@ -52,8 +54,6 @@ export default function CommissioningPage() {
  const [filterStatus, setFilterStatus] = useState<string>('all');
  const [filterProject, setFilterProject] = useState<string>('all');
  const [selectedActivity, setSelectedActivity] = useState<CommissioningActivity | null>(null);
- const [currentPage, setCurrentPage] = useState(1);
- const itemsPerPage = 10;
  const [showScheduleModal, setShowScheduleModal] = useState(false);
  const [showEditModal, setShowEditModal] = useState(false);
  const [showUpdateTestParametersModal, setShowUpdateTestParametersModal] = useState(false);
@@ -116,9 +116,6 @@ export default function CommissioningPage() {
   return matchesSearch && matchesStatus && matchesProject;
  });
 
- const totalPages = Math.ceil(filteredActivities.length / itemsPerPage);
- const startIndex = (currentPage - 1) * itemsPerPage;
- const paginatedActivities = filteredActivities.slice(startIndex, startIndex + itemsPerPage);
 
  const uniqueProjects = Array.from(new Set(mockActivities.map(a => a.projectId)));
 
@@ -217,30 +214,29 @@ export default function CommissioningPage() {
  const openAssignEngineerModal = (a: CommissioningActivity) => { setSelectedActivity(a); setShowAssignEngineerModal(true); };
  const openAddTestParameterModal = (a: CommissioningActivity) => { setSelectedActivity(a); setShowAddTestParameterModal(true); };
  const openRescheduleModal = (a: CommissioningActivity) => { setSelectedActivity(a); setShowRescheduleModal(true); };
- const openAddDependenciesModal = (a: CommissioningActivity) => { setSelectedActivity(a); setShowAddDependenciesModal(true); };
  const openViewFullDetailsModal = (a: CommissioningActivity) => { setSelectedActivity(a); setShowViewFullDetailsModal(true); };
 
  return (
-  <div className="p-6 space-y-3">
+  <div className="p-3 space-y-2">
    {/* Header */}
    <div className="flex justify-between items-center">
     <div>
-     <h1 className="text-3xl font-bold text-gray-900">Commissioning Schedule</h1>
+     <h1 className="text-xl font-semibold text-gray-900">Commissioning Schedule</h1>
      <p className="text-gray-600 mt-1">Equipment and system commissioning tracking</p>
     </div>
     <div className="flex space-x-3">
-     <button onClick={() => setShowGenerateReportModal(true)} className="flex items-center space-x-2 px-4 py-2 border border-gray-300 bg-white text-gray-700 rounded-lg hover:bg-gray-50">
-      <FileText className="h-5 w-5" />
+     <Button variant="outline" onClick={() => setShowGenerateReportModal(true)}>
+      <FileText />
       <span>Generate Report</span>
-     </button>
-     <button onClick={() => setShowExportDataModal(true)} className="flex items-center space-x-2 px-4 py-2 border border-gray-300 bg-white text-gray-700 rounded-lg hover:bg-gray-50">
-      <Download className="h-5 w-5" />
+     </Button>
+     <Button variant="outline" onClick={() => setShowExportDataModal(true)}>
+      <Download />
       <span>Export Data</span>
-     </button>
-     <button onClick={() => setShowScheduleModal(true)} className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-      <Plus className="h-5 w-5" />
+     </Button>
+     <Button onClick={() => setShowScheduleModal(true)}>
+      <Plus />
       <span>Schedule Activity</span>
-     </button>
+     </Button>
     </div>
    </div>
 
@@ -250,63 +246,63 @@ export default function CommissioningPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Total Activities</p>
-       <p className="text-2xl font-bold text-gray-900">{stats.totalActivities}</p>
+       <p className="text-xl font-semibold text-gray-900">{stats.totalActivities}</p>
       </div>
-      <PlayCircle className="h-8 w-8 text-blue-600" />
+      <PlayCircle className="h-5 w-5 text-blue-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Completed</p>
-       <p className="text-2xl font-bold text-green-600">{stats.completed}</p>
+       <p className="text-xl font-semibold text-green-600">{stats.completed}</p>
       </div>
-      <CheckCircle className="h-8 w-8 text-green-600" />
+      <CheckCircle className="h-5 w-5 text-green-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">In Progress</p>
-       <p className="text-2xl font-bold text-blue-600">{stats.inProgress}</p>
+       <p className="text-xl font-semibold text-blue-600">{stats.inProgress}</p>
       </div>
-      <Clock className="h-8 w-8 text-blue-600" />
+      <Clock className="h-5 w-5 text-blue-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Scheduled</p>
-       <p className="text-2xl font-bold text-gray-600">{stats.scheduled}</p>
+       <p className="text-xl font-semibold text-gray-600">{stats.scheduled}</p>
       </div>
-      <Calendar className="h-8 w-8 text-gray-600" />
+      <Calendar className="h-5 w-5 text-gray-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Failed</p>
-       <p className="text-2xl font-bold text-red-600">{stats.failed}</p>
+       <p className="text-xl font-semibold text-red-600">{stats.failed}</p>
       </div>
-      <AlertCircle className="h-8 w-8 text-red-600" />
+      <AlertCircle className="h-5 w-5 text-red-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Certificates</p>
-       <p className="text-2xl font-bold text-purple-600">{stats.certificatesIssued}</p>
+       <p className="text-xl font-semibold text-purple-600">{stats.certificatesIssued}</p>
       </div>
-      <FileText className="h-8 w-8 text-purple-600" />
+      <FileText className="h-5 w-5 text-purple-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Avg Progress</p>
-       <p className="text-2xl font-bold text-indigo-600">{stats.avgProgress}%</p>
+       <p className="text-xl font-semibold text-indigo-600">{stats.avgProgress}%</p>
       </div>
-      <Users className="h-8 w-8 text-indigo-600" />
+      <Users className="h-5 w-5 text-indigo-600" />
      </div>
     </div>
    </div>
@@ -321,7 +317,7 @@ export default function CommissioningPage() {
        placeholder="Search by activity, equipment, project..."
        value={searchQuery}
        onChange={(e) => setSearchQuery(e.target.value)}
-       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       />
      </div>
      <div>
@@ -329,7 +325,7 @@ export default function CommissioningPage() {
       <select
        value={filterStatus}
        onChange={(e) => setFilterStatus(e.target.value)}
-       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       >
        <option value="all">All Status</option>
        <option value="Scheduled">Scheduled</option>
@@ -344,7 +340,7 @@ export default function CommissioningPage() {
       <select
        value={filterProject}
        onChange={(e) => setFilterProject(e.target.value)}
-       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       >
        <option value="all">All Projects</option>
        {uniqueProjects.map((project) => (
@@ -360,48 +356,48 @@ export default function CommissioningPage() {
    {/* Commissioning Activities Table */}
    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
     <div className="overflow-x-auto">
-     <table className="w-full">
-      <thead className="bg-gray-50 border-b border-gray-200">
+     <DataGrid search={false}>
+      <thead>
        <tr>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Activity / System
         </th>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Project
         </th>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Type / Date
         </th>
-        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th className="text-center">
          Progress
         </th>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Test Results
         </th>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Status
         </th>
-        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th className="text-center">
          Actions
         </th>
        </tr>
       </thead>
-      <tbody className="bg-white divide-y divide-gray-200">
-       {paginatedActivities.map((activity) => (
-        <tr key={activity.id} className="hover:bg-gray-50">
-         <td className="px-4 py-4">
+      <tbody>
+       {filteredActivities.map((activity) => (
+        <tr key={activity.id}>
+         <td>
           <div>
-           <div className="text-sm font-medium text-gray-900">{activity.activityNumber}</div>
-           <div className="text-sm text-gray-600">{activity.equipmentSystem}</div>
+           <div className="font-medium text-gray-900">{activity.activityNumber}</div>
+           <div className="text-gray-600">{activity.equipmentSystem}</div>
            <div className="text-xs text-gray-500">{activity.systemCode}</div>
           </div>
          </td>
-         <td className="px-4 py-4">
-          <div className="text-sm text-gray-900">{activity.projectId}</div>
+         <td>
+          <div className="text-gray-900">{activity.projectId}</div>
           <div className="text-xs text-gray-500">{activity.projectName}</div>
          </td>
-         <td className="px-4 py-4">
-          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium mb-1 ${getTypeColor(activity.commissioningType)}`}>
+         <td>
+          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium mb-1 ${getTypeColor(activity.commissioningType)}`}>
            {activity.commissioningType}
           </span>
           <div className="text-xs text-gray-500">
@@ -409,7 +405,7 @@ export default function CommissioningPage() {
            {activity.actualDate && <div className="text-blue-600">Actual: {activity.actualDate}</div>}
           </div>
          </td>
-         <td className="px-4 py-4">
+         <td>
           <div className="flex flex-col items-center">
            <div className="w-full bg-gray-200 rounded-full h-2 mb-1">
             <div
@@ -425,15 +421,15 @@ export default function CommissioningPage() {
            <span className="text-xs font-semibold text-gray-900">{activity.progress}%</span>
           </div>
          </td>
-         <td className="px-4 py-4">
+         <td>
           <div className="text-xs">
            <div className="text-green-600">✓ Passed: {activity.passedChecks}</div>
            <div className="text-red-600">✗ Failed: {activity.failedChecks}</div>
            <div className="text-gray-500">Total: {activity.totalChecks}</div>
           </div>
          </td>
-         <td className="px-4 py-4">
-          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(activity.status)}`}>
+         <td>
+          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(activity.status)}`}>
            {activity.status}
           </span>
           {activity.certificateIssued && (
@@ -443,65 +439,27 @@ export default function CommissioningPage() {
            </div>
           )}
          </td>
-         <td className="px-4 py-4">
+         <td>
           <div className="flex items-center justify-center space-x-1">
-           <button onClick={() => openViewFullDetailsModal(activity)} className="p-1.5 bg-gray-50 text-gray-700 rounded hover:bg-gray-100" title="View Details"><Eye className="h-4 w-4" /></button>
-           <button onClick={() => openEditModal(activity)} className="p-1.5 bg-green-50 text-green-700 rounded hover:bg-green-100" title="Edit"><Edit className="h-4 w-4" /></button>
-           <button onClick={() => openUpdateTestParametersModal(activity)} className="p-1.5 bg-purple-50 text-purple-700 rounded hover:bg-purple-100" title="Test Parameters"><Settings className="h-4 w-4" /></button>
-           <button onClick={() => openUpdateChecklistModal(activity)} className="p-1.5 bg-orange-50 text-orange-700 rounded hover:bg-orange-100" title="Checklist"><ClipboardList className="h-4 w-4" /></button>
-           <button onClick={() => openAddObservationsModal(activity)} className="p-1.5 bg-teal-50 text-teal-700 rounded hover:bg-teal-100" title="Observations"><MessageSquare className="h-4 w-4" /></button>
-           <button onClick={() => openUploadDocumentsModal(activity)} className="p-1.5 bg-indigo-50 text-indigo-700 rounded hover:bg-indigo-100" title="Upload Documents"><Upload className="h-4 w-4" /></button>
-           <button onClick={() => openUpdateStatusModal(activity)} className="p-1.5 bg-yellow-50 text-yellow-700 rounded hover:bg-yellow-100" title="Update Status"><RefreshCw className="h-4 w-4" /></button>
-           <button onClick={() => openIssueCertificateModal(activity)} className="p-1.5 bg-emerald-50 text-emerald-700 rounded hover:bg-emerald-100" title="Issue Certificate"><Award className="h-4 w-4" /></button>
-           <button onClick={() => openAssignEngineerModal(activity)} className="p-1.5 bg-cyan-50 text-cyan-700 rounded hover:bg-cyan-100" title="Assign Engineer"><UserPlus className="h-4 w-4" /></button>
-           <button onClick={() => openRescheduleModal(activity)} className="p-1.5 bg-rose-50 text-rose-700 rounded hover:bg-rose-100" title="Reschedule"><CalendarClock className="h-4 w-4" /></button>
+           <Button variant="ghost" size="icon" onClick={() => openViewFullDetailsModal(activity)} className="h-7 w-7" title="View Details"><Eye /></Button>
+           <Button variant="ghost" size="icon" onClick={() => openEditModal(activity)} className="h-7 w-7" title="Edit"><Edit /></Button>
+           <Button variant="ghost" size="icon" onClick={() => openUpdateTestParametersModal(activity)} className="h-7 w-7" title="Test Parameters"><Settings /></Button>
+           <Button variant="ghost" size="icon" onClick={() => openUpdateChecklistModal(activity)} className="h-7 w-7" title="Checklist"><ClipboardList /></Button>
+           <Button variant="ghost" size="icon" onClick={() => openAddObservationsModal(activity)} className="h-7 w-7" title="Observations"><MessageSquare /></Button>
+           <Button variant="ghost" size="icon" onClick={() => openUploadDocumentsModal(activity)} className="h-7 w-7" title="Upload Documents"><Upload /></Button>
+           <Button variant="ghost" size="icon" onClick={() => openUpdateStatusModal(activity)} className="h-7 w-7" title="Update Status"><RefreshCw /></Button>
+           <Button variant="ghost" size="icon" onClick={() => openIssueCertificateModal(activity)} className="h-7 w-7" title="Issue Certificate"><Award /></Button>
+           <Button variant="ghost" size="icon" onClick={() => openAssignEngineerModal(activity)} className="h-7 w-7" title="Assign Engineer"><UserPlus /></Button>
+           <Button variant="ghost" size="icon" onClick={() => openRescheduleModal(activity)} className="text-red-700 h-7 w-7" title="Reschedule"><CalendarClock /></Button>
           </div>
          </td>
         </tr>
        ))}
       </tbody>
-     </table>
+     </DataGrid>
     </div>
 
     {/* Pagination */}
-    <div className="bg-gray-50 px-4 py-3 border-t border-gray-200">
-     <div className="flex items-center justify-between">
-      <div className="text-sm text-gray-700">
-       Showing <span className="font-medium">{startIndex + 1}</span> to{' '}
-       <span className="font-medium">{Math.min(startIndex + itemsPerPage, filteredActivities.length)}</span> of{' '}
-       <span className="font-medium">{filteredActivities.length}</span> activities
-      </div>
-      <div className="flex space-x-2">
-       <button
-        onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-        disabled={currentPage === 1}
-        className="px-3 py-1 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-       >
-        Previous
-       </button>
-       {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-        <button
-         key={page}
-         onClick={() => setCurrentPage(page)}
-         className={`px-3 py-1 border rounded-md text-sm font-medium ${
-          currentPage === page
-           ? 'bg-blue-600 text-white border-blue-600'
-           : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
-         }`}
-        >
-         {page}
-        </button>
-       ))}
-       <button
-        onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-        disabled={currentPage === totalPages}
-        className="px-3 py-1 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-       >
-        Next
-       </button>
-      </div>
-     </div>
-    </div>
    </div>
 
    <ScheduleCommissioningModal isOpen={showScheduleModal} onClose={() => setShowScheduleModal(false)} onSchedule={handleSchedule} />

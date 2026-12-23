@@ -1,17 +1,9 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import {
-  FileText,
-  Plus,
-  Edit2,
-  Eye,
-  Search,
-  Settings,
-  DollarSign,
-  Package,
-  Calendar
-} from 'lucide-react';
+import { FileText, Plus, Edit2, Eye, Search, DollarSign, Package, Calendar } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
 
 interface InventoryPolicy {
@@ -280,72 +272,71 @@ export default function InventoryPoliciesPage() {
   };
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <Settings className="w-8 h-8 text-indigo-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Inventory Policies</span>
           </h1>
           <p className="text-gray-600 mt-1">Configure inventory management policies and business rules</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button onClick={() => openDialog('create')} className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center space-x-2">
-            <Plus className="w-4 h-4" />
+          <Button onClick={() => openDialog('create')}>
+            <Plus />
             <span>Create Policy</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg p-3 border border-indigo-200">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <FileText className="w-8 h-8 text-indigo-600" />
-            <span className="text-2xl font-bold text-indigo-900">{activePolicies}</span>
+            <FileText className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{activePolicies}</span>
           </div>
-          <div className="text-sm font-medium text-indigo-700">Active Policies</div>
-          <div className="text-xs text-indigo-600 mt-1">In Operation</div>
+          <div className="text-sm font-medium text-gray-600">Active Policies</div>
+          <div className="text-xs text-gray-600 mt-1">In Operation</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="w-8 h-8 text-green-600" />
-            <span className="text-2xl font-bold text-green-900">{defaultValuation}</span>
+            <DollarSign className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{defaultValuation}</span>
           </div>
-          <div className="text-sm font-medium text-green-700">Default Valuation</div>
-          <div className="text-xs text-green-600 mt-1">Primary Method</div>
+          <div className="text-sm font-medium text-gray-600">Default Valuation</div>
+          <div className="text-xs text-gray-600 mt-1">Primary Method</div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-8 h-8 text-purple-600" />
-            <span className="text-2xl font-bold text-purple-900">{totalApplicableItems}</span>
+            <Package className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{totalApplicableItems}</span>
           </div>
-          <div className="text-sm font-medium text-purple-700">Items Covered</div>
-          <div className="text-xs text-purple-600 mt-1">Under Active Policies</div>
+          <div className="text-sm font-medium text-gray-600">Items Covered</div>
+          <div className="text-xs text-gray-600 mt-1">Under Active Policies</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div className="relative">
-            <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search policies..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           <select
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Policy Types</option>
             <option value="reorder">Reorder Policies</option>
@@ -358,7 +349,7 @@ export default function InventoryPoliciesPage() {
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
@@ -369,90 +360,90 @@ export default function InventoryPoliciesPage() {
       </div>
 
       {/* Policies Table */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="bg-white rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Policy Details</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Parameters</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Applicable Items</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created By</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Modified</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th>Policy Details</th>
+                <th>Type</th>
+                <th>Category</th>
+                <th>Parameters</th>
+                <th>Applicable Items</th>
+                <th>Created By</th>
+                <th>Last Modified</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredPolicies.map((policy) => (
-                <tr key={policy.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={policy.id}>
+                  <td>
                     <div className="font-medium text-gray-900">{policy.policyCode}</div>
-                    <div className="text-sm text-gray-600">{policy.policyName}</div>
+                    <div className="text-gray-600">{policy.policyName}</div>
                     <div className="text-xs text-gray-500 mt-1">{policy.description}</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getTypeColor(policy.policyType)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getTypeColor(policy.policyType)}`}>
                       {(policy.policyType ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                  <td className="text-gray-900">
                     {policy.category}
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     {renderPolicyParameters(policy)}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center">
+                  <td className="text-center">
                     <div className="flex items-center justify-center space-x-1">
                       <Package className="w-4 h-4 text-gray-400" />
-                      <span className="text-sm font-medium text-gray-900">{policy.applicableItems}</span>
+                      <span className="font-medium text-gray-900">{policy.applicableItems}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
+                  <td className="text-gray-600">
                     {policy.createdBy}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
+                  <td className="text-gray-600">
                     <div className="flex items-center space-x-1">
                       <Calendar className="w-4 h-4 text-gray-400" />
                       <span>{policy.lastModified}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(policy.status)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(policy.status)}`}>
                       {(policy.status ?? '').toUpperCase()}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
+                  <td>
                     <div className="flex items-center space-x-2">
-                      <button onClick={() => openDialog('view', policy)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                        <Eye className="w-4 h-4 text-gray-600" />
+                      <Button variant="outline" size="sm" onClick={() => openDialog('view', policy)}>
+                        <Eye />
                         <span className="text-gray-700">View</span>
-                      </button>
-                      <button onClick={() => openDialog('edit', policy)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                        <Edit2 className="w-4 h-4 text-gray-600" />
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => openDialog('edit', policy)}>
+                        <Edit2 />
                         <span className="text-gray-700">Edit</span>
-                      </button>
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Policy Type Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="bg-white rounded-lg shadow p-3">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+        <div className="bg-white rounded-lg p-3">
           <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <Package className="w-6 h-6 text-blue-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Package className="h-4 w-4" />
             </div>
             <h3 className="font-semibold text-gray-900">Reorder Policies</h3>
           </div>
-          <p className="text-sm text-gray-600 mb-3">
+          <p className="text-sm text-gray-600 mb-2">
             Define reorder points, quantities, min/max levels, and safety stock for automated replenishment.
           </p>
           <div className="text-xs text-gray-500">
@@ -462,14 +453,14 @@ export default function InventoryPoliciesPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-3">
+        <div className="bg-white rounded-lg p-3">
           <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <DollarSign className="w-6 h-6 text-green-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <DollarSign className="h-4 w-4" />
             </div>
             <h3 className="font-semibold text-gray-900">Valuation Methods</h3>
           </div>
-          <p className="text-sm text-gray-600 mb-3">
+          <p className="text-sm text-gray-600 mb-2">
             Control how inventory costs are calculated and tracked in financial statements.
           </p>
           <div className="text-xs text-gray-500">
@@ -480,14 +471,14 @@ export default function InventoryPoliciesPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-3">
+        <div className="bg-white rounded-lg p-3">
           <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-purple-100 rounded-lg">
-              <Calendar className="w-6 h-6 text-purple-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Calendar className="h-4 w-4" />
             </div>
             <h3 className="font-semibold text-gray-900">Cycle Count Rules</h3>
           </div>
-          <p className="text-sm text-gray-600 mb-3">
+          <p className="text-sm text-gray-600 mb-2">
             ABC classification-based counting frequency to maintain inventory accuracy.
           </p>
           <div className="text-xs text-gray-500">
@@ -498,20 +489,20 @@ export default function InventoryPoliciesPage() {
         </div>
       </div>
       {dialog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="mx-4 w-full max-w-xl rounded-lg bg-white p-4 space-y-3">
-            <h3 className="text-lg font-semibold">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40">
+          <div className="mx-3 w-full max-w-xl rounded-lg bg-white p-3 space-y-3">
+            <h3 className="text-sm font-semibold">
               {dialog.mode === 'create' ? 'Create Policy' : dialog.mode === 'edit' ? `Edit ${dialog.policy?.policyCode}` : dialog.policy?.policyCode}
             </h3>
             <fieldset disabled={dialog.mode === 'view'} className="grid grid-cols-2 gap-3">
               <label className="col-span-2 text-sm">
                 <span className="mb-1 block font-medium text-gray-700">Policy Name</span>
-                <input className="w-full rounded-lg border px-3 py-2" value={form.policyName} onChange={(e) => setForm({ ...form, policyName: e.target.value })} />
+                <input className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={form.policyName} onChange={(e) => setForm({ ...form, policyName: e.target.value })} />
               </label>
               <label className="text-sm">
                 <span className="mb-1 block font-medium text-gray-700">Type</span>
                 <select
-                  className="w-full rounded-lg border px-3 py-2"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   value={form.policyType}
                   onChange={(e) => setForm({ ...form, policyType: e.target.value as PolicyType, parameters: {} })}
                 >
@@ -523,7 +514,7 @@ export default function InventoryPoliciesPage() {
               <label className="text-sm">
                 <span className="mb-1 block font-medium text-gray-700">Status</span>
                 <select
-                  className="w-full rounded-lg border px-3 py-2"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   value={form.status}
                   onChange={(e) => setForm({ ...form, status: e.target.value as InventoryPolicy['status'] })}
                 >
@@ -534,11 +525,11 @@ export default function InventoryPoliciesPage() {
               </label>
               <label className="col-span-2 text-sm">
                 <span className="mb-1 block font-medium text-gray-700">Category</span>
-                <input className="w-full rounded-lg border px-3 py-2" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />
+                <input className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />
               </label>
               <label className="col-span-2 text-sm">
                 <span className="mb-1 block font-medium text-gray-700">Description</span>
-                <textarea className="w-full rounded-lg border px-3 py-2" rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+                <textarea className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
               </label>
               {PARAMETER_FIELDS[form.policyType].map((field) => (
                 <label key={field.key} className="text-sm">
@@ -547,13 +538,13 @@ export default function InventoryPoliciesPage() {
                     <input
                       type="number"
                       min={0}
-                      className="w-full rounded-lg border px-3 py-2"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       value={form.parameters[field.key] ?? ''}
                       onChange={(e) => setForm({ ...form, parameters: { ...form.parameters, [field.key]: e.target.value } })}
                     />
                   ) : (
                     <select
-                      className="w-full rounded-lg border px-3 py-2"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       value={form.parameters[field.key] ?? ''}
                       onChange={(e) => setForm({ ...form, parameters: { ...form.parameters, [field.key]: e.target.value } })}
                     >
@@ -570,23 +561,23 @@ export default function InventoryPoliciesPage() {
             <div className="flex justify-between pt-2">
               <div>
                 {dialog.mode === 'edit' && dialog.policy && (
-                  <button onClick={() => deletePolicy(dialog.policy!)} className="rounded-lg border border-red-300 px-4 py-2 text-red-700 hover:bg-red-50">
+                  <Button variant="outline" onClick={() => deletePolicy(dialog.policy!)} className="text-red-700">
                     Delete
-                  </button>
+                  </Button>
                 )}
               </div>
               <div className="flex gap-2">
-                <button onClick={() => setDialog(null)} className="rounded-lg border px-4 py-2 hover:bg-gray-50">
+                <Button variant="outline" onClick={() => setDialog(null)}>
                   {dialog.mode === 'view' ? 'Close' : 'Cancel'}
-                </button>
+                </Button>
                 {dialog.mode === 'view' ? (
-                  <button onClick={() => openDialog('edit', dialog.policy)} className="rounded-lg bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700">
+                  <Button onClick={() => openDialog('edit', dialog.policy)}>
                     Edit
-                  </button>
+                  </Button>
                 ) : (
-                  <button onClick={savePolicy} disabled={saving} className="rounded-lg bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700 disabled:opacity-50">
+                  <Button onClick={savePolicy} disabled={saving}>
                     {saving ? 'Saving...' : 'Save Policy'}
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>

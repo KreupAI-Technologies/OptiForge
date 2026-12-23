@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import { percentText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -57,10 +58,10 @@ export default function APAgingReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
-            <div className="flex justify-between items-center mb-3">
+        <div className="p-3">
+            <div className="flex justify-between items-center mb-2">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Accounts Payable Aging</h1>
+                    <h1 className="text-xl font-semibold mb-2">Accounts Payable Aging</h1>
                     <p className="text-gray-600">Track vendor payments and overdue bills</p>
                 </div>
                 <Button variant="outline" onClick={() => exportToCsv('ap-aging', data.agingBuckets)} disabled={(data.agingBuckets ?? []).length === 0}><Download className="mr-2 h-4 w-4" />Export</Button>
@@ -69,7 +70,7 @@ export default function APAgingReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
                 <ClickableKPICard
                     title="Total Payables"
                     value={`₹${((Number(data.totalAP) || 0) / 100000).toFixed(1)}L`}
@@ -120,29 +121,29 @@ export default function APAgingReport() {
             <Card>
                 <CardHeader><CardTitle>Top Vendors by Balance</CardTitle></CardHeader>
                 <CardContent className="p-0">
-                    <table className="w-full">
-                        <thead className="bg-gray-50">
+                    <DataGrid>
+                        <thead>
                             <tr>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Vendor</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Current</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Overdue</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Total Balance</th>
+                                <th>Vendor</th>
+                                <th className="text-right">Current</th>
+                                <th className="text-right">Overdue</th>
+                                <th className="text-right">Total Balance</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y">
+                        <tbody>
                             {(data.topVendors ?? []).map((vendor, idx) => (
                                 <ClickableTableRow
                                     key={idx}
                                     onClick={() => router.push(`/reports/procurement/vendor-performance/vendor?id=${vendor.id}`)}
                                 >
-                                    <td className="px-4 py-3 text-sm font-medium">{vendor.vendor}</td>
-                                    <td className="px-4 py-3 text-sm text-right text-green-600">₹{(vendor.current ?? 0).toLocaleString()}</td>
-                                    <td className="px-4 py-3 text-sm text-right text-red-600">₹{(vendor.overdue ?? 0).toLocaleString()}</td>
-                                    <td className="px-4 py-3 text-sm text-right font-bold">₹{(vendor.total ?? 0).toLocaleString()}</td>
+                                    <td className="font-medium">{vendor.vendor}</td>
+                                    <td className="text-right text-green-600">₹{(vendor.current ?? 0).toLocaleString()}</td>
+                                    <td className="text-right text-red-600">₹{(vendor.overdue ?? 0).toLocaleString()}</td>
+                                    <td className="text-right font-semibold">₹{(vendor.total ?? 0).toLocaleString()}</td>
                                 </ClickableTableRow>
                             ))}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </CardContent>
             </Card>
         </div>

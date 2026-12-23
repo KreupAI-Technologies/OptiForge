@@ -1,9 +1,22 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Calendar, Clock, DollarSign, Download, Eye, FileText, RefreshCw, Settings, ShoppingCart, Target, Users } from 'lucide-react';
+import {
+  Calendar,
+  DollarSign,
+  Download,
+  Eye,
+  FileText,
+  RefreshCw,
+  Settings,
+  ShoppingCart,
+  Target,
+  Users,
+} from 'lucide-react';
 import {
   Bar,
   BarChart,
@@ -93,12 +106,12 @@ const changeTone = (c: number | null) => (c === null ? 'text-gray-500' : c > 0 ?
 
 function Kpi(props: { icon: React.ReactNode; label: string; value: React.ReactNode; sub?: React.ReactNode }) {
   return (
-    <div className="bg-white rounded-lg shadow p-3">
+    <div className="bg-white rounded-lg p-3">
       <div className="flex items-center justify-between mb-2">
         {props.icon}
         <span className="text-xs text-gray-500 text-right">{props.sub}</span>
       </div>
-      <p className="text-2xl font-bold">{props.value}</p>
+      <p className="text-xl font-semibold">{props.value}</p>
       <p className="text-sm text-gray-600">{props.label}</p>
     </div>
   );
@@ -189,37 +202,37 @@ const ProcurementAnalytics: React.FC = () => {
   };
 
   const renderOverview = () => (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
         <Kpi
-          icon={<DollarSign className="h-8 w-8 text-blue-500" />}
+          icon={<DollarSign className="h-5 w-5 text-blue-500" />}
           label="Spend (approved purchase orders)"
           value={t ? money(t.spend) : '—'}
           sub={t ? <span className={changeTone(t.change)}>{changeText(t.change)}</span> : null}
         />
         <Kpi
-          icon={<ShoppingCart className="h-8 w-8 text-green-500" />}
+          icon={<ShoppingCart className="h-5 w-5 text-green-500" />}
           label="Purchase orders"
           value={t ? (t.purchaseOrders ?? 0).toLocaleString() : '—'}
           sub={t ? `Average ${money(t.avgOrderValue)}` : null}
         />
         <Kpi
-          icon={<Users className="h-8 w-8 text-purple-500" />}
+          icon={<Users className="h-5 w-5 text-purple-500" />}
           label="Suppliers paid"
           value={t ? t.suppliers : '—'}
           sub={t ? `${t.previousSuppliers} in the prior period` : null}
         />
         <Kpi
-          icon={<Target className="h-8 w-8 text-orange-500" />}
+          icon={<Target className="h-5 w-5 text-orange-500" />}
           label="Savings achieved (initiatives)"
           value={k ? money(k.savingsAchieved) : '—'}
           sub={savingsPct === null ? 'no target set' : `${savingsPct}% of ${money(k!.savingsTarget)}`}
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div className="bg-white rounded-lg shadow p-3">
-          <h3 className="text-lg font-semibold mb-2">Monthly Spend and Orders</h3>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+        <div className="bg-white rounded-lg p-3">
+          <h3 className="text-sm font-semibold mb-2">Monthly Spend and Orders</h3>
           <ResponsiveContainer width="100%" height={300}>
             <ComposedChart data={spend?.monthly ?? []}>
               <CartesianGrid strokeDasharray="3 3" />
@@ -233,8 +246,8 @@ const ProcurementAnalytics: React.FC = () => {
             </ComposedChart>
           </ResponsiveContainer>
         </div>
-        <div className="bg-white rounded-lg shadow p-3">
-          <h3 className="text-lg font-semibold mb-2">Spend by Category</h3>
+        <div className="bg-white rounded-lg p-3">
+          <h3 className="text-sm font-semibold mb-2">Spend by Category</h3>
           <ResponsiveContainer width="100%" height={300}>
             <RePieChart>
               <Pie
@@ -256,40 +269,40 @@ const ProcurementAnalytics: React.FC = () => {
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow p-3">
-        <h3 className="text-lg font-semibold mb-2">Top Suppliers by Spend</h3>
+      <div className="bg-white rounded-lg p-3">
+        <h3 className="text-sm font-semibold mb-2">Top Suppliers by Spend</h3>
         {(spend?.suppliers ?? []).length === 0 ? (
           <p className="text-sm text-gray-500">No approved purchase-order lines in this period.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <DataGrid emptyText={null}>
               <thead>
-                <tr className="border-b text-left">
-                  <th className="py-2">Supplier</th>
-                  <th className="py-2">Spend</th>
-                  <th className="py-2">Share</th>
-                  <th className="py-2">Orders</th>
-                  <th className="py-2">vs prior period</th>
-                  <th className="py-2">Latest evaluation</th>
-                  <th className="py-2"></th>
+                <tr>
+                  <th>Supplier</th>
+                  <th>Spend</th>
+                  <th>Share</th>
+                  <th>Orders</th>
+                  <th>vs prior period</th>
+                  <th>Latest evaluation</th>
+                  <th></th>
                 </tr>
               </thead>
               <tbody>
                 {spend!.suppliers.slice(0, 10).map((s) => {
                   const score = scoreOf.get(s.vendorId) ?? null;
                   return (
-                    <tr key={s.vendorId} className="border-b hover:bg-gray-50">
-                      <td className="py-2">{s.supplier}</td>
-                      <td className="py-2">{money(s.spend)}</td>
-                      <td className="py-2">{s.share}%</td>
-                      <td className="py-2">{s.orders}</td>
-                      <td className={`py-2 text-sm ${changeTone(s.change)}`}>{s.change === null ? '—' : `${s.change > 0 ? '+' : ''}${s.change}%`}</td>
-                      <td className="py-2">
+                    <tr key={s.vendorId}>
+                      <td>{s.supplier}</td>
+                      <td>{money(s.spend)}</td>
+                      <td>{s.share}%</td>
+                      <td>{s.orders}</td>
+                      <td className={`py-2 ${changeTone(s.change)}`}>{s.change === null ? '—' : `${s.change > 0 ? '+' : ''}${s.change}%`}</td>
+                      <td>
                         {score === null ? (
-                          <span className="text-sm text-gray-400">not evaluated</span>
+                          <span className="text-gray-400">not evaluated</span>
                         ) : (
                           <span
-                            className={`px-2 py-1 rounded-full text-xs ${
+                            className={`px-1.5 py-0.5 rounded text-xs ${
                               score >= 80 ? 'bg-green-100 text-green-800' : score >= 65 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'
                             }`}
                           >
@@ -297,20 +310,21 @@ const ProcurementAnalytics: React.FC = () => {
                           </span>
                         )}
                       </td>
-                      <td className="py-2">
-                        <button
+                      <td>
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => router.push(`/procurement/vendors/view/${s.vendorId}`)}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                         >
-                          <Eye className="h-4 w-4 text-gray-600" />
+                          <Eye />
                           View
-                        </button>
+                        </Button>
                       </td>
                     </tr>
                   );
                 })}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         )}
       </div>
@@ -318,10 +332,10 @@ const ProcurementAnalytics: React.FC = () => {
   );
 
   const renderSpendAnalysis = () => (
-    <div className="space-y-3">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div className="bg-white rounded-lg shadow p-3">
-          <h3 className="text-lg font-semibold mb-2">Spend by Department</h3>
+    <div className="space-y-2">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+        <div className="bg-white rounded-lg p-3">
+          <h3 className="text-sm font-semibold mb-2">Spend by Department</h3>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={spend?.departments ?? []} layout="vertical">
               <CartesianGrid strokeDasharray="3 3" />
@@ -332,9 +346,9 @@ const ProcurementAnalytics: React.FC = () => {
             </BarChart>
           </ResponsiveContainer>
         </div>
-        <div className="bg-white rounded-lg shadow p-3">
-          <h3 className="text-lg font-semibold mb-2">Spend Structure</h3>
-          <div className="space-y-3 text-sm">
+        <div className="bg-white rounded-lg p-3">
+          <h3 className="text-sm font-semibold mb-2">Spend Structure</h3>
+          <div className="space-y-2 text-sm">
             {(spend?.concentration ?? []).map((c) => (
               <div key={c.top}>
                 <div className="flex justify-between mb-1">
@@ -368,39 +382,38 @@ const ProcurementAnalytics: React.FC = () => {
           </div>
         </div>
       </div>
-      <div className="bg-white rounded-lg shadow p-3 overflow-x-auto">
-        <h3 className="text-lg font-semibold mb-2">Categories vs Prior Period</h3>
-        <table className="w-full text-sm">
+      <div className="bg-white rounded-lg p-3 overflow-x-auto">
+        <h3 className="text-sm font-semibold mb-2">Categories vs Prior Period</h3>
+        <DataGrid emptyText={null}>
           <thead>
-            <tr className="border-b text-left">
-              <th className="py-2">Category</th>
-              <th className="py-2">Spend</th>
-              <th className="py-2">Prior period</th>
-              <th className="py-2">Change</th>
-              <th className="py-2">Suppliers</th>
+            <tr>
+              <th>Category</th>
+              <th>Spend</th>
+              <th>Prior period</th>
+              <th>Change</th>
+              <th>Suppliers</th>
             </tr>
           </thead>
           <tbody>
             {(spend?.categories ?? []).map((c) => (
-              <tr key={c.category} className="border-b">
-                <td className="py-2">{c.category}</td>
-                <td className="py-2">{money(c.current)}</td>
-                <td className="py-2">{money(c.previous)}</td>
+              <tr key={c.category}>
+                <td>{c.category}</td>
+                <td>{money(c.current)}</td>
+                <td>{money(c.previous)}</td>
                 <td className={`py-2 ${changeTone(c.change)}`}>{c.change === null ? '—' : `${c.change > 0 ? '+' : ''}${c.change}%`}</td>
-                <td className="py-2">{c.suppliers}</td>
+                <td>{c.suppliers}</td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
     </div>
   );
 
   const renderPerformance = () => (
-    <div className="space-y-3">
-      <div className="bg-white rounded-lg shadow p-3">
-        <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
-          <Clock className="h-5 w-5 text-blue-600" />
+    <div className="space-y-2">
+      <div className="bg-white rounded-lg p-3">
+        <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
           Purchase-Order Stage Times (last 90 days vs the 90 before)
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
@@ -410,7 +423,7 @@ const ProcurementAnalytics: React.FC = () => {
               <div className="text-xs text-gray-500 mb-1">
                 {c.from} → {c.to}
               </div>
-              <div className="text-2xl font-bold">{c.currentDays === null ? '—' : `${c.currentDays} days`}</div>
+              <div className="text-xl font-semibold">{c.currentDays === null ? '—' : `${c.currentDays} days`}</div>
               <div className="text-xs text-gray-600">
                 {c.currentSamples} orders
                 {c.previousDays !== null ? ` · before: ${c.previousDays} days (${c.previousSamples})` : ''}
@@ -419,9 +432,9 @@ const ProcurementAnalytics: React.FC = () => {
           ))}
         </div>
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div className="bg-white rounded-lg shadow p-3">
-          <h3 className="text-lg font-semibold mb-2">Average Vendor Evaluation Scores</h3>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+        <div className="bg-white rounded-lg p-3">
+          <h3 className="text-sm font-semibold mb-2">Average Vendor Evaluation Scores</h3>
           {(insights?.complianceMetrics ?? []).length === 0 ? (
             <p className="text-sm text-gray-500">No vendor evaluations on file.</p>
           ) : (
@@ -443,8 +456,8 @@ const ProcurementAnalytics: React.FC = () => {
             </>
           )}
         </div>
-        <div className="bg-white rounded-lg shadow p-3">
-          <h3 className="text-lg font-semibold mb-2">Supplier Base</h3>
+        <div className="bg-white rounded-lg p-3">
+          <h3 className="text-sm font-semibold mb-2">Supplier Base</h3>
           <div className="space-y-2 text-sm">
             <div className="flex justify-between">
               <span>Active suppliers in the vendor master</span>
@@ -467,10 +480,10 @@ const ProcurementAnalytics: React.FC = () => {
   );
 
   const renderSavings = () => (
-    <div className="space-y-3">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div className="bg-white rounded-lg shadow p-3">
-          <h3 className="text-lg font-semibold mb-2">Savings by Month (initiatives due)</h3>
+    <div className="space-y-2">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+        <div className="bg-white rounded-lg p-3">
+          <h3 className="text-sm font-semibold mb-2">Savings by Month (initiatives due)</h3>
           <ResponsiveContainer width="100%" height={280}>
             <ComposedChart data={savings?.monthlySavings ?? []}>
               <CartesianGrid strokeDasharray="3 3" />
@@ -484,8 +497,8 @@ const ProcurementAnalytics: React.FC = () => {
             </ComposedChart>
           </ResponsiveContainer>
         </div>
-        <div className="bg-white rounded-lg shadow p-3">
-          <h3 className="text-lg font-semibold mb-2">Savings by Type</h3>
+        <div className="bg-white rounded-lg p-3">
+          <h3 className="text-sm font-semibold mb-2">Savings by Type</h3>
           {(savings?.savingsByType ?? []).length === 0 ? (
             <p className="text-sm text-gray-500">No savings initiatives yet.</p>
           ) : (
@@ -502,42 +515,42 @@ const ProcurementAnalytics: React.FC = () => {
           )}
         </div>
       </div>
-      <div className="bg-white rounded-lg shadow p-3">
-        <h3 className="text-lg font-semibold mb-2">Open Savings Initiatives</h3>
+      <div className="bg-white rounded-lg p-3">
+        <h3 className="text-sm font-semibold mb-2">Open Savings Initiatives</h3>
         {(insights?.savingsOpportunities ?? []).length === 0 ? (
           <p className="text-sm text-gray-500">No open initiatives.</p>
         ) : (
-          <table className="w-full text-sm">
+          <DataGrid emptyText={null}>
             <thead>
-              <tr className="border-b text-left">
-                <th className="py-2">Initiative</th>
-                <th className="py-2">Still to save</th>
-                <th className="py-2">Size</th>
-                <th className="py-2">Due</th>
+              <tr>
+                <th>Initiative</th>
+                <th>Still to save</th>
+                <th>Size</th>
+                <th>Due</th>
               </tr>
             </thead>
             <tbody>
               {insights!.savingsOpportunities.map((o) => (
-                <tr key={o.opportunity} className="border-b">
-                  <td className="py-2">{o.opportunity}</td>
-                  <td className="py-2">{money(o.potential)}</td>
-                  <td className="py-2 capitalize">{o.difficulty}</td>
-                  <td className="py-2">{o.timeline}</td>
+                <tr key={o.opportunity}>
+                  <td>{o.opportunity}</td>
+                  <td>{money(o.potential)}</td>
+                  <td className="capitalize">{o.difficulty}</td>
+                  <td>{o.timeline}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         )}
       </div>
     </div>
   );
 
   return (
-    <div className="p-6">
+    <div className="p-3">
       <div className="mb-3">
         <div className="flex flex-wrap justify-between items-center gap-2">
           <div>
-            <h2 className="text-2xl font-bold mb-1">Procurement Analytics</h2>
+            <h2 className="text-base font-semibold mb-1">Procurement Analytics</h2>
             <p className="text-gray-600 text-sm">
               {spend
                 ? `${spend.range.start} to ${spend.range.end}, compared with ${spend.range.previousStart} to ${spend.range.previousEnd}`
@@ -545,40 +558,40 @@ const ProcurementAnalytics: React.FC = () => {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <select className="px-3 py-2 border rounded-lg" value={range} onChange={(e) => setRange(e.target.value as Range)}>
+            <select className="h-8 rounded border border-gray-300 px-2 text-sm" value={range} onChange={(e) => setRange(e.target.value as Range)}>
               {RANGES.map((r) => (
                 <option key={r.value} value={r.value}>
                   {r.label}
                 </option>
               ))}
             </select>
-            <button onClick={() => void load()} className="px-3 py-2 border rounded-lg hover:bg-gray-50 flex items-center gap-2" disabled={loading}>
+            <Button variant="outline" onClick={() => void load()} disabled={loading}>
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
               Refresh
-            </button>
-            <button onClick={() => setIsCreateReportModalOpen(true)} className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50">
-              <FileText className="h-4 w-4 text-gray-600" />
+            </Button>
+            <Button variant="outline" onClick={() => setIsCreateReportModalOpen(true)}>
+              <FileText />
               Create Report
-            </button>
-            <button onClick={() => setIsScheduleReportModalOpen(true)} className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50">
-              <Calendar className="h-4 w-4 text-gray-600" />
+            </Button>
+            <Button variant="outline" onClick={() => setIsScheduleReportModalOpen(true)}>
+              <Calendar />
               Schedule
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={() => setIsExportModalOpen(true)}
               disabled={!spend}
-              className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50 disabled:opacity-50"
             >
-              <Download className="h-4 w-4 text-gray-600" />
+              <Download />
               Export
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={() => setIsDashboardCustomizationModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50"
             >
-              <Settings className="h-4 w-4 text-gray-600" />
+              <Settings />
               Customize
-            </button>
+            </Button>
           </div>
         </div>
         <div className="mt-3">
@@ -588,7 +601,7 @@ const ProcurementAnalytics: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm text-gray-600">Saved report templates ({reportTemplates.length}):</span>
               {reportTemplates.map((tpl) => (
-                <span key={tpl.id} className="inline-flex items-center gap-1 px-2 py-1 bg-blue-50 text-blue-700 rounded-full text-xs">
+                <span key={tpl.id} className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-blue-50 text-blue-700 rounded text-xs">
                   <FileText className="h-3 w-3" />
                   {tpl.name}
                   {tpl.schedule ? ` · ${tpl.schedule}` : ''}
@@ -602,7 +615,7 @@ const ProcurementAnalytics: React.FC = () => {
         {error && <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
       </div>
 
-      <div className="flex gap-1 mb-3 border-b">
+      <div className="flex gap-1 mb-2 border-b">
         {TABS.map((tab) => (
           <button
             key={tab}

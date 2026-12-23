@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
 import { Plus, Search, Download, Filter, X, CreditCard, Users, TrendingUp, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
@@ -336,82 +337,81 @@ export default function PaymentTermsMasterPage() {
   }, [terms]);
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-emerald-50 to-teal-50">
+    <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
       <div className="flex-1 overflow-y-auto">
         <div className="px-3 py-2 space-y-3">
           {/* Toast Notification */}
           {toast && (
-            <div className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg ${
+            <div className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-3 py-2 rounded-lg shadow-xl ${
               toast.type === 'success' ? 'bg-green-50 text-green-800 border border-green-200' :
               toast.type === 'error' ? 'bg-red-50 text-red-800 border border-red-200' :
               'bg-blue-50 text-blue-800 border border-blue-200'
             }`}>
-              {toast.type === 'success' && <CheckCircle className="w-5 h-5" />}
-              {toast.type === 'error' && <XCircle className="w-5 h-5" />}
-              {toast.type === 'info' && <AlertCircle className="w-5 h-5" />}
+              {toast.type === 'success' && <CheckCircle className="w-4 h-4" />}
+              {toast.type === 'error' && <XCircle className="w-4 h-4" />}
+              {toast.type === 'info' && <AlertCircle className="w-4 h-4" />}
               <span className="font-medium">{toast.message}</span>
             </div>
           )}
 
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                <CreditCard className="w-7 h-7 text-blue-600" />
+              <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
                 Payment Terms Master
               </h1>
               <p className="text-gray-600 mt-1">Manage payment terms and credit conditions</p>
             </div>
         <div className="flex items-center gap-3">
-          <button onClick={handleExport} className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-            <Download className="w-4 h-4" />
+          <Button variant="outline" onClick={handleExport}>
+            <Download />
             <span>Export</span>
-          </button>
-          <button onClick={handleAddTerm} className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-            <Plus className="w-4 h-4" />
+          </Button>
+          <Button onClick={handleAddTerm}>
+            <Plus />
             <span>Add Term</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Terms</div>
-          <div className="text-2xl font-bold text-gray-900">{stats.total}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.total}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">For Customers</div>
-          <div className="text-2xl font-bold text-blue-600">{stats.forCustomers}</div>
+          <div className="text-xl font-semibold text-blue-600">{stats.forCustomers}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">For Vendors</div>
-          <div className="text-2xl font-bold text-green-600">{stats.forVendors}</div>
+          <div className="text-xl font-semibold text-green-600">{stats.forVendors}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Avg Credit Period</div>
-          <div className="text-2xl font-bold text-purple-600">{stats.avgCreditPeriod}d</div>
+          <div className="text-xl font-semibold text-purple-600">{stats.avgCreditPeriod}d</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <TrendingUp className="w-3 h-3" /> Total Amount
           </div>
-          <div className="text-2xl font-bold text-orange-600">₹{((Number(stats.totalAmount) || 0) / 10000000).toFixed(1)}Cr</div>
+          <div className="text-xl font-semibold text-orange-600">₹{((Number(stats.totalAmount) || 0) / 10000000).toFixed(1)}Cr</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">With Discount</div>
-          <div className="text-2xl font-bold text-green-600">{stats.withEarlyDiscount}</div>
+          <div className="text-xl font-semibold text-green-600">{stats.withEarlyDiscount}</div>
         </div>
       </div>
 
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-center gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-            <input type="text" placeholder="Search by term name or code..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <input type="text" placeholder="Search by term name or code..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm" />
           </div>
           <button onClick={() => setShowFilters(!showFilters)} className={`inline-flex items-center gap-2 px-4 py-2 border rounded-lg ${showFilters ? 'bg-blue-50 border-blue-300 text-blue-700' : 'border-gray-300 hover:bg-gray-50'}`}>
             <Filter className="w-4 h-4" />
             <span>Filters</span>
-            {activeFilterCount > 0 && <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-blue-600 rounded-full">{activeFilterCount}</span>}
+            {activeFilterCount > 0 && <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-semibold text-white bg-blue-600 rounded-full">{activeFilterCount}</span>}
           </button>
           {activeFilterCount > 0 && (
             <button onClick={clearFilters} className="inline-flex items-center gap-2 px-4 py-2 text-gray-600 hover:text-gray-900">
@@ -422,10 +422,10 @@ export default function PaymentTermsMasterPage() {
         </div>
 
         {showFilters && (
-          <div className="mt-4 pt-4 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-2">
+          <div className="mt-3 pt-3 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Applicable For</label>
-              <select value={filterApplicability} onChange={(e) => setFilterApplicability(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+              <select value={filterApplicability} onChange={(e) => setFilterApplicability(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 <option value="all">All</option>
                 <option value="customers">Customers</option>
                 <option value="vendors">Vendors</option>
@@ -434,7 +434,7 @@ export default function PaymentTermsMasterPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Payment Method</label>
-              <select value={filterMethod} onChange={(e) => setFilterMethod(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+              <select value={filterMethod} onChange={(e) => setFilterMethod(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 <option value="all">All Methods</option>
                 <option value="immediate">Immediate</option>
                 <option value="advance">Advance</option>
@@ -448,19 +448,19 @@ export default function PaymentTermsMasterPage() {
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading payment terms…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && terms.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No payment terms found.
         </div>
       )}
@@ -471,7 +471,6 @@ export default function PaymentTermsMasterPage() {
 
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          <CreditCard className="w-5 h-5" />
           Payment Terms Management
         </h3>
         <ul className="text-sm text-blue-800 space-y-1 ml-7">
@@ -488,25 +487,25 @@ export default function PaymentTermsMasterPage() {
 
       {/* Add/Edit Payment Term Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-lg mx-4">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-              <h2 className="text-lg font-semibold text-gray-900">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg w-full max-w-lg mx-3">
+            <div className="flex items-center justify-between px-3 py-3 border-b border-gray-200">
+              <h2 className="text-base font-semibold text-gray-900">
                 {editingId ? 'Edit Payment Term' : 'Add Payment Term'}
               </h2>
               <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600">
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="px-6 py-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="px-3 py-3 grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Term Code</label>
                 <input
                   type="text"
                   value={form.termCode}
                   onChange={(e) => setForm({ ...form, termCode: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -515,7 +514,7 @@ export default function PaymentTermsMasterPage() {
                   type="text"
                   value={form.termName}
                   onChange={(e) => setForm({ ...form, termName: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div className="md:col-span-2">
@@ -524,7 +523,7 @@ export default function PaymentTermsMasterPage() {
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   rows={2}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -532,7 +531,7 @@ export default function PaymentTermsMasterPage() {
                 <select
                   value={form.paymentType}
                   onChange={(e) => setForm({ ...form, paymentType: e.target.value as PaymentTerm['paymentMethod'] })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="immediate">Immediate</option>
                   <option value="advance">Advance</option>
@@ -547,7 +546,7 @@ export default function PaymentTermsMasterPage() {
                   type="number"
                   value={form.creditDays}
                   onChange={(e) => setForm({ ...form, creditDays: Number(e.target.value) })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div className="md:col-span-2 flex items-center gap-2">
@@ -556,26 +555,25 @@ export default function PaymentTermsMasterPage() {
                   type="checkbox"
                   checked={form.isActive}
                   onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                  className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  className="h-4 w-4 rounded border-gray-300 text-blue-600"
                 />
                 <label htmlFor="pt-active" className="text-sm font-medium text-gray-700">Active</label>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200">
-              <button
+            <div className="flex items-center justify-end gap-3 px-3 py-3 border-t border-gray-200">
+              <Button
+                variant="outline"
                 onClick={() => setIsModalOpen(false)}
-                className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSaveTerm}
                 disabled={isSaving}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSaving ? 'Saving...' : 'Save'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -1,4 +1,6 @@
 'use client';
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { use } from 'react';
 
 import { useState, useEffect } from 'react';
@@ -98,17 +100,18 @@ export default function CommissioningDocsPage({ params: paramsPromise }: { param
   const projectCode = record?.projectCode ?? record?.systemCode ?? record?.activityNumber ?? '';
 
   return (
-    <div className="w-full min-h-screen px-4 py-4 max-w-5xl mx-auto">
-      <div className="mb-4 flex items-center gap-3">
-        <button
+    <div className="p-3">
+      <div className="mb-2 flex items-center gap-3">
+        <Button
+          variant="ghost"
+          size="icon"
           type="button"
           onClick={() => router.push('/projects/commissioning')}
-          className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
         >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
+          <ChevronLeft />
+        </Button>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Commissioning Documents</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Commissioning Documents</h1>
           <p className="text-sm text-gray-600">
             {projectName ? `${projectName}` : 'Commissioning record'}
             {projectCode ? ` · ${projectCode}` : ` · ${params.id}`}
@@ -117,24 +120,24 @@ export default function CommissioningDocsPage({ params: paramsPromise }: { param
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <Loader2 className="h-4 w-4 animate-spin" /> Loading documents...
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" /> {loadError}
         </div>
       )}
       {!isLoading && !loadError && !record && (
-        <div className="mb-3 rounded-lg border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm text-yellow-700">
+        <div className="mb-2 rounded-lg border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm text-yellow-700">
           Commissioning record not found.
         </div>
       )}
 
       {!isLoading && !loadError && record && documents.length === 0 && (
-        <div className="rounded-lg border border-gray-200 bg-white p-10 text-center">
-          <FileText className="mx-auto h-10 w-10 text-gray-300" />
+        <div className="rounded-lg border border-gray-200 bg-white p-3 text-center">
+          <FileText className="mx-auto h-5 w-5 text-gray-300" />
           <p className="mt-3 text-sm font-medium text-gray-700">No documents available</p>
           <p className="mt-1 text-sm text-gray-500">
             This commissioning record has no attached documents yet.
@@ -144,49 +147,49 @@ export default function CommissioningDocsPage({ params: paramsPromise }: { param
 
       {!isLoading && !loadError && documents.length > 0 && (
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Document</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th>Document</th>
+                <th>Type</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {documents.map((doc) => (
-                <tr key={doc.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3">
+                <tr key={doc.id}>
+                  <td>
                     <div className="flex items-center gap-2">
                       <FileText className="h-4 w-4 text-blue-600" />
-                      <span className="text-sm font-medium text-gray-900">{doc.name}</span>
+                      <span className="font-medium text-gray-900">{doc.name}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-700">{doc.type || '—'}</td>
-                  <td className="px-4 py-3 text-sm text-gray-700">{doc.date ? String(doc.date).slice(0, 10) : '—'}</td>
-                  <td className="px-4 py-3">
+                  <td className="text-gray-700">{doc.type || '—'}</td>
+                  <td className="text-gray-700">{doc.date ? String(doc.date).slice(0, 10) : '—'}</td>
+                  <td>
                     {doc.status ? (
-                      <span className={`px-2 py-1 text-xs font-semibold rounded-full ${statusColor(doc.status)}`}>
+                      <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColor(doc.status)}`}>
                         {doc.status}
                       </span>
                     ) : (
-                      <span className="text-sm text-gray-400">—</span>
+                      <span className="text-gray-400">—</span>
                     )}
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     {doc.url ? (
                       <a
                         href={doc.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700"
+                        className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-700"
                       >
                         <Download className="h-4 w-4" />
                         Open
                       </a>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-sm text-gray-400">
+                      <span className="inline-flex items-center gap-1 text-gray-400">
                         <ExternalLink className="h-4 w-4" />
                         No file
                       </span>
@@ -195,7 +198,7 @@ export default function CommissioningDocsPage({ params: paramsPromise }: { param
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       )}
     </div>

@@ -138,12 +138,12 @@ export default function EmergencyBoard({ view, title, subtitle }: { view: Emerge
     URL.revokeObjectURL(a.href);
   };
 
-  const icon = view === 'drills' ? <Bell className="h-6 w-6 text-orange-600" /> : view === 'plans' ? <ShieldAlert className="h-6 w-6 text-orange-600" /> : <Phone className="h-6 w-6 text-orange-600" />;
+  const icon = view === 'drills' ? <Bell className="h-4 w-4 text-orange-600" /> : view === 'plans' ? <ShieldAlert className="h-4 w-4 text-orange-600" /> : <Phone className="h-4 w-4 text-orange-600" />;
   const actionLabel = view === 'drills' ? 'Schedule drill' : view === 'plans' ? 'New plan' : 'Add contact';
   const plan = view === 'plans' ? rows.find((r) => r.id === selected) ?? rows[0] : undefined;
 
   return (
-    <div className="w-full h-full px-3 py-2 space-y-3">
+    <div className="w-full h-full px-3 py-2 space-y-2">
       <BoardHeader
         icon={icon}
         title={title}
@@ -163,23 +163,23 @@ export default function EmergencyBoard({ view, title, subtitle }: { view: Emerge
             const obs: any[] = r.meta?.observations ?? [];
             return (
               <tr key={r.id} className="border-t align-top">
-                <td className="px-3 py-2">
+                <td>
                   <div className="font-medium">{r.drillType}</div>
                   <div className="text-xs text-gray-500">
                     {r.code}
                     {r.meta?.planCode ? ` · plan ${r.meta.planCode}` : ''}
                   </div>
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   {r.location}
                   <div className="text-xs text-gray-500">coordinator {r.coordinator}</div>
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   {r.conductedDate ?? r.scheduledDate}
                   {r.meta?.startTime && r.status === 'scheduled' && <span className="text-xs text-gray-500"> {r.meta.startTime}</span>}
                   {r.status === 'scheduled' && (r.scheduledDate ?? '9') < today() && <div className="text-xs text-red-600">overdue</div>}
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   <Pill value={r.status} />
                   {r.status === 'completed' && (
                     <div className="text-xs text-gray-600 mt-1">
@@ -188,7 +188,7 @@ export default function EmergencyBoard({ view, title, subtitle }: { view: Emerge
                   )}
                   {r.remarks && <div className="text-xs text-gray-500 max-w-xs">{r.remarks}</div>}
                 </td>
-                <td className="px-3 py-2 text-xs max-w-sm">
+                <td className="max-w-sm">
                   {obs.length === 0 && <span className="text-gray-400">—</span>}
                   {obs.map((o, i) => (
                     <div key={i} className="flex items-start gap-1 mb-1">
@@ -207,7 +207,7 @@ export default function EmergencyBoard({ view, title, subtitle }: { view: Emerge
                     </div>
                   ))}
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   <div className="flex flex-wrap gap-1">
                     {r.status === 'scheduled' && (
                       <>
@@ -236,25 +236,25 @@ export default function EmergencyBoard({ view, title, subtitle }: { view: Emerge
         <TableShell head={['Contact', 'Role / service', 'Phone', 'Availability', 'Actions']} loading={loading} empty={!shown.length}>
           {shown.map((r) => (
             <tr key={r.id} className="border-t align-top">
-              <td className="px-3 py-2">
+              <td>
                 <div className="font-medium">{r.contactName}</div>
                 <div className="text-xs text-gray-500">
                   {r.code} · {r.serviceType ? 'External service' : 'Internal'}
                   {r.department ? ` · ${r.department}` : ''}
                 </div>
               </td>
-              <td className="px-3 py-2">{r.role}</td>
-              <td className="px-3 py-2">
+              <td>{r.role}</td>
+              <td>
                 <a className="text-blue-700 hover:underline" href={`tel:${(r.phone ?? '').replace(/\s/g, '')}`}>
                   {r.phone}
                 </a>
                 {r.meta?.ext && <span className="text-xs text-gray-500"> ext {r.meta.ext}</span>}
                 {r.meta?.altPhone && <div className="text-xs text-gray-500">alt {r.meta.altPhone}</div>}
               </td>
-              <td className="px-3 py-2">
-                {r.meta?.available24x7 ? <Pill value="24x7" /> : <span className="text-sm">{r.status}</span>}
+              <td>
+                {r.meta?.available24x7 ? <Pill value="24x7" /> : <span>{r.status}</span>}
               </td>
-              <td className="px-3 py-2">
+              <td>
                 <div className="flex gap-1">
                   <button className={btn} onClick={() => setDialog({ kind: 'contact', row: r })}>
                     Edit
@@ -270,7 +270,7 @@ export default function EmergencyBoard({ view, title, subtitle }: { view: Emerge
       )}
 
       {view === 'plans' && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
           <div className="space-y-2">
             {loading && <div className="text-sm text-gray-500">Loading…</div>}
             {!loading && !shown.length && <div className="text-sm text-gray-500">No emergency plans yet.</div>}
@@ -292,10 +292,10 @@ export default function EmergencyBoard({ view, title, subtitle }: { view: Emerge
             ))}
           </div>
           {plan && (
-            <div className="lg:col-span-2 bg-white border rounded-lg p-4 space-y-3 text-sm">
+            <div className="lg:col-span-2 bg-white border rounded-lg p-3 space-y-2 text-sm">
               <div className="flex flex-wrap justify-between gap-2">
                 <div>
-                  <h2 className="text-lg font-semibold">{plan.name}</h2>
+                  <h2 className="text-base font-semibold">{plan.name}</h2>
                   <div className="text-xs text-gray-500">
                     {plan.code} · {plan.drillType} · assembly point {plan.location ?? '—'}
                   </div>
@@ -342,7 +342,7 @@ export default function EmergencyBoard({ view, title, subtitle }: { view: Emerge
                   ))}
                 </ol>
               </div>
-              <div className="grid md:grid-cols-2 gap-3">
+              <div className="grid md:grid-cols-2 gap-2">
                 <div>
                   <h3 className="font-medium text-gray-700 mb-1">Coordinators</h3>
                   {(plan.meta?.coordinators ?? []).join(', ') || '—'}

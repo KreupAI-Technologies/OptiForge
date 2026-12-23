@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, Filter, Edit, Trash2, Eye, Calculator, Percent, FileText, Globe, TrendingUp, Download, Upload, Grid, List } from 'lucide-react';
 import { commonMastersService, Tax } from '@/services/common-masters.service';
@@ -137,53 +139,51 @@ export default function TaxMaster() {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-3">
       {viewingRecord && (
         <RecordDetailsDialog title={String(viewingRecord.taxName ?? 'Tax')} record={viewingRecord} onClose={() => setViewingRecord(null)} />
       )}
       <div className="mb-3">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <Calculator className="w-8 h-8 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
               Tax Master
             </h1>
             <p className="text-gray-600">Manage tax configurations and compliance</p>
           </div>
           <div className="flex gap-2">
-            <button onClick={handleImport} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Upload className="w-4 h-4" />
+            <Button variant="outline" onClick={handleImport}>
+              <Upload />
               Import
-            </button>
-            <button onClick={() => exportReport('Taxes', filteredTaxes)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Download className="w-4 h-4" />
+            </Button>
+            <Button variant="outline" onClick={() => exportReport('Taxes', filteredTaxes)}>
+              <Download />
               Export
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleAddTax}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               Add Tax
-            </button>
+            </Button>
           </div>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-2 mb-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search taxes..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Types</option>
             {taxTypes.map(type => (
@@ -193,7 +193,7 @@ export default function TaxMaster() {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
@@ -217,34 +217,34 @@ export default function TaxMaster() {
       </div>
 
       {viewMode === 'list' ? (
-        <div className="bg-white rounded-lg shadow overflow-hidden">
+        <div className="bg-white rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+            <DataGrid search={false}>
+              <thead>
                 <tr>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tax</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rate & Components</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Applicability</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Compliance</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statistics</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                  <th>Tax</th>
+                  <th>Rate & Components</th>
+                  <th>Applicability</th>
+                  <th>Compliance</th>
+                  <th>Statistics</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody>
                 {filteredTaxes.map((tax) => (
-                  <tr key={tax.id} className="hover:bg-gray-50">
-                    <td className="px-3 py-2 whitespace-nowrap">
+                  <tr key={tax.id}>
+                    <td>
                       <div>
-                        <div className="text-sm font-medium text-gray-900">{tax.taxName}</div>
-                        <div className="text-sm text-gray-500">{tax.taxCode}</div>
+                        <div className="font-medium text-gray-900">{tax.taxName}</div>
+                        <div className="text-gray-500">{tax.taxCode}</div>
                         <span className={getTypeBadge(tax.taxType)}>
                           {tax.taxType}
                         </span>
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm font-medium text-gray-900">
+                    <td>
+                      <div className="font-medium text-gray-900">
                         {tax.rate}{tax.rateType === 'percentage' ? '%' : ' Fixed'}
                       </div>
                       {(tax.taxComponents ?? []).map((comp: any, idx: number) => (
@@ -256,22 +256,22 @@ export default function TaxMaster() {
                         {tax.calculation?.method ?? 'exclusive'}
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">
+                    <td>
+                      <div className="text-gray-900">
                         {tax.applicability?.applicableOn ?? 'both'}
                       </div>
-                      <div className="text-sm text-gray-500">
+                      <div className="text-gray-500">
                         {(tax.applicability?.territory ?? []).join(', ')}
                       </div>
                       {tax.validity?.isDefault && (
-                        <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">
+                        <span className="px-1.5 py-0.5 bg-blue-100 text-blue-800 text-xs rounded">
                           Default
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
+                    <td>
                       {tax.compliance?.reportingRequired && (
-                        <div className="text-sm text-gray-900">
+                        <div className="text-gray-900">
                           Filing: {tax.compliance?.filingFrequency}
                         </div>
                       )}
@@ -281,57 +281,59 @@ export default function TaxMaster() {
                         </div>
                       )}
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">
+                    <td>
+                      <div className="text-gray-900">
                         {tax.statistics?.totalTransactions ?? 0} txns
                       </div>
-                      <div className="text-sm text-gray-500">
+                      <div className="text-gray-500">
                         Collected: {formatCurrency(tax.statistics?.totalTaxCollected ?? 0)}
                       </div>
-                      <div className="text-sm text-gray-500">
+                      <div className="text-gray-500">
                         Paid: {formatCurrency(tax.statistics?.totalTaxPaid ?? 0)}
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
+                    <td>
                       <span className={getStatusBadge(tax.status)}>
                         {tax.status}
                       </span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm font-medium">
+                    <td className="font-medium">
                       <div className="flex items-center gap-2">
-                        <button
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => handleEditTax(tax)}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                         >
-                          <Edit className="w-4 h-4 text-gray-600" />
+                          <Edit />
                           <span className="text-gray-700">Edit</span>
-                        </button>
-                        <button onClick={() => setViewingRecord(tax as unknown as Record<string, unknown>)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                          <Eye className="w-4 h-4 text-gray-600" />
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => setViewingRecord(tax as unknown as Record<string, unknown>)}>
+                          <Eye />
                           <span className="text-gray-700">View</span>
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => handleDeleteTax(tax.id)}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm"
                         >
-                          <Trash2 className="w-4 h-4 text-red-600" />
+                          <Trash2 />
                           <span className="text-red-600">Delete</span>
-                        </button>
+                        </Button>
                       </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
           {filteredTaxes.map((tax) => (
-            <div key={tax.id} className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow p-3">
+            <div key={tax.id} className="bg-white rounded-lg p-3">
               <div className="flex justify-between items-start mb-2">
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900">{tax.taxName}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{tax.taxName}</h3>
                   <p className="text-sm text-gray-500">{tax.taxCode}</p>
                   <span className={getTypeBadge(tax.taxType)}>
                     {tax.taxType}
@@ -377,7 +379,7 @@ export default function TaxMaster() {
                   {tax.status}
                 </span>
                 {tax.validity?.isDefault && (
-                  <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">
+                  <span className="px-1.5 py-0.5 bg-blue-100 text-blue-800 text-xs rounded">
                     Default
                   </span>
                 )}
@@ -492,10 +494,10 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
   ];
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
         <div className="px-3 py-2 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">
             {tax ? 'Edit Tax' : 'Add New Tax'}
           </h2>
         </div>
@@ -531,7 +533,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                     type="text"
                     value={formData.taxCode}
                     onChange={(e) => setFormData({ ...formData, taxCode: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -541,7 +543,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                     type="text"
                     value={formData.taxName}
                     onChange={(e) => setFormData({ ...formData, taxName: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -550,7 +552,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                   <select
                     value={formData.taxType}
                     onChange={(e) => setFormData({ ...formData, taxType: e.target.value as any })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {taxTypes.map(type => (
                       <option key={type} value={type}>{type}</option>
@@ -562,7 +564,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
@@ -575,7 +577,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                     step="0.01"
                     value={formData.rate}
                     onChange={(e) => setFormData({ ...formData, rate: Number(e.target.value) })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -584,7 +586,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                   <select
                     value={formData.rateType}
                     onChange={(e) => setFormData({ ...formData, rateType: e.target.value as any })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {rateTypes.map(type => (
                       <option key={type} value={type}>{type}</option>
@@ -597,7 +599,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                     type="date"
                     value={formData.validity.effectiveFrom}
                     onChange={(e) => setFormData({ ...formData, validity: { ...formData.validity, effectiveFrom: e.target.value } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -607,7 +609,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                     type="date"
                     value={formData.validity.effectiveTo}
                     onChange={(e) => setFormData({ ...formData, validity: { ...formData.validity, effectiveTo: e.target.value } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div className="md:col-span-2">
@@ -616,7 +618,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     rows={3}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div className="md:col-span-2">
@@ -661,7 +663,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                     placeholder="Component Name"
                     value={newComponent.componentName}
                     onChange={(e) => setNewComponent({ ...newComponent, componentName: e.target.value })}
-                    className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 rounded border border-gray-300 px-2 text-sm"
                   />
                   <input
                     type="number"
@@ -669,7 +671,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                     step="0.01"
                     value={newComponent.rate}
                     onChange={(e) => setNewComponent({ ...newComponent, rate: Number(e.target.value) })}
-                    className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 rounded border border-gray-300 px-2 text-sm"
                   />
                   <div className="flex gap-2">
                     <input
@@ -677,15 +679,14 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                       placeholder="Account Code"
                       value={newComponent.account}
                       onChange={(e) => setNewComponent({ ...newComponent, account: e.target.value })}
-                      className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                     />
-                    <button
+                    <Button
                       type="button"
                       onClick={handleAddComponent}
-                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                     >
-                      <Plus className="w-4 h-4" />
-                    </button>
+                      <Plus />
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -698,7 +699,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                   <select
                     value={formData.applicability.applicableOn}
                     onChange={(e) => setFormData({ ...formData, applicability: { ...formData.applicability, applicableOn: e.target.value as any } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="goods">Goods</option>
                     <option value="services">Services</option>
@@ -757,7 +758,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                       type="number"
                       value={formData.applicability.minAmount}
                       onChange={(e) => setFormData({ ...formData, applicability: { ...formData.applicability, minAmount: Number(e.target.value) } })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div>
@@ -766,7 +767,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                       type="number"
                       value={formData.applicability.maxAmount || ''}
                       onChange={(e) => setFormData({ ...formData, applicability: { ...formData.applicability, maxAmount: e.target.value ? Number(e.target.value) : undefined } })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -780,7 +781,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                   <select
                     value={formData.calculation.method}
                     onChange={(e) => setFormData({ ...formData, calculation: { ...formData.calculation, method: e.target.value as any } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {calculationMethods.map(method => (
                       <option key={method} value={method}>{method}</option>
@@ -792,7 +793,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                   <select
                     value={formData.calculation.roundingMethod}
                     onChange={(e) => setFormData({ ...formData, calculation: { ...formData.calculation, roundingMethod: e.target.value as any } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {roundingMethods.map(method => (
                       <option key={method} value={method}>{method.replace('_', ' ')}</option>
@@ -807,7 +808,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                     max="4"
                     value={formData.calculation.decimalPlaces}
                     onChange={(e) => setFormData({ ...formData, calculation: { ...formData.calculation, decimalPlaces: Number(e.target.value) } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -817,7 +818,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                     min="1"
                     value={formData.calculation.sequence}
                     onChange={(e) => setFormData({ ...formData, calculation: { ...formData.calculation, sequence: Number(e.target.value) } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div className="md:col-span-2">
@@ -842,7 +843,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                     type="text"
                     value={formData.compliance.taxRegistrationNumber}
                     onChange={(e) => setFormData({ ...formData, compliance: { ...formData.compliance, taxRegistrationNumber: e.target.value } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -851,7 +852,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                     type="text"
                     value={formData.compliance.hsnCode}
                     onChange={(e) => setFormData({ ...formData, compliance: { ...formData.compliance, hsnCode: e.target.value } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -860,7 +861,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                     type="text"
                     value={formData.compliance.sacCode}
                     onChange={(e) => setFormData({ ...formData, compliance: { ...formData.compliance, sacCode: e.target.value } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -868,7 +869,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                   <select
                     value={formData.compliance.filingFrequency}
                     onChange={(e) => setFormData({ ...formData, compliance: { ...formData.compliance, filingFrequency: e.target.value as any } })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {filingFrequencies.map(freq => (
                       <option key={freq} value={freq}>{freq}</option>
@@ -892,18 +893,17 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
         </form>
 
         <div className="px-3 py-2 border-t border-gray-200 flex justify-end gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             {tax ? 'Update Tax' : 'Create Tax'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

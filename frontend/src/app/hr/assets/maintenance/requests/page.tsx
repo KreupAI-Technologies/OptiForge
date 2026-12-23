@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Wrench, User, Clock, AlertCircle, X } from 'lucide-react';
@@ -241,53 +242,53 @@ export default function Page() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Maintenance Requests</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Maintenance Requests</h1>
         <p className="text-sm text-gray-600 mt-1">Raise and track asset maintenance requests</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading requests…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-          <p className="text-sm font-medium text-blue-600">Total Requests</p>
-          <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Total Requests</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
         </div>
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
-          <p className="text-sm font-medium text-yellow-600">Pending</p>
-          <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.pending}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Pending</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.pending}</p>
         </div>
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
-          <p className="text-sm font-medium text-purple-600">In Progress</p>
-          <p className="text-2xl font-bold text-purple-900 mt-1">{stats.inProgress}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">In Progress</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.inProgress}</p>
         </div>
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
-          <p className="text-sm font-medium text-red-600">Critical</p>
-          <p className="text-2xl font-bold text-red-900 mt-1">{stats.critical}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Critical</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.critical}</p>
         </div>
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-          <p className="text-sm font-medium text-green-600">Completed</p>
-          <p className="text-2xl font-bold text-green-900 mt-1">{stats.completed}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Completed</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.completed}</p>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Status</option>
               <option value="pending">Pending</option>
               <option value="approved">Approved</option>
@@ -298,7 +299,7 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-            <select value={selectedPriority} onChange={(e) => setSelectedPriority(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedPriority} onChange={(e) => setSelectedPriority(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Priorities</option>
               <option value="low">Low</option>
               <option value="medium">Medium</option>
@@ -308,7 +309,7 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Asset Category</label>
-            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Categories</option>
               <option value="laptop">Laptop</option>
               <option value="desktop">Desktop</option>
@@ -319,24 +320,24 @@ export default function Page() {
             </select>
           </div>
           <div className="flex items-end">
-            <button onClick={() => setShowForm(true)} className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+            <Button onClick={() => setShowForm(true)} className="w-full">
               New Request
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       <div className="space-y-2">
         {filteredRequests.map(request => (
-          <div key={request.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={request.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="h-12 w-12 bg-orange-50 rounded-lg flex items-center justify-center">
-                    <Wrench className="h-6 w-6 text-orange-600" />
+                  <div className="flex-shrink-0 text-gray-400">
+                    <Wrench className="h-4 w-4" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-gray-900">{request.assetName}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900">{request.assetName}</h3>
                     <p className="text-sm text-gray-600">Request: {request.requestId} • Asset: {request.assetTag}</p>
                   </div>
                 </div>
@@ -347,7 +348,7 @@ export default function Page() {
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${priorityColors[request.priority]}`}>
                     {(request.priority ?? '').charAt(0).toUpperCase() + (request.priority ?? '').slice(1)} Priority
                   </span>
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[request.status]}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[request.status]}`}>
                     {statusLabel[request.status]}
                   </span>
                   {request.priority === 'critical' && (request.status === 'pending' || request.status === 'approved') && (
@@ -360,22 +361,22 @@ export default function Page() {
               </div>
               {request.estimatedCost && (
                 <div className="text-right">
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Estimated Cost</p>
-                  <p className="text-2xl font-bold text-blue-600">₹{(request.estimatedCost ?? 0).toLocaleString('en-IN')}</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Estimated Cost</p>
+                  <p className="text-xl font-semibold text-blue-600">₹{(request.estimatedCost ?? 0).toLocaleString('en-IN')}</p>
                 </div>
               )}
             </div>
 
             <div className="bg-gray-50 rounded-lg p-3 mb-2">
-              <p className="text-xs text-gray-500 uppercase font-medium mb-1">Issue Type</p>
+              <p className="text-xs text-gray-500 font-medium mb-1">Issue Type</p>
               <p className="text-sm font-semibold text-gray-900 mb-2">{issueTypeLabel[request.issueType]}</p>
-              <p className="text-xs text-gray-500 uppercase font-medium mb-1">Description</p>
+              <p className="text-xs text-gray-500 font-medium mb-1">Description</p>
               <p className="text-sm text-gray-700">{request.issueDescription}</p>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 py-4 border-y border-gray-200">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 py-3 border-y border-gray-200">
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Requested By</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Requested By</p>
                 <p className="text-sm font-semibold text-gray-900 flex items-center gap-1">
                   <User className="h-4 w-4 text-gray-500" />
                   {request.requestedBy}
@@ -383,18 +384,18 @@ export default function Page() {
                 <p className="text-xs text-gray-600">{request.employeeCode} • {request.department}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Request Date</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Request Date</p>
                 <p className="text-sm font-semibold text-gray-900 flex items-center gap-1">
                   <Clock className="h-4 w-4 text-gray-500" />
                   {dateText(request.requestDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Location</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Location</p>
                 <p className="text-sm font-semibold text-gray-900">{request.location}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Contact</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Contact</p>
                 <p className="text-sm font-semibold text-gray-900">{request.contactNumber}</p>
               </div>
             </div>
@@ -403,12 +404,12 @@ export default function Page() {
               <div className="bg-blue-50 rounded-lg p-3 mb-2">
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <p className="text-xs text-blue-600 uppercase font-medium mb-1">Assigned To</p>
+                    <p className="text-xs text-blue-600 font-medium mb-1">Assigned To</p>
                     <p className="text-sm font-semibold text-blue-900">{request.assignedTo}</p>
                   </div>
                   {request.approvedBy && (
                     <div>
-                      <p className="text-xs text-blue-600 uppercase font-medium mb-1">Approved By</p>
+                      <p className="text-xs text-blue-600 font-medium mb-1">Approved By</p>
                       <p className="text-sm font-semibold text-blue-900">{request.approvedBy}</p>
                       <p className="text-xs text-blue-700">{request.approvalDate && dateText(request.approvalDate, 'en-IN', { day: 'numeric', month: 'short' })}</p>
                     </div>
@@ -436,27 +437,27 @@ export default function Page() {
               <div className="flex gap-2">
                 {request.status === 'pending' && (
                   <>
-                    <button onClick={() => applyTransition(request, { status: 'approved', approvalDate: new Date().toISOString().slice(0, 10) })} disabled={transitioningId === request.id} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium text-sm disabled:opacity-50">
+                    <Button onClick={() => applyTransition(request, { status: 'approved', approvalDate: new Date().toISOString().slice(0, 10) })} disabled={transitioningId === request.id}>
                       Approve
-                    </button>
-                    <button onClick={() => applyTransition(request, { status: 'rejected' })} disabled={transitioningId === request.id} className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium text-sm disabled:opacity-50">
+                    </Button>
+                    <Button variant="destructive" onClick={() => applyTransition(request, { status: 'rejected' })} disabled={transitioningId === request.id}>
                       Reject
-                    </button>
+                    </Button>
                   </>
                 )}
                 {request.status === 'approved' && (
-                  <button onClick={() => applyTransition(request, { status: 'in_progress' })} disabled={transitioningId === request.id} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm disabled:opacity-50">
+                  <Button onClick={() => applyTransition(request, { status: 'in_progress' })} disabled={transitioningId === request.id}>
                     Start Work
-                  </button>
+                  </Button>
                 )}
                 {request.status === 'in_progress' && (
-                  <button onClick={() => applyTransition(request, { status: 'completed' })} disabled={transitioningId === request.id} className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium text-sm disabled:opacity-50">
+                  <Button onClick={() => applyTransition(request, { status: 'completed' })} disabled={transitioningId === request.id}>
                     Mark Completed
-                  </button>
+                  </Button>
                 )}
-                <button onClick={() => setDetailRequest(request)} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
+                <Button variant="outline" onClick={() => setDetailRequest(request)}>
                   View Details
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -464,100 +465,100 @@ export default function Page() {
       </div>
 
       {detailRequest && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-5 py-4 bg-gradient-to-r from-orange-600 to-orange-700 rounded-t-xl">
-              <h2 className="text-lg font-bold text-white">Maintenance Request Details</h2>
-              <button onClick={() => setDetailRequest(null)} className="text-white hover:text-orange-100">
-                <X className="h-5 w-5" />
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between px-3 py-3 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
+              <h2 className="text-base font-semibold text-gray-900">Maintenance Request Details</h2>
+              <button onClick={() => setDetailRequest(null)} className="text-gray-900 hover:text-gray-600">
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="p-5">
-              <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="p-3">
+              <div className="grid grid-cols-2 gap-2 text-sm">
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Asset Name</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Asset Name</p>
                   <p className="text-gray-900 font-semibold">{detailRequest.assetName}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Asset Tag</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Asset Tag</p>
                   <p className="text-gray-900 font-semibold">{detailRequest.assetTag}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Request ID</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Request ID</p>
                   <p className="text-gray-900 font-semibold">{detailRequest.requestId}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Requested By</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Requested By</p>
                   <p className="text-gray-900 font-semibold">{detailRequest.requestedBy}</p>
                   <p className="text-xs text-gray-600">{detailRequest.employeeCode} • {detailRequest.department}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Issue Type</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Issue Type</p>
                   <p className="text-gray-900 font-semibold">{issueTypeLabel[detailRequest.issueType]}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Priority</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Priority</p>
                   <p className="text-gray-900 font-semibold">{(detailRequest.priority ?? '').charAt(0).toUpperCase() + (detailRequest.priority ?? '').slice(1)}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Status</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Status</p>
                   <p className="text-gray-900 font-semibold">{statusLabel[detailRequest.status]}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Request Date</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Request Date</p>
                   <p className="text-gray-900 font-semibold">{detailRequest.requestDate}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Location</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Location</p>
                   <p className="text-gray-900 font-semibold">{detailRequest.location}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Contact Number</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Contact Number</p>
                   <p className="text-gray-900 font-semibold">{detailRequest.contactNumber}</p>
                 </div>
                 {detailRequest.assignedTo && (
                   <div>
-                    <p className="text-xs text-gray-500 uppercase font-medium mb-1">Assigned To</p>
+                    <p className="text-xs text-gray-500 font-medium mb-1">Assigned To</p>
                     <p className="text-gray-900 font-semibold">{detailRequest.assignedTo}</p>
                   </div>
                 )}
                 {detailRequest.approvedBy && (
                   <div>
-                    <p className="text-xs text-gray-500 uppercase font-medium mb-1">Approved By</p>
+                    <p className="text-xs text-gray-500 font-medium mb-1">Approved By</p>
                     <p className="text-gray-900 font-semibold">{detailRequest.approvedBy}</p>
                   </div>
                 )}
                 <div className="col-span-2">
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Issue Description</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Issue Description</p>
                   <p className="text-gray-700">{detailRequest.issueDescription}</p>
                 </div>
                 {detailRequest.remarks && (
                   <div className="col-span-2">
-                    <p className="text-xs text-gray-500 uppercase font-medium mb-1">Remarks</p>
+                    <p className="text-xs text-gray-500 font-medium mb-1">Remarks</p>
                     <p className="text-gray-700">{detailRequest.remarks}</p>
                   </div>
                 )}
               </div>
-              <button onClick={() => setDetailRequest(null)} className="w-full mt-5 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium text-sm">
+              <Button variant="outline" onClick={() => setDetailRequest(null)} className="w-full mt-3">
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       )}
 
       {showForm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-5 py-4 bg-gradient-to-r from-blue-600 to-blue-700 rounded-t-xl">
-              <h2 className="text-lg font-bold text-white">New Maintenance Request</h2>
-              <button onClick={() => setShowForm(false)} className="text-white hover:text-blue-100">
-                <X className="h-5 w-5" />
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between px-3 py-3 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
+              <h2 className="text-base font-semibold text-gray-900">New Maintenance Request</h2>
+              <button onClick={() => setShowForm(false)} className="text-gray-900 hover:text-gray-600">
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="p-5">
+            <div className="p-3">
               {submitError && (
-                <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                   <AlertCircle className="h-4 w-4" />
                   {submitError}
                 </div>
@@ -565,15 +566,15 @@ export default function Page() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Asset Tag</label>
-                  <input value={form.assetTag} onChange={(e) => setForm({ ...form, assetTag: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.assetTag} onChange={(e) => setForm({ ...form, assetTag: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Asset Name</label>
-                  <input value={form.assetName} onChange={(e) => setForm({ ...form, assetName: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.assetName} onChange={(e) => setForm({ ...form, assetName: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Asset Category</label>
-                  <select value={form.assetCategory} onChange={(e) => setForm({ ...form, assetCategory: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <select value={form.assetCategory} onChange={(e) => setForm({ ...form, assetCategory: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                     <option value="laptop">Laptop</option>
                     <option value="desktop">Desktop</option>
                     <option value="mobile">Mobile</option>
@@ -586,7 +587,7 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-                  <select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
                     <option value="high">High</option>
@@ -595,19 +596,19 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Requested By</label>
-                  <input value={form.requestedBy} onChange={(e) => setForm({ ...form, requestedBy: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.requestedBy} onChange={(e) => setForm({ ...form, requestedBy: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Employee Code</label>
-                  <input value={form.employeeCode} onChange={(e) => setForm({ ...form, employeeCode: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.employeeCode} onChange={(e) => setForm({ ...form, employeeCode: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
-                  <input value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Issue Type</label>
-                  <select value={form.issueType} onChange={(e) => setForm({ ...form, issueType: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <select value={form.issueType} onChange={(e) => setForm({ ...form, issueType: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                     <option value="hardware_failure">Hardware Failure</option>
                     <option value="software_issue">Software Issue</option>
                     <option value="performance">Performance Issue</option>
@@ -618,24 +619,24 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>
-                  <input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Contact Number</label>
-                  <input value={form.contactNumber} onChange={(e) => setForm({ ...form, contactNumber: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.contactNumber} onChange={(e) => setForm({ ...form, contactNumber: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div className="md:col-span-2">
                   <label className="block text-sm font-medium text-gray-700 mb-1">Issue Description</label>
-                  <textarea value={form.issueDescription} onChange={(e) => setForm({ ...form, issueDescription: e.target.value })} rows={3} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <textarea value={form.issueDescription} onChange={(e) => setForm({ ...form, issueDescription: e.target.value })} rows={3} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
               </div>
-              <div className="flex gap-2 mt-5">
-                <button onClick={handleSubmit} disabled={isSubmitting} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm disabled:opacity-60">
+              <div className="flex gap-2 mt-3">
+                <Button onClick={handleSubmit} disabled={isSubmitting} className="flex-1">
                   {isSubmitting ? 'Creating…' : 'Create Request'}
-                </button>
-                <button onClick={() => setShowForm(false)} className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium text-sm">
+                </Button>
+                <Button variant="outline" onClick={() => setShowForm(false)}>
                   Cancel
-                </button>
+                </Button>
               </div>
             </div>
           </div>

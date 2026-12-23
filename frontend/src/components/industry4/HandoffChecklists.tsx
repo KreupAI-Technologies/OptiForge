@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 
 // Types
@@ -135,13 +136,13 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
 
   const getCategoryIcon = (category: ItemCategory): string => {
     switch (category) {
-      case 'safety': return '🦺';
-      case 'production': return '🏭';
+      case 'safety': return '';
+      case 'production': return '';
       case 'quality': return '✓';
-      case 'maintenance': return '🔧';
-      case 'inventory': return '📦';
-      case 'personnel': return '👥';
-      default: return '📝';
+      case 'maintenance': return '';
+      case 'inventory': return '';
+      case 'personnel': return '';
+      default: return '';
     }
   };
 
@@ -176,8 +177,8 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
 
   if (!handoff) {
     return (
-      <div className={`bg-white border border-gray-200 rounded-lg p-8 text-center ${className}`}>
-        <div className="text-4xl mb-2">🔄</div>
+      <div className={`bg-white border border-gray-200 rounded-lg p-3 text-center ${className}`}>
+        <div className="text-xl mb-2"></div>
         <h3 className="font-medium text-gray-800">No shift handoffs</h3>
         <p className="text-sm text-gray-500">Handoffs recorded for your shifts appear here.</p>
       </div>
@@ -199,11 +200,11 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
       <div className="bg-white border border-gray-200 rounded-lg p-3">
         <div className="flex justify-between items-center mb-2">
           <span className="text-sm font-medium text-gray-700">Handoff Progress</span>
-          <span className="text-sm font-bold text-blue-600">{completedItems}/{totalItems} items</span>
+          <span className="text-sm font-semibold text-blue-600">{completedItems}/{totalItems} items</span>
         </div>
         <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
           <div
-            className="h-full bg-blue-600 rounded-full transition-all"
+            className="h-full bg-blue-600 rounded-full"
             style={{ width: `${totalItems ? (completedItems / totalItems) * 100 : 0}%` }}
           ></div>
         </div>
@@ -212,26 +213,27 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
       {/* Categorized Checklist */}
       {(Object.entries(groupedChecklist) as [ItemCategory, ChecklistItem[]][]).map(([category, items]) => (
         <div key={category} className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-          <button
+          <Button
+            variant="outline"
             onClick={() => toggleCategory(category)}
-            className="w-full flex items-center justify-between p-3 bg-gray-50 hover:bg-gray-100 transition-colors"
+            className="w-full justify-between"
           >
             <div className="flex items-center gap-2">
-              <span className="text-lg">{getCategoryIcon(category)}</span>
+              <span className="text-base">{getCategoryIcon(category)}</span>
               <span className="font-medium text-gray-800 capitalize">{category}</span>
               <span className="text-xs text-gray-500">
                 ({items.filter(i => i.isCompleted).length}/{items.length})
               </span>
             </div>
             <svg
-              className={`w-5 h-5 text-gray-400 transition-transform ${expandedCategories.has(category) ? 'rotate-180' : ''}`}
+              className={`w-5 h-5 text-gray-400 ${expandedCategories.has(category) ? 'rotate-180' : ''}`}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
             >
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
             </svg>
-          </button>
+          </Button>
 
           {expandedCategories.has(category) && (
             <div className="divide-y divide-gray-100">
@@ -271,7 +273,7 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
 
                       {item.notes && (
                         <p className="text-xs text-gray-500 mt-1 bg-gray-50 p-2 rounded">
-                          📝 {item.notes}
+                          {item.notes}
                         </p>
                       )}
 
@@ -295,8 +297,8 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
   const renderIssues = () => (
     <div className="space-y-2">
       {(handoff.activeIssues ?? []).length === 0 ? (
-        <div className="bg-white border border-gray-200 rounded-lg p-8 text-center">
-          <div className="text-4xl mb-2">✅</div>
+        <div className="bg-white border border-gray-200 rounded-lg p-3 text-center">
+          <div className="text-xl mb-2">✅</div>
           <h3 className="font-medium text-gray-800">No Active Issues</h3>
           <p className="text-sm text-gray-500">All systems operating normally</p>
         </div>
@@ -329,7 +331,7 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
               </div>
             </div>
 
-            <p className="text-sm text-gray-600 mb-3">{issue.description}</p>
+            <p className="text-sm text-gray-600 mb-2">{issue.description}</p>
 
             <div className="grid grid-cols-2 gap-2 text-sm">
               <div>
@@ -349,16 +351,16 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
             </div>
             {issue.status !== 'resolved' && onResolveIssue && (
               <div className="mt-3 flex justify-end">
-                <button
+                <Button
+                  size="sm"
                   onClick={() => {
                     const resolution = window.prompt(`How was "${issue.title}" resolved?`);
                     if (resolution) run(() => onResolveIssue(handoff, issue, resolution));
                   }}
                   disabled={busy}
-                  className="px-3 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700 disabled:opacity-50"
                 >
                   Mark Resolved
-                </button>
+                </Button>
               </div>
             )}
           </div>
@@ -379,7 +381,7 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
     const ps = handoff.productionStatus;
     if (!ps) {
       return (
-        <div className="bg-white border border-gray-200 rounded-lg p-8 text-center text-sm text-gray-500">
+        <div className="bg-white border border-gray-200 rounded-lg p-3 text-center text-sm text-gray-500">
           No production status was recorded with this handoff.
         </div>
       );
@@ -395,7 +397,7 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
             { label: 'Defects found', value: ps.defectsFound },
           ].map(tile => (
             <div key={tile.label} className="bg-white border border-gray-200 rounded-lg p-3 text-center">
-              <div className="text-xl font-bold text-gray-800">{tile.value}</div>
+              <div className="text-xl font-semibold text-gray-800">{tile.value}</div>
               <div className="text-xs text-gray-500">{tile.label}</div>
             </div>
           ))}
@@ -420,9 +422,9 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
   const renderNotes = () => (
     <div className="space-y-2">
       <div className="bg-white border border-gray-200 rounded-lg p-3">
-        <h4 className="font-semibold text-gray-800 mb-3">Notes for Incoming Shift</h4>
+        <h4 className="font-semibold text-gray-800 mb-2">Notes for Incoming Shift</h4>
         <textarea
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-50"
+          className="py-1.5 w-full disabled:bg-gray-50 rounded border border-gray-300 px-2 text-sm"
           rows={5}
           value={notesDraft}
           onChange={(e) => setNotesDraft(e.target.value)}
@@ -434,13 +436,12 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
             From {handoff.outgoingOperator.name}{handoff.startedAt ? ` • started ${handoff.startedAt.toLocaleTimeString()}` : ''}
           </p>
           {editable && onSaveNotes && (
-            <button
+            <Button
               onClick={() => run(() => onSaveNotes(handoff, notesDraft))}
               disabled={busy || notesDraft === (handoff.generalNotes ?? '')}
-              className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
             >
               Save Notes
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -452,7 +453,7 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
       {/* Header */}
       <div className="flex justify-between items-start mb-3">
         <div>
-          <h2 className="text-xl font-bold text-gray-800">Shift Handoff</h2>
+          <h2 className="text-base font-semibold text-gray-800">Shift Handoff</h2>
           <p className="text-sm text-gray-600">Digital shift handover interface</p>
         </div>
         <div className="flex items-center gap-2">
@@ -460,7 +461,7 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
             <select
               value={handoff.id}
               onChange={(e) => setSelectedId(e.target.value)}
-              className="px-2 py-1 border border-gray-300 rounded-lg text-sm bg-white"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               {handoffs.map(h => (
                 <option key={h.id} value={h.id}>
@@ -469,7 +470,7 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
               ))}
             </select>
           )}
-          <span className={`px-3 py-1 rounded-full text-sm font-medium ${
+          <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${
             handoff.status === 'completed' ? 'bg-green-100 text-green-700' :
             handoff.status === 'in_progress' ? 'bg-blue-100 text-blue-700' :
             'bg-gray-100 text-gray-700'
@@ -480,23 +481,23 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
       </div>
 
       {/* Shift Info */}
-      <div className="bg-white border border-gray-200 rounded-lg p-3 mb-3">
+      <div className="bg-white border border-gray-200 rounded-lg p-3 mb-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="text-center">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white font-medium mb-1">
+              <div className="w-12 h-12 rounded-full flex items-center justify-center font-medium mb-1 bg-primary-100 text-primary-800">
                 {handoff.outgoingOperator.avatar}
               </div>
               <div className="text-xs text-gray-500">Outgoing</div>
               <div className="text-sm font-medium">{handoff.outgoingOperator.name}</div>
             </div>
-            <div className="text-center px-4">
+            <div className="text-center px-3">
               <div className="text-xs text-gray-500">{getShiftLabel(handoff.outgoingShift)}</div>
-              <div className="text-2xl">→</div>
+              <div className="text-xl">→</div>
               <div className="text-xs text-gray-500">{getShiftLabel(handoff.incomingShift)}</div>
             </div>
             <div className="text-center">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center text-white font-medium mb-1">
+              <div className="w-12 h-12 rounded-full flex items-center justify-center font-medium mb-1 bg-primary-100 text-primary-800">
                 {handoff.incomingOperator?.avatar || '?'}
               </div>
               <div className="text-xs text-gray-500">Incoming</div>
@@ -524,8 +525,8 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
           >
             {tab === 'checklist' && '✓ Checklist'}
             {tab === 'issues' && `⚠️ Issues (${(handoff.activeIssues ?? []).length})`}
-            {tab === 'production' && '📊 Production'}
-            {tab === 'notes' && '📝 Notes'}
+            {tab === 'production' && 'Production'}
+            {tab === 'notes' && 'Notes'}
           </button>
         ))}
       </div>
@@ -537,24 +538,22 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
       {activeTab === 'notes' && renderNotes()}
 
       {error && (
-        <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+        <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
       )}
 
       {/* Action Buttons */}
-      <div className="mt-6 flex justify-end gap-3">
+      <div className="mt-3 flex justify-end gap-3">
         {handoff.status === 'pending' && onStart && (
-          <button
+          <Button
             onClick={() => run(() => onStart(handoff))}
             disabled={busy}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
           >
             Start Handoff
-          </button>
+          </Button>
         )}
         {handoff.status === 'in_progress' && onComplete && (
-          <button
+          <Button
             onClick={() => run(() => onComplete(handoff))}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2 disabled:opacity-50"
             disabled={busy || completedItems < totalItems}
             title={completedItems < totalItems ? 'Complete every checklist item first' : undefined}
           >
@@ -562,19 +561,18 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
             Complete Handoff
-          </button>
+          </Button>
         )}
         {handoff.status === 'completed' && onAcknowledge && (
-          <button
+          <Button
             onClick={() => {
               const notes = window.prompt('Acknowledgement notes (optional)') ?? undefined;
               if (notes !== undefined) run(() => onAcknowledge(handoff, notes));
             }}
             disabled={busy}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
           >
             Acknowledge as Incoming Shift
-          </button>
+          </Button>
         )}
         {handoff.status === 'acknowledged' && (
           <span className="text-sm text-green-700">

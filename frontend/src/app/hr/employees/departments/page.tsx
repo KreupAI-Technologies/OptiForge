@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
 import { Building2, Plus, Users, TrendingUp, Search, Filter, X, MapPin, Phone, Mail, Trash2 } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
@@ -247,37 +248,35 @@ export default function DepartmentsPage() {
   const activeFilterCount = [filterStatus !== 'all', searchTerm !== ''].filter(Boolean).length;
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-3">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Building2 className="w-7 h-7 text-indigo-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Departments
           </h1>
           <p className="text-gray-600 mt-1">Manage organizational departments and structure</p>
         </div>
-        <button
+        <Button
           onClick={() => setIsAddModalOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
         >
-          <Plus className="w-4 h-4" />
+          <Plus />
           Add Department
-        </button>
+        </Button>
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
           Loading departments…
         </div>
       )}
       {loadError && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
       {actionError && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {actionError}
         </div>
       )}
@@ -285,31 +284,31 @@ export default function DepartmentsPage() {
       <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Total Departments</div>
-          <div className="text-2xl font-bold text-gray-900">{stats.total}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.total}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Total Employees</div>
-          <div className="text-2xl font-bold text-blue-600">{stats.totalEmployees}</div>
+          <div className="text-xl font-semibold text-blue-600">{stats.totalEmployees}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Active Employees</div>
-          <div className="text-2xl font-bold text-green-600">{stats.totalActive}</div>
+          <div className="text-xl font-semibold text-green-600">{stats.totalActive}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Contract Employees</div>
-          <div className="text-2xl font-bold text-orange-600">{stats.totalContract}</div>
+          <div className="text-xl font-semibold text-orange-600">{stats.totalContract}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Avg Budget Util</div>
-          <div className="text-2xl font-bold text-purple-600">{Number(stats.avgBudgetUtil ?? 0).toFixed(0)}%</div>
+          <div className="text-xl font-semibold text-purple-600">{Number(stats.avgBudgetUtil ?? 0).toFixed(0)}%</div>
         </div>
       </div>
 
       <div className="bg-white rounded-lg border p-3">
         <div className="flex items-center gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-            <input type="text" placeholder="Search departments..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <input type="text" placeholder="Search departments..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm" />
           </div>
           <div className="flex gap-2">
             <button onClick={() => setViewMode('grid')} className={`px-4 py-2 rounded-lg ${viewMode === 'grid' ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100'}`}>
@@ -322,7 +321,7 @@ export default function DepartmentsPage() {
           <button onClick={() => setShowFilters(!showFilters)} className={`inline-flex items-center gap-2 px-4 py-2 border rounded-lg ${showFilters ? 'bg-blue-50 border-blue-300 text-blue-700' : 'border-gray-300 hover:bg-gray-50'}`}>
             <Filter className="w-4 h-4" />
             Filters
-            {activeFilterCount > 0 && <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-blue-600 rounded-full">{activeFilterCount}</span>}
+            {activeFilterCount > 0 && <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-semibold text-white bg-blue-600 rounded-full">{activeFilterCount}</span>}
           </button>
           {activeFilterCount > 0 && (
             <button onClick={clearFilters} className="inline-flex items-center gap-2 px-4 py-2 text-gray-600 hover:text-gray-900">
@@ -332,9 +331,9 @@ export default function DepartmentsPage() {
           )}
         </div>
         {showFilters && (
-          <div className="mt-4 pt-4 border-t">
+          <div className="mt-3 pt-3 border-t">
             <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
-            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="w-full px-3 py-2 border rounded-lg">
+            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Status</option>
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
@@ -344,16 +343,16 @@ export default function DepartmentsPage() {
       </div>
 
       {viewMode === 'grid' ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
           {filteredData.map(dept => (
-            <div key={dept.id} className="bg-white border-2 border-indigo-200 rounded-lg p-3 hover:shadow-lg transition-shadow">
+            <div key={dept.id} className="bg-white border-2 border-indigo-200 rounded-lg p-3">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center">
-                    <Building2 className="w-6 h-6 text-indigo-600" />
+                  <div className="flex-shrink-0 text-gray-400">
+                    <Building2 className="h-4 w-4" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-gray-900">{dept.name}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900">{dept.name}</h3>
                     <p className="text-xs text-gray-500">{dept.code}</p>
                   </div>
                 </div>
@@ -371,14 +370,14 @@ export default function DepartmentsPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 pt-4 border-t">
+              <div className="grid grid-cols-2 gap-2 pt-3 border-t">
                 <div>
                   <div className="text-xs text-gray-600">Employees</div>
-                  <div className="text-xl font-bold text-blue-600">{dept.employeeCount}</div>
+                  <div className="text-xl font-semibold text-blue-600">{dept.employeeCount}</div>
                 </div>
                 <div>
                   <div className="text-xs text-gray-600">Budget Util</div>
-                  <div className={`text-xl font-bold ${dept.budgetUtilization >= 90 ? 'text-red-600' : dept.budgetUtilization >= 75 ? 'text-orange-600' : 'text-green-600'}`}>
+                  <div className={`text-xl font-semibold ${dept.budgetUtilization >= 90 ? 'text-red-600' : dept.budgetUtilization >= 75 ? 'text-orange-600' : 'text-green-600'}`}>
                     {dept.budgetUtilization}%
                   </div>
                 </div>
@@ -394,7 +393,6 @@ export default function DepartmentsPage() {
 
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="font-semibold text-blue-900 mb-2">
-          <Building2 className="w-5 h-5 inline mr-2" />
           Department Management
         </h3>
         <ul className="text-sm text-blue-800 space-y-1 ml-7">

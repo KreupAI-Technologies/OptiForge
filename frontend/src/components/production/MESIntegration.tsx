@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React from 'react';
 import { Cpu, Download, RefreshCw, Plug, PlugZap, Power, AlertTriangle } from 'lucide-react';
 import { ProductionAdvancedService as api } from '@/services/production/production-advanced.service';
@@ -61,28 +62,28 @@ export default function MESIntegration() {
 
   const items = integrations.items;
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 p-3 text-white shadow-lg">
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg p-3 bg-white border border-gray-200 text-gray-900">
         <div className="flex items-center gap-3">
-          <Cpu className="h-8 w-8" />
+          <Cpu className="h-5 w-5" />
           <div>
-            <h2 className="text-2xl font-bold">MES Integration</h2>
-            <p className="text-cyan-100">Connected shop-floor systems</p>
+            <h2 className="text-base font-semibold">MES Integration</h2>
+            <p className="text-gray-600">Connected shop-floor systems</p>
           </div>
         </div>
         <div className="flex gap-2">
-          <button onClick={integrations.reload} className="flex items-center gap-1 rounded-lg bg-white/20 px-3 py-2 text-sm hover:bg-white/30">
-            <RefreshCw className="h-4 w-4" /> Refresh
-          </button>
-          <button onClick={handleExportData} className="flex items-center gap-1 rounded-lg bg-white/20 px-3 py-2 text-sm hover:bg-white/30">
-            <Download className="h-4 w-4" /> Export
-          </button>
+          <Button variant="ghost" onClick={integrations.reload}>
+            <RefreshCw /> Refresh
+          </Button>
+          <Button variant="ghost" onClick={handleExportData}>
+            <Download /> Export
+          </Button>
         </div>
       </div>
 
       <NoticeBar notice={notice} onClose={() => setNotice(null)} />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         <StatCard label="Integrations" value={items.length} />
         <StatCard label="Active" value={items.filter((i: any) => i.status === 'active').length} />
         <StatCard label="In error" value={items.filter((i: any) => i.status === 'error').length} />
@@ -90,7 +91,7 @@ export default function MESIntegration() {
       </div>
 
       <LoadState loading={integrations.loading} error={integrations.error} empty={!items.length} emptyText="No MES integrations configured." />
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
         {items.map((row: any) => (
           <div key={row.id} className="rounded-lg border border-gray-200 bg-white p-3">
             <div className="flex items-start justify-between">
@@ -108,17 +109,20 @@ export default function MESIntegration() {
               <span>Errors: {fmtNum(row.errorCount)}</span>
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
-              <button onClick={() => handleTestConnection(row)} disabled={busy === row.id} className="flex items-center gap-1 rounded border px-2 py-1 text-xs hover:bg-gray-50 disabled:opacity-50">
-                <Plug className="h-3 w-3" /> Test connection
-              </button>
-              <button
+              <Button variant="outline" size="sm" onClick={() => handleTestConnection(row)} disabled={busy === row.id}>
+                <Plug /> Test connection
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => run(row.id, () => api.syncMesIntegration(row.id), `${row.integrationName} synced.`)}
                 disabled={busy === row.id}
-                className="flex items-center gap-1 rounded border px-2 py-1 text-xs hover:bg-gray-50 disabled:opacity-50"
               >
-                <PlugZap className="h-3 w-3" /> Sync now
-              </button>
-              <button
+                <PlugZap /> Sync now
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() =>
                   run(
                     row.id,
@@ -127,13 +131,12 @@ export default function MESIntegration() {
                   )
                 }
                 disabled={busy === row.id}
-                className="flex items-center gap-1 rounded border px-2 py-1 text-xs hover:bg-gray-50 disabled:opacity-50"
               >
-                <Power className="h-3 w-3" /> {row.status === 'active' ? 'Deactivate' : 'Activate'}
-              </button>
-              <button onClick={() => handleReportIssue(row)} disabled={busy === row.id} className="flex items-center gap-1 rounded border border-red-200 px-2 py-1 text-xs text-red-700 hover:bg-red-50 disabled:opacity-50">
-                <AlertTriangle className="h-3 w-3" /> Report issue
-              </button>
+                <Power /> {row.status === 'active' ? 'Deactivate' : 'Activate'}
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => handleReportIssue(row)} disabled={busy === row.id} className="text-red-700">
+                <AlertTriangle /> Report issue
+              </Button>
             </div>
           </div>
         ))}

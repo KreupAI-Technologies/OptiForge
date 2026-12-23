@@ -1,4 +1,5 @@
 'use client'
+import { DataGrid } from '@/components/data-grid';
 import { dateTimeText } from '@/lib/date-text';
 import { useEffect, useMemo, useState } from 'react'
 import { Calendar, Download, Mail, Clock } from 'lucide-react'
@@ -55,88 +56,87 @@ export default function ExportScheduling() {
   }, [schedules])
 
   return (
-    <div className="space-y-3">
-      <div className="bg-white shadow-lg p-3">
-        <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-          <Calendar className="h-8 w-8 text-green-600" />
+    <div className="space-y-2">
+      <div className="bg-white p-3">
+        <h2 className="text-base font-semibold text-gray-900 flex items-center gap-3">
           Export Scheduling
         </h2>
         <p className="text-gray-600 mt-1">Automated report distribution via email and file exports</p>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {error}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-          <Calendar className="h-8 w-8 text-green-600 mb-3" />
-          <div className="text-3xl font-bold text-gray-900 mb-1">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="bg-white border border-gray-200 rounded-lg p-3">
+          <Calendar className="h-5 w-5 text-green-600 mb-3" />
+          <div className="text-xl font-semibold text-gray-900 mb-1">
             {isLoading ? '…' : stats.scheduledCount}
           </div>
           <div className="text-sm text-gray-600">Scheduled Reports</div>
         </div>
-        <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-          <Download className="h-8 w-8 text-blue-600 mb-3" />
-          <div className="text-3xl font-bold text-blue-600 mb-1">
+        <div className="bg-white border border-gray-200 rounded-lg p-3">
+          <Download className="h-5 w-5 text-blue-600 mb-3" />
+          <div className="text-xl font-semibold text-blue-600 mb-1">
             {isLoading
               ? '…'
               : schedules.reduce((sum, s) => sum + (s.successCount || 0), 0)}
           </div>
           <div className="text-sm text-gray-600">Successful Runs</div>
         </div>
-        <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-          <Mail className="h-8 w-8 text-purple-600 mb-3" />
-          <div className="text-3xl font-bold text-purple-600 mb-1">
+        <div className="bg-white border border-gray-200 rounded-lg p-3">
+          <Mail className="h-5 w-5 text-purple-600 mb-3" />
+          <div className="text-xl font-semibold text-purple-600 mb-1">
             {isLoading ? '…' : stats.emailRecipients}
           </div>
           <div className="text-sm text-gray-600">Email Recipients</div>
         </div>
-        <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-          <Clock className="h-8 w-8 text-orange-600 mb-3" />
-          <div className="text-3xl font-bold text-orange-600 mb-1">
+        <div className="bg-white border border-gray-200 rounded-lg p-3">
+          <Clock className="h-5 w-5 text-orange-600 mb-3" />
+          <div className="text-xl font-semibold text-orange-600 mb-1">
             {isLoading ? '…' : stats.mostCommonLabel}
           </div>
           <div className="text-sm text-gray-600">Most Common</div>
         </div>
       </div>
 
-      <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-        <h3 className="text-lg font-semibold text-gray-900 mb-3">Active Schedules</h3>
+      <div className="bg-white border border-gray-200 rounded-lg p-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Active Schedules</h3>
         {isLoading ? (
-          <div className="py-8 text-center text-gray-500">Loading schedules…</div>
+          <div className="py-6 text-center text-gray-500">Loading schedules…</div>
         ) : schedules.length === 0 ? (
-          <div className="py-8 text-center text-gray-500">
+          <div className="py-6 text-center text-gray-500">
             No report schedules configured yet.
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50">
+            <DataGrid emptyText={null}>
+              <thead>
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Schedule</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Frequency</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Format</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Next Run</th>
+                  <th>Schedule</th>
+                  <th>Frequency</th>
+                  <th>Format</th>
+                  <th>Status</th>
+                  <th>Next Run</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody>
                 {schedules.map((s) => (
-                  <tr key={s.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 text-sm font-medium text-gray-900">{s.scheduleName}</td>
-                    <td className="px-4 py-3 text-sm text-gray-600 capitalize">{s.frequency}</td>
-                    <td className="px-4 py-3 text-sm text-gray-600 uppercase">{s.outputFormat}</td>
-                    <td className="px-4 py-3 text-sm text-gray-600 capitalize">{s.status}</td>
-                    <td className="px-4 py-3 text-sm text-gray-600">
+                  <tr key={s.id}>
+                    <td className="font-medium text-gray-900">{s.scheduleName}</td>
+                    <td className="text-gray-600 capitalize">{s.frequency}</td>
+                    <td className="text-gray-600">{s.outputFormat}</td>
+                    <td className="text-gray-600 capitalize">{s.status}</td>
+                    <td className="text-gray-600">
                       {s.nextRunAt ? dateTimeText(s.nextRunAt) : '—'}
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         )}
       </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
@@ -99,18 +100,18 @@ export default function ComparisonToolsPage() {
     };
 
     return (
-        <div className="w-full space-y-4 px-3 py-2">
+        <div className="p-3 space-y-2">
             {/* Header */}
-            <div className="flex items-center justify-between bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+            <div className="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-100">
                 <div>
-                    <h1 className="text-xl font-black text-gray-900 leading-none">Comparison Tools</h1>
-                    <p className="text-xs text-gray-400 font-bold mt-1 tracking-widest uppercase">Phase 2.1-2.3 | Design Verification</p>
+                    <h1 className="text-xl font-semibold text-gray-900 leading-none">Comparison Tools</h1>
+                    <p className="text-xs text-gray-400 font-semibold mt-1">Phase 2.1-2.3 | Design Verification</p>
                 </div>
                 <div className="flex gap-2">
                     <button
                         onClick={handleDetect}
                         disabled={loading}
-                        className="flex items-center gap-2 bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-slate-800 transition-all border-b-2 border-slate-950 disabled:opacity-50"
+                        className="flex items-center gap-2 bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-800 border-b-2 border-slate-950 disabled:opacity-50"
                     >
                         {loading ? <Split className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
                         {loading ? 'Scanning...' : 'Run Auto-Scan'}
@@ -119,29 +120,30 @@ export default function ComparisonToolsPage() {
             </div>
 
             {notice && (
-                <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold px-4 py-2 rounded-lg">{notice}</div>
+                <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold px-3 py-2 rounded-lg">{notice}</div>
             )}
             {error && (
-                <div className="bg-white rounded-xl shadow-sm border border-rose-200 p-4 flex items-center justify-between">
+                <div className="bg-white rounded-lg border border-rose-200 p-3 flex items-center justify-between">
                     <div className="flex items-center gap-2 text-rose-700">
                         <AlertTriangle className="w-4 h-4" />
-                        <span className="text-xs font-bold">{error}</span>
+                        <span className="text-xs font-semibold">{error}</span>
                     </div>
-                    <button
+                    <Button
+                        variant="destructive"
+                        size="sm"
                         onClick={loadData}
                         disabled={loading}
-                        className="text-xs font-bold bg-rose-600 text-white px-3 py-1.5 rounded-lg hover:bg-rose-700 disabled:opacity-50"
                     >
                         Retry
-                    </button>
+                    </Button>
                 </div>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                 {/* Comparison View (Conceptual) */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex flex-col h-[600px]">
+                <div className="bg-white rounded-lg border border-gray-100 overflow-hidden flex flex-col h-[600px]">
                     <div className="p-3 bg-slate-50 border-b border-gray-100 flex items-center justify-between">
-                        <div className="flex items-center gap-2 text-[10px] font-black uppercase text-slate-500">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 capitalize">
                             <Layout className="w-3.5 h-3.5" />
                             Side-by-Side Verification (BOQ: {selectedBOQ?.name || 'N/A'})
                         </div>
@@ -152,87 +154,87 @@ export default function ComparisonToolsPage() {
                     </div>
 
                     <div className="flex-1 overflow-hidden flex divide-x divide-gray-100">
-                        <div className="flex-1 p-4 bg-gray-50/30 overflow-y-auto">
-                            <h3 className="text-[10px] font-black uppercase text-blue-600 mb-3 tracking-widest">BOQ Data Source</h3>
+                        <div className="flex-1 p-3 bg-gray-50/30 overflow-y-auto">
+                            <h3 className="text-xs font-semibold text-blue-600 mb-2">BOQ Data Source</h3>
                             <div className="space-y-2">
                                 {selectedBOQ?.items.map(item => (
-                                    <div key={item.id} className="p-3 bg-white rounded-lg border border-gray-100 shadow-sm">
-                                        <div className="text-xs font-bold text-gray-900">{item.description}</div>
-                                        <div className="text-[10px] text-gray-400 mt-1">QTY: {item.quantity} {item.unit} | Ref: {item.itemCode || 'N/A'}</div>
+                                    <div key={item.id} className="p-3 bg-white rounded-lg border border-gray-100">
+                                        <div className="text-xs font-semibold text-gray-900">{item.description}</div>
+                                        <div className="text-xs text-gray-400 mt-1">QTY: {item.quantity} {item.unit} | Ref: {item.itemCode || 'N/A'}</div>
                                     </div>
                                 ))}
-                                {!selectedBOQ && <p className="text-[10px] text-gray-400 italic">No BOQ loaded</p>}
+                                {!selectedBOQ && <p className="text-xs text-gray-400 italic">No BOQ loaded</p>}
                             </div>
                         </div>
-                        <div className="flex-1 p-4 bg-white overflow-y-auto relative">
-                            <h3 className="text-[10px] font-black uppercase text-purple-600 mb-3 tracking-widest">DWG Spec Data</h3>
+                        <div className="flex-1 p-3 bg-white overflow-y-auto relative">
+                            <h3 className="text-xs font-semibold text-purple-600 mb-2">DWG Spec Data</h3>
                             <div className="space-y-2">
                                 {discrepancies.filter(d => d.type === 'QUANTITY_MISMATCH').map(d => (
-                                    <div key={d.id} className="p-3 rounded-lg border border-rose-400 bg-rose-50/50 shadow-sm">
-                                        <div className="text-xs font-bold text-gray-900">Drawing Discrepancy</div>
-                                        <div className="text-[10px] text-gray-400 mt-1 line-clamp-2">{d.description}</div>
-                                        <div className="mt-2 flex items-center gap-1.5 text-[8px] font-black text-rose-600 uppercase">
+                                    <div key={d.id} className="p-3 rounded-lg border border-rose-400 bg-rose-50/50">
+                                        <div className="text-xs font-semibold text-gray-900">Drawing Discrepancy</div>
+                                        <div className="text-xs text-gray-400 mt-1 line-clamp-2">{d.description}</div>
+                                        <div className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-rose-600 capitalize">
                                             <AlertTriangle className="w-3 h-3" />
                                             {d.severity} Mismatch
                                         </div>
                                     </div>
                                 ))}
                                 {discrepancies.filter(d => d.type === 'QUANTITY_MISMATCH').length === 0 && (
-                                    <p className="text-[10px] text-emerald-600 font-bold uppercase tracking-widest">No quantity mismatches found</p>
+                                    <p className="text-xs text-emerald-600 font-semibold">No quantity mismatches found</p>
                                 )}
                             </div>
                         </div>
                     </div>
 
-                    <div className="p-3 bg-white border-t border-gray-100 flex items-center justify-center gap-4">
+                    <div className="p-3 bg-white border-t border-gray-100 flex items-center justify-center gap-3">
                         <div className="flex items-center gap-2">
                             <div className="w-3 h-3 rounded bg-blue-500"></div>
-                            <span className="text-[8px] font-black uppercase text-gray-400">Match</span>
+                            <span className="text-xs font-semibold text-gray-400">Match</span>
                         </div>
                         <div className="flex items-center gap-2">
                             <div className="w-3 h-3 rounded bg-rose-500"></div>
-                            <span className="text-[8px] font-black uppercase text-gray-400">Mismatch</span>
+                            <span className="text-xs font-semibold text-gray-400">Mismatch</span>
                         </div>
                     </div>
                 </div>
 
                 {/* Discrepancy Action List */}
-                <div className="space-y-4">
-                    <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-                        <div className="flex items-center justify-between mb-4">
-                            <h2 className="text-sm font-black uppercase tracking-widest text-slate-800 flex items-center gap-2">
+                <div className="space-y-2">
+                    <div className="bg-white rounded-lg border border-gray-100 p-3">
+                        <div className="flex items-center justify-between mb-2">
+                            <h2 className="text-base font-semibold text-slate-800 flex items-center gap-2 capitalize">
                                 <AlertTriangle className="w-4 h-4 text-rose-500" />
                                 Flagged Discrepancies
                             </h2>
-                            <span className="text-[10px] font-black bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full border border-rose-100">
+                            <span className="text-xs font-semibold bg-rose-50 text-rose-600 px-1.5 py-0.5 rounded border border-rose-100">
                                 {discrepancies.filter(d => d.status === 'OPEN').length} Issues Open
                             </span>
                         </div>
 
-                        <div className="space-y-3">
+                        <div className="space-y-2">
                             {discrepancies.filter(d => d.status === 'OPEN').map(issue => (
-                                <div key={issue.id} className="p-4 rounded-xl border border-gray-50 bg-gray-50/30 hover:bg-white hover:shadow-lg hover:border-blue-100 transition-all group">
+                                <div key={issue.id} className="p-3 rounded-lg border border-gray-50 bg-gray-50/30 hover:bg-white hover:border-blue-100 group">
                                     <div className="flex justify-between items-start mb-2">
-                                        <div className={`px-2 py-0.5 rounded text-[8px] font-black uppercase border mb-2 inline-block ${getSeverityBadge(issue.severity)}`}>
+                                        <div className={`px-2 py-0.5 rounded text-xs font-semibold uppercase border mb-2 inline-block ${getSeverityBadge(issue.severity)}`}>
                                             {issue.severity}
                                         </div>
                                         <button onClick={() => handleWaive(issue.id)} title="Accept difference as-is" className="text-gray-300 hover:text-blue-500"><MoreHorizontal className="w-4 h-4" /></button>
                                     </div>
-                                    <h3 className="text-xs font-bold text-gray-900 leading-relaxed mb-1">{issue.description}</h3>
-                                    <div className="text-[10px] text-gray-400 font-bold flex items-center gap-2">
+                                    <h3 className="text-sm font-semibold text-gray-900 leading-relaxed mb-1">{issue.description}</h3>
+                                    <div className="text-xs text-gray-400 font-semibold flex items-center gap-2">
                                         <Split className="w-3 h-3" />
                                         {issue.type} • {dateText(issue.createdAt)}
                                     </div>
 
-                                    <div className="mt-4 pt-4 border-t border-gray-100 flex gap-2">
+                                    <div className="mt-3 pt-3 border-t border-gray-100 flex gap-2">
                                         <button
                                             onClick={() => handleResolve(issue.id)}
-                                            className="flex-1 flex items-center justify-center gap-2 bg-emerald-600 text-white py-2 rounded-lg text-[10px] font-black uppercase tracking-wider hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-100"
+                                            className="flex-1 flex items-center justify-center gap-2 bg-emerald-600 text-white py-2 rounded-lg text-xs font-semibold hover:bg-emerald-700 capitalize"
                                         >
                                             <Check className="w-3.5 h-3.5" />
                                             Mark Resolved
                                         </button>
-                                        <button onClick={() => handleQueryDesigner(issue)} className="flex-1 flex items-center justify-center gap-2 bg-white text-slate-700 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider border border-gray-200 hover:bg-gray-50 transition-all">
+                                        <button onClick={() => handleQueryDesigner(issue)} className="flex-1 flex items-center justify-center gap-2 bg-white text-slate-700 py-2 rounded-lg text-xs font-semibold border border-gray-200 hover:bg-gray-50 capitalize">
                                             <MessageSquare className="w-3.5 h-3.5" />
                                             Query Designer
                                         </button>
@@ -243,13 +245,13 @@ export default function ComparisonToolsPage() {
                     </div>
 
                     {/* Progress Gate Warning */}
-                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex gap-4">
-                        <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 border border-amber-200 shrink-0">
-                            <Layout className="w-5 h-5" />
+                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 flex gap-3">
+                        <div className="flex-shrink-0 text-gray-400">
+                            <Layout className="h-4 w-4" />
                         </div>
                         <div>
-                            <h4 className="text-xs font-black text-amber-900 uppercase tracking-wider">Verification Blocked</h4>
-                            <p className="text-[10px] text-amber-700 font-bold mt-1 leading-relaxed">
+                            <h4 className="text-sm font-semibold text-amber-900">Verification Blocked</h4>
+                            <p className="text-xs text-amber-700 font-semibold mt-1 leading-relaxed">
                                 CRITICAL: Phase 3 (Procurement) cannot be unlocked until all "HIGH" and "CRITICAL" severity discrepancies are resolved and sign-off is completed.
                             </p>
                         </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { FinanceService } from '@/services/finance.service';
@@ -15,7 +16,6 @@ import {
   FileText,
   Building,
   User,
-  Hash,
   AlertCircle,
   Info,
   Upload,
@@ -105,7 +105,7 @@ const paymentMethods = [
 /** useSearchParams needs a Suspense boundary in the App Router. */
 export default function PaymentAddPage() {
   return (
-    <Suspense fallback={<div className="p-6 text-gray-500">Loading…</div>}>
+    <Suspense fallback={<div className="p-3 text-gray-500">Loading…</div>}>
       <PaymentAddForm />
     </Suspense>
   );
@@ -507,30 +507,27 @@ function PaymentAddForm() {
   return (
     <div className="w-full h-full px-3 py-2 ">
       {isLoading && (
-        <div className="mb-3 bg-blue-50 border border-blue-200 rounded-lg p-2 text-sm text-blue-700">
+        <div className="mb-2 bg-blue-50 border border-blue-200 rounded-lg p-2 text-sm text-blue-700">
           Loading…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center">
+        <div className="mb-2 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center">
           <AlertCircle className="h-4 w-4 mr-1" />
           {loadError}
         </div>
       )}
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button onClick={handleCancel} className="flex items-center text-gray-600 hover:text-gray-900 mb-2">
           <ArrowLeft className="h-4 w-4 mr-2" />
           Back to Payments
         </button>
 
         <div className="flex items-start justify-between">
-          <div className="flex items-start space-x-4">
-            <div className="h-16 w-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center flex-shrink-0">
-              <CreditCard className="h-8 w-8 text-white" />
-            </div>
+          <div className="flex items-start space-x-3">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Record New Payment</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Record New Payment</h1>
               <p className="text-gray-600 mt-1">Create a new payment record for customer or vendor</p>
             </div>
           </div>
@@ -538,41 +535,41 @@ function PaymentAddForm() {
       </div>
 
       {errors.submit && (
-        <div className="mx-3 mb-3 flex items-center gap-2 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <div className="mx-3 mb-2 flex items-center gap-2 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" /> {errors.submit}
         </div>
       )}
       <form onSubmit={handleSubmit}>
-        <div className="space-y-3">
+        <div className="space-y-2">
           {/* Payment Type Selection */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Payment Type</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Payment Type</h3>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => handlePaymentTypeChange('received')}
-                className={`flex flex-col items-center p-3 border-2 rounded-lg transition-all ${
+                className={`flex flex-col items-center p-3 border-2 rounded-lg ${
                   formData.paymentType === 'received'
                     ? 'border-green-500 bg-green-50'
                     : 'border-gray-200 hover:border-gray-300'
                 }`}
               >
-                <DollarSign className="h-10 w-10 mb-3 text-green-600" />
-                <span className="text-lg font-semibold">Payment Received</span>
+                <DollarSign className="h-5 w-5 mb-3 text-green-600" />
+                <span className="text-base font-semibold">Payment Received</span>
                 <span className="text-sm text-gray-500 mt-1">From Customer</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => handlePaymentTypeChange('made')}
-                className={`flex flex-col items-center p-3 border-2 rounded-lg transition-all ${
+                className={`flex flex-col items-center p-3 border-2 rounded-lg ${
                   formData.paymentType === 'made'
                     ? 'border-blue-500 bg-blue-50'
                     : 'border-gray-200 hover:border-gray-300'
                 }`}
               >
-                <DollarSign className="h-10 w-10 mb-3 text-blue-600" />
-                <span className="text-lg font-semibold">Payment Made</span>
+                <DollarSign className="h-5 w-5 mb-3 text-blue-600" />
+                <span className="text-base font-semibold">Payment Made</span>
                 <span className="text-sm text-gray-500 mt-1">To Vendor</span>
               </button>
             </div>
@@ -580,8 +577,7 @@ function PaymentAddForm() {
 
           {/* Party Selection */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-              <User className="h-5 w-5 mr-2 text-blue-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
               Select {formData.paymentType === 'received' ? 'Customer' : 'Vendor'}
               <span className="text-red-500 ml-1">*</span>
             </h3>
@@ -589,14 +585,14 @@ function PaymentAddForm() {
             <div className="relative">
               <div
                 onClick={() => setShowPartyDropdown(!showPartyDropdown)}
-                className={`w-full px-4 py-3 border ${
+                className={`w-full px-3 py-2 border ${
                   errors.partyId ? 'border-red-300' : 'border-gray-300'
                 } rounded-lg cursor-pointer flex items-center justify-between hover:border-gray-400`}
               >
                 <div className="flex items-center">
                   {formData.partyId ? (
                     <>
-                      <User className="h-5 w-5 text-blue-600 mr-3" />
+                      <User className="h-4 w-4 text-blue-600 mr-3" />
                       <div>
                         <p className="font-semibold text-gray-900">{formData.partyName}</p>
                         <p className="text-sm text-gray-500">{formData.partyId}</p>
@@ -609,22 +605,22 @@ function PaymentAddForm() {
                   )}
                 </div>
                 {showPartyDropdown ? (
-                  <ChevronUp className="h-5 w-5 text-gray-400" />
+                  <ChevronUp className="h-4 w-4 text-gray-400" />
                 ) : (
-                  <ChevronDown className="h-5 w-5 text-gray-400" />
+                  <ChevronDown className="h-4 w-4 text-gray-400" />
                 )}
               </div>
 
               {showPartyDropdown && (
-                <div className="absolute z-10 w-full mt-2 bg-white border border-gray-300 rounded-lg shadow-lg">
+                <div className="absolute z-10 w-full mt-2 bg-white border border-gray-300 rounded-lg shadow-xl">
                   <div className="p-3 border-b border-gray-200">
                     <div className="relative">
-                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <input
                         type="text"
                         value={partySearchQuery}
                         onChange={(e) => setPartySearchQuery(e.target.value)}
-                        className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm"
                         placeholder="Search..."
                       />
                     </div>
@@ -644,7 +640,7 @@ function PaymentAddForm() {
                           </div>
                           <div className="text-right">
                             <p className="text-sm text-gray-500">Outstanding</p>
-                            <p className="font-bold text-orange-700">INR {(party.outstandingAmount ?? 0).toLocaleString('en-IN')}</p>
+                            <p className="font-semibold text-orange-700">INR {(party.outstandingAmount ?? 0).toLocaleString('en-IN')}</p>
                           </div>
                         </div>
                       </div>
@@ -656,7 +652,7 @@ function PaymentAddForm() {
             {errors.partyId && <p className="text-red-500 text-sm mt-2">{errors.partyId}</p>}
 
             {selectedParty && (
-              <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+              <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-sm">
                   <div>
                     <p className="text-blue-700">Email</p>
@@ -668,7 +664,7 @@ function PaymentAddForm() {
                   </div>
                   <div>
                     <p className="text-blue-700">Outstanding Amount</p>
-                    <p className="font-bold text-orange-700">
+                    <p className="font-semibold text-orange-700">
                       INR {(selectedParty.outstandingAmount ?? 0).toLocaleString('en-IN')}
                     </p>
                   </div>
@@ -680,8 +676,7 @@ function PaymentAddForm() {
           {/* Outstanding Invoices */}
           {formData.partyId && outstandingInvoices.length > 0 && (
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-                <FileText className="h-5 w-5 mr-2 text-purple-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                 Outstanding {formData.paymentType === 'received' ? 'Invoices' : 'Bills'}
                 <span className="text-red-500 ml-1">*</span>
               </h3>
@@ -690,11 +685,11 @@ function PaymentAddForm() {
                 {outstandingInvoices.map((invoice) => (
                   <div
                     key={invoice.id}
-                    className={`p-4 border-2 rounded-lg transition-all ${
+                    className={`p-3 border-2 rounded-lg ${
                       invoice.selected ? 'border-green-500 bg-green-50' : 'border-gray-200 hover:border-gray-300'
                     }`}
                   >
-                    <div className="flex items-start space-x-4">
+                    <div className="flex items-start space-x-3">
                       <button
                         type="button"
                         onClick={() => handleInvoiceSelection(invoice.id)}
@@ -715,7 +710,7 @@ function PaymentAddForm() {
                           </div>
                           <div className="text-right">
                             <p className="text-sm text-gray-500">Balance</p>
-                            <p className="font-bold text-orange-700">
+                            <p className="font-semibold text-orange-700">
                               INR {(invoice.balanceAmount ?? 0).toLocaleString('en-IN')}
                             </p>
                           </div>
@@ -728,26 +723,26 @@ function PaymentAddForm() {
                             </label>
                             <div className="flex items-center space-x-3">
                               <div className="relative flex-1">
-                                <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">
                                   INR
                                 </span>
                                 <input
                                   type="number"
                                   value={invoice.allocatedAmount}
                                   onChange={(e) => handleAllocationChange(invoice.id, parseFloat(e.target.value) || 0)}
-                                  className="w-full pl-12 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                  className="h-8 w-full pl-12 rounded border border-gray-300 px-2 text-sm"
                                   placeholder="0.00"
                                   step="0.01"
                                   max={invoice.balanceAmount}
                                 />
                               </div>
-                              <button
+                              <Button
                                 type="button"
                                 onClick={() => handleAllocationChange(invoice.id, invoice.balanceAmount)}
-                                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 whitespace-nowrap"
+                                className="whitespace-nowrap"
                               >
                                 Full Amount
-                              </button>
+                              </Button>
                             </div>
                           </div>
                         )}
@@ -759,13 +754,13 @@ function PaymentAddForm() {
 
               {errors.invoices && <p className="text-red-500 text-sm mt-2">{errors.invoices}</p>}
 
-              <div className="mt-4 p-3 bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-lg">
+              <div className="mt-3 rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-green-700">Total Payment Amount</p>
-                    <p className="text-xs text-green-600 mt-1">{selectedInvoicesCount} invoice(s) selected</p>
+                    <p className="text-sm text-gray-600">Total Payment Amount</p>
+                    <p className="text-xs text-gray-600 mt-1">{selectedInvoicesCount} invoice(s) selected</p>
                   </div>
-                  <p className="text-3xl font-bold text-green-700">INR {totalAllocated.toLocaleString('en-IN')}</p>
+                  <p className="text-xl font-semibold text-gray-900">INR {totalAllocated.toLocaleString('en-IN')}</p>
                 </div>
               </div>
             </div>
@@ -776,11 +771,10 @@ function PaymentAddForm() {
             <>
               {/* Payment Method */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-                  <MethodIcon className="h-5 w-5 mr-2 text-purple-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Payment Method <span className="text-red-500 ml-1">*</span>
                 </h3>
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-3">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 mb-2">
                   {paymentMethods.map((method) => {
                     const Icon = method.icon;
                     return (
@@ -788,13 +782,13 @@ function PaymentAddForm() {
                         key={method.value}
                         type="button"
                         onClick={() => handleInputChange('paymentMethod', method.value)}
-                        className={`flex flex-col items-center p-3 border-2 rounded-lg transition-all ${
+                        className={`flex flex-col items-center p-3 border-2 rounded-lg ${
                           formData.paymentMethod === method.value
                             ? 'border-blue-500 bg-blue-50'
                             : 'border-gray-200 hover:border-gray-300'
                         }`}
                       >
-                        <Icon className="h-6 w-6 mb-2" />
+                        <Icon className="h-4 w-4 mb-2" />
                         <span className="text-sm font-medium text-center">{method.label}</span>
                       </button>
                     );
@@ -803,7 +797,7 @@ function PaymentAddForm() {
 
                 {/* Bank Details */}
                 {requiresBankDetails && (
-                  <div className="space-y-2 pt-4 border-t border-gray-200">
+                  <div className="space-y-2 pt-3 border-t border-gray-200">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
                         Select Bank Account <span className="text-red-500">*</span>
@@ -813,7 +807,7 @@ function PaymentAddForm() {
                         onChange={(e) => handleBankAccountSelect(e.target.value)}
                         className={`w-full px-4 py-2 border ${
                           errors.bankDetails ? 'border-red-300' : 'border-gray-300'
-                        } rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                        } rounded-lg`}
                       >
                         <option value="">Select a bank account</option>
                         {bankAccountsList.map((account) => (
@@ -827,7 +821,7 @@ function PaymentAddForm() {
                     </div>
 
                     {selectedBankAccount && (
-                      <div className="p-4 bg-indigo-50 border border-indigo-200 rounded-lg">
+                      <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-lg">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
                           <div>
                             <p className="text-indigo-700">Bank Name</p>
@@ -853,7 +847,7 @@ function PaymentAddForm() {
 
                 {/* UPI Details */}
                 {requiresUPI && (
-                  <div className="pt-4 border-t border-gray-200">
+                  <div className="pt-3 border-t border-gray-200">
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       UPI ID <span className="text-red-500">*</span>
                     </label>
@@ -863,7 +857,7 @@ function PaymentAddForm() {
                       onChange={(e) => handleInputChange('upiId', e.target.value)}
                       className={`w-full px-4 py-2 border ${
                         errors.upiId ? 'border-red-300' : 'border-gray-300'
-                      } rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                      } rounded-lg`}
                       placeholder="user@upi"
                     />
                     {errors.upiId && <p className="text-red-500 text-xs mt-1">{errors.upiId}</p>}
@@ -872,7 +866,7 @@ function PaymentAddForm() {
 
                 {/* Card Details */}
                 {requiresCardDetails && (
-                  <div className="space-y-2 pt-4 border-t border-gray-200">
+                  <div className="space-y-2 pt-3 border-t border-gray-200">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -881,7 +875,7 @@ function PaymentAddForm() {
                         <select
                           value={formData.cardType || ''}
                           onChange={(e) => handleInputChange('cardType', e.target.value)}
-                          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="">Select card type</option>
                           <option value="Visa">Visa</option>
@@ -900,7 +894,7 @@ function PaymentAddForm() {
                           onChange={(e) => handleInputChange('cardLastFourDigits', e.target.value)}
                           className={`w-full px-4 py-2 border ${
                             errors.cardLastFourDigits ? 'border-red-300' : 'border-gray-300'
-                          } rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                          } rounded-lg`}
                           placeholder="1234"
                           maxLength={4}
                         />
@@ -912,7 +906,7 @@ function PaymentAddForm() {
 
                 {/* Check Details */}
                 {requiresCheckDetails && (
-                  <div className="space-y-2 pt-4 border-t border-gray-200">
+                  <div className="space-y-2 pt-3 border-t border-gray-200">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -922,7 +916,7 @@ function PaymentAddForm() {
                           type="text"
                           value={formData.checkNumber || ''}
                           onChange={(e) => handleInputChange('checkNumber', e.target.value)}
-                          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Enter check number"
                         />
                       </div>
@@ -934,7 +928,7 @@ function PaymentAddForm() {
                           type="date"
                           value={formData.checkDate || ''}
                           onChange={(e) => handleInputChange('checkDate', e.target.value)}
-                          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                       </div>
                     </div>
@@ -945,8 +939,7 @@ function PaymentAddForm() {
 
               {/* Transaction Information */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-                  <Hash className="h-5 w-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Transaction Information
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -955,14 +948,14 @@ function PaymentAddForm() {
                       Payment Date <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
-                      <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                      <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <input
                         type="date"
                         value={formData.paymentDate}
                         onChange={(e) => handleInputChange('paymentDate', e.target.value)}
                         className={`w-full pl-10 pr-4 py-2 border ${
                           errors.paymentDate ? 'border-red-300' : 'border-gray-300'
-                        } rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                        } rounded-lg`}
                       />
                     </div>
                     {errors.paymentDate && <p className="text-red-500 text-xs mt-1">{errors.paymentDate}</p>}
@@ -973,14 +966,14 @@ function PaymentAddForm() {
                       Transaction Date <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
-                      <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                      <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <input
                         type="date"
                         value={formData.transactionDate}
                         onChange={(e) => handleInputChange('transactionDate', e.target.value)}
                         className={`w-full pl-10 pr-4 py-2 border ${
                           errors.transactionDate ? 'border-red-300' : 'border-gray-300'
-                        } rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                        } rounded-lg`}
                       />
                     </div>
                     {errors.transactionDate && <p className="text-red-500 text-xs mt-1">{errors.transactionDate}</p>}
@@ -996,7 +989,7 @@ function PaymentAddForm() {
                       onChange={(e) => handleInputChange('referenceNumber', e.target.value)}
                       className={`w-full px-4 py-2 border ${
                         errors.referenceNumber ? 'border-red-300' : 'border-gray-300'
-                      } rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                      } rounded-lg`}
                       placeholder="Enter reference number"
                     />
                     {errors.referenceNumber && <p className="text-red-500 text-xs mt-1">{errors.referenceNumber}</p>}
@@ -1012,7 +1005,7 @@ function PaymentAddForm() {
                       onChange={(e) => handleInputChange('transactionId', e.target.value)}
                       className={`w-full px-4 py-2 border ${
                         errors.transactionId ? 'border-red-300' : 'border-gray-300'
-                      } rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                      } rounded-lg`}
                       placeholder="Enter transaction ID"
                     />
                     {errors.transactionId && <p className="text-red-500 text-xs mt-1">{errors.transactionId}</p>}
@@ -1021,12 +1014,12 @@ function PaymentAddForm() {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Transaction Fee</label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">INR</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">INR</span>
                       <input
                         type="number"
                         value={formData.transactionFee}
                         onChange={(e) => handleInputChange('transactionFee', parseFloat(e.target.value) || 0)}
-                        className="w-full pl-12 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full pl-12 rounded border border-gray-300 px-2 text-sm"
                         placeholder="0.00"
                         step="0.01"
                       />
@@ -1034,9 +1027,9 @@ function PaymentAddForm() {
                   </div>
 
                   <div className="flex items-end">
-                    <div className="w-full p-3 bg-green-50 border border-green-200 rounded-lg">
-                      <p className="text-sm text-green-700">Net Amount</p>
-                      <p className="text-xl font-bold text-green-900">INR {netAmount.toLocaleString('en-IN')}</p>
+                    <div className="w-full rounded-lg px-3 py-2 bg-white border border-gray-200">
+                      <p className="text-sm text-gray-600">Net Amount</p>
+                      <p className="text-xl font-semibold text-gray-900">INR {netAmount.toLocaleString('en-IN')}</p>
                     </div>
                   </div>
                 </div>
@@ -1044,7 +1037,7 @@ function PaymentAddForm() {
 
               {/* Notes */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Notes</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Notes</h3>
                 <div className="space-y-2">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Payment Notes</label>
@@ -1052,7 +1045,7 @@ function PaymentAddForm() {
                       value={formData.notes}
                       onChange={(e) => handleInputChange('notes', e.target.value)}
                       rows={3}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Enter payment notes (visible to customer/vendor)"
                     />
                   </div>
@@ -1063,7 +1056,7 @@ function PaymentAddForm() {
                       value={formData.internalNotes}
                       onChange={(e) => handleInputChange('internalNotes', e.target.value)}
                       rows={3}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Enter internal notes (not visible to customer/vendor)"
                     />
                   </div>
@@ -1072,10 +1065,10 @@ function PaymentAddForm() {
 
               {/* Attachments */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Attach Receipt</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Attach Receipt</h3>
                 <div className="space-y-2">
-                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-                    <Upload className="h-12 w-12 text-gray-400 mb-2" />
+                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center">
+                    <Upload className="h-5 w-5 text-gray-400 mb-2" />
                     <label className="cursor-pointer">
                       <span className="text-blue-600 hover:text-blue-700 font-medium">Upload files</span>
                       <input
@@ -1094,7 +1087,7 @@ function PaymentAddForm() {
                       {attachments.map((file, index) => (
                         <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                           <div className="flex items-center">
-                            <FileText className="h-5 w-5 text-blue-600 mr-3" />
+                            <FileText className="h-4 w-4 text-blue-600 mr-3" />
                             <span className="text-gray-900">{file.name}</span>
                             <span className="text-sm text-gray-500 ml-2">({(file.size / 1024).toFixed(1)} KB)</span>
                           </div>
@@ -1118,7 +1111,7 @@ function PaymentAddForm() {
           {Object.keys(errors).length > 0 && (
             <div className="bg-red-50 border border-red-200 rounded-lg p-3">
               <div className="flex items-start">
-                <AlertCircle className="h-5 w-5 text-red-600 mr-3 mt-0.5 flex-shrink-0" />
+                <AlertCircle className="h-4 w-4 text-red-600 mr-3 mt-0.5 flex-shrink-0" />
                 <div>
                   <h4 className="font-semibold text-red-900 mb-2">Please fix the following errors:</h4>
                   <ul className="list-disc list-inside text-sm text-red-700 space-y-1">
@@ -1132,19 +1125,18 @@ function PaymentAddForm() {
           )}
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-end space-x-4 pt-6 border-t border-gray-200">
-            <button
+          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={handleCancel}
-              className="flex items-center space-x-2 px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              <X className="h-4 w-4" />
+              <X />
               <span>Cancel</span>
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={loading || !formData.partyId}
-              className="flex items-center space-x-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? (
                 <>
@@ -1157,7 +1149,7 @@ function PaymentAddForm() {
                   <span>Record Payment</span>
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </div>
       </form>

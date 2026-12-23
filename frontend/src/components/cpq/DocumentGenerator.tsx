@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText, dateTimeText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
@@ -222,47 +223,47 @@ export const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({
   };
 
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div className={`space-y-2 ${className}`}>
       {/* Stats Bar */}
       <div className="grid grid-cols-4 gap-2">
         {activeTab === 'templates' ? (
           <>
-            <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
+            <div className="bg-primary-600 rounded-lg p-3 text-white">
               <p className="text-sm opacity-90">Total Templates</p>
-              <p className="text-3xl font-bold">{templateStats.total}</p>
+              <p className="text-xl font-semibold">{templateStats.total}</p>
             </div>
-            <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
+            <div className="bg-green-600 rounded-lg p-3 text-white">
               <p className="text-sm opacity-90">Active</p>
-              <p className="text-3xl font-bold">{templateStats.active}</p>
+              <p className="text-xl font-semibold">{templateStats.active}</p>
             </div>
-            <div className="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-lg p-3 text-white">
+            <div className="bg-amber-600 rounded-lg p-3 text-white">
               <p className="text-sm opacity-90">Draft</p>
-              <p className="text-3xl font-bold">{templateStats.draft}</p>
+              <p className="text-xl font-semibold">{templateStats.draft}</p>
             </div>
-            <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
+            <div className="bg-primary-600 rounded-lg p-3 text-white">
               <p className="text-sm opacity-90">Most Used</p>
-              <p className="text-3xl font-bold">
+              <p className="text-xl font-semibold">
                 {templates.length > 0 ? Math.max(...templates.map((t) => t.usageCount)) : 0}
               </p>
             </div>
           </>
         ) : (
           <>
-            <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
+            <div className="bg-primary-600 rounded-lg p-3 text-white">
               <p className="text-sm opacity-90">Total Documents</p>
-              <p className="text-3xl font-bold">{documentStats.total}</p>
+              <p className="text-xl font-semibold">{documentStats.total}</p>
             </div>
-            <div className="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-lg p-3 text-white">
+            <div className="bg-amber-600 rounded-lg p-3 text-white">
               <p className="text-sm opacity-90">Draft</p>
-              <p className="text-3xl font-bold">{documentStats.draft}</p>
+              <p className="text-xl font-semibold">{documentStats.draft}</p>
             </div>
-            <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
+            <div className="bg-primary-600 rounded-lg p-3 text-white">
               <p className="text-sm opacity-90">Sent</p>
-              <p className="text-3xl font-bold">{documentStats.sent}</p>
+              <p className="text-xl font-semibold">{documentStats.sent}</p>
             </div>
-            <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
+            <div className="bg-green-600 rounded-lg p-3 text-white">
               <p className="text-sm opacity-90">Signed</p>
-              <p className="text-3xl font-bold">{documentStats.signed}</p>
+              <p className="text-xl font-semibold">{documentStats.signed}</p>
             </div>
           </>
         )}
@@ -294,18 +295,18 @@ export const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({
         </div>
 
         {/* Toolbar */}
-        <div className="p-4 border-b border-gray-200">
+        <div className="p-3 border-b border-gray-200">
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4 flex-1">
+            <div className="flex items-center space-x-3 flex-1">
               {/* Search */}
               <div className="relative flex-1 max-w-md">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={activeTab === 'templates' ? 'Search templates...' : 'Search documents...'}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -313,7 +314,7 @@ export const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
                 <option value="quote">Quote</option>
@@ -328,7 +329,7 @@ export const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 {activeTab === 'templates' ? (
@@ -351,20 +352,19 @@ export const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({
 
             {/* Create Button */}
             {activeTab === 'templates' && onCreateTemplate && (
-              <button
+              <Button
                 onClick={onCreateTemplate}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
               >
-                <Plus className="h-4 w-4" />
+                <Plus />
                 <span>New Template</span>
-              </button>
+              </Button>
             )}
           </div>
         </div>
 
         {/* Templates Tab */}
         {activeTab === 'templates' && (
-          <div className="p-6">
+          <div className="p-3">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
               {filteredTemplates.map((template) => {
                 const typeConfig = getDocTypeConfig(template.type);
@@ -374,7 +374,7 @@ export const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({
                 return (
                   <div
                     key={template.id}
-                    className="bg-white border-2 border-gray-200 rounded-lg hover:border-blue-400 hover:shadow-lg transition-all overflow-hidden"
+                    className="bg-white border-2 border-gray-200 rounded-lg hover:border-blue-400 overflow-hidden"
                   >
                     {/* Thumbnail */}
                     <div className={`h-32 ${typeConfig.bg} flex items-center justify-center`}>
@@ -382,19 +382,19 @@ export const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({
                     </div>
 
                     {/* Content */}
-                    <div className="p-4">
+                    <div className="p-3">
                       <div className="flex items-start justify-between mb-2">
-                        <h3 className="text-lg font-bold text-gray-900 flex-1">{template.name}</h3>
+                        <h3 className="text-sm font-semibold text-gray-900 flex-1">{template.name}</h3>
                         <span
-                          className={`px-2 py-1 rounded-full text-xs font-semibold border ${statusConfig.bg} ${statusConfig.color} ${statusConfig.border}`}
+                          className={`px-1.5 py-0.5 rounded text-xs font-semibold border ${statusConfig.bg} ${statusConfig.color} ${statusConfig.border}`}
                         >
                           {statusConfig.label}
                         </span>
                       </div>
 
-                      <p className="text-sm text-gray-600 mb-3 line-clamp-2">{template.description}</p>
+                      <p className="text-sm text-gray-600 mb-2 line-clamp-2">{template.description}</p>
 
-                      <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
+                      <div className="flex items-center justify-between text-xs text-gray-500 mb-2">
                         <span className="flex items-center">
                           <Package className="h-3 w-3 mr-1" />
                           {(template.fields ?? []).length} fields
@@ -409,49 +409,54 @@ export const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({
                       {/* Actions */}
                       <div className="flex items-center space-x-2">
                         {onGenerateDocument && (
-                          <button
+                          <Button
                             onClick={() => onGenerateDocument(template.id)}
-                            className="flex-1 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-semibold flex items-center justify-center space-x-1"
+                            className="flex-1"
                           >
-                            <Wand2 className="h-4 w-4" />
+                            <Wand2 />
                             <span>Generate</span>
-                          </button>
+                          </Button>
                         )}
                         {onPreviewTemplate && (
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => onPreviewTemplate(template.id)}
-                            className="p-2 text-purple-600 hover:bg-purple-50 rounded transition-colors"
                             title="Preview"
                           >
-                            <Eye className="h-4 w-4" />
-                          </button>
+                            <Eye />
+                          </Button>
                         )}
                         {onEditTemplate && (
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => onEditTemplate(template.id)}
-                            className="p-2 text-green-600 hover:bg-green-50 rounded transition-colors"
                             title="Edit"
                           >
-                            <Edit className="h-4 w-4" />
-                          </button>
+                            <Edit />
+                          </Button>
                         )}
                         {onDuplicateTemplate && (
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => onDuplicateTemplate(template.id)}
-                            className="p-2 text-blue-600 hover:bg-blue-50 rounded transition-colors"
                             title="Duplicate"
                           >
-                            <Copy className="h-4 w-4" />
-                          </button>
+                            <Copy />
+                          </Button>
                         )}
                         {onDeleteTemplate && (
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => onDeleteTemplate(template.id)}
-                            className="p-2 text-red-600 hover:bg-red-50 rounded transition-colors"
+                            className="text-red-700"
                             title="Delete"
                           >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
+                            <Trash2 />
+                          </Button>
                         )}
                       </div>
                     </div>
@@ -461,16 +466,16 @@ export const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({
             </div>
 
             {filteredTemplates.length === 0 && (
-              <div className="text-center py-12">
-                <FileText className="h-12 w-12 text-gray-400 mb-3" />
+              <div className="text-center py-6">
+                <FileText className="h-5 w-5 text-gray-400 mb-3" />
                 <p className="text-gray-600">No templates found</p>
                 {onCreateTemplate && (
-                  <button
+                  <Button
                     onClick={onCreateTemplate}
-                    className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                    className="mt-3"
                   >
                     Create First Template
-                  </button>
+                  </Button>
                 )}
               </div>
             )}
@@ -479,8 +484,8 @@ export const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({
 
         {/* Documents Tab */}
         {activeTab === 'documents' && (
-          <div className="p-6">
-            <div className="space-y-3">
+          <div className="p-3">
+            <div className="space-y-2">
               {filteredDocuments.map((doc) => {
                 const typeConfig = getDocTypeConfig(doc.documentType);
                 const statusConfig = getStatusConfig(doc.status);
@@ -490,20 +495,20 @@ export const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({
                 return (
                   <div
                     key={doc.id}
-                    className="bg-white border-2 border-gray-200 rounded-lg hover:border-blue-400 hover:shadow-lg transition-all"
+                    className="bg-white border-2 border-gray-200 rounded-lg hover:border-blue-400"
                   >
-                    <div className="p-4">
+                    <div className="p-3">
                       <div className="flex items-start justify-between">
-                        <div className="flex items-start space-x-4 flex-1">
-                          <div className={`p-3 rounded-lg ${typeConfig.bg}`}>
-                            <TypeIcon className={`h-6 w-6 ${typeConfig.color}`} />
+                        <div className="flex items-start space-x-3 flex-1">
+                          <div className="flex-shrink-0 text-gray-400">
+                            <TypeIcon className="h-4 w-4" />
                           </div>
 
                           <div className="flex-1">
                             <div className="flex items-center space-x-3 mb-2">
-                              <h3 className="text-lg font-bold text-gray-900">{doc.title}</h3>
+                              <h3 className="text-sm font-semibold text-gray-900">{doc.title}</h3>
                               <span
-                                className={`px-2 py-1 rounded-full text-xs font-semibold border ${statusConfig.bg} ${statusConfig.color} ${statusConfig.border}`}
+                                className={`px-1.5 py-0.5 rounded text-xs font-semibold border ${statusConfig.bg} ${statusConfig.color} ${statusConfig.border}`}
                               >
                                 {statusConfig.label}
                               </span>
@@ -543,44 +548,47 @@ export const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({
                         {/* Action Buttons */}
                         <div className="flex items-center space-x-2 ml-4">
                           {onViewDocument && (
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => onViewDocument(doc.id)}
-                              className="p-2 text-blue-600 hover:bg-blue-50 rounded transition-colors"
                               title="View"
                             >
-                              <Eye className="h-4 w-4" />
-                            </button>
+                              <Eye />
+                            </Button>
                           )}
                           {onDownloadDocument && (
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => onDownloadDocument(doc.id)}
-                              className="p-2 text-green-600 hover:bg-green-50 rounded transition-colors"
                               title="Download"
                             >
-                              <Download className="h-4 w-4" />
-                            </button>
+                              <Download />
+                            </Button>
                           )}
                           {onSendDocument && doc.status === 'draft' && (
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => onSendDocument(doc.id)}
-                              className="p-2 text-purple-600 hover:bg-purple-50 rounded transition-colors"
                               title="Send"
                             >
-                              <Send className="h-4 w-4" />
-                            </button>
+                              <Send />
+                            </Button>
                           )}
-                          <button
+                          <Button
+                            variant="ghost"
                             onClick={() => toggleExpanded(doc.id)}
-                            className="p-2 text-gray-600 hover:bg-gray-100 rounded transition-colors"
                           >
                             {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                          </button>
+                          </Button>
                         </div>
                       </div>
 
                       {/* Expanded Details */}
                       {isExpanded && (
-                        <div className="mt-4 pt-4 border-t border-gray-200">
+                        <div className="mt-3 pt-3 border-t border-gray-200">
                           <div className="grid grid-cols-2 gap-2">
                             <div>
                               <h4 className="text-sm font-semibold text-gray-900 mb-2">Timeline</h4>
@@ -605,8 +613,8 @@ export const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({
             </div>
 
             {filteredDocuments.length === 0 && (
-              <div className="text-center py-12">
-                <FileText className="h-12 w-12 text-gray-400 mb-3" />
+              <div className="text-center py-6">
+                <FileText className="h-5 w-5 text-gray-400 mb-3" />
                 <p className="text-gray-600">No documents found</p>
               </div>
             )}

@@ -1,8 +1,9 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Grid, Users, TrendingUp, AlertCircle, CheckCircle, Target } from 'lucide-react';
+import { Users, AlertCircle, CheckCircle, Target } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
 
 interface SkillLevel {
@@ -147,80 +148,79 @@ export default function SkillsMatrixPage() {
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <Grid className="h-8 w-8 text-indigo-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Skills Matrix
         </h1>
         <p className="text-gray-600 mt-2">Employee competency and skill level tracking</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading skills matrix…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && mockEmployees.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No employee skill data available yet.
         </div>
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
         <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Employees</p>
-              <p className="text-2xl font-bold text-indigo-600">{overallStats.totalEmployees}</p>
+              <p className="text-xl font-semibold text-indigo-600">{overallStats.totalEmployees}</p>
             </div>
-            <Users className="h-10 w-10 text-indigo-400" />
+            <Users className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Skills Tracked</p>
-              <p className="text-2xl font-bold text-purple-600">{overallStats.totalSkills}</p>
+              <p className="text-xl font-semibold text-purple-600">{overallStats.totalSkills}</p>
             </div>
-            <Target className="h-10 w-10 text-purple-400" />
+            <Target className="h-5 w-5 text-purple-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-green-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Expert Level</p>
-              <p className="text-2xl font-bold text-green-600">{overallStats.expertCount}</p>
+              <p className="text-xl font-semibold text-green-600">{overallStats.expertCount}</p>
             </div>
-            <CheckCircle className="h-10 w-10 text-green-400" />
+            <CheckCircle className="h-5 w-5 text-green-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-red-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Skill Gaps</p>
-              <p className="text-2xl font-bold text-red-600">{overallStats.skillGaps}</p>
+              <p className="text-xl font-semibold text-red-600">{overallStats.skillGaps}</p>
             </div>
-            <AlertCircle className="h-10 w-10 text-red-400" />
+            <AlertCircle className="h-5 w-5 text-red-400" />
           </div>
         </div>
       </div>
 
       {/* Skill Level Legend */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-        <h3 className="font-semibold text-gray-900 mb-3">Skill Level Legend</h3>
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <h3 className="font-semibold text-gray-900 mb-2">Skill Level Legend</h3>
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
           {skillLevels.map(level => (
             <div key={level.level} className="flex items-center gap-2">
-              <div className={`w-8 h-8 rounded ${level.color} border border-gray-300 flex items-center justify-center font-bold text-gray-700`}>
+              <div className={`w-8 h-8 rounded ${level.color} border border-gray-300 flex items-center justify-center font-semibold text-gray-700`}>
                 {level.level}
               </div>
               <div>
@@ -233,18 +233,18 @@ export default function SkillsMatrixPage() {
       </div>
 
       {/* Skills Matrix Table */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-x-auto mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto mb-2">
         <div className="px-3 py-2 border-b border-gray-200 bg-gray-50">
-          <h3 className="text-lg font-semibold text-gray-900">Employee Skills Matrix</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Employee Skills Matrix</h3>
         </div>
-        <table className="w-full">
-          <thead className="bg-gray-50 border-b-2 border-gray-200">
+        <DataGrid emptyText={null}>
+          <thead>
             <tr>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider sticky left-0 bg-gray-50">
+              <th className="sticky left-0">
                 Employee
               </th>
               {skills.map(skill => (
-                <th key={skill.id} className="px-4 py-3 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                <th key={skill.id} className="text-center">
                   <div>{skill.name}</div>
                   <div className="text-xs font-normal text-gray-500 mt-1">
                     Avg: {skillStats[skill.id].avgLevel}
@@ -253,10 +253,10 @@ export default function SkillsMatrixPage() {
               ))}
             </tr>
           </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
+          <tbody>
             {mockEmployees.map((employee, idx) => (
               <tr key={employee.employeeCode} className={idx % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                <td className="px-4 py-3 sticky left-0 bg-inherit">
+                <td className="sticky left-0 bg-inherit">
                   <div>
                     <div className="font-semibold text-gray-900">{employee.employeeName}</div>
                     <div className="text-xs text-gray-500">{employee.employeeCode} • {employee.designation}</div>
@@ -266,10 +266,10 @@ export default function SkillsMatrixPage() {
                   const skillKey = skill.key as keyof EmployeeSkill;
                   const level = Number(employee[skillKey] ?? 0);
                   return (
-                    <td key={skill.id} className="px-4 py-3 text-center">
+                    <td key={skill.id} className="text-center">
                       <div className="flex items-center justify-center">
                         <div className={`w-16 h-16 rounded-lg ${getSkillColor(level)} border border-gray-300 flex flex-col items-center justify-center`}>
-                          <span className="text-2xl font-bold text-gray-700">{level}</span>
+                          <span className="text-xl font-semibold text-gray-700">{level}</span>
                           <span className="text-xs text-gray-600">{getSkillLabel(level)}</span>
                         </div>
                       </div>
@@ -279,18 +279,17 @@ export default function SkillsMatrixPage() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       {/* Skill Analysis */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
         {/* Skill Distribution */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-            <TrendingUp className="h-5 w-5 text-indigo-600" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Skill Distribution Summary
           </h3>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {skills.map(skill => {
               const stats = skillStats[skill.id];
               return (
@@ -318,12 +317,11 @@ export default function SkillsMatrixPage() {
         </div>
 
         {/* Training Recommendations */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-            <Target className="h-5 w-5 text-orange-600" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Training Recommendations
           </h3>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {skills.filter(skill => skillStats[skill.id].gapCount > 0).map(skill => (
               <div key={skill.id} className="p-3 bg-orange-50 border border-orange-200 rounded-lg">
                 <p className="font-medium text-gray-900 mb-1">{skill.name}</p>
@@ -340,7 +338,7 @@ export default function SkillsMatrixPage() {
             ))}
             {skills.every(skill => skillStats[skill.id].gapCount === 0) && (
               <div className="text-center p-3 text-gray-500">
-                <CheckCircle className="h-12 w-12 text-green-400 mb-2" />
+                <CheckCircle className="h-5 w-5 text-green-400 mb-2" />
                 <p>All employees meet minimum skill requirements</p>
               </div>
             )}

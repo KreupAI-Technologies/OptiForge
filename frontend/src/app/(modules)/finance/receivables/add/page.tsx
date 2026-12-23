@@ -1,19 +1,17 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   Save,
-  Building2,
   Receipt,
-  Target,
   AlertCircle,
   CheckCircle,
   DollarSign,
   Calendar,
   User,
-  Shield,
   TrendingUp,
   FileCheck,
 } from 'lucide-react';
@@ -270,30 +268,29 @@ export default function AddReceivablePage() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={() => router.push('/finance/receivables')}
           className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" />
           <span className="font-medium">Back to Receivables</span>
         </button>
 
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Add New Receivable</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Add New Receivable</h1>
             <p className="text-sm text-gray-600 mt-1">Create new receivable and add to collection queue</p>
           </div>
         </div>
       </div>
 
-      <form className="space-y-3">
+      <form className="space-y-2">
         {/* Customer Selection */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-2 flex items-center">
-            <Building2 className="h-5 w-5 mr-2 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
             Select Customer
           </h2>
 
@@ -304,7 +301,7 @@ export default function AddReceivablePage() {
             <select
               value={formData.customerId}
               onChange={(e) => handleCustomerChange(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               required
             >
               <option value="">Select Customer</option>
@@ -321,11 +318,10 @@ export default function AddReceivablePage() {
         {formData.creditCheckPerformed && formData.creditInfo && (
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
-              <h2 className="text-xl font-bold text-gray-900 flex items-center">
-                <Shield className="h-5 w-5 mr-2 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900 flex items-center">
                 Credit Check
               </h2>
-              <span className={`px-3 py-1 text-sm font-semibold rounded-full ${
+              <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${
                 formData.creditInfo.creditStatus === 'approved' ? 'bg-green-100 text-green-700' :
                 formData.creditInfo.creditStatus === 'on_hold' ? 'bg-yellow-100 text-yellow-700' :
                 'bg-red-100 text-red-700'
@@ -335,21 +331,21 @@ export default function AddReceivablePage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
-              <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center space-x-2 mb-2">
-                  <DollarSign className="h-5 w-5 text-blue-600" />
-                  <p className="text-xs font-medium text-blue-600 uppercase">Credit Limit</p>
+                  <DollarSign className="h-4 w-4 text-gray-400" />
+                  <p className="text-xs font-medium text-gray-600">Credit Limit</p>
                 </div>
-                <p className="text-xl font-bold text-blue-900">{formatCurrency(formData.creditInfo.creditLimit)}</p>
+                <p className="text-xl font-semibold text-gray-900">{formatCurrency(formData.creditInfo.creditLimit)}</p>
               </div>
 
-              <div className="bg-orange-50 rounded-lg p-3 border border-orange-200">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center space-x-2 mb-2">
-                  <TrendingUp className="h-5 w-5 text-orange-600" />
-                  <p className="text-xs font-medium text-orange-600 uppercase">Credit Used</p>
+                  <TrendingUp className="h-4 w-4 text-gray-400" />
+                  <p className="text-xs font-medium text-gray-600">Credit Used</p>
                 </div>
-                <p className="text-xl font-bold text-orange-900">{formatCurrency(formData.creditInfo.creditUsed)}</p>
-                <p className="text-xs text-orange-600 mt-1">{getCreditUtilizationPercentage().toFixed(1)}% utilized</p>
+                <p className="text-xl font-semibold text-gray-900">{formatCurrency(formData.creditInfo.creditUsed)}</p>
+                <p className="text-xs text-gray-600 mt-1">{getCreditUtilizationPercentage().toFixed(1)}% utilized</p>
               </div>
 
               <div className={`rounded-lg p-3 border ${
@@ -359,7 +355,7 @@ export default function AddReceivablePage() {
                   <CheckCircle className={`h-5 w-5 ${formData.creditInfo.availableCredit > 1000000 ? 'text-green-600' : 'text-red-600'}`} />
                   <p className={`text-xs font-medium uppercase ${formData.creditInfo.availableCredit > 1000000 ? 'text-green-600' : 'text-red-600'}`}>Available Credit</p>
                 </div>
-                <p className={`text-xl font-bold ${formData.creditInfo.availableCredit > 1000000 ? 'text-green-900' : 'text-red-900'}`}>
+                <p className={`text-xl font-semibold ${formData.creditInfo.availableCredit > 1000000 ? 'text-green-900' : 'text-red-900'}`}>
                   {formatCurrency(formData.creditInfo.availableCredit)}
                 </p>
               </div>
@@ -373,7 +369,7 @@ export default function AddReceivablePage() {
               </div>
               <div className="w-full bg-gray-200 rounded-full h-3">
                 <div
-                  className={`h-3 rounded-full transition-all ${
+                  className={`h-3 rounded-full ${
                     getCreditUtilizationPercentage() > 80 ? 'bg-red-600' :
                     getCreditUtilizationPercentage() > 60 ? 'bg-yellow-600' :
                     'bg-green-600'
@@ -386,7 +382,7 @@ export default function AddReceivablePage() {
             {/* Risk Rating & Payment Terms */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div className="bg-gray-50 rounded p-3">
-                <p className="text-xs font-medium text-gray-500 uppercase mb-1">Risk Rating</p>
+                <p className="text-xs font-medium text-gray-500 mb-1">Risk Rating</p>
                 <span className={`px-3 py-1 text-sm font-semibold rounded ${
                   formData.creditInfo.riskRating === 'low' ? 'bg-green-100 text-green-700' :
                   formData.creditInfo.riskRating === 'medium' ? 'bg-yellow-100 text-yellow-700' :
@@ -396,15 +392,15 @@ export default function AddReceivablePage() {
                 </span>
               </div>
               <div className="bg-gray-50 rounded p-3">
-                <p className="text-xs font-medium text-gray-500 uppercase mb-1">Payment Terms</p>
+                <p className="text-xs font-medium text-gray-500 mb-1">Payment Terms</p>
                 <p className="text-sm font-semibold text-gray-900">{formData.creditInfo.paymentTerms}</p>
               </div>
             </div>
 
             {/* Credit Warnings */}
             {formData.creditInfo.creditStatus !== 'approved' && (
-              <div className="mt-4 bg-yellow-50 border border-yellow-200 rounded-lg p-3 flex items-start space-x-3">
-                <AlertCircle className="h-5 w-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+              <div className="mt-3 bg-yellow-50 border border-yellow-200 rounded-lg p-3 flex items-start space-x-3">
+                <AlertCircle className="h-4 w-4 text-yellow-600 flex-shrink-0 mt-0.5" />
                 <div>
                   <p className="text-sm font-semibold text-yellow-900">Credit Status Warning</p>
                   <p className="text-sm text-yellow-700 mt-1">
@@ -419,18 +415,17 @@ export default function AddReceivablePage() {
         {/* Invoice Selection */}
         {selectedCustomerData && (
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-xl font-bold text-gray-900 mb-2 flex items-center">
-              <Receipt className="h-5 w-5 mr-2 text-blue-600" />
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
               Select Invoice
             </h2>
 
             {(selectedCustomerData.unpaidInvoices ?? []).length === 0 ? (
-              <div className="text-center py-8 text-gray-500">
-                <Receipt className="h-12 w-12 mb-3 text-gray-400" />
+              <div className="text-center py-6 text-gray-500">
+                <Receipt className="h-5 w-5 mb-3 text-gray-400" />
                 <p>No unpaid invoices for this customer.</p>
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {(selectedCustomerData.unpaidInvoices ?? []).map((invoice) => {
                   const agingStatus = getAgingStatus(invoice.agingDays);
                   const isSelected = formData.selectedInvoice === invoice.id;
@@ -439,7 +434,7 @@ export default function AddReceivablePage() {
                     <div
                       key={invoice.id}
                       onClick={() => handleInvoiceChange(invoice.id)}
-                      className={`border-2 rounded-lg p-3 cursor-pointer transition-all ${
+                      className={`border-2 rounded-lg p-3 cursor-pointer ${
                         isSelected ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-blue-300 hover:bg-gray-50'
                       }`}
                     >
@@ -450,14 +445,14 @@ export default function AddReceivablePage() {
                           }`}>
                             {isSelected && <CheckCircle className="h-4 w-4 text-white" />}
                           </div>
-                          <span className="text-lg font-bold text-gray-900">{invoice.invoiceNumber}</span>
+                          <span className="text-base font-semibold text-gray-900">{invoice.invoiceNumber}</span>
                         </div>
-                        <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${agingStatus.bgColor} ${agingStatus.color}`}>
+                        <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${agingStatus.bgColor} ${agingStatus.color}`}>
                           {invoice.agingDays} days old
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 ml-8">
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 ml-8">
                         <div>
                           <p className="text-xs text-gray-500">Invoice Date</p>
                           <p className="text-sm font-semibold text-gray-900">{invoice.invoiceDate}</p>
@@ -472,7 +467,7 @@ export default function AddReceivablePage() {
                         </div>
                         <div>
                           <p className="text-xs text-gray-500">Balance Due</p>
-                          <p className="text-sm font-bold text-red-600">{formatCurrency(invoice.balanceAmount)}</p>
+                          <p className="text-sm font-semibold text-red-600">{formatCurrency(invoice.balanceAmount)}</p>
                         </div>
                       </div>
                     </div>
@@ -486,8 +481,7 @@ export default function AddReceivablePage() {
         {/* Amount & Due Date (Auto-filled) */}
         {formData.selectedInvoice && (
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-xl font-bold text-gray-900 mb-2 flex items-center">
-              <DollarSign className="h-5 w-5 mr-2 text-blue-600" />
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
               Amount Details
             </h2>
 
@@ -500,7 +494,7 @@ export default function AddReceivablePage() {
                   type="number"
                   value={formData.amount}
                   onChange={(e) => setFormData({ ...formData, amount: parseFloat(e.target.value) || 0 })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="0.00"
                   min="0"
                   step="0.01"
@@ -525,7 +519,7 @@ export default function AddReceivablePage() {
                   type="date"
                   value={formData.dueDate}
                   onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 />
               </div>
@@ -536,8 +530,7 @@ export default function AddReceivablePage() {
         {/* Collection Details */}
         {formData.selectedInvoice && (
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-xl font-bold text-gray-900 mb-2 flex items-center">
-              <Target className="h-5 w-5 mr-2 text-blue-600" />
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
               Collection Details
             </h2>
 
@@ -550,7 +543,7 @@ export default function AddReceivablePage() {
                 <select
                   value={formData.collectionAgent}
                   onChange={(e) => setFormData({ ...formData, collectionAgent: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   <option value="">Select Agent</option>
@@ -570,7 +563,7 @@ export default function AddReceivablePage() {
                 <select
                   value={formData.collectionPriority}
                   onChange={(e) => setFormData({ ...formData, collectionPriority: e.target.value as any })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   <option value="low">Low Priority</option>
@@ -587,7 +580,7 @@ export default function AddReceivablePage() {
                 <textarea
                   value={formData.notes}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter any collection notes or special instructions"
                   rows={3}
                 />
@@ -601,7 +594,7 @@ export default function AddReceivablePage() {
                 <textarea
                   value={formData.internalRemarks}
                   onChange={(e) => setFormData({ ...formData, internalRemarks: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-yellow-50 border-yellow-200"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter internal remarks for team use only"
                   rows={2}
                 />
@@ -612,7 +605,7 @@ export default function AddReceivablePage() {
 
         {/* Submit Error */}
         {submitError && (
-          <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertCircle className="h-4 w-4" />
             {submitError}
           </div>
@@ -620,32 +613,30 @@ export default function AddReceivablePage() {
 
         {/* Action Buttons */}
         {formData.selectedInvoice && (
-          <div className="flex items-center justify-end space-x-4">
-            <button
+          <div className="flex items-center justify-end space-x-3">
+            <Button
+              variant="outline"
               type="button"
               onClick={() => router.push('/finance/receivables')}
-              className="px-3 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               onClick={(e) => handleSubmit(e, false)}
               disabled={isSubmitting}
-              className="flex items-center space-x-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Save className="h-5 w-5" />
+              <Save />
               <span>{isSubmitting && !saveToQueue ? 'Saving...' : 'Save'}</span>
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               onClick={(e) => handleSubmit(e, true)}
               disabled={isSubmitting}
-              className="flex items-center space-x-2 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <FileCheck className="h-5 w-5" />
+              <FileCheck />
               <span>{isSubmitting && saveToQueue ? 'Adding...' : 'Save & Add to Collection Queue'}</span>
-            </button>
+            </Button>
           </div>
         )}
       </form>

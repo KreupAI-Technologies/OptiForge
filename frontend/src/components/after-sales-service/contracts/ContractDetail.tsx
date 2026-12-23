@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -25,7 +26,7 @@ export function ContractDetail({ id, initialAction }: { id: string; initialActio
     contractService.get(id).then(setC).catch((e) => setError(e.message));
   }, [id]);
   useEffect(load, [load]);
-  if (!c) return <p className="p-4 text-gray-500">{error ?? 'Loading…'}</p>;
+  if (!c) return <p className="p-3 text-gray-500">{error ?? 'Loading…'}</p>;
   const act = async (a: ContractAction) => {
     if (!CONTRACT_INSTANT.includes(a)) return setAction(a);
     try {
@@ -40,11 +41,11 @@ export function ContractDetail({ id, initialAction }: { id: string; initialActio
     <div className="flex justify-between gap-3 py-1 text-sm"><span className="text-gray-500">{k}</span><span className="text-right">{v ?? '-'}</span></div>
   );
   return (
-    <div className="space-y-4 max-w-5xl">
+    <div className="space-y-2 max-w-5xl">
       <div className="flex flex-wrap justify-between gap-3">
         <div>
           <Link href="/after-sales-service/service-contracts" className="text-sm text-blue-600 inline-flex items-center gap-1"><ArrowLeft className="h-4 w-4" /> Contracts</Link>
-          <h1 className="text-2xl font-bold">{c.contractNumber}</h1>
+          <h1 className="text-xl font-semibold">{c.contractNumber}</h1>
           <span className={`px-2 py-0.5 rounded text-xs ${CONTRACT_STATE_TONE[c.state]}`}>{CONTRACT_STATE_LABEL[c.state]}</span>
           {c.statusReason && <span className="ml-2 text-sm text-gray-600">{c.statusReason}</span>}
         </div>
@@ -53,14 +54,14 @@ export function ContractDetail({ id, initialAction }: { id: string; initialActio
             <button key={a} onClick={() => act(a)} className={`px-3 py-2 text-sm rounded-lg ${i === 0 ? 'bg-blue-600 text-white' : 'border bg-white'}`}>{CONTRACT_ACTION_LABEL[a]}</button>
           ))}
           {['draft', 'active', 'suspended'].includes(c.status) && (
-            <Link href={`/after-sales-service/service-contracts/edit/${c.id}`} className="px-3 py-2 text-sm rounded-lg border bg-white inline-flex items-center gap-1"><Edit className="h-4 w-4" /> Edit</Link>
+            <Link href={`/after-sales-service/service-contracts/edit/${c.id}`} className={buttonVariants({ variant: 'outline' })}><Edit /> Edit</Link>
           )}
-          <button onClick={() => window.print()} className="px-3 py-2 text-sm rounded-lg border bg-white inline-flex items-center gap-1"><Printer className="h-4 w-4" /> Print</button>
+          <Button variant="outline" onClick={() => window.print()}><Printer /> Print</Button>
         </div>
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
-      <div className="grid md:grid-cols-3 gap-4">
-        <div className="bg-white border rounded-lg p-4">
+      <div className="grid md:grid-cols-3 gap-2">
+        <div className="bg-white border rounded-lg p-3">
           <h2 className="font-semibold mb-2">Customer</h2>
           {row('Customer', c.customerName)}
           {row('Contact', c.customerContact)}
@@ -68,7 +69,7 @@ export function ContractDetail({ id, initialAction }: { id: string; initialActio
           {row('Email', c.customerEmail)}
           {row('Billing address', c.billingAddress)}
         </div>
-        <div className="bg-white border rounded-lg p-4">
+        <div className="bg-white border rounded-lg p-3">
           <h2 className="font-semibold mb-2">Cover</h2>
           {row('Type', humanise(c.contractType).toUpperCase())}
           {row('Coverage', `${humanise(c.coverageType)} (${[c.covers.labor && 'labour', c.covers.parts && 'parts'].filter(Boolean).join(' + ') || 'planned visits'})`)}
@@ -80,7 +81,7 @@ export function ContractDetail({ id, initialAction }: { id: string; initialActio
           {c.renewedFromId && row('Renewal of', <Link className="text-blue-600" href={`/after-sales-service/service-contracts/view/${c.renewedFromId}`}>previous period</Link>)}
           {c.renewedToId && row('Renewed by', <Link className="text-blue-600" href={`/after-sales-service/service-contracts/view/${c.renewedToId}`}>next period</Link>)}
         </div>
-        <div className="bg-white border rounded-lg p-4">
+        <div className="bg-white border rounded-lg p-3">
           <h2 className="font-semibold mb-2">Money</h2>
           {row('Value', fmtMoney(c.contractValue))}
           {row('Tax', fmtMoney(c.taxAmount))}
@@ -92,12 +93,12 @@ export function ContractDetail({ id, initialAction }: { id: string; initialActio
           {c.approvedBy && row('Activated by', `${c.approvedBy}, ${fmtDate(c.approvedAt)}`)}
         </div>
       </div>
-      <div className="grid md:grid-cols-2 gap-4">
-        <div className="bg-white border rounded-lg p-4 text-sm"><h2 className="font-semibold mb-2">Inclusions</h2><ul className="list-disc ml-5">{(c.inclusions ?? []).map((x) => <li key={x}>{x}</li>)}</ul></div>
-        <div className="bg-white border rounded-lg p-4 text-sm"><h2 className="font-semibold mb-2">Exclusions</h2><ul className="list-disc ml-5">{(c.exclusions ?? []).map((x) => <li key={x}>{x}</li>)}</ul></div>
+      <div className="grid md:grid-cols-2 gap-2">
+        <div className="bg-white border rounded-lg p-3 text-sm"><h2 className="font-semibold mb-2">Inclusions</h2><ul className="list-disc ml-5">{(c.inclusions ?? []).map((x) => <li key={x}>{x}</li>)}</ul></div>
+        <div className="bg-white border rounded-lg p-3 text-sm"><h2 className="font-semibold mb-2">Exclusions</h2><ul className="list-disc ml-5">{(c.exclusions ?? []).map((x) => <li key={x}>{x}</li>)}</ul></div>
       </div>
-      {c.termsAndConditions && <div className="bg-white border rounded-lg p-4 text-sm whitespace-pre-wrap"><h2 className="font-semibold mb-2">Terms</h2>{c.termsAndConditions}</div>}
-      <div className="bg-white border rounded-lg p-4">
+      {c.termsAndConditions && <div className="bg-white border rounded-lg p-3 text-sm whitespace-pre-wrap"><h2 className="font-semibold mb-2">Terms</h2>{c.termsAndConditions}</div>}
+      <div className="bg-white border rounded-lg p-3">
         <h2 className="font-semibold mb-2">History</h2>
         <ol className="space-y-1 text-sm">
           {[...c.timeline].reverse().map((e, i) => (

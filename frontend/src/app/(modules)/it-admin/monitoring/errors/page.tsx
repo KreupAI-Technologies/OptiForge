@@ -1,8 +1,10 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useCallback, useEffect, useState } from 'react';
-import { Bug, CheckCircle2, Download, RefreshCw, RotateCcw, Search } from 'lucide-react';
+import { CheckCircle2, Download, RefreshCw, RotateCcw, Search } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import {
   ErrorGroupDetailDto,
@@ -78,13 +80,10 @@ export default function ErrorTrackingPage() {
     );
 
   return (
-    <div className="p-6 max-w-[1600px] space-y-4">
+    <div className="p-3 max-w-[1600px] space-y-3">
       <div className="flex items-center gap-3">
-        <div className="p-2 bg-red-100 rounded-lg">
-          <Bug className="w-6 h-6 text-red-600" />
-        </div>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Error Tracking</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Error Tracking</h1>
           <p className="text-sm text-gray-600">
             Every server error (HTTP 5xx) and every background job that gave up, grouped into issues. A resolved issue that
             happens again reopens. System administrators only.
@@ -94,7 +93,7 @@ export default function ErrorTrackingPage() {
 
       {banner && (
         <div
-          className={`rounded-lg border px-4 py-2 text-sm ${
+          className={`rounded-lg border px-3 py-2 text-sm ${
             banner.type === 'success' ? 'border-green-200 bg-green-50 text-green-700' : 'border-red-200 bg-red-50 text-red-700'
           }`}
         >
@@ -113,12 +112,12 @@ export default function ErrorTrackingPage() {
         ).map(([label, value]) => (
           <div key={label} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-xs text-gray-600">{label}</div>
-            <div className="text-2xl font-bold text-gray-900 tabular-nums">{value ?? '-'}</div>
+            <div className="text-xl font-semibold text-gray-900 tabular-nums">{value ?? '-'}</div>
           </div>
         ))}
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-4">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex flex-wrap gap-2 mb-3">
           <form
             className="relative flex-1 min-w-[240px]"
@@ -132,46 +131,46 @@ export default function ErrorTrackingPage() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search message, route or error type (Enter)"
-              className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm"
+              className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm"
             />
           </form>
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+          <select value={status} onChange={(e) => setStatus(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="open">Open</option>
             <option value="resolved">Resolved</option>
             <option value="ignored">Ignored</option>
             <option value="all">All</option>
           </select>
-          <select value={source} onChange={(e) => setSource(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+          <select value={source} onChange={(e) => setSource(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="all">Requests and jobs</option>
             <option value="http">Requests (5xx)</option>
             <option value="job">Background jobs</option>
           </select>
-          <select value={days} onChange={(e) => setDays(Number(e.target.value))} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+          <select value={days} onChange={(e) => setDays(Number(e.target.value))} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value={1}>Seen in 24 hours</option>
             <option value={7}>Seen in 7 days</option>
             <option value={30}>Seen in 30 days</option>
             <option value={90}>Seen in 90 days</option>
           </select>
-          <button
+          <Button
+            variant="outline"
             onClick={() => void load()}
-            className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={exportCsv}
             disabled={!groups.length}
-            className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50"
           >
-            <Download className="w-4 h-4" /> Export CSV
-          </button>
+            <Download /> Export CSV
+          </Button>
         </div>
 
         {loading && !groups.length ? (
-          <p className="text-sm text-gray-500 py-6">Loading...</p>
+          <p className="text-sm text-gray-500 py-3">Loading...</p>
         ) : groups.length === 0 ? (
-          <div className="text-center py-10 text-gray-500">
-            <CheckCircle2 className="w-10 h-10 mx-auto mb-2 text-green-500" />
+          <div className="text-center py-6 text-gray-500">
+            <CheckCircle2 className="w-5 h-5 mx-auto mb-2 text-green-500" />
             <p className="text-sm">No server errors match.</p>
           </div>
         ) : (
@@ -249,7 +248,7 @@ function ErrorRow({
           {group.regressedAt && group.status === 'open' && (
             <span className="px-2 py-0.5 rounded border text-xs bg-orange-50 text-orange-700 border-orange-200">came back</span>
           )}
-          <span className="text-xs text-gray-500 uppercase">{group.source === 'job' ? 'job' : 'request'}</span>
+          <span className="text-xs text-gray-500 capitalize">{group.source === 'job' ? 'job' : 'request'}</span>
           <span className="font-mono text-xs text-gray-700">{group.route ?? '-'}</span>
           <span className="ml-auto text-xs text-gray-500">
             {group.occurrences} total, {group.last24h} in 24 h · last {when(group.lastSeenAt)}
@@ -294,32 +293,32 @@ function ErrorRow({
           )}
           {detail && (detail.recent ?? []).length > 0 && (
             <div className="overflow-x-auto">
-              <table className="w-full text-xs">
+              <DataGrid search={false} emptyText={null}>
                 <thead>
-                  <tr className="text-left text-gray-500 border-b border-gray-200">
-                    <th className="py-1 pr-3">When</th>
-                    <th className="py-1 pr-3">Request / job</th>
-                    <th className="py-1 pr-3">Status</th>
-                    <th className="py-1 pr-3">Company</th>
-                    <th className="py-1 pr-3">User</th>
-                    <th className="py-1 pr-3">Correlation id</th>
+                  <tr className="text-gray-500">
+                    <th className="pr-3">When</th>
+                    <th className="pr-3">Request / job</th>
+                    <th className="pr-3">Status</th>
+                    <th className="pr-3">Company</th>
+                    <th className="pr-3">User</th>
+                    <th className="pr-3">Correlation id</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(detail.recent ?? []).map((o) => (
-                    <tr key={o.id} className="border-b border-gray-100">
-                      <td className="py-1 pr-3">{when(o.at)}</td>
-                      <td className="py-1 pr-3 font-mono">
+                    <tr key={o.id}>
+                      <td className="pr-3">{when(o.at)}</td>
+                      <td className="pr-3 font-mono">
                         {o.method} {o.path}
                       </td>
-                      <td className="py-1 pr-3">{o.status ?? '-'}</td>
-                      <td className="py-1 pr-3 font-mono">{o.companyId ?? '-'}</td>
-                      <td className="py-1 pr-3 font-mono">{o.userId ?? '-'}</td>
-                      <td className="py-1 pr-3 font-mono">{o.correlationId ?? '-'}</td>
+                      <td className="pr-3">{o.status ?? '-'}</td>
+                      <td className="pr-3 font-mono">{o.companyId ?? '-'}</td>
+                      <td className="pr-3 font-mono">{o.userId ?? '-'}</td>
+                      <td className="pr-3 font-mono">{o.correlationId ?? '-'}</td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           )}
           <textarea
@@ -327,35 +326,38 @@ function ErrorRow({
             onChange={(e) => setNote(e.target.value)}
             rows={2}
             placeholder="Note (cause, fix, ticket...)"
-            className="w-full border border-gray-300 rounded-lg p-2 text-sm"
+            className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
           />
           <div className="flex gap-2">
             {group.status !== 'resolved' && (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => change('resolved')}
                 disabled={busy}
-                className="px-3 py-1.5 border border-green-300 text-green-700 rounded-lg text-sm hover:bg-green-50"
               >
                 Resolve
-              </button>
+              </Button>
             )}
             {group.status !== 'ignored' && (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => change('ignored')}
                 disabled={busy}
-                className="px-3 py-1.5 border border-gray-300 text-gray-700 rounded-lg text-sm hover:bg-gray-50"
               >
                 Ignore
-              </button>
+              </Button>
             )}
             {group.status !== 'open' && (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => change('open')}
                 disabled={busy}
-                className="flex items-center gap-1 px-3 py-1.5 border border-gray-300 text-gray-700 rounded-lg text-sm hover:bg-gray-50"
               >
-                <RotateCcw className="w-4 h-4" /> Reopen
-              </button>
+                <RotateCcw /> Reopen
+              </Button>
             )}
           </div>
         </div>

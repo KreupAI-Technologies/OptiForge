@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { vendorService, type CreateVendorDto } from '@/services/VendorService';
@@ -564,31 +565,28 @@ export default function VendorAddPage() {
   return (
     <div className="w-full h-full px-3 py-2 overflow-auto">
       {submitError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{submitError}</div>
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{submitError}</div>
       )}
       {submitSuccess && (
-        <div className="mb-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{submitSuccess}</div>
+        <div className="mb-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{submitSuccess}</div>
       )}
       {submitting && (
-        <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700">Saving vendor...</div>
+        <div className="mb-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700">Saving vendor...</div>
       )}
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={handleCancel}
           className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" />
           <span>Back to Vendors</span>
         </button>
 
         <div className="flex items-start justify-between">
-          <div className="flex items-start space-x-4">
-            <div className="h-16 w-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center flex-shrink-0">
-              <Building2 className="h-8 w-8 text-white" />
-            </div>
+          <div className="flex items-start space-x-3">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Add New Vendor</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Add New Vendor</h1>
               <p className="text-gray-600 mt-1 flex items-center space-x-2">
                 <Hash className="h-4 w-4" />
                 <span>{formData.vendorCode || 'Vendor code assigned on save'}</span>
@@ -599,7 +597,7 @@ export default function VendorAddPage() {
       </div>
 
       {/* Progress Steps */}
-      <div className="mb-8">
+      <div className="mb-2">
         <div className="flex items-center justify-between">
           {steps.map((step, index) => {
             const StepIcon = step.icon;
@@ -617,7 +615,7 @@ export default function VendorAddPage() {
                         : 'bg-white border-gray-300 text-gray-400'
                     }`}
                   >
-                    {isCompleted ? <CheckCircle className="h-6 w-6" /> : <StepIcon className="h-6 w-6" />}
+                    {isCompleted ? <CheckCircle className="h-4 w-4" /> : <StepIcon className="h-4 w-4" />}
                   </div>
                   <p
                     className={`text-sm font-medium mt-2 text-center ${
@@ -641,13 +639,13 @@ export default function VendorAddPage() {
       </div>
 
       {/* Step Content */}
-      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         {/* Step 1: Basic Information */}
         {currentStep === 1 && (
           <div className="space-y-3">
             <div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Basic Information</h3>
-              <p className="text-sm text-gray-600 mb-3">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Basic Information</h3>
+              <p className="text-sm text-gray-600 mb-2">
                 Enter the vendor's legal and trade information along with registration details.
               </p>
             </div>
@@ -661,7 +659,7 @@ export default function VendorAddPage() {
                   type="text"
                   value={formData.legalName}
                   onChange={(e) => handleInputChange('legalName', e.target.value)}
-                  className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                  className={`w-full px-3 py-2 border rounded-lg ${
                     errors.legalName ? 'border-red-500' : 'border-gray-300'
                   }`}
                   placeholder="e.g., JSW Steel Limited"
@@ -677,7 +675,7 @@ export default function VendorAddPage() {
                   type="text"
                   value={formData.tradeName}
                   onChange={(e) => handleInputChange('tradeName', e.target.value)}
-                  className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                  className={`w-full px-3 py-2 border rounded-lg ${
                     errors.tradeName ? 'border-red-500' : 'border-gray-300'
                   }`}
                   placeholder="e.g., JSW Steel"
@@ -693,7 +691,7 @@ export default function VendorAddPage() {
                   type="text"
                   value={formData.gstNumber}
                   onChange={(e) => handleInputChange('gstNumber', e.target.value.toUpperCase())}
-                  className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono ${
+                  className={`w-full px-3 py-2 border rounded-lg font-mono ${
                     errors.gstNumber ? 'border-red-500' : 'border-gray-300'
                   }`}
                   placeholder="27AAACJ0308G1Z4"
@@ -711,7 +709,7 @@ export default function VendorAddPage() {
                   type="text"
                   value={formData.panNumber}
                   onChange={(e) => handleInputChange('panNumber', e.target.value.toUpperCase())}
-                  className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono ${
+                  className={`w-full px-3 py-2 border rounded-lg font-mono ${
                     errors.panNumber ? 'border-red-500' : 'border-gray-300'
                   }`}
                   placeholder="AAACJ0308G"
@@ -727,7 +725,7 @@ export default function VendorAddPage() {
                   type="text"
                   value={formData.cinNumber}
                   onChange={(e) => handleInputChange('cinNumber', e.target.value.toUpperCase())}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono"
+                  className="h-8 w-full font-mono rounded border border-gray-300 px-2 text-sm"
                   placeholder="L27101MH1994PLC152925"
                   maxLength={21}
                 />
@@ -740,7 +738,7 @@ export default function VendorAddPage() {
                   type="text"
                   value={formData.msmeRegistration}
                   onChange={(e) => handleInputChange('msmeRegistration', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono"
+                  className="h-8 w-full font-mono rounded border border-gray-300 px-2 text-sm"
                   placeholder="MSME-2024-12345"
                 />
                 <p className="text-xs text-gray-500 mt-1">Udyam/MSME registration number (optional)</p>
@@ -752,7 +750,7 @@ export default function VendorAddPage() {
                   type="url"
                   value={formData.website}
                   onChange={(e) => handleInputChange('website', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="https://www.example.com"
                 />
               </div>
@@ -762,50 +760,51 @@ export default function VendorAddPage() {
 
         {/* Step 2: Contact Details */}
         {currentStep === 2 && (
-          <div className="space-y-3">
+          <div className="space-y-2">
             <div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Contact Details</h3>
-              <p className="text-sm text-gray-600 mb-3">Add contact persons and addresses for the vendor.</p>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Contact Details</h3>
+              <p className="text-sm text-gray-600 mb-2">Add contact persons and addresses for the vendor.</p>
             </div>
 
             {/* Contact Persons */}
             <div>
               <div className="flex items-center justify-between mb-2">
                 <h4 className="font-semibold text-gray-900">Contact Persons</h4>
-                <button
+                <Button
+                  size="sm"
                   onClick={addContactPerson}
-                  className="flex items-center space-x-2 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus />
                   <span>Add Contact</span>
-                </button>
+                </Button>
               </div>
               {errors.contactPersons && (
                 <div className="mb-2 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center space-x-2">
-                  <AlertCircle className="h-5 w-5 text-red-600" />
+                  <AlertCircle className="h-4 w-4 text-red-600" />
                   <p className="text-sm text-red-700">{errors.contactPersons}</p>
                 </div>
               )}
               <div className="space-y-2">
                 {(formData.contactPersons ?? []).map((contact, index) => (
-                  <div key={contact.id} className="p-4 border border-gray-200 rounded-lg">
-                    <div className="flex items-center justify-between mb-3">
+                  <div key={contact.id} className="p-3 border border-gray-200 rounded-lg">
+                    <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center space-x-2">
                         <span className="text-sm font-medium text-gray-700">Contact Person {index + 1}</span>
                         {contact.isPrimary && (
-                          <span className="px-2 py-0.5 text-xs font-semibold bg-blue-600 text-white rounded-full">
+                          <span className="px-1.5 py-0.5 text-xs font-semibold bg-blue-600 text-white rounded">
                             Primary
                           </span>
                         )}
                       </div>
                       <div className="flex items-center space-x-2">
                         {!contact.isPrimary && (
-                          <button
+                          <Button
+                            variant="outline"
+                            size="sm"
                             onClick={() => setPrimaryContact(contact.id)}
-                            className="text-xs px-2 py-1 border border-blue-600 text-blue-600 rounded hover:bg-blue-50"
                           >
                             Set as Primary
-                          </button>
+                          </Button>
                         )}
                         <button
                           onClick={() => removeContactPerson(contact.id)}
@@ -823,7 +822,7 @@ export default function VendorAddPage() {
                           type="text"
                           value={contact.name}
                           onChange={(e) => updateContactPerson(contact.id, 'name', e.target.value)}
-                          className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm ${
+                          className={`w-full px-3 py-2 border rounded-lg text-sm ${
                             errors[`contact_${index}_name`] ? 'border-red-500' : 'border-gray-300'
                           }`}
                           placeholder="Full name"
@@ -838,7 +837,7 @@ export default function VendorAddPage() {
                           type="text"
                           value={contact.designation}
                           onChange={(e) => updateContactPerson(contact.id, 'designation', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Job title"
                         />
                       </div>
@@ -848,7 +847,7 @@ export default function VendorAddPage() {
                           type="tel"
                           value={contact.mobile}
                           onChange={(e) => updateContactPerson(contact.id, 'mobile', e.target.value)}
-                          className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm ${
+                          className={`w-full px-3 py-2 border rounded-lg text-sm ${
                             errors[`contact_${index}_mobile`] ? 'border-red-500' : 'border-gray-300'
                           }`}
                           placeholder="+91 98765 43210"
@@ -863,7 +862,7 @@ export default function VendorAddPage() {
                           type="email"
                           value={contact.email}
                           onChange={(e) => updateContactPerson(contact.id, 'email', e.target.value)}
-                          className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm ${
+                          className={`w-full px-3 py-2 border rounded-lg text-sm ${
                             errors[`contact_${index}_email`] ? 'border-red-500' : 'border-gray-300'
                           }`}
                           placeholder="email@example.com"
@@ -878,7 +877,7 @@ export default function VendorAddPage() {
                           type="text"
                           value={contact.department}
                           onChange={(e) => updateContactPerson(contact.id, 'department', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Sales, Accounts, etc."
                         />
                       </div>
@@ -892,30 +891,30 @@ export default function VendorAddPage() {
             <div>
               <div className="flex items-center justify-between mb-2">
                 <h4 className="font-semibold text-gray-900">Addresses</h4>
-                <button
+                <Button
+                  size="sm"
                   onClick={addAddress}
-                  className="flex items-center space-x-2 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus />
                   <span>Add Address</span>
-                </button>
+                </Button>
               </div>
               {errors.addresses && (
                 <div className="mb-2 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center space-x-2">
-                  <AlertCircle className="h-5 w-5 text-red-600" />
+                  <AlertCircle className="h-4 w-4 text-red-600" />
                   <p className="text-sm text-red-700">{errors.addresses}</p>
                 </div>
               )}
               <div className="space-y-2">
                 {(formData.addresses ?? []).map((address, index) => (
-                  <div key={address.id} className="p-4 border border-gray-200 rounded-lg">
+                  <div key={address.id} className="p-3 border border-gray-200 rounded-lg">
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center space-x-2">
                         {getAddressIcon(address.type)}
                         <select
                           value={address.type}
                           onChange={(e) => updateAddress(address.id, 'type', e.target.value)}
-                          className="px-3 py-1.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
+                          className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="registered">Registered Office</option>
                           <option value="factory">Factory</option>
@@ -938,7 +937,7 @@ export default function VendorAddPage() {
                           type="text"
                           value={address.addressLine1}
                           onChange={(e) => updateAddress(address.id, 'addressLine1', e.target.value)}
-                          className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm ${
+                          className={`w-full px-3 py-2 border rounded-lg text-sm ${
                             errors[`address_${index}_line1`] ? 'border-red-500' : 'border-gray-300'
                           }`}
                           placeholder="Building name, Street name"
@@ -953,7 +952,7 @@ export default function VendorAddPage() {
                           type="text"
                           value={address.addressLine2}
                           onChange={(e) => updateAddress(address.id, 'addressLine2', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Area, Locality"
                         />
                       </div>
@@ -963,7 +962,7 @@ export default function VendorAddPage() {
                           type="text"
                           value={address.city}
                           onChange={(e) => updateAddress(address.id, 'city', e.target.value)}
-                          className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm ${
+                          className={`w-full px-3 py-2 border rounded-lg text-sm ${
                             errors[`address_${index}_city`] ? 'border-red-500' : 'border-gray-300'
                           }`}
                           placeholder="City"
@@ -977,7 +976,7 @@ export default function VendorAddPage() {
                         <select
                           value={address.state}
                           onChange={(e) => updateAddress(address.id, 'state', e.target.value)}
-                          className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm ${
+                          className={`w-full px-3 py-2 border rounded-lg text-sm ${
                             errors[`address_${index}_state`] ? 'border-red-500' : 'border-gray-300'
                           }`}
                         >
@@ -998,7 +997,7 @@ export default function VendorAddPage() {
                           type="text"
                           value={address.pinCode}
                           onChange={(e) => updateAddress(address.id, 'pinCode', e.target.value)}
-                          className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-mono ${
+                          className={`w-full px-3 py-2 border rounded-lg text-sm font-mono ${
                             errors[`address_${index}_pin`] ? 'border-red-500' : 'border-gray-300'
                           }`}
                           placeholder="400051"
@@ -1014,7 +1013,7 @@ export default function VendorAddPage() {
                           type="text"
                           value={address.country}
                           onChange={(e) => updateAddress(address.id, 'country', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="India"
                         />
                       </div>
@@ -1030,8 +1029,8 @@ export default function VendorAddPage() {
         {currentStep === 3 && (
           <div className="space-y-3">
             <div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Banking Information</h3>
-              <p className="text-sm text-gray-600 mb-3">Enter the vendor's bank account details for payments.</p>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Banking Information</h3>
+              <p className="text-sm text-gray-600 mb-2">Enter the vendor's bank account details for payments.</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -1041,7 +1040,7 @@ export default function VendorAddPage() {
                   type="text"
                   value={formData.bankName}
                   onChange={(e) => handleInputChange('bankName', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="HDFC Bank"
                 />
               </div>
@@ -1051,7 +1050,7 @@ export default function VendorAddPage() {
                   type="text"
                   value={formData.bankBranch}
                   onChange={(e) => handleInputChange('bankBranch', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Branch name"
                 />
               </div>
@@ -1061,7 +1060,7 @@ export default function VendorAddPage() {
                   type="text"
                   value={formData.accountNumber}
                   onChange={(e) => handleInputChange('accountNumber', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono"
+                  className="h-8 w-full font-mono rounded border border-gray-300 px-2 text-sm"
                   placeholder="50200012345678"
                 />
               </div>
@@ -1071,7 +1070,7 @@ export default function VendorAddPage() {
                   type="text"
                   value={formData.ifscCode}
                   onChange={(e) => handleInputChange('ifscCode', e.target.value.toUpperCase())}
-                  className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono ${
+                  className={`w-full px-3 py-2 border rounded-lg font-mono ${
                     errors.ifscCode ? 'border-red-500' : 'border-gray-300'
                   }`}
                   placeholder="HDFC0001234"
@@ -1085,7 +1084,7 @@ export default function VendorAddPage() {
                 <select
                   value={formData.accountType}
                   onChange={(e) => handleInputChange('accountType', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Type</option>
                   {ACCOUNT_TYPES.map((type) => (
@@ -1097,7 +1096,7 @@ export default function VendorAddPage() {
               </div>
             </div>
 
-            <div className="border-t border-gray-200 pt-6 mt-6">
+            <div className="border-t border-gray-200 pt-3 mt-3">
               <h4 className="font-semibold text-gray-900 mb-2">Payment Terms</h4>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                 <div>
@@ -1106,7 +1105,7 @@ export default function VendorAddPage() {
                     type="number"
                     value={formData.paymentNetDays}
                     onChange={(e) => handleInputChange('paymentNetDays', parseInt(e.target.value) || 0)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="30"
                     min="0"
                   />
@@ -1116,7 +1115,7 @@ export default function VendorAddPage() {
                   <select
                     value={formData.paymentMethod}
                     onChange={(e) => handleInputChange('paymentMethod', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {PAYMENT_METHODS.map((method) => (
                       <option key={method} value={method}>
@@ -1131,7 +1130,7 @@ export default function VendorAddPage() {
                     type="text"
                     value={formData.discountTerms}
                     onChange={(e) => handleInputChange('discountTerms', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="2/10 Net 45"
                   />
                 </div>
@@ -1144,15 +1143,15 @@ export default function VendorAddPage() {
         {currentStep === 4 && (
           <div className="space-y-3">
             <div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Categories & Products Supplied</h3>
-              <p className="text-sm text-gray-600 mb-3">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Categories & Products Supplied</h3>
+              <p className="text-sm text-gray-600 mb-2">
                 Select the categories and specific materials that this vendor supplies.
               </p>
             </div>
 
             {errors.categories && (
               <div className="p-3 bg-red-50 border border-red-200 rounded-lg flex items-center space-x-2">
-                <AlertCircle className="h-5 w-5 text-red-600" />
+                <AlertCircle className="h-4 w-4 text-red-600" />
                 <p className="text-sm text-red-700">{errors.categories}</p>
               </div>
             )}
@@ -1171,7 +1170,7 @@ export default function VendorAddPage() {
                       type="checkbox"
                       checked={formData.categories.includes(category)}
                       onChange={() => toggleCategory(category)}
-                      className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                      className="rounded border-gray-300 text-blue-600"
                     />
                     <span className="text-sm">{category}</span>
                   </label>
@@ -1191,7 +1190,7 @@ export default function VendorAddPage() {
                       type="checkbox"
                       checked={formData.specificMaterials.includes(material)}
                       onChange={() => toggleMaterial(material)}
-                      className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                      className="rounded border-gray-300 text-blue-600"
                     />
                     <span className="text-sm">{material}</span>
                   </label>
@@ -1205,21 +1204,21 @@ export default function VendorAddPage() {
         {currentStep === 5 && (
           <div className="space-y-3">
             <div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Certifications & Documents</h3>
-              <p className="text-sm text-gray-600 mb-3">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Certifications & Documents</h3>
+              <p className="text-sm text-gray-600 mb-2">
                 Select applicable certifications and upload required documents.
               </p>
             </div>
 
             <div>
-              <h4 className="font-semibold text-gray-900 mb-3">Standard Certifications</h4>
+              <h4 className="font-semibold text-gray-900 mb-2">Standard Certifications</h4>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <label className="flex items-center space-x-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formData.iso9001}
                     onChange={(e) => handleInputChange('iso9001', e.target.checked)}
-                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    className="rounded border-gray-300 text-blue-600"
                   />
                   <span className="font-medium">ISO 9001</span>
                 </label>
@@ -1228,7 +1227,7 @@ export default function VendorAddPage() {
                     type="checkbox"
                     checked={formData.iso14001}
                     onChange={(e) => handleInputChange('iso14001', e.target.checked)}
-                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    className="rounded border-gray-300 text-blue-600"
                   />
                   <span className="font-medium">ISO 14001</span>
                 </label>
@@ -1237,7 +1236,7 @@ export default function VendorAddPage() {
                     type="checkbox"
                     checked={formData.ohsas18001}
                     onChange={(e) => handleInputChange('ohsas18001', e.target.checked)}
-                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    className="rounded border-gray-300 text-blue-600"
                   />
                   <span className="font-medium">OHSAS 18001</span>
                 </label>
@@ -1245,28 +1244,27 @@ export default function VendorAddPage() {
             </div>
 
             <div>
-              <h4 className="font-semibold text-gray-900 mb-3">Other Certifications</h4>
+              <h4 className="font-semibold text-gray-900 mb-2">Other Certifications</h4>
               <div className="flex space-x-2 mb-2">
                 <input
                   type="text"
                   value={newCertification}
                   onChange={(e) => setNewCertification(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && addOtherCertification()}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter certification name"
                 />
-                <button
+                <Button
                   onClick={addOtherCertification}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 >
-                  <Plus className="h-5 w-5" />
-                </button>
+                  <Plus />
+                </Button>
               </div>
               <div className="flex flex-wrap gap-2">
                 {(formData.otherCertifications ?? []).map((cert, index) => (
                   <span
                     key={index}
-                    className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium flex items-center space-x-2"
+                    className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-medium flex items-center space-x-2"
                   >
                     <span>{cert}</span>
                     <button
@@ -1281,7 +1279,7 @@ export default function VendorAddPage() {
             </div>
 
             <div>
-              <h4 className="font-semibold text-gray-900 mb-3">Document Upload</h4>
+              <h4 className="font-semibold text-gray-900 mb-2">Document Upload</h4>
               <div className="mb-2">
                 <label className="flex flex-col items-center justify-center px-4 py-8 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-500 cursor-pointer">
                   <input
@@ -1290,18 +1288,18 @@ export default function VendorAddPage() {
                     onChange={(e) => handleFileUpload(e, 'General')}
                     className="hidden"
                   />
-                  <Upload className="h-12 w-12 text-gray-400 mb-3" />
+                  <Upload className="h-5 w-5 text-gray-400 mb-3" />
                   <p className="text-sm text-gray-600 font-medium">Click to upload documents</p>
                   <p className="text-xs text-gray-400 mt-1">GST Certificate, PAN Card, Bank Details, Certificates</p>
                 </label>
               </div>
               {(formData.documents ?? []).length > 0 && (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                   {(formData.documents ?? []).map((doc) => (
                     <div key={doc.id} className="p-3 border border-gray-200 rounded-lg">
                       <div className="flex items-start justify-between mb-2">
                         <div className="flex items-center space-x-2">
-                          <FileCheck className="h-5 w-5 text-blue-600" />
+                          <FileCheck className="h-4 w-4 text-blue-600" />
                           <div>
                             <p className="font-medium text-gray-900 text-sm">{doc.name}</p>
                             <p className="text-xs text-gray-500">{doc.type}</p>
@@ -1321,8 +1319,8 @@ export default function VendorAddPage() {
             </div>
 
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-              <h4 className="font-semibold text-blue-900 mb-3 flex items-center space-x-2">
-                <CheckCircle className="h-5 w-5" />
+              <h4 className="font-semibold text-blue-900 mb-2 flex items-center space-x-2">
+                <CheckCircle className="h-4 w-4" />
                 <span>KYC Document Checklist</span>
               </h4>
               <div className="space-y-2">
@@ -1335,7 +1333,7 @@ export default function VendorAddPage() {
                       type="checkbox"
                       checked={kycChecklist[item.id] || false}
                       onChange={() => toggleKycItem(item.id)}
-                      className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                      className="rounded border-gray-300 text-blue-600"
                     />
                     <span className="text-sm text-blue-900">
                       {item.label}
@@ -1352,16 +1350,16 @@ export default function VendorAddPage() {
         {currentStep === 6 && (
           <div className="space-y-3">
             <div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Review & Submit</h3>
-              <p className="text-sm text-gray-600 mb-3">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Review & Submit</h3>
+              <p className="text-sm text-gray-600 mb-2">
                 Review all the information and submit the vendor for approval.
               </p>
             </div>
 
             {/* Summary */}
             <div className="bg-gray-50 rounded-lg p-3">
-              <h4 className="font-semibold text-gray-900 mb-3">Vendor Summary</h4>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
+              <h4 className="font-semibold text-gray-900 mb-2">Vendor Summary</h4>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-2 text-sm">
                 <div>
                   <p className="text-gray-500">Legal Name</p>
                   <p className="font-medium text-gray-900">{formData.legalName || '-'}</p>
@@ -1403,14 +1401,14 @@ export default function VendorAddPage() {
                 value={formData.notes}
                 onChange={(e) => handleInputChange('notes', e.target.value)}
                 rows={4}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Add any additional notes or remarks about the vendor..."
               />
             </div>
 
             <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
               <div className="flex items-start space-x-3">
-                <AlertCircle className="h-5 w-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+                <AlertCircle className="h-4 w-4 text-yellow-600 flex-shrink-0 mt-0.5" />
                 <div>
                   <h4 className="font-semibold text-yellow-900 mb-1">Vendor Onboarding Workflow</h4>
                   <p className="text-sm text-yellow-800">
@@ -1425,45 +1423,43 @@ export default function VendorAddPage() {
       </div>
 
       {/* Navigation Buttons */}
-      <div className="flex items-center justify-between sticky bottom-0 bg-white border-t border-gray-200 py-4">
+      <div className="flex items-center justify-between sticky bottom-0 bg-white border-t border-gray-200 py-3">
         <div>
           {currentStep > 1 && (
-            <button
+            <Button
+              variant="outline"
               onClick={prevStep}
-              className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              <ChevronLeft className="h-5 w-5" />
+              <ChevronLeft />
               <span>Previous</span>
-            </button>
+            </Button>
           )}
         </div>
 
         <div className="flex items-center space-x-3">
-          <button
+          <Button
+            variant="outline"
             onClick={handleSaveDraft}
             disabled={submitting}
-            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
           >
             Save as Draft
-          </button>
+          </Button>
 
           {currentStep < 6 ? (
-            <button
+            <Button
               onClick={nextStep}
-              className="flex items-center space-x-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
             >
               <span>Next</span>
-              <ChevronRight className="h-5 w-5" />
-            </button>
+              <ChevronRight />
+            </Button>
           ) : (
-            <button
+            <Button
               onClick={handleSubmit}
               disabled={submitting}
-              className="flex items-center space-x-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
             >
-              <Send className="h-5 w-5" />
+              <Send />
               <span>{submitting ? 'Submitting...' : 'Submit for Approval'}</span>
-            </button>
+            </Button>
           )}
         </div>
       </div>

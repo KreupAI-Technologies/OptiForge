@@ -1,9 +1,10 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-  Activity,
   Building2,
   Calendar,
   ChevronRight,
@@ -17,7 +18,7 @@ import {
   ShieldAlert,
   Users,
   Wallet,
-} from 'lucide-react'
+} from 'lucide-react';
 import {
   Area,
   AreaChart,
@@ -140,7 +141,7 @@ function Kpi(props: { icon: React.ReactNode; label: string; value: React.ReactNo
         <span className="text-sm font-medium text-gray-600">{props.label}</span>
         {props.icon}
       </div>
-      <div className="text-2xl font-bold text-gray-900">{props.value}</div>
+      <div className="text-xl font-semibold text-gray-900">{props.value}</div>
       {props.sub && <div className="text-sm text-gray-600 mt-1">{props.sub}</div>}
     </div>
   )
@@ -255,12 +256,11 @@ export default function SpendAnalysis() {
   )
 
   return (
-    <div className="p-6 space-y-3 bg-gray-50 min-h-screen">
-      <div className="bg-white rounded-xl shadow-sm p-3 border border-gray-200">
+    <div className="p-3 space-y-2 bg-gray-50 min-h-screen">
+      <div className="bg-white rounded-lg p-3 border border-gray-200">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-              <DollarSign className="w-8 h-8 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
               Spend Analysis
             </h1>
             <p className="text-gray-600 mt-2">
@@ -272,7 +272,7 @@ export default function SpendAnalysis() {
             <select
               value={period}
               onChange={(e) => setPeriod(e.target.value as Period)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               {PERIODS.map((p) => (
                 <option key={p.value} value={p.value}>
@@ -280,49 +280,49 @@ export default function SpendAnalysis() {
                 </option>
               ))}
             </select>
-            <button onClick={() => void load()} className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50" title="Refresh">
+            <Button variant="ghost" size="icon" onClick={() => void load()} title="Refresh">
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={() => setIsCreateReportModalOpen(true)}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
             >
-              <FileText className="w-4 h-4" />
+              <FileText />
               Create Report
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={() => setIsScheduleReportModalOpen(true)}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
             >
-              <Calendar className="w-4 h-4" />
+              <Calendar />
               Schedule
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={() => setIsExportModalOpen(true)}
               disabled={!data}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2 disabled:opacity-50"
             >
-              <Download className="w-4 h-4" />
+              <Download />
               Export
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={() => setIsDashboardCustomizationModalOpen(true)}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
             >
-              <Settings className="w-4 h-4" />
+              <Settings />
               Customize
-            </button>
+            </Button>
           </div>
         </div>
 
-        <div className="mb-3">
+        <div className="mb-2">
           {templatesError ? (
             <p className="text-sm text-red-600">{templatesError}</p>
           ) : reportTemplates.length > 0 ? (
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm text-gray-600">Saved report templates ({reportTemplates.length}):</span>
               {reportTemplates.map((t) => (
-                <span key={t.id} className="inline-flex items-center gap-1 px-2 py-1 bg-blue-50 text-blue-700 rounded-full text-xs">
+                <span key={t.id} className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-blue-50 text-blue-700 rounded text-xs">
                   <FileText className="w-3 h-3" />
                   {t.name}
                   {t.schedule ? ` · ${t.schedule}` : ''}
@@ -334,17 +334,17 @@ export default function SpendAnalysis() {
           )}
         </div>
 
-        {error && <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+        {error && <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
 
         <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
           <Kpi
-            icon={<DollarSign className="w-5 h-5 text-blue-600" />}
+            icon={<DollarSign className="w-4 h-4 text-blue-600" />}
             label="Total spend"
             value={totals ? money(totals.spend) : '—'}
             sub={totals ? <span className={changeTone(totals.change)}>{changeText(totals.change)} vs prior period</span> : null}
           />
           <Kpi
-            icon={<Wallet className="w-5 h-5 text-amber-600" />}
+            icon={<Wallet className="w-4 h-4 text-amber-600" />}
             label="Department budgets used"
             value={data?.budget.used != null ? `${data.budget.used}%` : '—'}
             sub={
@@ -354,19 +354,19 @@ export default function SpendAnalysis() {
             }
           />
           <Kpi
-            icon={<PiggyBank className="w-5 h-5 text-green-600" />}
+            icon={<PiggyBank className="w-4 h-4 text-green-600" />}
             label="Estimated savings opportunities"
             value={money(opportunityTotal)}
             sub={`${opportunities.length} found by the spend rules`}
           />
           <Kpi
-            icon={<Users className="w-5 h-5 text-purple-600" />}
+            icon={<Users className="w-4 h-4 text-purple-600" />}
             label="Suppliers paid"
             value={totals ? totals.suppliers : '—'}
             sub={totals ? `${totals.previousSuppliers} in the prior period` : null}
           />
           <Kpi
-            icon={<CreditCard className="w-5 h-5 text-rose-600" />}
+            icon={<CreditCard className="w-4 h-4 text-rose-600" />}
             label="Purchase orders"
             value={totals ? (totals.purchaseOrders ?? 0).toLocaleString() : '—'}
             sub={totals ? `Average ${money(totals.avgOrderValue)}` : null}
@@ -374,14 +374,14 @@ export default function SpendAnalysis() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="flex gap-1 p-1 bg-gray-100 rounded-t-xl">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="flex gap-1 p-1 bg-gray-100 rounded-t-lg">
           {TABS.map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
-                activeTab === tab ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'
+                activeTab === tab ? 'bg-white text-blue-600' : 'text-gray-600 hover:text-gray-900'
               }`}
             >
               {tab === 'cube' ? 'Spend Cube' : tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -389,19 +389,19 @@ export default function SpendAnalysis() {
           ))}
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           {!data && loading && <div className="text-sm text-gray-500">Loading spend…</div>}
 
           {data && data.totals.lines === 0 && (
-            <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
+            <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
               No approved purchase orders in this period.
             </div>
           )}
 
           {data && activeTab === 'overview' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Monthly Spend</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Monthly Spend</h3>
                 <ResponsiveContainer width="100%" height={300}>
                   <ComposedChart data={data.monthly}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
@@ -416,9 +416,9 @@ export default function SpendAnalysis() {
                 </ResponsiveContainer>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Spend by Category</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Spend by Category</h3>
                   <ResponsiveContainer width="100%" height={300}>
                     <RePieChart>
                       <Pie
@@ -439,7 +439,7 @@ export default function SpendAnalysis() {
                   </ResponsiveContainer>
                 </div>
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Spend by Department</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Spend by Department</h3>
                   <ResponsiveContainer width="100%" height={300}>
                     <BarChart data={data.departments}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
@@ -457,8 +457,8 @@ export default function SpendAnalysis() {
               </div>
 
               <div className="bg-white border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  <ShieldAlert className="w-5 h-5 text-amber-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                  <ShieldAlert className="w-4 h-4 text-amber-600" />
                   Spend without a contract
                 </h3>
                 <p className="text-sm text-gray-700">
@@ -470,29 +470,29 @@ export default function SpendAnalysis() {
           )}
 
           {data && activeTab === 'categories' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gray-50 border-y border-gray-200">
+                <DataGrid emptyText={null}>
+                  <thead>
                     <tr>
                       {['Category', 'Spend', 'Share', 'vs prior period', 'Category budget', 'Suppliers', 'Order lines', ''].map((h) => (
-                        <th key={h} className="px-4 py-3 text-left text-sm font-semibold text-gray-900">
+                        <th key={h}>
                           {h}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody>
                     {(data.categories ?? []).map((c) => (
-                      <tr key={c.category} className="hover:bg-gray-50">
-                        <td className="px-4 py-3 font-medium text-gray-900">{c.category}</td>
-                        <td className="px-4 py-3 font-medium text-gray-900">{money(c.current)}</td>
-                        <td className="px-4 py-3 text-gray-700">{c.share}%</td>
-                        <td className={`px-4 py-3 text-sm ${changeTone(c.change)}`}>
+                      <tr key={c.category}>
+                        <td className="font-medium text-gray-900">{c.category}</td>
+                        <td className="font-medium text-gray-900">{money(c.current)}</td>
+                        <td className="text-gray-700">{c.share}%</td>
+                        <td className={`px-4 py-3 ${changeTone(c.change)}`}>
                           {changeText(c.change)}
                           <div className="text-xs text-gray-500">{money(c.previous)} before</div>
                         </td>
-                        <td className="px-4 py-3 text-gray-700">
+                        <td className="text-gray-700">
                           {c.budget === null ? (
                             <span className="text-gray-400">not set</span>
                           ) : (
@@ -504,15 +504,15 @@ export default function SpendAnalysis() {
                             </>
                           )}
                         </td>
-                        <td className="px-4 py-3 text-gray-700">{c.suppliers}</td>
-                        <td className="px-4 py-3 text-gray-700">{(c.transactions ?? 0).toLocaleString()}</td>
-                        <td className="px-4 py-3">
+                        <td className="text-gray-700">{c.suppliers}</td>
+                        <td className="text-gray-700">{(c.transactions ?? 0).toLocaleString()}</td>
+                        <td>
                           <button
                             onClick={() => {
                               setCategoryFilter(c.category)
                               setActiveTab('cube')
                             }}
-                            className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700"
+                            className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-700"
                           >
                             Breakdown <ChevronRight className="w-4 h-4" />
                           </button>
@@ -520,11 +520,11 @@ export default function SpendAnalysis() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
 
               <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Monthly Spend, Top Categories</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Monthly Spend, Top Categories</h3>
                 <ResponsiveContainer width="100%" height={300}>
                   <LineChart data={categoryTrend}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
@@ -542,57 +542,58 @@ export default function SpendAnalysis() {
           )}
 
           {data && activeTab === 'suppliers' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="bg-white border border-gray-200 rounded-lg overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gray-50">
+                <DataGrid emptyText={null}>
+                  <thead>
                     <tr>
                       {['Supplier', 'Main category', 'Spend', 'Share', 'Purchase orders', 'vs prior period', ''].map((h) => (
-                        <th key={h} className="px-4 py-3 text-left text-sm font-semibold text-gray-900">
+                        <th key={h}>
                           {h}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody>
                     {(data.suppliers ?? []).map((s) => (
-                      <tr key={s.vendorId} className="hover:bg-gray-50">
-                        <td className="px-4 py-3">
+                      <tr key={s.vendorId}>
+                        <td>
                           <div className="flex items-center gap-2">
                             <Building2 className="w-4 h-4 text-gray-400" />
                             <span className="font-medium text-gray-900">{s.supplier}</span>
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-gray-700">{s.category}</td>
-                        <td className="px-4 py-3 font-medium text-gray-900">{money(s.spend)}</td>
-                        <td className="px-4 py-3">
+                        <td className="text-gray-700">{s.category}</td>
+                        <td className="font-medium text-gray-900">{money(s.spend)}</td>
+                        <td>
                           <div className="flex items-center gap-2">
                             <div className="w-20 bg-gray-200 rounded-full h-2">
                               <div className="bg-blue-500 h-2 rounded-full" style={{ width: `${Math.min(100, s.share)}%` }} />
                             </div>
-                            <span className="text-sm">{s.share}%</span>
+                            <span>{s.share}%</span>
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-gray-700">{s.orders}</td>
-                        <td className={`px-4 py-3 text-sm ${changeTone(s.change)}`}>{changeText(s.change)}</td>
-                        <td className="px-4 py-3">
-                          <button
+                        <td className="text-gray-700">{s.orders}</td>
+                        <td className={`px-4 py-3 ${changeTone(s.change)}`}>{changeText(s.change)}</td>
+                        <td>
+                          <Button
+                            variant="outline"
+                            size="sm"
                             onClick={() => router.push(`/procurement/vendors/view/${s.vendorId}`)}
-                            className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                           >
-                            View <ChevronRight className="w-4 h-4 text-gray-600" />
-                          </button>
+                            View <ChevronRight />
+                          </Button>
                         </td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Supplier Concentration</h3>
-                  <div className="space-y-3">
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Supplier Concentration</h3>
+                  <div className="space-y-2">
                     {(data.concentration ?? []).map((c) => (
                       <div key={c.top}>
                         <div className="flex items-center justify-between mb-1 text-sm">
@@ -607,7 +608,7 @@ export default function SpendAnalysis() {
                   </div>
                 </div>
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Spend by Payment Terms</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Spend by Payment Terms</h3>
                   <ResponsiveContainer width="100%" height={250}>
                     <RePieChart>
                       <Pie
@@ -632,7 +633,7 @@ export default function SpendAnalysis() {
           )}
 
           {data && activeTab === 'optimization' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-gray-700">
                 These are rule-based estimates from this period&apos;s spend: categories bought from more than three suppliers
                 (consolidation, 8%) and suppliers above 1,000,000 (renegotiation, 5%). Start one to track it in the savings tracker.
@@ -648,19 +649,19 @@ export default function SpendAnalysis() {
                           <h4 className="font-semibold text-gray-900 capitalize">{(o.type ?? '').replace('_', ' ')}</h4>
                           <div className="text-sm text-gray-600">{o.category}</div>
                         </div>
-                        <span className="px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-700">{o.difficulty} effort</span>
+                        <span className="px-1.5 py-0.5 rounded text-xs bg-gray-100 text-gray-700">{o.difficulty} effort</span>
                       </div>
                       <p className="text-sm text-gray-700 mb-2">{o.description}</p>
-                      <div className="text-2xl font-bold text-green-600">{money(o.potential)}</div>
-                      <div className="text-xs text-gray-500 mb-3">
+                      <div className="text-xl font-semibold text-green-600">{money(o.potential)}</div>
+                      <div className="text-xs text-gray-500 mb-2">
                         {o.savingsPercentage}% of {money(o.currentSpend)} · {o.timeframe}
                       </div>
-                      <button
+                      <Button
                         onClick={() => setOpenOpportunity(o)}
-                        className="w-full px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
+                        className="w-full"
                       >
                         View Details
-                      </button>
+                      </Button>
                     </div>
                   ))}
                 </div>
@@ -669,10 +670,9 @@ export default function SpendAnalysis() {
           )}
 
           {data && activeTab === 'trends' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  <Activity className="w-5 h-5 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Weekly Spend, Last 8 Weeks of the Period
                 </h3>
                 <ResponsiveContainer width="100%" height={300}>
@@ -698,7 +698,7 @@ export default function SpendAnalysis() {
                 <select
                   value={categoryFilter ?? ''}
                   onChange={(e) => setCategoryFilter(e.target.value || null)}
-                  className="px-3 py-1 border border-gray-300 rounded-lg"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">All</option>
                   {(data.categories ?? []).map((c) => (
@@ -709,35 +709,35 @@ export default function SpendAnalysis() {
                 </select>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gray-50 border-y border-gray-200">
+                <DataGrid emptyText={null}>
+                  <thead>
                     <tr>
                       {['Category', 'Supplier', 'Department', 'Spend', '% of total'].map((h) => (
-                        <th key={h} className="px-4 py-3 text-left text-sm font-semibold text-gray-900">
+                        <th key={h}>
                           {h}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody>
                     {cube.map((c) => (
-                      <tr key={`${c.category}|${c.supplier}|${c.department}`} className="hover:bg-gray-50">
-                        <td className="px-4 py-3 text-gray-900">{c.category}</td>
-                        <td className="px-4 py-3 text-gray-900">{c.supplier}</td>
-                        <td className="px-4 py-3 text-gray-700">{c.department}</td>
-                        <td className="px-4 py-3 font-medium text-gray-900">{money(c.spend)}</td>
-                        <td className="px-4 py-3">
+                      <tr key={`${c.category}|${c.supplier}|${c.department}`}>
+                        <td className="text-gray-900">{c.category}</td>
+                        <td className="text-gray-900">{c.supplier}</td>
+                        <td className="text-gray-700">{c.department}</td>
+                        <td className="font-medium text-gray-900">{money(c.spend)}</td>
+                        <td>
                           <div className="flex items-center gap-2">
                             <div className="flex-1 bg-gray-200 rounded-full h-2">
                               <div className="bg-blue-500 h-2 rounded-full" style={{ width: `${Math.min(100, c.share)}%` }} />
                             </div>
-                            <span className="text-sm">{c.share}%</span>
+                            <span>{c.share}%</span>
                           </div>
                         </td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             </div>
           )}

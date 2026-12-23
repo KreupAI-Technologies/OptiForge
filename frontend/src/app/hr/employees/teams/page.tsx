@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Users, Plus, UserPlus, Search, Filter, TrendingUp, TrendingDown, Target, Award, Mail, Phone, LayoutGrid, List } from 'lucide-react';
@@ -283,103 +284,101 @@ export default function TeamsPage() {
   ];
 
   return (
-    <div className="p-6">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <Users className="h-8 w-8 text-indigo-600" />
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Teams
         </h1>
         <p className="text-gray-600 mt-2">Manage team structure, members, and performance</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
           Loading teams…
         </div>
       )}
       {loadError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
       {actionError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {actionError}
         </div>
       )}
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
         <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Teams</p>
-              <p className="text-2xl font-bold text-indigo-600">{stats.totalTeams}</p>
+              <p className="text-xl font-semibold text-indigo-600">{stats.totalTeams}</p>
             </div>
-            <Users className="w-8 h-8 text-indigo-400" />
+            <Users className="w-5 h-5 text-indigo-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-green-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Members</p>
-              <p className="text-2xl font-bold text-green-600">{stats.totalMembers}</p>
+              <p className="text-xl font-semibold text-green-600">{stats.totalMembers}</p>
             </div>
-            <UserPlus className="w-8 h-8 text-green-400" />
+            <UserPlus className="w-5 h-5 text-green-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Active Projects</p>
-              <p className="text-2xl font-bold text-blue-600">{stats.activeProjects}</p>
+              <p className="text-xl font-semibold text-blue-600">{stats.activeProjects}</p>
             </div>
-            <Target className="w-8 h-8 text-blue-400" />
+            <Target className="w-5 h-5 text-blue-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Performance</p>
-              <p className="text-2xl font-bold text-purple-600">{stats.avgPerformance}%</p>
+              <p className="text-xl font-semibold text-purple-600">{stats.avgPerformance}%</p>
             </div>
-            <Award className="w-8 h-8 text-purple-400" />
+            <Award className="w-5 h-5 text-purple-400" />
           </div>
         </div>
       </div>
 
       {/* Action Bar */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold text-gray-700">All Teams</h2>
+            <h2 className="text-base font-semibold text-gray-700">All Teams</h2>
             <span className="text-sm text-gray-500">({filteredData.length} teams)</span>
           </div>
           <div className="flex items-center gap-2">
-            <button
+            <Button
               onClick={() => setIsCreateModalOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Create Team
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
             <input
               type="text"
               placeholder="Search by team name, code, or team lead..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <button
@@ -388,7 +387,7 @@ export default function TeamsPage() {
               showFilters ? 'bg-indigo-50 border-indigo-300 text-indigo-700' : 'border-gray-300 text-gray-700 hover:bg-gray-50'
             }`}
           >
-            <Filter className="w-5 h-5" />
+            <Filter className="w-4 h-4" />
             Filters
             {activeFilterCount > 0 && (
               <span className="bg-indigo-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
@@ -419,13 +418,13 @@ export default function TeamsPage() {
         </div>
 
         {showFilters && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-4 pt-4 border-t">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3 pt-3 border-t">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
               <select
                 value={selectedDepartment}
                 onChange={(e) => setSelectedDepartment(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {departments.map(dept => (
                   <option key={dept} value={dept}>{dept === 'all' ? 'All Departments' : dept}</option>
@@ -437,7 +436,7 @@ export default function TeamsPage() {
               <select
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="active">Active</option>
@@ -451,25 +450,25 @@ export default function TeamsPage() {
 
       {/* Content */}
       {viewMode === 'grid' ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
           {filteredData.map((team) => (
             <div
               key={team.id}
-              className="bg-white border-2 border-indigo-200 rounded-lg p-3 hover:shadow-lg transition-shadow cursor-pointer"
+              className="bg-white border-2 border-indigo-200 rounded-lg p-3 cursor-pointer"
               onClick={() => setSelectedTeam(team)}
             >
               <div className="flex items-start justify-between mb-2">
-                <div className="h-14 w-14 rounded-full bg-indigo-100 flex items-center justify-center">
-                  <Users className="h-7 w-7 text-indigo-600" />
+                <div className="flex-shrink-0 text-gray-400">
+                  <Users className="h-4 w-4" />
                 </div>
                 <StatusBadge status={team.status} />
               </div>
 
-              <h3 className="text-lg font-bold text-gray-900 mb-1">{team.name}</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-1">{team.name}</h3>
               <p className="text-sm text-indigo-600 font-medium mb-2">{team.code}</p>
               <p className="text-sm text-gray-600 mb-2">{team.department} Department</p>
 
-              <div className="mb-2 pb-4 border-b border-gray-200">
+              <div className="mb-2 pb-3 border-b border-gray-200">
                 <p className="text-xs text-gray-500 mb-1">Team Lead</p>
                 <p className="text-sm font-semibold text-gray-900">{team.teamLead}</p>
                 <p className="text-xs text-gray-500">{team.teamLeadId}</p>
@@ -478,21 +477,21 @@ export default function TeamsPage() {
               <div className="grid grid-cols-2 gap-2 mb-2">
                 <div>
                   <p className="text-xs text-gray-500">Members</p>
-                  <p className="text-xl font-bold text-indigo-600 flex items-center gap-1">
+                  <p className="text-xl font-semibold text-indigo-600 flex items-center gap-1">
                     <Users className="w-4 h-4" />
                     {team.memberCount}
                   </p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500">Active Projects</p>
-                  <p className="text-xl font-bold text-blue-600 flex items-center gap-1">
+                  <p className="text-xl font-semibold text-blue-600 flex items-center gap-1">
                     <Target className="w-4 h-4" />
                     {team.activeProjects}
                   </p>
                 </div>
               </div>
 
-              <div className="mb-3">
+              <div className="mb-2">
                 <div className="flex justify-between items-center mb-1">
                   <p className="text-xs text-gray-500">Performance</p>
                   <p className={`text-sm font-semibold ${getPerformanceColor(team.avgPerformance)}`}>
@@ -530,22 +529,22 @@ export default function TeamsPage() {
 
       {/* Team Details Panel */}
       {selectedTeam && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
           <div className="bg-white rounded-lg  w-full max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white border-b border-gray-200 px-3 py-2 flex justify-between items-center">
-              <h2 className="text-2xl font-bold text-gray-900">{selectedTeam.name}</h2>
+              <h2 className="text-base font-semibold text-gray-900">{selectedTeam.name}</h2>
               <button
                 onClick={() => setSelectedTeam(null)}
-                className="text-gray-400 hover:text-gray-600 text-2xl"
+                className="text-gray-400 hover:text-gray-600 text-xl"
               >
                 ×
               </button>
             </div>
 
-            <div className="p-6">
+            <div className="p-3">
               {/* Team Info */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
-                <div className="space-y-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
+                <div className="space-y-2">
                   <div>
                     <p className="text-sm text-gray-500">Team Code</p>
                     <p className="font-semibold text-gray-900">{selectedTeam.code}</p>
@@ -564,7 +563,7 @@ export default function TeamsPage() {
                   </div>
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div>
                     <p className="text-sm text-gray-500">Team Lead</p>
                     <p className="font-semibold text-gray-900">{selectedTeam.teamLead}</p>
@@ -588,33 +587,33 @@ export default function TeamsPage() {
               </div>
 
               {/* Team Stats */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
-                <div className="bg-indigo-50 rounded-lg p-3 text-center">
-                  <p className="text-sm text-indigo-600 mb-1">Members</p>
-                  <p className="text-2xl font-bold text-indigo-700">{selectedTeam.memberCount}</p>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
+                <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-sm text-gray-600 mb-1">Members</p>
+                  <p className="text-xl font-semibold text-gray-900">{selectedTeam.memberCount}</p>
                 </div>
-                <div className="bg-blue-50 rounded-lg p-3 text-center">
-                  <p className="text-sm text-blue-600 mb-1">Active Projects</p>
-                  <p className="text-2xl font-bold text-blue-700">{selectedTeam.activeProjects}</p>
+                <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-sm text-gray-600 mb-1">Active Projects</p>
+                  <p className="text-xl font-semibold text-gray-900">{selectedTeam.activeProjects}</p>
                 </div>
-                <div className="bg-green-50 rounded-lg p-3 text-center">
-                  <p className="text-sm text-green-600 mb-1">Completed</p>
-                  <p className="text-2xl font-bold text-green-700">{selectedTeam.completedProjects}</p>
+                <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-sm text-gray-600 mb-1">Completed</p>
+                  <p className="text-xl font-semibold text-gray-900">{selectedTeam.completedProjects}</p>
                 </div>
-                <div className="bg-purple-50 rounded-lg p-3 text-center">
-                  <p className="text-sm text-purple-600 mb-1">Performance</p>
-                  <p className="text-2xl font-bold text-purple-700">{selectedTeam.avgPerformance}%</p>
+                <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-sm text-gray-600 mb-1">Performance</p>
+                  <p className="text-xl font-semibold text-gray-900">{selectedTeam.avgPerformance}%</p>
                 </div>
               </div>
 
               {/* Team Members */}
               {(selectedTeam.members ?? []).length > 0 && (
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-2">Team Members</h3>
-                  <div className="space-y-3">
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Team Members</h3>
+                  <div className="space-y-2">
                     {(selectedTeam.members ?? []).map(member => (
                       <div key={member.id} className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
-                        <div className="h-12 w-12 rounded-full bg-indigo-100 flex items-center justify-center font-bold text-indigo-600">
+                        <div className="h-12 w-12 rounded-full bg-indigo-100 flex items-center justify-center font-semibold text-indigo-600">
                           {member.avatar}
                         </div>
                         <div className="flex-1">

@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ReportDetailPage } from '@/components/reports/ReportDetailPage';
@@ -77,37 +78,37 @@ function OrdersStatusContent() {
                     <CardTitle>Order List</CardTitle>
                 </CardHeader>
                 <CardContent className="p-0">
-                    <table className="w-full">
-                        <thead className="bg-gray-50">
+                    <DataGrid>
+                        <thead>
                             <tr>
-                                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order ID</th>
-                                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
-                                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Value</th>
-                                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th>Order ID</th>
+                                <th>Date</th>
+                                <th>Customer</th>
+                                <th className="text-right">Value</th>
+                                <th>Status</th>
                             </tr>
                         </thead>
-                        <tbody className="bg-white divide-y divide-gray-200">
+                        <tbody>
                             {isLoading && (
-                                <tr><td colSpan={5} className="px-3 py-6 text-center text-sm text-gray-500">Loading orders…</td></tr>
+                                <tr><td colSpan={5} className="text-center text-gray-500">Loading orders…</td></tr>
                             )}
                             {!isLoading && loadError && (
-                                <tr><td colSpan={5} className="px-3 py-6 text-center text-sm text-red-600">{loadError}</td></tr>
+                                <tr><td colSpan={5} className="text-center text-red-600">{loadError}</td></tr>
                             )}
                             {!isLoading && !loadError && filteredOrders.length === 0 && (
-                                <tr><td colSpan={5} className="px-3 py-6 text-center text-sm text-gray-500">No orders found.</td></tr>
+                                <tr><td colSpan={5} className="text-center text-gray-500">No orders found.</td></tr>
                             )}
                             {!isLoading && !loadError && filteredOrders.map((order) => (
                                 <ClickableTableRow
                                     key={order.id}
                                     onClick={() => router.push(`/sales/orders/${order.id}`)}
                                 >
-                                    <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-blue-600">{order.number}</td>
-                                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500">{order.date}</td>
-                                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{order.customer}</td>
-                                    <td className="px-3 py-2 whitespace-nowrap text-sm text-right font-medium">₹{((Number(order.value) || 0) / 1000).toFixed(0)}K</td>
-                                    <td className="px-3 py-2 whitespace-nowrap text-sm">
-                                        <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${order.status === 'Delivered' ? 'bg-green-100 text-green-800' :
+                                    <td className="font-medium text-blue-600">{order.number}</td>
+                                    <td className="text-gray-500">{order.date}</td>
+                                    <td className="text-gray-900">{order.customer}</td>
+                                    <td className="text-right font-medium">₹{((Number(order.value) || 0) / 1000).toFixed(0)}K</td>
+                                    <td>
+                                        <span className={`px-1.5 inline-flex text-xs leading-5 font-semibold rounded ${order.status === 'Delivered' ? 'bg-green-100 text-green-800' :
                                                 order.status === 'Processing' || order.status === 'Pending' ? 'bg-orange-100 text-orange-800' :
                                                     'bg-blue-100 text-blue-800'
                                             }`}>
@@ -117,7 +118,7 @@ function OrdersStatusContent() {
                                 </ClickableTableRow>
                             ))}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </CardContent>
             </Card>
         </ReportDetailPage>

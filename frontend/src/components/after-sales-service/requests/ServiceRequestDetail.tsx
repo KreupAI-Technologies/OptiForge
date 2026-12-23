@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Edit, Printer } from 'lucide-react';
@@ -43,7 +44,7 @@ export function ServiceRequestDetail({ id }: { id: string }) {
     load();
   }, [load]);
 
-  if (!r) return <p className="p-6 text-sm text-gray-500">{error ?? 'Loading…'}</p>;
+  if (!r) return <p className="p-3 text-sm text-gray-500">{error ?? 'Loading…'}</p>;
 
   const act = async (a: SrAction) => {
     setError(null);
@@ -60,7 +61,7 @@ export function ServiceRequestDetail({ id }: { id: string }) {
   const editable = ['open', 'acknowledged', 'in_progress', 'on_hold'].includes(r.status);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <div className="flex flex-wrap items-start justify-between gap-2 print:hidden">
         <Link href="/after-sales-service/service-requests" className="inline-flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900">
           <ArrowLeft className="h-4 w-4" /> Service requests
@@ -76,33 +77,33 @@ export function ServiceRequestDetail({ id }: { id: string }) {
             </button>
           ))}
           {editable && (
-            <Link href={`/after-sales-service/field-service/add?serviceRequestId=${r.id}`} className="px-3 py-1.5 text-sm rounded-lg border flex items-center gap-1">
+            <Link href={`/after-sales-service/field-service/add?serviceRequestId=${r.id}`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
               Book field visit
             </Link>
           )}
           {editable && (
-            <Link href={`/after-sales-service/service-requests/edit/${r.id}`} className="px-3 py-1.5 text-sm rounded-lg border flex items-center gap-1">
-              <Edit className="h-4 w-4" /> Edit
+            <Link href={`/after-sales-service/service-requests/edit/${r.id}`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+              <Edit /> Edit
             </Link>
           )}
-          <button onClick={() => window.print()} className="px-3 py-1.5 text-sm rounded-lg border flex items-center gap-1">
-            <Printer className="h-4 w-4" /> Print
-          </button>
+          <Button variant="outline" size="sm" onClick={() => window.print()}>
+            <Printer /> Print
+          </Button>
         </div>
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      <div className="bg-white border rounded-lg p-4">
+      <div className="bg-white border rounded-lg p-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <p className="text-xs text-gray-500">{r.requestNumber}</p>
             <h1 className="text-xl font-semibold text-gray-900">{r.subject}</h1>
             <div className="flex flex-wrap gap-2 mt-1">
-              <span className={`text-xs px-2 py-0.5 rounded-full ${SR_STATUS_TONE[r.status]}`}>{SR_STATUS_LABEL[r.status]}</span>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 capitalize">{r.priority} priority</span>
+              <span className={`text-xs px-1.5 py-0.5 rounded ${SR_STATUS_TONE[r.status]}`}>{SR_STATUS_LABEL[r.status]}</span>
+              <span className="text-xs px-1.5 py-0.5 rounded bg-gray-100 capitalize">{r.priority} priority</span>
               <span className={`text-xs px-2 py-0.5 rounded ${SLA_TONE[r.slaStatus]}`}>SLA {SLA_LABEL[r.slaStatus]}</span>
               {r.escalationLevel > 0 && (
-                <span className="text-xs px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
+                <span className="text-xs px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">
                   Escalated L{r.escalationLevel}
                   {r.escalatedTo ? ` to ${r.escalatedTo}` : ''}
                 </span>
@@ -129,12 +130,12 @@ export function ServiceRequestDetail({ id }: { id: string }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <div className="lg:col-span-2 space-y-3">
-          <div className="bg-white border rounded-lg p-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
+        <div className="lg:col-span-2 space-y-2">
+          <div className="bg-white border rounded-lg p-3">
             <h2 className="font-semibold mb-2">Issue</h2>
             <p className="text-sm whitespace-pre-wrap text-gray-700">{r.issueDescription}</p>
-            <dl className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-3">
+            <dl className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-3">
               <Field label="Service type">{humanise(r.serviceType)}</Field>
               <Field label="Channel">{humanise(r.channel)}</Field>
               <Field label="Category">{r.issueCategory}</Field>
@@ -145,10 +146,10 @@ export function ServiceRequestDetail({ id }: { id: string }) {
             {r.diagnosisNotes && <p className="text-sm mt-3"><b>Diagnosis:</b> {r.diagnosisNotes}</p>}
           </div>
           {(r.resolution || r.rootCause || r.partsUsed?.length) && (
-            <div className="bg-white border rounded-lg p-4">
+            <div className="bg-white border rounded-lg p-3">
               <h2 className="font-semibold mb-2">Resolution</h2>
               {r.resolution && <p className="text-sm whitespace-pre-wrap">{r.resolution}</p>}
-              <dl className="grid grid-cols-3 gap-3 mt-2">
+              <dl className="grid grid-cols-3 gap-2 mt-2">
                 <Field label="Root cause">{r.rootCause}</Field>
                 <Field label="Labour hours">{r.laborHours}</Field>
                 <Field label="Customer rating">{r.customerRating ? `${r.customerRating} / 5` : null}</Field>
@@ -165,7 +166,7 @@ export function ServiceRequestDetail({ id }: { id: string }) {
               {r.customerFeedback && <p className="text-sm mt-2 italic">“{r.customerFeedback}”</p>}
             </div>
           )}
-          <div className="bg-white border rounded-lg p-4">
+          <div className="bg-white border rounded-lg p-3">
             <h2 className="font-semibold mb-2">History</h2>
             <ol className="space-y-2">
               {(r.history ?? []).map((h) => (
@@ -185,8 +186,8 @@ export function ServiceRequestDetail({ id }: { id: string }) {
             </ol>
           </div>
         </div>
-        <div className="space-y-3">
-          <div className="bg-white border rounded-lg p-4">
+        <div className="space-y-2">
+          <div className="bg-white border rounded-lg p-3">
             <h2 className="font-semibold mb-2">Customer</h2>
             <dl className="space-y-2">
               <Field label="Customer">
@@ -204,7 +205,7 @@ export function ServiceRequestDetail({ id }: { id: string }) {
               <Field label="Service address">{r.serviceAddress}</Field>
             </dl>
           </div>
-          <div className="bg-white border rounded-lg p-4">
+          <div className="bg-white border rounded-lg p-3">
             <h2 className="font-semibold mb-2">Assignment</h2>
             <dl className="space-y-2">
               <Field label="Technician">{r.assignedTechnician}</Field>

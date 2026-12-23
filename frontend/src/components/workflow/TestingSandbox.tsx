@@ -1,8 +1,9 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Play, RotateCcw, CheckCircle, XCircle, AlertTriangle, Clock, Database, Plus, Trash2 } from 'lucide-react'
+import { RotateCcw, CheckCircle, XCircle, AlertTriangle, Clock, Database, Plus, Trash2 } from 'lucide-react';
 import { Shell } from '@/components/sales/DialogShell'
 import {
   apiError,
@@ -29,10 +30,10 @@ export interface TestResult {
 
 const statusIcon = (status: TestStatus) => {
   switch (status) {
-    case 'success': return <CheckCircle className="h-5 w-5 text-green-600" />
-    case 'failed': return <XCircle className="h-5 w-5 text-red-600" />
-    case 'warning': return <AlertTriangle className="h-5 w-5 text-yellow-600" />
-    default: return <Clock className="h-5 w-5 text-gray-400" />
+    case 'success': return <CheckCircle className="h-4 w-4 text-green-600" />
+    case 'failed': return <XCircle className="h-4 w-4 text-red-600" />
+    case 'warning': return <AlertTriangle className="h-4 w-4 text-yellow-600" />
+    default: return <Clock className="h-4 w-4 text-gray-400" />
   }
 }
 const statusColor: Record<TestStatus, string> = {
@@ -138,33 +139,32 @@ export default function TestingSandbox() {
 
   return (
     <div className="space-y-3">
-      <div className="bg-white shadow-lg p-3">
+      <div className="bg-white p-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-              <Play className="h-8 w-8 text-green-600" />
+            <h2 className="text-base font-semibold text-gray-900 flex items-center gap-3">
               Testing Sandbox
             </h2>
             <p className="text-gray-600 mt-1">Run sample data through branching rules before they go live</p>
           </div>
           <div className="flex items-center gap-3">
             <div className="text-sm text-gray-600">{ran} of {scenarios.length} tests executed</div>
-            <button
+            <Button
+              variant="outline"
               onClick={() => {
                 setForm({ ruleId: rules[0]?.id ?? '', name: '', description: '', mockData: '{\n  \n}', expectedBranch: 'default' })
                 setFormError(null)
                 setCreating(true)
               }}
               disabled={rules.length === 0}
-              className="px-4 py-2 border border-green-600 text-green-700 rounded-lg flex items-center gap-2 hover:bg-green-50 disabled:opacity-50"
             >
-              <Plus className="h-5 w-5" />
+              <Plus />
               New Scenario
-            </button>
-            <button onClick={runAll} disabled={running !== null || scenarios.length === 0} className="px-4 py-2 bg-green-600 text-white rounded-lg flex items-center gap-2 hover:bg-green-700 disabled:opacity-50">
-              <RotateCcw className="h-5 w-5" />
+            </Button>
+            <Button onClick={runAll} disabled={running !== null || scenarios.length === 0}>
+              <RotateCcw />
               {running === 'all' ? 'Running…' : 'Run All Tests'}
-            </button>
+            </Button>
           </div>
         </div>
         {summary && <p className="mt-2 text-sm text-gray-700">{summary}</p>}
@@ -172,14 +172,14 @@ export default function TestingSandbox() {
         {rules.length === 0 && !error && <p className="mt-2 text-sm text-gray-500">Create a branching rule first; scenarios test a rule.</p>}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         <div className="space-y-2">
-          <h3 className="text-lg font-semibold text-gray-900">Test Scenarios</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Test Scenarios</h3>
           {scenarios.map((s) => (
             <div
               key={s.id}
               onClick={() => setSelected(s.id)}
-              className={`bg-white shadow border-2 p-3 cursor-pointer ${selected === s.id ? 'border-green-500' : 'border-gray-200'}`}
+              className={`bg-white border-2 p-3 cursor-pointer ${selected === s.id ? 'border-green-500' : 'border-gray-200'}`}
             >
               <div className="flex items-start justify-between">
                 <div className="flex items-start gap-2">
@@ -199,25 +199,25 @@ export default function TestingSandbox() {
               <div className="flex items-center justify-between mt-2 text-xs text-gray-500">
                 <span>{s.lastRunAt ? `Last run ${dateTimeText(s.lastRunAt)}` : 'Never run'}</span>
                 <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
-                  <button onClick={() => runOne(s)} disabled={running !== null} className="px-3 py-1 bg-green-600 text-white rounded text-xs disabled:opacity-50">
+                  <Button size="sm" onClick={() => runOne(s)} disabled={running !== null}>
                     {running === s.id ? 'Running…' : 'Run'}
-                  </button>
-                  <button onClick={() => remove(s)} className="px-2 py-1 text-red-600 hover:bg-red-50 rounded" title="Delete scenario">
-                    <Trash2 className="h-3 w-3" />
-                  </button>
+                  </Button>
+                  <Button variant="ghost" size="sm" onClick={() => remove(s)} className="text-red-700" title="Delete scenario">
+                    <Trash2 />
+                  </Button>
                 </div>
               </div>
             </div>
           ))}
-          {scenarios.length === 0 && <div className="bg-white shadow p-4 text-sm text-gray-500">No scenarios yet.</div>}
+          {scenarios.length === 0 && <div className="bg-white p-3 text-sm text-gray-500">No scenarios yet.</div>}
         </div>
 
         <div className="space-y-2">
-          <h3 className="text-lg font-semibold text-gray-900">Result</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Result</h3>
           {!current?.lastResult ? (
-            <div className="bg-white shadow p-4 text-sm text-gray-500">Run a scenario to see how the rule evaluated it.</div>
+            <div className="bg-white p-3 text-sm text-gray-500">Run a scenario to see how the rule evaluated it.</div>
           ) : (
-            <div className="bg-white shadow p-3 space-y-2 text-sm">
+            <div className="bg-white p-3 space-y-2 text-sm">
               <div className="flex items-center gap-2">
                 {statusIcon(current.lastStatus)}
                 <span className="font-semibold">{current.name}</span>
@@ -247,28 +247,28 @@ export default function TestingSandbox() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
             <label>
               <span className="block text-gray-700 mb-1">Rule *</span>
-              <select value={form.ruleId} onChange={(e) => setForm({ ...form, ruleId: e.target.value, expectedBranch: 'default' })} className="w-full rounded border border-gray-300 px-2 py-1">
+              <select value={form.ruleId} onChange={(e) => setForm({ ...form, ruleId: e.target.value, expectedBranch: 'default' })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 {rules.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
               </select>
             </label>
             <label>
               <span className="block text-gray-700 mb-1">Expected outcome *</span>
-              <select value={form.expectedBranch} onChange={(e) => setForm({ ...form, expectedBranch: e.target.value })} className="w-full rounded border border-gray-300 px-2 py-1">
+              <select value={form.expectedBranch} onChange={(e) => setForm({ ...form, expectedBranch: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 <option value="default">default</option>
                 {(formRule?.branches ?? []).map((b) => <option key={b.name} value={b.name}>{b.name}</option>)}
               </select>
             </label>
             <label>
               <span className="block text-gray-700 mb-1">Name *</span>
-              <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full rounded border border-gray-300 px-2 py-1" />
+              <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </label>
             <label>
               <span className="block text-gray-700 mb-1">Description</span>
-              <input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="w-full rounded border border-gray-300 px-2 py-1" />
+              <input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </label>
             <label className="md:col-span-2">
               <span className="block text-gray-700 mb-1">Mock data (JSON) *</span>
-              <textarea value={form.mockData} onChange={(e) => setForm({ ...form, mockData: e.target.value })} rows={6} className="w-full font-mono text-xs rounded border border-gray-300 p-2" />
+              <textarea value={form.mockData} onChange={(e) => setForm({ ...form, mockData: e.target.value })} rows={6} className="py-1.5 w-full font-mono rounded border border-gray-300 px-2 text-sm" />
             </label>
           </div>
         </Shell>

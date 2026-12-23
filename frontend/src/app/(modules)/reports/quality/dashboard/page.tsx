@@ -77,14 +77,14 @@ export default function QualityDashboardReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
+        <div className="p-3">
             <div className="flex justify-between items-center mb-3">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Quality Dashboard Report</h1>
+                    <h1 className="text-xl font-semibold mb-2">Quality Dashboard Report</h1>
                     <p className="text-gray-600">Quality metrics and performance overview</p>
                 </div>
                 <div className="flex gap-2">
-                    <select value={period} onChange={(e) => setPeriod(e.target.value)} className="px-4 py-2 border rounded-lg">
+                    <select value={period} onChange={(e) => setPeriod(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                         <option value="this-month">This Month</option>
                         <option value="this-quarter">This Quarter</option>
                         <option value="this-year">This Year</option>
@@ -102,7 +102,7 @@ export default function QualityDashboardReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-red-600 mb-2">Failed to load report — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 <ClickableKPICard
                     title="Pass Rate"
                     value={`${data.passRate}%`}
@@ -136,13 +136,13 @@ export default function QualityDashboardReport() {
                 />
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
                 <Card>
                     <CardHeader><CardTitle>Inspections by Type</CardTitle></CardHeader>
                     <CardContent>
                         <div className="space-y-2">
                             {!isLoading && (data.byInspectionType ?? []).length === 0 && (
-                                <p className="text-sm text-gray-400 text-center py-6">No inspection data available</p>
+                                <p className="text-sm text-gray-400 text-center py-3">No inspection data available</p>
                             )}
                             {(data.byInspectionType ?? []).map((item, idx) => {
                                 const passRate = (item.passed / item.count) * 100;
@@ -178,7 +178,7 @@ export default function QualityDashboardReport() {
                     <CardContent>
                         <div className="space-y-2">
                             {!isLoading && (data.ncrBySeverity ?? []).length === 0 && (
-                                <p className="text-sm text-gray-400 text-center py-6">No NCR data available</p>
+                                <p className="text-sm text-gray-400 text-center py-3">No NCR data available</p>
                             )}
                             {(data.ncrBySeverity ?? []).map((item, idx) => (
                                 <div
@@ -208,12 +208,12 @@ export default function QualityDashboardReport() {
                 <CardContent>
                     <div className="space-y-2">
                         {!isLoading && (data.capas ?? []).length === 0 && (
-                            <p className="text-sm text-gray-400 text-center py-6">No active CAPAs</p>
+                            <p className="text-sm text-gray-400 text-center py-3">No active CAPAs</p>
                         )}
                         {(data.capas ?? []).map((capa, idx) => (
                             <div
                                 key={idx}
-                                className="border-b pb-4 last:border-0 cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors"
+                                className="border-b pb-3 last:border-0 cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors"
                                 onClick={() => router.push(`/quality/capa/${encodeURIComponent(capa.id || capa.number)}`)}
                             >
                                 <div className="flex justify-between mb-2">
@@ -239,7 +239,7 @@ export default function QualityDashboardReport() {
                 <CardHeader><CardTitle>Defect Trend</CardTitle></CardHeader>
                 <CardContent>
                     {(data.defectTrend ?? []).length === 0 ? (
-                        <p className="text-sm text-gray-400 text-center py-8">No defect trend data available</p>
+                        <p className="text-sm text-gray-400 text-center py-6">No defect trend data available</p>
                     ) : (
                         <>
                             <div className="flex items-end justify-between gap-2 h-48">
@@ -250,7 +250,7 @@ export default function QualityDashboardReport() {
                                             <div className="w-full flex flex-col items-center justify-end flex-1">
                                                 <span className="text-xs font-semibold mb-1">{item.defects}</span>
                                                 <div
-                                                    className="w-full bg-gradient-to-t from-red-600 to-red-400 rounded-t"
+                                                    className="w-full bg-red-600 rounded-t"
                                                     style={{ height: `${(item.defects / maxDefects) * 100}%` }}
                                                 />
                                             </div>
@@ -265,7 +265,7 @@ export default function QualityDashboardReport() {
                                 if (first <= 0 || last >= first) return null;
                                 const reduction = percentOf(first - last, first);
                                 return (
-                                    <div className="flex items-center justify-center gap-2 mt-4 text-green-600">
+                                    <div className="flex items-center justify-center gap-2 mt-3 text-green-600">
                                         <TrendingUp className="h-4 w-4" />
                                         <span className="text-sm font-medium">{reduction}% reduction in defects over the period</span>
                                     </div>

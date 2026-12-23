@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { exportDashboardCsv, KpiRow } from '@/components/cpq/CpqUi'
 import {
@@ -132,36 +134,36 @@ export default function CPQAnalyticsSalesCyclePage() {
       velocityByProduct,
     })
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Header Actions */}
       <div className="mb-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Sales Cycle Analytics</h2>
+          <h2 className="text-base font-semibold text-gray-900">Sales Cycle Analytics</h2>
           <p className="text-sm text-gray-600 mt-1">Comprehensive analysis of deal velocity and bottlenecks</p>
         </div>
         <div className="flex items-center gap-3">
           <select
             value={timeRange}
             onChange={(e) => setTimeRange(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="last-30-days">Last 30 Days</option>
             <option value="last-90-days">Last 90 Days</option>
             <option value="last-6-months">Last 6 Months</option>
             <option value="last-year">Last Year</option>
           </select>
-          <button type="button" onClick={exportDashboard} className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
-            <Download className="h-4 w-4" />
+          <Button type="button" onClick={exportDashboard}>
+            <Download />
             Export
-          </button>
+          </Button>
         </div>
       </div>
 
       {isLoading && (
-        <div className="mb-3 text-sm text-gray-500">Loading sales cycle analytics...</div>
+        <div className="mb-2 text-sm text-gray-500">Loading sales cycle analytics...</div>
       )}
       {!isLoading && loadError && (
-        <div className="mb-3 text-sm text-red-600">{loadError}</div>
+        <div className="mb-2 text-sm text-red-600">{loadError}</div>
       )}
 
       {/* Key Metrics (from the dashboard API) */}
@@ -175,15 +177,15 @@ export default function CPQAnalyticsSalesCyclePage() {
       />
 
       {/* Charts Row 1 */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
         {/* Sales Cycle Trend */}
-        <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Sales Cycle Trend</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Sales Cycle Trend</h3>
               <p className="text-sm text-gray-600">Average days to close over time</p>
             </div>
-            <Clock className="h-6 w-6 text-blue-600" />
+            <Clock className="h-4 w-4 text-blue-600" />
           </div>
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={cycleTrend}>
@@ -196,7 +198,7 @@ export default function CPQAnalyticsSalesCyclePage() {
               <Line type="monotone" dataKey="avgDays" stroke="#3b82f6" strokeWidth={2} name="Actual Days" />
             </LineChart>
           </ResponsiveContainer>
-          <div className="mt-4 pt-4 border-t border-gray-200">
+          <div className="mt-3 pt-3 border-t border-gray-200">
             <p className="text-xs text-gray-600">
               <strong className="text-green-600">12% improvement</strong> in sales cycle time over 6 months
             </p>
@@ -204,13 +206,13 @@ export default function CPQAnalyticsSalesCyclePage() {
         </div>
 
         {/* Stage Duration */}
-        <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Stage Duration Breakdown</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Stage Duration Breakdown</h3>
               <p className="text-sm text-gray-600">Average time spent in each stage</p>
             </div>
-            <Target className="h-6 w-6 text-purple-600" />
+            <Target className="h-4 w-4 text-purple-600" />
           </div>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={stageDuration}>
@@ -227,15 +229,15 @@ export default function CPQAnalyticsSalesCyclePage() {
       </div>
 
       {/* Conversion Funnel */}
-      <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h3 className="text-lg font-bold text-gray-900">Deal Conversion Funnel</h3>
+            <h3 className="text-sm font-semibold text-gray-900">Deal Conversion Funnel</h3>
             <p className="text-sm text-gray-600">Stage-by-stage conversion analysis</p>
           </div>
-          <TrendingUp className="h-6 w-6 text-green-600" />
+          <TrendingUp className="h-4 w-4 text-green-600" />
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={conversionFunnel} layout="vertical">
               <CartesianGrid strokeDasharray="3 3" />
@@ -250,7 +252,7 @@ export default function CPQAnalyticsSalesCyclePage() {
               </Bar>
             </BarChart>
           </ResponsiveContainer>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {conversionFunnel.map((stage, idx) => {
               const prevValue = idx > 0 ? conversionFunnel[idx - 1].value : stage.value
               const dropOff = ((prevValue - stage.value) / prevValue * 100).toFixed(1)
@@ -262,7 +264,7 @@ export default function CPQAnalyticsSalesCyclePage() {
                       <div className="w-3 h-3 rounded-full" style={{ backgroundColor: stage.fill }}></div>
                       <p className="text-sm font-semibold text-gray-900">{stage.stage}</p>
                     </div>
-                    <p className="text-lg font-bold text-gray-900">{stage.value}</p>
+                    <p className="text-base font-semibold text-gray-900">{stage.value}</p>
                   </div>
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-gray-600">Conversion: {conversion}%</span>
@@ -278,23 +280,23 @@ export default function CPQAnalyticsSalesCyclePage() {
       </div>
 
       {/* Cycle Time by Deal Size */}
-      <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h3 className="text-lg font-bold text-gray-900">Cycle Time by Deal Size</h3>
+            <h3 className="text-sm font-semibold text-gray-900">Cycle Time by Deal Size</h3>
             <p className="text-sm text-gray-600">Correlation between deal value and sales cycle</p>
           </div>
-          <Zap className="h-6 w-6 text-orange-600" />
+          <Zap className="h-4 w-4 text-orange-600" />
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <DataGrid>
             <thead>
-              <tr className="border-b border-gray-200">
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Deal Size Range</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Avg Cycle Time</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Deal Count</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Velocity</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Recommendation</th>
+              <tr>
+                <th>Deal Size Range</th>
+                <th className="text-right">Avg Cycle Time</th>
+                <th className="text-right">Deal Count</th>
+                <th className="text-right">Velocity</th>
+                <th className="text-right">Recommendation</th>
               </tr>
             </thead>
             <tbody>
@@ -304,10 +306,10 @@ export default function CPQAnalyticsSalesCyclePage() {
                   onClick={() => router.push(`/cpq/quotes?dealSize=${encodeURIComponent(item.range)}`)}
                   className="border-b border-gray-100 hover:bg-gray-50"
                 >
-                  <td className="py-3 px-4">
+                  <td>
                     <p className="font-medium text-gray-900">{item.range}</p>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <span className={`px-2 py-1 rounded text-xs font-semibold ${item.avgDays <= 20 ? 'bg-green-100 text-green-700' :
                       item.avgDays <= 30 ? 'bg-yellow-100 text-yellow-700' :
                         'bg-red-100 text-red-700'
@@ -315,10 +317,10 @@ export default function CPQAnalyticsSalesCyclePage() {
                       {item.avgDays} days
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <span className="text-gray-900 font-medium">{item.deals}</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <span className={`px-2 py-1 rounded text-xs font-semibold ${item.velocity === 'Fast' ? 'bg-green-100 text-green-700' :
                       item.velocity === 'Medium' ? 'bg-yellow-100 text-yellow-700' :
                         'bg-red-100 text-red-700'
@@ -326,7 +328,7 @@ export default function CPQAnalyticsSalesCyclePage() {
                       {item.velocity}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <p className="text-xs text-gray-600">
                       {item.avgDays <= 20 ? 'Maintain pace' :
                         item.avgDays <= 30 ? 'Optimize approval' :
@@ -336,50 +338,50 @@ export default function CPQAnalyticsSalesCyclePage() {
                 </ClickableTableRow>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Bottleneck Analysis */}
-      <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h3 className="text-lg font-bold text-gray-900">Bottleneck Analysis</h3>
+            <h3 className="text-sm font-semibold text-gray-900">Bottleneck Analysis</h3>
             <p className="text-sm text-gray-600">Stages causing the most delays</p>
           </div>
-          <AlertTriangle className="h-6 w-6 text-red-600" />
+          <AlertTriangle className="h-4 w-4 text-red-600" />
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <DataGrid>
             <thead>
-              <tr className="border-b border-gray-200">
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Stage</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Avg Delay (days)</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Impacted Deals</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Lost Deals</th>
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Primary Reason</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Severity</th>
+              <tr>
+                <th>Stage</th>
+                <th className="text-right">Avg Delay (days)</th>
+                <th className="text-right">Impacted Deals</th>
+                <th className="text-right">Lost Deals</th>
+                <th>Primary Reason</th>
+                <th className="text-right">Severity</th>
               </tr>
             </thead>
             <tbody>
               {bottlenecks.map((item, idx) => (
-                <tr key={idx} className="border-b border-gray-100 hover:bg-gray-50">
-                  <td className="py-3 px-4">
+                <tr key={idx}>
+                  <td>
                     <p className="font-medium text-gray-900">{item.stage}</p>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <span className="text-red-600 font-bold">{item.avgDelay} days</span>
+                  <td className="text-right">
+                    <span className="text-red-600 font-semibold">{item.avgDelay} days</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <span className="text-gray-900 font-medium">{item.impactedDeals}</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <span className="text-red-600 font-bold">{item.lostDeals}</span>
+                  <td className="text-right">
+                    <span className="text-red-600 font-semibold">{item.lostDeals}</span>
                   </td>
-                  <td className="py-3 px-4">
-                    <p className="text-sm text-gray-700">{item.reason}</p>
+                  <td>
+                    <p className="text-gray-700">{item.reason}</p>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <span className={`px-2 py-1 rounded text-xs font-semibold ${idx === 0 ? 'bg-red-100 text-red-700' :
                       idx === 1 ? 'bg-orange-100 text-orange-700' :
                         'bg-yellow-100 text-yellow-700'
@@ -390,20 +392,20 @@ export default function CPQAnalyticsSalesCyclePage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Charts Row 2 */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {/* Velocity by Product */}
-        <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Velocity by Product Category</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Velocity by Product Category</h3>
               <p className="text-sm text-gray-600">Average cycle time per category</p>
             </div>
-            <Zap className="h-6 w-6 text-blue-600" />
+            <Zap className="h-4 w-4 text-blue-600" />
           </div>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={velocityByProduct} layout="vertical">

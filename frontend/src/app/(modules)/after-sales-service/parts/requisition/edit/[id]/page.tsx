@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ui/button';
 import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
@@ -102,9 +103,9 @@ export default function EditRequisitionPage({ params: paramsPromise }: { params:
 
   if (loading) {
     return (
-      <div className="p-6 space-y-3">
+      <div className="p-3 space-y-2">
         <div className="h-8 w-64 bg-gray-200 rounded animate-pulse" />
-        <div className="bg-white p-6 rounded-lg border border-gray-200 space-y-4">
+        <div className="bg-white p-3 rounded-lg border border-gray-200 space-y-2">
           {[...Array(5)].map((_, i) => (
             <div key={i} className="h-10 bg-gray-100 rounded animate-pulse" />
           ))}
@@ -115,18 +116,19 @@ export default function EditRequisitionPage({ params: paramsPromise }: { params:
 
   if (error || !req) {
     return (
-      <div className="p-6">
-        <div className="bg-red-50 border border-red-200 rounded-lg p-6 flex items-start gap-3">
-          <AlertCircle className="w-6 h-6 text-red-600 mt-0.5" />
+      <div className="p-3">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start gap-3">
+          <AlertCircle className="w-4 h-4 text-red-600 mt-0.5" />
           <div>
-            <h2 className="text-lg font-semibold text-red-900">Unable to load requisition</h2>
+            <h2 className="text-base font-semibold text-red-900">Unable to load requisition</h2>
             <p className="text-sm text-red-700 mt-1">{error || 'Requisition not found.'}</p>
-            <button
+            <Button
+              variant="outline"
               onClick={() => router.push('/after-sales-service/parts/requisition')}
-              className="mt-3 px-4 py-2 border border-red-300 rounded-md text-sm font-medium text-red-700 hover:bg-red-100"
+              className="text-red-700 mt-3"
             >
               Back to Requisitions
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -134,45 +136,44 @@ export default function EditRequisitionPage({ params: paramsPromise }: { params:
   }
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-3">
       <form onSubmit={handleSubmit} className="space-y-3">
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-3">
-              <ShoppingCart className="w-6 h-6 text-blue-600" />
-              <h1 className="text-2xl font-bold text-gray-900">Edit Requisition</h1>
+              <ShoppingCart className="w-4 h-4 text-blue-600" />
+              <h1 className="text-xl font-semibold text-gray-900">Edit Requisition</h1>
             </div>
             <p className="text-sm text-gray-500 mt-1">{req.requisitionNumber ?? req.id}</p>
           </div>
           <div className="flex items-center gap-2">
-            <button
+            <Button
+              variant="outline"
               type="button"
               onClick={() => router.back()}
-              className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
             >
-              <X className="w-4 h-4" />
+              <X />
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
             >
-              <Save className="w-4 h-4" />
+              <Save />
               {saving ? 'Saving...' : 'Save Changes'}
-            </button>
+            </Button>
           </div>
         </div>
 
         {saveError && (
           <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start gap-2">
-            <AlertCircle className="w-5 h-5 text-red-600 mt-0.5" />
+            <AlertCircle className="w-4 h-4 text-red-600 mt-0.5" />
             <span className="text-sm text-red-700">{saveError}</span>
           </div>
         )}
 
         <div className="bg-white p-3 rounded-lg border border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">Requisition Details</h2>
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Requisition Details</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Requested By</label>
@@ -180,7 +181,7 @@ export default function EditRequisitionPage({ params: paramsPromise }: { params:
                 type="text"
                 value={requestedBy}
                 onChange={(e) => setRequestedBy(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -189,7 +190,7 @@ export default function EditRequisitionPage({ params: paramsPromise }: { params:
                 type="text"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -197,7 +198,7 @@ export default function EditRequisitionPage({ params: paramsPromise }: { params:
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">—</option>
                 <option value="low">Low</option>
@@ -213,7 +214,7 @@ export default function EditRequisitionPage({ params: paramsPromise }: { params:
                 value={status}
                 readOnly
                 title="Approve, reject and issue from the requisitions list"
-                className="w-full px-3 py-2 border border-gray-200 rounded-md bg-gray-50 text-gray-600"
+                className="h-8 w-full bg-gray-50 text-gray-600 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -222,7 +223,7 @@ export default function EditRequisitionPage({ params: paramsPromise }: { params:
                 type="date"
                 value={requiredDate}
                 onChange={(e) => setRequiredDate(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -231,7 +232,7 @@ export default function EditRequisitionPage({ params: paramsPromise }: { params:
                 type="text"
                 value={supplier}
                 onChange={(e) => setSupplier(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div className="md:col-span-2">
@@ -240,7 +241,7 @@ export default function EditRequisitionPage({ params: paramsPromise }: { params:
                 type="text"
                 value={deliveryLocation}
                 onChange={(e) => setDeliveryLocation(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div className="md:col-span-2">
@@ -249,7 +250,7 @@ export default function EditRequisitionPage({ params: paramsPromise }: { params:
                 value={justification}
                 onChange={(e) => setJustification(e.target.value)}
                 rows={3}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div className="md:col-span-2">
@@ -258,7 +259,7 @@ export default function EditRequisitionPage({ params: paramsPromise }: { params:
                 value={internalNotes}
                 onChange={(e) => setInternalNotes(e.target.value)}
                 rows={3}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>

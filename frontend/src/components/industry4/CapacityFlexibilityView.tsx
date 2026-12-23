@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useMemo, useState } from 'react';
 import {
   capacityBottlenecks,
@@ -49,10 +50,10 @@ const AVAILABILITY_COLOR: Record<OptionAvailability, string> = {
 };
 const TYPE_ICON: Record<string, string> = {
   machine: '⚙️',
-  labor: '👷',
-  facility: '🏭',
-  storage: '📦',
-  logistics: '🚚',
+  labor: '',
+  facility: '',
+  storage: '',
+  logistics: '',
 };
 
 const label = (s: string) => s.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
@@ -81,36 +82,36 @@ const CapacityFlexibilityView: React.FC<CapacityFlexibilityViewProps> = ({
   const filtered = resources.filter((r) => selectedType === 'all' || r.type === selectedType);
 
   const renderOverview = () => (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         <div className="rounded-lg border border-gray-200 bg-white p-3">
           <div className="mb-1 text-sm text-gray-600">Utilisation</div>
-          <div className="text-3xl font-bold" style={{ color: STATUS_COLOR[summary.utilization > 100 ? 'overloaded' : summary.utilization > 90 ? 'strained' : 'optimal'] }}>
+          <div className="text-xl font-semibold" style={{ color: STATUS_COLOR[summary.utilization > 100 ? 'overloaded' : summary.utilization > 90 ? 'strained' : 'optimal'] }}>
             {fmt(summary.utilization)}%
           </div>
           <div className="mt-1 text-xs text-gray-500">Demand ÷ capacity, {summary.resources} resources</div>
         </div>
         <div className="rounded-lg border border-gray-200 bg-white p-3">
           <div className="mb-1 text-sm text-gray-600">Flexibility index</div>
-          <div className="text-3xl font-bold text-blue-600">{summary.avgFlexibility ?? '—'}</div>
+          <div className="text-xl font-semibold text-blue-600">{summary.avgFlexibility ?? '—'}</div>
           <div className="mt-1 text-xs text-gray-500">Average of recorded indexes</div>
         </div>
         <div className="rounded-lg border border-gray-200 bg-white p-3">
           <div className="mb-1 text-sm text-gray-600">Forecast shortfalls</div>
-          <div className="text-3xl font-bold text-amber-600">{surges.length}</div>
+          <div className="text-xl font-semibold text-amber-600">{surges.length}</div>
           <div className="mt-1 text-xs text-gray-500">Periods where forecast demand exceeds capacity</div>
         </div>
         <div className="rounded-lg border border-gray-200 bg-white p-3">
           <div className="mb-1 text-sm text-gray-600">Resources at risk</div>
-          <div className="text-3xl font-bold text-red-600">{summary.atRisk}</div>
+          <div className="text-xl font-semibold text-red-600">{summary.atRisk}</div>
           <div className="mt-1 text-xs text-gray-500">Strained or overloaded</div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
         <div className="rounded-lg border border-gray-200 bg-white p-3">
           <h3 className="mb-2 text-sm font-semibold text-gray-700">Capacity status</h3>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {(['optimal', 'strained', 'overloaded', 'underutilized'] as CapacityStatus[]).map((status) => {
               const count = summary.statusCounts[status];
               const pct = summary.resources ? (count / summary.resources) * 100 : 0;
@@ -167,37 +168,37 @@ const CapacityFlexibilityView: React.FC<CapacityFlexibilityViewProps> = ({
         {bottlenecks.length === 0 ? (
           <p className="text-sm text-gray-500">No bottlenecks recorded on the latest capacity records.</p>
         ) : (
-          <table className="w-full text-sm">
+          <DataGrid emptyText={null}>
             <thead>
-              <tr className="border-b text-left text-gray-500">
-                <th className="py-1">Resource</th>
-                <th className="py-1">Process</th>
-                <th className="py-1">Severity</th>
-                <th className="py-1">Impact</th>
-                <th className="py-1">Resolution</th>
+              <tr className="text-gray-500">
+                <th>Resource</th>
+                <th>Process</th>
+                <th>Severity</th>
+                <th>Impact</th>
+                <th>Resolution</th>
               </tr>
             </thead>
             <tbody>
               {bottlenecks.map((b) => (
-                <tr key={b.id} className="border-b last:border-0">
-                  <td className="py-1 font-medium text-gray-800">{b.resourceName}</td>
-                  <td className="py-1">{b.process}</td>
-                  <td className="py-1 capitalize" style={{ color: b.severity === 'severe' ? '#dc2626' : b.severity === 'moderate' ? '#d97706' : '#6b7280' }}>
+                <tr key={b.id} className="last:border-0">
+                  <td className="font-medium text-gray-800">{b.resourceName}</td>
+                  <td>{b.process}</td>
+                  <td className="capitalize" style={{ color: b.severity === 'severe' ? '#dc2626' : b.severity === 'moderate' ? '#d97706' : '#6b7280' }}>
                     {b.severity}
                   </td>
-                  <td className="py-1 text-gray-600">{b.impact}</td>
-                  <td className="py-1 text-gray-600">{b.resolution}</td>
+                  <td className="text-gray-600">{b.impact}</td>
+                  <td className="text-gray-600">{b.resolution}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         )}
       </div>
     </div>
   );
 
   const renderResources = () => (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
         {['all', ...types].map((t) => (
           <button
@@ -209,7 +210,7 @@ const CapacityFlexibilityView: React.FC<CapacityFlexibilityViewProps> = ({
           </button>
         ))}
       </div>
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
         {filtered.map((r) => {
           const scale = Math.max(r.maxCapacity, r.currentDemand, r.baseCapacity, 1);
           return (
@@ -235,19 +236,19 @@ const CapacityFlexibilityView: React.FC<CapacityFlexibilityViewProps> = ({
               </div>
               <div className="grid grid-cols-4 gap-2 text-center text-xs">
                 <div>
-                  <div className="font-bold text-gray-800">{fmt(r.baseCapacity)}</div>
+                  <div className="font-semibold text-gray-800">{fmt(r.baseCapacity)}</div>
                   <div className="text-gray-500">Base</div>
                 </div>
                 <div>
-                  <div className="font-bold text-gray-800">{fmt(r.currentCapacity)}</div>
+                  <div className="font-semibold text-gray-800">{fmt(r.currentCapacity)}</div>
                   <div className="text-gray-500">Current</div>
                 </div>
                 <div>
-                  <div className="font-bold text-gray-800">{fmt(r.currentDemand)}</div>
+                  <div className="font-semibold text-gray-800">{fmt(r.currentDemand)}</div>
                   <div className="text-gray-500">Demand</div>
                 </div>
                 <div>
-                  <div className="font-bold" style={{ color: STATUS_COLOR[r.status] }}>{fmt(r.utilizationRate)}%</div>
+                  <div className="font-semibold" style={{ color: STATUS_COLOR[r.status] }}>{fmt(r.utilizationRate)}%</div>
                   <div className="text-gray-500">Utilisation</div>
                 </div>
               </div>
@@ -274,7 +275,7 @@ const CapacityFlexibilityView: React.FC<CapacityFlexibilityViewProps> = ({
 
   const renderForecast = () => {
     if (forecast.length === 0) {
-      return <p className="rounded-lg bg-white p-4 text-sm text-gray-500">No demand forecasts are recorded on the capacity records.</p>;
+      return <p className="rounded-lg bg-white p-3 text-sm text-gray-500">No demand forecasts are recorded on the capacity records.</p>;
     }
     const scale = Math.max(1, ...forecast.map((f) => Math.max(f.demand, f.surgeCapacity)));
     return (
@@ -301,7 +302,7 @@ const CapacityFlexibilityView: React.FC<CapacityFlexibilityViewProps> = ({
             </div>
           ))}
         </div>
-        <div className="mt-3 flex gap-4 text-xs text-gray-500">
+        <div className="mt-3 flex gap-3 text-xs text-gray-500">
           <span>■ <span className="text-blue-400">capacity</span></span>
           <span>■ <span className="text-gray-400">surge capacity</span></span>
           <span>▬ demand</span>
@@ -312,9 +313,9 @@ const CapacityFlexibilityView: React.FC<CapacityFlexibilityViewProps> = ({
 
   const renderOptions = () =>
     options.length === 0 ? (
-      <p className="rounded-lg bg-white p-4 text-sm text-gray-500">No flexibility options are recorded on the capacity records.</p>
+      <p className="rounded-lg bg-white p-3 text-sm text-gray-500">No flexibility options are recorded on the capacity records.</p>
     ) : (
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
         {options.map((o) => (
           <div key={o.id} className="rounded-lg border border-gray-200 bg-white p-3">
             <div className="mb-2 flex items-start justify-between">
@@ -328,15 +329,15 @@ const CapacityFlexibilityView: React.FC<CapacityFlexibilityViewProps> = ({
             </div>
             <div className="grid grid-cols-3 gap-2 text-center text-xs">
               <div>
-                <div className="text-lg font-bold text-green-600">+{fmt(o.additionalCapacity)}</div>
+                <div className="text-base font-semibold text-green-600">+{fmt(o.additionalCapacity)}</div>
                 <div className="text-gray-500">Capacity</div>
               </div>
               <div>
-                <div className="text-lg font-bold text-gray-800">{o.leadTime}d</div>
+                <div className="text-base font-semibold text-gray-800">{o.leadTime}d</div>
                 <div className="text-gray-500">Lead time</div>
               </div>
               <div>
-                <div className="text-lg font-bold text-gray-800">{money(o.cost)}</div>
+                <div className="text-base font-semibold text-gray-800">{money(o.cost)}</div>
                 <div className="text-gray-500">{o.costPerUnit != null ? `${money(o.costPerUnit)}/unit` : 'Cost'}</div>
               </div>
             </div>
@@ -356,9 +357,9 @@ const CapacityFlexibilityView: React.FC<CapacityFlexibilityViewProps> = ({
 
   return (
     <div className={`rounded-lg bg-gray-50 p-3 ${className}`}>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-xl font-bold text-gray-800">Capacity Flexibility</h2>
+          <h2 className="text-base font-semibold text-gray-800">Capacity Flexibility</h2>
           <p className="text-sm text-gray-600">
             Latest recorded capacity per resource
             {summary.lastRecorded ? `, last record ${summary.lastRecorded.toLocaleDateString()}` : ''}
@@ -379,12 +380,12 @@ const CapacityFlexibilityView: React.FC<CapacityFlexibilityViewProps> = ({
         </div>
       </div>
 
-      {error && <div className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+      {error && <div className="mb-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
 
       {loading && records.length === 0 ? (
-        <p className="p-6 text-center text-sm text-gray-500">Loading capacity records…</p>
+        <p className="p-3 text-center text-sm text-gray-500">Loading capacity records…</p>
       ) : resources.length === 0 ? (
-        <p className="p-6 text-center text-sm text-gray-500">
+        <p className="p-3 text-center text-sm text-gray-500">
           No capacity records yet. Record resource capacity and demand under production resilience to see flexibility here.
         </p>
       ) : (

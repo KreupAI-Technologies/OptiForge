@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Download, RefreshCw, Search } from 'lucide-react';
@@ -40,7 +41,7 @@ const STATUS_TONE: Partial<Record<OrderStatus, string>> = {
 
 export function StatusPill({ status }: { status: OrderStatus }) {
   return (
-    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_TONE[status] ?? 'bg-gray-100 text-gray-700'}`}>
+    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${STATUS_TONE[status] ?? 'bg-gray-100 text-gray-700'}`}>
       {STATUS_LABEL[status] ?? status}
     </span>
   );
@@ -141,53 +142,54 @@ export default function OrdersByStatus({
     );
 
   return (
-    <div className="w-full px-4 py-4 space-y-4">
+    <div className="w-full px-3 py-3 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             type="button"
             onClick={() => window.history.back()}
             aria-label="Back"
-            className="p-2 rounded-lg hover:bg-gray-100"
           >
-            <ArrowLeft className="h-5 w-5" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
+            <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
             <p className="text-sm text-gray-600">{subtitle}</p>
           </div>
         </div>
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="outline"
             type="button"
             onClick={load}
-            className="px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white hover:bg-gray-50 inline-flex items-center gap-2"
           >
-            <RefreshCw className="h-4 w-4" /> Refresh
-          </button>
-          <button
+            <RefreshCw /> Refresh
+          </Button>
+          <Button
+            variant="outline"
             type="button"
             onClick={exportRows}
             disabled={!visible.length}
-            className="px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white hover:bg-gray-50 inline-flex items-center gap-2 disabled:opacity-50"
           >
-            <Download className="h-4 w-4" /> Export
-          </button>
+            <Download /> Export
+          </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <div className="bg-white border rounded-lg p-3">
           <p className="text-xs text-gray-500">Orders</p>
-          <p className="text-2xl font-bold">{orders.length}</p>
+          <p className="text-xl font-semibold">{orders.length}</p>
         </div>
         <div className="bg-white border rounded-lg p-3">
           <p className="text-xs text-gray-500">Order value</p>
-          <p className="text-2xl font-bold">{money(total)}</p>
+          <p className="text-xl font-semibold">{money(total)}</p>
         </div>
         <div className="bg-white border rounded-lg p-3">
           <p className="text-xs text-gray-500">Past promised date</p>
-          <p className={`text-2xl font-bold ${late ? 'text-red-600' : ''}`}>{late}</p>
+          <p className={`text-xl font-semibold ${late ? 'text-red-600' : ''}`}>{late}</p>
         </div>
       </div>
 
@@ -198,14 +200,14 @@ export default function OrdersByStatus({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search order, customer, PO, tracking…"
-            className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm"
+            className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
         {statuses.length > 1 && (
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value as 'all' | OrderStatus)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All statuses</option>
             {statuses.map((s) => (
@@ -219,19 +221,19 @@ export default function OrdersByStatus({
 
       {error && <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm">{error}</div>}
       {loading ? (
-        <div className="p-6 text-gray-500 text-sm">Loading orders…</div>
+        <div className="p-3 text-gray-500 text-sm">Loading orders…</div>
       ) : !visible.length ? (
-        <div className="p-6 text-gray-500 text-sm bg-white border rounded-lg">{emptyText}</div>
+        <div className="p-3 text-gray-500 text-sm bg-white border rounded-lg">{emptyText}</div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {visible.map((o) => (
-            <div key={o.id} className="bg-white border rounded-lg p-4">
+            <div key={o.id} className="bg-white border rounded-lg p-3">
               <div className="flex flex-wrap justify-between gap-3">
                 <div className="space-y-1 min-w-[240px] flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-semibold text-gray-900">{o.orderNumber}</span>
                     <StatusPill status={o.status} />
-                    {isLate(o) && <span className="px-2 py-0.5 rounded-full text-xs bg-red-100 text-red-700">Late</span>}
+                    {isLate(o) && <span className="px-1.5 py-0.5 rounded text-xs bg-red-100 text-red-700">Late</span>}
                   </div>
                   <p className="text-sm text-gray-700">
                     {o.customerName}
@@ -256,7 +258,7 @@ export default function OrdersByStatus({
                   {renderDetail?.(o)}
                 </div>
                 <div className="text-right space-y-2">
-                  <p className="text-lg font-bold text-gray-900">{money(o.totalAmount, o.currency)}</p>
+                  <p className="text-base font-semibold text-gray-900">{money(o.totalAmount, o.currency)}</p>
                   <OrderActions order={o} onChanged={changed} compact />
                 </div>
               </div>

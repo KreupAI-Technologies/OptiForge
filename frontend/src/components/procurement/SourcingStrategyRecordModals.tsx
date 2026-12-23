@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react'
 import { ModalWrapper } from '@/components/ui/ModalWrapper'
@@ -51,15 +52,15 @@ export function ViewStrategyModal({
       size="lg"
       footer={
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 border rounded-lg">Close</button>
-          <button onClick={() => s && onEdit(s)} className="px-4 py-2 bg-blue-600 text-white rounded-lg">
+          <Button variant="outline" onClick={onClose}>Close</Button>
+          <Button onClick={() => s && onEdit(s)}>
             Edit
-          </button>
+          </Button>
         </div>
       }
     >
       {s && (
-        <dl className="grid grid-cols-2 gap-3 text-sm">
+        <dl className="grid grid-cols-2 gap-2 text-sm">
           <Field k="Category" v={s.category || '—'} />
           <Field k="Status" v={label(s.status)} />
           <Field k="Owner" v={s.owner || '—'} />
@@ -183,10 +184,10 @@ export function EditStrategyModal({
       size="lg"
       footer={
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 border rounded-lg">Cancel</button>
-          <button onClick={save} disabled={busy} className="px-4 py-2 bg-blue-600 text-white rounded-lg disabled:opacity-50">
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={save} disabled={busy}>
             {busy ? 'Saving…' : 'Save'}
-          </button>
+          </Button>
         </div>
       }
     >

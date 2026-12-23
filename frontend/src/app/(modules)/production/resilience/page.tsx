@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import {
   SupplyChainRiskDashboard,
@@ -150,169 +151,169 @@ export default function ResilienceDashboardPage() {
   }, [refreshKey, companyId]);
 
   const tabs: { id: ResilienceTab; label: string; icon: string }[] = [
-    { id: 'overview', label: 'Overview', icon: '📊' },
+    { id: 'overview', label: 'Overview', icon: '' },
     { id: 'supply-risk', label: 'Supply Chain Risk', icon: '⚠️' },
-    { id: 'scenarios', label: 'Scenario Planning', icon: '🎯' },
-    { id: 'capacity', label: 'Capacity Flexibility', icon: '📈' },
-    { id: 'continuity', label: 'Business Continuity', icon: '🛡️' },
+    { id: 'scenarios', label: 'Scenario Planning', icon: '' },
+    { id: 'capacity', label: 'Capacity Flexibility', icon: '' },
+    { id: 'continuity', label: 'Business Continuity', icon: '' },
   ];
 
   const renderOverview = () => (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {loadError && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800">
+        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
           Could not load resilience metrics: {loadError}
         </div>
       )}
       {/* Hero Stats */}
       <div className="grid grid-cols-4 gap-2">
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-5 text-white">
+        <div className="bg-primary-600 rounded-lg p-3 text-white">
           <div className="flex justify-between items-start">
             <div>
               <p className="text-blue-100 text-sm">Resilience Score</p>
-              <p className="text-4xl font-bold mt-1">{stats.resilienceScore}%</p>
+              <p className="text-xl font-semibold mt-1">{stats.resilienceScore}%</p>
               <p className="text-blue-100 text-xs mt-2">Composite risk &amp; continuity index</p>
             </div>
-            <div className="text-3xl opacity-80">🛡️</div>
+            <div className="text-xl opacity-80"></div>
           </div>
         </div>
-        <div className="bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl p-5 text-white">
+        <div className="bg-amber-600 rounded-lg p-3 text-white">
           <div className="flex justify-between items-start">
             <div>
               <p className="text-amber-100 text-sm">Active Risk Alerts</p>
-              <p className="text-4xl font-bold mt-1">{stats.activeRiskAlerts}</p>
+              <p className="text-xl font-semibold mt-1">{stats.activeRiskAlerts}</p>
               <p className="text-amber-100 text-xs mt-2">{stats.criticalRisks} critical, {stats.highRisks} high</p>
             </div>
-            <div className="text-3xl opacity-80">⚠️</div>
+            <div className="text-xl opacity-80">⚠️</div>
           </div>
         </div>
-        <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-5 text-white">
+        <div className="bg-green-600 rounded-lg p-3 text-white">
           <div className="flex justify-between items-start">
             <div>
               <p className="text-green-100 text-sm">Capacity Utilization</p>
-              <p className="text-4xl font-bold mt-1">{stats.capacityUtilization}%</p>
+              <p className="text-xl font-semibold mt-1">{stats.capacityUtilization}%</p>
               <p className="text-green-100 text-xs mt-2">Across monitored resources</p>
             </div>
-            <div className="text-3xl opacity-80">📈</div>
+            <div className="text-xl opacity-80"></div>
           </div>
         </div>
-        <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-5 text-white">
+        <div className="bg-primary-600 rounded-lg p-3 text-white">
           <div className="flex justify-between items-start">
             <div>
               <p className="text-purple-100 text-sm">BCP Health</p>
-              <p className="text-4xl font-bold mt-1">{stats.bcpHealth}%</p>
+              <p className="text-xl font-semibold mt-1">{stats.bcpHealth}%</p>
               <p className="text-purple-100 text-xs mt-2">{stats.healthyProcesses}/{stats.totalProcesses} processes healthy</p>
             </div>
-            <div className="text-3xl opacity-80">✓</div>
+            <div className="text-xl opacity-80">✓</div>
           </div>
         </div>
       </div>
 
       {/* Quick Action Cards */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-2">
         <div
-          className="bg-white border border-gray-200 rounded-xl p-3 hover:shadow-lg transition-shadow cursor-pointer"
+          className="bg-white border border-gray-200 rounded-lg p-3 cursor-pointer"
           onClick={() => setActiveTab('supply-risk')}
         >
           <div className="flex items-center gap-2 mb-2">
-            <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center text-2xl">⚠️</div>
+            <div className="w-12 h-12 rounded-lg flex items-center justify-center text-xl px-3 py-2 bg-white border border-gray-200">⚠️</div>
             <div>
               <h3 className="font-semibold text-gray-800">Supply Chain Risk Dashboard</h3>
               <p className="text-sm text-gray-500">Monitor supplier vulnerabilities and buffer stocks</p>
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-2 pt-4 border-t">
+          <div className="grid grid-cols-3 gap-2 pt-3 border-t">
             <div className="text-center">
-              <div className="text-xl font-bold text-red-600">{stats.soleSourceCount}</div>
+              <div className="text-xl font-semibold text-red-600">{stats.soleSourceCount}</div>
               <div className="text-xs text-gray-500">Sole Source</div>
             </div>
             <div className="text-center">
-              <div className="text-xl font-bold text-amber-600">{stats.criticalRisks}</div>
+              <div className="text-xl font-semibold text-amber-600">{stats.criticalRisks}</div>
               <div className="text-xs text-gray-500">Critical</div>
             </div>
             <div className="text-center">
-              <div className="text-xl font-bold text-blue-600">{stats.activeRiskAlerts}</div>
+              <div className="text-xl font-semibold text-blue-600">{stats.activeRiskAlerts}</div>
               <div className="text-xs text-gray-500">Alerts</div>
             </div>
           </div>
         </div>
 
         <div
-          className="bg-white border border-gray-200 rounded-xl p-3 hover:shadow-lg transition-shadow cursor-pointer"
+          className="bg-white border border-gray-200 rounded-lg p-3 cursor-pointer"
           onClick={() => setActiveTab('scenarios')}
         >
           <div className="flex items-center gap-2 mb-2">
-            <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-2xl">🎯</div>
+            <div className="w-12 h-12 rounded-lg flex items-center justify-center text-xl px-3 py-2 bg-white border border-gray-200"></div>
             <div>
               <h3 className="font-semibold text-gray-800">Scenario Planning Tool</h3>
               <p className="text-sm text-gray-500">What-if analysis for disruption scenarios</p>
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-2 pt-4 border-t">
+          <div className="grid grid-cols-3 gap-2 pt-3 border-t">
             <div className="text-center">
-              <div className="text-xl font-bold text-blue-600">{stats.scenarioCount}</div>
+              <div className="text-xl font-semibold text-blue-600">{stats.scenarioCount}</div>
               <div className="text-xs text-gray-500">Scenarios</div>
             </div>
             <div className="text-center">
-              <div className="text-xl font-bold text-green-600">{stats.scenariosAnalyzed}</div>
+              <div className="text-xl font-semibold text-green-600">{stats.scenariosAnalyzed}</div>
               <div className="text-xs text-gray-500">Analyzed</div>
             </div>
             <div className="text-center">
-              <div className="text-xl font-bold text-purple-600">{Math.max(0, stats.scenarioCount - stats.scenariosAnalyzed)}</div>
+              <div className="text-xl font-semibold text-purple-600">{Math.max(0, stats.scenarioCount - stats.scenariosAnalyzed)}</div>
               <div className="text-xs text-gray-500">Pending</div>
             </div>
           </div>
         </div>
 
         <div
-          className="bg-white border border-gray-200 rounded-xl p-3 hover:shadow-lg transition-shadow cursor-pointer"
+          className="bg-white border border-gray-200 rounded-lg p-3 cursor-pointer"
           onClick={() => setActiveTab('capacity')}
         >
           <div className="flex items-center gap-2 mb-2">
-            <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center text-2xl">📈</div>
+            <div className="w-12 h-12 rounded-lg flex items-center justify-center text-xl px-3 py-2 bg-white border border-gray-200"></div>
             <div>
               <h3 className="font-semibold text-gray-800">Capacity Flexibility View</h3>
               <p className="text-sm text-gray-500">Monitor capacity vs demand with surge options</p>
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-2 pt-4 border-t">
+          <div className="grid grid-cols-3 gap-2 pt-3 border-t">
             <div className="text-center">
-              <div className="text-xl font-bold text-amber-600">{stats.strainedResources}</div>
+              <div className="text-xl font-semibold text-amber-600">{stats.strainedResources}</div>
               <div className="text-xs text-gray-500">Strained</div>
             </div>
             <div className="text-center">
-              <div className="text-xl font-bold text-red-600">{stats.overloadedResources}</div>
+              <div className="text-xl font-semibold text-red-600">{stats.overloadedResources}</div>
               <div className="text-xs text-gray-500">Overloaded</div>
             </div>
             <div className="text-center">
-              <div className="text-xl font-bold text-green-600">{stats.capacityUtilization}%</div>
+              <div className="text-xl font-semibold text-green-600">{stats.capacityUtilization}%</div>
               <div className="text-xs text-gray-500">Utilization</div>
             </div>
           </div>
         </div>
 
         <div
-          className="bg-white border border-gray-200 rounded-xl p-3 hover:shadow-lg transition-shadow cursor-pointer"
+          className="bg-white border border-gray-200 rounded-lg p-3 cursor-pointer"
           onClick={() => setActiveTab('continuity')}
         >
           <div className="flex items-center gap-2 mb-2">
-            <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center text-2xl">🛡️</div>
+            <div className="w-12 h-12 rounded-lg flex items-center justify-center text-xl px-3 py-2 bg-white border border-gray-200"></div>
             <div>
               <h3 className="font-semibold text-gray-800">Business Continuity Status</h3>
               <p className="text-sm text-gray-500">Health check of critical business processes</p>
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-2 pt-4 border-t">
+          <div className="grid grid-cols-3 gap-2 pt-3 border-t">
             <div className="text-center">
-              <div className="text-xl font-bold text-green-600">{stats.healthyProcesses}</div>
+              <div className="text-xl font-semibold text-green-600">{stats.healthyProcesses}</div>
               <div className="text-xs text-gray-500">Healthy</div>
             </div>
             <div className="text-center">
-              <div className="text-xl font-bold text-red-600">{stats.criticalProcesses}</div>
+              <div className="text-xl font-semibold text-red-600">{stats.criticalProcesses}</div>
               <div className="text-xs text-gray-500">Critical</div>
             </div>
             <div className="text-center">
-              <div className="text-xl font-bold text-blue-600">{stats.drillsYTD}</div>
+              <div className="text-xl font-semibold text-blue-600">{stats.drillsYTD}</div>
               <div className="text-xs text-gray-500">Drills YTD</div>
             </div>
           </div>
@@ -320,7 +321,7 @@ export default function ResilienceDashboardPage() {
       </div>
 
       {/* Risk Heat Map */}
-      <div className="bg-white border border-gray-200 rounded-xl p-3">
+      <div className="bg-white border border-gray-200 rounded-lg p-3">
         <h3 className="font-semibold text-gray-800 mb-2">Risk Assessment Matrix</h3>
         <div className="grid grid-cols-5 gap-1">
           {/* Y-axis labels */}
@@ -338,14 +339,14 @@ export default function ResilienceDashboardPage() {
               <div className="bg-amber-200 h-12 rounded flex items-center justify-center text-xs">M</div>
               <div className="bg-amber-400 h-12 rounded flex items-center justify-center text-xs">H</div>
               <div className="bg-red-400 h-12 rounded flex items-center justify-center text-xs">H</div>
-              <div className="bg-red-500 h-12 rounded flex items-center justify-center text-xs font-bold text-white">E</div>
-              <div className="bg-red-600 h-12 rounded flex items-center justify-center text-xs font-bold text-white">E</div>
+              <div className="bg-red-500 h-12 rounded flex items-center justify-center text-xs font-semibold text-white">E</div>
+              <div className="bg-red-600 h-12 rounded flex items-center justify-center text-xs font-semibold text-white">E</div>
               {/* Row 2 - Major */}
               <div className="bg-yellow-200 h-12 rounded flex items-center justify-center text-xs">M</div>
               <div className="bg-amber-300 h-12 rounded flex items-center justify-center text-xs">M</div>
               <div className="bg-amber-400 h-12 rounded flex items-center justify-center text-xs">H</div>
               <div className="bg-red-400 h-12 rounded flex items-center justify-center text-xs">H</div>
-              <div className="bg-red-500 h-12 rounded flex items-center justify-center text-xs font-bold text-white">E</div>
+              <div className="bg-red-500 h-12 rounded flex items-center justify-center text-xs font-semibold text-white">E</div>
               {/* Row 3 - Moderate */}
               <div className="bg-green-200 h-12 rounded flex items-center justify-center text-xs">L</div>
               <div className="bg-yellow-200 h-12 rounded flex items-center justify-center text-xs">M</div>
@@ -375,7 +376,7 @@ export default function ResilienceDashboardPage() {
             </div>
           </div>
         </div>
-        <div className="flex gap-2 mt-4 pt-4 border-t justify-center">
+        <div className="flex gap-2 mt-3 pt-3 border-t justify-center">
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 bg-green-200 rounded"></div>
             <span className="text-xs text-gray-600">Low (L)</span>
@@ -398,9 +399,9 @@ export default function ResilienceDashboardPage() {
   );
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
           <span>Production</span>
           <span>/</span>
@@ -408,23 +409,23 @@ export default function ResilienceDashboardPage() {
         </div>
         <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-2xl font-bold text-gray-800">Resilience & Flexibility Dashboard</h1>
+            <h1 className="text-xl font-semibold text-gray-800">Resilience & Flexibility Dashboard</h1>
             <p className="text-gray-600 mt-1">Monitor and manage supply chain resilience, capacity flexibility, and business continuity</p>
           </div>
           <div className="flex items-center gap-3">
             <span className="text-sm text-gray-500">Last updated: {lastUpdated ? lastUpdated.toLocaleTimeString() : '—'}</span>
-            <button onClick={() => { setRefreshKey((k) => k + 1); riskRows.reload(); scenarioRows.reload(); bcpRows.reload(); }} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
+            <Button onClick={() => { setRefreshKey((k) => k + 1); riskRows.reload(); scenarioRows.reload(); bcpRows.reload(); }}>
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
               Refresh
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="flex gap-2 border-b border-gray-200">
           {tabs.map(tab => (
             <button
@@ -448,7 +449,7 @@ export default function ResilienceDashboardPage() {
 
       {/* Content */}
       {activeTab === 'overview' && renderOverview()}
-      <div className="mb-3">
+      <div className="mb-2">
         <NoticeBar notice={notice} onClose={() => setNotice(null)} />
       </div>
       {activeTab === 'supply-risk' && (

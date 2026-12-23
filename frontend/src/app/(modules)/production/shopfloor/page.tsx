@@ -1,9 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  User,
   LogIn,
   LogOut,
   Play,
@@ -18,7 +18,6 @@ import {
   Minus,
   Clock,
   Award,
-  Factory,
   Shield,
   Coffee,
   Utensils,
@@ -692,14 +691,11 @@ export default function ShopfloorTerminalPage() {
   // Login Screen
   if (screen === 'login') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center p-3">
-        <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-2xl w-full">
+      <div className="min-h-screen flex items-center justify-center p-3 bg-white border-b border-gray-200 text-gray-900">
+        <div className="bg-white rounded-lg p-3 max-w-2xl w-full">
           {/* Header */}
-          <div className="text-center mb-8">
-            <div className="w-24 h-24 bg-blue-600 rounded-full flex items-center justify-center mb-2">
-              <Factory className="w-12 h-12 text-white" />
-            </div>
-            <h1 className="text-4xl font-bold text-gray-900 mb-2">Shopfloor Terminal</h1>
+          <div className="text-center mb-2">
+            <h1 className="text-xl font-semibold text-gray-900 mb-2">Shopfloor Terminal</h1>
             <p className="text-gray-600 text-xl">Production Floor A</p>
           </div>
 
@@ -713,7 +709,7 @@ export default function ShopfloorTerminalPage() {
                 type="text"
                 value={employeeId}
                 onChange={(e) => setEmployeeId(e.target.value)}
-                className="w-full px-3 py-2 text-2xl border-2 border-gray-300 rounded-xl focus:ring-4 focus:ring-blue-500 focus:border-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Enter Employee ID"
               />
             </div>
@@ -724,7 +720,7 @@ export default function ShopfloorTerminalPage() {
                 type="password"
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
-                className="w-full px-3 py-2 text-2xl border-2 border-gray-300 rounded-xl focus:ring-4 focus:ring-blue-500 focus:border-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Enter PIN"
               />
             </div>
@@ -734,7 +730,7 @@ export default function ShopfloorTerminalPage() {
               <select
                 value={selectedWorkCenter}
                 onChange={(e) => setSelectedWorkCenter(e.target.value)}
-                className="w-full px-3 py-2 text-2xl border-2 border-gray-300 rounded-xl focus:ring-4 focus:ring-blue-500 focus:border-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Work Center</option>
                 {workCenters.map((wc) => (
@@ -750,7 +746,7 @@ export default function ShopfloorTerminalPage() {
               <select
                 value={selectedShift}
                 onChange={(e) => setSelectedShift(e.target.value)}
-                className="w-full px-3 py-2 text-2xl border-2 border-gray-300 rounded-xl focus:ring-4 focus:ring-blue-500 focus:border-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Shift</option>
                 {shifts.map((shift) => (
@@ -761,37 +757,37 @@ export default function ShopfloorTerminalPage() {
               </select>
             </div>
 
-            <button
+            <Button
               onClick={handleLogin}
               disabled={isLoggingIn || loadingWorkCenters}
-              className="w-full flex items-center justify-center space-x-3 px-8 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors text-2xl font-semibold shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full"
             >
               {isLoggingIn ? (
                 <>
-                  <Loader2 className="w-8 h-8 animate-spin" />
+                  <Loader2 className="w-5 h-5 animate-spin" />
                   <span>Logging in...</span>
                 </>
               ) : (
                 <>
-                  <LogIn className="w-8 h-8" />
+                  <LogIn className="w-5 h-5" />
                   <span>Login to Shopfloor</span>
                 </>
               )}
-            </button>
+            </Button>
           </div>
 
           {/* Help */}
-          <div className="mt-8 text-center">
+          <div className="mt-3 text-center">
             <button
               onClick={() => setShowHelp((v) => !v)}
               className="inline-flex items-center space-x-2 text-blue-600 hover:text-blue-700"
               aria-expanded={showHelp}
             >
-              <HelpCircle className="w-6 h-6" />
-              <span className="text-lg">Need Help?</span>
+              <HelpCircle className="w-4 h-4" />
+              <span className="text-base">Need Help?</span>
             </button>
             {showHelp && (
-              <div className="mt-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-left text-base text-gray-700 space-y-1">
+              <div className="mt-3 rounded-lg border border-blue-200 bg-blue-50 p-3 text-left text-base text-gray-700 space-y-1">
                 <p>Sign in with the employee ID on your badge and the PIN set by HR.</p>
                 <p>Forgotten your PIN or locked out? Ask your shift supervisor or HR to reset it.</p>
                 <p>The terminal works only for employees assigned to this production floor.</p>
@@ -808,21 +804,18 @@ export default function ShopfloorTerminalPage() {
     return (
       <div className="min-h-screen bg-gray-100 p-3">
         {/* Header */}
-        <div className="bg-white rounded-xl shadow-lg p-3 mb-2">
+        <div className="bg-white rounded-lg p-3 mb-2">
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center">
-                <User className="w-8 h-8 text-white" />
-              </div>
+            <div className="flex items-center space-x-3">
               <div>
-                <h2 className="text-3xl font-bold text-gray-900">{operator?.name}</h2>
+                <h2 className="text-base font-semibold text-gray-900">{operator?.name}</h2>
                 <p className="text-gray-600 text-xl">{operator?.employeeId}</p>
-                <p className="text-gray-500 text-lg">{selectedWorkCenter}</p>
+                <p className="text-gray-500 text-base">{selectedWorkCenter}</p>
               </div>
             </div>
             <div className="text-right">
-              <div className="text-4xl font-bold text-blue-600 mb-2">{currentTime}</div>
-              <p className="text-gray-600 text-lg">{selectedShift}</p>
+              <div className="text-xl font-semibold text-blue-600 mb-2">{currentTime}</div>
+              <p className="text-gray-600 text-base">{selectedShift}</p>
               <p className="text-gray-500">Logged in: {loginTime}</p>
             </div>
           </div>
@@ -830,43 +823,43 @@ export default function ShopfloorTerminalPage() {
 
         {/* Quick Stats */}
         <div className="grid grid-cols-3 gap-2 mb-2">
-          <div className="bg-green-500 text-white rounded-xl p-3 shadow-lg">
+          <div className="bg-green-500 text-white rounded-lg p-3">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-green-100 text-xl mb-2">Produced Today</p>
-                <p className="text-5xl font-bold">{totalProduced}</p>
+                <p className="text-xl font-semibold">{totalProduced}</p>
               </div>
-              <CheckCircle2 className="w-16 h-16 text-green-200" />
+              <CheckCircle2 className="w-5 h-5 text-green-200" />
             </div>
           </div>
-          <div className="bg-red-500 text-white rounded-xl p-3 shadow-lg">
+          <div className="bg-red-500 text-white rounded-lg p-3">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-red-100 text-xl mb-2">Rejections</p>
-                <p className="text-5xl font-bold">{totalRejections}</p>
+                <p className="text-xl font-semibold">{totalRejections}</p>
               </div>
-              <XCircle className="w-16 h-16 text-red-200" />
+              <XCircle className="w-5 h-5 text-red-200" />
             </div>
           </div>
-          <div className="bg-orange-500 text-white rounded-xl p-3 shadow-lg">
+          <div className="bg-orange-500 text-white rounded-lg p-3">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-orange-100 text-xl mb-2">Downtime (min)</p>
-                <p className="text-5xl font-bold">{totalDowntime}</p>
+                <p className="text-xl font-semibold">{totalDowntime}</p>
               </div>
-              <Clock className="w-16 h-16 text-orange-200" />
+              <Clock className="w-5 h-5 text-orange-200" />
             </div>
           </div>
         </div>
 
         {/* Job Queue */}
-        <div className="bg-white rounded-xl shadow-lg p-3 mb-2">
-          <h3 className="text-3xl font-bold text-gray-900 mb-3">Your Job Queue</h3>
+        <div className="bg-white rounded-lg p-3 mb-2">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">Your Job Queue</h3>
           <div className="space-y-2">
             {workOrders.map((job) => (
               <div
                 key={job.id}
-                className={`border-2 rounded-xl p-3 ${
+                className={`border-2 rounded-lg p-3 ${
                   job.status === 'active'
                     ? 'border-green-500 bg-green-50'
                     : job.status === 'next'
@@ -877,9 +870,9 @@ export default function ShopfloorTerminalPage() {
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
                     <div className="flex items-center space-x-3 mb-2">
-                      <h4 className="text-2xl font-bold text-gray-900">{job.woNumber}</h4>
+                      <h4 className="text-sm font-semibold text-gray-900">{job.woNumber}</h4>
                       <span
-                        className={`px-3 py-1 rounded-full text-sm font-semibold ${
+                        className={`px-1.5 py-0.5 rounded text-xs font-semibold ${
                           job.priority === 'high'
                             ? 'bg-red-200 text-red-800'
                             : job.priority === 'medium'
@@ -891,18 +884,17 @@ export default function ShopfloorTerminalPage() {
                       </span>
                     </div>
                     <p className="text-xl text-gray-700 mb-1">{job.productName}</p>
-                    <p className="text-lg text-gray-600">{job.operationName}</p>
-                    <p className="text-lg text-gray-600">
+                    <p className="text-base text-gray-600">{job.operationName}</p>
+                    <p className="text-base text-gray-600">
                       Target: {job.targetQuantity} | Cycle Time: {Math.floor(job.targetCycleTime / 60)}:{String(job.targetCycleTime % 60).padStart(2, '0')}
                     </p>
                   </div>
-                  <button
+                  <Button
                     onClick={() => handleStartJob(job)}
-                    className="flex items-center space-x-3 px-8 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors text-2xl font-semibold shadow-lg"
                   >
-                    <Play className="w-8 h-8" />
+                    <Play />
                     <span>Start</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}
@@ -911,20 +903,19 @@ export default function ShopfloorTerminalPage() {
 
         {/* Footer Actions */}
         <div className="grid grid-cols-2 gap-2">
-          <button
+          <Button
             onClick={handleEndShift}
-            className="flex items-center justify-center space-x-3 px-8 py-2 bg-orange-600 text-white rounded-xl hover:bg-orange-700 transition-colors text-2xl font-semibold shadow-lg"
           >
-            <Clock className="w-8 h-8" />
+            <Clock />
             <span>End Shift</span>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="destructive"
             onClick={handleLogout}
-            className="flex items-center justify-center space-x-3 px-8 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors text-2xl font-semibold shadow-lg"
           >
-            <LogOut className="w-8 h-8" />
+            <LogOut />
             <span>Logout</span>
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -937,87 +928,84 @@ export default function ShopfloorTerminalPage() {
     return (
       <div className="min-h-screen bg-gray-900 p-3">
         {/* Header */}
-        <div className="bg-blue-600 rounded-xl shadow-lg p-3 mb-2 text-white">
+        <div className="rounded-lg p-3 mb-2 bg-white border border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
-            <button
+            <Button
+              variant="ghost"
               onClick={() => setScreen('dashboard')}
-              className="flex items-center space-x-2 px-3 py-2 bg-blue-700 rounded-xl hover:bg-blue-800 transition-colors"
             >
-              <ArrowLeft className="w-6 h-6" />
+              <ArrowLeft />
               <span className="text-xl">Back to Jobs</span>
-            </button>
+            </Button>
             <div className="text-center flex-1">
-              <h2 className="text-4xl font-bold mb-2">{activeJob?.woNumber}</h2>
-              <p className="text-2xl text-blue-100">{activeJob?.productName}</p>
-              <p className="text-xl text-blue-200">{activeJob?.operationName}</p>
+              <h2 className="text-base font-semibold mb-2">{activeJob?.woNumber}</h2>
+              <p className="text-xl text-gray-600">{activeJob?.productName}</p>
+              <p className="text-xl text-gray-600">{activeJob?.operationName}</p>
             </div>
-            <div className="text-4xl font-bold">{currentTime}</div>
+            <div className="text-xl font-semibold">{currentTime}</div>
           </div>
         </div>
 
         {/* Production Counter - Large Display */}
-        <div className="bg-white rounded-xl shadow-2xl p-8 mb-2">
-          <div className="text-center mb-3">
-            <p className="text-3xl text-gray-600 mb-2">Produced Quantity</p>
-            <div className="text-9xl font-bold text-blue-600 mb-3">{goodPartsCount}</div>
+        <div className="bg-white rounded-lg p-3 mb-2">
+          <div className="text-center mb-2">
+            <p className="text-xl text-gray-600 mb-2">Produced Quantity</p>
+            <div className="text-9xl font-semibold text-blue-600 mb-2">{goodPartsCount}</div>
             <div className="w-full bg-gray-200 rounded-full h-8">
               <div
-                className="bg-blue-600 h-8 rounded-full transition-all duration-500"
+                className="bg-blue-600 h-8 rounded-full"
                 style={{ width: `${Math.min(progress, 100)}%` }}
               ></div>
             </div>
-            <p className="text-3xl text-gray-600 mt-4">
+            <p className="text-xl text-gray-600 mt-3">
               Target: {activeJob?.targetQuantity} ({progress.toFixed(1)}%)
             </p>
           </div>
 
           {/* Production Entry Buttons */}
-          <div className="grid grid-cols-2 gap-3">
-            <button
+          <div className="grid grid-cols-2 gap-2">
+            <Button
               onClick={incrementGoodParts}
-              className="flex items-center justify-center space-x-4 px-12 py-16 bg-green-600 text-white rounded-2xl hover:bg-green-700 transition-colors shadow-2xl"
             >
-              <Plus className="w-20 h-20" />
+              <Plus />
               <div className="text-left">
-                <div className="text-4xl font-bold">Good Part</div>
-                <div className="text-2xl text-green-100">Click to add +1</div>
+                <div className="text-xl font-semibold">Good Part</div>
+                <div className="text-xl text-green-100">Click to add +1</div>
               </div>
-            </button>
+            </Button>
 
-            <button
+            <Button
+              variant="destructive"
               onClick={handleReject}
-              className="flex items-center justify-center space-x-4 px-12 py-16 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors shadow-2xl"
             >
-              <XCircle className="w-20 h-20" />
+              <XCircle />
               <div className="text-left">
-                <div className="text-4xl font-bold">Reject</div>
-                <div className="text-2xl text-red-100">Count: {rejectCount}</div>
+                <div className="text-xl font-semibold">Reject</div>
+                <div className="text-xl text-red-100">Count: {rejectCount}</div>
               </div>
-            </button>
+            </Button>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 mt-6">
-            <button
+          <div className="grid grid-cols-2 gap-2 mt-3">
+            <Button
               onClick={handleRework}
-              className="flex items-center justify-center space-x-4 px-12 py-16 bg-orange-600 text-white rounded-2xl hover:bg-orange-700 transition-colors shadow-2xl"
             >
-              <RefreshCw className="w-20 h-20" />
+              <RefreshCw />
               <div className="text-left">
-                <div className="text-4xl font-bold">Rework</div>
-                <div className="text-2xl text-orange-100">Count: {reworkCount}</div>
+                <div className="text-xl font-semibold">Rework</div>
+                <div className="text-xl text-orange-100">Count: {reworkCount}</div>
               </div>
-            </button>
+            </Button>
 
-            <button
+            <Button
               onClick={handleManualEntry}
-              className="flex items-center justify-center space-x-4 px-12 py-16 bg-purple-600 text-white rounded-2xl hover:bg-purple-700 transition-colors shadow-2xl"
             >
-              <BarChart3 className="w-20 h-20" />
+              <BarChart3 />
               <div className="text-left">
-                <div className="text-4xl font-bold">Manual Entry</div>
-                <div className="text-2xl text-purple-100">Enter quantity</div>
+                <div className="text-xl font-semibold">Manual Entry</div>
+                <div className="text-xl text-purple-100">Enter quantity</div>
               </div>
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -1025,58 +1013,55 @@ export default function ShopfloorTerminalPage() {
         <div className="grid grid-cols-3 gap-2 mb-2">
           <button
             onClick={handlePauseProduction}
-            className={`flex items-center justify-center space-x-3 px-8 py-8 rounded-xl hover:opacity-90 transition-colors text-2xl font-semibold shadow-lg ${
+            className={`flex items-center justify-center space-x-3 px-8 py-8 rounded-lg hover:opacity-90 transition-colors text-xl font-semibold ${
               isPaused ? 'bg-green-600 text-white' : 'bg-yellow-600 text-white'
             }`}
           >
-            {isPaused ? <Play className="w-10 h-10" /> : <Pause className="w-10 h-10" />}
+            {isPaused ? <Play className="w-5 h-5" /> : <Pause className="w-5 h-5" />}
             <span>{isPaused ? 'Resume' : 'Pause'}</span>
           </button>
 
-          <button
+          <Button
+            variant="destructive"
             onClick={handleLogDowntime}
-            className="flex items-center justify-center space-x-3 px-8 py-8 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors text-2xl font-semibold shadow-lg"
           >
-            <AlertTriangle className="w-10 h-10" />
+            <AlertTriangle />
             <span>Log Downtime</span>
-          </button>
+          </Button>
 
-          <button
+          <Button
             onClick={handleMaterialRequest}
-            className="flex items-center justify-center space-x-3 px-8 py-8 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors text-2xl font-semibold shadow-lg"
           >
-            <Package className="w-10 h-10" />
+            <Package />
             <span>Material Request</span>
-          </button>
+          </Button>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
-          <button
+          <Button
             onClick={handleQualityAlert}
-            className="flex items-center justify-center space-x-3 px-8 py-8 bg-purple-600 text-white rounded-xl hover:bg-purple-700 transition-colors text-2xl font-semibold shadow-lg"
           >
-            <Shield className="w-10 h-10" />
+            <Shield />
             <span>Quality Alert</span>
-          </button>
+          </Button>
 
-          <button
+          <Button
             onClick={handleCallSupervisor}
-            className="flex items-center justify-center space-x-3 px-8 py-8 bg-orange-600 text-white rounded-xl hover:bg-orange-700 transition-colors text-2xl font-semibold shadow-lg"
           >
-            <PhoneCall className="w-10 h-10" />
+            <PhoneCall />
             <span>Call Supervisor</span>
-          </button>
+          </Button>
         </div>
 
         {/* Complete Operation */}
-        <div className="mt-4">
-          <button
+        <div className="mt-3">
+          <Button
             onClick={handleCompleteOperation}
-            className="w-full flex items-center justify-center space-x-4 px-12 py-10 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors text-3xl font-bold shadow-2xl"
+            className="w-full"
           >
-            <CheckCircle2 className="w-12 h-12" />
+            <CheckCircle2 />
             <span>Complete Operation</span>
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -1087,19 +1072,19 @@ export default function ShopfloorTerminalPage() {
     return (
       <div className="min-h-screen bg-gray-900 p-3">
         {/* Header */}
-        <div className="bg-red-600 rounded-xl shadow-lg p-3 mb-2 text-white">
+        <div className="rounded-lg p-3 mb-2 bg-white border border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
-            <button
+            <Button
+              variant="ghost"
               onClick={() => setScreen('activeJob')}
-              className="flex items-center space-x-2 px-3 py-2 bg-red-700 rounded-xl hover:bg-red-800 transition-colors"
             >
-              <ArrowLeft className="w-6 h-6" />
+              <ArrowLeft />
               <span className="text-xl">Back</span>
-            </button>
-            <h2 className="text-4xl font-bold">Log Downtime</h2>
+            </Button>
+            <h2 className="text-base font-semibold">Log Downtime</h2>
             <div className="text-right">
-              <div className="text-4xl font-bold">{currentTime}</div>
-              <div className="text-2xl text-red-100 mt-2">
+              <div className="text-xl font-semibold">{currentTime}</div>
+              <div className="text-xl text-gray-600 mt-2">
                 Elapsed: {downtimeElapsed} min
               </div>
             </div>
@@ -1107,21 +1092,21 @@ export default function ShopfloorTerminalPage() {
         </div>
 
         {/* Downtime Categories - Large Buttons */}
-        <div className="bg-white rounded-xl shadow-2xl p-8 mb-2">
-          <h3 className="text-3xl font-bold text-gray-900 mb-3">Select Downtime Reason</h3>
-          <div className="grid grid-cols-2 gap-3">
+        <div className="bg-white rounded-lg p-3 mb-2">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">Select Downtime Reason</h3>
+          <div className="grid grid-cols-2 gap-2">
             {downtimeCategories.map((category) => (
               <button
                 key={category.id}
                 onClick={() => setDowntimeReason(category.id)}
-                className={`flex items-center space-x-6 px-10 py-12 rounded-2xl transition-all shadow-xl ${
+                className={`flex items-center space-x-3 px-10 py-12 rounded-lg ${
                   downtimeReason === category.id
                     ? `${category.color} text-white ring-8 ring-blue-400`
                     : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
                 }`}
               >
-                <category.icon className="w-16 h-16" />
-                <span className="text-3xl font-bold">{category.name}</span>
+                <category.icon className="w-5 h-5" />
+                <span className="text-xl font-semibold">{category.name}</span>
               </button>
             ))}
           </div>
@@ -1129,8 +1114,8 @@ export default function ShopfloorTerminalPage() {
 
         {/* Sub-Reasons */}
         {downtimeReason && (
-          <div className="bg-white rounded-xl shadow-2xl p-8 mb-2">
-            <h3 className="text-3xl font-bold text-gray-900 mb-3">Select Specific Reason</h3>
+          <div className="bg-white rounded-lg p-3 mb-2">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Select Specific Reason</h3>
             <div className="grid grid-cols-2 gap-2">
               {downtimeCategories
                 .find((cat) => cat.id === downtimeReason)
@@ -1138,7 +1123,7 @@ export default function ShopfloorTerminalPage() {
                   <button
                     key={reason}
                     onClick={() => setDowntimeSubReason(reason)}
-                    className={`px-8 py-2 rounded-xl text-2xl font-semibold transition-all ${
+                    className={`px-8 py-2 rounded-lg text-xl font-semibold ${
                       downtimeSubReason === reason
                         ? 'bg-blue-600 text-white ring-4 ring-blue-400'
                         : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
@@ -1152,25 +1137,25 @@ export default function ShopfloorTerminalPage() {
         )}
 
         {/* Remarks */}
-        <div className="bg-white rounded-xl shadow-2xl p-8 mb-2">
-          <h3 className="text-3xl font-bold text-gray-900 mb-3">Remarks (Optional)</h3>
+        <div className="bg-white rounded-lg p-3 mb-2">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">Remarks (Optional)</h3>
           <textarea
             value={downtimeRemarks}
             onChange={(e) => setDowntimeRemarks(e.target.value)}
             rows={4}
-            className="w-full px-3 py-2 text-2xl border-2 border-gray-300 rounded-xl focus:ring-4 focus:ring-blue-500 focus:border-blue-500"
+            className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             placeholder="Additional remarks..."
           />
         </div>
 
         {/* End Downtime */}
-        <button
+        <Button
           onClick={handleEndDowntime}
-          className="w-full flex items-center justify-center space-x-4 px-12 py-10 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors text-3xl font-bold shadow-2xl"
+          className="w-full"
         >
-          <CheckCircle2 className="w-12 h-12" />
+          <CheckCircle2 />
           <span>End Downtime & Resume Production</span>
-        </button>
+        </Button>
       </div>
     );
   }
@@ -1180,29 +1165,29 @@ export default function ShopfloorTerminalPage() {
     return (
       <div className="min-h-screen bg-gray-900 p-3">
         {/* Header */}
-        <div className="bg-blue-600 rounded-xl shadow-lg p-3 mb-2 text-white">
+        <div className="rounded-lg p-3 mb-2 bg-white border border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
-            <button
+            <Button
+              variant="ghost"
               onClick={() => setScreen('activeJob')}
-              className="flex items-center space-x-2 px-3 py-2 bg-blue-700 rounded-xl hover:bg-blue-800 transition-colors"
             >
-              <ArrowLeft className="w-6 h-6" />
+              <ArrowLeft />
               <span className="text-xl">Back</span>
-            </button>
-            <h2 className="text-4xl font-bold">Material Request</h2>
-            <div className="text-4xl font-bold">{currentTime}</div>
+            </Button>
+            <h2 className="text-base font-semibold">Material Request</h2>
+            <div className="text-xl font-semibold">{currentTime}</div>
           </div>
         </div>
 
         {/* Material Selection */}
-        <div className="bg-white rounded-xl shadow-2xl p-8 mb-2">
-          <h3 className="text-3xl font-bold text-gray-900 mb-3">Select Material</h3>
+        <div className="bg-white rounded-lg p-3 mb-2">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">Select Material</h3>
           <div className="grid grid-cols-2 gap-2">
             {bomMaterials.map((material) => (
               <button
                 key={material}
                 onClick={() => setRequestedMaterial(material)}
-                className={`px-8 py-8 rounded-xl text-2xl font-semibold transition-all ${
+                className={`px-8 py-8 rounded-lg text-xl font-semibold ${
                   requestedMaterial === material
                     ? 'bg-blue-600 text-white ring-4 ring-blue-400'
                     : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
@@ -1215,37 +1200,37 @@ export default function ShopfloorTerminalPage() {
         </div>
 
         {/* Quantity Entry */}
-        <div className="bg-white rounded-xl shadow-2xl p-8 mb-2">
-          <h3 className="text-3xl font-bold text-gray-900 mb-3">Request Quantity</h3>
-          <div className="flex items-center space-x-6">
+        <div className="bg-white rounded-lg p-3 mb-2">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">Request Quantity</h3>
+          <div className="flex items-center space-x-3">
             <button
               onClick={() => setRequestQuantity(Math.max(0, requestQuantity - 10))}
-              className="w-20 h-20 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors flex items-center justify-center"
+              className="w-20 h-20 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors flex items-center justify-center"
             >
-              <Minus className="w-10 h-10" />
+              <Minus className="w-5 h-5" />
             </button>
             <input
               type="number"
               value={requestQuantity}
               onChange={(e) => setRequestQuantity(parseInt(e.target.value) || 0)}
-              className="flex-1 px-8 py-2 text-5xl font-bold text-center border-2 border-gray-300 rounded-xl focus:ring-4 focus:ring-blue-500 focus:border-blue-500"
+              className="h-8 flex-1 text-center rounded border border-gray-300 px-2 text-sm"
             />
             <button
               onClick={() => setRequestQuantity(requestQuantity + 10)}
-              className="w-20 h-20 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors flex items-center justify-center"
+              className="w-20 h-20 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center"
             >
-              <Plus className="w-10 h-10" />
+              <Plus className="w-5 h-5" />
             </button>
           </div>
         </div>
 
         {/* Urgency */}
-        <div className="bg-white rounded-xl shadow-2xl p-8 mb-2">
-          <h3 className="text-3xl font-bold text-gray-900 mb-3">Urgency Level</h3>
-          <div className="grid grid-cols-2 gap-3">
+        <div className="bg-white rounded-lg p-3 mb-2">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">Urgency Level</h3>
+          <div className="grid grid-cols-2 gap-2">
             <button
               onClick={() => setRequestUrgency('normal')}
-              className={`px-10 py-10 rounded-xl text-3xl font-bold transition-all ${
+              className={`px-10 py-10 rounded-lg text-xl font-semibold ${
                 requestUrgency === 'normal'
                   ? 'bg-blue-600 text-white ring-4 ring-blue-400'
                   : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
@@ -1255,7 +1240,7 @@ export default function ShopfloorTerminalPage() {
             </button>
             <button
               onClick={() => setRequestUrgency('urgent')}
-              className={`px-10 py-10 rounded-xl text-3xl font-bold transition-all ${
+              className={`px-10 py-10 rounded-lg text-xl font-semibold ${
                 requestUrgency === 'urgent'
                   ? 'bg-red-600 text-white ring-4 ring-red-400'
                   : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
@@ -1267,14 +1252,14 @@ export default function ShopfloorTerminalPage() {
         </div>
 
         {/* Submit */}
-        <button
+        <Button
           onClick={handleSubmitMaterialRequest}
           disabled={isSubmittingRequest}
-          className="w-full flex items-center justify-center space-x-4 px-12 py-10 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors text-3xl font-bold shadow-2xl disabled:opacity-60"
+          className="w-full"
         >
-          <CheckCircle2 className="w-12 h-12" />
+          <CheckCircle2 />
           <span>{isSubmittingRequest ? 'Submitting…' : 'Submit Material Request'}</span>
-        </button>
+        </Button>
       </div>
     );
   }
@@ -1282,70 +1267,68 @@ export default function ShopfloorTerminalPage() {
   // End Shift Screen
   if (screen === 'endShift') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-orange-600 to-orange-800 flex items-center justify-center p-3">
-        <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-2xl w-full">
+      <div className="min-h-screen flex items-center justify-center p-3 bg-white border-b border-gray-200 text-gray-900">
+        <div className="bg-white rounded-lg p-3 max-w-2xl w-full">
           {/* Header */}
-          <div className="text-center mb-8">
-            <Clock className="w-24 h-24 text-orange-600 mb-2" />
-            <h1 className="text-4xl font-bold text-gray-900 mb-2">End of Shift Summary</h1>
+          <div className="text-center mb-2">
+            <Clock className="w-5 h-5 text-orange-600 mb-2" />
+            <h1 className="text-xl font-semibold text-gray-900 mb-2">End of Shift Summary</h1>
             <p className="text-gray-600 text-xl">{selectedShift}</p>
           </div>
 
           {/* Summary Stats */}
-          <div className="space-y-3 mb-8">
-            <div className="bg-green-50 border-2 border-green-500 rounded-xl p-3">
+          <div className="space-y-2 mb-2">
+            <div className="bg-green-50 border-2 border-gray-200 rounded-lg p-3">
               <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-4">
-                  <CheckCircle2 className="w-12 h-12 text-green-600" />
+                <div className="flex items-center space-x-3">
+                  <CheckCircle2 className="w-5 h-5 text-green-600" />
                   <div>
                     <p className="text-gray-600 text-xl">Total Produced</p>
-                    <p className="text-4xl font-bold text-gray-900">{totalProduced}</p>
+                    <p className="text-xl font-semibold text-gray-900">{totalProduced}</p>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="bg-red-50 border-2 border-red-500 rounded-xl p-3">
+            <div className="bg-red-50 border-2 border-gray-200 rounded-lg p-3">
               <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-4">
-                  <XCircle className="w-12 h-12 text-red-600" />
+                <div className="flex items-center space-x-3">
+                  <XCircle className="w-5 h-5 text-red-600" />
                   <div>
                     <p className="text-gray-600 text-xl">Total Rejections</p>
-                    <p className="text-4xl font-bold text-gray-900">{totalRejections}</p>
+                    <p className="text-xl font-semibold text-gray-900">{totalRejections}</p>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="bg-orange-50 border-2 border-orange-500 rounded-xl p-3">
+            <div className="bg-orange-50 border-2 border-gray-200 rounded-lg p-3">
               <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-4">
-                  <AlertTriangle className="w-12 h-12 text-orange-600" />
+                <div className="flex items-center space-x-3">
+                  <AlertTriangle className="w-5 h-5 text-orange-600" />
                   <div>
                     <p className="text-gray-600 text-xl">Total Downtime</p>
-                    <p className="text-4xl font-bold text-gray-900">{totalDowntime} minutes</p>
+                    <p className="text-xl font-semibold text-gray-900">{totalDowntime} minutes</p>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-
           {/* Actions */}
           <div className="grid grid-cols-2 gap-2">
-            <button
+            <Button
+              variant="ghost"
               onClick={() => setScreen('dashboard')}
-              className="px-8 py-2 border-2 border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors text-2xl font-semibold"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleConfirmEndShift}
               disabled={isEndingShift}
-              className="px-8 py-2 bg-orange-600 text-white rounded-xl hover:bg-orange-700 transition-colors text-2xl font-semibold shadow-lg disabled:opacity-60"
             >
               {isEndingShift ? 'Ending Shift…' : 'Confirm & Logout'}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

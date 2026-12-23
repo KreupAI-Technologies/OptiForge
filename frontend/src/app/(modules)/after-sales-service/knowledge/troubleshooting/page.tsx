@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Wrench, Search, AlertCircle, CheckCircle, Clock, Zap, Plus, ChevronDown, ChevronUp, Lightbulb, Target, BookOpen, ThumbsDown, Edit, Trash2 } from 'lucide-react';
 import { ModalWrapper } from '@/components/ui/ModalWrapper';
@@ -265,93 +266,91 @@ export default function TroubleshootingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-            <Wrench className="h-8 w-8 text-emerald-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
             Troubleshooting Guide
           </h1>
           <p className="text-gray-600 mt-1">Diagnose and resolve common appliance issues</p>
         </div>
-        <button
+        <Button
           onClick={openCreate}
-          className="bg-emerald-600 text-white px-3 py-2 rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2 shadow-md"
         >
-          <Plus className="h-5 w-5" />
+          <Plus />
           New Guide
-        </button>
+        </Button>
       </div>
 
       {/* Statistics */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-3">
-        <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Guides</p>
-              <p className="text-3xl font-bold text-gray-900 mt-2">{stats.total}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-2">{stats.total}</p>
             </div>
-            <div className="bg-blue-100 p-3 rounded-lg">
-              <BookOpen className="h-6 w-6 text-blue-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <BookOpen className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Easy</p>
-              <p className="text-3xl font-bold text-green-600 mt-2">{stats.easy}</p>
+              <p className="text-xl font-semibold text-green-600 mt-2">{stats.easy}</p>
             </div>
-            <div className="bg-green-100 p-3 rounded-lg">
-              <Lightbulb className="h-6 w-6 text-green-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Lightbulb className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Medium</p>
-              <p className="text-3xl font-bold text-yellow-600 mt-2">{stats.medium}</p>
+              <p className="text-xl font-semibold text-yellow-600 mt-2">{stats.medium}</p>
             </div>
-            <div className="bg-yellow-100 p-3 rounded-lg">
-              <Target className="h-6 w-6 text-yellow-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Target className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Hard</p>
-              <p className="text-3xl font-bold text-red-600 mt-2">{stats.hard}</p>
+              <p className="text-xl font-semibold text-red-600 mt-2">{stats.hard}</p>
             </div>
-            <div className="bg-red-100 p-3 rounded-lg">
-              <AlertCircle className="h-6 w-6 text-red-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <AlertCircle className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Success</p>
-              <p className="text-3xl font-bold text-emerald-600 mt-2">{stats.avgSuccessRate}%</p>
+              <p className="text-xl font-semibold text-emerald-600 mt-2">{stats.avgSuccessRate}%</p>
             </div>
-            <div className="bg-emerald-100 p-3 rounded-lg">
-              <CheckCircle className="h-6 w-6 text-emerald-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <CheckCircle className="h-4 w-4" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3 shadow-sm">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-3 bg-gray-50 px-4 py-2 rounded-lg border border-gray-200">
-            <Search className="h-5 w-5 text-gray-400" />
+          <div className="flex items-center gap-3 bg-gray-50 px-3 py-2 rounded-lg border border-gray-200">
+            <Search className="h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search by symptom, issue, or title..."
@@ -367,7 +366,7 @@ export default function TroubleshootingPage() {
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white hover:border-gray-300"
+                className="h-8 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Categories</option>
                 {categories.map(cat => (
@@ -381,7 +380,7 @@ export default function TroubleshootingPage() {
               <select
                 value={selectedDifficulty}
                 onChange={(e) => setSelectedDifficulty(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white hover:border-gray-300"
+                className="h-8 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Levels</option>
                 <option value="easy">Easy</option>
@@ -395,7 +394,7 @@ export default function TroubleshootingPage() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white hover:border-gray-300"
+                className="h-8 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="helpful">Most Helpful</option>
                 <option value="views">Most Viewed</option>
@@ -409,14 +408,14 @@ export default function TroubleshootingPage() {
       {/* Troubleshooting Guides */}
       <div className="space-y-2">
         {filteredGuides.map((guide) => (
-          <div key={guide.id} className="bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+          <div key={guide.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
             <button
               onClick={() => toggle(guide)}
               className="w-full px-3 py-2 flex items-start justify-between hover:bg-gray-50 transition-colors text-left"
             >
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-lg font-semibold text-gray-900">{guide.title}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{guide.title}</h3>
                   <span className={`inline-block px-2 py-1 rounded text-xs font-medium ${getDifficultyColor(guide.difficulty)}`}>
                     {(guide.difficulty ?? '').toUpperCase()}
                   </span>
@@ -441,18 +440,18 @@ export default function TroubleshootingPage() {
 
               <div className="ml-6">
                 {expandedId === guide.id ? (
-                  <ChevronUp className="h-6 w-6 text-gray-400" />
+                  <ChevronUp className="h-4 w-4 text-gray-400" />
                 ) : (
-                  <ChevronDown className="h-6 w-6 text-gray-400" />
+                  <ChevronDown className="h-4 w-4 text-gray-400" />
                 )}
               </div>
             </button>
 
             {expandedId === guide.id && (
-              <div className="px-6 py-2 bg-gray-50 border-t border-gray-200 space-y-3">
+              <div className="px-3 py-2 bg-gray-50 border-t border-gray-200 space-y-2">
                 <div>
-                  <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                    <AlertCircle className="h-5 w-5 text-yellow-600" />
+                  <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                    <AlertCircle className="h-4 w-4 text-yellow-600" />
                     Common Symptoms
                   </h4>
                   <ul className="space-y-2">
@@ -466,8 +465,8 @@ export default function TroubleshootingPage() {
                 </div>
 
                 <div>
-                  <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                    <Lightbulb className="h-5 w-5 text-blue-600" />
+                  <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                    <Lightbulb className="h-4 w-4 text-blue-600" />
                     Possible Causes
                   </h4>
                   <ul className="space-y-2">
@@ -481,8 +480,8 @@ export default function TroubleshootingPage() {
                 </div>
 
                 <div>
-                  <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                    <Zap className="h-5 w-5 text-emerald-600" />
+                  <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                    <Zap className="h-4 w-4 text-emerald-600" />
                     Step-by-Step Solutions
                   </h4>
                   <ol className="space-y-2">
@@ -506,23 +505,24 @@ export default function TroubleshootingPage() {
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-gray-200 flex flex-wrap items-center justify-between gap-2">
+                <div className="pt-3 border-t border-gray-200 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <button
+                    <Button
+                      variant="ghost"
                       onClick={() => openEdit(guide)}
-                      className="flex items-center gap-1 px-3 py-2 rounded-lg hover:bg-amber-100 text-amber-700 text-sm font-medium"
                     >
-                      <Edit className="h-4 w-4" />
+                      <Edit />
                       Edit
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="ghost"
                       onClick={() => handleArchive(guide)}
                       disabled={busyId === guide.id}
-                      className="flex items-center gap-1 px-3 py-2 rounded-lg hover:bg-red-100 text-red-600 text-sm font-medium"
+                      className="text-red-700"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 />
                       Remove
-                    </button>
+                    </Button>
                   </div>
                   <div className="flex items-center gap-2">
                     <p className="text-sm text-gray-600">Was this helpful?</p>
@@ -550,17 +550,17 @@ export default function TroubleshootingPage() {
         ))}
 
         {isLoading && (
-          <div className="bg-white rounded-lg border border-gray-200 p-8 text-center text-gray-500 shadow-sm">Loading guides…</div>
+          <div className="bg-white rounded-lg border border-gray-200 p-3 text-center text-gray-500">Loading guides…</div>
         )}
         {loadError && !isLoading && (
-          <div className="bg-white rounded-lg border border-red-200 p-6 text-center shadow-sm">
-            <p className="text-red-700 font-medium mb-3">{loadError}</p>
-            <button onClick={load} className="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium">Retry</button>
+          <div className="bg-white rounded-lg border border-red-200 p-3 text-center">
+            <p className="text-red-700 font-medium mb-2">{loadError}</p>
+            <Button onClick={load}>Retry</Button>
           </div>
         )}
         {!isLoading && !loadError && filteredGuides.length === 0 && (
-          <div className="bg-white rounded-lg border border-gray-200 p-12 text-center shadow-sm">
-            <Wrench className="h-12 w-12 text-gray-300 mb-2" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+            <Wrench className="h-5 w-5 text-gray-300 mb-2" />
             <p className="text-gray-600 font-medium">No troubleshooting guides found</p>
             <p className="text-gray-500 text-sm">Try adjusting your search or filters</p>
           </div>
@@ -570,19 +570,19 @@ export default function TroubleshootingPage() {
         <form onSubmit={handleSave} className="space-y-3">
           <div>
             <label className="text-sm font-medium text-gray-700 mb-1 block">Title *</label>
-            <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} maxLength={300} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+            <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} maxLength={300} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
               <label className="text-sm font-medium text-gray-700 mb-1 block">Category</label>
-              <input list="guide-categories" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} maxLength={100} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <input list="guide-categories" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} maxLength={100} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               <datalist id="guide-categories">
                 {categories.map((c) => <option key={c} value={c} />)}
               </datalist>
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 mb-1 block">Difficulty</label>
-              <select value={form.difficulty} onChange={(e) => setForm({ ...form, difficulty: e.target.value as GuideForm['difficulty'] })} className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
+              <select value={form.difficulty} onChange={(e) => setForm({ ...form, difficulty: e.target.value as GuideForm['difficulty'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 <option value="easy">Easy</option>
                 <option value="medium">Medium</option>
                 <option value="hard">Hard</option>
@@ -590,24 +590,24 @@ export default function TroubleshootingPage() {
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 mb-1 block">Time estimate (min)</label>
-              <input type="number" min={0} value={form.timeEstimate} onChange={(e) => setForm({ ...form, timeEstimate: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <input type="number" min={0} value={form.timeEstimate} onChange={(e) => setForm({ ...form, timeEstimate: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
           </div>
           <div>
             <label className="text-sm font-medium text-gray-700 mb-1 block">Symptoms * (one per line)</label>
-            <textarea value={form.symptoms} onChange={(e) => setForm({ ...form, symptoms: e.target.value })} rows={3} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+            <textarea value={form.symptoms} onChange={(e) => setForm({ ...form, symptoms: e.target.value })} rows={3} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
           <div>
             <label className="text-sm font-medium text-gray-700 mb-1 block">Possible causes (one per line)</label>
-            <textarea value={form.causes} onChange={(e) => setForm({ ...form, causes: e.target.value })} rows={3} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+            <textarea value={form.causes} onChange={(e) => setForm({ ...form, causes: e.target.value })} rows={3} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
           <div>
             <label className="text-sm font-medium text-gray-700 mb-1 block">Solution steps * (one per line, in order)</label>
-            <textarea value={form.steps} onChange={(e) => setForm({ ...form, steps: e.target.value })} rows={4} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+            <textarea value={form.steps} onChange={(e) => setForm({ ...form, steps: e.target.value })} rows={4} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
           <div>
             <label className="text-sm font-medium text-gray-700 mb-1 block">Related products (comma separated)</label>
-            <input value={form.relatedProducts} onChange={(e) => setForm({ ...form, relatedProducts: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+            <input value={form.relatedProducts} onChange={(e) => setForm({ ...form, relatedProducts: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
           <label className="flex items-center gap-2 text-sm text-gray-700">
             <input type="checkbox" checked={form.requiresService} onChange={(e) => setForm({ ...form, requiresService: e.target.checked })} />
@@ -615,10 +615,10 @@ export default function TroubleshootingPage() {
           </label>
           {formError && <p className="text-sm text-red-600">{formError}</p>}
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setFormOpen(false)} disabled={saving} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">Cancel</button>
-            <button type="submit" disabled={saving} className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 disabled:opacity-60">
+            <Button variant="outline" type="button" onClick={() => setFormOpen(false)} disabled={saving}>Cancel</Button>
+            <Button type="submit" disabled={saving}>
               {saving ? 'Saving…' : editingId ? 'Save changes' : 'Publish guide'}
-            </button>
+            </Button>
           </div>
         </form>
       </ModalWrapper>

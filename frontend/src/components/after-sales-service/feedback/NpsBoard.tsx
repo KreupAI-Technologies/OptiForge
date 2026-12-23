@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Download, Plus, Search } from 'lucide-react';
@@ -109,11 +110,12 @@ export function NpsBoard() {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Net Promoter Score</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Net Promoter Score</h1>
           <p className="text-sm text-gray-600">Share of promoters (9–10) minus share of detractors (0–6)</p>
         </div>
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="outline"
             onClick={() =>
               csvDownload(
                 'nps',
@@ -122,17 +124,16 @@ export function NpsBoard() {
               )
             }
             disabled={!shown.length}
-            className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1 disabled:opacity-50"
           >
-            <Download className="h-4 w-4" /> Export
-          </button>
-          <button onClick={() => setCreating(true)} className="px-3 py-2 text-sm rounded-lg bg-emerald-600 text-white flex items-center gap-1">
-            <Plus className="h-4 w-4" /> Record response
-          </button>
+            <Download /> Export
+          </Button>
+          <Button onClick={() => setCreating(true)}>
+            <Plus /> Record response
+          </Button>
         </div>
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
         {[
           ['NPS', s?.nps ?? '—', s?.nps == null ? '' : s.nps >= 30 ? 'text-green-600' : s.nps >= 0 ? 'text-amber-600' : 'text-red-600'],
           ['Responses', s?.responses ?? 0, ''],
@@ -146,7 +147,7 @@ export function NpsBoard() {
             className="bg-white border rounded-lg p-3 text-left"
           >
             <p className="text-xs text-gray-500">{k}</p>
-            <p className={`text-2xl font-semibold ${tone}`}>{v}</p>
+            <p className={`text-xl font-semibold ${tone}`}>{v}</p>
           </button>
         ))}
       </div>
@@ -154,7 +155,7 @@ export function NpsBoard() {
         <div className="p-3 border-b flex gap-2 items-center">
           <div className="relative">
             <Search className="h-4 w-4 absolute left-2 top-2.5 text-gray-400" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Customer, comment, region…" className="pl-8 pr-3 py-2 text-sm border rounded-lg w-64" />
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Customer, comment, region…" className="h-8 pl-8 w-64 rounded border border-gray-300 px-2 text-sm" />
           </div>
           {category && (
             <button onClick={() => setCategory('')} className="text-xs text-blue-600">
@@ -162,7 +163,7 @@ export function NpsBoard() {
             </button>
           )}
         </div>
-        {data && !shown.length && <p className="p-6 text-center text-sm text-gray-500">No responses yet.</p>}
+        {data && !shown.length && <p className="p-3 text-center text-sm text-gray-500">No responses yet.</p>}
         <ul className="divide-y">
           {shown.map((r) => (
             <li key={r.id} className="p-3 flex justify-between gap-2">
@@ -177,7 +178,7 @@ export function NpsBoard() {
               </div>
               <div className="text-right">
                 <p className="text-xl font-semibold">{r.score}</p>
-                <span className={`text-xs px-2 py-0.5 rounded-full capitalize ${TONE[r.category]}`}>{r.category}</span>
+                <span className={`text-xs px-1.5 py-0.5 rounded capitalize ${TONE[r.category]}`}>{r.category}</span>
               </div>
             </li>
           ))}

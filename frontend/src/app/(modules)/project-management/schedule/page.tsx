@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { exportToCsv, printCurrentView } from '@/lib/export';
 import { projectManagementService } from '@/services/ProjectManagementService';
@@ -317,82 +318,81 @@ export default function ScheduleGanttPage() {
 
  return (
   <div className="w-full h-screen overflow-y-auto overflow-x-hidden">
-   <div className="px-3 py-2 space-y-3">
+   <div className="px-3 py-2 space-y-2">
     {loading && (
-     <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">Loading schedule…</div>
+     <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading schedule…</div>
     )}
     {loadError && !loading && (
-     <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{loadError}</div>
+     <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
     )}
     {!loading && !loadError && tasks.length === 0 && (
-     <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-2 text-sm text-gray-600">No scheduled tasks yet.</div>
+     <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">No scheduled tasks yet.</div>
     )}
     {actionError && (
-     <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{actionError}</div>
+     <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
     )}
     {actionSuccess && (
-     <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-700">{actionSuccess}</div>
+     <div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{actionSuccess}</div>
     )}
     {/* Header Actions */}
     <div className="flex justify-between items-center mb-2">
      <div className="flex items-center gap-3">
-      <button
+      <Button
        onClick={() => setShowAddMilestone(true)}
        disabled={submitting}
-       className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-60"
       >
-       <Plus className="w-5 h-5" />
+       <Plus />
        {submitting ? 'Saving…' : 'Add Milestone'}
-      </button>
-      <button
+      </Button>
+      <Button
+       variant="outline"
        onClick={() => setShowTimelineFilter(true)}
-       className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
       >
-       <Filter className="w-5 h-5" />
+       <Filter />
        Filter
-      </button>
-      <button
+      </Button>
+      <Button
+       variant="outline"
        onClick={() => setShowResourceLoading(true)}
-       className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
       >
-       <TrendingUp className="w-5 h-5" />
+       <TrendingUp />
        Resource Loading
-      </button>
-      <button
+      </Button>
+      <Button
+       variant="outline"
        onClick={() => setShowBaselineComparison(true)}
-       className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
       >
-       <Layers className="w-5 h-5" />
+       <Layers />
        Baseline
-      </button>
+      </Button>
      </div>
      <div className="flex items-center gap-3">
-      <button
+      <Button
+       variant="outline"
        onClick={() => setShowCriticalPath(true)}
-       className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
       >
-       <Target className="w-5 h-5" />
+       <Target />
        Critical Path
-      </button>
-      <button
+      </Button>
+      <Button
+       variant="outline"
        onClick={() => setShowPrintSetup(true)}
-       className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
       >
-       <Printer className="w-5 h-5" />
+       <Printer />
        Print
-      </button>
-      <button
+      </Button>
+      <Button
+       variant="outline"
        onClick={() => setShowExportGantt(true)}
-       className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
       >
-       <Download className="w-5 h-5" />
+       <Download />
        Export
-      </button>
+      </Button>
      </div>
     </div>
 
     {/* Controls */}
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
     <div className="flex items-center justify-between">
      <div className="flex items-center gap-2">
       {/* View Mode Toggle */}
@@ -400,7 +400,7 @@ export default function ScheduleGanttPage() {
        <button
         onClick={() => setViewMode('days')}
         className={`px-3 py-1 text-sm rounded-md transition-colors ${
-         viewMode === 'days' ? 'bg-white text-blue-600 font-medium shadow-sm' : 'text-gray-600 hover:text-gray-900'
+         viewMode === 'days' ? 'bg-white text-blue-600 font-medium' : 'text-gray-600 hover:text-gray-900'
         }`}
        >
         Days
@@ -408,7 +408,7 @@ export default function ScheduleGanttPage() {
        <button
         onClick={() => setViewMode('weeks')}
         className={`px-3 py-1 text-sm rounded-md transition-colors ${
-         viewMode === 'weeks' ? 'bg-white text-blue-600 font-medium shadow-sm' : 'text-gray-600 hover:text-gray-900'
+         viewMode === 'weeks' ? 'bg-white text-blue-600 font-medium' : 'text-gray-600 hover:text-gray-900'
         }`}
        >
         Weeks
@@ -416,7 +416,7 @@ export default function ScheduleGanttPage() {
        <button
         onClick={() => setViewMode('months')}
         className={`px-3 py-1 text-sm rounded-md transition-colors ${
-         viewMode === 'months' ? 'bg-white text-blue-600 font-medium shadow-sm' : 'text-gray-600 hover:text-gray-900'
+         viewMode === 'months' ? 'bg-white text-blue-600 font-medium' : 'text-gray-600 hover:text-gray-900'
         }`}
        >
         Months
@@ -427,7 +427,7 @@ export default function ScheduleGanttPage() {
       <select
        value={filterPhase}
        onChange={(e) => setFilterPhase(e.target.value)}
-       className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+       className="h-8 rounded border border-gray-300 px-2 text-sm"
       >
        <option value="All">All Phases</option>
        {phases.map(phase => (
@@ -437,27 +437,27 @@ export default function ScheduleGanttPage() {
      </div>
 
      <div className="flex items-center gap-2">
-      <button onClick={() => zoom(-1)} disabled={viewMode === 'months'} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm disabled:opacity-40">
-       <ZoomOut className="w-4 h-4 text-gray-600" />
+      <Button variant="outline" onClick={() => zoom(-1)} disabled={viewMode === 'months'}>
+       <ZoomOut />
        <span className="text-gray-700">Zoom Out</span>
-      </button>
-      <button onClick={() => zoom(1)} disabled={viewMode === 'days'} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm disabled:opacity-40">
-       <ZoomIn className="w-4 h-4 text-gray-600" />
+      </Button>
+      <Button variant="outline" onClick={() => zoom(1)} disabled={viewMode === 'days'}>
+       <ZoomIn />
        <span className="text-gray-700">Zoom In</span>
-      </button>
+      </Button>
      </div>
     </div>
    </div>
 
    {/* Gantt Chart */}
-   <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+   <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
     <div className="overflow-x-auto">
      <div className="min-w-[1200px]">
       {/* Timeline Header */}
       <div className="flex border-b border-gray-200 bg-gray-50">
        {/* Task Name Column */}
        <div className="w-80 p-3 border-r border-gray-200 flex-shrink-0">
-        <p className="text-xs font-medium text-gray-600 uppercase tracking-wider">Task Name</p>
+        <p className="text-xs font-medium text-gray-600">Task Name</p>
        </div>
 
        {/* Timeline Grid */}
@@ -514,7 +514,7 @@ export default function ScheduleGanttPage() {
             className="absolute top-0 bottom-0 w-0.5 bg-red-500 z-10"
             style={{ left: todayPosition }}
            >
-            <div className="absolute -top-2 left-1/2 transform -translate-x-1/2">
+            <div className="absolute -top-2 left-1/2 -translate-x-1/2">
              <div className="bg-red-500 text-white text-xs px-2 py-0.5 rounded whitespace-nowrap">
               Today
              </div>
@@ -525,7 +525,7 @@ export default function ScheduleGanttPage() {
           {/* Task Bar */}
           <div className="relative h-8">
            <div
-            className={`absolute h-8 rounded-lg ${getStatusColor(task.status)} transition-all shadow-sm`}
+            className={`absolute h-8 rounded-lg ${getStatusColor(task.status)} `}
             style={calculateBarPosition(task)}
            >
             {/* Progress Indicator */}
@@ -544,7 +544,7 @@ export default function ScheduleGanttPage() {
 
            {/* Dependencies */}
            {(task.dependencies ?? []).length > 0 && (
-            <div className="absolute -left-2 top-1/2 transform -translate-y-1/2">
+            <div className="absolute -left-2 top-1/2 -translate-y-1/2">
              <div className="w-2 h-2 bg-gray-400 rounded-full"></div>
             </div>
            )}
@@ -585,25 +585,25 @@ export default function ScheduleGanttPage() {
 
    {/* Summary Stats */}
    <div className="grid grid-cols-4 gap-2">
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <p className="text-sm text-gray-600">Total Tasks</p>
-     <p className="text-2xl font-bold text-gray-900 mt-1">{tasks.length}</p>
+     <p className="text-xl font-semibold text-gray-900 mt-1">{tasks.length}</p>
     </div>
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <p className="text-sm text-gray-600">Completed</p>
-     <p className="text-2xl font-bold text-green-900 mt-1">
+     <p className="text-xl font-semibold text-green-900 mt-1">
       {tasks.filter(t => t.status === 'Completed').length}
      </p>
     </div>
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <p className="text-sm text-gray-600">In Progress</p>
-     <p className="text-2xl font-bold text-blue-900 mt-1">
+     <p className="text-xl font-semibold text-blue-900 mt-1">
       {tasks.filter(t => t.status === 'In Progress').length}
      </p>
     </div>
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <p className="text-sm text-gray-600">Overall Progress</p>
-     <p className="text-2xl font-bold text-purple-900 mt-1">
+     <p className="text-xl font-semibold text-purple-900 mt-1">
       {Math.round(tasks.reduce((sum, t) => sum + (Number(t.progress) || 0), 0) / (tasks.length || 1))}%
      </p>
     </div>

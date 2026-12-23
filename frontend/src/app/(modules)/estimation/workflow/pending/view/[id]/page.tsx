@@ -1,9 +1,21 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText, timeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
-import { ArrowLeft, CheckCircle, XCircle, Clock, User, DollarSign, Calendar, FileText, MessageSquare, Download } from 'lucide-react'
+import {
+  ArrowLeft,
+  CheckCircle,
+  XCircle,
+  Clock,
+  User,
+  DollarSign,
+  Calendar,
+  MessageSquare,
+  Download,
+} from 'lucide-react';
 import { costEstimateService, CostEstimate, CostEstimateItem } from '@/services/estimation-cost-estimate.service'
 import { currentActorName } from '@/lib/current-actor';
 
@@ -214,7 +226,7 @@ export default function ViewPendingEstimatePage() {
   }, {} as Record<string, typeof estimateData.items>)
 
   return (
-    <div className="w-full h-full flex flex-col bg-gray-50">
+    <div className="w-full h-full flex flex-col">
       <div className="flex-none bg-white border-b border-gray-200 px-3 py-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -222,51 +234,52 @@ export default function ViewPendingEstimatePage() {
               onClick={handleBack}
               className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-4 h-4" />
               Back
             </button>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">{estimateData.projectName}</h1>
+              <h1 className="text-xl font-semibold text-gray-900">{estimateData.projectName}</h1>
               <p className="text-sm text-gray-500 mt-1">{estimateData.estimateNumber}</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={handleExportPdf}
               disabled={exporting || loading || !!error}
-              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 flex items-center gap-2 disabled:opacity-50"
             >
-              <Download className="w-4 h-4" />
+              <Download />
               {exporting ? 'Exporting...' : 'Export PDF'}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleViewComments}
-              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 flex items-center gap-2 relative"
+              className="relative"
             >
-              <MessageSquare className="w-4 h-4" />
+              <MessageSquare />
               Comments
               {estimateData.comments > 0 && (
                 <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
                   {estimateData.comments}
                 </span>
               )}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleReject}
               disabled={processing}
-              className="px-4 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 flex items-center gap-2 disabled:opacity-50"
+              className="text-red-700"
             >
-              <XCircle className="w-4 h-4" />
+              <XCircle />
               Reject
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleApprove}
               disabled={processing}
-              className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2 disabled:opacity-50"
             >
-              <CheckCircle className="w-4 h-4" />
+              <CheckCircle />
               Approve
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -285,13 +298,12 @@ export default function ViewPendingEstimatePage() {
       )}
       {!loading && !error && (
       <div className="flex-1 overflow-auto p-3">
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-2">
           {/* Main Content */}
-          <div className="col-span-2 space-y-3">
+          <div className="col-span-2 space-y-2">
             {/* Estimate Details */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <FileText className="w-5 h-5 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Estimate Details
               </h2>
 
@@ -318,7 +330,7 @@ export default function ViewPendingEstimatePage() {
                 </div>
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Total Value</p>
-                  <p className="font-bold text-xl text-green-600">
+                  <p className="font-semibold text-xl text-green-600">
                     ₹{(estimateData.estimatedValue ?? 0).toLocaleString()}
                   </p>
                 </div>
@@ -339,63 +351,63 @@ export default function ViewPendingEstimatePage() {
 
             {/* Items by Category */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">Estimate Items</h2>
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Estimate Items</h2>
 
               {Object.entries(itemsByCategory).map(([category, items]) => (
-                <div key={category} className="mb-3 last:mb-0">
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-base font-semibold text-gray-900">{category}</h3>
+                <div key={category} className="mb-2 last:mb-0">
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className="text-sm font-semibold text-gray-900">{category}</h3>
                     <span className="text-sm text-gray-600">
                       {items.length} items · ₹{items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0).toLocaleString()}
                     </span>
                   </div>
 
                   <div className="overflow-x-auto">
-                    <table className="w-full">
-                      <thead className="bg-gray-50 border-y border-gray-200">
+                    <DataGrid>
+                      <thead>
                         <tr>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Item Code</th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
-                          <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Qty</th>
-                          <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Unit</th>
-                          <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Rate (₹)</th>
-                          <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Amount (₹)</th>
+                          <th>Item Code</th>
+                          <th>Description</th>
+                          <th className="text-right">Qty</th>
+                          <th className="text-center">Unit</th>
+                          <th className="text-right">Rate (₹)</th>
+                          <th className="text-right">Amount (₹)</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-200">
+                      <tbody>
                         {items.map((item) => (
-                          <tr key={item.id} className="hover:bg-gray-50">
-                            <td className="px-4 py-3 text-sm font-medium text-gray-900">{item.itemCode}</td>
-                            <td className="px-4 py-3 text-sm text-gray-900">{item.description}</td>
-                            <td className="px-4 py-3 text-sm text-gray-900 text-right">{item.quantity}</td>
-                            <td className="px-4 py-3 text-sm text-gray-600 text-center">{item.unit}</td>
-                            <td className="px-4 py-3 text-sm text-gray-900 text-right">{(item.rate ?? 0).toLocaleString()}</td>
-                            <td className="px-4 py-3 text-sm font-semibold text-gray-900 text-right">{(item.amount ?? 0).toLocaleString()}</td>
+                          <tr key={item.id}>
+                            <td className="font-medium text-gray-900">{item.itemCode}</td>
+                            <td className="text-gray-900">{item.description}</td>
+                            <td className="text-gray-900 text-right">{item.quantity}</td>
+                            <td className="text-gray-600 text-center">{item.unit}</td>
+                            <td className="text-gray-900 text-right">{(item.rate ?? 0).toLocaleString()}</td>
+                            <td className="font-semibold text-gray-900 text-right">{(item.amount ?? 0).toLocaleString()}</td>
                           </tr>
                         ))}
                       </tbody>
                       <tfoot className="bg-gray-50 border-t-2 border-gray-300">
                         <tr>
-                          <td colSpan={5} className="px-4 py-3 text-sm font-semibold text-gray-900 text-right">
+                          <td colSpan={5} className="font-semibold text-gray-900 text-right">
                             {category} Subtotal:
                           </td>
-                          <td className="px-4 py-3 text-sm font-bold text-gray-900 text-right">
+                          <td className="font-semibold text-gray-900 text-right">
                             ₹{items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0).toLocaleString()}
                           </td>
                         </tr>
                       </tfoot>
-                    </table>
+                    </DataGrid>
                   </div>
                 </div>
               ))}
 
               {/* Grand Total */}
-              <div className="mt-6 pt-6 border-t-2 border-gray-300">
+              <div className="mt-3 pt-3 border-t-2 border-gray-300">
                 <div className="flex justify-between items-center">
                   <div className="text-base font-semibold text-gray-900">
                     Grand Total ({(estimateData.items ?? []).length} items)
                   </div>
-                  <div className="text-2xl font-bold text-green-600">
+                  <div className="text-xl font-semibold text-green-600">
                     ₹{(estimateData.estimatedValue ?? 0).toLocaleString()}
                   </div>
                 </div>
@@ -404,15 +416,15 @@ export default function ViewPendingEstimatePage() {
           </div>
 
           {/* Sidebar */}
-          <div className="col-span-1 space-y-3">
+          <div className="col-span-1 space-y-2">
             {/* Status Card */}
             <div className="bg-white rounded-lg border border-gray-200 p-3 sticky top-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Approval Status</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Approval Status</h3>
 
               <div className="space-y-2">
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Status</p>
-                  <span className="inline-flex items-center gap-2 px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-sm font-medium">
+                  <span className="inline-flex items-center gap-2 px-1.5 py-0.5 bg-yellow-100 text-yellow-700 rounded text-xs font-medium">
                     <Clock className="w-4 h-4" />
                     {estimateData.status}
                   </span>
@@ -420,30 +432,30 @@ export default function ViewPendingEstimatePage() {
 
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Priority</p>
-                  <span className={`inline-flex px-3 py-1 rounded-full text-sm font-medium border ${getPriorityColor(estimateData.priority)}`}>
+                  <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium border ${getPriorityColor(estimateData.priority)}`}>
                     {(estimateData.priority ?? '').toUpperCase()}
                   </span>
                 </div>
 
-                <div className="pt-4 border-t border-gray-200">
+                <div className="pt-3 border-t border-gray-200">
                   <p className="text-sm text-gray-500 mb-1 flex items-center gap-2">
                     <Clock className="w-4 h-4" />
                     Pending Days
                   </p>
-                  <p className="text-2xl font-bold text-orange-600">{estimateData.pendingDays} days</p>
+                  <p className="text-xl font-semibold text-orange-600">{estimateData.pendingDays} days</p>
                 </div>
 
-                <div className="pt-4 border-t border-gray-200">
+                <div className="pt-3 border-t border-gray-200">
                   <p className="text-sm text-gray-500 mb-1">Approval Level</p>
                   <p className="font-medium text-gray-900">{estimateData.approvalLevel}</p>
                 </div>
 
-                <div className="pt-4 border-t border-gray-200">
+                <div className="pt-3 border-t border-gray-200">
                   <p className="text-sm text-gray-500 mb-1">Pending With</p>
                   <p className="font-semibold text-gray-900">{estimateData.pendingWith}</p>
                 </div>
 
-                <div className="pt-4 border-t border-gray-200">
+                <div className="pt-3 border-t border-gray-200">
                   <p className="text-sm text-gray-500 mb-1 flex items-center gap-2">
                     <User className="w-4 h-4" />
                     Submitted By
@@ -451,7 +463,7 @@ export default function ViewPendingEstimatePage() {
                   <p className="font-medium text-gray-900">{estimateData.submittedBy}</p>
                 </div>
 
-                <div className="pt-4 border-t border-gray-200">
+                <div className="pt-3 border-t border-gray-200">
                   <p className="text-sm text-gray-500 mb-1 flex items-center gap-2">
                     <Calendar className="w-4 h-4" />
                     Submitted On
@@ -468,23 +480,24 @@ export default function ViewPendingEstimatePage() {
               </div>
 
               {/* Action Buttons */}
-              <div className="mt-6 pt-6 border-t border-gray-200 space-y-3">
-                <button
+              <div className="mt-3 pt-3 border-t border-gray-200 space-y-2">
+                <Button
                   onClick={handleApprove}
                   disabled={processing}
-                  className="w-full px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center justify-center gap-2 font-medium disabled:opacity-50"
+                  className="w-full"
                 >
-                  <CheckCircle className="w-5 h-5" />
+                  <CheckCircle />
                   Approve Estimate
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={handleReject}
                   disabled={processing}
-                  className="w-full px-4 py-3 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 flex items-center justify-center gap-2 font-medium disabled:opacity-50"
+                  className="text-red-700 w-full"
                 >
-                  <XCircle className="w-5 h-5" />
+                  <XCircle />
                   Reject Estimate
-                </button>
+                </Button>
               </div>
             </div>
           </div>

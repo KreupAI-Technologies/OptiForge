@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect, useCallback } from 'react'
 import { Save, Plus, Trash2, Users, Target, Settings, AlertCircle, Edit2, FlaskConical, Loader2, Pause, Play } from 'lucide-react'
 import {
@@ -220,16 +221,16 @@ export default function AutoAssignment() {
   }`
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Auto-Assignment Rules</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Auto-Assignment Rules</h1>
           <p className="text-gray-600 mt-1">Rules run in priority order on every new ticket; the first match picks the agent</p>
         </div>
-        <button onClick={() => openEdit()} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
-          <Plus className="h-4 w-4" />
+        <Button onClick={() => openEdit()}>
+          <Plus />
           Create Rule
-        </button>
+        </Button>
       </div>
 
       {loadError && (
@@ -244,19 +245,19 @@ export default function AutoAssignment() {
         {stats.map(stat => {
           const Icon = stat.icon
           return (
-            <div key={stat.label} className="bg-white rounded-lg shadow-sm border p-3">
+            <div key={stat.label} className="bg-white rounded-lg border p-3">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-gray-600 text-sm">{stat.label}</span>
-                <div className={`${stat.color} p-2 rounded-lg`}><Icon className="h-4 w-4 text-white" /></div>
+                <div className="flex-shrink-0 text-gray-400"><Icon className="h-4 w-4" /></div>
               </div>
-              <div className="text-2xl font-bold text-gray-900">{isLoading ? '…' : stat.value}</div>
+              <div className="text-xl font-semibold text-gray-900">{isLoading ? '…' : stat.value}</div>
               <div className="text-xs text-gray-500 mt-1">{stat.change}</div>
             </div>
           )
         })}
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border">
+      <div className="bg-white rounded-lg border">
         <div className="border-b">
           <nav className="flex">
             <button onClick={() => setActiveTab('rules')} className={tabClass('rules')}>
@@ -272,13 +273,13 @@ export default function AutoAssignment() {
         </div>
 
         {isLoading && (
-          <div className="p-10 flex items-center justify-center gap-2 text-gray-500"><Loader2 className="h-5 w-5 animate-spin" /> Loading…</div>
+          <div className="p-3 flex items-center justify-center gap-2 text-gray-500"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</div>
         )}
 
         {!isLoading && activeTab === 'rules' && (
-          <div className="p-6 space-y-2">
+          <div className="p-3 space-y-2">
             {rules.length === 0 && (
-              <p className="text-center text-gray-500 py-8">No assignment rules yet. New tickets stay unassigned until a person assigns them.</p>
+              <p className="text-center text-gray-500 py-6">No assignment rules yet. New tickets stay unassigned until a person assigns them.</p>
             )}
             {rules.map(rule => (
               <div key={rule.id} className="bg-gray-50 rounded-lg p-3 border border-gray-200">
@@ -287,12 +288,12 @@ export default function AutoAssignment() {
                     <div className="flex items-center gap-3 mb-2">
                       <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs font-medium">Priority {rule.priority}</span>
                       <span className={`px-3 py-1 rounded text-xs font-medium ${getLogicColor(rule.assignmentLogic)}`}>{rule.assignmentLogic}</span>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${rule.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${rule.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
                         {rule.active ? 'Active' : 'Inactive'}
                       </span>
                     </div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-1">{rule.name}</h3>
-                    {rule.description && <p className="text-sm text-gray-600 mb-3">{rule.description}</p>}
+                    <h3 className="text-sm font-semibold text-gray-900 mb-1">{rule.name}</h3>
+                    {rule.description && <p className="text-sm text-gray-600 mb-2">{rule.description}</p>}
                     <div className="text-xs font-medium text-gray-700 mb-1">CONDITIONS:</div>
                     <div className="flex flex-wrap gap-2">
                       {(rule.conditions ?? []).length === 0 && <span className="text-xs text-gray-500">Every ticket</span>}
@@ -304,19 +305,19 @@ export default function AutoAssignment() {
                     </div>
                   </div>
                   <div className="flex gap-1">
-                    <button onClick={() => { setTesting(rule); setTicketId(''); setTestResult(null); setTestError(null) }} className="inline-flex items-center gap-1.5 px-3 py-2 hover:bg-gray-200 rounded-lg text-sm" title="Test against a ticket">
-                      <FlaskConical className="h-4 w-4 text-blue-600" /><span className="text-gray-700">Test</span>
-                    </button>
-                    <button disabled={busyId === rule.id} onClick={() => toggle(rule)} className="inline-flex items-center gap-1.5 px-3 py-2 hover:bg-gray-200 rounded-lg text-sm disabled:opacity-50">
+                    <Button variant="ghost" onClick={() => { setTesting(rule); setTicketId(''); setTestResult(null); setTestError(null) }} title="Test against a ticket">
+                      <FlaskConical /><span className="text-gray-700">Test</span>
+                    </Button>
+                    <Button variant="ghost" disabled={busyId === rule.id} onClick={() => toggle(rule)}>
                       {rule.active ? <Pause className="h-4 w-4 text-orange-600" /> : <Play className="h-4 w-4 text-green-600" />}
                       <span className="text-gray-700">{rule.active ? 'Pause' : 'Activate'}</span>
-                    </button>
-                    <button onClick={() => openEdit(rule)} className="inline-flex items-center gap-1.5 px-3 py-2 hover:bg-gray-200 rounded-lg text-sm">
-                      <Edit2 className="h-4 w-4 text-gray-600" /><span className="text-gray-700">Edit</span>
-                    </button>
-                    <button disabled={busyId === rule.id} onClick={() => remove(rule)} className="inline-flex items-center gap-1.5 px-3 py-2 hover:bg-gray-200 rounded-lg text-sm disabled:opacity-50">
-                      <Trash2 className="h-4 w-4 text-red-600" /><span className="text-red-700">Delete</span>
-                    </button>
+                    </Button>
+                    <Button variant="ghost" onClick={() => openEdit(rule)}>
+                      <Edit2 /><span className="text-gray-700">Edit</span>
+                    </Button>
+                    <Button variant="ghost" disabled={busyId === rule.id} onClick={() => remove(rule)}>
+                      <Trash2 /><span className="text-red-700">Delete</span>
+                    </Button>
                   </div>
                 </div>
                 <div className="flex gap-3 pt-3 border-t border-gray-300 text-sm">
@@ -332,41 +333,41 @@ export default function AutoAssignment() {
         )}
 
         {!isLoading && activeTab === 'team' && (
-          <div className="p-6 space-y-2">
-            {agents.length === 0 && <p className="text-center text-gray-500 py-8">No support agents yet. Add them under Support → Team.</p>}
+          <div className="p-3 space-y-2">
+            {agents.length === 0 && <p className="text-center text-gray-500 py-6">No support agents yet. Add them under Support → Team.</p>}
             {agents.map(member => {
               const pct = cap ? Math.min(100, (member.openTickets / cap) * 100) : 0
               return (
                 <div key={member.id} className="bg-gray-50 rounded-lg p-3 border border-gray-200">
                   <div className="flex items-center justify-between mb-2">
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900">{member.name}</h3>
+                      <h3 className="text-sm font-semibold text-gray-900">{member.name}</h3>
                       <p className="text-sm text-gray-600">{[member.role, member.team].filter(Boolean).join(' · ') || '—'}</p>
                     </div>
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${getAvailabilityColor(member.status)}`}>{member.status}</span>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getAvailabilityColor(member.status)}`}>{member.status}</span>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                     <div>
                       <div className="text-xs text-gray-500 mb-1">Open Tickets</div>
-                      <div className="text-lg font-semibold text-gray-900">{member.openTickets}{cap ? `/${cap}` : ''}</div>
+                      <div className="text-base font-semibold text-gray-900">{member.openTickets}{cap ? `/${cap}` : ''}</div>
                     </div>
                     <div>
                       <div className="text-xs text-gray-500 mb-1">Capacity Used</div>
-                      <div className="text-lg font-semibold text-gray-900">{cap ? `${pct.toFixed(0)}%` : '—'}</div>
+                      <div className="text-base font-semibold text-gray-900">{cap ? `${pct.toFixed(0)}%` : '—'}</div>
                     </div>
                     <div>
                       <div className="text-xs text-gray-500 mb-1">Avg First Response</div>
-                      <div className="text-lg font-semibold text-gray-900">
+                      <div className="text-base font-semibold text-gray-900">
                         {member.averageFirstResponseMinutes != null ? `${Math.round(member.averageFirstResponseMinutes)} min` : '—'}
                       </div>
                     </div>
                     <div>
                       <div className="text-xs text-gray-500 mb-1">Overdue</div>
-                      <div className="text-lg font-semibold text-gray-900">{member.overdueTickets}</div>
+                      <div className="text-base font-semibold text-gray-900">{member.overdueTickets}</div>
                     </div>
                   </div>
                   {cap > 0 && (
-                    <div className="mb-3 w-full bg-gray-200 rounded-full h-2">
+                    <div className="mb-2 w-full bg-gray-200 rounded-full h-2">
                       <div
                         className={`h-2 rounded-full ${pct >= 90 ? 'bg-red-500' : pct >= (settings?.loadBalancingThreshold ?? 80) ? 'bg-yellow-500' : 'bg-green-500'}`}
                         style={{ width: `${pct}%` }}
@@ -385,9 +386,9 @@ export default function AutoAssignment() {
         )}
 
         {!isLoading && activeTab === 'settings' && settings && (
-          <div className="p-6 space-y-3">
+          <div className="p-3 space-y-3">
             <div>
-              <h2 className="text-lg font-semibold text-gray-900 mb-1">Assignment Settings</h2>
+              <h2 className="text-base font-semibold text-gray-900 mb-1">Assignment Settings</h2>
               <p className="text-sm text-gray-600">How new tickets are assigned for this company</p>
             </div>
             <div className="bg-gray-50 rounded-lg p-3 border border-gray-200 space-y-3">
@@ -416,10 +417,10 @@ export default function AutoAssignment() {
             </div>
             <div className="flex items-center justify-end gap-3">
               {settingsMessage && <span className={`text-sm ${settingsMessage.ok ? 'text-green-700' : 'text-red-600'}`}>{settingsMessage.text}</span>}
-              <button onClick={saveSettings} disabled={settingsSaving} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50">
+              <Button onClick={saveSettings} disabled={settingsSaving}>
                 {settingsSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                 Save Settings
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -431,10 +432,10 @@ export default function AutoAssignment() {
           onClose={() => setForm(null)}
           wide
           footer={<>
-            <button onClick={() => setForm(null)} className="px-4 py-2 border rounded-lg text-sm">Cancel</button>
-            <button onClick={saveRule} disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm disabled:opacity-50 inline-flex items-center gap-2">
+            <Button variant="outline" onClick={() => setForm(null)}>Cancel</Button>
+            <Button onClick={saveRule} disabled={saving}>
               {saving && <Loader2 className="h-4 w-4 animate-spin" />} Save Rule
-            </button>
+            </Button>
           </>}
         >
           <div className="space-y-3">
@@ -483,13 +484,13 @@ export default function AutoAssignment() {
           title={`Test: ${testing.name}`}
           onClose={() => setTesting(null)}
           footer={<>
-            <button onClick={() => setTesting(null)} className="px-4 py-2 border rounded-lg text-sm">Close</button>
-            <button onClick={runTest} disabled={!ticketId || testBusy} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm disabled:opacity-50 inline-flex items-center gap-2">
+            <Button variant="outline" onClick={() => setTesting(null)}>Close</Button>
+            <Button onClick={runTest} disabled={!ticketId || testBusy}>
               {testBusy && <Loader2 className="h-4 w-4 animate-spin" />} Run Test
-            </button>
+            </Button>
           </>}
         >
-          <div className="space-y-3">
+          <div className="space-y-2">
             <p className="text-sm text-gray-600">Checks the conditions against a ticket and shows the agent the rule would pick. Nothing is changed.</p>
             <TicketPicker value={ticketId} onChange={id => { setTicketId(id); setTestResult(null) }} />
             {testError && <p className="text-sm text-red-600">{testError}</p>}

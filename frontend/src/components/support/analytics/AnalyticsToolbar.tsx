@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Calendar, Download, Filter, Loader2, RefreshCw } from 'lucide-react'
 import {
@@ -79,32 +80,32 @@ export function AnalyticsToolbar({ title, subtitle, filters, onChange, onReload,
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">{title}</h1>
+          <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
           <p className="mt-1 text-gray-600">{subtitle} · {filters.from} to {filters.to}</p>
         </div>
         <div className="flex gap-2">
           {extra}
-          <button onClick={onReload} className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 hover:bg-gray-50" title="Refresh">
+          <Button variant="ghost" onClick={onReload} title="Refresh">
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          </button>
-          <button onClick={() => { setShowRange(v => !v); setShowFilters(false) }} className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 hover:bg-gray-50">
-            <Calendar className="h-4 w-4" /> Date Range
-          </button>
-          <button onClick={() => { setShowFilters(v => !v); setShowRange(false) }} className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 hover:bg-gray-50">
-            <Filter className="h-4 w-4" /> Filter{active ? ` (${active})` : ''}
-          </button>
-          <button onClick={doExport} disabled={exporting} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50">
+          </Button>
+          <Button variant="outline" onClick={() => { setShowRange(v => !v); setShowFilters(false) }}>
+            <Calendar /> Date Range
+          </Button>
+          <Button variant="outline" onClick={() => { setShowFilters(v => !v); setShowRange(false) }}>
+            <Filter /> Filter{active ? ` (${active})` : ''}
+          </Button>
+          <Button onClick={doExport} disabled={exporting}>
             {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Export
-          </button>
+          </Button>
         </div>
       </div>
       {exportError && <div className="rounded-lg border border-red-200 bg-red-50 p-2 text-sm text-red-700">{exportError}</div>}
       {showRange && (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-white p-3 shadow-sm">
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-white p-3">
           {PRESETS.map(([label, n]) => (
-            <button key={label} onClick={() => onChange({ ...filters, from: daysAgo(n - 1), to: isoDay(new Date()) })} className="rounded bg-gray-100 px-3 py-1 text-sm hover:bg-gray-200">
+            <Button variant="outline" size="sm" key={label} onClick={() => onChange({ ...filters, from: daysAgo(n - 1), to: isoDay(new Date()) })}>
               Last {label}
-            </button>
+            </Button>
           ))}
           <input type="date" className={input} value={filters.from} max={filters.to} onChange={e => e.target.value && onChange({ ...filters, from: e.target.value })} />
           <span className="text-gray-500">to</span>
@@ -118,7 +119,7 @@ export function AnalyticsToolbar({ title, subtitle, filters, onChange, onReload,
         </div>
       )}
       {showFilters && (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-white p-3 shadow-sm">
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-white p-3">
           <select className={input} value={filters.priority ?? ''} onChange={e => onChange({ ...filters, priority: e.target.value || undefined })}>
             <option value="">All priorities</option>
             {TICKET_PRIORITIES.map(p => <option key={p} value={p}>{humanise(p)}</option>)}
@@ -152,9 +153,9 @@ export function BarRow({ label, value, max, right, tone = 'bg-blue-500' }: { lab
 
 export function StatCard({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) {
   return (
-    <div className="rounded-lg border bg-white p-3 shadow-sm">
+    <div className="rounded-lg border bg-white p-3">
       <div className="text-sm text-gray-600">{label}</div>
-      <div className="mt-1 text-2xl font-bold text-gray-900">{value}</div>
+      <div className="mt-1 text-xl font-semibold text-gray-900">{value}</div>
       {sub && <div className="mt-1 text-xs text-gray-500">{sub}</div>}
     </div>
   )

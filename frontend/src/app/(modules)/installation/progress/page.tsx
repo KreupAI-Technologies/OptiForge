@@ -184,14 +184,11 @@ function InstallationProgressPageContent() {
     if (!selectedProject) {
         return (
             <div className="w-full h-screen overflow-y-auto bg-gray-50">
-                <div className="px-4 py-4 space-y-4">
-                    <div className="bg-white rounded-lg border p-4">
+                <div className="px-3 py-3 space-y-3">
+                    <div className="bg-white rounded-lg border p-3">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                                <Clock className="h-5 w-5 text-orange-600" />
-                            </div>
                             <div>
-                                <h1 className="text-2xl font-bold text-gray-900">Installation Progress Tracker</h1>
+                                <h1 className="text-xl font-semibold text-gray-900">Installation Progress Tracker</h1>
                                 <p className="text-sm text-gray-600">Select a project to view progress</p>
                             </div>
                         </div>
@@ -204,23 +201,23 @@ function InstallationProgressPageContent() {
                             placeholder="Search projects..."
                             value={projectSearch}
                             onChange={(e) => setProjectSearch(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
 
                     {isLoadingProjects ? (
-                        <div className="flex items-center justify-center py-12">
-                            <Loader2 className="h-8 w-8 animate-spin text-orange-600" />
+                        <div className="flex items-center justify-center py-6">
+                            <Loader2 className="h-5 w-5 animate-spin text-orange-600" />
                             <span className="ml-2 text-gray-600">Loading projects...</span>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                             {filteredProjects.map((project) => (
-                                <Card key={project.id} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => handleProjectSelect(project)}>
+                                <Card key={project.id} className="cursor-pointer" onClick={() => handleProjectSelect(project)}>
                                     <CardHeader className="pb-2">
                                         <div className="flex items-start justify-between">
                                             <div className="flex items-center gap-2">
-                                                <FolderKanban className="h-5 w-5 text-orange-600" />
+                                                <FolderKanban className="h-4 w-4 text-orange-600" />
                                                 <CardTitle className="text-base">{project.name}</CardTitle>
                                             </div>
                                             <Badge variant="outline" className="capitalize">{project.status}</Badge>
@@ -251,16 +248,16 @@ function InstallationProgressPageContent() {
 
     return (
         <div className="w-full h-screen overflow-y-auto bg-gray-50">
-            <div className="px-3 py-2 space-y-3">
+            <div className="px-3 py-2 space-y-2">
                 {/* Header */}
                 <div className="bg-white rounded-lg border p-3">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                             <Button variant="ghost" size="icon" onClick={() => router.push(`/installation/management?projectId=${selectedProject.id}`)}>
-                                <ArrowLeft className="w-5 h-5" />
+                                <ArrowLeft className="w-4 h-4" />
                             </Button>
                             <div>
-                                <h1 className="text-3xl font-bold text-gray-900">Installation Progress Tracker</h1>
+                                <h1 className="text-xl font-semibold text-gray-900">Installation Progress Tracker</h1>
                                 <p className="text-sm text-gray-600 mt-1">
                                     {selectedProject.name} • {selectedProject.clientName}
                                 </p>
@@ -278,27 +275,27 @@ function InstallationProgressPageContent() {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-600">Total Installations</p>
-                                <p className="text-2xl font-bold">{stats.total}</p>
+                                <p className="text-xl font-semibold">{stats.total}</p>
                             </div>
-                            <User className="w-8 h-8 text-gray-600" />
+                            <User className="w-5 h-5 text-gray-600" />
                         </div>
                     </div>
                     <div className="bg-white p-3 rounded-lg border">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-purple-600">In Progress</p>
-                                <p className="text-2xl font-bold text-purple-900">{stats.inProgress}</p>
+                                <p className="text-xl font-semibold text-purple-900">{stats.inProgress}</p>
                             </div>
-                            <Clock className="w-8 h-8 text-purple-600" />
+                            <Clock className="w-5 h-5 text-purple-600" />
                         </div>
                     </div>
                     <div className="bg-white p-3 rounded-lg border">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-green-600">Complete</p>
-                                <p className="text-2xl font-bold text-green-900">{stats.complete}</p>
+                                <p className="text-xl font-semibold text-green-900">{stats.complete}</p>
                             </div>
-                            <CheckCircle className="w-8 h-8 text-green-600" />
+                            <CheckCircle className="w-5 h-5 text-green-600" />
                         </div>
                     </div>
                 </div>
@@ -308,7 +305,7 @@ function InstallationProgressPageContent() {
                     <select
                         value={filterStatus}
                         onChange={(e) => setFilterStatus(e.target.value)}
-                        className="px-4 py-2 border rounded-lg"
+                        className="h-8 rounded border border-gray-300 px-2 text-sm"
                     >
                         <option value="all">All Status</option>
                         <option value="In Progress">In Progress</option>
@@ -320,14 +317,14 @@ function InstallationProgressPageContent() {
 
                 {/* Progress List */}
                 {isLoadingProgress ? (
-                    <div className="flex items-center justify-center py-12 bg-white rounded-lg border">
-                        <Loader2 className="h-6 w-6 animate-spin text-orange-600" />
+                    <div className="flex items-center justify-center py-6 bg-white rounded-lg border">
+                        <Loader2 className="h-4 w-4 animate-spin text-orange-600" />
                         <span className="ml-2 text-gray-600">Loading installation progress...</span>
                     </div>
                 ) : progressError ? (
-                    <div className="bg-white rounded-lg border p-6 text-center text-red-600">{progressError}</div>
+                    <div className="bg-white rounded-lg border p-3 text-center text-red-600">{progressError}</div>
                 ) : filteredProgress.length === 0 ? (
-                    <div className="bg-white rounded-lg border p-6 text-center text-gray-500">
+                    <div className="bg-white rounded-lg border p-3 text-center text-gray-500">
                         No installation progress reports for this project yet.
                     </div>
                 ) : (
@@ -339,27 +336,27 @@ function InstallationProgressPageContent() {
                         const percentage = (completedSteps / totalSteps) * 100;
 
                         return (
-                            <div key={prog.id} className="bg-white rounded-lg border p-3 hover:shadow-lg transition">
+                            <div key={prog.id} className="bg-white rounded-lg border p-3 transition">
                                 <div className="flex items-start gap-2">
                                     <div className={`w-16 h-16 rounded-lg ${prog.status === 'Complete' ? 'bg-green-500' : 'bg-purple-500'} flex items-center justify-center`}>
                                         {prog.status === 'Complete' ? (
-                                            <CheckCircle className="w-8 h-8 text-white" />
+                                            <CheckCircle className="w-5 h-5 text-white" />
                                         ) : (
-                                            <Clock className="w-8 h-8 text-white" />
+                                            <Clock className="w-5 h-5 text-white" />
                                         )}
                                     </div>
                                     <div className="flex-1">
-                                        <div className="flex items-start justify-between mb-3">
+                                        <div className="flex items-start justify-between mb-2">
                                             <div>
-                                                <h3 className="text-xl font-bold">{prog.projectName}</h3>
+                                                <h3 className="text-sm font-semibold">{prog.projectName}</h3>
                                                 <p className="text-sm text-gray-600">{prog.woNumber}</p>
                                             </div>
-                                            <span className={`px-3 py-1 text-xs font-medium rounded-full border ${getStatusColor(prog.status)}`}>
+                                            <span className={`px-1.5 py-0.5 text-xs font-medium rounded border ${getStatusColor(prog.status)}`}>
                                                 {prog.status}
                                             </span>
                                         </div>
 
-                                        <div className="grid grid-cols-3 gap-2 mb-3 text-sm">
+                                        <div className="grid grid-cols-3 gap-2 mb-2 text-sm">
                                             <div>
                                                 <p className="text-xs text-gray-500">Installation Team</p>
                                                 <p className="font-medium flex items-center gap-1">
@@ -381,7 +378,7 @@ function InstallationProgressPageContent() {
                                         </div>
 
                                         {/* Progress Bar */}
-                                        <div className="mb-3">
+                                        <div className="mb-2">
                                             <div className="flex items-center justify-between text-xs mb-1">
                                                 <span className="font-semibold text-gray-700">
                                                     Installation Progress: {completedSteps}/{totalSteps} steps ({percentage.toFixed(0)}%)

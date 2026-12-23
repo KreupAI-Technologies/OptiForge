@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
@@ -246,10 +247,10 @@ export default function ProjectCostingPage() {
 
  return (
   <div className="w-full h-screen overflow-y-auto overflow-x-hidden">
-   <div className="px-3 py-2 space-y-3">
+   <div className="px-3 py-2 space-y-2">
     {/* Header Section */}
-    <div className="mb-3">
-     <h1 className="text-3xl font-bold text-gray-900">Project Costing Management</h1>
+    <div className="mb-2">
+     <h1 className="text-xl font-semibold text-gray-900">Project Costing Management</h1>
      <p className="text-gray-600 mt-2">Track and analyze project costs, budgets, and financial performance across all projects.</p>
     </div>
 
@@ -267,35 +268,32 @@ export default function ProjectCostingPage() {
     )}
     {/* Header Actions */}
     <div className="flex justify-end gap-3 mb-2">
-     <button
+     <Button
       onClick={() => setShowCostComparisonModal(true)}
-      className="flex items-center space-x-2 px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700"
      >
-      <BarChart3 className="h-5 w-5" />
+      <BarChart3 />
       <span>Compare Projects</span>
-     </button>
-     <button
+     </Button>
+     <Button
       onClick={() => setShowCostAlertModal(true)}
-      className="flex items-center space-x-2 px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700"
      >
-      <AlertTriangle className="h-5 w-5" />
+      <AlertTriangle />
       <span>Cost Alerts</span>
-     </button>
+     </Button>
      <button
       onClick={() => { setOverBudgetOnly(!overBudgetOnly); setCurrentPage(1); }}
       className={`flex items-center space-x-2 px-4 py-2 text-white rounded-lg ${overBudgetOnly ? 'bg-red-600 hover:bg-red-700' : 'bg-gray-600 hover:bg-gray-700'}`}
       title="Show only projects over budget"
      >
-      <Filter className="h-5 w-5" />
+      <Filter className="h-4 w-4" />
       <span>{overBudgetOnly ? 'Over budget only' : 'Filter'}</span>
      </button>
-     <button
+     <Button
       onClick={() => setShowExportModal(true)}
-      className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
      >
-      <Download className="h-5 w-5" />
+      <Download />
       <span>Export</span>
-     </button>
+     </Button>
     </div>
 
     {/* Statistics Cards */}
@@ -304,68 +302,68 @@ export default function ProjectCostingPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Total Projects</p>
-       <p className="text-2xl font-bold text-gray-900">{stats.totalProjects}</p>
+       <p className="text-xl font-semibold text-gray-900">{stats.totalProjects}</p>
       </div>
-      <BarChart3 className="h-8 w-8 text-blue-600" />
+      <BarChart3 className="h-5 w-5 text-blue-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Active</p>
-       <p className="text-2xl font-bold text-blue-600">{stats.activeProjects}</p>
+       <p className="text-xl font-semibold text-blue-600">{stats.activeProjects}</p>
       </div>
-      <TrendingUp className="h-8 w-8 text-blue-600" />
+      <TrendingUp className="h-5 w-5 text-blue-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Completed</p>
-       <p className="text-2xl font-bold text-green-600">{stats.completedProjects}</p>
+       <p className="text-xl font-semibold text-green-600">{stats.completedProjects}</p>
       </div>
-      <CheckCircle className="h-8 w-8 text-green-600" />
+      <CheckCircle className="h-5 w-5 text-green-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Over Budget</p>
-       <p className="text-2xl font-bold text-red-600">{stats.overBudgetProjects}</p>
+       <p className="text-xl font-semibold text-red-600">{stats.overBudgetProjects}</p>
       </div>
-      <AlertTriangle className="h-8 w-8 text-red-600" />
+      <AlertTriangle className="h-5 w-5 text-red-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Total Budget</p>
-       <p className="text-2xl font-bold text-gray-900">₹{((Number(stats.totalBudget) || 0) / 10000000).toFixed(1)}Cr</p>
+       <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalBudget) || 0) / 10000000).toFixed(1)}Cr</p>
       </div>
-      <DollarSign className="h-8 w-8 text-purple-600" />
+      <DollarSign className="h-5 w-5 text-purple-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Actual Cost</p>
-       <p className="text-2xl font-bold text-gray-900">₹{((Number(stats.totalActual) || 0) / 10000000).toFixed(1)}Cr</p>
+       <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalActual) || 0) / 10000000).toFixed(1)}Cr</p>
       </div>
-      <DollarSign className="h-8 w-8 text-cyan-600" />
+      <DollarSign className="h-5 w-5 text-cyan-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Variance</p>
-       <p className={`text-2xl font-bold ${getVarianceColor(stats.totalVariance)}`}>
+       <p className={`text-xl font-semibold ${getVarianceColor(stats.totalVariance)}`}>
         {stats.totalVariance > 0 ? '+' : ''}₹{(Math.abs(stats.totalVariance) / 100000).toFixed(1)}L
        </p>
       </div>
       {stats.totalVariance >= 0 ? (
-       <TrendingUp className="h-8 w-8 text-green-600" />
+       <TrendingUp className="h-5 w-5 text-green-600" />
       ) : (
-       <TrendingDown className="h-8 w-8 text-red-600" />
+       <TrendingDown className="h-5 w-5 text-red-600" />
       )}
      </div>
     </div>
@@ -381,7 +379,7 @@ export default function ProjectCostingPage() {
        placeholder="Search by project name, ID, customer..."
        value={searchQuery}
        onChange={(e) => setSearchQuery(e.target.value)}
-       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       />
      </div>
      <div>
@@ -389,7 +387,7 @@ export default function ProjectCostingPage() {
       <select
        value={filterStatus}
        onChange={(e) => setFilterStatus(e.target.value)}
-       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       >
        <option value="all">All Status</option>
        <option value="In Progress">In Progress</option>
@@ -401,15 +399,15 @@ export default function ProjectCostingPage() {
    </div>
 
    {/* Projects Grid */}
-   <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+   <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
     {paginatedProjects.map((project) => (
-     <div key={project.id} className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow">
+     <div key={project.id} className="bg-white rounded-lg border border-gray-200 p-3">
       {/* Card Header */}
       <div className="flex justify-between items-start mb-2">
        <div className="flex-1">
         <div className="flex items-center space-x-2 mb-1">
-         <h3 className="text-lg font-bold text-gray-900">{project.projectId}</h3>
-         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(project.status)}`}>
+         <h3 className="text-sm font-semibold text-gray-900">{project.projectId}</h3>
+         <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(project.status)}`}>
           {project.status}
          </span>
         </div>
@@ -420,7 +418,7 @@ export default function ProjectCostingPage() {
         onClick={() => setSelectedProject(project)}
         className="text-blue-600 hover:text-blue-800"
        >
-        <Eye className="h-5 w-5" />
+        <Eye className="h-4 w-4" />
        </button>
       </div>
 
@@ -442,19 +440,19 @@ export default function ProjectCostingPage() {
       <div className="grid grid-cols-2 gap-2 mb-2">
        <div className="bg-gray-50 p-3 rounded-lg">
         <p className="text-xs text-gray-500">Total Budget</p>
-        <p className="text-lg font-bold text-gray-900">₹{((Number(project.totalBudget) || 0) / 100000).toFixed(2)}L</p>
+        <p className="text-base font-semibold text-gray-900">₹{((Number(project.totalBudget) || 0) / 100000).toFixed(2)}L</p>
        </div>
        <div className="bg-gray-50 p-3 rounded-lg">
         <p className="text-xs text-gray-500">Actual Cost</p>
-        <p className="text-lg font-bold text-gray-900">₹{((Number(project.actualCost) || 0) / 100000).toFixed(2)}L</p>
+        <p className="text-base font-semibold text-gray-900">₹{((Number(project.actualCost) || 0) / 100000).toFixed(2)}L</p>
        </div>
        <div className="bg-gray-50 p-3 rounded-lg">
         <p className="text-xs text-gray-500">Forecasted</p>
-        <p className="text-lg font-bold text-gray-900">₹{((Number(project.forecastedCost) || 0) / 100000).toFixed(2)}L</p>
+        <p className="text-base font-semibold text-gray-900">₹{((Number(project.forecastedCost) || 0) / 100000).toFixed(2)}L</p>
        </div>
        <div className="bg-gray-50 p-3 rounded-lg">
         <p className="text-xs text-gray-500">Variance</p>
-        <p className={`text-lg font-bold ${getVarianceColor(project.variance)}`}>
+        <p className={`text-base font-semibold ${getVarianceColor(project.variance)}`}>
          {project.variance > 0 ? '+' : ''}₹{(Math.abs(project.variance) / 100000).toFixed(2)}L
         </p>
         <p className={`text-xs font-semibold ${getVarianceColor(project.variance)}`}>
@@ -555,48 +553,48 @@ export default function ProjectCostingPage() {
 
       {/* Action Buttons - Second Row */}
       <div className="grid grid-cols-3 gap-2">
-       <button
+       <Button
+        variant="outline"
         onClick={() => handleViewHistory(project)}
-        className="flex items-center justify-center gap-1 p-2 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors"
         title="View History"
        >
-        <History className="h-4 w-4 text-indigo-600" />
+        <History />
         <span className="text-xs text-indigo-700">History</span>
-       </button>
-       <button
+       </Button>
+       <Button
+        variant="outline"
         onClick={() => handleGenerateReport(project)}
-        className="flex items-center justify-center gap-1 p-2 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors"
         title="Generate Report"
        >
-        <FileText className="h-4 w-4 text-gray-600" />
+        <FileText />
         <span className="text-xs text-gray-700">Report</span>
-       </button>
-       <button
+       </Button>
+       <Button
+        variant="outline"
         onClick={() => handleSubmitApproval(project)}
-        className="flex items-center justify-center gap-1 p-2 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors"
         title="Submit Approval"
        >
-        <Lock className="h-4 w-4 text-purple-600" />
+        <Lock />
         <span className="text-xs text-purple-700">Approval</span>
-       </button>
+       </Button>
        {project.approvalStatus === 'pending' && (
         <>
-         <button
+         <Button
+          variant="outline"
           onClick={() => handleDecision(project, 'approved')}
-          className="flex items-center justify-center gap-1 p-2 bg-green-50 hover:bg-green-100 rounded-lg transition-colors"
           title={`Approve (requested from ${project.approver ?? 'approver'})`}
          >
-          <CheckCircle className="h-4 w-4 text-green-600" />
+          <CheckCircle />
           <span className="text-xs text-green-700">Approve</span>
-         </button>
-         <button
+         </Button>
+         <Button
+          variant="outline"
           onClick={() => handleDecision(project, 'rejected')}
-          className="flex items-center justify-center gap-1 p-2 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
           title="Reject"
          >
-          <AlertTriangle className="h-4 w-4 text-red-600" />
+          <AlertTriangle />
           <span className="text-xs text-red-700">Reject</span>
-         </button>
+         </Button>
         </>
        )}
       </div>
@@ -605,7 +603,7 @@ export default function ProjectCostingPage() {
    </div>
 
    {/* Pagination */}
-   <div className="bg-white rounded-lg border border-gray-200 px-4 py-3">
+   <div className="bg-white rounded-lg border border-gray-200 px-3 py-2">
     <div className="flex items-center justify-between">
      <div className="text-sm text-gray-700">
       Showing <span className="font-medium">{startIndex + 1}</span> to{' '}
@@ -613,13 +611,14 @@ export default function ProjectCostingPage() {
       <span className="font-medium">{filteredProjects.length}</span> projects
      </div>
      <div className="flex space-x-2">
-      <button
+      <Button
+       variant="outline"
+       size="sm"
        onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
        disabled={currentPage === 1}
-       className="px-3 py-1 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
       >
        Previous
-      </button>
+      </Button>
       {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
        <button
         key={page}
@@ -633,13 +632,14 @@ export default function ProjectCostingPage() {
         {page}
        </button>
       ))}
-      <button
+      <Button
+       variant="outline"
+       size="sm"
        onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
        disabled={currentPage === totalPages}
-       className="px-3 py-1 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
       >
        Next
-      </button>
+      </Button>
      </div>
     </div>
    </div>

@@ -131,26 +131,26 @@ export default function AssignSupervisorPage() {
 
   if (!projectId) {
     return (
-      <div className="w-full py-2 space-y-6">
-        <div className="flex items-center gap-2 mb-3 px-3">
+      <div className="w-full py-2 space-y-2">
+        <div className="flex items-center gap-2 mb-2 px-3">
           <Button variant="ghost" onClick={() => router.back()} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Select Project for Supervisor Assignment</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Select Project for Supervisor Assignment</h1>
             <p className="text-sm text-gray-500">Step 2.11: Project supervisor allocation</p>
           </div>
         </div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20">
+          <div className="flex flex-col items-center justify-center py-6">
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-            <p className="mt-4 text-gray-500">Loading projects...</p>
+            <p className="mt-3 text-gray-500">Loading projects...</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 px-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 px-3">
             {projects.map((project) => (
-              <Card key={project.id} className="hover:shadow-md transition-shadow">
+              <Card key={project.id}>
                 <CardHeader className="pb-3">
                   <div className="flex justify-between items-start">
                     <Badge variant="outline" className="mb-2">{project.projectCode}</Badge>
@@ -190,14 +190,14 @@ export default function AssignSupervisorPage() {
   }
 
   return (
-    <div className="w-full py-2 space-y-3">
-      <div className="flex items-center justify-between mb-3 px-3">
+    <div className="p-3 space-y-3">
+      <div className="flex items-center justify-between mb-2 px-3">
         <div className="flex items-center gap-2">
           <Button variant="ghost" onClick={() => router.push('/project-management/team/assign')} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Assign Supervisor</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Assign Supervisor</h1>
             <p className="text-sm text-gray-500">{selectedProject?.name} • Step 2.11</p>
           </div>
         </div>
@@ -207,19 +207,19 @@ export default function AssignSupervisorPage() {
       </div>
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-20">
+        <div className="flex flex-col items-center justify-center py-6">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-          <p className="mt-4 text-gray-500">Loading details...</p>
+          <p className="mt-3 text-gray-500">Loading details...</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 px-3">
           <Card className="lg:col-span-2">
             <CardHeader className="pb-2">
-              <CardTitle className="text-lg">Available Supervisors</CardTitle>
+              <CardTitle className="text-base">Available Supervisors</CardTitle>
               <CardDescription>Select a supervisor for this project</CardDescription>
             </CardHeader>
             <CardContent className="space-y-2">
-              <div className="relative mb-4">
+              <div className="relative mb-3">
                 <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-500" />
                 <Input
                   placeholder="Search by name or role..."
@@ -233,22 +233,22 @@ export default function AssignSupervisorPage() {
                 {filteredSupervisors.map((person) => (
                   <div key={person.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50 transition-colors">
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">
+                      <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-semibold">
                         {(person.name ?? '').charAt(0)}
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
                           <h4 className="font-semibold text-gray-900">{person.name}</h4>
                           {person.activeProjects === 0 && (
-                            <Badge variant="outline" className="text-[10px] h-4 px-1 bg-green-50 text-green-700 border-green-200">Free</Badge>
+                            <Badge variant="outline" className="text-xs h-4 px-1 bg-green-50 text-green-700 border-green-200">Free</Badge>
                           )}
                         </div>
                         <p className="text-xs text-gray-500">{[person.designation, person.department].filter(Boolean).join(' • ') || '—'}</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-3">
                       <div className="text-right hidden sm:block">
-                        <p className="text-[10px] text-gray-500 uppercase tracking-wider">Supervising</p>
+                        <p className="text-xs text-gray-500">Supervising</p>
                         <p className="font-medium text-gray-900 text-sm">{person.activeProjects}</p>
                       </div>
                       <Button
@@ -266,7 +266,7 @@ export default function AssignSupervisorPage() {
                   </div>
                 ))}
                 {filteredSupervisors.length === 0 && (
-                  <div className="py-8 text-center text-gray-500 border border-dashed rounded-lg">
+                  <div className="py-6 text-center text-gray-500 border border-dashed rounded-lg">
                     No supervisors found matching your search.
                   </div>
                 )}
@@ -274,28 +274,28 @@ export default function AssignSupervisorPage() {
             </CardContent>
           </Card>
 
-          <div className="space-y-3">
+          <div className="space-y-2">
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-lg">Current Assignment</CardTitle>
+                <CardTitle className="text-base">Current Assignment</CardTitle>
                 <CardDescription>Project leadership</CardDescription>
               </CardHeader>
               <CardContent className="flex flex-col items-center justify-center py-6 text-center">
                 {assignedSupervisor ? (
-                  <div className="space-y-4 w-full">
+                  <div className="space-y-2 w-full">
                     <div className="relative inline-block">
-                      <div className="h-20 w-20 rounded-full bg-blue-600 flex items-center justify-center text-white text-3xl font-bold mx-auto">
+                      <div className="h-20 w-20 rounded-full bg-blue-600 flex items-center justify-center text-white text-xl font-semibold mx-auto">
                         {(assignedSupervisor.name ?? '').charAt(0)}
                       </div>
-                      <div className="absolute -bottom-1 -right-1 bg-white p-1 rounded-full shadow-sm">
-                        <ShieldCheck className="w-6 h-6 text-green-600" />
+                      <div className="absolute -bottom-1 -right-1 bg-white p-1 rounded-full">
+                        <ShieldCheck className="w-4 h-4 text-green-600" />
                       </div>
                     </div>
                     <div>
-                      <h3 className="font-bold text-xl text-gray-900">{assignedSupervisor.name}</h3>
+                      <h3 className="font-semibold text-sm text-gray-900">{assignedSupervisor.name}</h3>
                       <p className="text-sm text-blue-600 font-medium">{assignedSupervisor.designation || 'Supervisor'}</p>
                     </div>
-                    <div className="pt-4 grid grid-cols-2 gap-2 border-t text-sm">
+                    <div className="pt-3 grid grid-cols-2 gap-2 border-t text-sm">
                       <div className="p-2 bg-gray-50 rounded-lg">
                         <p className="text-gray-500 text-xs">Department</p>
                         <p className="font-semibold">{assignedSupervisor.department || '—'}</p>
@@ -310,9 +310,9 @@ export default function AssignSupervisorPage() {
                     </Button>
                   </div>
                 ) : (
-                  <div className="space-y-3">
-                    <div className="p-4 bg-gray-100 rounded-full inline-block">
-                      <UserCheck className="w-10 h-10 text-gray-400" />
+                  <div className="space-y-2">
+                    <div className="flex-shrink-0 text-gray-400">
+                      <UserCheck className="h-4 w-4" />
                     </div>
                     <div>
                       <h3 className="font-semibold text-gray-900">No Supervisor Assigned</h3>
@@ -324,9 +324,9 @@ export default function AssignSupervisorPage() {
             </Card>
 
             <Card className="bg-blue-50 border-blue-100">
-              <CardContent className="pt-4">
+              <CardContent className="pt-3">
                 <div className="flex gap-3">
-                  <Briefcase className="w-5 h-5 text-blue-600 shrink-0" />
+                  <Briefcase className="w-4 h-4 text-blue-600 shrink-0" />
                   <div className="text-xs text-blue-700 leading-relaxed">
                     <strong>Quick Tip:</strong> Assign supervisors with relevant skills for {selectedProject?.projectType} projects to ensure the highest quality of site execution.
                   </div>

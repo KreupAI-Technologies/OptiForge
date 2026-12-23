@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import type { JSX } from 'react';
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import {
@@ -405,7 +406,7 @@ export function EnhancedGanttChart({
   let rowIndex = 0;
 
   return (
-    <div className={`bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden ${className}`}>
+    <div className={`bg-white rounded-lg border border-gray-200 overflow-hidden ${className}`}>
       {/* Toolbar */}
       <div className="flex items-center justify-between p-3 border-b border-gray-200 bg-gray-50">
         <div className="flex items-center gap-3">
@@ -427,44 +428,48 @@ export function EnhancedGanttChart({
 
           {/* Zoom */}
           <div className="flex items-center gap-1">
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => setZoom(prev => Math.max(0.5, prev - 0.25))}
-              className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
               title="Zoom out"
             >
-              <ZoomOut className="w-4 h-4" />
-            </button>
+              <ZoomOut />
+            </Button>
             <span className="text-sm text-gray-600 w-12 text-center">{Math.round(zoom * 100)}%</span>
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => setZoom(prev => Math.min(2, prev + 0.25))}
-              className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
               title="Zoom in"
             >
-              <ZoomIn className="w-4 h-4" />
-            </button>
+              <ZoomIn />
+            </Button>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           {/* Navigation */}
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => navigateTimeline('prev')}
-            className="p-2 border border-gray-300 rounded-lg hover:bg-gray-100"
           >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <button
+            <ChevronLeft />
+          </Button>
+          <Button
+            variant="outline"
             onClick={() => setCurrentDate(new Date())}
-            className="px-4 py-2 text-sm font-medium border border-gray-300 rounded-lg hover:bg-gray-100"
           >
             Today
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => navigateTimeline('next')}
-            className="p-2 border border-gray-300 rounded-lg hover:bg-gray-100"
           >
-            <ChevronRight className="w-4 h-4" />
-          </button>
+            <ChevronRight />
+          </Button>
         </div>
       </div>
 
@@ -478,7 +483,7 @@ export function EnhancedGanttChart({
           {/* Task List */}
           <div className="w-72 flex-shrink-0 border-r border-gray-200 bg-white sticky left-0 z-20">
             {/* Header */}
-            <div className="h-12 px-4 flex items-center border-b border-gray-200 bg-gray-50 font-medium text-sm text-gray-700">
+            <div className="h-12 px-3 flex items-center border-b border-gray-200 bg-gray-50 font-medium text-sm text-gray-700">
               Task / Work Order
             </div>
 
@@ -489,11 +494,11 @@ export function EnhancedGanttChart({
                   {/* Group Header */}
                   {group && (
                     <div
-                      className="h-10 px-4 flex items-center gap-2 bg-gray-100 border-b border-gray-200 cursor-pointer hover:bg-gray-150"
+                      className="h-10 px-3 flex items-center gap-2 bg-gray-100 border-b border-gray-200 cursor-pointer hover:bg-gray-150"
                       onClick={() => toggleGroup(group.id)}
                     >
                       <ChevronRight
-                        className={`w-4 h-4 text-gray-500 transition-transform ${!collapsedGroups.has(group.id) ? 'rotate-90' : ''
+                        className={`w-4 h-4 text-gray-500 ${!collapsedGroups.has(group.id) ? 'rotate-90' : ''
                           }`}
                       />
                       <span className="font-medium text-sm text-gray-700">{group.name}</span>
@@ -506,7 +511,7 @@ export function EnhancedGanttChart({
                     groupTasks.map(task => (
                       <div
                         key={task.id}
-                        className={`h-12 px-4 flex items-center gap-3 border-b border-gray-100 cursor-pointer hover:bg-blue-50 transition-colors ${selectedTask === task.id ? 'bg-blue-50' : ''
+                        className={`h-12 px-3 flex items-center gap-3 border-b border-gray-100 cursor-pointer hover:bg-blue-50 transition-colors ${selectedTask === task.id ? 'bg-blue-50' : ''
                           } ${getPriorityBorder(task.priority)}`}
                         onClick={() => {
                           setSelectedTask(task.id);
@@ -601,7 +606,7 @@ export function EnhancedGanttChart({
                         <div key={task.id} className="h-12 relative">
                           {/* Task Bar */}
                           <div
-                            className={`absolute top-2 h-8 rounded-lg shadow-sm cursor-pointer transition-all ${isDragging ? 'opacity-70 shadow-lg' : ''
+                            className={`absolute top-2 h-8 rounded-lg cursor-pointer ${isDragging ? 'opacity-70' : ''
                               } ${isSelected || isHovered ? 'ring-2 ring-blue-400' : ''}`}
                             style={{
                               left: pos.left,
@@ -680,7 +685,7 @@ export function EnhancedGanttChart({
       </div>
 
       {/* Legend */}
-      <div className="px-4 py-3 border-t border-gray-200 bg-gray-50">
+      <div className="px-3 py-2 border-t border-gray-200 bg-gray-50">
         <div className="flex flex-wrap items-center gap-3 text-xs">
           <div className="flex items-center gap-2">
             <span className="font-medium text-gray-700">Status:</span>

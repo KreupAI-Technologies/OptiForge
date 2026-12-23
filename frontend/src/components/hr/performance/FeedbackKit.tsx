@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { MessageSquare, ThumbsUp, Lightbulb, X } from 'lucide-react';
 import {
@@ -29,7 +30,7 @@ const field = 'mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm';
 
 export function Notice({ kind, children }: { kind: 'info' | 'error' | 'ok'; children: React.ReactNode }) {
   const tone = kind === 'error' ? 'border-red-200 bg-red-50 text-red-700' : kind === 'ok' ? 'border-green-200 bg-green-50 text-green-800' : 'border-blue-200 bg-blue-50 text-blue-700';
-  return <div className={`mb-3 rounded-lg border px-4 py-2 text-sm ${tone}`}>{children}</div>;
+  return <div className={`mb-2 rounded-lg border px-3 py-2 text-sm ${tone}`}>{children}</div>;
 }
 
 /** Give feedback to a colleague, optionally answering a request from them. */
@@ -72,7 +73,7 @@ export function GiveFeedbackForm({ request, onSent, onCancel }: { request?: Feed
         e.preventDefault();
         void send();
       }}
-      className="space-y-3 rounded-lg border border-gray-200 bg-white p-4"
+      className="space-y-3 rounded-lg border border-gray-200 bg-white p-3"
     >
       {error && <Notice kind="error">{error}</Notice>}
       {request ? (
@@ -130,13 +131,13 @@ export function GiveFeedbackForm({ request, onSent, onCancel }: { request?: Feed
       </label>
       <div className="flex justify-end gap-2">
         {onCancel && (
-          <button type="button" onClick={onCancel} className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+          <Button variant="outline" type="button" onClick={onCancel}>
             Cancel
-          </button>
+          </Button>
         )}
-        <button type="submit" disabled={busy} className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50">
+        <Button type="submit" disabled={busy}>
           {busy ? 'Sending…' : 'Send feedback'}
-        </button>
+        </Button>
       </div>
     </form>
   );
@@ -145,7 +146,7 @@ export function GiveFeedbackForm({ request, onSent, onCancel }: { request?: Feed
 export function FeedbackCard({ f, given }: { f: FeedbackItem; given?: boolean }) {
   const M = TYPE_META[f.type] ?? TYPE_META.praise;
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4">
+    <div className="rounded-lg border border-gray-200 bg-white p-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-medium text-gray-900">
@@ -159,10 +160,10 @@ export function FeedbackCard({ f, given }: { f: FeedbackItem; given?: boolean })
           </p>
         </div>
         <div className="flex gap-1">
-          <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs ${M.tone}`}>
+          <span className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs ${M.tone}`}>
             <M.icon className="h-3 w-3" /> {M.label}
           </span>
-          <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700">{categoryLabel(f.category)}</span>
+          <span className="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-700">{categoryLabel(f.category)}</span>
         </div>
       </div>
       <p className="mt-2 whitespace-pre-wrap text-sm text-gray-800">{f.message}</p>
@@ -196,24 +197,24 @@ export function RequestFeedbackDialog({ onClose, onSent }: { onClose: () => void
   };
   const shown = employees.filter((e) => !search || `${e.name} ${e.code ?? ''} ${e.department ?? ''}`.toLowerCase().includes(search.toLowerCase()));
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" role="dialog" aria-modal="true">
       <form
         onSubmit={(e) => {
           e.preventDefault();
           void send();
         }}
-        className="flex max-h-[90vh] w-full max-w-xl flex-col rounded-lg bg-white shadow-xl"
+        className="flex max-h-[90vh] w-full max-w-xl flex-col rounded-lg bg-white"
       >
-        <div className="flex items-start justify-between border-b px-5 py-3">
+        <div className="flex items-start justify-between border-b px-3 py-2">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">Request feedback</h2>
+            <h2 className="text-base font-semibold text-gray-900">Request feedback</h2>
             <p className="text-sm text-gray-600">Each colleague gets the request in their inbox and can answer or decline.</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-gray-700">
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="space-y-3 overflow-y-auto px-5 py-4">
+        <div className="space-y-3 overflow-y-auto px-3 py-3">
           {error && <Notice kind="error">{error}</Notice>}
           <div>
             <div className="text-sm font-medium text-gray-700">Colleagues ({people.length} chosen)</div>
@@ -236,7 +237,7 @@ export function RequestFeedbackDialog({ onClose, onSent }: { onClose: () => void
                   key={c}
                   type="button"
                   onClick={() => setTopics(toggle(topics, c))}
-                  className={`rounded-full border px-3 py-1 text-xs ${topics.includes(c) ? 'border-teal-600 bg-teal-50 text-teal-800' : 'border-gray-300 text-gray-700'}`}
+                  className={`rounded border px-1.5 py-0.5 text-xs ${topics.includes(c) ? 'border-teal-600 bg-teal-50 text-teal-800' : 'border-gray-300 text-gray-700'}`}
                 >
                   {categoryLabel(c)}
                 </button>
@@ -252,13 +253,13 @@ export function RequestFeedbackDialog({ onClose, onSent }: { onClose: () => void
             <input type="date" min={new Date().toISOString().slice(0, 10)} value={dueDate} onChange={(e) => setDueDate(e.target.value)} className={field} />
           </label>
         </div>
-        <div className="flex justify-end gap-2 border-t px-5 py-3">
-          <button type="button" onClick={onClose} className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+        <div className="flex justify-end gap-2 border-t px-3 py-2">
+          <Button variant="outline" type="button" onClick={onClose}>
             Cancel
-          </button>
-          <button type="submit" disabled={busy} className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50">
+          </Button>
+          <Button type="submit" disabled={busy}>
             {busy ? 'Sending…' : 'Send request'}
-          </button>
+          </Button>
         </div>
       </form>
     </div>

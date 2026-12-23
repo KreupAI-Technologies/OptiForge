@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Plus, Search, Download, Filter, X, FileText, AlertCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
@@ -224,7 +225,7 @@ export default function DocumentTypeMasterPage() {
         <div className="text-xs">
           <div className="text-gray-900">{(row.allowedFormats ?? []).join(', ')}</div>
           <div className="text-gray-500">Max: {String(value)}MB</div>
-          {row.encryptionRequired && <div className="text-red-600">🔒 Encrypted</div>}
+          {row.encryptionRequired && <div className="text-red-600">Encrypted</div>}
         </div>
       )
     },
@@ -292,80 +293,78 @@ export default function DocumentTypeMasterPage() {
   }), [documentTypes]);
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <FileText className="w-7 h-7 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Document Type Master
           </h1>
           <p className="text-gray-600 mt-1">Manage HR document types and requirements</p>
         </div>
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={() => exportToCsv('document-type-master', filteredData)}
-            className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             Export
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleAdd}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             Add Type
-          </button>
+          </Button>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Total Types</div>
-          <div className="text-2xl font-bold text-gray-900">{stats.total}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.total}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Mandatory</div>
-          <div className="text-2xl font-bold text-red-600">{stats.mandatory}</div>
+          <div className="text-xl font-semibold text-red-600">{stats.mandatory}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Total Documents</div>
-          <div className="text-2xl font-bold text-blue-600">{stats.totalDocuments}</div>
+          <div className="text-xl font-semibold text-blue-600">{stats.totalDocuments}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <AlertCircle className="w-3 h-3" /> Pending
           </div>
-          <div className="text-2xl font-bold text-orange-600">{stats.pendingVerification}</div>
+          <div className="text-xl font-semibold text-orange-600">{stats.pendingVerification}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Expiring Soon</div>
-          <div className="text-2xl font-bold text-red-600">{stats.expiringIn30Days}</div>
+          <div className="text-xl font-semibold text-red-600">{stats.expiringIn30Days}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">For Joining</div>
-          <div className="text-2xl font-bold text-purple-600">{stats.requiredForJoining}</div>
+          <div className="text-xl font-semibold text-purple-600">{stats.requiredForJoining}</div>
         </div>
       </div>
 
       <div className="bg-white rounded-lg border p-3">
         <div className="flex items-center gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-            <input type="text" placeholder="Search document types..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <input type="text" placeholder="Search document types..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm" />
           </div>
           <button onClick={() => setShowFilters(!showFilters)} className={`inline-flex items-center gap-2 px-4 py-2 border rounded-lg ${showFilters ? 'bg-blue-50 border-blue-300 text-blue-700' : 'border-gray-300 hover:bg-gray-50'}`}>
             <Filter className="w-4 h-4" />
             Filters
-            {activeFilterCount > 0 && <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-blue-600 rounded-full">{activeFilterCount}</span>}
+            {activeFilterCount > 0 && <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-semibold text-white bg-blue-600 rounded-full">{activeFilterCount}</span>}
           </button>
           {activeFilterCount > 0 && <button onClick={clearFilters} className="inline-flex items-center gap-2 px-4 py-2 text-gray-600 hover:text-gray-900"><X className="w-4 h-4" />Clear</button>}
         </div>
         {showFilters && (
-          <div className="mt-4 pt-4 border-t grid md:grid-cols-2 gap-2">
+          <div className="mt-3 pt-3 border-t grid md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Category</label>
-              <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
+              <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 <option value="all">All Categories</option>
                 <option value="identity">Identity</option>
                 <option value="financial">Financial</option>
@@ -384,7 +383,7 @@ export default function DocumentTypeMasterPage() {
       </div>
 
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2"><FileText className="w-5 h-5 inline mr-2" />Document Management</h3>
+        <h3 className="font-semibold text-blue-900 mb-2">Document Management</h3>
         <ul className="text-sm text-blue-800 space-y-1 ml-7">
           <li>✓ Mandatory and optional document classifications for employee lifecycle</li>
           <li>✓ Validity period tracking with renewal reminders and expiry alerts</li>
@@ -405,16 +404,16 @@ export default function DocumentTypeMasterPage() {
             e.preventDefault();
             handleSave();
           }}
-          className="space-y-4"
+          className="space-y-3"
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Type Code</label>
               <input
                 type="text"
                 value={formData.typeCode}
                 onChange={(e) => setFormData({ ...formData, typeCode: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100"
+                className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                 required={formMode === 'create'}
                 disabled={formMode === 'edit'}
               />
@@ -425,7 +424,7 @@ export default function DocumentTypeMasterPage() {
                 type="text"
                 value={formData.typeName}
                 onChange={(e) => setFormData({ ...formData, typeName: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               />
             </div>
@@ -434,7 +433,7 @@ export default function DocumentTypeMasterPage() {
               <select
                 value={formData.category}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent capitalize"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {CATEGORY_OPTIONS.map((c) => (
                   <option key={c} value={c} className="capitalize">{c}</option>
@@ -446,7 +445,7 @@ export default function DocumentTypeMasterPage() {
               <select
                 value={formData.isActive ? 'active' : 'inactive'}
                 onChange={(e) => setFormData({ ...formData, isActive: e.target.value === 'active' })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
@@ -458,7 +457,7 @@ export default function DocumentTypeMasterPage() {
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 rows={2}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -503,20 +502,19 @@ export default function DocumentTypeMasterPage() {
           </div>
 
           <div className="flex justify-end gap-3 pt-2 border-t border-gray-200">
-            <button
+            <Button
+              variant="outline"
               type="button"
               onClick={() => setIsFormOpen(false)}
-              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={isSaving}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
             >
               {isSaving ? 'Saving...' : formMode === 'edit' ? 'Save Changes' : 'Create Type'}
-            </button>
+            </Button>
           </div>
         </form>
       </ModalWrapper>

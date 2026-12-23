@@ -1,9 +1,21 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { ArrowLeft, Edit, Copy, FileText, Calendar, DollarSign, Clock, CheckCircle, RefreshCw, TrendingUp, Star } from 'lucide-react';
+import {
+  ArrowLeft,
+  Edit,
+  Copy,
+  Calendar,
+  DollarSign,
+  Clock,
+  CheckCircle,
+  RefreshCw,
+  TrendingUp,
+  Star,
+} from 'lucide-react';
 import { crmService } from '@/services/crm.service';
 
 interface ContractTemplate {
@@ -133,8 +145,8 @@ export default function ViewTemplatePage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
-      <div className="w-full space-y-3">
+    <div className="p-3">
+      <div className="w-full space-y-2">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
@@ -142,18 +154,15 @@ export default function ViewTemplatePage() {
               onClick={handleBack}
               className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-2 transition-colors"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-4 h-4" />
               Back to Templates
             </button>
             <div className="flex items-center gap-2">
-              <div className="p-4 bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl">
-                <FileText className="w-10 h-10 text-blue-600" />
-              </div>
               <div>
                 <div className="flex items-center gap-3 mb-2">
-                  <h1 className="text-3xl font-bold text-gray-900">{template.name}</h1>
+                  <h1 className="text-xl font-semibold text-gray-900">{template.name}</h1>
                   {template.isFavorite && (
-                    <Star className="w-6 h-6 fill-yellow-500 text-yellow-500" />
+                    <Star className="w-4 h-4 fill-yellow-500 text-yellow-500" />
                   )}
                 </div>
                 <div className="flex items-center gap-2">
@@ -168,20 +177,19 @@ export default function ViewTemplatePage() {
             </div>
           </div>
           <div className="flex gap-3">
-            <button
+            <Button
               onClick={handleUseTemplate}
-              className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
-              <Copy className="w-5 h-5" />
+              <Copy />
               Use Template
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleEdit}
-              className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <Edit className="w-5 h-5" />
+              <Edit />
               Edit
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -191,51 +199,51 @@ export default function ViewTemplatePage() {
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-3 text-white">
-            <DollarSign className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
+            <DollarSign className="w-5 h-5 opacity-80 mb-2" />
+            <div className="text-xl font-semibold mb-1">
               ${((Number(template.defaultValue) || 0) / 1000).toFixed(0)}K
             </div>
             <div className="text-blue-100">Default Value</div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-3 text-white">
-            <Calendar className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{template.defaultDuration}</div>
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
+            <Calendar className="w-5 h-5 opacity-80 mb-2" />
+            <div className="text-xl font-semibold mb-1">{template.defaultDuration}</div>
             <div className="text-purple-100">Months Duration</div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-3 text-white">
-            <TrendingUp className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{template.usageCount}</div>
+          <div className="bg-green-600 rounded-lg p-3 text-white">
+            <TrendingUp className="w-5 h-5 opacity-80 mb-2" />
+            <div className="text-xl font-semibold mb-1">{template.usageCount}</div>
             <div className="text-green-100">Times Used</div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl p-3 text-white">
-            <Clock className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{template.renewalNoticeDays}</div>
+          <div className="bg-orange-600 rounded-lg p-3 text-white">
+            <Clock className="w-5 h-5 opacity-80 mb-2" />
+            <div className="text-xl font-semibold mb-1">{template.renewalNoticeDays}</div>
             <div className="text-orange-100">Notice Days</div>
           </div>
         </div>
 
         {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
           {/* Left Column */}
-          <div className="lg:col-span-2 space-y-3">
+          <div className="lg:col-span-2 space-y-2">
             {/* Contract Terms */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-xl font-bold text-gray-900 mb-2">Default Contract Terms</h2>
-              <div className="grid grid-cols-2 gap-3">
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Default Contract Terms</h2>
+              <div className="grid grid-cols-2 gap-2">
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Duration</p>
-                  <p className="text-lg font-semibold text-gray-900">
+                  <p className="text-base font-semibold text-gray-900">
                     {template.defaultDuration} months
                   </p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Default Value</p>
-                  <p className="text-lg font-semibold text-gray-900">
+                  <p className="text-base font-semibold text-gray-900">
                     ${(template.defaultValue ?? 0).toLocaleString()}
                   </p>
                 </div>
@@ -247,7 +255,7 @@ export default function ViewTemplatePage() {
                 </div>
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Payment Terms</p>
-                  <p className="text-lg font-semibold text-gray-900">{template.paymentTerms}</p>
+                  <p className="text-base font-semibold text-gray-900">{template.paymentTerms}</p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Auto-Renewal</p>
@@ -266,7 +274,7 @@ export default function ViewTemplatePage() {
                 </div>
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Renewal Notice</p>
-                  <p className="text-lg font-semibold text-gray-900">
+                  <p className="text-base font-semibold text-gray-900">
                     {template.renewalNoticeDays} days
                   </p>
                 </div>
@@ -275,10 +283,10 @@ export default function ViewTemplatePage() {
 
             {/* Included Clauses */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-xl font-bold text-gray-900 mb-2">
+              <h2 className="text-base font-semibold text-gray-900 mb-2">
                 Included Clauses ({(template.clauses ?? []).length})
               </h2>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2">
                 {(template.clauses ?? []).map((clause, index) => (
                   <div key={index} className="flex items-center gap-2 text-sm">
                     <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0" />
@@ -290,7 +298,7 @@ export default function ViewTemplatePage() {
 
             {/* Legal Protections */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-xl font-bold text-gray-900 mb-2">Legal Protections</h2>
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Legal Protections</h2>
               <div className="grid grid-cols-2 gap-2">
                 <div className={`flex items-center gap-3 p-3 rounded-lg ${
                   template.includesSLA ? 'bg-green-50' : 'bg-gray-50'
@@ -349,14 +357,14 @@ export default function ViewTemplatePage() {
           </div>
 
           {/* Right Column */}
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Usage Statistics */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-xl font-bold text-gray-900 mb-2">Usage Statistics</h2>
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Usage Statistics</h2>
               <div className="space-y-2">
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Times Used</p>
-                  <p className="text-3xl font-bold text-gray-900">{template.usageCount}</p>
+                  <p className="text-xl font-semibold text-gray-900">{template.usageCount}</p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Last Used</p>
@@ -370,7 +378,7 @@ export default function ViewTemplatePage() {
                       : 'Never'}
                   </p>
                 </div>
-                <div className="pt-4 border-t border-gray-200">
+                <div className="pt-3 border-t border-gray-200">
                   <p className="text-sm text-gray-500 mb-1">Created</p>
                   <p className="text-base font-medium text-gray-900">
                     {dateText(template.createdDate, 'en-US', {
@@ -385,12 +393,12 @@ export default function ViewTemplatePage() {
 
             {/* Tags */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-xl font-bold text-gray-900 mb-2">Tags</h2>
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Tags</h2>
               <div className="flex flex-wrap gap-2">
                 {(template.tags ?? []).map((tag, index) => (
                   <span
                     key={index}
-                    className="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm font-medium"
+                    className="px-1.5 py-0.5 bg-blue-50 text-blue-700 rounded text-xs font-medium"
                   >
                     {tag}
                   </span>

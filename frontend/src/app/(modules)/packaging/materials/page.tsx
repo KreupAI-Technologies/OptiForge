@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
+import { DataGrid } from '@/components/data-grid';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -170,10 +171,9 @@ export default function PackingMaterialsPage() {
     // Project selection view
     if (!selectedProject) {
         return (
-            <div className="w-full py-2 space-y-8">
+            <div className="w-full py-2 space-y-3">
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-bold flex items-center gap-2">
-                        <Package className="h-8 w-8 text-orange-600" />
+                    <h1 className="text-xl font-semibold flex items-center gap-2">
                         Check Packing Materials
                     </h1>
                     <p className="text-muted-foreground">
@@ -187,7 +187,7 @@ export default function PackingMaterialsPage() {
                     <input
                         type="text"
                         placeholder="Search projects..."
-                        className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         value={projectSearch}
                         onChange={(e) => setProjectSearch(e.target.value)}
                     />
@@ -195,19 +195,19 @@ export default function PackingMaterialsPage() {
 
                 {/* Projects Grid */}
                 {projectsLoading ? (
-                    <div className="flex items-center justify-center py-12">
-                        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                    <div className="flex items-center justify-center py-6">
+                        <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
                         <span className="ml-2 text-gray-600">Loading projects...</span>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                         {filteredProjects.map((project) => (
-                            <Card key={project.id} className="hover:shadow-lg transition-shadow cursor-pointer border-2 hover:border-blue-300" onClick={() => handleProjectSelect(project)}>
+                            <Card key={project.id} className="cursor-pointer border-2 hover:border-blue-300" onClick={() => handleProjectSelect(project)}>
                                 <CardHeader className="pb-2">
                                     <div className="flex items-start justify-between">
                                         <div className="flex items-center gap-2">
-                                            <FolderKanban className="h-5 w-5 text-blue-600" />
-                                            <CardTitle className="text-lg">{project.name}</CardTitle>
+                                            <FolderKanban className="h-4 w-4 text-blue-600" />
+                                            <CardTitle className="text-base">{project.name}</CardTitle>
                                         </div>
                                         <Badge variant="outline" className="capitalize">{project.status}</Badge>
                                     </div>
@@ -233,11 +233,10 @@ export default function PackingMaterialsPage() {
 
     // Materials view
     return (
-        <div className="w-full py-2 space-y-8">
+        <div className="p-3 space-y-2">
             <div className="flex justify-between items-center">
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-bold flex items-center gap-2">
-                        <Package className="h-8 w-8 text-orange-600" />
+                    <h1 className="text-xl font-semibold flex items-center gap-2">
                         Check Packing Materials
                     </h1>
                     <p className="text-muted-foreground">
@@ -256,18 +255,18 @@ export default function PackingMaterialsPage() {
             </div>
 
             {loading ? (
-                <div className="flex items-center justify-center py-12">
-                    <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                <div className="flex items-center justify-center py-6">
+                    <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
                     <span className="ml-2 text-gray-600">Loading materials...</span>
                 </div>
             ) : (
                 <>
                     {(lowStockCount > 0 || outOfStockCount > 0) && (
                         <Card className="border-l-4 border-l-yellow-500 bg-yellow-50">
-                            <CardContent className="pt-6 flex items-start gap-2">
-                                <AlertTriangle className="h-6 w-6 text-yellow-600 mt-1" />
+                            <CardContent className="pt-3 flex items-start gap-2">
+                                <AlertTriangle className="h-4 w-4 text-yellow-600 mt-1" />
                                 <div>
-                                    <h3 className="font-bold text-yellow-700">Stock Alert</h3>
+                                    <h3 className="font-semibold text-yellow-700">Stock Alert</h3>
                                     <p className="text-yellow-600">
                                         {outOfStockCount > 0 && `${outOfStockCount} material(s) out of stock. `}
                                         {lowStockCount > 0 && `${lowStockCount} material(s) running low. `}
@@ -284,7 +283,7 @@ export default function PackingMaterialsPage() {
                                 <CardTitle className="text-sm font-medium text-muted-foreground">Available</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <div className="text-2xl font-bold text-green-600">{availableCount}</div>
+                                <div className="text-xl font-semibold text-green-600">{availableCount}</div>
                             </CardContent>
                         </Card>
                         <Card>
@@ -292,7 +291,7 @@ export default function PackingMaterialsPage() {
                                 <CardTitle className="text-sm font-medium text-muted-foreground">Low Stock</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <div className="text-2xl font-bold text-yellow-600">{lowStockCount}</div>
+                                <div className="text-xl font-semibold text-yellow-600">{lowStockCount}</div>
                             </CardContent>
                         </Card>
                         <Card>
@@ -300,7 +299,7 @@ export default function PackingMaterialsPage() {
                                 <CardTitle className="text-sm font-medium text-muted-foreground">Out of Stock</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <div className="text-2xl font-bold text-red-600">{outOfStockCount}</div>
+                                <div className="text-xl font-semibold text-red-600">{outOfStockCount}</div>
                             </CardContent>
                         </Card>
                     </div>
@@ -311,36 +310,36 @@ export default function PackingMaterialsPage() {
                         </CardHeader>
                         <CardContent>
                             <div className="rounded-md border">
-                                <table className="w-full text-sm text-left">
+                                <DataGrid search={false}>
                                     <thead className="bg-muted/50 text-muted-foreground">
                                         <tr>
-                                            <th className="p-4 font-medium">Material ID</th>
-                                            <th className="p-4 font-medium">Material Name</th>
-                                            <th className="p-4 font-medium">Category</th>
-                                            <th className="p-4 font-medium">Current Stock</th>
-                                            <th className="p-4 font-medium">Required</th>
-                                            <th className="p-4 font-medium">Status</th>
-                                            <th className="p-4 font-medium text-right">Actions</th>
+                                            <th>Material ID</th>
+                                            <th>Material Name</th>
+                                            <th>Category</th>
+                                            <th>Current Stock</th>
+                                            <th>Required</th>
+                                            <th>Status</th>
+                                            <th className="text-right">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {materials.map((material) => (
                                             <tr key={material.id} className="border-t hover:bg-muted/50">
-                                                <td className="p-4 font-medium">{material.id}</td>
-                                                <td className="p-4">{material.name}</td>
-                                                <td className="p-4">
+                                                <td className="font-medium">{material.id}</td>
+                                                <td>{material.name}</td>
+                                                <td>
                                                     <Badge variant="outline">{material.category}</Badge>
                                                 </td>
-                                                <td className="p-4">
-                                                    <span className={material.currentStock < material.required ? 'text-red-600 font-bold' : ''}>
+                                                <td>
+                                                    <span className={material.currentStock < material.required ? 'text-red-600 font-semibold' : ''}>
                                                         {material.currentStock} {material.unit}
                                                     </span>
                                                 </td>
-                                                <td className="p-4">{material.required} {material.unit}</td>
-                                                <td className="p-4">
+                                                <td>{material.required} {material.unit}</td>
+                                                <td>
                                                     {getStatusBadge(material.status)}
                                                 </td>
-                                                <td className="p-4 text-right">
+                                                <td className="text-right">
                                                     {material.status !== 'Available' && (
                                                         <Button
                                                             size="sm"
@@ -355,7 +354,7 @@ export default function PackingMaterialsPage() {
                                             </tr>
                                         ))}
                                     </tbody>
-                                </table>
+                                </DataGrid>
                             </div>
                         </CardContent>
                     </Card>

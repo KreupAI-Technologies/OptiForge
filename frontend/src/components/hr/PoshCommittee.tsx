@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { AlertTriangle, CheckCircle, Plus, Shield, Trash2 } from 'lucide-react';
 import { poshCommitteeIssues, poshCommitteeService, type PoshCommitteeMember } from '@/services/hr-posh-committee.service';
@@ -50,16 +51,16 @@ export default function PoshCommittee({ onChange }: { onChange?: (count: number,
 
   const input = 'w-full rounded border border-gray-300 px-2 py-1.5 text-sm';
   return (
-    <div className="mb-3 rounded-lg border border-purple-200 bg-gradient-to-br from-purple-50 to-purple-100 p-3 shadow-sm">
+    <div className="mb-3 rounded-lg border border-purple-200 bg-white p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Shield className="h-6 w-6 text-purple-600" />
-          <h2 className="text-lg font-bold text-purple-900">Internal Committee (IC)</h2>
+          <Shield className="h-4 w-4 text-purple-600" />
+          <h2 className="text-base font-semibold text-purple-900">Internal Committee (IC)</h2>
         </div>
         {!form && (
-          <button onClick={() => setForm({ ...blank })} className="flex items-center gap-1 rounded-lg bg-purple-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-purple-700">
-            <Plus className="h-4 w-4" /> Add member
-          </button>
+          <Button size="sm" onClick={() => setForm({ ...blank })}>
+            <Plus /> Add member
+          </Button>
         )}
       </div>
       {loading ? (
@@ -89,8 +90,8 @@ export default function PoshCommittee({ onChange }: { onChange?: (count: number,
               <label className="text-xs text-gray-600">Term from<input type="date" className={input} value={form.termFrom} onChange={(e) => setForm({ ...form, termFrom: e.target.value })} /></label>
               <label className="text-xs text-gray-600">Term to<input type="date" className={input} value={form.termTo} onChange={(e) => setForm({ ...form, termTo: e.target.value })} /></label>
               <div className="flex gap-2 md:col-span-3">
-                <button onClick={save} disabled={busy || !form.name.trim()} className="rounded-lg bg-purple-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-purple-700 disabled:opacity-50">Save</button>
-                <button onClick={() => setForm(null)} className="rounded-lg px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100">Cancel</button>
+                <Button size="sm" onClick={save} disabled={busy || !form.name.trim()}>Save</Button>
+                <Button variant="ghost" size="sm" onClick={() => setForm(null)}>Cancel</Button>
               </div>
             </div>
           )}
@@ -102,7 +103,7 @@ export default function PoshCommittee({ onChange }: { onChange?: (count: number,
                 <div key={member.id} className="rounded-lg border border-purple-200 bg-white p-3">
                   <div className="mb-2 flex items-start justify-between">
                     <div>
-                      <p className="text-sm font-bold text-gray-900">{member.name}</p>
+                      <p className="text-sm font-semibold text-gray-900">{member.name}</p>
                       <p className="text-xs text-gray-600">{member.designation ?? ''}</p>
                     </div>
                     <div className="flex items-center gap-2">

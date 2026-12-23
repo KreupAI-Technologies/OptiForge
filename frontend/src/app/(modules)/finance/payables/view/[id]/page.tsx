@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -23,7 +25,6 @@ import {
   Download,
   IndianRupee,
   Package,
-  User,
   XCircle,
   History,
   Send,
@@ -346,33 +347,35 @@ export default function ViewPayablePage() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 bg-blue-50 border border-blue-200 rounded-lg p-2 text-sm text-blue-700">
+        <div className="mb-2 bg-blue-50 border border-blue-200 rounded-lg p-2 text-sm text-blue-700">
           Loading…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center justify-between">
+        <div className="mb-2 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center justify-between">
           <span className="flex items-center">
             <AlertCircle className="h-4 w-4 mr-1" />
             {loadError}
           </span>
-          <button
+          <Button
+            variant="destructive"
+            size="sm"
             onClick={() => setReloadKey((k) => k + 1)}
-            className="ml-3 px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700"
+            className="ml-3"
           >
             Retry
-          </button>
+          </Button>
         </div>
       )}
       {notFound && !isLoading && (
-        <div className="mb-3 bg-yellow-50 border border-yellow-200 rounded-lg p-2 text-sm text-yellow-700">
+        <div className="mb-2 bg-yellow-50 border border-yellow-200 rounded-lg p-2 text-sm text-yellow-700">
           Payable not found.
         </div>
       )}
       {reminderSent && (
-        <div className="mb-3 bg-green-50 border border-green-200 rounded-lg p-2 text-sm text-green-700 flex items-center">
+        <div className="mb-2 bg-green-50 border border-green-200 rounded-lg p-2 text-sm text-green-700 flex items-center">
           <CheckCircle className="h-4 w-4 mr-1" />
           Reminder sent.
         </div>
@@ -380,45 +383,42 @@ export default function ViewPayablePage() {
       {!isLoading && !notFound && (
       <>
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={() => router.push('/finance/payables')}
           className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" />
           <span className="font-medium">Back to Payables</span>
         </button>
 
         {/* Payable Header Card */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <div className="flex items-start justify-between mb-3">
-            <div className="flex items-start space-x-4">
-              <div className="h-16 w-16 bg-gradient-to-br from-orange-500 to-red-600 rounded-full flex items-center justify-center">
-                <Building2 className="h-8 w-8 text-white" />
-              </div>
+          <div className="flex items-start justify-between mb-2">
+            <div className="flex items-start space-x-3">
               <div>
                 <div className="flex items-center space-x-3 mb-2">
-                  <h1 className="text-3xl font-bold text-gray-900">{payable.vendorName}</h1>
+                  <h1 className="text-xl font-semibold text-gray-900">{payable.vendorName}</h1>
                   <span className="px-3 py-1 text-xs font-semibold rounded bg-gray-100 text-gray-600">
                     {payable.vendorCode}
                   </span>
                 </div>
-                <div className="flex items-center space-x-4 text-sm text-gray-600 mb-2">
+                <div className="flex items-center space-x-3 text-sm text-gray-600 mb-2">
                   <span>GST: {payable.gstNumber}</span>
                   <span>•</span>
                   <span>PAN: {payable.panNumber}</span>
                 </div>
                 <div className="flex items-center space-x-3 mt-2 flex-wrap gap-2">
-                  <span className={`px-3 py-1 text-sm font-semibold rounded-full border ${statusColors[payable.accountStatus]}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded border ${statusColors[payable.accountStatus]}`}>
                     {(payable.accountStatus ?? '').replace('_', ' ').charAt(0).toUpperCase() + (payable.accountStatus ?? '').replace('_', ' ').slice(1)}
                   </span>
-                  <span className={`px-3 py-1 text-sm font-semibold rounded-full ${payable.riskRating === 'low' ? 'bg-green-100 text-green-700' :
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${payable.riskRating === 'low' ? 'bg-green-100 text-green-700' :
                       payable.riskRating === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                         'bg-red-100 text-red-700'
                     }`}>
                     {(payable.riskRating ?? '').charAt(0).toUpperCase() + (payable.riskRating ?? '').slice(1)} Risk
                   </span>
-                  <span className="px-3 py-1 text-sm font-semibold rounded-full bg-purple-100 text-purple-700 capitalize">
+                  <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-purple-100 text-purple-700 capitalize">
                     {(payable.vendorCategory ?? '').replace('_', ' ')}
                   </span>
                 </div>
@@ -426,90 +426,87 @@ export default function ViewPayablePage() {
             </div>
 
             <div className="flex items-center space-x-2">
-              <button
+              <Button
                 onClick={() => router.push(`/finance/payables/edit/${payableId}`)}
-                className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
-                <Edit className="h-4 w-4" />
+                <Edit />
                 <span>Edit</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => router.push('/finance/payables/payments')}
-                className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
               >
-                <CreditCard className="h-4 w-4" />
+                <CreditCard />
                 <span>Record Payment</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => {
                   setReminderMessage('');
                   setReminderError(null);
                   setReminderModalOpen(true);
                 }}
-                className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
               >
-                <Send className="h-4 w-4" />
+                <Send />
                 <span>Send Reminder</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={handleGenerateReport}
-                className="flex items-center space-x-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
               >
-                <Download className="h-4 w-4" />
+                <Download />
                 <span>Generate Report</span>
-              </button>
+              </Button>
             </div>
           </div>
 
           {/* Quick Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-            <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center space-x-2 mb-2">
-                <AlertCircle className="h-5 w-5 text-red-600" />
-                <p className="text-xs font-medium text-red-600 uppercase">Total Outstanding</p>
+                <AlertCircle className="h-4 w-4 text-gray-400" />
+                <p className="text-xs font-medium text-gray-600">Total Outstanding</p>
               </div>
-              <p className="text-2xl font-bold text-red-900">{formatLakhsCrores(payable.totalOutstanding)}</p>
-              <p className="text-xs text-red-600 mt-1">{formatCurrency(payable.totalOutstanding)}</p>
+              <p className="text-xl font-semibold text-gray-900">{formatLakhsCrores(payable.totalOutstanding)}</p>
+              <p className="text-xs text-gray-600 mt-1">{formatCurrency(payable.totalOutstanding)}</p>
             </div>
 
-            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center space-x-2 mb-2">
-                <XCircle className="h-5 w-5 text-orange-600" />
-                <p className="text-xs font-medium text-orange-600 uppercase">Overdue Amount</p>
+                <XCircle className="h-4 w-4 text-gray-400" />
+                <p className="text-xs font-medium text-gray-600">Overdue Amount</p>
               </div>
-              <p className="text-2xl font-bold text-orange-900">{formatLakhsCrores(payable.overdueAmount)}</p>
-              <p className="text-xs text-orange-600 mt-1">{payable.totalOutstanding ? percentText(payable.overdueAmount, payable.totalOutstanding, 1) : '0.0'}% of total</p>
+              <p className="text-xl font-semibold text-gray-900">{formatLakhsCrores(payable.overdueAmount)}</p>
+              <p className="text-xs text-gray-600 mt-1">{payable.totalOutstanding ? percentText(payable.overdueAmount, payable.totalOutstanding, 1) : '0.0'}% of total</p>
             </div>
 
-            <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center space-x-2 mb-2">
-                <Clock className="h-5 w-5 text-yellow-600" />
-                <p className="text-xs font-medium text-yellow-600 uppercase">Due This Week</p>
+                <Clock className="h-4 w-4 text-gray-400" />
+                <p className="text-xs font-medium text-gray-600">Due This Week</p>
               </div>
-              <p className="text-2xl font-bold text-yellow-900">{formatLakhsCrores(payable.dueThisWeek)}</p>
-              <p className="text-xs text-yellow-600 mt-1">Requires attention</p>
+              <p className="text-xl font-semibold text-gray-900">{formatLakhsCrores(payable.dueThisWeek)}</p>
+              <p className="text-xs text-gray-600 mt-1">Requires attention</p>
             </div>
 
-            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center space-x-2 mb-2">
-                <CheckCircle className="h-5 w-5 text-green-600" />
-                <p className="text-xs font-medium text-green-600 uppercase">Last Payment</p>
+                <CheckCircle className="h-4 w-4 text-gray-400" />
+                <p className="text-xs font-medium text-gray-600">Last Payment</p>
               </div>
-              <p className="text-2xl font-bold text-green-900">{formatLakhsCrores(payable.lastPaymentAmount)}</p>
-              <p className="text-xs text-green-600 mt-1">{payable.lastPaymentDate}</p>
+              <p className="text-xl font-semibold text-gray-900">{formatLakhsCrores(payable.lastPaymentAmount)}</p>
+              <p className="text-xs text-gray-600 mt-1">{payable.lastPaymentDate}</p>
             </div>
           </div>
 
           {/* Aging Progress Tracker */}
           <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-            <h3 className="text-sm font-bold text-gray-900 mb-2">Aging Analysis</h3>
-            <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Aging Analysis</h3>
+            <div className="space-y-2">
               {/* Progress Bar */}
               <div className="flex h-8 rounded-lg overflow-hidden border-2 border-gray-300">
                 {(payable.agingBuckets ?? []).map((bucket, index) => (
                   <div
                     key={index}
-                    className={`${bucket.bgColor} flex items-center justify-center text-xs font-bold ${bucket.color}`}
+                    className={`${bucket.bgColor} flex items-center justify-center text-xs font-semibold ${bucket.color}`}
                     style={{ width: `${bucket.percentage}%` }}
                   >
                     {bucket.percentage > 10 && `${Number(bucket.percentage ?? 0).toFixed(0)}%`}
@@ -518,14 +515,14 @@ export default function ViewPayablePage() {
               </div>
 
               {/* Legend */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                 {(payable.agingBuckets ?? []).map((bucket, index) => (
                   <div key={index} className={`${bucket.bgColor} rounded-lg p-3 border ${bucket.borderColor}`}>
                     <div className="flex items-center justify-between mb-1">
                       <p className={`text-xs font-medium ${bucket.color} uppercase`}>{bucket.days} Days</p>
-                      <span className={`text-xs font-bold ${bucket.color}`}>{Number(bucket.percentage ?? 0).toFixed(1)}%</span>
+                      <span className={`text-xs font-semibold ${bucket.color}`}>{Number(bucket.percentage ?? 0).toFixed(1)}%</span>
                     </div>
-                    <p className={`text-lg font-bold ${bucket.color}`}>{formatLakhsCrores(bucket.amount)}</p>
+                    <p className={`text-base font-semibold ${bucket.color}`}>{formatLakhsCrores(bucket.amount)}</p>
                     <p className={`text-xs ${bucket.color} mt-0.5`}>{formatCurrency(bucket.amount)}</p>
                   </div>
                 ))}
@@ -536,9 +533,9 @@ export default function ViewPayablePage() {
       </div>
 
       {/* Tabs */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="border-b border-gray-200 bg-white rounded-t-lg">
-          <nav className="flex space-x-8 px-6">
+          <nav className="flex space-x-3 px-3">
             {tabs.map((tab) => {
               const TabIcon = tab.icon;
               return (
@@ -550,7 +547,7 @@ export default function ViewPayablePage() {
                       : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                     }`}
                 >
-                  <TabIcon className="h-5 w-5" />
+                  <TabIcon className="h-4 w-4" />
                   <span>{tab.name}</span>
                 </button>
               );
@@ -563,39 +560,38 @@ export default function ViewPayablePage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         {/* Overview Tab */}
         {activeTab === 'overview' && (
-          <div className="space-y-3">
-            <h2 className="text-2xl font-bold text-gray-900 mb-3">Vendor Overview</h2>
+          <div className="space-y-2">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Vendor Overview</h2>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
               {/* Vendor Details */}
               <div className="border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <Building2 className="h-5 w-5 mr-2 text-orange-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Vendor Details
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Vendor Name</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Vendor Name</p>
                     <p className="text-sm font-semibold text-gray-900">{payable.vendorName}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Vendor Code</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Vendor Code</p>
                     <p className="text-sm text-gray-900">{payable.vendorCode}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Vendor Category</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Vendor Category</p>
                     <p className="text-sm text-gray-900 capitalize">{(payable.vendorCategory ?? '').replace('_', ' ')}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">GST Number</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">GST Number</p>
                     <p className="text-sm text-gray-900">{payable.gstNumber}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">PAN Number</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">PAN Number</p>
                     <p className="text-sm text-gray-900">{payable.panNumber}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Vendor Since</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Vendor Since</p>
                     <p className="text-sm text-gray-900">{payable.vendorSince}</p>
                   </div>
                 </div>
@@ -603,25 +599,24 @@ export default function ViewPayablePage() {
 
               {/* Credit Terms */}
               <div className="border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <CreditCard className="h-5 w-5 mr-2 text-orange-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Credit Terms
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Credit Period</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Credit Period</p>
                     <p className="text-sm font-semibold text-gray-900">{payable.creditPeriod} Days</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Credit Limit</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Credit Limit</p>
                     <p className="text-sm font-semibold text-gray-900">{formatCurrency(payable.creditLimit)}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Payment Terms</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Payment Terms</p>
                     <p className="text-sm text-gray-900">{payable.paymentTerms}</p>
                   </div>
                   <div className="border-t border-gray-200 pt-3">
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-2">Credit Utilization</p>
+                    <p className="text-xs font-medium text-gray-500 mb-2">Credit Utilization</p>
                     <div className="space-y-2">
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-600">Outstanding:</span>
@@ -656,18 +651,17 @@ export default function ViewPayablePage() {
 
               {/* Contact Information */}
               <div className="border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <User className="h-5 w-5 mr-2 text-orange-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Contact Information
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Contact Person</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Contact Person</p>
                     <p className="text-sm font-semibold text-gray-900">{payable.vendorContact.name}</p>
                     <p className="text-xs text-gray-600">{payable.vendorContact.designation}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Department</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Department</p>
                     <p className="text-sm text-gray-900">{payable.vendorContact.department}</p>
                   </div>
                   <div className="flex items-center space-x-2">
@@ -683,7 +677,7 @@ export default function ViewPayablePage() {
                     </a>
                   </div>
                   <div className="border-t border-gray-200 pt-3">
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Address</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Address</p>
                     <div className="flex items-start space-x-2">
                       <MapPin className="h-4 w-4 text-gray-500 mt-0.5" />
                       <div>
@@ -697,11 +691,10 @@ export default function ViewPayablePage() {
 
               {/* Payment History Summary */}
               <div className="border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <History className="h-5 w-5 mr-2 text-orange-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Recent Payment History
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   {payable.paymentHistory.slice(0, 4).map((payment) => (
                     <div key={payment.id} className="bg-gray-50 rounded-lg p-3 border border-gray-200">
                       <div className="flex items-center justify-between mb-2">
@@ -724,34 +717,33 @@ export default function ViewPayablePage() {
         {/* Bills & Invoices Tab */}
         {activeTab === 'bills' && (
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xl font-bold text-gray-900">Bills & Invoices</h3>
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-sm font-semibold text-gray-900">Bills & Invoices</h3>
               <div className="flex items-center space-x-3">
                 <span className="text-sm text-gray-600">{(payable.bills ?? []).length} bills</span>
-                <button
+                <Button
                   onClick={() => router.push('/finance/payables/add')}
-                  className="flex items-center space-x-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700"
                 >
-                  <Receipt className="h-4 w-4" />
+                  <Receipt />
                   <span>Add Bill</span>
-                </button>
+                </Button>
               </div>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <DataGrid>
                 <thead>
-                  <tr className="border-b border-gray-200 bg-gray-50">
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Bill Number</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Bill Date</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Due Date</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">PO Reference</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Paid</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Balance</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aging</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                  <tr className="bg-gray-50">
+                    <th>Bill Number</th>
+                    <th>Bill Date</th>
+                    <th>Due Date</th>
+                    <th>PO Reference</th>
+                    <th>Amount</th>
+                    <th>Paid</th>
+                    <th>Balance</th>
+                    <th>Aging</th>
+                    <th>Status</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -759,35 +751,35 @@ export default function ViewPayablePage() {
                     const agingStatus = getAgingStatus(bill.agingDays);
                     return (
                       <tr key={bill.id} className={`border-b border-gray-200 hover:bg-gray-50 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
-                        <td className="px-4 py-4 text-sm font-medium text-blue-600 hover:underline cursor-pointer">
+                        <td className="font-medium text-blue-600 hover:underline cursor-pointer">
                           {bill.billNumber}
                         </td>
-                        <td className="px-4 py-4 text-sm text-gray-900">{bill.billDate}</td>
-                        <td className="px-4 py-4 text-sm text-gray-900">{bill.dueDate}</td>
-                        <td className="px-4 py-4 text-sm text-gray-600">{bill.poReference}</td>
-                        <td className="px-4 py-4 text-sm font-semibold text-gray-900">{formatCurrency(bill.amount)}</td>
-                        <td className="px-4 py-4 text-sm text-gray-900">{formatCurrency(bill.paidAmount)}</td>
-                        <td className="px-4 py-4 text-sm font-bold text-gray-900">{formatCurrency(bill.balanceAmount)}</td>
-                        <td className="px-4 py-4">
-                          <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${agingStatus.bgColor} ${agingStatus.color}`}>
+                        <td className="text-gray-900">{bill.billDate}</td>
+                        <td className="text-gray-900">{bill.dueDate}</td>
+                        <td className="text-gray-600">{bill.poReference}</td>
+                        <td className="font-semibold text-gray-900">{formatCurrency(bill.amount)}</td>
+                        <td className="text-gray-900">{formatCurrency(bill.paidAmount)}</td>
+                        <td className="font-semibold text-gray-900">{formatCurrency(bill.balanceAmount)}</td>
+                        <td>
+                          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${agingStatus.bgColor} ${agingStatus.color}`}>
                             {bill.agingDays} days
                           </span>
                         </td>
-                        <td className="px-4 py-4">
-                          <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${billStatusColors[bill.status]}`}>
+                        <td>
+                          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${billStatusColors[bill.status]}`}>
                             {bill.status === 'paid' && <CheckCircle className="h-3 w-3 mr-1" />}
                             {bill.status === 'overdue' && <AlertCircle className="h-3 w-3 mr-1" />}
                             {(bill.status ?? '').replace('_', ' ').charAt(0).toUpperCase() + (bill.status ?? '').replace('_', ' ').slice(1)}
                           </span>
                         </td>
-                        <td className="px-4 py-4">
-                          <button onClick={() => router.push(`/finance/invoices/view/${bill.id}`)} className="text-blue-600 hover:text-blue-800 text-sm font-medium">View</button>
+                        <td>
+                          <button onClick={() => router.push(`/finance/invoices/view/${bill.id}`)} className="text-blue-600 hover:text-blue-800 font-medium">View</button>
                         </td>
                       </tr>
                     );
                   })}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
         )}
@@ -795,21 +787,21 @@ export default function ViewPayablePage() {
         {/* Payment Schedule Tab */}
         {activeTab === 'payment_schedule' && (
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xl font-bold text-gray-900">Payment Schedule</h3>
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-sm font-semibold text-gray-900">Payment Schedule</h3>
               <span className="text-sm text-gray-600">{(payable.paymentSchedule ?? []).length} upcoming payments</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               {(payable.paymentSchedule ?? []).map((payment) => (
-                <div key={payment.id} className="border border-gray-200 rounded-lg p-3 hover:shadow-md transition-shadow">
-                  <div className="flex items-start justify-between mb-3">
+                <div key={payment.id} className="border border-gray-200 rounded-lg p-3">
+                  <div className="flex items-start justify-between mb-2">
                     <div className="flex items-center space-x-3">
-                      <div className="h-12 w-12 bg-gradient-to-br from-orange-500 to-red-600 rounded-full flex items-center justify-center">
-                        <Calendar className="h-6 w-6 text-white" />
+                      <div className="flex-shrink-0 text-gray-400">
+                        <Calendar className="h-4 w-4" />
                       </div>
                       <div>
-                        <p className="text-lg font-bold text-gray-900">{formatCurrency(payment.amount)}</p>
+                        <p className="text-base font-semibold text-gray-900">{formatCurrency(payment.amount)}</p>
                         <p className="text-sm text-gray-600">Due: {payment.dueDate}</p>
                       </div>
                     </div>
@@ -818,16 +810,16 @@ export default function ViewPayablePage() {
                     </span>
                   </div>
                   <div className="bg-gray-50 rounded p-3">
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Bill Reference</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Bill Reference</p>
                     <p className="text-sm text-gray-900">{payment.billReference}</p>
                   </div>
                   <div className="mt-3 flex items-center space-x-2">
-                    <button
+                    <Button
                       onClick={() => router.push('/finance/payables/payments')}
-                      className="flex-1 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-medium"
+                      className="flex-1"
                     >
                       Record Payment
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ))}
@@ -840,15 +832,15 @@ export default function ViewPayablePage() {
 
       {/* Send Reminder Modal */}
       {reminderModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-lg shadow-2xl w-full max-w-lg">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900">Send Payment Reminder</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="bg-white rounded-lg w-full max-w-lg">
+            <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-900">Send Payment Reminder</h3>
               <button onClick={() => setReminderModalOpen(false)} className="p-1 text-gray-400 hover:text-gray-600">
-                <XCircle className="h-5 w-5" />
+                <XCircle className="h-4 w-4" />
               </button>
             </div>
-            <div className="p-4 space-y-3">
+            <div className="p-3 space-y-3">
               {reminderError && (
                 <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                   {reminderError}
@@ -863,22 +855,21 @@ export default function ViewPayablePage() {
                   value={reminderMessage}
                   onChange={(e) => setReminderMessage(e.target.value)}
                   rows={3}
-                  className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Optional custom message…"
                 />
               </label>
             </div>
-            <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-gray-200">
-              <button onClick={() => setReminderModalOpen(false)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            <div className="flex items-center justify-end gap-2 px-3 py-2 border-t border-gray-200">
+              <Button variant="outline" onClick={() => setReminderModalOpen(false)}>
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSendReminder}
                 disabled={sendingReminder}
-                className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg disabled:opacity-50"
               >
                 {sendingReminder ? 'Sending…' : 'Send Reminder'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

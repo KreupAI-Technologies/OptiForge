@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
 import { crmService, asArray } from '@/services/crm.service';
@@ -310,85 +311,84 @@ export default function MarketingCampaignsPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2  space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Campaign Builder</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Campaign Builder</h1>
           <p className="text-sm text-gray-600 mt-1">Create, manage, and optimize marketing campaigns</p>
         </div>
-        <button
+        <Button
           onClick={handleCreateCampaign}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
         >
-          <Plus className="w-5 h-5" />
+          <Plus />
           Create Campaign
-        </button>
+        </Button>
       </div>
 
       {/* Statistics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-8 gap-2">
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
+        <div className="bg-primary-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between mb-2">
-            <Target className="w-8 h-8 opacity-80" />
+            <Target className="w-5 h-5 opacity-80" />
           </div>
-          <div className="text-3xl font-bold mb-1">{stats.totalCampaigns}</div>
+          <div className="text-xl font-semibold mb-1">{stats.totalCampaigns}</div>
           <div className="text-blue-100 text-sm">Campaigns</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
+        <div className="bg-green-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between mb-2">
-            <Play className="w-8 h-8 opacity-80" />
+            <Play className="w-5 h-5 opacity-80" />
           </div>
-          <div className="text-3xl font-bold mb-1">{stats.activeCampaigns}</div>
+          <div className="text-xl font-semibold mb-1">{stats.activeCampaigns}</div>
           <div className="text-green-100 text-sm">Active</div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
+        <div className="bg-primary-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between mb-2">
-            <Users className="w-8 h-8 opacity-80" />
+            <Users className="w-5 h-5 opacity-80" />
           </div>
-          <div className="text-3xl font-bold mb-1">{((Number(stats.totalReach) || 0) / 1000).toFixed(1)}K</div>
+          <div className="text-xl font-semibold mb-1">{((Number(stats.totalReach) || 0) / 1000).toFixed(1)}K</div>
           <div className="text-purple-100 text-sm">Total Reach</div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
+        <div className="bg-orange-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="w-8 h-8 opacity-80" />
+            <TrendingUp className="w-5 h-5 opacity-80" />
           </div>
-          <div className="text-3xl font-bold mb-1">{Number(stats.avgEngagement ?? 0).toFixed(1)}%</div>
+          <div className="text-xl font-semibold mb-1">{Number(stats.avgEngagement ?? 0).toFixed(1)}%</div>
           <div className="text-orange-100 text-sm">Engagement</div>
         </div>
 
-        <div className="bg-gradient-to-br from-teal-500 to-teal-600 rounded-lg p-3 text-white">
+        <div className="bg-green-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-8 h-8 opacity-80" />
+            <CheckCircle className="w-5 h-5 opacity-80" />
           </div>
-          <div className="text-3xl font-bold mb-1">{stats.totalConversions}</div>
+          <div className="text-xl font-semibold mb-1">{stats.totalConversions}</div>
           <div className="text-teal-100 text-sm">Conversions</div>
         </div>
 
-        <div className="bg-gradient-to-br from-pink-500 to-pink-600 rounded-lg p-3 text-white">
+        <div className="bg-primary-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="w-8 h-8 opacity-80" />
+            <DollarSign className="w-5 h-5 opacity-80" />
           </div>
-          <div className="text-3xl font-bold mb-1">${((Number(stats.totalRevenue) || 0) / 1000000).toFixed(2)}M</div>
+          <div className="text-xl font-semibold mb-1">${((Number(stats.totalRevenue) || 0) / 1000000).toFixed(2)}M</div>
           <div className="text-pink-100 text-sm">Revenue</div>
         </div>
 
-        <div className="bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg p-3 text-white">
+        <div className="bg-primary-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between mb-2">
-            <BarChart3 className="w-8 h-8 opacity-80" />
+            <BarChart3 className="w-5 h-5 opacity-80" />
           </div>
-          <div className="text-3xl font-bold mb-1">${((Number(stats.totalBudget) || 0) / 1000).toFixed(0)}K</div>
+          <div className="text-xl font-semibold mb-1">${((Number(stats.totalBudget) || 0) / 1000).toFixed(0)}K</div>
           <div className="text-indigo-100 text-sm">Budget</div>
         </div>
 
-        <div className="bg-gradient-to-br from-cyan-500 to-cyan-600 rounded-lg p-3 text-white">
+        <div className="bg-primary-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between mb-2">
-            <Activity className="w-8 h-8 opacity-80" />
+            <Activity className="w-5 h-5 opacity-80" />
           </div>
-          <div className="text-3xl font-bold mb-1">{percentText(stats.totalSpent, stats.totalBudget, 0)}%</div>
+          <div className="text-xl font-semibold mb-1">{percentText(stats.totalSpent, stats.totalBudget, 0)}%</div>
           <div className="text-cyan-100 text-sm">Budget Used</div>
         </div>
       </div>
@@ -398,13 +398,13 @@ export default function MarketingCampaignsPage() {
         <div className="flex flex-wrap gap-2">
           <div className="flex-1 min-w-[300px]">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
               <input
                 type="text"
                 placeholder="Search campaigns..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -413,7 +413,7 @@ export default function MarketingCampaignsPage() {
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value as any)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
               <option value="email">Email</option>
@@ -425,7 +425,7 @@ export default function MarketingCampaignsPage() {
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value as any)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="draft">Draft</option>
@@ -448,14 +448,14 @@ export default function MarketingCampaignsPage() {
           const conversionRate = campaign.metrics.delivered > 0 ? (campaign.metrics.conversions / campaign.metrics.delivered) * 100 : 0;
 
           return (
-            <div key={campaign.id} className="bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow">
-              <div className="p-6">
+            <div key={campaign.id} className="bg-white rounded-lg border border-gray-200">
+              <div className="p-3">
                 {/* Campaign Header */}
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
-                      <h3 className="text-xl font-semibold text-gray-900">{campaign.name}</h3>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(campaign.status)}`}>
+                      <h3 className="text-sm font-semibold text-gray-900">{campaign.name}</h3>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(campaign.status)}`}>
                         {campaign.status}
                       </span>
                       <span className={`px-2 py-1 rounded text-xs font-medium ${getTypeColor(campaign.type)}`}>
@@ -485,55 +485,55 @@ export default function MarketingCampaignsPage() {
 
                   {/* Action Buttons */}
                   <div className="flex gap-2 ml-4">
-                    <button
+                    <Button
+                      variant="ghost"
                       onClick={() => setSelectedCampaign(campaign)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                     >
-                      <Eye className="w-4 h-4 text-gray-600" />
-                    </button>
-                    <button
+                      <Eye />
+                    </Button>
+                    <Button
+                      variant="ghost"
                       onClick={() => setEditing(campaign)}
                       aria-label="Edit campaign"
-                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                     >
-                      <Edit className="w-4 h-4 text-gray-600" />
-                    </button>
-                    <button
+                      <Edit />
+                    </Button>
+                    <Button
+                      variant="ghost"
                       onClick={() => handleCloneCampaign(campaign)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                     >
-                      <Copy className="w-4 h-4 text-gray-600" />
-                    </button>
+                      <Copy />
+                    </Button>
                     {campaign.status === 'running' && (
-                      <button
+                      <Button
+                        variant="ghost"
                         onClick={() => handlePauseCampaign(campaign)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-yellow-300 rounded-lg hover:bg-yellow-50 text-sm"
                       >
-                        <Pause className="w-4 h-4 text-yellow-600" />
-                      </button>
+                        <Pause />
+                      </Button>
                     )}
                     {campaign.status === 'paused' && (
-                      <button
+                      <Button
+                        variant="ghost"
                         onClick={() => handleResumeCampaign(campaign)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-green-300 rounded-lg hover:bg-green-50 text-sm"
                       >
-                        <Play className="w-4 h-4 text-green-600" />
-                      </button>
+                        <Play />
+                      </Button>
                     )}
                     {(campaign.status === 'running' || campaign.status === 'paused') && (
-                      <button
+                      <Button
+                        variant="ghost"
                         onClick={() => handleStopCampaign(campaign)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm"
                       >
-                        <StopCircle className="w-4 h-4 text-red-600" />
-                      </button>
+                        <StopCircle />
+                      </Button>
                     )}
                   </div>
                 </div>
 
                 {/* Campaign Stages */}
                 <div className="mb-2 bg-gray-50 rounded-lg p-3">
-                  <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center justify-between mb-2">
                     <h4 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
                       <Layers className="w-4 h-4" />
                       Campaign Stages
@@ -560,13 +560,13 @@ export default function MarketingCampaignsPage() {
                 </div>
 
                 {/* Performance Metrics */}
-                <div className="grid grid-cols-6 gap-3 mb-2">
+                <div className="grid grid-cols-6 gap-2 mb-2">
                   <div className="bg-blue-50 rounded-lg p-3">
                     <div className="flex items-center gap-1 text-blue-600 mb-1">
                       <Users className="w-3 h-3" />
                       <span className="text-xs">Reach</span>
                     </div>
-                    <div className="text-lg font-bold text-blue-900">{(campaign.metrics.reach ?? 0).toLocaleString()}</div>
+                    <div className="text-base font-semibold text-blue-900">{(campaign.metrics.reach ?? 0).toLocaleString()}</div>
                   </div>
 
                   <div className="bg-green-50 rounded-lg p-3">
@@ -574,7 +574,7 @@ export default function MarketingCampaignsPage() {
                       <Eye className="w-3 h-3" />
                       <span className="text-xs">Open Rate</span>
                     </div>
-                    <div className="text-lg font-bold text-green-900">{openRate.toFixed(1)}%</div>
+                    <div className="text-base font-semibold text-green-900">{openRate.toFixed(1)}%</div>
                   </div>
 
                   <div className="bg-purple-50 rounded-lg p-3">
@@ -582,7 +582,7 @@ export default function MarketingCampaignsPage() {
                       <MousePointer className="w-3 h-3" />
                       <span className="text-xs">Click Rate</span>
                     </div>
-                    <div className="text-lg font-bold text-purple-900">{clickRate.toFixed(1)}%</div>
+                    <div className="text-base font-semibold text-purple-900">{clickRate.toFixed(1)}%</div>
                   </div>
 
                   <div className="bg-orange-50 rounded-lg p-3">
@@ -590,7 +590,7 @@ export default function MarketingCampaignsPage() {
                       <Target className="w-3 h-3" />
                       <span className="text-xs">Conv Rate</span>
                     </div>
-                    <div className="text-lg font-bold text-orange-900">{conversionRate.toFixed(1)}%</div>
+                    <div className="text-base font-semibold text-orange-900">{conversionRate.toFixed(1)}%</div>
                   </div>
 
                   <div className="bg-teal-50 rounded-lg p-3">
@@ -598,7 +598,7 @@ export default function MarketingCampaignsPage() {
                       <DollarSign className="w-3 h-3" />
                       <span className="text-xs">Revenue</span>
                     </div>
-                    <div className="text-lg font-bold text-teal-900">${((Number(campaign.metrics.revenue) || 0) / 1000).toFixed(0)}K</div>
+                    <div className="text-base font-semibold text-teal-900">${((Number(campaign.metrics.revenue) || 0) / 1000).toFixed(0)}K</div>
                   </div>
 
                   <div className="bg-pink-50 rounded-lg p-3">
@@ -606,7 +606,7 @@ export default function MarketingCampaignsPage() {
                       <TrendingUp className="w-3 h-3" />
                       <span className="text-xs">ROI</span>
                     </div>
-                    <div className={`text-lg font-bold ${roi >= 0 ? 'text-green-900' : 'text-red-900'}`}>
+                    <div className={`text-base font-semibold ${roi >= 0 ? 'text-green-900' : 'text-red-900'}`}>
                       {roi.toFixed(0)}%
                     </div>
                   </div>
@@ -614,7 +614,7 @@ export default function MarketingCampaignsPage() {
 
                 {/* Goals Progress */}
                 <div className="mb-2">
-                  <h4 className="text-sm font-semibold text-gray-900 mb-3">Campaign Goals</h4>
+                  <h4 className="text-sm font-semibold text-gray-900 mb-2">Campaign Goals</h4>
                   <div className="space-y-2">
                     {(campaign.goals ?? []).map((goal, index) => {
                       const progress = (goal.current / goal.target) * 100;
@@ -676,43 +676,43 @@ export default function MarketingCampaignsPage() {
 
       {/* Campaign Detail Modal Placeholder */}
       {selectedCampaign && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
           <div className="bg-white rounded-lg  w-full max-h-[90vh] overflow-hidden">
-            <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+            <div className="p-3 border-b border-gray-200 flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-semibold text-gray-900">{selectedCampaign.name}</h2>
+                <h2 className="text-base font-semibold text-gray-900">{selectedCampaign.name}</h2>
                 <p className="text-sm text-gray-600 mt-1">Campaign Flow Builder & Analytics</p>
               </div>
               <button
                 onClick={() => setSelectedCampaign(null)}
                 className="text-gray-400 hover:text-gray-600"
               >
-                <XCircle className="w-6 h-6" />
+                <XCircle className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
-              <div className="space-y-3">
-                <div className="border border-gray-200 rounded-lg p-4">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-1">Lead performance</h3>
-                  <p className="text-xs text-gray-500 mb-3">From the leads whose campaign is this campaign.</p>
+            <div className="p-3 overflow-y-auto max-h-[calc(90vh-120px)]">
+              <div className="space-y-2">
+                <div className="border border-gray-200 rounded-lg p-3">
+                  <h3 className="text-sm font-semibold text-gray-900 mb-1">Lead performance</h3>
+                  <p className="text-xs text-gray-500 mb-2">From the leads whose campaign is this campaign.</p>
                   {performanceError && <p className="text-sm text-red-600">{performanceError}</p>}
                   {!performance && !performanceError && <p className="text-sm text-gray-500">Loading…</p>}
                   {performance && (
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-                      <div><div className="text-gray-500">Leads</div><div className="text-xl font-bold">{performance.totalLeads}</div></div>
-                      <div><div className="text-gray-500">Qualified</div><div className="text-xl font-bold">{performance.qualified}</div></div>
-                      <div><div className="text-gray-500">Won</div><div className="text-xl font-bold">{performance.won}</div></div>
-                      <div><div className="text-gray-500">Conversion</div><div className="text-xl font-bold">{performance.conversionRate}%</div></div>
-                      <div><div className="text-gray-500">Open pipeline</div><div className="text-xl font-bold">{(performance.pipelineValue ?? 0).toLocaleString()}</div></div>
-                      <div><div className="text-gray-500">Won value</div><div className="text-xl font-bold">{(performance.wonValue ?? 0).toLocaleString()}</div></div>
-                      <div><div className="text-gray-500">Cost per lead</div><div className="text-xl font-bold">{performance.costPerLead ?? '—'}</div></div>
-                      <div><div className="text-gray-500">ROI</div><div className="text-xl font-bold">{performance.roi != null ? `${performance.roi}%` : '—'}</div></div>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
+                      <div><div className="text-gray-500">Leads</div><div className="text-xl font-semibold">{performance.totalLeads}</div></div>
+                      <div><div className="text-gray-500">Qualified</div><div className="text-xl font-semibold">{performance.qualified}</div></div>
+                      <div><div className="text-gray-500">Won</div><div className="text-xl font-semibold">{performance.won}</div></div>
+                      <div><div className="text-gray-500">Conversion</div><div className="text-xl font-semibold">{performance.conversionRate}%</div></div>
+                      <div><div className="text-gray-500">Open pipeline</div><div className="text-xl font-semibold">{(performance.pipelineValue ?? 0).toLocaleString()}</div></div>
+                      <div><div className="text-gray-500">Won value</div><div className="text-xl font-semibold">{(performance.wonValue ?? 0).toLocaleString()}</div></div>
+                      <div><div className="text-gray-500">Cost per lead</div><div className="text-xl font-semibold">{performance.costPerLead ?? '—'}</div></div>
+                      <div><div className="text-gray-500">ROI</div><div className="text-xl font-semibold">{performance.roi != null ? `${performance.roi}%` : '—'}</div></div>
                     </div>
                   )}
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-3">Target Audience</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Target Audience</h3>
                   <div className="bg-gray-50 rounded-lg p-3">
                     <div className="grid grid-cols-2 gap-2">
                       <div>
@@ -738,7 +738,7 @@ export default function MarketingCampaignsPage() {
                         </ul>
                       </div>
                     </div>
-                    <div className="mt-4 pt-4 border-t border-gray-200">
+                    <div className="mt-3 pt-3 border-t border-gray-200">
                       <div className="flex items-center gap-2 text-sm">
                         <Users className="w-4 h-4 text-gray-600" />
                         <span className="font-medium text-gray-900">
@@ -750,19 +750,18 @@ export default function MarketingCampaignsPage() {
                 </div>
               </div>
             </div>
-            <div className="p-6 border-t border-gray-200 flex justify-end gap-3">
-              <button
+            <div className="p-3 border-t border-gray-200 flex justify-end gap-3">
+              <Button
+                variant="outline"
                 onClick={() => setSelectedCampaign(null)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Close
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => setEditing(selectedCampaign)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
                 Edit Campaign
-              </button>
+              </Button>
             </div>
           </div>
         </div>

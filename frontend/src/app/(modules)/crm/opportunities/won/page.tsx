@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { downloadCaseStudyPdf } from '@/lib/crm/document-pdf';
@@ -161,73 +162,73 @@ export default function WonOpportunitiesPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+      <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Total Won</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.totalWon}</p>
+              <p className="text-sm font-medium text-gray-600">Total Won</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalWon}</p>
             </div>
-            <Trophy className="h-8 w-8 text-green-600" />
+            <Trophy className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-lg p-3 border border-emerald-200 md:col-span-2">
+        <div className="rounded-lg md:col-span-2 px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-emerald-600">Total Revenue</p>
-              <p className="text-3xl font-bold text-emerald-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Total Revenue</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 ${((Number(stats.totalRevenue) || 0) / 1000).toFixed(0)}K
               </p>
             </div>
-            <DollarSign className="h-10 w-10 text-emerald-600" />
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Avg Deal Size</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Avg Deal Size</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 ${((Number(stats.avgDealSize) || 0) / 1000).toFixed(0)}K
               </p>
             </div>
-            <Target className="h-8 w-8 text-blue-600" />
+            <Target className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Avg Days to Close</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{stats.avgDaysToClose}</p>
+              <p className="text-sm font-medium text-gray-600">Avg Days to Close</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgDaysToClose}</p>
             </div>
-            <Clock className="h-8 w-8 text-purple-600" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-amber-50 to-amber-100 rounded-lg p-3 border border-amber-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-amber-600">Avg Discount</p>
-              <p className="text-2xl font-bold text-amber-900 mt-1">{stats.avgDiscountPercent}%</p>
+              <p className="text-sm font-medium text-gray-600">Avg Discount</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgDiscountPercent}%</p>
             </div>
-            <Award className="h-8 w-8 text-amber-600" />
+            <Award className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Top Performers & Win Reasons */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
         {/* Top Performers */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center mb-2">
-            <Star className="h-5 w-5 text-yellow-500 mr-2" />
-            <h2 className="text-lg font-bold text-gray-900">Top Performers</h2>
+            <Star className="h-4 w-4 text-yellow-500 mr-2" />
+            <h2 className="text-base font-semibold text-gray-900">Top Performers</h2>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {topPerformers.map((performer, index) => (
               <div
                 key={performer.name}
@@ -235,7 +236,7 @@ export default function WonOpportunitiesPage() {
               >
                 <div className="flex items-center space-x-3">
                   <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-white ${
+                    className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-white ${
                       index === 0
                         ? 'bg-yellow-500'
                         : index === 1
@@ -251,7 +252,7 @@ export default function WonOpportunitiesPage() {
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-lg font-bold text-green-600">
+                  <p className="text-base font-semibold text-green-600">
                     ${((Number(performer.value) || 0) / 1000).toFixed(0)}K
                   </p>
                 </div>
@@ -263,10 +264,10 @@ export default function WonOpportunitiesPage() {
         {/* Top Win Reasons */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center mb-2">
-            <CheckCircle className="h-5 w-5 text-green-500 mr-2" />
-            <h2 className="text-lg font-bold text-gray-900">Top Win Reasons</h2>
+            <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
+            <h2 className="text-base font-semibold text-gray-900">Top Win Reasons</h2>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {topWinReasons.map(([reason, count], index) => (
               <div key={reason} className="flex items-center justify-between">
                 <div className="flex-1">
@@ -291,23 +292,23 @@ export default function WonOpportunitiesPage() {
 
       {/* Search and Filters */}
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-3">
           <div className="flex-1">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="text"
                 placeholder="Search won opportunities..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="closeDate">Sort by: Close Date</option>
             <option value="value">Sort by: Value</option>
@@ -316,7 +317,7 @@ export default function WonOpportunitiesPage() {
           <select
             value={selectedPeriod}
             onChange={(e) => setSelectedPeriod(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Time</option>
             <option value="thisMonth">This Month</option>
@@ -332,15 +333,15 @@ export default function WonOpportunitiesPage() {
         {filteredOpportunities.map((opp) => (
           <div
             key={opp.id}
-            className="bg-white rounded-lg border-2 border-green-200 p-3 hover:shadow-lg transition-shadow"
+            className="bg-white rounded-lg border-2 border-green-200 p-3"
           >
             <div className="flex items-start justify-between">
               {/* Left Side */}
               <div className="flex-1">
-                <div className="flex items-center space-x-3 mb-3">
-                  <CheckCircle className="h-6 w-6 text-green-600 flex-shrink-0" />
-                  <h3 className="text-xl font-bold text-gray-900">{opp.name}</h3>
-                  <span className="px-3 py-1 bg-green-100 text-green-700 text-sm font-semibold rounded-full">
+                <div className="flex items-center space-x-3 mb-2">
+                  <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
+                  <h3 className="text-sm font-semibold text-gray-900">{opp.name}</h3>
+                  <span className="px-1.5 py-0.5 bg-green-100 text-green-700 text-xs font-semibold rounded">
                     WON
                   </span>
                 </div>
@@ -364,7 +365,7 @@ export default function WonOpportunitiesPage() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-2 mb-3">
+                <div className="flex flex-wrap gap-2 mb-2">
                   {(opp.products ?? []).map((product) => (
                     <span
                       key={product}
@@ -375,7 +376,7 @@ export default function WonOpportunitiesPage() {
                   ))}
                 </div>
 
-                <div className="flex items-center space-x-6 text-sm">
+                <div className="flex items-center space-x-3 text-sm">
                   <div>
                     <span className="text-gray-500">Owner: </span>
                     <span className="font-semibold text-gray-900">{opp.owner}</span>
@@ -391,7 +392,7 @@ export default function WonOpportunitiesPage() {
                 </div>
 
                 {opp.testimonial && (
-                  <div className="mt-4 p-3 bg-green-50 border-l-4 border-green-500 rounded">
+                  <div className="mt-3 p-3 bg-green-50 border-l-4 border-green-500 rounded">
                     <div className="flex items-start">
                       <Sparkles className="h-4 w-4 text-green-600 mr-2 mt-0.5 flex-shrink-0" />
                       <p className="text-sm italic text-gray-700">"{opp.testimonial}"</p>
@@ -402,9 +403,9 @@ export default function WonOpportunitiesPage() {
 
               {/* Right Side - Value Info */}
               <div className="ml-6 text-right">
-                <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-                  <p className="text-sm font-medium text-green-600 mb-1">Deal Value</p>
-                  <p className="text-3xl font-bold text-green-900 mb-2">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-sm font-medium text-gray-600 mb-1">Deal Value</p>
+                  <p className="text-xl font-semibold text-gray-900 mb-2">
                     ${((Number(opp.value) || 0) / 1000).toFixed(0)}K
                   </p>
                   {opp.discountPercent > 0 && (
@@ -412,33 +413,34 @@ export default function WonOpportunitiesPage() {
                       <p className="text-gray-500 line-through">
                         ${((Number(opp.initialValue) || 0) / 1000).toFixed(0)}K
                       </p>
-                      <p className="text-amber-600 font-semibold">
+                      <p className="text-gray-600 font-semibold">
                         {Number(opp.discountPercent ?? 0).toFixed(1)}% discount
                       </p>
                     </div>
                   )}
                 </div>
-                <div className="mt-4 space-y-2">
-                  <button
+                <div className="mt-3 space-y-2">
+                  <Button
                     onClick={() => router.push(`/crm/opportunities/view/${opp.id}`)}
-                    className="w-full flex items-center justify-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                    className="w-full"
                   >
-                    <Eye className="h-4 w-4" />
+                    <Eye />
                     <span>View Details</span>
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="outline"
                     onClick={() => handleGenerateCaseStudy(opp)}
-                    className="w-full flex items-center justify-center space-x-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                    className="w-full"
                   >
-                    <FileText className="h-4 w-4" />
+                    <FileText />
                     <span>Case Study</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>
 
             {/* Win Reason Badge */}
-            <div className="mt-4 pt-4 border-t border-gray-200">
+            <div className="mt-3 pt-3 border-t border-gray-200">
               <div className="flex items-center space-x-2">
                 <Award className="h-4 w-4 text-green-600" />
                 <span className="text-sm font-medium text-gray-500">Win Reason:</span>
@@ -450,8 +452,8 @@ export default function WonOpportunitiesPage() {
       </div>
 
       {filteredOpportunities.length === 0 && (
-        <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
-          <Trophy className="h-12 w-12 text-gray-400 mb-3" />
+        <div className="text-center py-6 bg-white rounded-lg border border-gray-200">
+          <Trophy className="h-5 w-5 text-gray-400 mb-3" />
           <p className="text-gray-600">No won opportunities found matching your criteria</p>
         </div>
       )}

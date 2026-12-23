@@ -2,7 +2,19 @@
 
 import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
-import { TrendingUp, DollarSign, Target, Award, Users, Calendar, BarChart3, ArrowRight, ChevronDown, Briefcase, TrendingDown, AlertTriangle } from 'lucide-react';
+import {
+  TrendingUp,
+  DollarSign,
+  Target,
+  Award,
+  Users,
+  Calendar,
+  BarChart3,
+  ArrowRight,
+  ChevronDown,
+  Briefcase,
+  AlertTriangle,
+} from 'lucide-react';
 import { crmService, asArray } from '@/services/crm.service';
 import CrmDataState from './CrmDataState';
 
@@ -124,11 +136,10 @@ export default function SalesPipelineManagement() {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {/* Header */}
       <div>
-        <h2 className="text-2xl font-bold text-gray-900 flex items-center">
-          <Target className="h-8 w-8 text-blue-600 mr-3" />
+        <h2 className="text-base font-semibold text-gray-900 flex items-center">
           Visual Sales Pipeline Management
         </h2>
         <p className="text-gray-600 mt-1">Drag-and-drop pipeline with weighted forecasting and deal velocity tracking</p>
@@ -144,81 +155,80 @@ export default function SalesPipelineManagement() {
 
       {/* Statistics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-7 gap-2">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Pipeline Value</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-sm font-medium text-gray-600">Pipeline Value</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</p>
             </div>
-            <DollarSign className="h-8 w-8 text-blue-600" />
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Weighted Value</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">${((Number(stats.weightedValue) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-sm font-medium text-gray-600">Weighted Value</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.weightedValue) || 0) / 1000).toFixed(0)}K</p>
             </div>
-            <BarChart3 className="h-8 w-8 text-purple-600" />
+            <BarChart3 className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Avg Deal Size</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">${((Number(stats.avgDealSize) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-sm font-medium text-gray-600">Avg Deal Size</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.avgDealSize) || 0) / 1000).toFixed(0)}K</p>
             </div>
-            <TrendingUp className="h-8 w-8 text-green-600" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Active Deals</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{stats.totalDeals}</p>
+              <p className="text-sm font-medium text-gray-600">Active Deals</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalDeals}</p>
             </div>
-            <Briefcase className="h-8 w-8 text-orange-600" />
+            <Briefcase className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-lg p-3 border border-emerald-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-emerald-600">Won This Month</p>
-              <p className="text-2xl font-bold text-emerald-900 mt-1">${((Number(stats.wonValue) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-sm font-medium text-gray-600">Won This Month</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.wonValue) || 0) / 1000).toFixed(0)}K</p>
             </div>
-            <Award className="h-8 w-8 text-emerald-600" />
+            <Award className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600">Avg Sales Cycle</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.avgSalesCycle}d</p>
+              <p className="text-sm font-medium text-gray-600">Avg Sales Cycle</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgSalesCycle}d</p>
             </div>
-            <Calendar className="h-8 w-8 text-yellow-600" />
+            <Calendar className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg p-3 border border-indigo-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-indigo-600">Win Rate</p>
-              <p className="text-2xl font-bold text-indigo-900 mt-1">{stats.winRate}%</p>
+              <p className="text-sm font-medium text-gray-600">Win Rate</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.winRate}%</p>
             </div>
-            <Target className="h-8 w-8 text-indigo-600" />
+            <Target className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Pipeline Kanban Board */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-          <BarChart3 className="h-5 w-5 text-blue-600 mr-2" />
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
           Deal Pipeline - Drag & Drop to Move Stages
         </h3>
 
@@ -232,7 +242,7 @@ export default function SalesPipelineManagement() {
             >
               <div className="mb-2">
                 <div className="flex items-center justify-between mb-2">
-                  <h4 className="font-bold text-gray-900">{stage.name}</h4>
+                  <h4 className="font-semibold text-gray-900">{stage.name}</h4>
                   <span className="text-xs font-semibold text-gray-500">{stage.probability}%</span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
@@ -242,18 +252,18 @@ export default function SalesPipelineManagement() {
                 <div className={`mt-2 h-1 rounded-full ${stage.color}`}></div>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {getStageDeals(stage.id).map((deal) => (
                   <div
                     key={deal.id}
                     draggable
                     onDragStart={() => handleDragStart(deal)}
-                    className="bg-white rounded-lg p-3 shadow-sm border border-gray-200 cursor-move hover:shadow-md transition-shadow"
+                    className="bg-white rounded-lg p-3 border border-gray-200 cursor-move"
                   >
                     <div className="font-semibold text-gray-900 text-sm mb-1">{deal.name}</div>
                     <div className="text-xs text-gray-500 mb-2">{deal.company}</div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-bold text-blue-600">${((Number(deal.value) || 0) / 1000).toFixed(0)}K</span>
+                      <span className="text-sm font-semibold text-blue-600">${((Number(deal.value) || 0) / 1000).toFixed(0)}K</span>
                       <span className="text-xs text-gray-500">{deal.probability}%</span>
                     </div>
                     <div className="flex items-center justify-between text-xs">
@@ -275,10 +285,9 @@ export default function SalesPipelineManagement() {
       </div>
 
       {/* Stage Conversion Rates */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-            <ArrowRight className="h-5 w-5 text-green-600 mr-2" />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
             Stage Conversion Rates
           </h3>
           <div className="space-y-2">
@@ -303,7 +312,7 @@ export default function SalesPipelineManagement() {
                         style={{ width: `${Math.min(conversionRate, 100)}%` }}
                       ></div>
                     </div>
-                    <span className="text-sm font-bold text-gray-900 w-12 text-right">{conversionRate}%</span>
+                    <span className="text-sm font-semibold text-gray-900 w-12 text-right">{conversionRate}%</span>
                   </div>
                 </div>
               );
@@ -311,9 +320,8 @@ export default function SalesPipelineManagement() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-            <Calendar className="h-5 w-5 text-purple-600 mr-2" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
             Sales Cycle Duration by Stage
           </h3>
           <div className="space-y-2">
@@ -327,7 +335,7 @@ export default function SalesPipelineManagement() {
               return (
                 <div key={stage.id} className="flex items-center justify-between">
                   <span className="text-sm font-medium text-gray-700 w-32">{stage.name}</span>
-                  <div className="flex-1 mx-4">
+                  <div className="flex-1 mx-3">
                     <div className="w-full bg-gray-200 rounded-full h-2">
                       <div
                         className={`h-2 rounded-full ${stage.color}`}
@@ -335,7 +343,7 @@ export default function SalesPipelineManagement() {
                       ></div>
                     </div>
                   </div>
-                  <span className="text-sm font-bold text-gray-900 w-16 text-right">{avgDays} days</span>
+                  <span className="text-sm font-semibold text-gray-900 w-16 text-right">{avgDays} days</span>
                 </div>
               );
             })}
@@ -344,22 +352,21 @@ export default function SalesPipelineManagement() {
       </div>
 
       {/* Won and Lost Deals */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-3 border border-green-200">
-          <h3 className="text-lg font-bold text-green-900 mb-2 flex items-center">
-            <Award className="h-5 w-5 text-green-600 mr-2" />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+        <div className="bg-white rounded-lg p-3 border border-green-200">
+          <h3 className="text-sm font-semibold text-green-900 mb-2 flex items-center">
             Recently Won Deals
           </h3>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {wonDeals.map((deal) => (
-              <div key={deal.id} className="bg-white rounded-lg p-3 shadow-sm">
+              <div key={deal.id} className="bg-white rounded-lg p-3">
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="font-semibold text-gray-900 text-sm">{deal.name}</div>
                     <div className="text-xs text-gray-500">{deal.company}</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-sm font-bold text-green-600">${((Number(deal.value) || 0) / 1000).toFixed(0)}K</div>
+                    <div className="text-sm font-semibold text-green-600">${((Number(deal.value) || 0) / 1000).toFixed(0)}K</div>
                     <div className="text-xs text-gray-500">{deal.owner}</div>
                   </div>
                 </div>
@@ -368,21 +375,20 @@ export default function SalesPipelineManagement() {
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-orange-50 rounded-lg p-3 border border-red-200">
-          <h3 className="text-lg font-bold text-red-900 mb-2 flex items-center">
-            <TrendingDown className="h-5 w-5 text-red-600 mr-2" />
+        <div className="bg-white rounded-lg p-3 border border-red-200">
+          <h3 className="text-sm font-semibold text-red-900 mb-2 flex items-center">
             Recently Lost Deals
           </h3>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {lostDeals.map((deal) => (
-              <div key={deal.id} className="bg-white rounded-lg p-3 shadow-sm">
+              <div key={deal.id} className="bg-white rounded-lg p-3">
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="font-semibold text-gray-900 text-sm">{deal.name}</div>
                     <div className="text-xs text-gray-500">{deal.company}</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-sm font-bold text-red-600">${((Number(deal.value) || 0) / 1000).toFixed(0)}K</div>
+                    <div className="text-sm font-semibold text-red-600">${((Number(deal.value) || 0) / 1000).toFixed(0)}K</div>
                     <div className="text-xs text-gray-500">{deal.owner}</div>
                   </div>
                 </div>

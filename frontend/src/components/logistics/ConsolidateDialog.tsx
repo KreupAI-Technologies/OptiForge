@@ -109,7 +109,7 @@ export function ConsolidateDialog({
               {o.customerName ?? '—'} · {o.deliveryAddress?.city ?? '—'}
             </span>
             <span className="text-gray-500">{Number(o.totalWeight || 0).toLocaleString()} kg</span>
-            <span className="text-xs uppercase text-gray-400 w-14 text-right">{o.priority}</span>
+            <span className="text-xs text-gray-400 w-14 text-right capitalize">{o.priority}</span>
           </label>
         ))}
       </div>
@@ -119,7 +119,7 @@ export function ConsolidateDialog({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
         <label>
           <span className="block text-gray-700 mb-1">Vehicle *</span>
-          <select value={vehicleId} onChange={(e) => setVehicleId(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2">
+          <select value={vehicleId} onChange={(e) => setVehicleId(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
             <option value="">Select…</option>
             {vehicles.map((v) => (
               <option key={v.value} value={v.value}>{v.label}</option>
@@ -128,7 +128,7 @@ export function ConsolidateDialog({
         </label>
         <label>
           <span className="block text-gray-700 mb-1">Driver *</span>
-          <select value={driverId} onChange={(e) => setDriverId(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2">
+          <select value={driverId} onChange={(e) => setDriverId(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
             <option value="">Select…</option>
             {drivers.map((d) => (
               <option key={d.value} value={d.value}>{d.label}</option>
@@ -137,19 +137,19 @@ export function ConsolidateDialog({
         </label>
         <label>
           <span className="block text-gray-700 mb-1">Planned start *</span>
-          <input type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2" />
+          <input type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
         </label>
         <label>
           <span className="block text-gray-700 mb-1">Planned distance (km){needsDistance ? ' *' : ''}</span>
-          <input type="number" min={0} value={distance} onChange={(e) => setDistance(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2" />
+          <input type="number" min={0} value={distance} onChange={(e) => setDistance(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
         </label>
         <label>
           <span className="block text-gray-700 mb-1">Estimated duration (min){needsDistance ? ' *' : ''}</span>
-          <input type="number" min={0} value={duration} onChange={(e) => setDuration(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2" />
+          <input type="number" min={0} value={duration} onChange={(e) => setDuration(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
         </label>
         <label>
           <span className="block text-gray-700 mb-1">Notes</span>
-          <input value={notes} onChange={(e) => setNotes(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2" />
+          <input value={notes} onChange={(e) => setNotes(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
         </label>
       </div>
     </Shell>

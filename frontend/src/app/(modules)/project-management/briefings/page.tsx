@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import Link from 'next/link';
@@ -17,7 +18,6 @@ import {
   Download,
   Eye,
   AlertCircle,
-  MessageSquare,
 } from 'lucide-react';
 
 interface BriefingAttachment {
@@ -49,7 +49,6 @@ interface LayoutBriefing {
   attachments: BriefingAttachment[];
   duration: string;
 }
-
 
 export default function LayoutBriefingsPage() {
   const [briefings, setBriefings] = useState<LayoutBriefing[]>([]);
@@ -155,13 +154,13 @@ export default function LayoutBriefingsPage() {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'Completed':
-        return <CheckCircle className="w-5 h-5 text-green-600" />;
+        return <CheckCircle className="w-4 h-4 text-green-600" />;
       case 'Scheduled':
-        return <Calendar className="w-5 h-5 text-blue-600" />;
+        return <Calendar className="w-4 h-4 text-blue-600" />;
       case 'In Progress':
-        return <Clock className="w-5 h-5 text-yellow-600" />;
+        return <Clock className="w-4 h-4 text-yellow-600" />;
       default:
-        return <AlertCircle className="w-5 h-5 text-gray-600" />;
+        return <AlertCircle className="w-4 h-4 text-gray-600" />;
     }
   };
 
@@ -173,20 +172,20 @@ export default function LayoutBriefingsPage() {
   };
 
   return (
-    <div className="w-full h-screen overflow-y-auto overflow-x-hidden bg-gray-50">
-      <div className="px-3 py-2 space-y-3">
+    <div className="w-full h-screen overflow-y-auto overflow-x-hidden">
+      <div className="px-3 py-2 space-y-2">
         {/* Header */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
               <Link
                 href="/project-management"
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                className={buttonVariants({ variant: 'ghost', size: 'icon' })}
               >
-                <ArrowLeft className="w-5 h-5" />
+                <ArrowLeft />
               </Link>
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">
+                <h1 className="text-xl font-semibold text-gray-900">
                   Layout Briefings & Meetings
                 </h1>
                 <p className="text-sm text-gray-600 mt-1">
@@ -194,10 +193,10 @@ export default function LayoutBriefingsPage() {
                 </p>
               </div>
             </div>
-            <button onClick={openSchedule} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
-              <Plus className="w-4 h-4" />
+            <Button onClick={openSchedule}>
+              <Plus />
               Schedule Briefing
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -207,36 +206,36 @@ export default function LayoutBriefingsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Total Briefings</p>
-                <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+                <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
               </div>
-              <FileText className="w-8 h-8 text-gray-600" />
+              <FileText className="w-5 h-5 text-gray-600" />
             </div>
           </div>
           <div className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Completed</p>
-                <p className="text-2xl font-bold text-green-600">{stats.completed}</p>
+                <p className="text-xl font-semibold text-green-600">{stats.completed}</p>
               </div>
-              <CheckCircle className="w-8 h-8 text-green-600" />
+              <CheckCircle className="w-5 h-5 text-green-600" />
             </div>
           </div>
           <div className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Scheduled</p>
-                <p className="text-2xl font-bold text-blue-600">{stats.scheduled}</p>
+                <p className="text-xl font-semibold text-blue-600">{stats.scheduled}</p>
               </div>
-              <Calendar className="w-8 h-8 text-blue-600" />
+              <Calendar className="w-5 h-5 text-blue-600" />
             </div>
           </div>
           <div className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">In Progress</p>
-                <p className="text-2xl font-bold text-yellow-600">{stats.inProgress}</p>
+                <p className="text-xl font-semibold text-yellow-600">{stats.inProgress}</p>
               </div>
-              <Clock className="w-8 h-8 text-yellow-600" />
+              <Clock className="w-5 h-5 text-yellow-600" />
             </div>
           </div>
         </div>
@@ -248,7 +247,7 @@ export default function LayoutBriefingsPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="All">All Status</option>
               <option value="Scheduled">Scheduled</option>
@@ -262,24 +261,24 @@ export default function LayoutBriefingsPage() {
         {/* Briefings List */}
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div className="px-3 py-2 border-b border-gray-200 bg-gray-50">
-            <h2 className="text-lg font-semibold text-gray-900">Technical Briefings</h2>
+            <h2 className="text-base font-semibold text-gray-900">Technical Briefings</h2>
           </div>
           <div className="divide-y divide-gray-200">
             {filteredBriefings.map((briefing) => (
-              <div key={briefing.id} className="p-6 hover:bg-gray-50">
+              <div key={briefing.id} className="p-3 hover:bg-gray-50">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-3">
+                    <div className="flex items-center gap-3 mb-2">
                       {getStatusIcon(briefing.status)}
                       <div>
-                        <h3 className="text-lg font-semibold text-gray-900">
+                        <h3 className="text-sm font-semibold text-gray-900">
                           {briefing.briefingNumber} - {briefing.projectName}
                         </h3>
                         <p className="text-sm text-gray-600">{briefing.projectId}</p>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3 text-sm">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 text-sm">
                       <div>
                         <p className="text-xs text-gray-500">Date & Time</p>
                         <p className="font-medium text-gray-900 flex items-center gap-1">
@@ -311,7 +310,7 @@ export default function LayoutBriefingsPage() {
                       </div>
                     </div>
 
-                    <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 mb-3">
+                    <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 mb-2">
                       <p className="text-xs font-medium text-gray-900 mb-1">Agenda:</p>
                       <p className="text-sm text-gray-700">{briefing.agenda}</p>
                     </div>
@@ -328,29 +327,31 @@ export default function LayoutBriefingsPage() {
 
                   <div className="ml-6 flex flex-col items-end gap-3">
                     <span
-                      className={`px-3 py-1 text-xs font-medium rounded-full ${getStatusColor(briefing.status)}`}
+                      className={`px-1.5 py-0.5 text-xs font-medium rounded ${getStatusColor(briefing.status)}`}
                     >
                       {briefing.status}
                     </span>
                     <div className="flex items-center gap-2">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => {
                           setSelectedBriefing(briefing);
                           setShowDetailsModal(true);
                         }}
-                        className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
                         title="View Details"
                       >
-                        <Eye className="w-4 h-4 text-gray-600" />
-                      </button>
+                        <Eye />
+                      </Button>
                       {briefing.status === 'Completed' && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => downloadMinutes(briefing)}
-                          className="p-2 hover:bg-green-100 rounded-lg transition-colors"
                           title="Download Minutes"
                         >
-                          <Download className="w-4 h-4 text-green-600" />
-                        </button>
+                          <Download />
+                        </Button>
                       )}
                     </div>
                   </div>
@@ -362,16 +363,16 @@ export default function LayoutBriefingsPage() {
 
         {/* Details Modal */}
         {showDetailsModal && selectedBriefing && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-lg p-3  w-full mx-4 max-h-[90vh] overflow-y-auto">
+          <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-3 w-full mx-3 max-h-[90vh] overflow-y-auto">
               <div className="flex items-center justify-between mb-2">
-                <h2 className="text-2xl font-bold text-gray-900">Briefing Details</h2>
-                <button
+                <h2 className="text-base font-semibold text-gray-900">Briefing Details</h2>
+                <Button
+                  variant="ghost"
                   onClick={() => setShowDetailsModal(false)}
-                  className="p-2 hover:bg-gray-100 rounded-lg"
                 >
                   ✕
-                </button>
+                </Button>
               </div>
 
               <div className="space-y-2">
@@ -397,7 +398,6 @@ export default function LayoutBriefingsPage() {
                 {selectedBriefing.minutes && (
                   <div>
                     <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                      <MessageSquare className="w-4 h-4" />
                       Meeting Minutes
                     </h3>
                     <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
@@ -436,8 +436,8 @@ export default function LayoutBriefingsPage() {
                             </div>
                           </div>
                           {(attachment as BriefingAttachment & { url?: string }).url ? (
-                            <a href={(attachment as BriefingAttachment & { url?: string }).url} target="_blank" rel="noreferrer" className="p-2 hover:bg-gray-100 rounded-lg" title="Download">
-                              <Download className="w-4 h-4 text-gray-600" />
+                            <a href={(attachment as BriefingAttachment & { url?: string }).url} target="_blank" rel="noreferrer" className={buttonVariants({ variant: 'ghost', size: 'icon' })} title="Download">
+                              <Download />
                             </a>
                           ) : (
                             <button disabled className="p-2 rounded-lg opacity-40 cursor-not-allowed" title="No file is stored for this attachment">
@@ -451,13 +451,13 @@ export default function LayoutBriefingsPage() {
                 )}
               </div>
 
-              <div className="mt-6 flex justify-end">
-                <button
+              <div className="mt-3 flex justify-end">
+                <Button
+                  variant="outline"
                   onClick={() => setShowDetailsModal(false)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                 >
                   Close
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -466,7 +466,7 @@ export default function LayoutBriefingsPage() {
         {/* Info Box */}
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
           <div className="flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5" />
+            <AlertCircle className="w-4 h-4 text-blue-600 mt-0.5" />
             <div>
               <h3 className="text-sm font-medium text-blue-900">About Layout Briefings</h3>
               <p className="text-sm text-blue-700 mt-1">
@@ -479,30 +479,30 @@ export default function LayoutBriefingsPage() {
         </div>
       </div>
       {showSchedule && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <form onSubmit={handleSchedule} className="bg-white rounded-lg shadow-xl w-full max-w-lg p-5 space-y-3">
-            <h2 className="text-lg font-semibold text-gray-900">Schedule briefing</h2>
-            <select required value={form.projectId} onChange={(e) => setForm({ ...form, projectId: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <form onSubmit={handleSchedule} className="bg-white rounded-lg w-full max-w-lg p-3 space-y-3">
+            <h2 className="text-base font-semibold text-gray-900">Schedule briefing</h2>
+            <select required value={form.projectId} onChange={(e) => setForm({ ...form, projectId: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="">Choose a project…</option>
               {projectOptions.map((p) => (
                 <option key={p.id} value={p.id}>{p.projectCode ? `${p.projectCode} — ` : ''}{p.name}</option>
               ))}
             </select>
             <div className="grid grid-cols-3 gap-2">
-              <input required type="date" value={form.briefingDate} onChange={(e) => setForm({ ...form, briefingDate: e.target.value })} className="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
-              <input type="time" value={form.briefingTime} onChange={(e) => setForm({ ...form, briefingTime: e.target.value })} className="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
-              <input placeholder="Duration" value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} className="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+              <input required type="date" value={form.briefingDate} onChange={(e) => setForm({ ...form, briefingDate: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
+              <input type="time" value={form.briefingTime} onChange={(e) => setForm({ ...form, briefingTime: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
+              <input placeholder="Duration" value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <input placeholder="Location" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
-              <input placeholder="Organizer" value={form.organizer} onChange={(e) => setForm({ ...form, organizer: e.target.value })} className="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+              <input placeholder="Location" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
+              <input placeholder="Organizer" value={form.organizer} onChange={(e) => setForm({ ...form, organizer: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
             </div>
-            <input placeholder="Attendees, separated by commas" value={form.attendees} onChange={(e) => setForm({ ...form, attendees: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
-            <textarea placeholder="Agenda" rows={3} value={form.agenda} onChange={(e) => setForm({ ...form, agenda: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+            <input placeholder="Attendees, separated by commas" value={form.attendees} onChange={(e) => setForm({ ...form, attendees: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+            <textarea placeholder="Agenda" rows={3} value={form.agenda} onChange={(e) => setForm({ ...form, agenda: e.target.value })} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
             {scheduleError && <p className="text-sm text-red-600">{scheduleError}</p>}
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setShowSchedule(false)} className="px-4 py-2 border border-gray-300 rounded-lg text-sm">Cancel</button>
-              <button type="submit" disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm disabled:opacity-50">{saving ? 'Saving…' : 'Schedule'}</button>
+              <Button variant="outline" type="button" onClick={() => setShowSchedule(false)}>Cancel</Button>
+              <Button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Schedule'}</Button>
             </div>
           </form>
         </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { useState } from 'react';
 import Link from 'next/link';
 import { Home, ArrowLeft, Search, AlertCircle, ChevronDown, ChevronUp } from 'lucide-react';
@@ -25,12 +26,12 @@ export default function NotFound() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-3">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-3">
       <div className="max-w-2xl w-full">
         {/* Main Error Card */}
-        <div className="bg-white rounded-2xl shadow-2xl p-8 md:p-12 text-center">
+        <div className="bg-white rounded-lg p-3 md:p-3 text-center">
           {/* Animated 404 Icon */}
-          <div className="mb-8 relative">
+          <div className="mb-2 relative">
             <div className="inline-block relative">
               {/* Animated circles */}
               <div className="absolute inset-0 flex items-center justify-center">
@@ -42,54 +43,54 @@ export default function NotFound() {
               
               {/* 404 Text */}
               <div className="relative z-10 flex items-center justify-center">
-                <h1 className="text-9xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">
-                  🚀
+                <h1 className="text-9xl font-semibold text-gray-900">
+                  
                 </h1>
               </div>
             </div>
           </div>
 
           {/* Motivational Message */}
-          <div className="mb-8">
-            <h2 className="text-3xl font-bold text-gray-900 mb-3">
-              🚀 You're Exploring New Territory!
+          <div className="mb-2">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">
+              You're Exploring New Territory!
             </h2>
-            <p className="text-gray-600 text-lg mb-2">
+            <p className="text-gray-600 text-base mb-2">
               This page is on our roadmap - great things are coming soon!
             </p>
             <p className="text-gray-500 text-sm">
-              We're building an amazing ERP system, one feature at a time. 🎯
+              We're building an amazing ERP system, one feature at a time. 
             </p>
           </div>
 
           {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row gap-2 justify-center mb-8">
+          <div className="flex flex-col sm:flex-row gap-2 justify-center mb-2">
             <Link
               href="/dashboard"
-              className="inline-flex items-center justify-center px-3 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+              className={buttonVariants()}
             >
-              <Home className="w-5 h-5 mr-2" />
+              <Home />
               Go to Dashboard
             </Link>
             
             <button
               onClick={() => window.history.back()}
-              className="inline-flex items-center justify-center px-3 py-2 bg-white border-2 border-gray-300 text-gray-700 font-semibold rounded-lg hover:border-blue-600 hover:text-blue-600 transition-all duration-200"
+              className="inline-flex items-center justify-center px-3 py-2 bg-white border-2 border-gray-300 text-gray-700 font-semibold rounded-lg hover:border-blue-600 hover:text-blue-600"
             >
-              <ArrowLeft className="w-5 h-5 mr-2" />
+              <ArrowLeft className="w-4 h-4 mr-2" />
               Go Back
             </button>
           </div>
 
           {/* Motivational Features Coming Soon */}
-          <div className="border-t border-gray-200 pt-8">
+          <div className="border-t border-gray-200 pt-3">
             <p className="text-sm text-gray-600 mb-2 font-medium">
-              💡 What's in Development:
+              What's in Development:
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
-              <div className="flex items-start p-3 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg">
-                <div className="flex-shrink-0 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-bold mr-3 mt-0.5">
-                  ✨
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
+              <div className="flex items-start p-3 bg-white border border-gray-200 rounded-lg">
+                <div className="flex-shrink-0 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-semibold mr-3 mt-0.5">
+                  
                 </div>
                 <div className="text-left">
                   <p className="text-sm text-gray-700 font-semibold">
@@ -101,9 +102,9 @@ export default function NotFound() {
                 </div>
               </div>
               
-              <div className="flex items-start p-3 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg">
-                <div className="flex-shrink-0 w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white text-xs font-bold mr-3 mt-0.5">
-                  🎨
+              <div className="flex items-start p-3 bg-white border border-gray-200 rounded-lg">
+                <div className="flex-shrink-0 w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white text-xs font-semibold mr-3 mt-0.5">
+                  
                 </div>
                 <div className="text-left">
                   <p className="text-sm text-gray-700 font-semibold">
@@ -115,9 +116,9 @@ export default function NotFound() {
                 </div>
               </div>
               
-              <div className="flex items-start p-3 bg-gradient-to-r from-orange-50 to-red-50 rounded-lg">
-                <div className="flex-shrink-0 w-8 h-8 bg-orange-500 rounded-full flex items-center justify-center text-white text-xs font-bold mr-3 mt-0.5">
-                  ⚡
+              <div className="flex items-start p-3 bg-white border border-gray-200 rounded-lg">
+                <div className="flex-shrink-0 w-8 h-8 bg-orange-500 rounded-full flex items-center justify-center text-white text-xs font-semibold mr-3 mt-0.5">
+                  
                 </div>
                 <div className="text-left">
                   <p className="text-sm text-gray-700 font-semibold">
@@ -129,9 +130,9 @@ export default function NotFound() {
                 </div>
               </div>
               
-              <div className="flex items-start p-3 bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg">
-                <div className="flex-shrink-0 w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center text-white text-xs font-bold mr-3 mt-0.5">
-                  🔒
+              <div className="flex items-start p-3 bg-white border border-gray-200 rounded-lg">
+                <div className="flex-shrink-0 w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center text-white text-xs font-semibold mr-3 mt-0.5">
+                  
                 </div>
                 <div className="text-left">
                   <p className="text-sm text-gray-700 font-semibold">
@@ -146,7 +147,7 @@ export default function NotFound() {
           </div>
 
           {/* Error Details Toggle */}
-          <div className="border-t border-gray-200 pt-6">
+          <div className="border-t border-gray-200 pt-3">
             <button
               onClick={() => setShowErrorDetails(!showErrorDetails)}
               className="inline-flex items-center text-sm text-gray-500 hover:text-gray-700 transition-colors"
@@ -162,8 +163,8 @@ export default function NotFound() {
 
             {/* Error Details Panel */}
             {showErrorDetails && (
-              <div className="mt-4 bg-gray-50 rounded-lg p-3 text-left border border-gray-200 animate-fadeIn">
-                <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center">
+              <div className="mt-3 bg-gray-50 rounded-lg p-3 text-left border border-gray-200 animate-fadeIn">
+                <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center">
                   <AlertCircle className="w-4 h-4 mr-2 text-blue-500" />
                   Developer Information
                 </h3>
@@ -186,29 +187,31 @@ export default function NotFound() {
                   </div>
                   <div className="flex">
                     <span className="text-gray-500 w-32 flex-shrink-0">Note:</span>
-                    <span className="text-gray-800 text-[10px] leading-relaxed">
+                    <span className="text-gray-800 text-xs leading-relaxed">
                       This is a development environment. The page you requested will be available soon!
                     </span>
                   </div>
                 </div>
 
                 {/* Copy Error Details Button */}
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => {
                     navigator.clipboard.writeText(JSON.stringify(errorDetails, null, 2));
                     alert('Developer info copied to clipboard!');
                   }}
-                  className="mt-4 w-full px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-medium rounded transition-colors"
+                  className="mt-3 w-full"
                 >
                   Copy Developer Info
-                </button>
+                </Button>
               </div>
             )}
           </div>
         </div>
 
         {/* Help Text */}
-        <div className="mt-6 text-center">
+        <div className="mt-3 text-center">
           <p className="text-sm text-gray-600">
             Building something amazing? We'd love to hear your ideas!{' '}
             <a href="mailto:support@b3erp.com" className="text-blue-600 hover:text-blue-800 font-medium underline">
@@ -216,7 +219,7 @@ export default function NotFound() {
             </a>
           </p>
           <p className="text-xs text-gray-500 mt-2">
-            🚀 Every great feature starts with a single request
+            Every great feature starts with a single request
           </p>
         </div>
       </div>

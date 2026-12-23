@@ -1,8 +1,9 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { useState } from 'react';
 import Link from 'next/link';
-import { Target } from 'lucide-react';
+
 import type { SuccessionPosition } from '@/services/hr-talent.service';
 import { LEVEL_TONE, PageState, PlanFieldsDialog, label, usePositions } from '@/components/hr/succession/PositionsKit';
 
@@ -15,23 +16,22 @@ export default function Page() {
   const shown = rows.filter((r) => criticality === 'all' || r.criticality === criticality);
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+    <div className="p-3">
+      <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Target className="h-6 w-6 text-teal-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Critical Positions
           </h1>
           <p className="text-sm text-gray-600 mt-1">Positions with a succession plan, with what makes each critical. Risk factors are worked out from the plan.</p>
         </div>
-        <Link href="/hr/succession/plans/create" className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700">
+        <Link href="/hr/succession/plans/create" className={buttonVariants()}>
           Add a position (new plan)
         </Link>
       </div>
 
       <PageState loading={loading} error={error} empty={!loading && !error && rows.length === 0} />
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
         {LEVELS.map(([v, l]) => (
           <button
             key={v}
@@ -40,24 +40,24 @@ export default function Page() {
             className={`rounded-lg border p-3 text-left ${criticality === v ? 'border-teal-500 bg-teal-50' : 'border-gray-200 bg-white'}`}
           >
             <p className="text-xs font-medium text-gray-600">{l} criticality</p>
-            <p className="text-2xl font-bold text-gray-900">{rows.filter((r) => r.criticality === v).length}</p>
+            <p className="text-xl font-semibold text-gray-900">{rows.filter((r) => r.criticality === v).length}</p>
           </button>
         ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {shown.map((p) => (
-          <div key={p.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={p.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h3 className="text-lg font-bold text-gray-900">{p.positionTitle}</h3>
+                <h3 className="text-sm font-semibold text-gray-900">{p.positionTitle}</h3>
                 <p className="text-sm text-gray-600">
                   {p.department} · {p.currentHolder || 'vacant'}
                   {p.currentHolderCode ? ` (${p.currentHolderCode})` : ''}
                   {p.location ? ` · ${p.location}` : ''}
                 </p>
               </div>
-              <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${LEVEL_TONE[p.criticality]}`}>{label(p.criticality)}</span>
+              <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${LEVEL_TONE[p.criticality]}`}>{label(p.criticality)}</span>
             </div>
             <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
               <dt className="text-gray-600">Business impact</dt>
@@ -78,7 +78,7 @@ export default function Page() {
             </dl>
             {(p.keyResponsibilities ?? []).length > 0 && (
               <div className="mt-2">
-                <p className="text-xs font-medium uppercase text-gray-500">Key responsibilities</p>
+                <p className="text-xs font-medium text-gray-500">Key responsibilities</p>
                 <ul className="list-disc pl-5 text-sm text-gray-700">
                   {(p.keyResponsibilities ?? []).map((k) => (
                     <li key={k}>{k}</li>
@@ -88,7 +88,7 @@ export default function Page() {
             )}
             {(p.risk.actions ?? []).length > 0 && (
               <div className="mt-2 rounded bg-orange-50 p-2">
-                <p className="text-xs font-medium uppercase text-orange-700">Risk factors</p>
+                <p className="text-xs font-medium text-orange-700">Risk factors</p>
                 <ul className="list-disc pl-5 text-sm text-orange-900">
                   {(p.risk.actions ?? []).map((a) => (
                     <li key={a}>{a}</li>
@@ -97,10 +97,10 @@ export default function Page() {
               </div>
             )}
             <div className="mt-3 flex gap-2">
-              <button type="button" onClick={() => setEditing(p)} className="rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700">
+              <Button type="button" onClick={() => setEditing(p)}>
                 Assess position
-              </button>
-              <Link href="/hr/succession/positions/risk" className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
+              </Button>
+              <Link href="/hr/succession/positions/risk" className={buttonVariants({ variant: 'outline' })}>
                 Risk score {p.risk.score}
               </Link>
             </div>

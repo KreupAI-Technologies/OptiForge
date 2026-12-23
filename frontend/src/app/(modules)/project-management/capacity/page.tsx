@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { exportToCsv } from '@/lib/export'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
@@ -169,25 +171,25 @@ export default function ResourceCapacityPage() {
   }
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Resource Capacity Planning</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Resource Capacity Planning</h1>
           <p className="text-gray-500 mt-1">Team allocation, utilization tracking, and capacity planning</p>
         </div>
         <div className="flex gap-2">
-          <Link href="/project-management/resource-allocation" className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-            <UserPlus className="h-4 w-4" />
+          <Link href="/project-management/resource-allocation" className={buttonVariants({ variant: 'outline' })}>
+            <UserPlus />
             Allocate Resource
           </Link>
-          <button
+          <Button
+            variant="outline"
             onClick={() => exportToCsv('resource-capacity', resources as unknown as Record<string, unknown>[])}
-            disabled={resources.length === 0}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2 disabled:opacity-50">
-            <Download className="h-4 w-4" />
+            disabled={resources.length === 0}>
+            <Download />
             Export
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -197,10 +199,10 @@ export default function ResourceCapacityPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Total Resources</p>
-              <p className="text-3xl font-bold text-gray-900 mt-2">{stats.totalResources}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-2">{stats.totalResources}</p>
             </div>
-            <div className="p-3 bg-blue-100 rounded-full">
-              <Users className="h-8 w-8 text-blue-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Users className="h-4 w-4" />
             </div>
           </div>
         </div>
@@ -209,10 +211,10 @@ export default function ResourceCapacityPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Fully Allocated (≥80%)</p>
-              <p className="text-3xl font-bold text-gray-900 mt-2">{stats.fullyAllocated}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-2">{stats.fullyAllocated}</p>
             </div>
-            <div className="p-3 bg-yellow-100 rounded-full">
-              <CheckCircle className="h-8 w-8 text-yellow-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <CheckCircle className="h-4 w-4" />
             </div>
           </div>
         </div>
@@ -221,7 +223,7 @@ export default function ResourceCapacityPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Overallocated ({'>'} 100%)</p>
-              <p className="text-3xl font-bold text-gray-900 mt-2">{stats.overallocated}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-2">{stats.overallocated}</p>
               {stats.overallocated > 0 && (
                 <p className="text-sm text-red-600 mt-1 flex items-center gap-1">
                   <AlertTriangle className="h-4 w-4" />
@@ -229,8 +231,8 @@ export default function ResourceCapacityPage() {
                 </p>
               )}
             </div>
-            <div className="p-3 bg-red-100 rounded-full">
-              <AlertTriangle className="h-8 w-8 text-red-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <AlertTriangle className="h-4 w-4" />
             </div>
           </div>
         </div>
@@ -239,10 +241,10 @@ export default function ResourceCapacityPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Avg Utilization</p>
-              <p className="text-3xl font-bold text-gray-900 mt-2">{stats.avgUtilization}%</p>
+              <p className="text-xl font-semibold text-gray-900 mt-2">{stats.avgUtilization}%</p>
             </div>
-            <div className="p-3 bg-green-100 rounded-full">
-              <TrendingUp className="h-8 w-8 text-green-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <TrendingUp className="h-4 w-4" />
             </div>
           </div>
         </div>
@@ -283,19 +285,19 @@ export default function ResourceCapacityPage() {
 
           <div className="flex gap-2">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="text"
                 placeholder="Search resources..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <select
               value={skillFilter}
               onChange={(e) => setSkillFilter(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Skills</option>
               {allSkills.map((skill) => (
@@ -312,40 +314,40 @@ export default function ResourceCapacityPage() {
       {selectedView === 'matrix' && (
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="min-w-full">
-              <thead className="bg-gray-50">
+            <DataGrid search={false} emptyText={null}>
+              <thead>
                 <tr>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sticky left-0 bg-gray-50 z-10">
+                  <th className="sticky left-0 z-10">
                     Resource
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th>
                     Role
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th>
                     Skills
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th>
                     Projects
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th>
                     Utilization
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th>
                     Available
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th>
                     Status
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody>
                 {filteredResources.map((resource) => {
                   const utilization = calculateUtilization(resource)
                   const status = getUtilizationStatus(utilization)
 
                   return (
-                    <tr key={resource.id} className="hover:bg-gray-50">
-                      <td className="px-3 py-2 whitespace-nowrap sticky left-0 bg-white z-10">
+                    <tr key={resource.id}>
+                      <td className="sticky left-0 bg-white z-10">
                         <div className="flex items-center">
                           <div className="flex-shrink-0 h-10 w-10 bg-blue-100 rounded-full flex items-center justify-center">
                             <span className="text-blue-600 font-medium">
@@ -356,32 +358,32 @@ export default function ResourceCapacityPage() {
                             </span>
                           </div>
                           <div className="ml-3">
-                            <div className="text-sm font-medium text-gray-900">{resource.name}</div>
-                            <div className="text-sm text-gray-500">${resource.hourlyRate}/hr</div>
+                            <div className="font-medium text-gray-900">{resource.name}</div>
+                            <div className="text-gray-500">${resource.hourlyRate}/hr</div>
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                      <td className="text-gray-900">
                         {resource.role}
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <div className="flex flex-wrap gap-1">
                           {resource.skills.slice(0, 2).map((skill) => (
                             <span
                               key={skill}
-                              className="inline-flex px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-800"
+                              className="inline-flex px-1.5 py-0.5 text-xs font-medium rounded bg-gray-100 text-gray-800"
                             >
                               {skill}
                             </span>
                           ))}
                           {(resource.skills ?? []).length > 2 && (
-                            <span className="inline-flex px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-800">
+                            <span className="inline-flex px-1.5 py-0.5 text-xs font-medium rounded bg-gray-100 text-gray-800">
                               +{(resource.skills ?? []).length - 2}
                             </span>
                           )}
                         </div>
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <div className="space-y-2">
                           {(resource.allocations ?? []).map((alloc) => (
                             <div key={alloc.projectId} className="flex items-center gap-2">
@@ -389,15 +391,15 @@ export default function ResourceCapacityPage() {
                                 className="w-3 h-3 rounded"
                                 style={{ backgroundColor: alloc.color }}
                               ></div>
-                              <span className="text-sm text-gray-900">{alloc.projectName}</span>
-                              <span className="text-sm font-medium text-gray-700">
+                              <span className="text-gray-900">{alloc.projectName}</span>
+                              <span className="font-medium text-gray-700">
                                 {alloc.allocationPercentage}%
                               </span>
                             </div>
                           ))}
                         </div>
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap">
+                      <td>
                         <div className="flex items-center gap-2">
                           <div className="flex-1 bg-gray-200 rounded-full h-2 max-w-[100px]">
                             <div
@@ -410,15 +412,15 @@ export default function ResourceCapacityPage() {
                               style={{ width: `${Math.min(utilization, 100)}%` }}
                             />
                           </div>
-                          <span className="text-sm font-medium text-gray-900">{utilization}%</span>
+                          <span className="font-medium text-gray-900">{utilization}%</span>
                         </div>
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                      <td className="text-gray-900">
                         {Math.max(0, resource.availability - utilization)}%
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap">
+                      <td>
                         <span
-                          className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${status.color}`}
+                          className={`inline-flex px-1.5 py-0.5 text-xs font-semibold rounded ${status.color}`}
                         >
                           {status.text}
                         </span>
@@ -427,7 +429,7 @@ export default function ResourceCapacityPage() {
                   )
                 })}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
       )}
@@ -435,7 +437,7 @@ export default function ResourceCapacityPage() {
       {/* Utilization Chart View */}
       {selectedView === 'utilization' && (
         <div className="bg-white p-3 rounded-lg border border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Resource Utilization Overview</h3>
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">Resource Utilization Overview</h3>
           <ResponsiveContainer width="100%" height={400}>
             <BarChart data={utilizationChartData}>
               <CartesianGrid strokeDasharray="3 3" />
@@ -461,12 +463,12 @@ export default function ResourceCapacityPage() {
             </BarChart>
           </ResponsiveContainer>
 
-          <div className="mt-6 grid grid-cols-3 gap-2 text-center">
+          <div className="mt-3 grid grid-cols-3 gap-2 text-center">
             <div>
               <p className="text-sm text-gray-500">Available ({'<'} 80%)</p>
               <div className="flex items-center justify-center gap-2 mt-2">
                 <div className="w-4 h-4 bg-green-500 rounded"></div>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-xl font-semibold text-gray-900">
                   {utilizationChartData.filter((d) => d.utilizationRate < 80).length}
                 </p>
               </div>
@@ -475,7 +477,7 @@ export default function ResourceCapacityPage() {
               <p className="text-sm text-gray-500">Fully Allocated (80-100%)</p>
               <div className="flex items-center justify-center gap-2 mt-2">
                 <div className="w-4 h-4 bg-yellow-500 rounded"></div>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-xl font-semibold text-gray-900">
                   {
                     utilizationChartData.filter(
                       (d) => d.utilizationRate >= 80 && d.utilizationRate <= 100
@@ -488,7 +490,7 @@ export default function ResourceCapacityPage() {
               <p className="text-sm text-gray-500">Overallocated ({'>'} 100%)</p>
               <div className="flex items-center justify-center gap-2 mt-2">
                 <div className="w-4 h-4 bg-red-500 rounded"></div>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-xl font-semibold text-gray-900">
                   {utilizationChartData.filter((d) => d.utilizationRate > 100).length}
                 </p>
               </div>
@@ -499,27 +501,27 @@ export default function ResourceCapacityPage() {
 
       {/* Calendar View: weekly load per resource */}
       {selectedView === 'calendar' && (
-        <div className="bg-white p-3 rounded-lg border border-gray-200 space-y-3">
+        <div className="bg-white p-3 rounded-lg border border-gray-200 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-gray-500" /> Weekly allocation, {TIMELINE_WEEKS} weeks
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+               Weekly allocation, {TIMELINE_WEEKS} weeks
             </h3>
             <div className="flex items-center gap-2 text-sm">
-              <button onClick={() => shiftTimeline(-4)} className="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50">← 4 weeks</button>
-              <button onClick={() => setTimelineFrom(today)} className="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50">This week</button>
-              <button onClick={() => shiftTimeline(4)} className="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50">4 weeks →</button>
+              <Button variant="outline" size="sm" onClick={() => shiftTimeline(-4)}>← 4 weeks</Button>
+              <Button variant="outline" size="sm" onClick={() => setTimelineFrom(today)}>This week</Button>
+              <Button variant="outline" size="sm" onClick={() => shiftTimeline(4)}>4 weeks →</Button>
             </div>
           </div>
           {filteredResources.length === 0 ? (
-            <p className="text-sm text-gray-500 py-6 text-center">No resources match these filters.</p>
+            <p className="text-sm text-gray-500 py-3 text-center">No resources match these filters.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full text-xs">
+              <DataGrid search={false} emptyText={null}>
                 <thead>
                   <tr>
-                    <th className="sticky left-0 bg-white px-2 py-1 text-left font-medium text-gray-600">Resource</th>
+                    <th className="sticky left-0 bg-white">Resource</th>
                     {weeks.map((w) => (
-                      <th key={w} className="px-1 py-1 font-medium text-gray-500 whitespace-nowrap">
+                      <th key={w}>
                         {new Date(`${w}T00:00:00Z`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'UTC' })}
                       </th>
                     ))}
@@ -529,8 +531,8 @@ export default function ResourceCapacityPage() {
                   {filteredResources.map((r) => {
                     const load = weeklyLoad(r.allocations, weeks)
                     return (
-                      <tr key={r.id} className="border-t border-gray-100">
-                        <td className="sticky left-0 bg-white px-2 py-1 whitespace-nowrap">
+                      <tr key={r.id} className="border-t">
+                        <td className="sticky left-0 bg-white">
                           <div className="font-medium text-gray-900">{r.name}</div>
                           <div className="text-gray-500">{r.role}</div>
                         </td>
@@ -541,7 +543,7 @@ export default function ResourceCapacityPage() {
                             .filter((a) => (!a.startDate || a.startDate.slice(0, 10) <= end.toISOString().slice(0, 10)) && (!a.endDate || a.endDate.slice(0, 10) >= weeks[i]))
                             .map((a) => `${a.projectName || a.projectId}: ${a.allocationPercentage}%`)
                           return (
-                            <td key={weeks[i]} className="px-1 py-1">
+                            <td key={weeks[i]}>
                               <div
                                 title={projects.length ? projects.join('\n') : 'Free'}
                                 className={`rounded text-center py-1 font-semibold ${loadClass(pct)}`}
@@ -555,7 +557,7 @@ export default function ResourceCapacityPage() {
                     )
                   })}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           )}
           <div className="flex flex-wrap gap-3 text-xs text-gray-600">

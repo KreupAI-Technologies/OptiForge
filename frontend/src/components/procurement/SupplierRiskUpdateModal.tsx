@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import { ModalWrapper } from '@/components/ui/ModalWrapper';
 import { procurementRiskAssessmentService } from '@/services/procurement-risk-assessment.service';
@@ -85,10 +86,10 @@ export function SupplierRiskUpdateModal({
       size="md"
       footer={
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 border rounded-lg">Cancel</button>
-          <button onClick={save} disabled={busy} className="px-4 py-2 bg-blue-600 text-white rounded-lg disabled:opacity-50">
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={save} disabled={busy}>
             {busy ? 'Saving…' : 'Save assessment'}
-          </button>
+          </Button>
         </div>
       }
     >

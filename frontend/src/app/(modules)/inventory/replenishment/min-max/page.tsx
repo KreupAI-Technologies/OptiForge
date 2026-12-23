@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { inventoryService } from '@/services/InventoryService';
@@ -195,7 +196,7 @@ const MinMaxPlanningPage = () => {
     );
 
     return (
-        <div className="w-full h-full p-3 space-y-3">
+        <div className="w-full h-full p-3 space-y-2">
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                 <div>
@@ -206,69 +207,69 @@ const MinMaxPlanningPage = () => {
                         <ArrowLeft className="w-4 h-4 mr-1" />
                         Back to Replenishment
                     </button>
-                    <h1 className="text-2xl font-bold text-gray-900">Min/Max Planning</h1>
+                    <h1 className="text-xl font-semibold text-gray-900">Min/Max Planning</h1>
                     <p className="text-gray-600">Configure safety stock, reorder points, and maximum inventory levels</p>
                 </div>
                 <div className="flex gap-3">
                     <input ref={fileInput} type="file" accept=".csv,text/csv" className="hidden" onChange={handleImport} />
-                    <button
+                    <Button
+                        variant="outline"
                         onClick={() => fileInput.current?.click()}
                         title="CSV columns: itemCode, minLevel, maxLevel, reorderPoint, safetyStock"
-                        className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700 bg-white shadow-sm transition-all"
                     >
-                        <Upload className="w-4 h-4" />
+                        <Upload />
                         Import
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                        variant="outline"
                         onClick={loadItems}
-                        className="flex items-center gap-2 px-4 py-2 border border-blue-200 text-blue-700 bg-blue-50 rounded-lg hover:bg-blue-100 shadow-sm transition-all"
                     >
-                        <RefreshCcw className="w-4 h-4" />
+                        <RefreshCcw />
                         Refresh
-                    </button>
+                    </Button>
                 </div>
             </div>
 
             {/* Search and Filter */}
-            <div className="bg-white p-3 rounded-xl shadow-sm border border-gray-200">
+            <div className="bg-white p-3 rounded-lg border border-gray-200">
                 <div className="relative max-w-md">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                     <input
                         type="text"
                         placeholder="Search by code, product name, or category..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                        className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                     />
                 </div>
             </div>
 
             {/* Table */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
                 <div className="overflow-x-auto">
-                    <table className="w-full">
-                        <thead className="bg-gray-50 border-b border-gray-200">
+                    <table className="of-table">
+                        <thead>
                             <tr>
-                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Item Details</th>
-                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Usage Stats</th>
-                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Min Level</th>
-                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Max Level</th>
-                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Reorder Point</th>
-                                <th className="px-3 py-2 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">Actions</th>
+                                <th>Item Details</th>
+                                <th>Usage Stats</th>
+                                <th>Min Level</th>
+                                <th>Max Level</th>
+                                <th>Reorder Point</th>
+                                <th className="text-right">Actions</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-200">
+                        <tbody>
                             {filteredItems.map((item) => (
-                                <tr key={item.id} className="hover:bg-gray-50 transition-colors">
-                                    <td className="px-3 py-2">
+                                <tr key={item.id}>
+                                    <td>
                                         <div className="flex flex-col">
                                             <span className="font-medium text-gray-900">{item.itemName}</span>
                                             <span className="text-xs text-gray-500">{item.itemCode}</span>
                                             <span className="text-xs text-blue-600 mt-1">{item.category}</span>
                                         </div>
                                     </td>
-                                    <td className="px-3 py-2">
-                                        <div className="space-y-1 text-sm">
+                                    <td>
+                                        <div className="space-y-1">
                                             <div className="flex justify-between gap-2">
                                                 <span className="text-gray-500">Lead Time:</span>
                                                 <span className="font-medium">{item.leadTimeDays} days</span>
@@ -281,42 +282,42 @@ const MinMaxPlanningPage = () => {
                                     </td>
 
                                     {/* Min Level */}
-                                    <td className="px-3 py-2">
+                                    <td>
                                         {editingId === item.id ? (
                                             <input
                                                 type="number"
                                                 value={editValues.minLevel}
                                                 onChange={(e) => setEditValues({ ...editValues, minLevel: parseInt(e.target.value) || 0 })}
-                                                className="w-20 px-2 py-1 border border-blue-500 rounded text-sm focus:outline-none"
+                                                className="h-8 w-20 rounded border border-gray-300 px-2 text-sm"
                                             />
                                         ) : (
-                                            <span className="text-sm font-medium text-gray-900">{item.minLevel} {item.uom}</span>
+                                            <span className="font-medium text-gray-900">{item.minLevel} {item.uom}</span>
                                         )}
                                     </td>
 
                                     {/* Max Level */}
-                                    <td className="px-3 py-2">
+                                    <td>
                                         {editingId === item.id ? (
                                             <input
                                                 type="number"
                                                 value={editValues.maxLevel}
                                                 onChange={(e) => setEditValues({ ...editValues, maxLevel: parseInt(e.target.value) || 0 })}
-                                                className="w-20 px-2 py-1 border border-blue-500 rounded text-sm focus:outline-none"
+                                                className="h-8 w-20 rounded border border-gray-300 px-2 text-sm"
                                             />
                                         ) : (
-                                            <span className="text-sm font-medium text-gray-900">{item.maxLevel} {item.uom}</span>
+                                            <span className="font-medium text-gray-900">{item.maxLevel} {item.uom}</span>
                                         )}
                                     </td>
 
                                     {/* Reorder Point */}
-                                    <td className="px-3 py-2">
+                                    <td>
                                         {editingId === item.id ? (
                                             <div className="flex flex-col gap-1">
                                                 <input
                                                     type="number"
                                                     value={editValues.reorderPoint}
                                                     onChange={(e) => setEditValues({ ...editValues, reorderPoint: parseInt(e.target.value) || 0 })}
-                                                    className="w-20 px-2 py-1 border border-blue-500 rounded text-sm focus:outline-none"
+                                                    className="h-8 w-20 rounded border border-gray-300 px-2 text-sm"
                                                 />
                                                 <button
                                                     onClick={() => calculateSuggestedLevels(item)}
@@ -327,33 +328,39 @@ const MinMaxPlanningPage = () => {
                                                 </button>
                                             </div>
                                         ) : (
-                                            <span className="text-sm font-medium text-gray-900">{item.reorderPoint} {item.uom}</span>
+                                            <span className="font-medium text-gray-900">{item.reorderPoint} {item.uom}</span>
                                         )}
                                     </td>
 
-                                    <td className="px-3 py-2 text-right">
+                                    <td className="text-right">
                                         {editingId === item.id ? (
                                             <div className="flex justify-end gap-2">
-                                                <button
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
                                                     onClick={() => handleSave(item.id)}
-                                                    className="p-1.5 bg-green-100 text-green-700 rounded-md hover:bg-green-200 transition-colors"
+                                                    className="h-7 w-7"
                                                 >
-                                                    <Check className="w-4 h-4" />
-                                                </button>
-                                                <button
+                                                    <Check />
+                                                </Button>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
                                                     onClick={handleCancel}
-                                                    className="p-1.5 bg-red-100 text-red-700 rounded-md hover:bg-red-200 transition-colors"
+                                                    className="text-red-700 h-7 w-7"
                                                 >
-                                                    <X className="w-4 h-4" />
-                                                </button>
+                                                    <X />
+                                                </Button>
                                             </div>
                                         ) : (
-                                            <button
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
                                                 onClick={() => handleEdit(item)}
-                                                className="p-1.5 text-gray-600 hover:bg-gray-100 rounded-md transition-colors"
+                                                className="h-7 w-7"
                                             >
-                                                <Edit className="w-4 h-4" />
-                                            </button>
+                                                <Edit />
+                                            </Button>
                                         )}
                                     </td>
                                 </tr>

@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useMemo } from 'react';
 import { sustainabilityService } from '@/services/sustainability.service';
 import { MasterDataService } from '@/services/master-data.service';
@@ -27,10 +28,10 @@ export function GreenSupplierBadges({ className = '' }: GreenSupplierBadgesProps
   const vendorNames = (vendors.rows ?? []).map((x) => `${x.name} | ${x.id}`);
 
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div className={`space-y-2 ${className}`}>
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-white">Green suppliers</h2>
+          <h2 className="text-base font-semibold text-white">Green suppliers</h2>
           <p className="text-sm text-gray-400">{loading ? 'Loading…' : `${v.suppliers} supplier profiles.`}</p>
         </div>
         {vendorNames.length > 0 && (
@@ -67,7 +68,7 @@ export function GreenSupplierBadges({ className = '' }: GreenSupplierBadgesProps
         <Panel title="No supplier profiles yet"><p className="text-sm text-gray-400">Add a sustainability profile for a vendor to track tiers, scores and certificate expiry.</p></Panel>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
             <Stat title="Profiles" value={v.suppliers} hint={`${v.preferred} preferred`} />
             <Stat title="Average score" value={fmt(v.avgScore, 1)} tone="text-green-400" />
             <Stat title="Certified" value={v.certified} />
@@ -76,18 +77,18 @@ export function GreenSupplierBadges({ className = '' }: GreenSupplierBadgesProps
           </div>
           <Panel title="Suppliers by score">
             <div className="overflow-x-auto">
-              <table className="w-full text-sm text-gray-300">
-                <thead className="text-left text-xs text-gray-500">
-                  <tr><th className="py-1">Supplier</th><th>Tier</th><th className="text-right">Score</th><th className="text-right">E / S / G</th><th>Certifications</th><th>Next assessment</th></tr>
+              <DataGrid emptyText={null}>
+                <thead className="text-gray-500">
+                  <tr><th>Supplier</th><th>Tier</th><th className="text-right">Score</th><th className="text-right">E / S / G</th><th>Certifications</th><th>Next assessment</th></tr>
                 </thead>
                 <tbody>
                   {(v.list ?? []).map((s) => (
-                    <tr key={s.id} className="border-t border-gray-800">
-                      <td className="py-1.5">{s.name}{s.preferred ? <span className="ml-1 text-xs text-green-400">preferred</span> : null}</td>
+                    <tr key={s.id} className="border-t">
+                      <td>{s.name}{s.preferred ? <span className="ml-1 text-xs text-green-400">preferred</span> : null}</td>
                       <td><span className={`rounded px-2 py-0.5 text-xs ${TIER_STYLE[s.tier] ?? TIER_STYLE.standard}`}>{label(s.tier)}</span></td>
                       <td className="text-right font-semibold">{fmt(n(s.score), 1)}</td>
                       <td className="text-right">{[s.e, s.s, s.g].map((x) => (x === null ? '—' : fmt(x))).join(' / ')}</td>
-                      <td className="text-xs">
+                      <td>
                         {(s.certifications ?? []).length === 0 ? '—' : (s.certifications ?? []).map((c) => (
                           <span key={c.name} className={`mr-1 rounded px-1.5 py-0.5 ${c.expired ? 'bg-red-900 text-red-200' : 'bg-gray-800'}`}>{c.name}{c.expiry ? ` · ${c.expiry}` : ''}</span>
                         ))}
@@ -96,7 +97,7 @@ export function GreenSupplierBadges({ className = '' }: GreenSupplierBadgesProps
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </Panel>
         </>

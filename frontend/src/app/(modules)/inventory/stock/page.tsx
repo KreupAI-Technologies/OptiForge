@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Package, AlertTriangle, TrendingUp, TrendingDown, Download, Filter, ChevronLeft, ChevronRight, BarChart3, Warehouse } from 'lucide-react';
@@ -52,8 +54,6 @@ export default function StockPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
 
   // Modal states
   const [isViewDetailsOpen, setIsViewDetailsOpen] = useState(false);
@@ -113,9 +113,6 @@ export default function StockPage() {
     return matchesSearch && matchesStatus && matchesCategory;
   });
 
-  const totalPages = Math.ceil(filteredItems.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedItems = filteredItems.slice(startIndex, startIndex + itemsPerPage);
 
   const stats = {
     totalItems: stockItems.length,
@@ -303,104 +300,104 @@ export default function StockPage() {
   };
 
   if (loading) {
-    return <div className="p-8 text-center">Loading stock data...</div>;
+    return <div className="p-3 text-center">Loading stock data...</div>;
   }
 
   return (
-    <div className="w-full h-full px-3 py-2">
+    <div className="p-3">
       {loadError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
       {actionError && (
-        <div className="mb-3 flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <span>{actionError}</span>
           <button onClick={() => setActionError(null)} className="text-red-500 hover:text-red-700">×</button>
         </div>
       )}
       {actionSuccess && (
-        <div className="mb-3 flex items-center justify-between rounded-lg border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-700">
+        <div className="mb-2 flex items-center justify-between rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
           <span>{actionSuccess}</span>
           <button onClick={() => setActionSuccess(null)} className="text-green-500 hover:text-green-700">×</button>
         </div>
       )}
       {isSubmitting && (
-        <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           Saving…
         </div>
       )}
       {/* Stats */}
-      <div className="mb-3 flex items-start gap-2">
+      <div className="mb-2 flex items-start gap-2">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 flex-1">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Total Items</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{stats.totalItems}</p>
+                <p className="text-sm font-medium text-gray-600">Total Items</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalItems}</p>
               </div>
-              <Package className="h-8 w-8 text-blue-600" />
+              <Package className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Total Value</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">
+                <p className="text-sm font-medium text-gray-600">Total Value</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">
                   ${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K
                 </p>
               </div>
-              <TrendingUp className="h-8 w-8 text-green-600" />
+              <TrendingUp className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-yellow-600">Low Stock</p>
-                <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.lowStock}</p>
+                <p className="text-sm font-medium text-gray-600">Low Stock</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.lowStock}</p>
               </div>
-              <AlertTriangle className="h-8 w-8 text-yellow-600" />
+              <AlertTriangle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-red-600">Out of Stock</p>
-                <p className="text-2xl font-bold text-red-900 mt-1">{stats.outOfStock}</p>
+                <p className="text-sm font-medium text-gray-600">Out of Stock</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.outOfStock}</p>
               </div>
-              <TrendingDown className="h-8 w-8 text-red-600" />
+              <TrendingDown className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
 
-        <button
+        <Button
           onClick={handleAddItem}
-          className="flex items-center space-x-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors h-fit flex-shrink-0"
+          className="flex-shrink-0"
         >
-          <Plus className="h-5 w-5" />
+          <Plus />
           <span>Add Stock</span>
-        </button>
+        </Button>
       </div>
 
       {/* Filters */}
       <div className="flex gap-2 mb-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
             type="text"
             placeholder="Search by item name, code, or location..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Categories</option>
           {categories.map((cat) => (
@@ -412,7 +409,7 @@ export default function StockPage() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Status</option>
           <option value="in_stock">In Stock</option>
@@ -420,131 +417,93 @@ export default function StockPage() {
           <option value="out_of_stock">Out of Stock</option>
           <option value="overstock">Overstock</option>
         </select>
-        <button
+        <Button
+          variant="outline"
           onClick={handleExport}
-          className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
         >
-          <Download className="h-4 w-4" />
+          <Download />
           <span>Export</span>
-        </button>
+        </Button>
       </div>
 
       {/* Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-        <table className="w-full">
-          <thead className="bg-gray-50 border-b border-gray-200">
+        <DataGrid search={false}>
+          <thead>
             <tr>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Item Code</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Item Name</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Stock</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Levels</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Location</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Value</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+              <th>Item Code</th>
+              <th>Item Name</th>
+              <th>Category</th>
+              <th>Stock</th>
+              <th>Levels</th>
+              <th>Location</th>
+              <th>Value</th>
+              <th>Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200">
-            {paginatedItems.map((item) => (
+          <tbody>
+            {filteredItems.map((item) => (
               <tr
                 key={item.id}
-                className="hover:bg-gray-50 cursor-pointer"
+                className="cursor-pointer"
                 onClick={() => handleViewItem(item)}
               >
-                <td className="px-3 py-2 font-medium text-gray-900">{item.itemCode}</td>
-                <td className="px-3 py-2">
+                <td className="font-medium text-gray-900">{item.itemCode}</td>
+                <td>
                   <div className="font-medium text-gray-900">{item.itemName}</div>
-                  <div className="text-sm text-gray-500">Updated: {item.lastUpdated}</div>
+                  <div className="text-gray-500">Updated: {item.lastUpdated}</div>
                 </td>
-                <td className="px-3 py-2 text-sm">{item.category}</td>
-                <td className="px-3 py-2">
-                  <div className="font-bold text-blue-900">
+                <td>{item.category}</td>
+                <td>
+                  <div className="font-semibold text-gray-900">
                     {item.currentStock} {item.unit}
                   </div>
                   <div className="text-xs text-gray-500">${Number(item.unitCost ?? 0).toFixed(2)}/{item.unit}</div>
                 </td>
-                <td className="px-3 py-2 text-sm">
+                <td>
                   <div className="text-gray-700">Min: {item.reorderLevel}</div>
                   <div className="text-gray-700">Max: {item.maxLevel}</div>
                 </td>
-                <td className="px-3 py-2 text-sm font-mono text-gray-600">{item.location}</td>
-                <td className="px-3 py-2 font-semibold text-green-700">${(item.totalValue ?? 0).toLocaleString()}</td>
-                <td className="px-3 py-2">
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[item.status]}`}>
+                <td className="font-mono text-gray-600">{item.location}</td>
+                <td className="font-semibold text-green-700">${(item.totalValue ?? 0).toLocaleString()}</td>
+                <td>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[item.status]}`}>
                     {statusLabels[item.status]}
                   </span>
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   <div className="flex items-center space-x-1">
-                    <button
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleEditItem(item);
                       }}
-                      className="flex items-center space-x-1 px-3 py-1.5 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors text-sm font-medium"
                     >
-                      <Edit className="h-4 w-4" />
+                      <Edit />
                       <span>Edit</span>
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleQuickAdjust(item);
                       }}
-                      className="flex items-center space-x-1 px-3 py-1.5 text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors text-sm font-medium"
                     >
-                      <TrendingUp className="h-4 w-4" />
+                      <TrendingUp />
                       <span>Adjust</span>
-                    </button>
+                    </Button>
                   </div>
                 </td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
 
         {/* Pagination */}
-        <div className="px-3 py-2 border-t border-gray-200 flex items-center justify-between">
-          <div className="text-sm text-gray-700">
-            Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredItems.length)} of{' '}
-            {filteredItems.length} items
-          </div>
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <div className="flex items-center space-x-1">
-              {Array.from({ length: totalPages }, (_, i) => i + 1)
-                .filter((page) => {
-                  return page === 1 || page === totalPages || (page >= currentPage - 1 && page <= currentPage + 1);
-                })
-                .map((page, index, array) => (
-                  <div key={page} className="flex items-center">
-                    {index > 0 && array[index - 1] !== page - 1 && <span className="px-2 text-gray-400">...</span>}
-                    <button
-                      onClick={() => setCurrentPage(page)}
-                      className={`px-3 py-1 rounded-lg ${currentPage === page ? 'bg-blue-600 text-white' : 'border border-gray-300 hover:bg-gray-50'
-                        }`}
-                    >
-                      {page}
-                    </button>
-                  </div>
-                ))}
-            </div>
-            <button
-              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-              disabled={currentPage === totalPages}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
       </div>
 
       {/* Modals */}

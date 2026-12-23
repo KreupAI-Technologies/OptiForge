@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   GitBranch, Plus, Search, Edit2, Trash2, Copy,
@@ -229,7 +230,7 @@ export default function RoutingMaster() {
     const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
-      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
         <Icon className="h-3 w-3" />
         {status}
       </span>
@@ -248,9 +249,9 @@ export default function RoutingMaster() {
 
   if (isLoading) {
     return (
-      <div className="p-6 flex items-center justify-center min-h-[300px]">
+      <div className="p-3 flex items-center justify-center min-h-[300px]">
         <div className="flex items-center gap-3 text-gray-500">
-          <Clock className="h-5 w-5 animate-spin" />
+          <Clock className="h-4 w-4 animate-spin" />
           <span>Loading routings...</span>
         </div>
       </div>
@@ -259,9 +260,9 @@ export default function RoutingMaster() {
 
   if (error) {
     return (
-      <div className="p-6">
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-center gap-3 text-red-700">
-          <AlertCircle className="h-5 w-5" />
+      <div className="p-3">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-center gap-3 text-red-700">
+          <AlertCircle className="h-4 w-4" />
           <span>{error}</span>
         </div>
       </div>
@@ -269,21 +270,21 @@ export default function RoutingMaster() {
   }
 
   return (
-    <div className="p-6 ">
-      <div className="mb-3">
-        <h2 className="text-2xl font-bold mb-2">Routing Master</h2>
+    <div className="p-3">
+      <div className="mb-2">
+        <h2 className="text-base font-semibold mb-2">Routing Master</h2>
         <p className="text-gray-600">Manage manufacturing process sequences and operations</p>
       </div>
 
       {routings.length === 0 && (
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-3 flex items-center gap-3 text-blue-700">
-          <GitBranch className="h-5 w-5" />
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2 flex items-center gap-3 text-blue-700">
+          <GitBranch className="h-4 w-4" />
           <span>No routings found.</span>
         </div>
       )}
 
-      <div className="bg-white rounded-lg shadow">
-        <div className="p-4 border-b border-gray-200">
+      <div className="bg-white rounded-lg">
+        <div className="p-3 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between">
             <div className="flex flex-1 gap-2">
               <div className="relative flex-1 max-w-md">
@@ -293,13 +294,13 @@ export default function RoutingMaster() {
                   placeholder="Search routings..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Status</option>
                 <option value="Active">Active</option>
@@ -308,13 +309,12 @@ export default function RoutingMaster() {
                 <option value="Obsolete">Obsolete</option>
               </select>
             </div>
-            <button
+            <Button
               onClick={openCreateModal}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Add Routing
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -322,7 +322,7 @@ export default function RoutingMaster() {
           {filteredRoutings.map((routing) => (
             <div key={routing.id} className="border-b border-gray-200">
               <div
-                className="p-4 hover:bg-gray-50 cursor-pointer"
+                className="p-3 hover:bg-gray-50 cursor-pointer"
                 onClick={() => setExpandedRouting(expandedRouting === routing.id ? null : routing.id)}
               >
                 <div className="flex items-center justify-between">
@@ -389,7 +389,7 @@ export default function RoutingMaster() {
                       <Trash2 className="h-4 w-4" />
                     </button>
                     <ArrowDown
-                      className={`h-4 w-4 text-gray-400 transition-transform ${expandedRouting === routing.id ? 'transform rotate-180' : ''
+                      className={`h-4 w-4 text-gray-400 ${expandedRouting === routing.id ? 'rotate-180' : ''
                         }`}
                     />
                   </div>
@@ -398,7 +398,7 @@ export default function RoutingMaster() {
 
               {expandedRouting === routing.id && (
                 <div className="bg-gray-50 p-3 border-t border-gray-200">
-                  <h4 className="font-medium text-sm mb-3 flex items-center gap-2">
+                  <h4 className="font-medium text-sm mb-2 flex items-center gap-2">
                     <GitBranch className="h-4 w-4" />
                     Process Steps
                   </h4>
@@ -453,10 +453,10 @@ export default function RoutingMaster() {
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-hidden">
-            <div className="p-4 border-b border-gray-200 flex justify-between items-center">
-              <h3 className="text-lg font-semibold">
+            <div className="p-3 border-b border-gray-200 flex justify-between items-center">
+              <h3 className="text-sm font-semibold">
                 {selectedRouting ? 'Edit Routing' : 'Add New Routing'}
               </h3>
               <button onClick={() => setIsModalOpen(false)} className="text-gray-500 hover:text-gray-700">
@@ -464,7 +464,7 @@ export default function RoutingMaster() {
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
+            <div className="p-3 overflow-y-auto max-h-[calc(90vh-140px)]">
               <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-2">
                   <div>
@@ -475,7 +475,7 @@ export default function RoutingMaster() {
                       type="text"
                       value={form.code}
                       onChange={(e) => setForm({ ...form, code: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="RTG-XXX"
                     />
                   </div>
@@ -487,7 +487,7 @@ export default function RoutingMaster() {
                       type="text"
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Enter routing name"
                     />
                   </div>
@@ -501,7 +501,7 @@ export default function RoutingMaster() {
                     <select
                       value={form.itemId}
                       onChange={(e) => setForm({ ...form, itemId: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select item</option>
                       <ItemOptions />
@@ -515,7 +515,7 @@ export default function RoutingMaster() {
                       type="text"
                       value={form.version}
                       onChange={(e) => setForm({ ...form, version: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="V1.0"
                     />
                   </div>
@@ -526,7 +526,7 @@ export default function RoutingMaster() {
                     <select
                       value={form.status}
                       onChange={(e) => setForm({ ...form, status: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="Active">Active</option>
                       <option value="Inactive">Inactive</option>
@@ -542,7 +542,7 @@ export default function RoutingMaster() {
                     id="defaultRouting"
                     checked={form.defaultRouting}
                     onChange={(e) => setForm({ ...form, defaultRouting: e.target.checked })}
-                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    className="rounded border-gray-300 text-blue-600"
                   />
                   <label htmlFor="defaultRouting" className="text-sm text-gray-700">
                     Set as default routing for this item
@@ -556,7 +556,7 @@ export default function RoutingMaster() {
                   <textarea
                     value={form.notes}
                     onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     rows={3}
                     placeholder="Additional notes about this routing"
                   />
@@ -564,23 +564,22 @@ export default function RoutingMaster() {
               </div>
             </div>
 
-            <div className="p-4 border-t border-gray-200 flex justify-end items-center gap-2">
+            <div className="p-3 border-t border-gray-200 flex justify-end items-center gap-2">
               {formError && (
                 <span className="text-sm text-red-600 mr-auto">{formError}</span>
               )}
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSave}
                 disabled={isSaving}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSaving ? 'Saving...' : 'Save Routing'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

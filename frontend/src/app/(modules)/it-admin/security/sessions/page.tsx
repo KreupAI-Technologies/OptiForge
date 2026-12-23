@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useState } from 'react';
 import { Users, Monitor, Smartphone, Clock, MapPin, XCircle, Shield, AlertTriangle, RefreshCw, Settings, Download, Trash2, Eye, Loader2 } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -272,103 +274,99 @@ const SessionManagementPage = () => {
   };
 
   return (
-    <div className="p-6 max-w-[1600px]">
+    <div className="p-3 max-w-[1600px]">
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <Users className="w-6 h-6 text-blue-600" />
-            </div>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Session Management</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Session Management</h1>
               <p className="text-gray-600">Monitor and manage active user sessions</p>
             </div>
           </div>
           <div className="flex gap-2">
-            <button
+            <Button
+              variant="outline"
               onClick={handleRefresh}
               disabled={loading}
-              className="flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors disabled:opacity-60"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
               Refresh
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleExport}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
-              <Download className="w-4 h-4" />
+              <Download />
               Export
-            </button>
+            </Button>
             {selectedSessions.length > 0 && (
-              <button
+              <Button
+                variant="destructive"
                 onClick={handleTerminateSelected}
-                className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
               >
-                <XCircle className="w-4 h-4" />
+                <XCircle />
                 Terminate Selected ({selectedSessions.length})
-              </button>
+              </Button>
             )}
           </div>
         </div>
       </div>
 
       {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-2 mb-3">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-2 mb-2">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Total Sessions</span>
             <Shield className="w-4 h-4 text-blue-600" />
           </div>
-          <div className="text-2xl font-bold text-gray-900">{stats.totalSessions}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.totalSessions}</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Active</span>
             <Users className="w-4 h-4 text-green-600" />
           </div>
-          <div className="text-2xl font-bold text-green-600">{stats.activeSessions}</div>
+          <div className="text-xl font-semibold text-green-600">{stats.activeSessions}</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Idle</span>
             <Clock className="w-4 h-4 text-yellow-600" />
           </div>
-          <div className="text-2xl font-bold text-yellow-600">{stats.idleSessions}</div>
+          <div className="text-xl font-semibold text-yellow-600">{stats.idleSessions}</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Suspicious</span>
             <AlertTriangle className="w-4 h-4 text-red-600" />
           </div>
-          <div className="text-2xl font-bold text-red-600">{stats.suspiciousSessions}</div>
+          <div className="text-xl font-semibold text-red-600">{stats.suspiciousSessions}</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Unique Users</span>
             <Users className="w-4 h-4 text-purple-600" />
           </div>
-          <div className="text-2xl font-bold text-purple-600">{stats.uniqueUsers}</div>
+          <div className="text-xl font-semibold text-purple-600">{stats.uniqueUsers}</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Mobile Devices</span>
             <Smartphone className="w-4 h-4 text-orange-600" />
           </div>
-          <div className="text-2xl font-bold text-orange-600">{stats.mobileDevices}</div>
+          <div className="text-xl font-semibold text-orange-600">{stats.mobileDevices}</div>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 mb-2">
         <div className="border-b border-gray-200">
-          <div className="flex gap-2 px-6">
+          <div className="flex gap-2 px-3">
             <button
               onClick={() => setActiveTab('active')}
               className={`py-4 px-2 border-b-2 font-medium text-sm transition-colors ${
@@ -394,7 +392,7 @@ const SessionManagementPage = () => {
 
         {/* Active Sessions Tab */}
         {activeTab === 'active' && (
-          <div className="p-6">
+          <div className="p-3">
             {/* Filters */}
             <div className="flex flex-wrap gap-2 mb-3">
               <div className="flex-1 min-w-[300px]">
@@ -403,13 +401,13 @@ const SessionManagementPage = () => {
                   placeholder="Search by user, email, or IP..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <select
                 value={filterDevice}
                 onChange={(e) => setFilterDevice(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Devices</option>
                 <option value="desktop">Desktop</option>
@@ -420,7 +418,7 @@ const SessionManagementPage = () => {
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="active">Active</option>
@@ -430,88 +428,87 @@ const SessionManagementPage = () => {
             </div>
 
             {loading && (
-              <div className="flex flex-col items-center justify-center py-12 text-gray-500">
-                <Loader2 className="w-8 h-8 animate-spin mb-3" />
+              <div className="flex flex-col items-center justify-center py-6 text-gray-500">
+                <Loader2 className="w-5 h-5 animate-spin mb-3" />
                 <p>Loading active sessions...</p>
               </div>
             )}
 
             {!loading && error && (
-              <div className="flex flex-col items-center justify-center py-12">
-                <AlertTriangle className="w-8 h-8 text-red-500 mb-3" />
-                <p className="text-red-600 mb-3">{error}</p>
-                <button
+              <div className="flex flex-col items-center justify-center py-6">
+                <AlertTriangle className="w-5 h-5 text-red-500 mb-3" />
+                <p className="text-red-600 mb-2">{error}</p>
+                <Button
                   onClick={loadSessions}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                 >
                   Retry
-                </button>
+                </Button>
               </div>
             )}
 
             {/* Sessions Table */}
             {!loading && !error && (
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <DataGrid search={false} emptyText={null}>
                 <thead>
-                  <tr className="border-b border-gray-200">
-                    <th className="text-left py-3 px-4">
+                  <tr>
+                    <th>
                       <input
                         type="checkbox"
                         checked={selectedSessions.length === filteredSessions.length && filteredSessions.length > 0}
                         onChange={handleSelectAll}
-                        className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                        className="w-4 h-4 text-blue-600 border-gray-300 rounded"
                       />
                     </th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">User</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Department</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Login Time</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Duration</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">IP Address</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Location</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Device</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Status</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Idle Time</th>
-                    <th className="text-right py-3 px-4 text-sm font-semibold text-gray-900">Actions</th>
+                    <th>User</th>
+                    <th>Department</th>
+                    <th>Login Time</th>
+                    <th>Duration</th>
+                    <th>IP Address</th>
+                    <th>Location</th>
+                    <th>Device</th>
+                    <th>Status</th>
+                    <th>Idle Time</th>
+                    <th className="text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredSessions.map((session) => (
-                    <tr key={session.id} className="border-b border-gray-100 hover:bg-gray-50">
-                      <td className="py-3 px-4">
+                    <tr key={session.id}>
+                      <td>
                         <input
                           type="checkbox"
                           checked={selectedSessions.includes(session.id)}
                           onChange={() => handleSelectSession(session.id)}
-                          className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                          className="w-4 h-4 text-blue-600 border-gray-300 rounded"
                         />
                       </td>
-                      <td className="py-3 px-4">
+                      <td>
                         <div>
                           <div className="font-medium text-gray-900">{session.userName}</div>
-                          <div className="text-sm text-gray-500">{session.email}</div>
+                          <div className="text-gray-500">{session.email}</div>
                         </div>
                       </td>
-                      <td className="py-3 px-4">
+                      <td>
                         <div>
-                          <div className="text-sm text-gray-900">{session.department}</div>
+                          <div className="text-gray-900">{session.department}</div>
                           <div className="text-xs text-gray-500">{session.role}</div>
                         </div>
                       </td>
-                      <td className="py-3 px-4 text-sm text-gray-600">{session.loginTime}</td>
-                      <td className="py-3 px-4 text-sm text-gray-600">{session.duration}</td>
-                      <td className="py-3 px-4">
-                        <code className="text-sm bg-gray-100 px-2 py-1 rounded">{session.ipAddress}</code>
+                      <td className="text-gray-600">{session.loginTime}</td>
+                      <td className="text-gray-600">{session.duration}</td>
+                      <td>
+                        <code className="bg-gray-100 px-2 py-1 rounded">{session.ipAddress}</code>
                       </td>
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
+                      <td>
+                        <div className="flex items-center gap-2 text-gray-600">
                           <MapPin className="w-4 h-4" />
                           {session.location}
                         </div>
                       </td>
-                      <td className="py-3 px-4">
+                      <td>
                         <div className="space-y-1">
-                          <div className="flex items-center gap-2 text-sm text-gray-600">
+                          <div className="flex items-center gap-2 text-gray-600">
                             {getDeviceIcon(session.device)}
                             {session.device}
                           </div>
@@ -519,17 +516,17 @@ const SessionManagementPage = () => {
                           <div className="text-xs text-gray-500">{session.os}</div>
                         </div>
                       </td>
-                      <td className="py-3 px-4">
-                        <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(session.status)}`}>
+                      <td>
+                        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(session.status)}`}>
                           {session.status}
                         </span>
                       </td>
-                      <td className="py-3 px-4">
-                        <span className={`text-sm ${session.idleTime > 60 ? 'text-red-600 font-medium' : session.idleTime > 15 ? 'text-yellow-600' : 'text-gray-600'}`}>
+                      <td>
+                        <span className={` ${session.idleTime > 60 ? 'text-red-600 font-medium' : session.idleTime > 15 ? 'text-yellow-600' : 'text-gray-600'}`}>
                           {session.idleTime} min
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-right">
+                      <td className="text-right">
                         <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={() => setViewing(session)}
@@ -541,14 +538,12 @@ const SessionManagementPage = () => {
                           <button
                             onClick={() => handleTerminateSession(session.id)}
                             className="text-red-600 hover:text-red-700 p-1"
-                           
                           >
                             <XCircle className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => handleTerminateAllUserSessions(session.userId, session.userName)}
                             className="text-orange-600 hover:text-orange-700 p-1"
-                           
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -557,13 +552,13 @@ const SessionManagementPage = () => {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
             )}
 
             {!loading && !error && filteredSessions.length === 0 && (
-              <div className="flex flex-col items-center justify-center py-12">
-                <Users className="w-12 h-12 text-gray-400 mb-3" />
+              <div className="flex flex-col items-center justify-center py-6">
+                <Users className="w-5 h-5 text-gray-400 mb-3" />
                 <p className="text-gray-600">No active sessions found matching your criteria</p>
               </div>
             )}
@@ -572,7 +567,7 @@ const SessionManagementPage = () => {
 
         {/* Settings Tab */}
         {activeTab === 'settings' && (
-          <div className="p-6">
+          <div className="p-3">
             <div className="w-full space-y-3">
               <p className="text-sm text-gray-600">
                 These rules apply to everyone in your company and are checked by the server on every sign-in and request
@@ -582,7 +577,7 @@ const SessionManagementPage = () => {
               {/* Session Limits */}
               <div className="bg-gray-50 rounded-lg p-3">
                 <div className="flex items-center gap-2 mb-2">
-                  <Settings className="w-5 h-5 text-gray-700" />
+                  <Settings className="w-4 h-4 text-gray-700" />
                   <h3 className="font-semibold text-gray-900">Sessions per user</h3>
                 </div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Maximum open sessions per user</label>
@@ -590,7 +585,7 @@ const SessionManagementPage = () => {
                   type="number"
                   value={settings.maxSessions}
                   onChange={(e) => setSettings({ ...settings, maxSessions: Math.max(0, parseInt(e.target.value, 10) || 0) })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   min="0"
                   max="50"
                 />
@@ -602,7 +597,7 @@ const SessionManagementPage = () => {
               {/* Timeout Settings */}
               <div className="bg-gray-50 rounded-lg p-3">
                 <div className="flex items-center gap-2 mb-2">
-                  <Clock className="w-5 h-5 text-gray-700" />
+                  <Clock className="w-4 h-4 text-gray-700" />
                   <h3 className="font-semibold text-gray-900">Timeouts</h3>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -614,7 +609,7 @@ const SessionManagementPage = () => {
                       onChange={(e) =>
                         setSettings({ ...settings, sessionTimeoutMinutes: Math.max(0, parseInt(e.target.value, 10) || 0) })
                       }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       min="0"
                       step="15"
                     />
@@ -628,7 +623,7 @@ const SessionManagementPage = () => {
                       onChange={(e) =>
                         setSettings({ ...settings, idleTimeoutMinutes: Math.max(0, parseInt(e.target.value, 10) || 0) })
                       }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       min="0"
                       step="5"
                     />
@@ -641,7 +636,7 @@ const SessionManagementPage = () => {
               <div className="space-y-2">
                 {settingsBanner && (
                   <div
-                    className={`rounded-lg border px-4 py-2 text-sm ${
+                    className={`rounded-lg border px-3 py-2 text-sm ${
                       settingsBanner.type === 'success'
                         ? 'border-green-200 bg-green-50 text-green-700'
                         : 'border-red-200 bg-red-50 text-red-700'
@@ -650,14 +645,13 @@ const SessionManagementPage = () => {
                     {settingsBanner.text}
                   </div>
                 )}
-                <button
+                <Button
                   onClick={handleSaveSettings}
                   disabled={savingSettings}
-                  className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-60"
                 >
-                  <Settings className="w-4 h-4" />
+                  <Settings />
                   {savingSettings ? 'Saving...' : 'Save Settings'}
-                </button>
+                </Button>
               </div>
             </div>
           </div>

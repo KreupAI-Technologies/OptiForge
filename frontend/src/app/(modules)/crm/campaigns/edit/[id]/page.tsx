@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { ArrowLeft, Save, X, Mail, Users, Activity, BarChart3, Calendar } from 'lucide-react';
@@ -126,9 +127,9 @@ export default function CampaignEditPage() {
 
   if (!isLoading && !loadError && !existingCampaign) {
     return (
-      <div className="p-8">
+      <div className="p-3">
         <div className="text-center">
-          <h2 className="text-2xl font-semibold text-gray-900 mb-2">Campaign Not Found</h2>
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Campaign Not Found</h2>
           <p className="text-gray-600 mb-2">The campaign you're trying to edit doesn't exist.</p>
           <Link href="/crm/campaigns" className="text-blue-600 hover:underline">
             Return to Campaigns
@@ -258,24 +259,24 @@ export default function CampaignEditPage() {
   const getTypeIcon = (type: string) => {
     switch (type) {
       case 'email':
-        return <Mail className="w-5 h-5" />;
+        return <Mail className="w-4 h-4" />;
       case 'social':
-        return <Users className="w-5 h-5" />;
+        return <Users className="w-4 h-4" />;
       case 'webinar':
-        return <Activity className="w-5 h-5" />;
+        return <Activity className="w-4 h-4" />;
       case 'content':
-        return <BarChart3 className="w-5 h-5" />;
+        return <BarChart3 className="w-4 h-4" />;
       case 'event':
-        return <Calendar className="w-5 h-5" />;
+        return <Calendar className="w-4 h-4" />;
       default:
-        return <Mail className="w-5 h-5" />;
+        return <Mail className="w-4 h-4" />;
     }
   };
 
   return (
-    <div className="p-8">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={() => router.back()}
           className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-2"
@@ -286,36 +287,36 @@ export default function CampaignEditPage() {
 
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Edit Campaign</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Edit Campaign</h1>
             <p className="text-gray-600 mt-1">Update campaign details and settings</p>
           </div>
         </div>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
       {saveError && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {saveError}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-3">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <form onSubmit={handleSubmit} className="space-y-2">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
           {/* Main Form */}
-          <div className="lg:col-span-2 space-y-3">
+          <div className="lg:col-span-2 space-y-2">
             {/* Basic Information */}
-            <div className="bg-white rounded-xl border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">Basic Information</h2>
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Basic Information</h2>
 
               <div className="space-y-2">
                 {/* Campaign Name */}
@@ -328,7 +329,7 @@ export default function CampaignEditPage() {
                     id="name"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                    className={`w-full px-4 py-2 border rounded-lg ${
                       errors.name ? 'border-red-500' : 'border-gray-300'
                     }`}
                     placeholder="Enter campaign name"
@@ -348,7 +349,7 @@ export default function CampaignEditPage() {
                       id="type"
                       value={formData.type}
                       onChange={(e) => setFormData({ ...formData, type: e.target.value as any })}
-                      className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none ${
+                      className={`w-full px-4 py-2 border rounded-lg appearance-none ${
                         errors.type ? 'border-red-500' : 'border-gray-300'
                       }`}
                     >
@@ -377,7 +378,7 @@ export default function CampaignEditPage() {
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     rows={4}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="Enter campaign description"
                   />
                 </div>
@@ -385,8 +386,8 @@ export default function CampaignEditPage() {
             </div>
 
             {/* Campaign Details */}
-            <div className="bg-white rounded-xl border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">Campaign Details</h2>
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Campaign Details</h2>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {/* Status */}
@@ -398,7 +399,7 @@ export default function CampaignEditPage() {
                     id="status"
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                    className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                    className={`w-full px-4 py-2 border rounded-lg ${
                       errors.status ? 'border-red-500' : 'border-gray-300'
                     }`}
                   >
@@ -423,7 +424,7 @@ export default function CampaignEditPage() {
                     id="owner"
                     value={formData.owner}
                     onChange={(e) => setFormData({ ...formData, owner: e.target.value })}
-                    className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                    className={`w-full px-4 py-2 border rounded-lg ${
                       errors.owner ? 'border-red-500' : 'border-gray-300'
                     }`}
                     placeholder="Enter owner name"
@@ -443,7 +444,7 @@ export default function CampaignEditPage() {
                     id="startDate"
                     value={formData.startDate}
                     onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                    className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                    className={`w-full px-4 py-2 border rounded-lg ${
                       errors.startDate ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -462,7 +463,7 @@ export default function CampaignEditPage() {
                     id="endDate"
                     value={formData.endDate}
                     onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -476,7 +477,7 @@ export default function CampaignEditPage() {
                     id="budget"
                     value={formData.budget}
                     onChange={(e) => setFormData({ ...formData, budget: parseFloat(e.target.value) || 0 })}
-                    className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                    className={`w-full px-4 py-2 border rounded-lg ${
                       errors.budget ? 'border-red-500' : 'border-gray-300'
                     }`}
                     placeholder="0"
@@ -496,7 +497,7 @@ export default function CampaignEditPage() {
                     id="audience"
                     value={formData.audience}
                     onChange={(e) => setFormData({ ...formData, audience: parseInt(e.target.value) || 0 })}
-                    className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                    className={`w-full px-4 py-2 border rounded-lg ${
                       errors.audience ? 'border-red-500' : 'border-gray-300'
                     }`}
                     placeholder="0"
@@ -509,16 +510,16 @@ export default function CampaignEditPage() {
             </div>
 
             {/* Campaign Goals */}
-            <div className="bg-white rounded-xl border border-gray-200 p-3">
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-center justify-between mb-2">
-                <h2 className="text-lg font-semibold text-gray-900">Campaign Goals</h2>
-                <button
+                <h2 className="text-base font-semibold text-gray-900">Campaign Goals</h2>
+                <Button
+                  size="sm"
                   type="button"
                   onClick={addGoal}
-                  className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 >
                   Add Goal
-                </button>
+                </Button>
               </div>
 
               <div className="space-y-3">
@@ -528,17 +529,19 @@ export default function CampaignEditPage() {
                       type="text"
                       value={goal}
                       onChange={(e) => updateGoal(index, e.target.value)}
-                      className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                       placeholder="Enter campaign goal"
                     />
                     {(formData.goals ?? []).length > 1 && (
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         type="button"
                         onClick={() => removeGoal(index)}
-                        className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                        className="text-red-700"
                       >
-                        <X className="w-5 h-5" />
-                      </button>
+                        <X />
+                      </Button>
                     )}
                   </div>
                 ))}
@@ -546,16 +549,16 @@ export default function CampaignEditPage() {
             </div>
 
             {/* Marketing Channels */}
-            <div className="bg-white rounded-xl border border-gray-200 p-3">
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-center justify-between mb-2">
-                <h2 className="text-lg font-semibold text-gray-900">Marketing Channels</h2>
-                <button
+                <h2 className="text-base font-semibold text-gray-900">Marketing Channels</h2>
+                <Button
+                  size="sm"
                   type="button"
                   onClick={addChannel}
-                  className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 >
                   Add Channel
-                </button>
+                </Button>
               </div>
 
               <div className="space-y-3">
@@ -565,17 +568,19 @@ export default function CampaignEditPage() {
                       type="text"
                       value={channel}
                       onChange={(e) => updateChannel(index, e.target.value)}
-                      className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                       placeholder="Enter marketing channel"
                     />
                     {(formData.channels ?? []).length > 1 && (
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         type="button"
                         onClick={() => removeChannel(index)}
-                        className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                        className="text-red-700"
                       >
-                        <X className="w-5 h-5" />
-                      </button>
+                        <X />
+                      </Button>
                     )}
                   </div>
                 ))}
@@ -584,69 +589,70 @@ export default function CampaignEditPage() {
           </div>
 
           {/* Sidebar - Current Stats (Read-only) */}
-          <div className="space-y-3">
-            <div className="bg-white rounded-xl border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">Current Performance</h2>
+          <div className="space-y-2">
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Current Performance</h2>
               <p className="text-sm text-gray-600 mb-2">These stats are read-only and reflect current campaign performance.</p>
 
               <div className="space-y-2">
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Amount Spent</p>
-                  <p className="text-xl font-bold text-blue-600">${(existingCampaign?.spent ?? 0).toLocaleString()}</p>
+                  <p className="text-xl font-semibold text-blue-600">${(existingCampaign?.spent ?? 0).toLocaleString()}</p>
                 </div>
 
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Total Revenue</p>
-                  <p className="text-xl font-bold text-green-600">${(existingCampaign?.revenue ?? 0).toLocaleString()}</p>
+                  <p className="text-xl font-semibold text-green-600">${(existingCampaign?.revenue ?? 0).toLocaleString()}</p>
                 </div>
 
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Conversions</p>
-                  <p className="text-xl font-bold text-gray-900">{existingCampaign?.converted ?? 0}</p>
+                  <p className="text-xl font-semibold text-gray-900">{existingCampaign?.converted ?? 0}</p>
                 </div>
 
-                <div className="pt-4 border-t border-gray-200">
+                <div className="pt-3 border-t border-gray-200">
                   <p className="text-sm text-gray-500 mb-1">Messages Sent</p>
-                  <p className="text-lg font-semibold text-gray-900">{(existingCampaign?.sent ?? 0).toLocaleString()}</p>
+                  <p className="text-base font-semibold text-gray-900">{(existingCampaign?.sent ?? 0).toLocaleString()}</p>
                 </div>
 
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Delivered</p>
-                  <p className="text-lg font-semibold text-gray-900">{(existingCampaign?.delivered ?? 0).toLocaleString()}</p>
+                  <p className="text-base font-semibold text-gray-900">{(existingCampaign?.delivered ?? 0).toLocaleString()}</p>
                 </div>
 
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Opened</p>
-                  <p className="text-lg font-semibold text-gray-900">{(existingCampaign?.opened ?? 0).toLocaleString()}</p>
+                  <p className="text-base font-semibold text-gray-900">{(existingCampaign?.opened ?? 0).toLocaleString()}</p>
                 </div>
 
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Clicked</p>
-                  <p className="text-lg font-semibold text-gray-900">{(existingCampaign?.clicked ?? 0).toLocaleString()}</p>
+                  <p className="text-base font-semibold text-gray-900">{(existingCampaign?.clicked ?? 0).toLocaleString()}</p>
                 </div>
               </div>
             </div>
 
             {/* Action Buttons */}
-            <div className="bg-white rounded-xl border border-gray-200 p-3">
-              <div className="space-y-3">
-                <button
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <div className="space-y-2">
+                <Button
                   type="submit"
                   disabled={isSaving}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-60"
+                  className="w-full"
                 >
-                  <Save className="w-5 h-5" />
+                  <Save />
                   <span>{isSaving ? 'Saving…' : 'Save Changes'}</span>
-                </button>
+                </Button>
 
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={handleCancel}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium"
+                  className="w-full"
                 >
-                  <X className="w-5 h-5" />
+                  <X />
                   <span>Cancel</span>
-                </button>
+                </Button>
               </div>
             </div>
           </div>

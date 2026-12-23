@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { Cog, Plus, Edit2, Trash2, Play, Pause, ChevronDown, ChevronRight, Save, X, AlertCircle } from 'lucide-react'
@@ -235,8 +236,8 @@ export default function AssignmentRulesPage() {
 
   const getTypeIcon = (type: AssignmentRule['type']) => {
     switch (type) {
-      case 'round_robin': return '🔄'
-      case 'territory': return '🗺️'
+      case 'round_robin': return ''
+      case 'territory': return ''
       case 'load_balanced': return '⚖️'
       case 'custom': return '⚙️'
     }
@@ -278,52 +279,48 @@ export default function AssignmentRulesPage() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Header */}
       <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
-        <div className="p-6">
+        <div className="p-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-blue-100 rounded-lg">
-                <Cog className="w-6 h-6 text-blue-600" />
-              </div>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Lead Assignment Rules</h1>
+                <h1 className="text-xl font-semibold text-gray-900">Lead Assignment Rules</h1>
                 <p className="text-sm text-gray-600 mt-1">
                   Automate lead distribution with intelligent routing rules
                 </p>
               </div>
             </div>
-            <button
+            <Button
               onClick={() => setShowCreateDialog(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               Create Rule
-            </button>
+            </Button>
           </div>
 
           {/* Stats Summary */}
-          <div className="grid grid-cols-4 gap-2 mt-6">
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-              <div className="text-sm text-blue-600 font-medium">Total Rules</div>
-              <div className="text-2xl font-bold text-blue-900 mt-1">{rules.length}</div>
+          <div className="grid grid-cols-4 gap-2 mt-3">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-sm text-gray-600 font-medium">Total Rules</div>
+              <div className="text-xl font-semibold text-gray-900 mt-1">{rules.length}</div>
             </div>
-            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-              <div className="text-sm text-green-600 font-medium">Active Rules</div>
-              <div className="text-2xl font-bold text-green-900 mt-1">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-sm text-gray-600 font-medium">Active Rules</div>
+              <div className="text-xl font-semibold text-gray-900 mt-1">
                 {rules.filter(r => r.active).length}
               </div>
             </div>
-            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
-              <div className="text-sm text-purple-600 font-medium">Total Assignments</div>
-              <div className="text-2xl font-bold text-purple-900 mt-1">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-sm text-gray-600 font-medium">Total Assignments</div>
+              <div className="text-xl font-semibold text-gray-900 mt-1">
                 {rules.reduce((sum, r) => sum + (Number(r.totalAssignments) || 0), 0)}
               </div>
             </div>
-            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
-              <div className="text-sm text-orange-600 font-medium">Avg. Load</div>
-              <div className="text-2xl font-bold text-orange-900 mt-1">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-sm text-gray-600 font-medium">Avg. Load</div>
+              <div className="text-xl font-semibold text-gray-900 mt-1">
                 {averageLoad}%
               </div>
             </div>
@@ -332,30 +329,29 @@ export default function AssignmentRulesPage() {
       </div>
 
       {/* Rules List */}
-      <div className="p-6 space-y-2">
+      <div className="p-3 space-y-2">
         {isLoading && (
-          <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
             <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
             Loading assignment rules…
           </div>
         )}
         {loadError && !isLoading && (
-          <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertCircle className="h-4 w-4" />
             {loadError}
           </div>
         )}
         {!isLoading && rules.length === 0 ? (
-          <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
-            <Cog className="w-16 h-16 text-gray-300 mb-2" />
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">No Assignment Rules</h3>
+          <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+            <Cog className="w-5 h-5 text-gray-300 mb-2" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">No Assignment Rules</h3>
             <p className="text-gray-600 mb-2">Create your first rule to automate lead distribution</p>
-            <button
+            <Button
               onClick={() => setShowCreateDialog(true)}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
             >
               Create First Rule
-            </button>
+            </Button>
           </div>
         ) : (
           rules
@@ -363,28 +359,29 @@ export default function AssignmentRulesPage() {
             .map((rule) => (
               <div
                 key={rule.id}
-                className={`bg-white rounded-lg border-2 transition-all ${
+                className={`bg-white rounded-lg border-2 ${
                   rule.active ? 'border-green-200' : 'border-gray-200'
                 }`}
               >
                 {/* Rule Header */}
-                <div className="p-4">
+                <div className="p-3">
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-2 flex-1">
-                      <button
+                      <Button
+                        variant="ghost"
                         onClick={() => toggleRuleExpansion(rule.id)}
-                        className="p-1 hover:bg-gray-100 rounded transition-colors mt-1"
+                        className="mt-1"
                       >
                         {expandedRules.has(rule.id) ? (
-                          <ChevronDown className="w-5 h-5 text-gray-600" />
+                          <ChevronDown className="w-4 h-4 text-gray-600" />
                         ) : (
-                          <ChevronRight className="w-5 h-5 text-gray-600" />
+                          <ChevronRight className="w-4 h-4 text-gray-600" />
                         )}
-                      </button>
+                      </Button>
 
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
-                          <span className="text-2xl">{getTypeIcon(rule.type)}</span>
+                          <span className="text-xl">{getTypeIcon(rule.type)}</span>
                           <div>
                             <h3 className="font-semibold text-gray-900">{rule.name}</h3>
                             <p className="text-sm text-gray-600">{rule.description}</p>
@@ -392,14 +389,14 @@ export default function AssignmentRulesPage() {
                         </div>
 
                         <div className="flex items-center gap-2 mt-3">
-                          <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                          <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                             rule.active
                               ? 'bg-green-100 text-green-700'
                               : 'bg-gray-100 text-gray-600'
                           }`}>
                             {rule.active ? '● Active' : '○ Inactive'}
                           </span>
-                          <span className="px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+                          <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-700">
                             {getTypeName(rule.type)}
                           </span>
                           <span className="text-xs text-gray-500">
@@ -442,20 +439,23 @@ export default function AssignmentRulesPage() {
                           <Play className="w-4 h-4" />
                         )}
                       </button>
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => setEditingRule(rule.id)}
-                        className="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors"
                         title="Edit Rule"
                       >
-                        <Edit2 className="w-4 h-4" />
-                      </button>
-                      <button
+                        <Edit2 />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => deleteRule(rule.id)}
-                        className="p-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition-colors"
+                        className="text-red-700"
                         title="Delete Rule"
                       >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                        <Trash2 />
+                      </Button>
                     </div>
                   </div>
                 </div>
@@ -463,8 +463,8 @@ export default function AssignmentRulesPage() {
                 {/* Expanded Details */}
                 {expandedRules.has(rule.id) && (
                   <div className="border-t border-gray-200 p-3 bg-gray-50">
-                    <h4 className="font-semibold text-gray-900 mb-3">Assignees & Load Distribution</h4>
-                    <div className="space-y-3">
+                    <h4 className="font-semibold text-gray-900 mb-2">Assignees & Load Distribution</h4>
+                    <div className="space-y-2">
                       {(rule.assignees ?? []).map((assignee) => (
                         <div key={assignee.id} className="bg-white rounded-lg p-3 border border-gray-200">
                           <div className="flex items-center justify-between mb-2">
@@ -495,7 +495,7 @@ export default function AssignmentRulesPage() {
                           {/* Load Bar */}
                           <div className="w-full bg-gray-200 rounded-full h-2">
                             <div
-                              className={`h-2 rounded-full transition-all ${
+                              className={`h-2 rounded-full ${
                                 assignee.currentLoad / assignee.maxLoad > 0.8
                                   ? 'bg-red-500'
                                   : assignee.currentLoad / assignee.maxLoad > 0.6

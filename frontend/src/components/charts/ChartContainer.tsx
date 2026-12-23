@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
   ZoomIn,
@@ -218,13 +219,13 @@ export function ChartContainer({
   return (
     <div
       ref={containerRef}
-      className={`bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden ${
+      className={`bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden ${
         isFullscreen ? 'fixed inset-0 z-50' : ''
       } ${className}`}
       style={{ width: isFullscreen ? '100vw' : width, height: isFullscreen ? '100vh' : height }}
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+      <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
         <div>
           {title && (
             <h3 className="font-medium text-gray-900 dark:text-white">{title}</h3>
@@ -238,13 +239,14 @@ export function ChartContainer({
           {/* Time Range Presets */}
           {onTimeRangeChange && (
             <div className="flex items-center gap-1 mr-2">
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => handleTimeRangeShift('prev')}
-                className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 rounded"
                 title="Previous period"
               >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
+                <ChevronLeft />
+              </Button>
 
               <div className="flex items-center bg-gray-100 dark:bg-gray-700 rounded-lg p-0.5">
                 {timeRangePresets.map(preset => (
@@ -253,7 +255,7 @@ export function ChartContainer({
                     onClick={() => handlePresetSelect(preset)}
                     className={`px-2 py-1 text-xs font-medium rounded transition-colors ${
                       activePreset === preset.label
-                        ? 'bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm'
+                        ? 'bg-white dark:bg-gray-600 text-gray-900 dark:text-white'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                     }`}
                   >
@@ -262,49 +264,53 @@ export function ChartContainer({
                 ))}
               </div>
 
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => handleTimeRangeShift('next')}
-                className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 rounded"
                 title="Next period"
               >
-                <ChevronRight className="w-4 h-4" />
-              </button>
+                <ChevronRight />
+              </Button>
             </div>
           )}
 
           {/* Zoom Controls */}
           {enableZoom && (
             <div className="flex items-center gap-1 border-l border-gray-200 dark:border-gray-700 pl-2">
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={handleZoomOut}
                 disabled={zoom.scale <= minZoom}
-                className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 rounded disabled:opacity-50"
                 title="Zoom out"
               >
-                <ZoomOut className="w-4 h-4" />
-              </button>
+                <ZoomOut />
+              </Button>
 
               <span className="text-xs text-gray-500 min-w-[3rem] text-center">
                 {Math.round(zoom.scale * 100)}%
               </span>
 
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={handleZoomIn}
                 disabled={zoom.scale >= maxZoom}
-                className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 rounded disabled:opacity-50"
                 title="Zoom in"
               >
-                <ZoomIn className="w-4 h-4" />
-              </button>
+                <ZoomIn />
+              </Button>
 
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={handleResetZoom}
                 disabled={zoom.scale === 1 && zoom.translateX === 0 && zoom.translateY === 0}
-                className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 rounded disabled:opacity-50"
                 title="Reset zoom"
               >
-                <RotateCcw className="w-4 h-4" />
-              </button>
+                <RotateCcw />
+              </Button>
             </div>
           )}
 
@@ -318,23 +324,25 @@ export function ChartContainer({
 
           {/* Export Button */}
           {enableExport && onExport && (
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => onExport('png')}
-              className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 rounded"
               title="Export chart"
             >
-              <Download className="w-4 h-4" />
-            </button>
+              <Download />
+            </Button>
           )}
 
           {/* Fullscreen */}
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={toggleFullscreen}
-            className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 rounded"
             title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
           >
-            <Maximize2 className="w-4 h-4" />
-          </button>
+            <Maximize2 />
+          </Button>
         </div>
       </div>
 
@@ -350,7 +358,7 @@ export function ChartContainer({
         onMouseLeave={handleMouseUp}
       >
         <div
-          className="w-full h-full transition-transform duration-100"
+          className="w-full h-full"
           style={{
             transform: `scale(${zoom.scale}) translate(${zoom.translateX / zoom.scale}px, ${zoom.translateY / zoom.scale}px)`,
             transformOrigin: 'center center',

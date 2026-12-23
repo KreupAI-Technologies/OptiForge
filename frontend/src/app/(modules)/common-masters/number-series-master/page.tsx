@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect, useMemo } from 'react';
-import { Plus, Search, Download, Filter, X, Hash, AlertCircle, TrendingUp, CheckCircle, XCircle } from 'lucide-react';
+import { Plus, Search, Download, Filter, X, AlertCircle, TrendingUp, CheckCircle, XCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ModalWrapper } from '@/components/ui/ModalWrapper';
@@ -246,7 +247,7 @@ export default function NumberSeriesMasterPage() {
       accessor: 'module',
       sortable: true,
       render: (value) => (
-        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${getModuleColor(String(value))}`}>
+        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium capitalize ${getModuleColor(String(value))}`}>
           {String(value)}
         </span>
       )
@@ -380,18 +381,18 @@ export default function NumberSeriesMasterPage() {
   }), [numberSeries]);
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-indigo-50 to-violet-50">
+    <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
       {/* Toast Notification */}
       {toast && (
         <div className="fixed top-4 right-4 z-50 max-w-md animate-slide-in">
-          <div className={`rounded-lg shadow-lg p-3 ${toast.type === 'success' ? 'bg-green-50 border border-green-200' :
+          <div className={`rounded-lg p-3 ${toast.type === 'success' ? 'bg-green-50 border border-green-200' :
             toast.type === 'error' ? 'bg-red-50 border border-red-200' :
               'bg-blue-50 border border-blue-200'
             }`}>
             <div className="flex items-start gap-3">
-              {toast.type === 'success' && <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />}
-              {toast.type === 'error' && <XCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />}
-              {toast.type === 'info' && <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />}
+              {toast.type === 'success' && <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />}
+              {toast.type === 'error' && <XCircle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />}
+              {toast.type === 'info' && <AlertCircle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />}
               <p className={`text-sm font-medium ${toast.type === 'success' ? 'text-green-800' :
                 toast.type === 'error' ? 'text-red-800' :
                   'text-blue-800'
@@ -402,30 +403,28 @@ export default function NumberSeriesMasterPage() {
       )}
 
       {/* Header */}
-      <div className="flex-none p-3 pb-4 space-y-2">
+      <div className="flex-none p-3 pb-3 space-y-2">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <Hash className="w-7 h-7 text-indigo-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
               Number Series Master
             </h1>
             <p className="text-gray-600 mt-1">Manage document numbering sequences across modules</p>
           </div>
           <div className="flex items-center gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={handleExport}
-              className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <Download className="w-4 h-4" />
+              <Download />
               <span>Export</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleAddSeries}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               <span>Add Series</span>
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -433,47 +432,47 @@ export default function NumberSeriesMasterPage() {
         <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Total Series</div>
-            <div className="text-2xl font-bold text-gray-900">{stats.total}</div>
+            <div className="text-xl font-semibold text-gray-900">{stats.total}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Active</div>
-            <div className="text-2xl font-bold text-green-600">{stats.active}</div>
+            <div className="text-xl font-semibold text-green-600">{stats.active}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
               <AlertCircle className="w-3 h-3 text-orange-600" /> Near Limit
             </div>
-            <div className="text-2xl font-bold text-orange-600">{stats.nearingLimit}</div>
+            <div className="text-xl font-semibold text-orange-600">{stats.nearingLimit}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Production</div>
-            <div className="text-2xl font-bold text-orange-600">{stats.production}</div>
+            <div className="text-xl font-semibold text-orange-600">{stats.production}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Sales</div>
-            <div className="text-2xl font-bold text-indigo-600">{stats.sales}</div>
+            <div className="text-xl font-semibold text-indigo-600">{stats.sales}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
               <TrendingUp className="w-3 h-3" /> Total Docs
             </div>
-            <div className="text-2xl font-bold text-purple-600">{((Number(stats.totalGenerated) || 0) / 1000).toFixed(1)}K</div>
+            <div className="text-xl font-semibold text-purple-600">{((Number(stats.totalGenerated) || 0) / 1000).toFixed(1)}K</div>
           </div>
         </div>
       </div>
 
-      <div className="flex-1 overflow-hidden px-6">
+      <div className="flex-1 overflow-hidden px-3">
         <div className="h-full flex flex-col bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div className="flex-none p-3 border-b border-gray-200">
             <div className="flex items-center gap-2">
               <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="text"
                   placeholder="Search by series name, code, or document type..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <button
@@ -484,7 +483,7 @@ export default function NumberSeriesMasterPage() {
                 <Filter className="w-4 h-4" />
                 <span>Filters</span>
                 {activeFilterCount > 0 && (
-                  <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-indigo-600 rounded-full">
+                  <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-semibold text-white bg-indigo-600 rounded-full">
                     {activeFilterCount}
                   </span>
                 )}
@@ -502,7 +501,7 @@ export default function NumberSeriesMasterPage() {
 
             {/* Filter Panel */}
             {showFilters && (
-              <div className="mt-4 pt-4 border-t border-gray-200 grid grid-cols-1 md:grid-cols-1 gap-2">
+              <div className="mt-3 pt-3 border-t border-gray-200 grid grid-cols-1 md:grid-cols-1 gap-2">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Module
@@ -510,7 +509,7 @@ export default function NumberSeriesMasterPage() {
                   <select
                     value={filterModule}
                     onChange={(e) => setFilterModule(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Modules</option>
                     <option value="sales">Sales</option>
@@ -554,8 +553,8 @@ export default function NumberSeriesMasterPage() {
         size="md"
       >
         {viewSeries && (
-          <div className="space-y-4 text-sm">
-            <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-2 text-sm">
+            <div className="grid grid-cols-2 gap-2">
               <div>
                 <div className="text-gray-500">Code</div>
                 <div className="font-mono font-medium text-gray-900">{viewSeries.seriesCode}</div>
@@ -619,16 +618,16 @@ export default function NumberSeriesMasterPage() {
             e.preventDefault();
             handleSaveSeries();
           }}
-          className="space-y-4"
+          className="space-y-2"
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Series Code</label>
               <input
                 type="text"
                 value={formData.seriesCode}
                 onChange={(e) => setFormData({ ...formData, seriesCode: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent disabled:bg-gray-100"
+                className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                 required={formMode === 'create'}
                 disabled={formMode === 'edit'}
               />
@@ -639,7 +638,7 @@ export default function NumberSeriesMasterPage() {
                 type="text"
                 value={formData.seriesName}
                 onChange={(e) => setFormData({ ...formData, seriesName: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               />
             </div>
@@ -649,7 +648,7 @@ export default function NumberSeriesMasterPage() {
                 type="text"
                 value={formData.documentType}
                 onChange={(e) => setFormData({ ...formData, documentType: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -657,7 +656,7 @@ export default function NumberSeriesMasterPage() {
               <select
                 value={formData.module}
                 onChange={(e) => setFormData({ ...formData, module: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent capitalize"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {['sales', 'purchase', 'inventory', 'finance', 'hr', 'production', 'quality'].map((m) => (
                   <option key={m} value={m} className="capitalize">{m}</option>
@@ -670,7 +669,7 @@ export default function NumberSeriesMasterPage() {
                 type="text"
                 value={formData.prefix}
                 onChange={(e) => setFormData({ ...formData, prefix: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -679,7 +678,7 @@ export default function NumberSeriesMasterPage() {
                 type="text"
                 value={formData.suffix}
                 onChange={(e) => setFormData({ ...formData, suffix: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -688,7 +687,7 @@ export default function NumberSeriesMasterPage() {
                 type="text"
                 value={formData.separator}
                 onChange={(e) => setFormData({ ...formData, separator: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -697,7 +696,7 @@ export default function NumberSeriesMasterPage() {
                 type="number"
                 value={formData.paddingLength}
                 onChange={(e) => setFormData({ ...formData, paddingLength: Number(e.target.value) })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -706,7 +705,7 @@ export default function NumberSeriesMasterPage() {
                 type="number"
                 value={formData.startingNumber}
                 onChange={(e) => setFormData({ ...formData, startingNumber: Number(e.target.value) })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -715,7 +714,7 @@ export default function NumberSeriesMasterPage() {
                 type="number"
                 value={formData.endingNumber}
                 onChange={(e) => setFormData({ ...formData, endingNumber: Number(e.target.value) })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -724,7 +723,7 @@ export default function NumberSeriesMasterPage() {
                 type="number"
                 value={formData.currentNumber}
                 onChange={(e) => setFormData({ ...formData, currentNumber: Number(e.target.value) })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -733,7 +732,7 @@ export default function NumberSeriesMasterPage() {
                 type="number"
                 value={formData.incrementBy}
                 onChange={(e) => setFormData({ ...formData, incrementBy: Number(e.target.value) })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -741,7 +740,7 @@ export default function NumberSeriesMasterPage() {
               <select
                 value={formData.resetFrequency}
                 onChange={(e) => setFormData({ ...formData, resetFrequency: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent capitalize"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {['never', 'daily', 'monthly', 'yearly'].map((f) => (
                   <option key={f} value={f} className="capitalize">{f}</option>
@@ -753,7 +752,7 @@ export default function NumberSeriesMasterPage() {
               <select
                 value={formData.isActive ? 'active' : 'inactive'}
                 onChange={(e) => setFormData({ ...formData, isActive: e.target.value === 'active' })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
@@ -792,20 +791,19 @@ export default function NumberSeriesMasterPage() {
           </div>
 
           <div className="flex justify-end gap-3 pt-2 border-t border-gray-200">
-            <button
+            <Button
+              variant="outline"
               type="button"
               onClick={() => setIsFormOpen(false)}
-              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={isSaving}
-              className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50"
             >
               {isSaving ? 'Saving...' : formMode === 'edit' ? 'Save Changes' : 'Create Series'}
-            </button>
+            </Button>
           </div>
         </form>
       </ModalWrapper>

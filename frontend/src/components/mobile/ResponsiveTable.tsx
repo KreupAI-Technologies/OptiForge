@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useCallback, useMemo } from 'react';
 import {
   ChevronDown,
@@ -197,7 +199,7 @@ export function ResponsiveTable<T extends Record<string, any>>({
     return (
       <div
         key={String(rowKey)}
-        className={`bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden ${
+        className={`bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden ${
           onRowClick ? 'active:bg-gray-50 dark:active:bg-gray-800' : ''
         } ${isSelected ? 'ring-2 ring-blue-500' : ''}`}
       >
@@ -246,7 +248,7 @@ export function ResponsiveTable<T extends Record<string, any>>({
                 }}
                 className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
               >
-                {isExpanded ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+                {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
               </button>
             )}
 
@@ -259,7 +261,7 @@ export function ResponsiveTable<T extends Record<string, any>>({
                   }}
                   className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
                 >
-                  <MoreVertical className="w-5 h-5" />
+                  <MoreVertical className="w-4 h-4" />
                 </button>
 
                 {activeActionRow === rowKey && (
@@ -267,18 +269,19 @@ export function ResponsiveTable<T extends Record<string, any>>({
                     <div className="fixed inset-0 z-40" onClick={() => setActiveActionRow(null)} />
                     <div className="absolute right-0 top-full mt-1 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 z-50 py-1">
                       {actions.map(action => (
-                        <button
+                        <Button
+                          variant="ghost"
                           key={action.id}
                           onClick={(e) => {
                             e.stopPropagation();
                             onRowAction?.(action.id, row);
                             setActiveActionRow(null);
                           }}
-                          className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                          className="w-full"
                         >
                           {action.icon}
                           {action.label}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   </>
@@ -287,14 +290,14 @@ export function ResponsiveTable<T extends Record<string, any>>({
             )}
 
             {onRowClick && !expandedContent && (
-              <ChevronRight className="w-5 h-5 text-gray-400" />
+              <ChevronRight className="w-4 h-4 text-gray-400" />
             )}
           </div>
         </div>
 
         {/* Card Body - Additional columns */}
         {mobileColumns.length > 2 && (
-          <div className="px-4 pb-4 pt-0 grid grid-cols-2 gap-3">
+          <div className="px-3 pb-3 pt-0 grid grid-cols-2 gap-2">
             {mobileColumns.slice(2).map(column => (
               <div key={String(column.key)}>
                 <p className="text-xs text-gray-500 dark:text-gray-400 mb-0.5">
@@ -310,7 +313,7 @@ export function ResponsiveTable<T extends Record<string, any>>({
 
         {/* Expanded Content */}
         {isExpanded && expandedContent && (
-          <div className="px-4 pb-4 border-t border-gray-200 dark:border-gray-700 pt-4">
+          <div className="px-3 pb-3 border-t border-gray-200 dark:border-gray-700 pt-3">
             {expandedContent(row)}
           </div>
         )}
@@ -321,11 +324,11 @@ export function ResponsiveTable<T extends Record<string, any>>({
   // Render table view
   const renderTable = () => (
     <div className="overflow-x-auto">
-      <table className="w-full">
-        <thead className="bg-gray-50 dark:bg-gray-800">
+      <DataGrid search={false} emptyText={null}>
+        <thead className="dark:bg-gray-800">
           <tr>
             {selectable && (
-              <th className="w-12 px-4 py-3">
+              <th className="w-12">
                 <button
                   onClick={toggleSelectAll}
                   className={`w-5 h-5 rounded border-2 flex items-center justify-center ${
@@ -362,7 +365,7 @@ export function ResponsiveTable<T extends Record<string, any>>({
             {actions.length > 0 && <th className="w-12"></th>}
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+        <tbody className="dark:divide-gray-700">
           {filteredData.map((row, index) => {
             const rowKey = row[keyField];
             const isSelected = selectedRows.some(r => r[keyField] === rowKey);
@@ -376,7 +379,7 @@ export function ResponsiveTable<T extends Record<string, any>>({
                 }`}
               >
                 {selectable && (
-                  <td className="px-4 py-3">
+                  <td>
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
@@ -395,7 +398,7 @@ export function ResponsiveTable<T extends Record<string, any>>({
                 {columns.map(column => (
                   <td
                     key={String(column.key)}
-                    className={`px-4 py-3 text-sm text-gray-900 dark:text-gray-100 ${
+                    className={`px-4 py-3 text-gray-900 dark:text-gray-100 ${
                       column.align === 'right' ? 'text-right' : column.align === 'center' ? 'text-center' : ''
                     }`}
                   >
@@ -403,7 +406,7 @@ export function ResponsiveTable<T extends Record<string, any>>({
                   </td>
                 ))}
                 {actions.length > 0 && (
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="relative">
                       <button
                         onClick={(e) => {
@@ -420,18 +423,20 @@ export function ResponsiveTable<T extends Record<string, any>>({
                           <div className="fixed inset-0 z-40" onClick={() => setActiveActionRow(null)} />
                           <div className="absolute right-0 top-full mt-1 w-40 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 z-50 py-1">
                             {actions.map(action => (
-                              <button
+                              <Button
+                                variant="ghost"
+                                size="sm"
                                 key={action.id}
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   onRowAction?.(action.id, row);
                                   setActiveActionRow(null);
                                 }}
-                                className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                                className="w-full"
                               >
                                 {action.icon}
                                 {action.label}
-                              </button>
+                              </Button>
                             ))}
                           </div>
                         </>
@@ -443,7 +448,7 @@ export function ResponsiveTable<T extends Record<string, any>>({
             );
           })}
         </tbody>
-      </table>
+      </DataGrid>
     </div>
   );
 
@@ -460,7 +465,7 @@ export function ResponsiveTable<T extends Record<string, any>>({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full pl-10 pr-4 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full pl-8 bg-gray-50 dark:bg-gray-800 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           )}
@@ -471,7 +476,7 @@ export function ResponsiveTable<T extends Record<string, any>>({
                 onClick={() => setViewMode('table')}
                 className={`p-2 rounded ${
                   viewMode === 'table' || (viewMode === 'auto' && !isMobile)
-                    ? 'bg-white dark:bg-gray-700 shadow-sm'
+                    ? 'bg-white dark:bg-gray-700'
                     : 'text-gray-500'
                 }`}
                 title="Table view"
@@ -482,7 +487,7 @@ export function ResponsiveTable<T extends Record<string, any>>({
                 onClick={() => setViewMode('cards')}
                 className={`p-2 rounded ${
                   viewMode === 'cards'
-                    ? 'bg-white dark:bg-gray-700 shadow-sm'
+                    ? 'bg-white dark:bg-gray-700'
                     : 'text-gray-500'
                 }`}
                 title="Card view"
@@ -496,19 +501,19 @@ export function ResponsiveTable<T extends Record<string, any>>({
 
       {/* Content */}
       {loading ? (
-        <div className="flex items-center justify-center py-12">
+        <div className="flex items-center justify-center py-6">
           <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
         </div>
       ) : filteredData.length === 0 ? (
-        <div className="text-center py-12 text-gray-500">
+        <div className="text-center py-6 text-gray-500">
           {emptyMessage}
         </div>
       ) : showCards ? (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {filteredData.map((row, index) => renderCard(row, index))}
         </div>
       ) : (
-        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
           {renderTable()}
         </div>
       )}

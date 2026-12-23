@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { ArrowLeft, Save, Target, Palette, AlertCircle, Percent, Clock } from 'lucide-react';
+import { ArrowLeft, Save, AlertCircle, Clock } from 'lucide-react';
 import { crmService, asArray } from '@/services/crm.service';
 
 interface StageFormData {
@@ -140,9 +141,9 @@ export default function EditStagePage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-8">
+      <div className="mb-2">
         <button
           onClick={handleCancel}
           className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-2"
@@ -150,24 +151,24 @@ export default function EditStagePage() {
           <ArrowLeft className="w-4 h-4" />
           Back to Stages
         </button>
-        <h1 className="text-3xl font-bold text-gray-900">Edit Deal Stage</h1>
+        <h1 className="text-xl font-semibold text-gray-900">Edit Deal Stage</h1>
         <p className="text-gray-600 mt-2">Update the stage configuration and settings</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading stage…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {submitError && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {submitError}
         </div>
@@ -178,8 +179,7 @@ export default function EditStagePage() {
         <div className="bg-white rounded-lg border border-gray-200 p-3 space-y-3">
           {/* Basic Information */}
           <div>
-            <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Target className="w-5 h-5" />
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Basic Information
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -191,7 +191,7 @@ export default function EditStagePage() {
                   type="text"
                   value={formData.name}
                   onChange={(e) => handleChange('name', e.target.value)}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.name ? 'border-red-500' : 'border-gray-300'
                   }`}
                   placeholder="Enter stage name"
@@ -212,7 +212,7 @@ export default function EditStagePage() {
                   value={formData.description}
                   onChange={(e) => handleChange('description', e.target.value)}
                   rows={3}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.description ? 'border-red-500' : 'border-gray-300'
                   }`}
                   placeholder="Describe this stage..."
@@ -228,9 +228,8 @@ export default function EditStagePage() {
           </div>
 
           {/* Stage Settings */}
-          <div className="pt-6 border-t border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Percent className="w-5 h-5" />
+          <div className="pt-3 border-t border-gray-200">
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Stage Settings
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -254,7 +253,7 @@ export default function EditStagePage() {
                     max="100"
                     value={formData.probability}
                     onChange={(e) => handleChange('probability', parseInt(e.target.value) || 0)}
-                    className={`w-20 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                    className={`w-20 px-3 py-2 border rounded-lg ${
                       errors.probability ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -281,7 +280,7 @@ export default function EditStagePage() {
                   min="0"
                   value={formData.rottenDays}
                   onChange={(e) => handleChange('rottenDays', parseInt(e.target.value) || 0)}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.rottenDays ? 'border-red-500' : 'border-gray-300'
                   }`}
                   placeholder="0"
@@ -300,18 +299,17 @@ export default function EditStagePage() {
           </div>
 
           {/* Color Selection */}
-          <div className="pt-6 border-t border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Palette className="w-5 h-5" />
+          <div className="pt-3 border-t border-gray-200">
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Stage Color
             </h2>
-            <div className="grid grid-cols-3 md:grid-cols-5 gap-3">
+            <div className="grid grid-cols-3 md:grid-cols-5 gap-2">
               {colors.map((colorOption) => (
                 <button
                   key={colorOption.name}
                   type="button"
                   onClick={() => handleChange('color', colorOption.name)}
-                  className={`flex flex-col items-center gap-2 p-3 rounded-lg border-2 transition-all ${
+                  className={`flex flex-col items-center gap-2 p-3 rounded-lg border-2 ${
                     formData.color === colorOption.name
                       ? 'border-blue-500 bg-blue-50'
                       : 'border-gray-200 hover:border-gray-300'
@@ -325,7 +323,7 @@ export default function EditStagePage() {
           </div>
 
           {/* Status Toggle */}
-          <div className="pt-6 border-t border-gray-200">
+          <div className="pt-3 border-t border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-medium text-gray-900">Stage Status</h3>
@@ -341,7 +339,7 @@ export default function EditStagePage() {
                 }`}
               >
                 <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                  className={`inline-block h-4 w-4 rounded-full bg-white ${
                     formData.isActive ? 'translate-x-6' : 'translate-x-1'
                   }`}
                 />
@@ -351,22 +349,21 @@ export default function EditStagePage() {
         </div>
 
         {/* Action Buttons */}
-        <div className="flex justify-end gap-2 mt-6">
-          <button
+        <div className="flex justify-end gap-2 mt-3">
+          <Button
+            variant="outline"
             type="button"
             onClick={handleCancel}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
             disabled={isSubmitting}
-            className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            <Save className="w-4 h-4" />
+            <Save />
             {isSubmitting ? 'Updating…' : 'Update Stage'}
-          </button>
+          </Button>
         </div>
       </form>
     </div>

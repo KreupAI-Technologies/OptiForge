@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Trash2, TrendingUp, DollarSign, Target, Calendar, User, Building2, ChevronLeft, ChevronRight, Phone, Mail, FileText, Video, CheckCircle, X, Download, Upload, Filter, Save, UserPlus, FileSpreadsheet, ArrowUpDown, Check, Trophy, ThumbsDown, MessageSquare } from 'lucide-react';
@@ -60,8 +62,6 @@ export default function OpportunitiesPage() {
   const [error, setError] = useState<Error | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [stageFilter, setStageFilter] = useState<string>('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
 
   // Enhanced Delete State
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -284,9 +284,6 @@ export default function OpportunitiesPage() {
   });
 
   // Pagination logic
-  const totalPages = Math.ceil(filteredOpportunities.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedOpportunities = filteredOpportunities.slice(startIndex, startIndex + itemsPerPage);
 
   const stats = {
     total: opportunities.length,
@@ -377,10 +374,10 @@ export default function OpportunitiesPage() {
   };
 
   const handleSelectAll = () => {
-    if (selectedOpportunityIds.size === paginatedOpportunities.length) {
+    if (selectedOpportunityIds.size === filteredOpportunities.length) {
       setSelectedOpportunityIds(new Set());
     } else {
-      setSelectedOpportunityIds(new Set(paginatedOpportunities.map(o => o.id)));
+      setSelectedOpportunityIds(new Set(filteredOpportunities.map(o => o.id)));
     }
   };
 
@@ -631,8 +628,8 @@ export default function OpportunitiesPage() {
     return (
       <div className="w-full h-full px-3 py-2">
         <div className="animate-pulse">
-          <div className="h-10 bg-gray-200 rounded w-1/4 mb-3"></div>
-          <div className="grid grid-cols-4 gap-2 mb-3">
+          <div className="h-10 bg-gray-200 rounded w-1/4 mb-2"></div>
+          <div className="grid grid-cols-4 gap-2 mb-2">
             {[1, 2, 3, 4].map((i) => (
               <div key={i} className="h-24 bg-gray-200 rounded"></div>
             ))}
@@ -644,66 +641,66 @@ export default function OpportunitiesPage() {
   }
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       {/* Stats with Add Button */}
-      <div className="mb-3 flex items-start gap-2">
+      <div className="mb-2 flex items-start gap-2">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 flex-1">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Total Opportunities</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+                <p className="text-sm font-medium text-gray-600">Total Opportunities</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
               </div>
-              <Target className="h-8 w-8 text-blue-600" />
+              <Target className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">Open Opportunities</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">{stats.open}</p>
+                <p className="text-sm font-medium text-gray-600">Open Opportunities</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.open}</p>
               </div>
-              <TrendingUp className="h-8 w-8 text-purple-600" />
+              <TrendingUp className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
           <div
-            className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200 cursor-pointer hover:shadow-md transition-shadow"
+            className="rounded-lg cursor-pointer px-3 py-2 bg-white border border-gray-200"
             onClick={() => setStageFilter('closed_won')}
           >
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Won This Month</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">{stats.wonThisMonth}</p>
-                <p className="text-xs text-green-700 mt-1">${((Number(stats.wonValue) || 0) / 1000).toFixed(0)}K value</p>
+                <p className="text-sm font-medium text-gray-600">Won This Month</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.wonThisMonth}</p>
+                <p className="text-xs text-gray-600 mt-1">${((Number(stats.wonValue) || 0) / 1000).toFixed(0)}K value</p>
               </div>
-              <Trophy className="h-8 w-8 text-green-600" />
+              <Trophy className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
           <div
-            className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200 cursor-pointer hover:shadow-md transition-shadow"
+            className="rounded-lg cursor-pointer px-3 py-2 bg-white border border-gray-200"
             onClick={() => setStageFilter('closed_lost')}
           >
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-red-600">Lost This Month</p>
-                <p className="text-2xl font-bold text-red-900 mt-1">{stats.lostThisMonth}</p>
-                <p className="text-xs text-red-700 mt-1">Pipeline: ${((Number(stats.totalPipeline) || 0) / 1000).toFixed(0)}K</p>
+                <p className="text-sm font-medium text-gray-600">Lost This Month</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.lostThisMonth}</p>
+                <p className="text-xs text-gray-600 mt-1">Pipeline: ${((Number(stats.totalPipeline) || 0) / 1000).toFixed(0)}K</p>
               </div>
-              <ThumbsDown className="h-8 w-8 text-red-600" />
+              <ThumbsDown className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
 
-        <button
+        <Button
           onClick={() => router.push('/crm/opportunities/add')}
-          className="flex items-center space-x-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors h-fit flex-shrink-0"
+          className="flex-shrink-0"
         >
-          <Plus className="h-5 w-5" />
+          <Plus />
           <span>Add Opportunity</span>
-        </button>
+        </Button>
       </div>
 
       {/* Bulk Actions Bar */}
@@ -711,47 +708,49 @@ export default function OpportunitiesPage() {
         <div className="mb-2 bg-blue-50 border border-blue-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <Check className="h-5 w-5 text-blue-600" />
+              <Check className="h-4 w-4 text-blue-600" />
               <span className="text-sm font-medium text-blue-900">
                 {selectedOpportunityIds.size} opportunit{selectedOpportunityIds.size > 1 ? 'ies' : 'y'} selected
               </span>
             </div>
             <div className="flex items-center space-x-2">
-              <button
+              <Button
+                size="sm"
                 onClick={() => setShowBulkAssignDialog(true)}
-                className="flex items-center space-x-1 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
               >
-                <UserPlus className="h-4 w-4" />
+                <UserPlus />
                 <span>Assign</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                size="sm"
                 onClick={() => setShowBulkStageDialog(true)}
-                className="flex items-center space-x-1 px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-medium"
               >
-                <ArrowUpDown className="h-4 w-4" />
+                <ArrowUpDown />
                 <span>Change Stage</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                size="sm"
                 onClick={handleExportExcel}
-                className="flex items-center space-x-1 px-3 py-1.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium"
               >
-                <FileSpreadsheet className="h-4 w-4" />
+                <FileSpreadsheet />
                 <span>Export</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="destructive"
+                size="sm"
                 onClick={() => setShowBulkDeleteDialog(true)}
-                className="flex items-center space-x-1 px-3 py-1.5 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm font-medium"
               >
-                <Trash2 className="h-4 w-4" />
+                <Trash2 />
                 <span>Delete</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => setSelectedOpportunityIds(new Set())}
-                className="flex items-center space-x-1 px-3 py-1.5 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors text-sm font-medium"
               >
-                <X className="h-4 w-4" />
+                <X />
                 <span>Clear</span>
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -761,19 +760,19 @@ export default function OpportunitiesPage() {
       <div className="mb-3">
         <div className="flex gap-2 mb-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search opportunities..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <select
             value={stageFilter}
             onChange={(e) => setStageFilter(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Stages</option>
             <option value="prospecting">Prospecting</option>
@@ -791,31 +790,32 @@ export default function OpportunitiesPage() {
                 : 'border-gray-300 text-gray-700 hover:bg-gray-50'
             }`}
           >
-            <Filter className="h-5 w-5" />
+            <Filter className="h-4 w-4" />
             <span>Advanced</span>
           </button>
-          <button
+          <Button
+            variant="outline"
             onClick={() => setShowImportDialog(true)}
-            className="flex items-center space-x-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
           >
-            <Upload className="h-5 w-5" />
+            <Upload />
             <span>Import</span>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={handleExportCSV}
-            className="flex items-center space-x-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
           >
-            <Download className="h-5 w-5" />
+            <Download />
             <span>Export</span>
-          </button>
+          </Button>
           {(ownerFilter !== 'all' || amountMinFilter || amountMaxFilter || probabilityMinFilter || probabilityMaxFilter || closeDateFromFilter || closeDateToFilter) && (
-            <button
+            <Button
+              variant="outline"
               onClick={clearAllFilters}
-              className="flex items-center space-x-2 px-4 py-2 border border-red-300 text-red-700 rounded-lg hover:bg-red-50 transition-colors"
+              className="text-red-700"
             >
-              <X className="h-5 w-5" />
+              <X />
               <span>Clear All</span>
-            </button>
+            </Button>
           )}
         </div>
 
@@ -828,7 +828,7 @@ export default function OpportunitiesPage() {
                 <select
                   value={ownerFilter}
                   onChange={(e) => setOwnerFilter(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Owners</option>
                   {ownerOptions.map(name => (
@@ -844,7 +844,7 @@ export default function OpportunitiesPage() {
                   value={amountMinFilter}
                   onChange={(e) => setAmountMinFilter(e.target.value)}
                   placeholder="0"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -855,7 +855,7 @@ export default function OpportunitiesPage() {
                   value={amountMaxFilter}
                   onChange={(e) => setAmountMaxFilter(e.target.value)}
                   placeholder="999999"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -868,7 +868,7 @@ export default function OpportunitiesPage() {
                   placeholder="0"
                   min="0"
                   max="100"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -881,7 +881,7 @@ export default function OpportunitiesPage() {
                   placeholder="100"
                   min="0"
                   max="100"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -891,7 +891,7 @@ export default function OpportunitiesPage() {
                   type="date"
                   value={closeDateFromFilter}
                   onChange={(e) => setCloseDateFromFilter(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -901,20 +901,20 @@ export default function OpportunitiesPage() {
                   type="date"
                   value={closeDateToFilter}
                   onChange={(e) => setCloseDateToFilter(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-300">
+            <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-300">
               <div className="flex items-center space-x-2">
-                <button
+                <Button
+                  size="sm"
                   onClick={() => setShowSaveFilterDialog(true)}
-                  className="flex items-center space-x-1 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
                 >
-                  <Save className="h-4 w-4" />
+                  <Save />
                   <span>Save Filter</span>
-                </button>
+                </Button>
 
                 {savedFilters.length > 0 && (
                   <select
@@ -922,7 +922,7 @@ export default function OpportunitiesPage() {
                       const filter = savedFilters.find(f => f.id === e.target.value);
                       if (filter) loadSavedFilter(filter);
                     }}
-                    className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Load Saved Filter...</option>
                     {savedFilters.map(filter => (
@@ -942,66 +942,66 @@ export default function OpportunitiesPage() {
 
       {/* Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-        <table className="w-full">
-          <thead className="bg-gray-50 border-b border-gray-200">
+        <DataGrid search={false} emptyText={null}>
+          <thead>
             <tr>
-              <th className="px-4 py-3 text-left">
+              <th>
                 <input
                   type="checkbox"
-                  checked={selectedOpportunityIds.size === paginatedOpportunities.length && paginatedOpportunities.length > 0}
+                  checked={selectedOpportunityIds.size === filteredOpportunities.length && filteredOpportunities.length > 0}
                   onChange={handleSelectAll}
-                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                  className="h-4 w-4 text-blue-600 border-gray-300 rounded"
                 />
               </th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Opportunity Name</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Account/Customer</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Stage</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Probability</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Expected Close</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Owner</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Quick Actions</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+              <th>Opportunity Name</th>
+              <th>Account/Customer</th>
+              <th>Stage</th>
+              <th>Amount</th>
+              <th>Probability</th>
+              <th>Expected Close</th>
+              <th>Owner</th>
+              <th>Quick Actions</th>
+              <th>Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200">
-            {paginatedOpportunities.map((opp) => (
+          <tbody>
+            {filteredOpportunities.map((opp) => (
               <tr
                 key={opp.id}
                 className={`hover:bg-gray-50 transition-colors ${selectedOpportunityIds.has(opp.id) ? 'bg-blue-50' : ''}`}
               >
-                <td className="px-4 py-4">
+                <td>
                   <input
                     type="checkbox"
                     checked={selectedOpportunityIds.has(opp.id)}
                     onChange={() => handleSelectOpportunity(opp.id)}
-                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                    className="h-4 w-4 text-blue-600 border-gray-300 rounded"
                     onClick={(e) => e.stopPropagation()}
                   />
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   <div className="font-medium text-gray-900">{opp.name}</div>
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   <div className="flex items-center space-x-2">
                     <Building2 className="h-4 w-4 text-gray-400" />
-                    <span className="text-sm text-gray-900">{opp.account}</span>
+                    <span className="text-gray-900">{opp.account}</span>
                   </div>
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   <div className="relative">
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         setStageDropdownOpen(stageDropdownOpen === opp.id ? null : opp.id);
                       }}
-                      className={`px-2 py-1 text-xs font-semibold rounded-full ${stageColors[opp.stage]} hover:opacity-80 transition-opacity cursor-pointer`}
+                      className={`px-1.5 py-0.5 text-xs font-semibold rounded ${stageColors[opp.stage]} hover:opacity-80 transition-opacity cursor-pointer`}
                     >
                       {stageLabels[opp.stage]}
                     </button>
 
                     {stageDropdownOpen === opp.id && (
-                      <div className="absolute z-10 mt-2 w-40 bg-white rounded-lg shadow-lg border border-gray-200">
+                      <div className="absolute z-10 mt-2 w-40 bg-white rounded-lg shadow-xl border border-gray-200">
                         {OPPORTUNITY_STAGES.map(stage => (
                           <button
                             key={stage}
@@ -1009,7 +1009,7 @@ export default function OpportunitiesPage() {
                               e.stopPropagation();
                               handleStageClick(opp.id, stage);
                             }}
-                            className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-100 first:rounded-t-lg last:rounded-b-lg ${
+                            className={`w-full text-left px-4 py-2 hover:bg-gray-100 first:rounded-t-lg last:rounded-b-lg ${
                               opp.stage === stage ? 'bg-gray-50 font-semibold' : ''
                             }`}
                           >
@@ -1020,8 +1020,8 @@ export default function OpportunitiesPage() {
                     )}
                   </div>
                 </td>
-                <td className="px-3 py-2 font-semibold text-gray-900">${(opp.amount ?? 0).toLocaleString()}</td>
-                <td className="px-3 py-2">
+                <td className="font-semibold text-gray-900">${(opp.amount ?? 0).toLocaleString()}</td>
+                <td>
                   <div className="flex items-center space-x-2">
                     <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden w-16">
                       <div
@@ -1029,132 +1029,100 @@ export default function OpportunitiesPage() {
                         style={{ width: `${opp.probability}%` }}
                       />
                     </div>
-                    <span className="text-sm font-medium text-gray-700">{opp.probability}%</span>
+                    <span className="font-medium text-gray-700">{opp.probability}%</span>
                   </div>
                 </td>
-                <td className="px-3 py-2 text-sm text-gray-900">{opp.expectedCloseDate}</td>
-                <td className="px-3 py-2">
+                <td className="text-gray-900">{opp.expectedCloseDate}</td>
+                <td>
                   <div className="flex items-center space-x-2">
                     <User className="h-4 w-4 text-gray-400" />
-                    <span className="text-sm text-gray-900">{opp.owner}</span>
+                    <span className="text-gray-900">{opp.owner}</span>
                   </div>
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   <div className="flex items-center space-x-1">
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={(e) => handleQuickCall(opp, e)}
-                      className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                      className="h-7 w-7"
                       title="Call"
                     >
-                      <Phone className="h-4 w-4" />
-                    </button>
-                    <button
+                      <Phone />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={(e) => handleQuickEmail(opp, e)}
-                      className="p-1.5 text-purple-600 hover:bg-purple-50 rounded transition-colors"
+                      className="h-7 w-7"
                       title="Email"
                     >
-                      <Mail className="h-4 w-4" />
-                    </button>
-                    <button
+                      <Mail />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={(e) => handleViewQuote(opp, e)}
-                      className="p-1.5 text-green-600 hover:bg-green-50 rounded transition-colors"
+                      className="h-7 w-7"
                       title="View Quote"
                     >
-                      <FileText className="h-4 w-4" />
-                    </button>
-                    <button
+                      <FileText />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={(e) => handleScheduleMeeting(opp, e)}
-                      className="p-1.5 text-orange-600 hover:bg-orange-50 rounded transition-colors"
+                      className="h-7 w-7"
                       title="Schedule Meeting"
                     >
-                      <Video className="h-4 w-4" />
-                    </button>
+                      <Video />
+                    </Button>
                   </div>
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   <div className="flex items-center space-x-1">
-                    <button
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleViewOpportunity(opp);
                       }}
-                      className="flex items-center space-x-1 px-3 py-1.5 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors text-sm font-medium"
                     >
-                      <Eye className="h-4 w-4" />
+                      <Eye />
                       <span>View</span>
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={(e) => {
                         e.stopPropagation();
                         router.push(`/crm/opportunities/edit/${opp.id}`);
                       }}
-                      className="flex items-center space-x-1 px-3 py-1.5 text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors text-sm font-medium"
                     >
-                      <Edit className="h-4 w-4" />
+                      <Edit />
                       <span>Edit</span>
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleDeleteOpportunity(opp);
                       }}
-                      className="flex items-center space-x-1 px-3 py-1.5 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors text-sm font-medium"
+                      className="text-red-700"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 />
                       <span>Delete</span>
-                    </button>
+                    </Button>
                   </div>
                 </td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
 
         {/* Pagination */}
-        <div className="px-3 py-2 border-t border-gray-200 flex items-center justify-between">
-          <div className="text-sm text-gray-700">
-            Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredOpportunities.length)} of {filteredOpportunities.length} items
-          </div>
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <div className="flex items-center space-x-1">
-              {Array.from({ length: totalPages }, (_, i) => i + 1)
-                .filter(page => {
-                  return page === 1 || page === totalPages || (page >= currentPage - 1 && page <= currentPage + 1);
-                })
-                .map((page, index, array) => (
-                  <div key={page} className="flex items-center">
-                    {index > 0 && array[index - 1] !== page - 1 && (
-                      <span className="px-2 text-gray-400">...</span>
-                    )}
-                    <button
-                      onClick={() => setCurrentPage(page)}
-                      className={`px-3 py-1 rounded-lg ${
-                        currentPage === page
-                          ? 'bg-blue-600 text-white'
-                          : 'border border-gray-300 hover:bg-gray-50'
-                      }`}
-                    >
-                      {page}
-                    </button>
-                  </div>
-                ))}
-            </div>
-            <button
-              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-              disabled={currentPage === totalPages}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
       </div>
 
       {/* Enhanced Delete Dialog */}
@@ -1195,16 +1163,16 @@ export default function OpportunitiesPage() {
 
       {/* Bulk Assign Dialog */}
       {showBulkAssignDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Assign Opportunities</h3>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg w-full max-w-md p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Assign Opportunities</h3>
             <p className="text-sm text-gray-600 mb-2">
               Assign {selectedOpportunityIds.size} opportunit{selectedOpportunityIds.size > 1 ? 'ies' : 'y'} to:
             </p>
             <select
               value={bulkAssignUser}
               onChange={(e) => setBulkAssignUser(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mb-2"
+              className="h-8 w-full mb-2 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">{assigneesLoading ? 'Loading sales team...' : 'Select User...'}</option>
               {assignees.map(user => (
@@ -1223,22 +1191,23 @@ export default function OpportunitiesPage() {
               </p>
             )}
             <div className="flex items-center space-x-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => {
                   setShowBulkAssignDialog(false);
                   setBulkAssignUser('');
                 }}
-                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex-1"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleBulkAssign}
                 disabled={!bulkAssignUser}
-                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                className="flex-1"
               >
                 Assign
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1246,16 +1215,16 @@ export default function OpportunitiesPage() {
 
       {/* Bulk Stage Change Dialog */}
       {showBulkStageDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Change Stage</h3>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg w-full max-w-md p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Change Stage</h3>
             <p className="text-sm text-gray-600 mb-2">
               Change stage for {selectedOpportunityIds.size} opportunit{selectedOpportunityIds.size > 1 ? 'ies' : 'y'} to:
             </p>
             <select
               value={bulkStage}
               onChange={(e) => setBulkStage(e.target.value as Opportunity['stage'])}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mb-2"
+              className="h-8 w-full mb-2 rounded border border-gray-300 px-2 text-sm"
             >
               {OPPORTUNITY_STAGES.map(stage => (
                 <option key={stage} value={stage}>
@@ -1264,18 +1233,19 @@ export default function OpportunitiesPage() {
               ))}
             </select>
             <div className="flex items-center space-x-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setShowBulkStageDialog(false)}
-                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex-1"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleBulkStageChange}
-                className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                className="flex-1"
               >
                 Update Stage
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1283,9 +1253,9 @@ export default function OpportunitiesPage() {
 
       {/* Save Filter Dialog */}
       {showSaveFilterDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Save Filter</h3>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg w-full max-w-md p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Save Filter</h3>
             <p className="text-sm text-gray-600 mb-2">
               Give your filter a name to save it for future use.
             </p>
@@ -1294,25 +1264,26 @@ export default function OpportunitiesPage() {
               value={filterName}
               onChange={(e) => setFilterName(e.target.value)}
               placeholder="Filter name..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mb-2"
+              className="h-8 w-full mb-2 rounded border border-gray-300 px-2 text-sm"
             />
             <div className="flex items-center space-x-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => {
                   setShowSaveFilterDialog(false);
                   setFilterName('');
                 }}
-                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex-1"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSaveFilter}
                 disabled={!filterName.trim()}
-                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                className="flex-1"
               >
                 Save
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1320,19 +1291,19 @@ export default function OpportunitiesPage() {
 
       {/* Import Dialog */}
       {showImportDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl p-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg w-full max-w-2xl p-3">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-semibold text-gray-900">Import Opportunities</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Import Opportunities</h3>
               <button
                 onClick={() => setShowImportDialog(false)}
                 className="text-gray-400 hover:text-gray-600"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-              <Upload className="h-12 w-12 text-gray-400 mb-2" />
+            <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center">
+              <Upload className="h-5 w-5 text-gray-400 mb-2" />
               <p className="text-sm text-gray-600 mb-2">
                 Drag and drop your CSV or Excel file here, or click to browse
               </p>
@@ -1343,17 +1314,16 @@ export default function OpportunitiesPage() {
                 className="hidden"
                 onChange={(e) => handleImportFile(e.target.files?.[0])}
               />
-              <button
+              <Button
                 type="button"
                 onClick={() => importInput.current?.click()}
                 disabled={importBusy}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
               >
                 {importBusy ? 'Importing…' : 'Choose File'}
-              </button>
+              </Button>
             </div>
             {importResult && (
-              <div className={`mt-4 rounded-lg border p-3 text-sm ${(importResult.errors ?? []).length ? 'border-yellow-200 bg-yellow-50' : 'border-green-200 bg-green-50'}`}>
+              <div className={`mt-3 rounded-lg border p-3 text-sm ${(importResult.errors ?? []).length ? 'border-yellow-200 bg-yellow-50' : 'border-green-200 bg-green-50'}`}>
                 <p className="font-medium">{importResult.created} opportunit{importResult.created === 1 ? 'y' : 'ies'} imported.</p>
                 {(importResult.errors ?? []).length > 0 && (
                   <ul className="mt-2 max-h-40 overflow-y-auto list-disc pl-5 text-yellow-800">
@@ -1364,7 +1334,7 @@ export default function OpportunitiesPage() {
                 )}
               </div>
             )}
-            <div className="mt-4 bg-blue-50 border border-blue-200 rounded-lg p-3">
+            <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
               <p className="text-sm text-blue-900 font-medium mb-2">Import Requirements:</p>
               <ul className="text-sm text-blue-700 space-y-1">
                 <li>- File must be in CSV or Excel format</li>
@@ -1379,15 +1349,15 @@ export default function OpportunitiesPage() {
 
       {/* Stage Transition with Reason Dialog */}
       {showStageReasonDialog && stageTransition && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg w-full max-w-md p-3">
             <div className="flex items-center mb-2">
               {stageTransition.newStage === 'closed_won' ? (
-                <Trophy className="h-6 w-6 text-green-600 mr-2" />
+                <Trophy className="h-4 w-4 text-green-600 mr-2" />
               ) : (
-                <ThumbsDown className="h-6 w-6 text-red-600 mr-2" />
+                <ThumbsDown className="h-4 w-4 text-red-600 mr-2" />
               )}
-              <h3 className="text-lg font-semibold text-gray-900">
+              <h3 className="text-sm font-semibold text-gray-900">
                 {stageTransition.newStage === 'closed_won' ? 'Mark as Won' : 'Mark as Lost'}
               </h3>
             </div>
@@ -1403,7 +1373,7 @@ export default function OpportunitiesPage() {
                     value={winReason}
                     onChange={(e) => setWinReason(e.target.value)}
                     placeholder="e.g., Competitive pricing, superior product quality, strong relationship..."
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     rows={4}
                   />
                 </div>
@@ -1419,7 +1389,7 @@ export default function OpportunitiesPage() {
                     value={lossReason}
                     onChange={(e) => setLossReason(e.target.value)}
                     placeholder="e.g., Price too high, went with competitor, timing not right..."
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     rows={4}
                   />
                 </div>
@@ -1430,14 +1400,15 @@ export default function OpportunitiesPage() {
                     value={competitor}
                     onChange={(e) => setCompetitor(e.target.value)}
                     placeholder="Which competitor did they choose?"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </>
             )}
 
             <div className="flex items-center space-x-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => {
                   setShowStageReasonDialog(false);
                   setStageTransition(null);
@@ -1445,10 +1416,10 @@ export default function OpportunitiesPage() {
                   setLossReason('');
                   setCompetitor('');
                 }}
-                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex-1"
               >
                 Cancel
-              </button>
+              </Button>
               <button
                 onClick={confirmStageTransition}
                 className={`flex-1 px-4 py-2 text-white rounded-lg transition-colors ${
@@ -1466,7 +1437,7 @@ export default function OpportunitiesPage() {
 
       {/* Keyboard Shortcuts Help */}
       {selectedOpportunityIds.size === 1 && (
-        <div className="fixed bottom-4 left-4 bg-gray-900 text-white text-xs rounded-lg p-3 shadow-lg">
+        <div className="fixed bottom-4 left-4 bg-gray-900 text-white text-xs rounded-lg p-3 shadow-xl">
           <p className="font-semibold mb-1">Keyboard Shortcuts:</p>
           <p>Press <kbd className="px-1 py-0.5 bg-gray-700 rounded">D</kbd> to Delete</p>
           <p>Press <kbd className="px-1 py-0.5 bg-gray-700 rounded">E</kbd> to Edit</p>

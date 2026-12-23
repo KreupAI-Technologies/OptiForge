@@ -105,34 +105,34 @@ export function NewReturnModal({
         </select>
       </label>
       {info && (
-        <table className="w-full text-sm">
+        <table className="of-table">
           <thead>
-            <tr className="text-left text-gray-500 border-b">
-              <th className="py-1">Item</th>
-              <th className="py-1 text-right">Shipped</th>
-              <th className="py-1 text-right">Already returned</th>
-              <th className="py-1 text-right">Price</th>
-              <th className="py-1 text-right w-28">Return qty</th>
+            <tr className="text-gray-500">
+              <th>Item</th>
+              <th className="text-right">Shipped</th>
+              <th className="text-right">Already returned</th>
+              <th className="text-right">Price</th>
+              <th className="text-right w-28">Return qty</th>
             </tr>
           </thead>
           <tbody>
             {(info.lines ?? []).map((l) => (
-              <tr key={l.orderItemId} className="border-b last:border-0">
-                <td className="py-1">
+              <tr key={l.orderItemId} className="last:border-0">
+                <td>
                   {l.itemName}
                   {l.itemCode ? <span className="text-gray-400"> · {l.itemCode}</span> : null}
                 </td>
-                <td className="py-1 text-right">{l.orderedQuantity}</td>
-                <td className="py-1 text-right">{l.returnedQuantity}</td>
-                <td className="py-1 text-right">{money(l.unitPrice)}</td>
-                <td className="py-1 text-right">
+                <td className="text-right">{l.orderedQuantity}</td>
+                <td className="text-right">{l.returnedQuantity}</td>
+                <td className="text-right">{money(l.unitPrice)}</td>
+                <td className="text-right">
                   <input
                     type="number"
                     min={0}
                     max={l.returnableQuantity}
                     step="any"
                     disabled={!l.returnableQuantity}
-                    className="w-24 px-2 py-1 border border-gray-300 rounded text-right"
+                    className="h-8 w-24 text-right rounded border border-gray-300 px-2 text-sm"
                     value={qty[l.orderItemId] ?? ''}
                     onChange={(e) => setQty((q) => ({ ...q, [l.orderItemId]: e.target.value }))}
                   />
@@ -232,34 +232,34 @@ export function ReceiveModal({ ret, onClose, onDone }: { ret: SalesReturn; onClo
       error={error}
       wide
     >
-      <table className="w-full text-sm">
+      <table className="of-table">
         <thead>
-          <tr className="text-left text-gray-500 border-b">
-            <th className="py-1">Item</th>
-            <th className="py-1 text-right">Expected</th>
-            <th className="py-1 text-right w-28">Received</th>
-            <th className="py-1">Condition</th>
+          <tr className="text-gray-500">
+            <th>Item</th>
+            <th className="text-right">Expected</th>
+            <th className="text-right w-28">Received</th>
+            <th>Condition</th>
           </tr>
         </thead>
         <tbody>
           {(ret.items ?? []).map((i) => (
-            <tr key={i.id} className="border-b last:border-0">
-              <td className="py-1">{i.productName}</td>
-              <td className="py-1 text-right">{i.returnQuantity}</td>
-              <td className="py-1 text-right">
+            <tr key={i.id} className="last:border-0">
+              <td>{i.productName}</td>
+              <td className="text-right">{i.returnQuantity}</td>
+              <td className="text-right">
                 <input
                   type="number"
                   min={0}
                   max={i.returnQuantity}
                   step="any"
-                  className="w-24 px-2 py-1 border border-gray-300 rounded text-right"
+                  className="h-8 w-24 text-right rounded border border-gray-300 px-2 text-sm"
                   value={qty[i.id] ?? ''}
                   onChange={(e) => setQty((q) => ({ ...q, [i.id]: e.target.value }))}
                 />
               </td>
-              <td className="py-1">
+              <td>
                 <input
-                  className="w-full px-2 py-1 border border-gray-300 rounded"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g. dented, sealed"
                   value={condition[i.id] ?? ''}
                   onChange={(e) => setCondition((c) => ({ ...c, [i.id]: e.target.value }))}
@@ -309,26 +309,26 @@ export function InspectModal({ ret, onClose, onDone }: { ret: SalesReturn; onClo
       error={error}
       wide
     >
-      <table className="w-full text-sm">
+      <table className="of-table">
         <thead>
-          <tr className="text-left text-gray-500 border-b">
-            <th className="py-1">Item</th>
-            <th className="py-1 text-right">Received</th>
-            <th className="py-1">Result</th>
-            <th className="py-1">Goes to</th>
+          <tr className="text-gray-500">
+            <th>Item</th>
+            <th className="text-right">Received</th>
+            <th>Result</th>
+            <th>Goes to</th>
           </tr>
         </thead>
         <tbody>
           {lines.map((i) => (
-            <tr key={i.id} className="border-b last:border-0">
-              <td className="py-1">
+            <tr key={i.id} className="last:border-0">
+              <td>
                 {i.productName}
                 {i.condition ? <span className="text-gray-400"> · {i.condition}</span> : null}
               </td>
-              <td className="py-1 text-right">{i.receivedQuantity}</td>
-              <td className="py-1">
+              <td className="text-right">{i.receivedQuantity}</td>
+              <td>
                 <select
-                  className="px-2 py-1 border border-gray-300 rounded"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                   value={result[i.id]}
                   onChange={(e) => setResult((r) => ({ ...r, [i.id]: e.target.value as 'pass' | 'fail' }))}
                 >
@@ -336,9 +336,9 @@ export function InspectModal({ ret, onClose, onDone }: { ret: SalesReturn; onClo
                   <option value="fail">Fail</option>
                 </select>
               </td>
-              <td className="py-1">
+              <td>
                 <select
-                  className="px-2 py-1 border border-gray-300 rounded"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                   value={disposition[i.id]}
                   onChange={(e) => setDisposition((d) => ({ ...d, [i.id]: e.target.value as Disposition }))}
                 >

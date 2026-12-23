@@ -33,9 +33,9 @@ export default function TASettlementPage() {
   }, []);
 
   return (
-    <div className="w-full py-2 space-y-3">
+    <div className="p-3 space-y-3">
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold">TA Settlement</h1>
+        <h1 className="text-xl font-semibold">TA Settlement</h1>
         <div className="w-[300px]">
           <Select value={selectedProject} onValueChange={setSelectedProject}>
             <SelectTrigger>

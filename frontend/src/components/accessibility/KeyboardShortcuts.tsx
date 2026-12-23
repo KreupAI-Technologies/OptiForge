@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, {
   createContext,
   useContext,
@@ -291,41 +292,41 @@ export function ShortcutsHelpDialog({ className = '' }: ShortcutsHelpDialogProps
       role="dialog"
       aria-modal="true"
       aria-labelledby="shortcuts-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/50"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-gray-950/40"
       onClick={() => setShowHelp(false)}
     >
       <div
-        className={`bg-white dark:bg-gray-900 rounded-xl shadow-2xl max-w-2xl w-full max-h-[80vh] overflow-hidden ${className}`}
+        className={`bg-white dark:bg-gray-900 rounded-lg max-w-2xl w-full max-h-[80vh] overflow-hidden ${className}`}
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center justify-between p-3 border-b border-gray-200 dark:border-gray-700">
-          <h2 id="shortcuts-title" className="text-xl font-semibold text-gray-900 dark:text-white">
+          <h2 id="shortcuts-title" className="text-base font-semibold text-gray-900 dark:text-white">
             Keyboard Shortcuts
           </h2>
-          <button
+          <Button
+            variant="ghost"
             onClick={() => setShowHelp(false)}
             aria-label="Close"
-            className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
-          </button>
+          </Button>
         </div>
 
         {/* Content */}
-        <div className="p-4 overflow-y-auto max-h-[calc(80vh-120px)]">
+        <div className="p-3 overflow-y-auto max-h-[calc(80vh-120px)]">
           {/* Help shortcut hint */}
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">
             Press <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-xs font-mono">?</kbd> to toggle this help dialog
           </p>
 
           {/* Shortcut groups */}
-          <div className="space-y-3">
+          <div className="space-y-2">
             {Array.from(groupedShortcuts.entries()).map(([category, categoryShortcuts]) => (
               <div key={category}>
-                <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3">
+                <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-2 capitalize">
                   {category}
                 </h3>
                 <div className="space-y-2">
@@ -346,14 +347,14 @@ export function ShortcutsHelpDialog({ className = '' }: ShortcutsHelpDialogProps
           </div>
 
           {groupedShortcuts.size === 0 && (
-            <p className="text-center text-gray-500 dark:text-gray-400 py-8">
+            <p className="text-center text-gray-500 dark:text-gray-400 py-6">
               No keyboard shortcuts registered
             </p>
           )}
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
+        <div className="p-3 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
           <p className="text-sm text-gray-500 dark:text-gray-400 text-center">
             Shortcuts are disabled when typing in input fields
           </p>
@@ -419,13 +420,7 @@ export function KeyCombo({ keys, size = 'md', className = '' }: KeyComboProps) {
         <React.Fragment key={index}>
           <kbd
             className={`
-              ${sizeClasses[size]}
-              font-mono font-medium
-              bg-gray-100 dark:bg-gray-800
-              text-gray-700 dark:text-gray-300
-              border border-gray-300 dark:border-gray-600
-              rounded shadow-sm
-            `}
+              ${sizeClasses[size]} font-mono font-medium bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 rounded`}
           >
             {formatKey(key)}
           </kbd>

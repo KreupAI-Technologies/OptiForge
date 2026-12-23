@@ -226,86 +226,85 @@ export default function TaskManagementPage() {
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <ListTodo className="h-8 w-8 text-teal-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Task Management
         </h1>
         <p className="text-gray-600 mt-2">Create, assign, and track project tasks with priorities and deadlines • FY 2025-26</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           Loading tasks…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700 flex items-center gap-2">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 flex items-center gap-2">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Summary Cards - 6 columns */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3 border border-teal-200">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-teal-700 text-sm font-medium">Total Tasks</p>
-            <ListTodo className="h-5 w-5 text-teal-600" />
+            <p className="text-gray-600 text-sm font-medium">Total Tasks</p>
+            <ListTodo className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-teal-900">{stats.totalTasks}</p>
-          <p className="text-xs text-teal-600 mt-1">{Number(stats.avgProgress ?? 0).toFixed(0)}% avg progress</p>
+          <p className="text-xl font-semibold text-gray-900">{stats.totalTasks}</p>
+          <p className="text-xs text-gray-600 mt-1">{Number(stats.avgProgress ?? 0).toFixed(0)}% avg progress</p>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-blue-700 text-sm font-medium">In Progress</p>
-            <TrendingUp className="h-5 w-5 text-blue-600" />
+            <p className="text-gray-600 text-sm font-medium">In Progress</p>
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-blue-900">{stats.inProgressTasks}</p>
-          <p className="text-xs text-blue-600 mt-1">{stats.notStartedTasks} not started</p>
+          <p className="text-xl font-semibold text-gray-900">{stats.inProgressTasks}</p>
+          <p className="text-xs text-gray-600 mt-1">{stats.notStartedTasks} not started</p>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-green-700 text-sm font-medium">Completed</p>
-            <CheckCircle2 className="h-5 w-5 text-green-600" />
+            <p className="text-gray-600 text-sm font-medium">Completed</p>
+            <CheckCircle2 className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-green-900">{stats.completedTasks}</p>
-          <p className="text-xs text-green-600 mt-1">{percentText(stats.completedTasks, stats.totalTasks, 0)}% completion</p>
+          <p className="text-xl font-semibold text-gray-900">{stats.completedTasks}</p>
+          <p className="text-xs text-gray-600 mt-1">{percentText(stats.completedTasks, stats.totalTasks, 0)}% completion</p>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-red-700 text-sm font-medium">Overdue</p>
-            <AlertCircle className="h-5 w-5 text-red-600" />
+            <p className="text-gray-600 text-sm font-medium">Overdue</p>
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-red-900">{stats.overdueTasks}</p>
-          <p className="text-xs text-red-600 mt-1">{stats.blockedTasks} blocked</p>
+          <p className="text-xl font-semibold text-gray-900">{stats.overdueTasks}</p>
+          <p className="text-xs text-gray-600 mt-1">{stats.blockedTasks} blocked</p>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-yellow-700 text-sm font-medium">Due Soon</p>
-            <Clock className="h-5 w-5 text-yellow-600" />
+            <p className="text-gray-600 text-sm font-medium">Due Soon</p>
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-yellow-900">{stats.dueSoonTasks}</p>
-          <p className="text-xs text-yellow-600 mt-1">Next 7 days</p>
+          <p className="text-xl font-semibold text-gray-900">{stats.dueSoonTasks}</p>
+          <p className="text-xs text-gray-600 mt-1">Next 7 days</p>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-purple-700 text-sm font-medium">Total Hours</p>
-            <Users className="h-5 w-5 text-purple-600" />
+            <p className="text-gray-600 text-sm font-medium">Total Hours</p>
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-purple-900">{stats.totalEstimatedHours}h</p>
-          <p className="text-xs text-purple-600 mt-1">{stats.totalActualHours}h spent</p>
+          <p className="text-xl font-semibold text-gray-900">{stats.totalEstimatedHours}h</p>
+          <p className="text-xs text-gray-600 mt-1">{stats.totalActualHours}h spent</p>
         </div>
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div>
             <input
@@ -313,14 +312,14 @@ export default function TaskManagementPage() {
               placeholder="Search task, assignee, project..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div>
             <select
               value={selectedProject}
               onChange={(e) => setSelectedProject(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Projects</option>
               {projects.map(project => (
@@ -332,7 +331,7 @@ export default function TaskManagementPage() {
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="not-started">Not Started</option>
@@ -347,7 +346,7 @@ export default function TaskManagementPage() {
             <select
               value={selectedPriority}
               onChange={(e) => setSelectedPriority(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Priorities</option>
               <option value="critical">Critical</option>
@@ -360,21 +359,21 @@ export default function TaskManagementPage() {
       </div>
 
       {/* Tasks List */}
-      <div className="space-y-2 mb-3">
+      <div className="space-y-2 mb-2">
         {filteredTasks.map((task) => (
-          <div key={task.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={task.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="font-semibold text-gray-900 text-lg">{task.taskName}</h3>
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusBadge(task.status)}`}>
+                  <h3 className="font-semibold text-gray-900 text-sm">{task.taskName}</h3>
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusBadge(task.status)}`}>
                     {(task.status ?? '').replace('-', ' ').toUpperCase()}
                   </span>
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${getPriorityBadge(task.priority)}`}>
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getPriorityBadge(task.priority)}`}>
                     {(task.priority ?? '').toUpperCase()}
                   </span>
                   {isOverdue(task.dueDate, task.status) && (
-                    <span className="px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 flex items-center gap-1">
+                    <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800 flex items-center gap-1">
                       <AlertCircle className="h-3 w-3" />
                       OVERDUE
                     </span>
@@ -421,7 +420,7 @@ export default function TaskManagementPage() {
                   <Users className="h-3 w-3" />
                   Assigned To
                 </p>
-                <p className="text-sm font-bold text-blue-900">{task.assignedTo}</p>
+                <p className="text-sm font-semibold text-blue-900">{task.assignedTo}</p>
                 <p className="text-xs text-blue-700 mt-1">{task.department}</p>
               </div>
 
@@ -430,7 +429,7 @@ export default function TaskManagementPage() {
                   <Calendar className="h-3 w-3" />
                   Timeline
                 </p>
-                <p className="text-sm font-bold text-purple-900">
+                <p className="text-sm font-semibold text-purple-900">
                   {dateText(task.startDate, 'en-IN', { month: 'short', day: 'numeric' })} - {dateText(task.dueDate, 'en-IN', { month: 'short', day: 'numeric' })}
                 </p>
                 <p className="text-xs text-purple-700 mt-1">{task.phase}</p>
@@ -446,7 +445,7 @@ export default function TaskManagementPage() {
                 }`}>
                   Effort Tracking
                 </p>
-                <p className={`text-sm font-bold ${
+                <p className={`text-sm font-semibold ${
                   task.actualHours <= task.estimatedHours ? 'text-green-900' : 'text-red-900'
                 }`}>
                   {task.actualHours}h / {task.estimatedHours}h
@@ -460,7 +459,7 @@ export default function TaskManagementPage() {
 
               <div className="bg-orange-50 rounded-lg p-3 border border-orange-100">
                 <p className="text-xs text-orange-600 font-medium mb-1">Dependencies</p>
-                <p className="text-sm font-bold text-orange-900">
+                <p className="text-sm font-semibold text-orange-900">
                   {(task.dependencies ?? []).length} task{(task.dependencies ?? []).length !== 1 ? 's' : ''}
                 </p>
                 <p className="text-xs text-orange-700 mt-1">
@@ -470,7 +469,7 @@ export default function TaskManagementPage() {
             </div>
 
             {/* Description */}
-            <div className="bg-gray-50 rounded-lg p-3 border border-gray-100 mb-3">
+            <div className="bg-gray-50 rounded-lg p-3 border border-gray-100 mb-2">
               <p className="text-sm text-gray-700">{task.description}</p>
             </div>
 
@@ -499,116 +498,116 @@ export default function TaskManagementPage() {
       </div>
 
       {/* Guidelines Section */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-        <h2 className="text-xl font-bold text-gray-800 mb-2 flex items-center gap-2">
-          <AlertCircle className="h-6 w-6 text-teal-600" />
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <h2 className="text-base font-semibold text-gray-800 mb-2 flex items-center gap-2">
+          <AlertCircle className="h-4 w-4 text-teal-600" />
           Task Management Guidelines
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div>
-            <h3 className="font-semibold text-gray-800 mb-3">Task Status Types</h3>
+            <h3 className="font-semibold text-gray-800 mb-2">Task Status Types</h3>
             <ul className="space-y-2 text-sm text-gray-600">
               <li className="flex items-start gap-2">
-                <span className="text-gray-600 font-bold">•</span>
+                <span className="text-gray-600 font-semibold">•</span>
                 <span><strong>Not Started:</strong> Task created but work not yet begun</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-blue-600 font-bold">•</span>
+                <span className="text-blue-600 font-semibold">•</span>
                 <span><strong>In Progress:</strong> Active work underway, assignee is working on it</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-yellow-600 font-bold">•</span>
+                <span className="text-yellow-600 font-semibold">•</span>
                 <span><strong>On Hold:</strong> Temporarily paused, awaiting decisions or resources</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-green-600 font-bold">•</span>
+                <span className="text-green-600 font-semibold">•</span>
                 <span><strong>Completed:</strong> All work finished and deliverables accepted</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-orange-600 font-bold">•</span>
+                <span className="text-orange-600 font-semibold">•</span>
                 <span><strong>Blocked:</strong> Cannot proceed due to external dependencies or issues</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-red-600 font-bold">•</span>
+                <span className="text-red-600 font-semibold">•</span>
                 <span><strong>Cancelled:</strong> Task no longer required or scope changed</span>
               </li>
             </ul>
           </div>
 
           <div>
-            <h3 className="font-semibold text-gray-800 mb-3">Priority Levels</h3>
+            <h3 className="font-semibold text-gray-800 mb-2">Priority Levels</h3>
             <ul className="space-y-2 text-sm text-gray-600">
               <li className="flex items-start gap-2">
-                <span className="text-red-600 font-bold">•</span>
+                <span className="text-red-600 font-semibold">•</span>
                 <span><strong>Critical:</strong> Must be completed ASAP, blocks other work, high business impact</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-orange-600 font-bold">•</span>
+                <span className="text-orange-600 font-semibold">•</span>
                 <span><strong>High:</strong> Important for project timeline, should be prioritized</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-yellow-600 font-bold">•</span>
+                <span className="text-yellow-600 font-semibold">•</span>
                 <span><strong>Medium:</strong> Standard priority, scheduled in regular workflow</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-blue-600 font-bold">•</span>
+                <span className="text-blue-600 font-semibold">•</span>
                 <span><strong>Low:</strong> Nice-to-have, can be deferred if resources constrained</span>
               </li>
             </ul>
           </div>
 
           <div>
-            <h3 className="font-semibold text-gray-800 mb-3">Effort Tracking</h3>
+            <h3 className="font-semibold text-gray-800 mb-2">Effort Tracking</h3>
             <ul className="space-y-2 text-sm text-gray-600">
               <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-bold">•</span>
+                <span className="text-teal-600 font-semibold">•</span>
                 <span><strong>Estimated Hours:</strong> Initial effort estimate for task completion</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-bold">•</span>
+                <span className="text-teal-600 font-semibold">•</span>
                 <span><strong>Actual Hours:</strong> Time spent to date on task execution</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-bold">•</span>
+                <span className="text-teal-600 font-semibold">•</span>
                 <span><strong>Remaining Hours:</strong> Estimated time still needed to complete</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-bold">•</span>
+                <span className="text-teal-600 font-semibold">•</span>
                 <span><strong>Variance Tracking:</strong> Monitor actual vs estimated to improve future estimates</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-bold">•</span>
+                <span className="text-teal-600 font-semibold">•</span>
                 <span><strong>Daily Updates:</strong> Team members should update hours daily for accuracy</span>
               </li>
             </ul>
           </div>
 
           <div>
-            <h3 className="font-semibold text-gray-800 mb-3">Best Practices</h3>
+            <h3 className="font-semibold text-gray-800 mb-2">Best Practices</h3>
             <ul className="space-y-2 text-sm text-gray-600">
               <li className="flex items-start gap-2">
-                <span className="text-indigo-600 font-bold">•</span>
+                <span className="text-indigo-600 font-semibold">•</span>
                 <span><strong>Clear Descriptions:</strong> Include specific deliverables and acceptance criteria</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-indigo-600 font-bold">•</span>
+                <span className="text-indigo-600 font-semibold">•</span>
                 <span><strong>Single Owner:</strong> Assign one person responsible for task completion</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-indigo-600 font-bold">•</span>
+                <span className="text-indigo-600 font-semibold">•</span>
                 <span><strong>Dependencies:</strong> Document and track tasks that must be completed first</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-indigo-600 font-bold">•</span>
+                <span className="text-indigo-600 font-semibold">•</span>
                 <span><strong>Status Updates:</strong> Update task status and progress at least twice weekly</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-indigo-600 font-bold">•</span>
+                <span className="text-indigo-600 font-semibold">•</span>
                 <span><strong>Blockers:</strong> Escalate blocked tasks immediately to project manager</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-indigo-600 font-bold">•</span>
+                <span className="text-indigo-600 font-semibold">•</span>
                 <span><strong>Right-Sized Tasks:</strong> Keep tasks between 8-40 hours for manageable tracking</span>
               </li>
             </ul>

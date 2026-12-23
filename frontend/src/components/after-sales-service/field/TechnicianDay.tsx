@@ -1,8 +1,9 @@
 'use client';
 
+import { buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Smartphone } from 'lucide-react';
+
 import {
   DayRoute,
   FIELD_STATUS_LABEL,
@@ -55,8 +56,8 @@ export function TechnicianDay() {
 
   return (
     <div className="max-w-md mx-auto space-y-3">
-      <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><Smartphone className="h-6 w-6" /> My visits today</h1>
-      <select aria-label="Technician" value={techId} onChange={(e) => setTechId(e.target.value)} className="w-full border rounded-lg px-3 py-2 text-sm">
+      <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2"> My visits today</h1>
+      <select aria-label="Technician" value={techId} onChange={(e) => setTechId(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
         {techs.length === 0 && <option value="">No technicians</option>}
         {techs.map((t) => (
           <option key={t.id} value={t.id}>{t.technicianName}</option>
@@ -83,7 +84,7 @@ export function TechnicianDay() {
               <button onClick={() => setDialog({ job: s.job, action: 'complete' })} className="flex-1 py-2 rounded-lg bg-green-600 text-white text-sm">Complete</button>
             )}
             {s.job.status === 'assigned' && <p className="text-xs text-gray-500">Waiting for dispatch</p>}
-            <Link href={`/after-sales-service/field-service/view/${s.job.id}`} className="py-2 px-3 rounded-lg border text-sm">Details</Link>
+            <Link href={`/after-sales-service/field-service/view/${s.job.id}`} className={buttonVariants({ variant: 'outline' })}>Details</Link>
           </div>
         </div>
       ))}

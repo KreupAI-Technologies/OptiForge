@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { Zap, Play, Pause, CheckCircle, Settings, GitBranch, Clock, TrendingUp } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
@@ -123,85 +124,84 @@ export default function AutomatedWorkflowsPage() {
   }
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-violet-50 to-purple-50 px-3 py-2">
-      <div className="w-full space-y-3">
+    <div className="p-3">
+      <div className="w-full space-y-2">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Automated Workflows</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Automated Workflows</h1>
             <p className="text-gray-600 mt-1">Rule-based automation engine for financial processes</p>
           </div>
-          <button
+          <Button
             onClick={() => handleCreate({ name: 'New Workflow', documentType: 'invoice', isActive: true, steps: [] })}
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-violet-600 to-purple-600 text-white rounded-lg hover:from-violet-700 hover:to-purple-700"
           >
-            <Zap className="h-5 w-5" />
+            <Zap />
             Create Workflow
-          </button>
+          </Button>
         </div>
 
         {loading && <p className="text-sm text-gray-500">Loading workflows…</p>}
         {error && <p className="text-sm text-red-600">{error}</p>}
 
         <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center gap-3 mb-2">
-              <GitBranch className="h-6 w-6 text-violet-600" />
+              <GitBranch className="h-4 w-4 text-violet-600" />
               <span className="text-sm text-gray-600">Total Workflows</span>
             </div>
-            <p className="text-2xl font-bold text-gray-900">{stats.totalWorkflows}</p>
+            <p className="text-xl font-semibold text-gray-900">{stats.totalWorkflows}</p>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center gap-3 mb-2">
-              <Play className="h-6 w-6 text-green-600" />
+              <Play className="h-4 w-4 text-green-600" />
               <span className="text-sm text-gray-600">Active</span>
             </div>
-            <p className="text-2xl font-bold text-green-600">{stats.activeWorkflows}</p>
+            <p className="text-xl font-semibold text-green-600">{stats.activeWorkflows}</p>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center gap-3 mb-2">
-              <Pause className="h-6 w-6 text-yellow-600" />
+              <Pause className="h-4 w-4 text-yellow-600" />
               <span className="text-sm text-gray-600">Paused</span>
             </div>
-            <p className="text-2xl font-bold text-yellow-600">{stats.pausedWorkflows}</p>
+            <p className="text-xl font-semibold text-yellow-600">{stats.pausedWorkflows}</p>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center gap-3 mb-2">
-              <TrendingUp className="h-6 w-6 text-blue-600" />
+              <TrendingUp className="h-4 w-4 text-blue-600" />
               <span className="text-sm text-gray-600">Executions</span>
             </div>
-            <p className="text-2xl font-bold text-blue-600">{(stats.totalExecutions ?? 0).toLocaleString('en-IN')}</p>
+            <p className="text-xl font-semibold text-blue-600">{(stats.totalExecutions ?? 0).toLocaleString('en-IN')}</p>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center gap-3 mb-2">
-              <CheckCircle className="h-6 w-6 text-purple-600" />
+              <CheckCircle className="h-4 w-4 text-purple-600" />
               <span className="text-sm text-gray-600">Success Rate</span>
             </div>
-            <p className="text-2xl font-bold text-purple-600">{stats.averageSuccessRate}%</p>
+            <p className="text-xl font-semibold text-purple-600">{stats.averageSuccessRate}%</p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
           {!loading && workflows.length === 0 && (
             <p className="text-sm text-gray-500">No workflows found.</p>
           )}
           {workflows.map((workflow) => (
-            <div key={workflow.id} className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+            <div key={workflow.id} className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
-                    <h3 className="text-lg font-semibold text-gray-900">{workflow.name}</h3>
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCategoryColor(workflow.category)}`}>
+                    <h3 className="text-sm font-semibold text-gray-900">{workflow.name}</h3>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getCategoryColor(workflow.category)}`}>
                       {workflow.category}
                     </span>
                   </div>
                   <p className="text-sm text-gray-600">{workflow.description}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                     workflow.status === 'active' ? 'bg-green-100 text-green-700' :
                     workflow.status === 'paused' ? 'bg-yellow-100 text-yellow-700' :
                     'bg-gray-100 text-gray-700'
@@ -211,7 +211,7 @@ export default function AutomatedWorkflowsPage() {
                 </div>
               </div>
 
-              <div className="space-y-3 mb-2">
+              <div className="space-y-2 mb-2">
                 <div className="flex items-center gap-2 text-sm">
                   {getTriggerIcon(workflow.triggerType)}
                   <span className="text-gray-600">Trigger:</span>
@@ -231,7 +231,7 @@ export default function AutomatedWorkflowsPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 pt-4 border-t border-gray-200">
+              <div className="grid grid-cols-2 gap-2 pt-3 border-t border-gray-200">
                 <div>
                   <p className="text-xs text-gray-600">Last Run</p>
                   <p className="text-sm font-medium text-gray-900">{workflow.lastRun}</p>
@@ -250,30 +250,31 @@ export default function AutomatedWorkflowsPage() {
                 </div>
               </div>
 
-              <div className="flex gap-2 mt-4">
-                <button
+              <div className="flex gap-2 mt-3">
+                <Button
+                  variant="outline"
                   onClick={() => handleUpdate(workflow.id, { isActive: workflow.status !== 'active' })}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                  className="flex-1"
                 >
-                  <Settings className="h-4 w-4" />
+                  <Settings />
                   Configure
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => handleDelete(workflow.id)}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 text-sm"
+                  className="flex-1"
                 >
-                  <Play className="h-4 w-4" />
+                  <Play />
                   Delete
-                </button>
+                </Button>
               </div>
             </div>
           ))}
         </div>
 
-        <div className="bg-gradient-to-r from-violet-600 to-purple-600 rounded-xl shadow-sm p-3 text-white">
-          <h3 className="text-lg font-semibold mb-2">Workflow Capabilities</h3>
+        <div className="rounded-lg p-3 bg-white border border-gray-200 text-gray-900">
+          <h3 className="text-sm font-semibold mb-2">Workflow Capabilities</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3">
+            <div className="bg-gray-100 rounded-lg p-3">
               <h4 className="font-semibold mb-2">Triggers</h4>
               <ul className="space-y-1 text-sm">
                 <li>• Time-based scheduling (cron expressions)</li>
@@ -282,7 +283,7 @@ export default function AutomatedWorkflowsPage() {
                 <li>• Manual execution on-demand</li>
               </ul>
             </div>
-            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3">
+            <div className="bg-gray-100 rounded-lg p-3">
               <h4 className="font-semibold mb-2">Actions</h4>
               <ul className="space-y-1 text-sm">
                 <li>• Create journal entries and post to GL</li>
@@ -291,7 +292,7 @@ export default function AutomatedWorkflowsPage() {
                 <li>• Update records and trigger approvals</li>
               </ul>
             </div>
-            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3">
+            <div className="bg-gray-100 rounded-lg p-3">
               <h4 className="font-semibold mb-2">Monitoring</h4>
               <ul className="space-y-1 text-sm">
                 <li>• Execution history and audit logs</li>

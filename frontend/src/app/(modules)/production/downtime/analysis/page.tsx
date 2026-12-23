@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Download, Filter, BarChart3, TrendingUp, TrendingDown, Calendar } from 'lucide-react';
@@ -371,49 +373,50 @@ export default function DowntimeAnalysisPage() {
   }, [records, comparedPeriods]);
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
-      {isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
-      {loadError && !isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>)}
+    <div className="p-3">
+      {isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
+      {loadError && !isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
       {/* Inline Header */}
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Downtime Analysis</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Downtime Analysis</h1>
             <p className="text-sm text-gray-500 mt-1">Analyze trends, patterns, and root causes</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="outline"
             onClick={handleComparePeriods}
-            className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
           >
-            <BarChart3 className="w-4 h-4" />
+            <BarChart3 />
             <span>Compare Periods</span>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={handleExport}
-            className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             <span>Export Report</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Period Selector */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-2">
-          <Calendar className="w-5 h-5 text-gray-400" />
+          <Calendar className="w-4 h-4 text-gray-400" />
           <select
             value={selectedPeriod}
             onChange={(e) => setSelectedPeriod(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="current-month">Current Month (Oct 2025)</option>
             <option value="last-month">Last Month (Sep 2025)</option>
@@ -424,121 +427,121 @@ export default function DowntimeAnalysisPage() {
       </div>
 
       {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-xl p-3 border border-red-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">Total Downtime</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{currentPeriod.totalDowntime}h</p>
-              <p className="text-xs text-red-600 mt-1">{currentPeriod.period}</p>
+              <p className="text-sm font-medium text-gray-600">Total Downtime</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currentPeriod.totalDowntime}h</p>
+              <p className="text-xs text-gray-600 mt-1">{currentPeriod.period}</p>
             </div>
-            <div className="p-3 bg-red-200 rounded-lg">
-              <BarChart3 className="w-6 h-6 text-red-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <BarChart3 className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Availability</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{currentPeriod.availability}%</p>
-              <p className="text-xs text-blue-600 mt-1">Equipment uptime</p>
+              <p className="text-sm font-medium text-gray-600">Availability</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currentPeriod.availability}%</p>
+              <p className="text-xs text-gray-600 mt-1">Equipment uptime</p>
             </div>
-            <div className="p-3 bg-blue-200 rounded-lg">
-              <TrendingUp className="w-6 h-6 text-blue-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <TrendingUp className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Avg MTBF</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{currentPeriod.avgMTBF}h</p>
-              <p className="text-xs text-green-600 mt-1">Mean Time Between Failures</p>
+              <p className="text-sm font-medium text-gray-600">Avg MTBF</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currentPeriod.avgMTBF}h</p>
+              <p className="text-xs text-gray-600 mt-1">Mean Time Between Failures</p>
             </div>
-            <div className="p-3 bg-green-200 rounded-lg">
-              <BarChart3 className="w-6 h-6 text-green-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <BarChart3 className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Avg MTTR</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{currentPeriod.avgMTTR}h</p>
-              <p className="text-xs text-orange-600 mt-1">Mean Time To Repair</p>
+              <p className="text-sm font-medium text-gray-600">Avg MTTR</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currentPeriod.avgMTTR}h</p>
+              <p className="text-xs text-gray-600 mt-1">Mean Time To Repair</p>
             </div>
-            <div className="p-3 bg-orange-200 rounded-lg">
-              <BarChart3 className="w-6 h-6 text-orange-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <BarChart3 className="h-4 w-4" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Monthly Trend */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2">Monthly Downtime Trend</h3>
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Monthly Downtime Trend</h3>
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Period</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Total</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Breakdown</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Maintenance</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Changeover</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Other</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">MTBF</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">MTTR</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Availability</th>
+                <th>Period</th>
+                <th className="text-right">Total</th>
+                <th className="text-right">Breakdown</th>
+                <th className="text-right">Maintenance</th>
+                <th className="text-right">Changeover</th>
+                <th className="text-right">Other</th>
+                <th className="text-right">MTBF</th>
+                <th className="text-right">MTTR</th>
+                <th className="text-right">Availability</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {monthlyAnalytics.map((month, idx) => (
-                <tr key={idx} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 text-sm font-medium text-gray-900">{month.period}</td>
-                  <td className="px-4 py-3 text-sm font-bold text-red-600 text-right">{month.totalDowntime}h</td>
-                  <td className="px-4 py-3 text-sm text-gray-900 text-right">{month.breakdownHours}h</td>
-                  <td className="px-4 py-3 text-sm text-gray-900 text-right">{month.maintenanceHours}h</td>
-                  <td className="px-4 py-3 text-sm text-gray-900 text-right">{month.changeoverHours}h</td>
-                  <td className="px-4 py-3 text-sm text-gray-900 text-right">{month.otherHours}h</td>
-                  <td className="px-4 py-3 text-sm text-green-600 text-right">{month.avgMTBF}h</td>
-                  <td className="px-4 py-3 text-sm text-orange-600 text-right">{month.avgMTTR}h</td>
-                  <td className="px-4 py-3 text-sm text-blue-600 text-right font-bold">{month.availability}%</td>
+                <tr key={idx}>
+                  <td className="font-medium text-gray-900">{month.period}</td>
+                  <td className="font-semibold text-red-600 text-right">{month.totalDowntime}h</td>
+                  <td className="text-gray-900 text-right">{month.breakdownHours}h</td>
+                  <td className="text-gray-900 text-right">{month.maintenanceHours}h</td>
+                  <td className="text-gray-900 text-right">{month.changeoverHours}h</td>
+                  <td className="text-gray-900 text-right">{month.otherHours}h</td>
+                  <td className="text-green-600 text-right">{month.avgMTBF}h</td>
+                  <td className="text-orange-600 text-right">{month.avgMTTR}h</td>
+                  <td className="text-blue-600 text-right font-semibold">{month.availability}%</td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Equipment-wise Analysis */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2">Equipment-wise Downtime Analysis</h3>
-        <div className="space-y-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Equipment-wise Downtime Analysis</h3>
+        <div className="space-y-2">
           {equipmentDowntime.map((eq, idx) => (
             <div
               key={idx}
-              className="p-4 bg-gray-50 rounded-lg cursor-pointer hover:shadow-lg transition-all"
+              className="p-3 bg-gray-50 rounded-lg cursor-pointer"
               onClick={() => handleEquipmentClick(eq)}
             >
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <h4 className="text-sm font-bold text-gray-900">{eq.equipment}</h4>
-                  <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${getTrendColor(eq.trend)}`}>
+                  <h4 className="text-sm font-semibold text-gray-900">{eq.equipment}</h4>
+                  <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${getTrendColor(eq.trend)}`}>
                     {getTrendIcon(eq.trend)}
                     {eq.trend}
                   </span>
                 </div>
                 <div className="text-right">
-                  <p className="text-lg font-bold text-red-600">{eq.totalDowntime}h</p>
+                  <p className="text-base font-semibold text-red-600">{eq.totalDowntime}h</p>
                   <p className="text-xs text-gray-500">Total downtime</p>
                 </div>
               </div>
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
                 <div>
                   <p className="text-xs text-gray-500">Breakdowns</p>
                   <p className="text-sm font-semibold text-gray-900">{eq.breakdownCount}</p>
@@ -556,7 +559,7 @@ export default function DowntimeAnalysisPage() {
                   <p className="text-sm font-semibold text-orange-600">{eq.mttr}h</p>
                 </div>
                 <div>
-                  <div className="w-full bg-gray-200 rounded-full h-2 mt-4">
+                  <div className="w-full bg-gray-200 rounded-full h-2 mt-3">
                     <div
                       className="bg-red-500 h-2 rounded-full"
                       style={{ width: `${(eq.totalDowntime / 20) * 100}%` }}
@@ -570,40 +573,40 @@ export default function DowntimeAnalysisPage() {
       </div>
 
       {/* Category Breakdown - Pareto Analysis */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2">Downtime by Category - Pareto Chart</h3>
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Downtime by Category - Pareto Chart</h3>
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Count</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Total Hours</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Percentage</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Avg Duration</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Trend</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Visual</th>
+                <th>Category</th>
+                <th className="text-right">Count</th>
+                <th className="text-right">Total Hours</th>
+                <th className="text-right">Percentage</th>
+                <th className="text-right">Avg Duration</th>
+                <th className="text-center">Trend</th>
+                <th>Visual</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {categoryBreakdown.map((cat, idx) => (
                 <tr
                   key={idx}
-                  className="cursor-pointer hover:bg-gray-50"
+                  className="cursor-pointer"
                   onClick={() => handleCategoryClick(cat)}
                 >
-                  <td className="px-4 py-3 text-sm font-medium text-gray-900">{cat.category}</td>
-                  <td className="px-4 py-3 text-sm text-gray-900 text-right">{cat.count}</td>
-                  <td className="px-4 py-3 text-sm font-bold text-red-600 text-right">{cat.totalHours}h</td>
-                  <td className="px-4 py-3 text-sm font-bold text-gray-900 text-right">{cat.percentage}%</td>
-                  <td className="px-4 py-3 text-sm text-gray-700 text-right">{cat.avgDuration} mins</td>
-                  <td className="px-4 py-3 text-center">
-                    <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${getTrendColor(cat.trend)}`}>
+                  <td className="font-medium text-gray-900">{cat.category}</td>
+                  <td className="text-gray-900 text-right">{cat.count}</td>
+                  <td className="font-semibold text-red-600 text-right">{cat.totalHours}h</td>
+                  <td className="font-semibold text-gray-900 text-right">{cat.percentage}%</td>
+                  <td className="text-gray-700 text-right">{cat.avgDuration} mins</td>
+                  <td className="text-center">
+                    <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${getTrendColor(cat.trend)}`}>
                       {getTrendIcon(cat.trend)}
                       {cat.trend}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="w-full bg-gray-200 rounded-full h-2">
                       <div
                         className="bg-red-500 h-2 rounded-full"
@@ -614,7 +617,7 @@ export default function DowntimeAnalysisPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 

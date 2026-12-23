@@ -1,12 +1,35 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import {
-  ArrowLeft, Edit, Download, FileText, AlertCircle, CheckCircle,
-  Calendar, User, Clock, Hash, DollarSign, BookOpen, RotateCcw,
-  TrendingUp, ArrowUpCircle, ArrowDownCircle, Activity, FileCheck,
-  Shield, Eye, Printer, Mail, Share2, Archive, Info, ChevronRight
+  ArrowLeft,
+  Edit,
+  Download,
+  FileText,
+  AlertCircle,
+  CheckCircle,
+  Calendar,
+  User,
+  Clock,
+  Hash,
+  BookOpen,
+  RotateCcw,
+  TrendingUp,
+  ArrowUpCircle,
+  ArrowDownCircle,
+  Activity,
+  FileCheck,
+  Shield,
+  Eye,
+  Printer,
+  Mail,
+  Share2,
+  Archive,
+  Info,
+  ChevronRight,
 } from 'lucide-react';
 import { exportToCsv, printCurrentView } from '@/lib/export';
 import { FinanceService } from '@/services/finance.service';
@@ -245,21 +268,21 @@ export default function GLEntryViewPage() {
   const TypeIcon = typeStyle.icon;
 
   return (
-    <div className="w-full h-full px-3 py-2">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 bg-blue-50 border border-blue-200 rounded-lg p-2 text-sm text-blue-700">
+        <div className="mb-2 bg-blue-50 border border-blue-200 rounded-lg p-2 text-sm text-blue-700">
           Loading…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center">
+        <div className="mb-2 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center">
           <AlertCircle className="h-4 w-4 mr-1" />
           {loadError}
         </div>
       )}
       {actionMessage && (
         <div
-          className={`mb-3 flex items-center rounded-lg border p-2 text-sm ${
+          className={`mb-2 flex items-center rounded-lg border p-2 text-sm ${
             actionMessage.type === 'success'
               ? 'border-green-200 bg-green-50 text-green-700'
               : 'border-red-200 bg-red-50 text-red-700'
@@ -274,29 +297,30 @@ export default function GLEntryViewPage() {
         </div>
       )}
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="flex items-start justify-between mb-2">
-          <div className="flex items-start space-x-4">
-            <button
+          <div className="flex items-start space-x-3">
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => router.back()}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
             >
-              <ArrowLeft className="h-5 w-5 text-gray-600" />
-            </button>
+              <ArrowLeft />
+            </Button>
             <div>
               <div className="flex items-center space-x-3 mb-2">
-                <h1 className="text-3xl font-bold text-gray-900">{entry.entryNumber}</h1>
-                <span className={`px-3 py-1 text-xs font-semibold rounded-full border ${statusStyle.color}`}>
+                <h1 className="text-xl font-semibold text-gray-900">{entry.entryNumber}</h1>
+                <span className={`px-1.5 py-0.5 text-xs font-semibold rounded border ${statusStyle.color}`}>
                   <StatusIcon className="h-3 w-3 inline mr-1" />
                   {entry.status}
                 </span>
-                <span className={`px-3 py-1 text-xs font-semibold rounded-full ${typeStyle.color}`}>
+                <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${typeStyle.color}`}>
                   <TypeIcon className="h-3 w-3 inline mr-1" />
                   {entry.entryType}
                 </span>
               </div>
               <p className="text-gray-600">{entry.description}</p>
-              <div className="flex items-center space-x-4 mt-2 text-sm text-gray-500">
+              <div className="flex items-center space-x-3 mt-2 text-sm text-gray-500">
                 <span className="flex items-center">
                   <Calendar className="h-4 w-4 mr-1" />
                   Entry Date: {entry.entryDate}
@@ -316,83 +340,80 @@ export default function GLEntryViewPage() {
           {/* Action Buttons */}
           <div className="flex items-center space-x-2">
             {(entry.status === 'Draft' || entry.status === 'Rejected') && (
-              <button
+              <Button
                 onClick={() => runStep('Submit for approval', () => FinanceService.submitJournalEntry(entryId))}
                 disabled={busy}
-                className="flex items-center space-x-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors disabled:opacity-50"
               >
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight />
                 <span>Submit for approval</span>
-              </button>
+              </Button>
             )}
             {entry.status === 'Pending Approval' && (
               <>
-                <button
+                <Button
                   onClick={() => runStep('Approve', () => JournalService.approveJournalEntry(entryId))}
                   disabled={busy}
-                  className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
                 >
-                  <CheckCircle className="h-4 w-4" />
+                  <CheckCircle />
                   <span>Approve</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={handleReject}
                   disabled={busy}
-                  className="flex items-center space-x-2 px-4 py-2 border border-red-300 text-red-700 rounded-lg hover:bg-red-50 transition-colors disabled:opacity-50"
+                  className="text-red-700"
                 >
-                  <AlertCircle className="h-4 w-4" />
+                  <AlertCircle />
                   <span>Reject</span>
-                </button>
+                </Button>
               </>
             )}
             {entry.status === 'Approved' && (
-              <button
+              <Button
                 onClick={() => runStep('Post to ledger', () => JournalService.postJournalEntry(entryId))}
                 disabled={busy}
-                className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
               >
-                <BookOpen className="h-4 w-4" />
+                <BookOpen />
                 <span>Post to ledger</span>
-              </button>
+              </Button>
             )}
             {(entry.status === 'Draft' || entry.status === 'Rejected') && (
-              <button
+              <Button
                 onClick={() => router.push(`/finance/accounting/edit/${entryId}`)}
-                className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
-                <Edit className="h-4 w-4" />
+                <Edit />
                 <span>Edit</span>
-              </button>
+              </Button>
             )}
             {entry.status === 'Posted' && (
-              <button
+              <Button
+                variant="destructive"
                 onClick={() => setShowReverseModal(true)}
-                className="flex items-center space-x-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
               >
-                <RotateCcw className="h-4 w-4" />
+                <RotateCcw />
                 <span>Reverse Entry</span>
-              </button>
+              </Button>
             )}
-            <button
+            <Button
+              variant="outline"
               onClick={handlePrint}
-              className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <Printer className="h-4 w-4" />
+              <Printer />
               <span>Print</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleEmail}
-              className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <Mail className="h-4 w-4" />
+              <Mail />
               <span>Email</span>
-            </button>
+            </Button>
             <div className="relative group">
-              <button onClick={() => handleExport('excel')} className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-                <Download className="h-4 w-4" />
+              <Button variant="outline" onClick={() => handleExport('excel')}>
+                <Download />
                 <span>Export</span>
-              </button>
-              <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10">
+              </Button>
+              <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible z-10">
                 <button
                   onClick={() => handleExport('pdf')}
                   className="w-full px-4 py-2 text-left hover:bg-gray-50 rounded-t-lg"
@@ -413,7 +434,7 @@ export default function GLEntryViewPage() {
         {/* Balance Check Alert */}
         {entry.isBalanced ? (
           <div className="bg-green-50 border border-green-200 rounded-lg p-3 flex items-start space-x-3">
-            <CheckCircle className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
+            <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
               <h3 className="text-sm font-semibold text-green-900">Entry Balanced</h3>
               <p className="text-sm text-green-700 mt-1">
@@ -423,7 +444,7 @@ export default function GLEntryViewPage() {
           </div>
         ) : (
           <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start space-x-3">
-            <AlertCircle className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="h-4 w-4 text-red-600 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
               <h3 className="text-sm font-semibold text-red-900">Entry Not Balanced</h3>
               <p className="text-sm text-red-700 mt-1">
@@ -435,8 +456,8 @@ export default function GLEntryViewPage() {
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-gray-200 mb-3">
-        <nav className="flex space-x-8">
+      <div className="border-b border-gray-200 mb-2">
+        <nav className="flex space-x-3">
           <button
             onClick={() => setActiveTab('details')}
             className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors ${activeTab === 'details'
@@ -472,14 +493,13 @@ export default function GLEntryViewPage() {
 
       {/* Tab Content */}
       {activeTab === 'details' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
           {/* Entry Information */}
           <div className="bg-white border border-gray-200 rounded-lg p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-              <FileText className="h-5 w-5 mr-2 text-blue-600" />
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
               Entry Information
             </h2>
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="flex justify-between py-2 border-b border-gray-100">
                 <span className="text-sm text-gray-600">Entry Number:</span>
                 <span className="text-sm font-semibold text-gray-900">{entry.entryNumber}</span>
@@ -521,41 +541,40 @@ export default function GLEntryViewPage() {
 
           {/* Amounts Summary */}
           <div className="bg-white border border-gray-200 rounded-lg p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-              <DollarSign className="h-5 w-5 mr-2 text-green-600" />
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
               Amounts Summary
             </h2>
             <div className="space-y-2">
-              <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-orange-600">Total Debits</p>
-                    <p className="text-2xl font-bold text-orange-900 mt-1">₹{(entry.totalDebit ?? 0).toLocaleString()}</p>
+                    <p className="text-sm font-medium text-gray-600">Total Debits</p>
+                    <p className="text-xl font-semibold text-gray-900 mt-1">₹{(entry.totalDebit ?? 0).toLocaleString()}</p>
                   </div>
-                  <ArrowUpCircle className="h-10 w-10 text-orange-600" />
+                  <ArrowUpCircle className="h-4 w-4 text-gray-400" />
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-green-600">Total Credits</p>
-                    <p className="text-2xl font-bold text-green-900 mt-1">₹{(entry.totalCredit ?? 0).toLocaleString()}</p>
+                    <p className="text-sm font-medium text-gray-600">Total Credits</p>
+                    <p className="text-xl font-semibold text-gray-900 mt-1">₹{(entry.totalCredit ?? 0).toLocaleString()}</p>
                   </div>
-                  <ArrowDownCircle className="h-10 w-10 text-green-600" />
+                  <ArrowDownCircle className="h-4 w-4 text-gray-400" />
                 </div>
               </div>
 
-              <div className={`bg-gradient-to-br rounded-lg p-3 border ${entry.isBalanced
-                  ? 'from-blue-50 to-blue-100 border-blue-200'
-                  : 'from-red-50 to-red-100 border-red-200'
+              <div className={`rounded-lg p-3 border ${entry.isBalanced
+                  ? 'bg-primary-50 border-blue-200'
+                  : 'bg-red-50 border-red-200'
                 }`}>
                 <div className="flex items-center justify-between">
                   <div>
                     <p className={`text-sm font-medium ${entry.isBalanced ? 'text-blue-600' : 'text-red-600'}`}>
                       Difference
                     </p>
-                    <p className={`text-2xl font-bold mt-1 ${entry.isBalanced ? 'text-blue-900' : 'text-red-900'}`}>
+                    <p className={`text-xl font-semibold mt-1 ${entry.isBalanced ? 'text-blue-900' : 'text-red-900'}`}>
                       ₹{Math.abs(entry.difference).toLocaleString()}
                     </p>
                     <p className={`text-xs mt-1 ${entry.isBalanced ? 'text-blue-600' : 'text-red-600'}`}>
@@ -563,9 +582,9 @@ export default function GLEntryViewPage() {
                     </p>
                   </div>
                   {entry.isBalanced ? (
-                    <CheckCircle className="h-10 w-10 text-blue-600" />
+                    <CheckCircle className="h-5 w-5 text-blue-600" />
                   ) : (
-                    <AlertCircle className="h-10 w-10 text-red-600" />
+                    <AlertCircle className="h-5 w-5 text-red-600" />
                   )}
                 </div>
               </div>
@@ -574,11 +593,10 @@ export default function GLEntryViewPage() {
 
           {/* User Information */}
           <div className="bg-white border border-gray-200 rounded-lg p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-              <User className="h-5 w-5 mr-2 text-purple-600" />
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
               User Information
             </h2>
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="flex justify-between py-2 border-b border-gray-100">
                 <span className="text-sm text-gray-600">Created By:</span>
                 <span className="text-sm font-medium text-gray-900">{entry.createdBy}</span>
@@ -630,8 +648,7 @@ export default function GLEntryViewPage() {
           {/* Notes */}
           {entry.notes && (
             <div className="bg-white border border-gray-200 rounded-lg p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-                <FileText className="h-5 w-5 mr-2 text-indigo-600" />
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
                 Notes
               </h2>
               <p className="text-sm text-gray-700 whitespace-pre-wrap">{entry.notes}</p>
@@ -643,59 +660,59 @@ export default function GLEntryViewPage() {
       {activeTab === 'lines' && (
         <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
+            <DataGrid>
+              <thead>
                 <tr>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Line #</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Account</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
-                  <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Debit (₹)</th>
-                  <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Credit (₹)</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Cost Center</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Dimensions</th>
+                  <th>Line #</th>
+                  <th>Account</th>
+                  <th>Description</th>
+                  <th className="text-right">Debit (₹)</th>
+                  <th className="text-right">Credit (₹)</th>
+                  <th>Cost Center</th>
+                  <th>Dimensions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody>
                 {(entry.journalLines ?? []).map((line) => (
-                  <tr key={line.id} className="hover:bg-gray-50">
-                    <td className="px-3 py-2">
-                      <span className="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-100 text-blue-700 font-semibold text-sm">
+                  <tr key={line.id}>
+                    <td>
+                      <span className="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-100 text-blue-700 font-semibold">
                         {line.lineNumber}
                       </span>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="font-mono font-semibold text-blue-600">{line.accountCode}</div>
-                      <div className="text-sm text-gray-700">{line.accountName}</div>
+                      <div className="text-gray-700">{line.accountName}</div>
                     </td>
-                    <td className="px-3 py-2">
-                      <div className="text-sm text-gray-900">{line.description}</div>
+                    <td>
+                      <div className="text-gray-900">{line.description}</div>
                     </td>
-                    <td className="px-3 py-2 text-right">
+                    <td className="text-right">
                       {line.debitAmount > 0 ? (
-                        <span className="font-bold text-orange-700">
+                        <span className="font-semibold text-orange-700">
                           {(line.debitAmount ?? 0).toLocaleString()}
                         </span>
                       ) : (
                         <span className="text-gray-400">-</span>
                       )}
                     </td>
-                    <td className="px-3 py-2 text-right">
+                    <td className="text-right">
                       {line.creditAmount > 0 ? (
-                        <span className="font-bold text-green-700">
+                        <span className="font-semibold text-green-700">
                           {(line.creditAmount ?? 0).toLocaleString()}
                         </span>
                       ) : (
                         <span className="text-gray-400">-</span>
                       )}
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       {line.costCenter ? (
-                        <span className="text-sm text-gray-700">{line.costCenter}</span>
+                        <span className="text-gray-700">{line.costCenter}</span>
                       ) : (
                         <span className="text-gray-400">-</span>
                       )}
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="space-y-1">
                         {line.dimension1 && (
                           <div className="text-xs text-gray-600">D1: {line.dimension1}</div>
@@ -713,27 +730,27 @@ export default function GLEntryViewPage() {
               </tbody>
               <tfoot className="bg-gray-50 border-t-2 border-gray-300">
                 <tr>
-                  <td colSpan={3} className="px-3 py-2 text-right font-bold text-gray-900">
+                  <td colSpan={3} className="text-right font-semibold text-gray-900">
                     Totals:
                   </td>
-                  <td className="px-3 py-2 text-right">
-                    <span className="font-bold text-orange-700 text-lg">
+                  <td className="text-right">
+                    <span className="font-semibold text-orange-700 text-base">
                       ₹{(entry.totalDebit ?? 0).toLocaleString()}
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-right">
-                    <span className="font-bold text-green-700 text-lg">
+                  <td className="text-right">
+                    <span className="font-semibold text-green-700 text-base">
                       ₹{(entry.totalCredit ?? 0).toLocaleString()}
                     </span>
                   </td>
-                  <td colSpan={2} className="px-3 py-2">
+                  <td colSpan={2}>
                     {entry.isBalanced ? (
-                      <span className="flex items-center text-sm text-green-700 font-semibold">
+                      <span className="flex items-center text-green-700 font-semibold">
                         <CheckCircle className="h-4 w-4 mr-1" />
                         Balanced
                       </span>
                     ) : (
-                      <span className="flex items-center text-sm text-red-700 font-semibold">
+                      <span className="flex items-center text-red-700 font-semibold">
                         <AlertCircle className="h-4 w-4 mr-1" />
                         Difference: ₹{Math.abs(entry.difference).toLocaleString()}
                       </span>
@@ -741,7 +758,7 @@ export default function GLEntryViewPage() {
                   </td>
                 </tr>
               </tfoot>
-            </table>
+            </DataGrid>
           </div>
         </div>
       )}
@@ -750,10 +767,10 @@ export default function GLEntryViewPage() {
         <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
           <div className="divide-y divide-gray-200">
             {(entry.auditTrail ?? []).map((audit, index) => (
-              <div key={audit.id} className="p-6 hover:bg-gray-50 transition-colors">
-                <div className="flex items-start space-x-4">
+              <div key={audit.id} className="p-3 hover:bg-gray-50 transition-colors">
+                <div className="flex items-start space-x-3">
                   <div className="flex-shrink-0">
-                    <div className="h-10 w-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
+                    <div className="h-10 w-10 rounded-full flex items-center justify-center font-semibold bg-primary-100 text-primary-800">
                       {(audit.performedBy ?? '').charAt(0)}
                     </div>
                   </div>
@@ -762,7 +779,7 @@ export default function GLEntryViewPage() {
                       <div className="flex-1">
                         <h3 className="text-sm font-semibold text-gray-900">{audit.action}</h3>
                         <p className="text-sm text-gray-600 mt-1">{audit.details}</p>
-                        <div className="flex items-center space-x-4 mt-2 text-xs text-gray-500">
+                        <div className="flex items-center space-x-3 mt-2 text-xs text-gray-500">
                           <span className="flex items-center">
                             <User className="h-3 w-3 mr-1" />
                             {audit.performedBy}
@@ -791,15 +808,12 @@ export default function GLEntryViewPage() {
 
       {/* Reverse Entry Modal */}
       {showReverseModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
-            <div className="p-6">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg max-w-md w-full mx-3">
+            <div className="p-3">
               <div className="flex items-center space-x-3 mb-2">
-                <div className="h-12 w-12 rounded-full bg-red-100 flex items-center justify-center">
-                  <RotateCcw className="h-6 w-6 text-red-600" />
-                </div>
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900">Reverse Entry</h2>
+                  <h2 className="text-base font-semibold text-gray-900">Reverse Entry</h2>
                   <p className="text-sm text-gray-600">Entry: {entry.entryNumber}</p>
                 </div>
               </div>
@@ -812,12 +826,12 @@ export default function GLEntryViewPage() {
                   value={reversalReason}
                   onChange={(e) => setReversalReason(e.target.value)}
                   rows={4}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter the reason for reversing this entry..."
                 />
               </div>
 
-              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-3">
+              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-2">
                 <p className="text-sm text-yellow-800">
                   <AlertCircle className="h-4 w-4 inline mr-1" />
                   This action will create a reversal entry and mark the original entry as reversed. This action cannot be undone.
@@ -825,19 +839,21 @@ export default function GLEntryViewPage() {
               </div>
 
               <div className="flex items-center space-x-3">
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => setShowReverseModal(false)}
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                  className="flex-1"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="destructive"
                   onClick={handleReverseEntry}
                   disabled={reversing}
-                  className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1"
                 >
                   {reversing ? 'Reversing...' : 'Confirm Reversal'}
-                </button>
+                </Button>
               </div>
             </div>
           </div>

@@ -25,7 +25,7 @@ export default function SustainabilityPage() {
   const scorecard = (
     <>
       {esgScores.error && (
-        <div className="mb-3 rounded-lg border border-red-800 bg-red-950 px-3 py-2 text-sm text-red-300">
+        <div className="mb-2 rounded-lg border border-red-800 bg-red-950 px-3 py-2 text-sm text-red-300">
           Could not load ESG scores: {esgScores.error}
         </div>
       )}
@@ -44,12 +44,12 @@ export default function SustainabilityPage() {
   );
 
   const views: { id: ViewType; name: string; icon: string; description: string }[] = [
-    { id: 'scorecard', name: 'Sustainability Scorecard', icon: '📊', description: 'ESG KPIs & targets' },
-    { id: 'carbon', name: 'Carbon Footprint', icon: '🌍', description: 'CO₂ emissions tracking' },
-    { id: 'energy', name: 'Energy Consumption', icon: '⚡', description: 'Power usage & costs' },
+    { id: 'scorecard', name: 'Sustainability Scorecard', icon: '', description: 'ESG KPIs & targets' },
+    { id: 'carbon', name: 'Carbon Footprint', icon: '', description: 'CO₂ emissions tracking' },
+    { id: 'energy', name: 'Energy Consumption', icon: '', description: 'Power usage & costs' },
     { id: 'waste', name: 'Waste Reduction', icon: '♻️', description: 'Recycling & efficiency' },
-    { id: 'water', name: 'Water Usage', icon: '💧', description: 'Consumption monitoring' },
-    { id: 'suppliers', name: 'Green Suppliers', icon: '🌿', description: 'Eco-certified vendors' },
+    { id: 'water', name: 'Water Usage', icon: '', description: 'Consumption monitoring' },
+    { id: 'suppliers', name: 'Green Suppliers', icon: '', description: 'Eco-certified vendors' },
   ];
 
   const renderContent = () => {
@@ -78,9 +78,9 @@ export default function SustainabilityPage() {
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-3">
-              <span className="text-3xl">🌱</span>
+              <span className="text-xl"></span>
               <div>
-                <h1 className="text-2xl font-bold text-white">Sustainability Dashboard</h1>
+                <h1 className="text-xl font-semibold text-white">Sustainability Dashboard</h1>
                 <p className="text-gray-400">Industry 5.0 - Sustainable Manufacturing</p>
               </div>
             </div>
@@ -89,10 +89,10 @@ export default function SustainabilityPage() {
           <div className="flex items-center gap-2">
             <div className="text-right">
               <p className="text-sm text-gray-400">ESG Score</p>
-              <p className="text-2xl font-bold text-green-400">{latestEsg ? `${latestEsg.overall}/100` : '—'}</p>
+              <p className="text-xl font-semibold text-green-400">{latestEsg ? `${latestEsg.overall}/100` : '—'}</p>
             </div>
-            <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center">
-              <span className="text-2xl">🌱</span>
+            <div className="w-12 h-12 bg-green-600 rounded-lg flex items-center justify-center">
+              <span className="text-xl"></span>
             </div>
           </div>
         </div>
@@ -105,9 +105,9 @@ export default function SustainabilityPage() {
             <button
               key={view.id}
               onClick={() => setCurrentView(view.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium whitespace-nowrap transition-all ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium whitespace-nowrap ${
                 currentView === view.id
-                  ? 'bg-green-600 text-white shadow-lg shadow-green-600/30'
+                  ? 'bg-green-600 text-white'
                   : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white'
               }`}
             >
@@ -124,15 +124,15 @@ export default function SustainabilityPage() {
       </div>
 
       {/* Main Content */}
-      <div className="p-6">
+      <div className="p-3">
         {/* Feature Info Card */}
-        <div className="mb-3 bg-gradient-to-r from-green-900/30 to-emerald-900/30 border border-green-700/50 rounded-xl p-3">
+        <div className="mb-2 border border-gray-200 rounded-lg p-3 bg-white text-gray-900">
           <div className="flex items-start gap-2">
-            <div className="w-12 h-12 bg-green-600/20 rounded-lg flex items-center justify-center flex-shrink-0">
-              <span className="text-2xl">{views.find(v => v.id === currentView)?.icon}</span>
+            <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center flex-shrink-0">
+              <span className="text-xl">{views.find(v => v.id === currentView)?.icon}</span>
             </div>
             <div className="flex-1">
-              <h3 className="text-lg font-semibold text-white mb-1">
+              <h3 className="text-sm font-semibold text-gray-900 mb-1">
                 {views.find(v => v.id === currentView)?.name}
               </h3>
               <p className="text-gray-400 text-sm">
@@ -151,10 +151,10 @@ export default function SustainabilityPage() {
               </p>
             </div>
             <div className="flex-shrink-0 flex items-center gap-2">
-              <span className="px-3 py-1 bg-green-600/20 text-green-400 text-sm font-medium rounded-full">
+              <span className="px-1.5 py-0.5 bg-green-600/20 text-green-400 text-xs font-medium rounded">
                 Industry 5.0
               </span>
-              <span className="px-3 py-1 bg-emerald-600/20 text-emerald-400 text-sm font-medium rounded-full">
+              <span className="px-1.5 py-0.5 bg-emerald-600/20 text-emerald-400 text-xs font-medium rounded">
                 Sustainable
               </span>
             </div>
@@ -162,7 +162,7 @@ export default function SustainabilityPage() {
         </div>
 
         {/* Content Area */}
-        <div className="bg-gray-900/30 rounded-xl">
+        <div className="bg-gray-900/30 rounded-lg">
           {renderContent()}
         </div>
       </div>

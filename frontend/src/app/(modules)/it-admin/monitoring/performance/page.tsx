@@ -1,8 +1,10 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useCallback, useEffect, useState } from 'react';
-import { Gauge, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ItAdminService, PerformanceDto, PerformancePointDto } from '@/services/it-admin.service';
 
@@ -39,10 +41,10 @@ function MetricChart({ data, hours, metric }: { data: PerformancePointDto[]; hou
   const values = data.map((p) => p[metric.key]).filter((v): v is number => v != null);
   const latest = values.length ? values[values.length - 1] : null;
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-4">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
       <div className="flex justify-between items-baseline">
         <h3 className="text-sm font-semibold text-gray-800">{metric.title}</h3>
-        <span className="text-lg font-semibold text-gray-900 tabular-nums">
+        <span className="text-base font-semibold text-gray-900 tabular-nums">
           {latest == null ? '-' : `${latest}${metric.unit}`}
         </span>
       </div>
@@ -114,14 +116,11 @@ export default function PerformancePage() {
   const totals = data?.totals;
 
   return (
-    <div className="p-6 max-w-[1600px] space-y-4">
+    <div className="p-3 max-w-[1600px] space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-blue-100 rounded-lg">
-            <Gauge className="w-6 h-6 text-blue-700" />
-          </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Performance</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Performance</h1>
             <p className="text-sm text-gray-600">
               Measured by every backend instance once a minute. System administrators only.
             </p>
@@ -131,7 +130,7 @@ export default function PerformancePage() {
           <select
             value={hours}
             onChange={(e) => setHours(Number(e.target.value))}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {RANGES.map((r) => (
               <option key={r.hours} value={r.hours}>
@@ -139,17 +138,17 @@ export default function PerformancePage() {
               </option>
             ))}
           </select>
-          <button
+          <Button
+            variant="outline"
             onClick={() => void load()}
             disabled={loading}
-            className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
-          </button>
+          </Button>
         </div>
       </div>
 
-      {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>}
+      {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
 
       {data && (
         <>
@@ -162,20 +161,20 @@ export default function PerformancePage() {
             ].map(([label, value]) => (
               <div key={label} className="bg-white rounded-lg border border-gray-200 p-3">
                 <div className="text-xs text-gray-600">{label}</div>
-                <div className="text-2xl font-bold text-gray-900 tabular-nums">{value}</div>
+                <div className="text-xl font-semibold text-gray-900 tabular-nums">{value}</div>
               </div>
             ))}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
             {CHARTS.map((m) => (
               <MetricChart key={m.key} data={data.series} hours={data.hours} metric={m} />
             ))}
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 p-4">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
-              <h2 className="text-sm font-semibold text-gray-700">
+              <h2 className="text-base font-semibold text-gray-700">
                 Data table ({data.bucketMinutes}-minute intervals)
               </h2>
               <button onClick={() => setShowTable((v) => !v)} className="text-sm text-blue-600 hover:underline">
@@ -184,12 +183,12 @@ export default function PerformancePage() {
             </div>
             {showTable && (
               <div className="overflow-x-auto max-h-96">
-                <table className="w-full text-xs">
+                <DataGrid>
                   <thead>
-                    <tr className="text-left text-gray-500 border-b border-gray-200">
-                      <th className="py-1 pr-3">Time</th>
+                    <tr className="text-gray-500">
+                      <th className="pr-3">Time</th>
                       {CHARTS.map((m) => (
-                        <th key={m.key} className="py-1 pr-3 text-right">
+                        <th key={m.key} className="pr-3 text-right">
                           {m.title}
                         </th>
                       ))}
@@ -197,49 +196,49 @@ export default function PerformancePage() {
                   </thead>
                   <tbody>
                     {(data.series ?? []).map((p) => (
-                      <tr key={p.at} className="border-b border-gray-100">
-                        <td className="py-1 pr-3">{dateTimeText(p.at)}</td>
+                      <tr key={p.at}>
+                        <td className="pr-3">{dateTimeText(p.at)}</td>
                         {CHARTS.map((m) => (
-                          <td key={m.key} className="py-1 pr-3 text-right tabular-nums">
+                          <td key={m.key} className="pr-3 text-right tabular-nums">
                             {p[m.key] ?? '-'}
                           </td>
                         ))}
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             )}
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 p-4">
-            <h2 className="text-sm font-semibold text-gray-700">Busiest routes</h2>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h2 className="text-base font-semibold text-gray-700">Busiest routes</h2>
             <p className="text-xs text-gray-500 mb-2">
               Ranked by total time spent, on the instance that answered this page, since it started.
             </p>
             {(data.routes ?? []).length ? (
-              <table className="w-full text-sm">
+              <DataGrid>
                 <thead>
-                  <tr className="text-left text-xs text-gray-500 border-b border-gray-200">
-                    <th className="py-2 pr-3">Route</th>
-                    <th className="py-2 pr-3 text-right">Requests</th>
-                    <th className="py-2 pr-3 text-right">5xx</th>
-                    <th className="py-2 pr-3 text-right">Average</th>
+                  <tr className="text-gray-500">
+                    <th className="pr-3">Route</th>
+                    <th className="pr-3 text-right">Requests</th>
+                    <th className="pr-3 text-right">5xx</th>
+                    <th className="pr-3 text-right">Average</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(data.routes ?? []).map((r) => (
-                    <tr key={`${r.method} ${r.route}`} className="border-b border-gray-100">
-                      <td className="py-1.5 pr-3 font-mono text-xs">
+                    <tr key={`${r.method} ${r.route}`}>
+                      <td className="pr-3 font-mono">
                         {r.method} {r.route}
                       </td>
-                      <td className="py-1.5 pr-3 text-right tabular-nums">{(r.requests ?? 0).toLocaleString()}</td>
-                      <td className="py-1.5 pr-3 text-right tabular-nums">{r.errors5xx}</td>
-                      <td className="py-1.5 pr-3 text-right tabular-nums">{r.avgMs} ms</td>
+                      <td className="pr-3 text-right tabular-nums">{(r.requests ?? 0).toLocaleString()}</td>
+                      <td className="pr-3 text-right tabular-nums">{r.errors5xx}</td>
+                      <td className="pr-3 text-right tabular-nums">{r.avgMs} ms</td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             ) : (
               <p className="text-sm text-gray-500">No requests yet.</p>
             )}

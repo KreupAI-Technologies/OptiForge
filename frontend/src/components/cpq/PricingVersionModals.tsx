@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useRef, useState } from 'react'
 import { AttachmentsService } from '@/services/attachments.service'
@@ -163,25 +165,25 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl w-full  max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Tag className="h-8 w-8" />
+            <Tag className="h-5 w-5" />
             <div>
-              <h2 className="text-2xl font-bold">Create New Pricing Version</h2>
+              <h2 className="text-base font-semibold">Create New Pricing Version</h2>
               <p className="text-sm opacity-90">Define version details and price changes</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-lg transition-colors">
-            <X className="h-6 w-6" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-2">
           {/* Basic Info */}
           <div className="space-y-2">
-            <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">Version Information</h3>
+            <h3 className="text-sm font-semibold text-gray-900 border-b pb-2">Version Information</h3>
 
             <div className="grid grid-cols-3 gap-2">
               <div>
@@ -191,7 +193,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
                   required
                   value={formData.version}
                   onChange={(e) => setFormData({ ...formData, version: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g., v2.5 or 2025-Q1"
                 />
               </div>
@@ -203,7 +205,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g., Q1 2025 Price Adjustment"
                 />
               </div>
@@ -214,7 +216,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
               <textarea
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 rows={2}
                 placeholder="Brief description of the changes..."
               />
@@ -226,7 +228,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
                 <select
                   value={formData.changeType}
                   onChange={(e) => setFormData({ ...formData, changeType: e.target.value as ChangeType })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   {changeTypes.map(type => (
                     <option key={type.value} value={type.value}>{type.label}</option>
@@ -239,7 +241,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
                 <select
                   value={formData.status}
                   onChange={(e) => setFormData({ ...formData, status: e.target.value as VersionStatus })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="draft">Draft</option>
                   <option value="scheduled">Scheduled</option>
@@ -253,7 +255,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
                   type="datetime-local"
                   value={formData.scheduledFor}
                   onChange={(e) => setFormData({ ...formData, scheduledFor: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -263,7 +265,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
               <textarea
                 value={formData.notes}
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 rows={2}
                 placeholder="Additional notes or approval requirements..."
               />
@@ -273,7 +275,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
           {/* Price Changes */}
           <div className="space-y-2">
             <div className="flex items-center justify-between border-b pb-2">
-              <h3 className="text-lg font-semibold text-gray-900">Price Changes</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Price Changes</h3>
               <div className="flex gap-2">
                 <input
                   ref={importInput}
@@ -282,23 +284,23 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
                   className="hidden"
                   onChange={(e) => handleImportPrices(e.target.files?.[0])}
                 />
-                <button
+                <Button
+                  size="sm"
                   type="button"
                   onClick={() => importInput.current?.click()}
                   title="Columns: Product Code, Product Name, Old Price, New Price, Reason"
-                  className="flex items-center gap-2 px-3 py-1 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm"
                 >
-                  <Upload className="h-4 w-4" />
+                  <Upload />
                   Import .csv / .xlsx
-                </button>
-                <button
+                </Button>
+                <Button
+                  size="sm"
                   type="button"
                   onClick={handleAddPriceChange}
-                  className="flex items-center gap-2 px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus />
                   Add Price Change
-                </button>
+                </Button>
               </div>
             </div>
             {importNote && <p className="text-sm text-gray-600">{importNote}</p>}
@@ -313,7 +315,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
                         type="text"
                         value={change.productId}
                         onChange={(e) => handlePriceChangeUpdate(index, 'productId', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="PROD-001"
                       />
                     </div>
@@ -324,7 +326,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
                         type="text"
                         value={change.productName}
                         onChange={(e) => handlePriceChangeUpdate(index, 'productName', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Product name"
                       />
                     </div>
@@ -335,7 +337,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
                         type="number"
                         value={change.oldPrice}
                         onChange={(e) => handlePriceChangeUpdate(index, 'oldPrice', parseFloat(e.target.value))}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         step="0.01"
                       />
                     </div>
@@ -346,14 +348,14 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
                         type="number"
                         value={change.newPrice}
                         onChange={(e) => handlePriceChangeUpdate(index, 'newPrice', parseFloat(e.target.value))}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         step="0.01"
                       />
                     </div>
 
                     <div className="col-span-1">
                       <label className="block text-xs font-medium text-gray-600 mb-1">Change %</label>
-                      <div className={`px-3 py-2 rounded-lg text-sm font-bold text-center ${
+                      <div className={`px-3 py-2 rounded-lg text-sm font-semibold text-center ${
                         change.changePercent > 0 ? 'bg-red-100 text-red-700' :
                         change.changePercent < 0 ? 'bg-green-100 text-green-700' :
                         'bg-gray-100 text-gray-700'
@@ -363,14 +365,16 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
                     </div>
 
                     <div className="col-span-1 flex items-end">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         type="button"
                         onClick={() => handleRemovePriceChange(index)}
                         disabled={priceChanges.length === 1}
-                        className="w-full p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                        className="text-red-700 w-full"
                       >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                        <Trash2 />
+                      </Button>
                     </div>
 
                     {change.reason && (
@@ -380,7 +384,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
                           type="text"
                           value={change.reason}
                           onChange={(e) => handlePriceChangeUpdate(index, 'reason', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Reason for price change..."
                         />
                       </div>
@@ -397,13 +401,13 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
             <div className="grid grid-cols-3 gap-2 text-sm">
               <div>
                 <span className="text-blue-700">Total Changes:</span>
-                <span className="font-bold text-blue-900 ml-2">
+                <span className="font-semibold text-blue-900 ml-2">
                   {priceChanges.filter(c => c.productName).length}
                 </span>
               </div>
               <div>
                 <span className="text-blue-700">Avg Change:</span>
-                <span className="font-bold text-blue-900 ml-2">
+                <span className="font-semibold text-blue-900 ml-2">
                   {priceChanges.length > 0
                     ? (priceChanges.reduce((sum, c) => sum + (Number(c.changePercent) || 0), 0) / (priceChanges.length || 1)).toFixed(1)
                     : '0.0'}%
@@ -411,27 +415,26 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
               </div>
               <div>
                 <span className="text-blue-700">Status:</span>
-                <span className="font-bold text-blue-900 ml-2 capitalize">{formData.status}</span>
+                <span className="font-semibold text-blue-900 ml-2 capitalize">{formData.status}</span>
               </div>
             </div>
           </div>
 
           {/* Form Actions */}
-          <div className="flex justify-end gap-3 pt-4 border-t">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="flex items-center gap-2 px-6 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-colors"
             >
-              <Save className="h-5 w-5" />
+              <Save />
               Create Version
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -443,90 +446,90 @@ export const ViewVersionModal: React.FC<ViewVersionModalProps> = ({ isOpen, onCl
   if (!isOpen || !version) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl w-full  max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-green-600 to-emerald-600 text-white p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div>
-            <h2 className="text-2xl font-bold">{version.version} - {version.name}</h2>
+            <h2 className="text-base font-semibold">{version.version} - {version.name}</h2>
             <p className="text-sm opacity-90 mt-1">{version.description}</p>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-lg transition-colors">
-            <X className="h-6 w-6" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Version Metadata */}
           <div className="grid grid-cols-3 gap-2">
             <div className="bg-gray-50 rounded-lg p-3">
               <p className="text-xs text-gray-500 mb-1">Status</p>
-              <p className="text-lg font-bold text-gray-900 capitalize">{version.status}</p>
+              <p className="text-base font-semibold text-gray-900 capitalize">{version.status}</p>
             </div>
             <div className="bg-gray-50 rounded-lg p-3">
               <p className="text-xs text-gray-500 mb-1">Change Type</p>
-              <p className="text-lg font-bold text-gray-900">{(version.changeType ?? '').replace('_', ' ')}</p>
+              <p className="text-base font-semibold text-gray-900">{(version.changeType ?? '').replace('_', ' ')}</p>
             </div>
             <div className="bg-gray-50 rounded-lg p-3">
               <p className="text-xs text-gray-500 mb-1">Created By</p>
-              <p className="text-lg font-bold text-gray-900">{version.createdBy}</p>
+              <p className="text-base font-semibold text-gray-900">{version.createdBy}</p>
             </div>
           </div>
 
           {/* Summary Stats */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <h3 className="text-sm font-semibold text-blue-900 mb-3">Change Summary</h3>
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <h3 className="text-sm font-semibold text-gray-600 mb-2">Change Summary</h3>
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <p className="text-xs text-blue-700">Total Changes</p>
-                <p className="text-2xl font-bold text-blue-900">{version.totalItems}</p>
+                <p className="text-xs text-gray-600">Total Changes</p>
+                <p className="text-xl font-semibold text-gray-900">{version.totalItems}</p>
               </div>
               <div>
-                <p className="text-xs text-blue-700">Average Price Change</p>
-                <p className={`text-2xl font-bold ${
-                  version.avgPriceChange > 0 ? 'text-red-600' :
-                  version.avgPriceChange < 0 ? 'text-green-600' :
+                <p className="text-xs text-gray-600">Average Price Change</p>
+                <p className={`text-xl font-semibold ${
+                  version.avgPriceChange > 0 ? 'text-gray-600' :
+                  version.avgPriceChange < 0 ? 'text-gray-600' :
                   'text-gray-900'
                 }`}>
                   {version.avgPriceChange > 0 ? '+' : ''}{Number(version.avgPriceChange ?? 0).toFixed(1)}%
                 </p>
               </div>
               <div>
-                <p className="text-xs text-blue-700">Status</p>
-                <p className="text-2xl font-bold text-blue-900 capitalize">{version.status}</p>
+                <p className="text-xs text-gray-600">Status</p>
+                <p className="text-xl font-semibold text-gray-900 capitalize">{version.status}</p>
               </div>
             </div>
           </div>
 
           {/* Price Changes Table */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">Detailed Price Changes</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Detailed Price Changes</h3>
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <DataGrid>
                 <thead>
-                  <tr className="bg-gray-100 border-b border-gray-200">
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700">Product ID</th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700">Product Name</th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-700">Old Price</th>
-                    <th className="px-4 py-3 text-center text-xs font-semibold text-gray-700">→</th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-700">New Price</th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-700">Change</th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700">Reason</th>
+                  <tr className="bg-gray-100">
+                    <th>Product ID</th>
+                    <th>Product Name</th>
+                    <th className="text-right">Old Price</th>
+                    <th className="text-center">→</th>
+                    <th className="text-right">New Price</th>
+                    <th className="text-right">Change</th>
+                    <th>Reason</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {(version.changes ?? []).map((change, index) => (
-                    <tr key={index} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 text-sm text-gray-900 font-mono">{change.productId}</td>
-                      <td className="px-4 py-3 text-sm text-gray-900">{change.productName}</td>
-                      <td className="px-4 py-3 text-sm text-gray-600 text-right">₹{(change.oldPrice ?? 0).toLocaleString()}</td>
-                      <td className="px-4 py-3 text-center">
+                    <tr key={index}>
+                      <td className="text-gray-900 font-mono">{change.productId}</td>
+                      <td className="text-gray-900">{change.productName}</td>
+                      <td className="text-gray-600 text-right">₹{(change.oldPrice ?? 0).toLocaleString()}</td>
+                      <td className="text-center">
                         <ArrowRight className="h-4 w-4 text-gray-400" />
                       </td>
-                      <td className="px-4 py-3 text-sm text-gray-900 font-semibold text-right">
+                      <td className="text-gray-900 font-semibold text-right">
                         ₹{(change.newPrice ?? 0).toLocaleString()}
                       </td>
-                      <td className="px-4 py-3 text-right">
-                        <span className={`px-2 py-1 rounded-full text-xs font-bold ${
+                      <td className="text-right">
+                        <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${
                           change.changePercent > 0 ? 'bg-red-100 text-red-700' :
                           change.changePercent < 0 ? 'bg-green-100 text-green-700' :
                           'bg-gray-100 text-gray-700'
@@ -534,11 +537,11 @@ export const ViewVersionModal: React.FC<ViewVersionModalProps> = ({ isOpen, onCl
                           {change.changePercent > 0 ? '+' : ''}{Number(change.changePercent ?? 0).toFixed(1)}%
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-sm text-gray-600">{change.reason || '-'}</td>
+                      <td className="text-gray-600">{change.reason || '-'}</td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
 
@@ -546,7 +549,7 @@ export const ViewVersionModal: React.FC<ViewVersionModalProps> = ({ isOpen, onCl
           {version.approvedBy && (
             <div className="bg-green-50 border border-green-200 rounded-lg p-3">
               <div className="flex items-center gap-2 text-green-800">
-                <CheckCircle className="h-5 w-5" />
+                <CheckCircle className="h-4 w-4" />
                 <span className="font-semibold">Approved by {version.approvedBy}</span>
                 {version.approvedAt && (
                   <span className="text-sm">on {dateTimeText(version.approvedAt)}</span>
@@ -564,20 +567,19 @@ export const ViewVersionModal: React.FC<ViewVersionModalProps> = ({ isOpen, onCl
           )}
         </div>
 
-        <div className="p-6 border-t bg-gray-50 flex justify-between">
-          <button
+        <div className="p-3 border-t bg-gray-50 flex justify-between">
+          <Button
             onClick={() => {/* Export functionality */}}
-            className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             Export Version
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-white transition-colors"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -604,26 +606,26 @@ export const CompareVersionsModal: React.FC<CompareVersionsModalProps> = ({ isOp
   })
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl w-full  max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-purple-600 to-pink-600 text-white p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <GitBranch className="h-8 w-8" />
+            <GitBranch className="h-5 w-5" />
             <div>
-              <h2 className="text-2xl font-bold">Compare Versions</h2>
+              <h2 className="text-base font-semibold">Compare Versions</h2>
               <p className="text-sm opacity-90">{version1.version} vs {version2.version}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-lg transition-colors">
-            <X className="h-6 w-6" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Version Headers */}
           <div className="grid grid-cols-2 gap-2">
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-              <h3 className="text-lg font-bold text-blue-900">{version1.version}</h3>
+              <h3 className="text-sm font-semibold text-blue-900">{version1.version}</h3>
               <p className="text-sm text-blue-700 mb-2">{version1.name}</p>
               <div className="space-y-1 text-xs text-blue-600">
                 <p>Status: <span className="font-semibold">{version1.status}</span></p>
@@ -633,7 +635,7 @@ export const CompareVersionsModal: React.FC<CompareVersionsModalProps> = ({ isOp
             </div>
 
             <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-              <h3 className="text-lg font-bold text-green-900">{version2.version}</h3>
+              <h3 className="text-sm font-semibold text-green-900">{version2.version}</h3>
               <p className="text-sm text-green-700 mb-2">{version2.name}</p>
               <div className="space-y-1 text-xs text-green-600">
                 <p>Status: <span className="font-semibold">{version2.status}</span></p>
@@ -645,55 +647,55 @@ export const CompareVersionsModal: React.FC<CompareVersionsModalProps> = ({ isOp
 
           {/* Comparison Table */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">Price Comparison</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Price Comparison</h3>
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <DataGrid>
                 <thead>
-                  <tr className="bg-gray-100 border-b border-gray-200">
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700">Product</th>
-                    <th className="px-4 py-3 text-center text-xs font-semibold text-blue-700" colSpan={2}>
+                  <tr className="bg-gray-100">
+                    <th>Product</th>
+                    <th className="text-center text-blue-700" colSpan={2}>
                       {version1.version}
                     </th>
-                    <th className="px-4 py-3 text-center text-xs font-semibold text-green-700" colSpan={2}>
+                    <th className="text-center text-green-700" colSpan={2}>
                       {version2.version}
                     </th>
-                    <th className="px-4 py-3 text-center text-xs font-semibold text-gray-700">Difference</th>
+                    <th className="text-center">Difference</th>
                   </tr>
-                  <tr className="bg-gray-50 border-b border-gray-200">
-                    <th className="px-4 py-2"></th>
-                    <th className="px-4 py-2 text-xs text-blue-600">Old</th>
-                    <th className="px-4 py-2 text-xs text-blue-600">New</th>
-                    <th className="px-4 py-2 text-xs text-green-600">Old</th>
-                    <th className="px-4 py-2 text-xs text-green-600">New</th>
-                    <th className="px-4 py-2 text-xs text-gray-600">Δ</th>
+                  <tr className="bg-gray-50">
+                    <th></th>
+                    <th className="text-blue-600">Old</th>
+                    <th className="text-blue-600">New</th>
+                    <th className="text-green-600">Old</th>
+                    <th className="text-green-600">New</th>
+                    <th>Δ</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {Array.from(allProducts.entries()).map(([productId, { v1, v2 }]) => {
                     const productName = v1?.productName || v2?.productName || 'Unknown'
                     const priceDiff = v2 && v1 ? v2.newPrice - v1.newPrice : 0
 
                     return (
-                      <tr key={productId} className="hover:bg-gray-50">
-                        <td className="px-4 py-3 text-sm">
+                      <tr key={productId}>
+                        <td>
                           <div className="font-semibold text-gray-900">{productName}</div>
                           <div className="text-xs text-gray-500 font-mono">{productId}</div>
                         </td>
-                        <td className="px-4 py-3 text-sm text-right text-gray-600">
+                        <td className="text-right text-gray-600">
                           {v1 ? `₹${(v1.oldPrice ?? 0).toLocaleString()}` : '-'}
                         </td>
-                        <td className="px-4 py-3 text-sm text-right font-semibold text-blue-900">
+                        <td className="text-right font-semibold text-gray-900">
                           {v1 ? `₹${(v1.newPrice ?? 0).toLocaleString()}` : '-'}
                         </td>
-                        <td className="px-4 py-3 text-sm text-right text-gray-600">
+                        <td className="text-right text-gray-600">
                           {v2 ? `₹${(v2.oldPrice ?? 0).toLocaleString()}` : '-'}
                         </td>
-                        <td className="px-4 py-3 text-sm text-right font-semibold text-green-900">
+                        <td className="text-right font-semibold text-gray-900">
                           {v2 ? `₹${(v2.newPrice ?? 0).toLocaleString()}` : '-'}
                         </td>
-                        <td className="px-4 py-3 text-center">
+                        <td className="text-center">
                           {priceDiff !== 0 && (
-                            <span className={`px-2 py-1 rounded-full text-xs font-bold ${
+                            <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${
                               priceDiff > 0 ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'
                             }`}>
                               {priceDiff > 0 ? '+' : ''}₹{Math.abs(priceDiff).toLocaleString()}
@@ -712,7 +714,7 @@ export const CompareVersionsModal: React.FC<CompareVersionsModalProps> = ({ isOp
                     )
                   })}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
 
@@ -722,37 +724,38 @@ export const CompareVersionsModal: React.FC<CompareVersionsModalProps> = ({ isOp
             <div className="grid grid-cols-4 gap-2 text-sm">
               <div>
                 <span className="text-purple-700">Common Products:</span>
-                <span className="font-bold text-purple-900 ml-2">
+                <span className="font-semibold text-purple-900 ml-2">
                   {Array.from(allProducts.values()).filter(p => p.v1 && p.v2).length}
                 </span>
               </div>
               <div>
                 <span className="text-purple-700">Only in {version1.version}:</span>
-                <span className="font-bold text-purple-900 ml-2">
+                <span className="font-semibold text-purple-900 ml-2">
                   {Array.from(allProducts.values()).filter(p => p.v1 && !p.v2).length}
                 </span>
               </div>
               <div>
                 <span className="text-purple-700">Only in {version2.version}:</span>
-                <span className="font-bold text-purple-900 ml-2">
+                <span className="font-semibold text-purple-900 ml-2">
                   {Array.from(allProducts.values()).filter(p => !p.v1 && p.v2).length}
                 </span>
               </div>
               <div>
                 <span className="text-purple-700">Total Products:</span>
-                <span className="font-bold text-purple-900 ml-2">{allProducts.size}</span>
+                <span className="font-semibold text-purple-900 ml-2">{allProducts.size}</span>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="p-6 border-t bg-gray-50">
-          <button
+        <div className="p-3 border-t bg-gray-50">
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="w-full px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-white transition-colors"
+            className="w-full"
           >
             Close Comparison
-          </button>
+          </Button>
         </div>
       </div>
     </div>

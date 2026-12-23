@@ -2,8 +2,22 @@
 
 export const dynamic = 'force-dynamic';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Search, Download, Filter, X, Truck, Star, Shield, TrendingUp, Package, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
+import {
+  Plus,
+  Search,
+  Download,
+  Filter,
+  X,
+  Truck,
+  Star,
+  Shield,
+  TrendingUp,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
+} from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { VendorCategory, getVendorCategoryStats } from '@/data/common-masters/vendor-categories';
@@ -241,7 +255,7 @@ export default function VendorCategoryMasterPage() {
           <div className="text-xs text-gray-500">
             <span className="font-mono font-semibold text-blue-600">{row.categoryCode}</span>
             {row.isPreferred && (
-              <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+              <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-800">
                 Preferred
               </span>
             )}
@@ -255,7 +269,7 @@ export default function VendorCategoryMasterPage() {
       accessor: 'vendorType',
       sortable: true,
       render: (value) => (
-        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${getVendorTypeColor(value)}`}>
+        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium capitalize ${getVendorTypeColor(value)}`}>
           {value?.replace('_', ' ') ?? ''}
         </span>
       )
@@ -419,88 +433,86 @@ export default function VendorCategoryMasterPage() {
   const stats = useMemo(() => getVendorCategoryStats(categories), [categories]);
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-violet-50 to-purple-50">
+    <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
       <div className="flex-1 overflow-y-auto">
         <div className="px-3 py-2 space-y-3">
           {/* Toast Notification */}
           {toast && (
-            <div className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg ${
+            <div className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-3 py-2 rounded-lg shadow-xl ${
               toast.type === 'success' ? 'bg-green-50 text-green-800 border border-green-200' :
               toast.type === 'error' ? 'bg-red-50 text-red-800 border border-red-200' :
               'bg-blue-50 text-blue-800 border border-blue-200'
             }`}>
-              {toast.type === 'success' && <CheckCircle className="w-5 h-5" />}
-              {toast.type === 'error' && <XCircle className="w-5 h-5" />}
-              {toast.type === 'info' && <AlertCircle className="w-5 h-5" />}
+              {toast.type === 'success' && <CheckCircle className="w-4 h-4" />}
+              {toast.type === 'error' && <XCircle className="w-4 h-4" />}
+              {toast.type === 'info' && <AlertCircle className="w-4 h-4" />}
               <span className="font-medium">{toast.message}</span>
             </div>
           )}
 
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                <Truck className="w-7 h-7 text-blue-600" />
+              <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
                 Vendor Category Master
               </h1>
               <p className="text-gray-600 mt-1">Manage vendor categories, quality standards, and performance metrics</p>
             </div>
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={handleExport}
-            className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             <span>Export</span>
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleAddCategory}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             <span>Add Category</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Categories</div>
-          <div className="text-2xl font-bold text-gray-900">{stats.total}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.total}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Vendors</div>
-          <div className="text-2xl font-bold text-blue-600">{stats.totalVendors}</div>
+          <div className="text-xl font-semibold text-blue-600">{stats.totalVendors}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <TrendingUp className="w-3 h-3" /> Total Purchases
           </div>
-          <div className="text-2xl font-bold text-green-600">₹{((Number(stats.totalPurchases) || 0) / 10000000).toFixed(1)}Cr</div>
+          <div className="text-xl font-semibold text-green-600">₹{((Number(stats.totalPurchases) || 0) / 10000000).toFixed(1)}Cr</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Pending Payments</div>
-          <div className="text-2xl font-bold text-orange-600">₹{((Number(stats.totalPending) || 0) / 1000000).toFixed(1)}M</div>
+          <div className="text-xl font-semibold text-orange-600">₹{((Number(stats.totalPending) || 0) / 1000000).toFixed(1)}M</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Grade A Categories</div>
-          <div className="text-2xl font-bold text-purple-600">{stats.gradeA}</div>
+          <div className="text-xl font-semibold text-purple-600">{stats.gradeA}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">On-time Delivery</div>
-          <div className="text-2xl font-bold text-teal-600">{stats.avgOnTime}%</div>
+          <div className="text-xl font-semibold text-teal-600">{stats.avgOnTime}%</div>
         </div>
       </div>
 
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-center gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search vendor categories by name, code, or description..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <button
@@ -512,7 +524,7 @@ export default function VendorCategoryMasterPage() {
             <Filter className="w-4 h-4" />
             <span>Filters</span>
             {activeFilterCount > 0 && (
-              <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-blue-600 rounded-full">
+              <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-semibold text-white bg-blue-600 rounded-full">
                 {activeFilterCount}
               </span>
             )}
@@ -529,7 +541,7 @@ export default function VendorCategoryMasterPage() {
         </div>
 
         {showFilters && (
-          <div className="mt-4 pt-4 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-2">
+          <div className="mt-3 pt-3 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Vendor Type
@@ -537,7 +549,7 @@ export default function VendorCategoryMasterPage() {
               <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
                 <option value="raw_material">Raw Material</option>
@@ -553,19 +565,19 @@ export default function VendorCategoryMasterPage() {
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading vendor categories…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && categories.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No vendor categories found.
         </div>
       )}
@@ -589,7 +601,6 @@ export default function VendorCategoryMasterPage() {
 
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          <Package className="w-5 h-5" />
           Vendor Category Guidelines
         </h3>
         <ul className="text-sm text-blue-800 space-y-1 ml-7">

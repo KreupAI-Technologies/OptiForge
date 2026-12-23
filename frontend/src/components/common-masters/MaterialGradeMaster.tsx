@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   Award, Plus, Search, Edit2, Trash2, CheckCircle2,
@@ -177,7 +179,7 @@ export default function MaterialGradeMaster() {
     const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
-      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
         <Icon className="h-3 w-3" />
         {status}
       </span>
@@ -192,7 +194,7 @@ export default function MaterialGradeMaster() {
       'Export Quality': 'bg-yellow-100 text-yellow-800'
     };
     return (
-      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${gradeConfig[grade as keyof typeof gradeConfig]}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${gradeConfig[grade as keyof typeof gradeConfig]}`}>
         <Award className="h-3 w-3" />
         {grade}
       </span>
@@ -210,14 +212,14 @@ export default function MaterialGradeMaster() {
   }, [materialGrades, searchTerm, filterGrade]);
 
   return (
-    <div className="p-6 ">
-      <div className="mb-3">
-        <h2 className="text-2xl font-bold mb-2">Material Grade Master</h2>
+    <div className="p-3">
+      <div className="mb-2">
+        <h2 className="text-base font-semibold mb-2">Material Grade Master</h2>
         <p className="text-gray-600">Manage material quality specifications and grade classifications</p>
       </div>
 
-      <div className="bg-white rounded-lg shadow">
-        <div className="p-4 border-b border-gray-200">
+      <div className="bg-white rounded-lg">
+        <div className="p-3 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between">
             <div className="flex flex-1 gap-2">
               <div className="relative flex-1 max-w-md">
@@ -227,13 +229,13 @@ export default function MaterialGradeMaster() {
                   placeholder="Search material grades..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <select
                 value={filterGrade}
                 onChange={(e) => setFilterGrade(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Grades</option>
                 <option value="Premium">Premium</option>
@@ -242,66 +244,65 @@ export default function MaterialGradeMaster() {
                 <option value="Export Quality">Export Quality</option>
               </select>
             </div>
-            <button
+            <Button
               onClick={() => {
                 setSelectedGrade(null);
                 setIsModalOpen(true);
               }}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Add Material Grade
-            </button>
+            </Button>
           </div>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Material
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Category & Grade
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Specifications
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Price & MOQ
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Quality Rating
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Status
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredGrades.map((grade) => (
-                <tr key={grade.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={grade.id}>
+                  <td>
                     <div>
-                      <div className="text-sm font-medium text-gray-900">{grade.name}</div>
+                      <div className="font-medium text-gray-900">{grade.name}</div>
                       <div className="text-xs text-gray-500">{grade.code}</div>
                       <div className="text-xs text-gray-400">Lead: {grade.leadTime}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div>
-                      <div className="flex items-center gap-1 text-sm mb-1">
+                      <div className="flex items-center gap-1 mb-1">
                         <Package className="h-4 w-4 text-gray-400" />
                         <span>{grade.category}</span>
                       </div>
                       {getGradeBadge(grade.grade)}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="text-xs space-y-1">
                       {grade.specifications.thickness && (
                         <div>Thickness: {grade.specifications.thickness}mm</div>
@@ -316,8 +317,8 @@ export default function MaterialGradeMaster() {
                       )}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm">
+                  <td>
+                    <div>
                       <div className="flex items-center gap-1 text-green-600 font-medium">
                         <DollarSign className="h-3 w-3" />
                         ₹{grade.pricePerUnit}
@@ -326,19 +327,19 @@ export default function MaterialGradeMaster() {
                       <div className="text-xs text-gray-400">MOQ: {grade.minOrderQuantity}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center gap-1">
                       <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                      <span className="text-sm font-medium">{grade.supplierRating}</span>
+                      <span className="font-medium">{grade.supplierRating}</span>
                     </div>
                     <div className="text-xs text-gray-500 mt-1">
                       {grade.certifications.slice(0, 2).join(', ')}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     {getStatusBadge(grade.status)}
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleEdit(grade)}
@@ -357,15 +358,15 @@ export default function MaterialGradeMaster() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden">
-            <div className="p-4 border-b border-gray-200 flex justify-between items-center">
-              <h3 className="text-lg font-semibold">
+            <div className="p-3 border-b border-gray-200 flex justify-between items-center">
+              <h3 className="text-sm font-semibold">
                 {selectedGrade ? 'Edit Material Grade' : 'Add New Material Grade'}
               </h3>
               <button onClick={() => setIsModalOpen(false)} className="text-gray-500 hover:text-gray-700">
@@ -373,7 +374,7 @@ export default function MaterialGradeMaster() {
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
+            <div className="p-3 overflow-y-auto max-h-[calc(90vh-140px)]">
               <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-2">
                   <div>
@@ -384,7 +385,7 @@ export default function MaterialGradeMaster() {
                       ref={codeRef}
                       type="text"
                       defaultValue={selectedGrade?.code}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="MAT-XXX-XXX"
                     />
                   </div>
@@ -396,7 +397,7 @@ export default function MaterialGradeMaster() {
                       ref={nameRef}
                       type="text"
                       defaultValue={selectedGrade?.name}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Material grade name"
                     />
                   </div>
@@ -410,7 +411,7 @@ export default function MaterialGradeMaster() {
                     <select
                       ref={categoryRef}
                       defaultValue={selectedGrade?.category || 'Plywood'}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="Plywood">Plywood</option>
                       <option value="MDF">MDF</option>
@@ -428,7 +429,7 @@ export default function MaterialGradeMaster() {
                     <select
                       ref={gradeRef}
                       defaultValue={selectedGrade?.grade || 'Standard'}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="Premium">Premium</option>
                       <option value="Standard">Standard</option>
@@ -447,7 +448,7 @@ export default function MaterialGradeMaster() {
                       ref={thicknessRef}
                       type="number"
                       defaultValue={selectedGrade?.specifications.thickness}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div>
@@ -458,7 +459,7 @@ export default function MaterialGradeMaster() {
                       ref={densityRef}
                       type="number"
                       defaultValue={selectedGrade?.specifications.density}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div>
@@ -469,7 +470,7 @@ export default function MaterialGradeMaster() {
                       ref={moistureContentRef}
                       type="number"
                       defaultValue={selectedGrade?.specifications.moistureContent}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -483,7 +484,7 @@ export default function MaterialGradeMaster() {
                       ref={pricePerUnitRef}
                       type="number"
                       defaultValue={selectedGrade?.pricePerUnit}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div>
@@ -494,7 +495,7 @@ export default function MaterialGradeMaster() {
                       ref={minOrderQuantityRef}
                       type="number"
                       defaultValue={selectedGrade?.minOrderQuantity}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div>
@@ -507,7 +508,7 @@ export default function MaterialGradeMaster() {
                       step="0.1"
                       max="5"
                       defaultValue={selectedGrade?.supplierRating}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -519,7 +520,7 @@ export default function MaterialGradeMaster() {
                   <select
                     ref={statusRef}
                     defaultValue={selectedGrade?.status || 'Active'}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="Active">Active</option>
                     <option value="Inactive">Inactive</option>
@@ -529,19 +530,18 @@ export default function MaterialGradeMaster() {
               </div>
             </div>
 
-            <div className="p-4 border-t border-gray-200 flex justify-end gap-2">
-              <button
+            <div className="p-3 border-t border-gray-200 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSave}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
                 Save Material Grade
-              </button>
+              </Button>
             </div>
           </div>
         </div>

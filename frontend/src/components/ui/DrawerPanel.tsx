@@ -77,7 +77,7 @@ export const DrawerPanel: React.FC<DrawerPanelProps> = ({
     <div className="fixed inset-0 z-50 overflow-hidden">
       {/* Overlay */}
       <div
-        className={`fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity duration-300 ${
+        className={`fixed inset-0 bg-gray-950/40 transition-opacity duration-300 ${
           isOpen ? 'opacity-100' : 'opacity-0'
         }`}
         onClick={closeOnOverlayClick ? onClose : undefined}
@@ -87,12 +87,7 @@ export const DrawerPanel: React.FC<DrawerPanelProps> = ({
       {/* Drawer */}
       <div className={`fixed inset-y-0 ${position}-0 flex ${position === 'left' ? 'justify-start' : 'justify-end'}`}>
         <div
-          className={`
-            relative bg-white shadow-2xl w-full ${sizeClasses[size]}
-            transform transition-transform duration-300 ease-in-out
-            ${isOpen ? 'translate-x-0' : slideDirection}
-            flex flex-col
-          `}
+          className={`relative bg-white w-full ${sizeClasses[size]}  ${isOpen ? 'translate-x-0' : slideDirection} flex flex-col`}
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
@@ -100,7 +95,7 @@ export const DrawerPanel: React.FC<DrawerPanelProps> = ({
             <div className="flex items-start justify-between p-3 border-b border-gray-200 flex-shrink-0">
               <div className="flex-1">
                 {title && (
-                  <h3 className="text-xl font-semibold text-gray-900">
+                  <h3 className="text-sm font-semibold text-gray-900">
                     {title}
                   </h3>
                 )}
@@ -114,7 +109,7 @@ export const DrawerPanel: React.FC<DrawerPanelProps> = ({
                   className="ml-4 text-gray-400 hover:text-gray-600 transition-colors"
                   aria-label="Close drawer"
                 >
-                  <X className="h-6 w-6" />
+                  <X className="h-4 w-4" />
                 </button>
               )}
             </div>

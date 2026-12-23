@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
@@ -76,46 +77,45 @@ export default function CreateProblem() {
   }
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Create Problem Record</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Create Problem Record</h1>
           <p className="text-gray-600 mt-1">Document a new problem for investigation and resolution</p>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="outline"
             type="button"
             onClick={() => router.back()}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
           >
-            <X className="h-4 w-4 inline mr-2" />
+            <X />
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
             disabled={submitting}
-            className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg hover:from-purple-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Save className="h-4 w-4 inline mr-2" />
+            <Save />
             {submitting ? 'Creating…' : 'Create Problem'}
-          </button>
+          </Button>
         </div>
       </div>
 
       {submitError && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertTriangle className="h-4 w-4" />
           {submitError}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-3">
+      <form onSubmit={handleSubmit} className="space-y-2">
         {/* Basic Information */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <div className="flex items-center gap-2 mb-3">
-            <AlertTriangle className="h-5 w-5 text-purple-600" />
-            <h2 className="text-lg font-semibold text-gray-900">Basic Information</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <div className="flex items-center gap-2 mb-2">
+            <AlertTriangle className="h-4 w-4 text-purple-600" />
+            <h2 className="text-base font-semibold text-gray-900">Basic Information</h2>
           </div>
 
           <div className="grid grid-cols-1 gap-3">
@@ -127,7 +127,7 @@ export default function CreateProblem() {
                 type="text"
                 value={formData.title}
                 onChange={(e) => handleInputChange('title', e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Brief description of the problem"
                 required
               />
@@ -141,7 +141,7 @@ export default function CreateProblem() {
                 value={formData.description}
                 onChange={(e) => handleInputChange('description', e.target.value)}
                 rows={6}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Detailed description of the problem, including when it was first identified..."
                 required
               />
@@ -155,7 +155,7 @@ export default function CreateProblem() {
                 <select
                   value={formData.category}
                   onChange={(e) => handleInputChange('category', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   <option value="">Select Category</option>
@@ -178,7 +178,7 @@ export default function CreateProblem() {
                   type="text"
                   value={formData.affectedServices}
                   onChange={(e) => handleInputChange('affectedServices', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g., Email Service, CRM Module"
                 />
               </div>
@@ -187,10 +187,10 @@ export default function CreateProblem() {
         </div>
 
         {/* Classification */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <div className="flex items-center gap-2 mb-3">
-            <Tag className="h-5 w-5 text-orange-600" />
-            <h2 className="text-lg font-semibold text-gray-900">Classification</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <div className="flex items-center gap-2 mb-2">
+            <Tag className="h-4 w-4 text-orange-600" />
+            <h2 className="text-base font-semibold text-gray-900">Classification</h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -201,7 +201,7 @@ export default function CreateProblem() {
               <select
                 value={formData.priority}
                 onChange={(e) => handleInputChange('priority', e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
@@ -217,7 +217,7 @@ export default function CreateProblem() {
               <select
                 value={formData.impact}
                 onChange={(e) => handleInputChange('impact', e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="low">Low - Single User</option>
                 <option value="medium">Medium - Department</option>
@@ -229,10 +229,10 @@ export default function CreateProblem() {
         </div>
 
         {/* Technical Details */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <div className="flex items-center gap-2 mb-3">
-            <FileText className="h-5 w-5 text-blue-600" />
-            <h2 className="text-lg font-semibold text-gray-900">Technical Details</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <div className="flex items-center gap-2 mb-2">
+            <FileText className="h-4 w-4 text-blue-600" />
+            <h2 className="text-base font-semibold text-gray-900">Technical Details</h2>
           </div>
 
           <div className="space-y-3">
@@ -244,7 +244,7 @@ export default function CreateProblem() {
                 value={formData.symptoms}
                 onChange={(e) => handleInputChange('symptoms', e.target.value)}
                 rows={4}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Observable symptoms and error messages..."
               />
             </div>
@@ -257,7 +257,7 @@ export default function CreateProblem() {
                 value={formData.rootCause}
                 onChange={(e) => handleInputChange('rootCause', e.target.value)}
                 rows={4}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Identified or suspected root cause..."
               />
             </div>
@@ -270,7 +270,7 @@ export default function CreateProblem() {
                 value={formData.workaround}
                 onChange={(e) => handleInputChange('workaround', e.target.value)}
                 rows={4}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Temporary workaround or mitigation steps..."
               />
             </div>
@@ -278,10 +278,10 @@ export default function CreateProblem() {
         </div>
 
         {/* Assignment & Timeline */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <div className="flex items-center gap-2 mb-3">
-            <Users className="h-5 w-5 text-green-600" />
-            <h2 className="text-lg font-semibold text-gray-900">Assignment & Timeline</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <div className="flex items-center gap-2 mb-2">
+            <Users className="h-4 w-4 text-green-600" />
+            <h2 className="text-base font-semibold text-gray-900">Assignment & Timeline</h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -292,7 +292,7 @@ export default function CreateProblem() {
               <select
                 value={formData.assignedTo}
                 onChange={(e) => handleInputChange('assignedTo', e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Team Member</option>
                 <EmployeeOptions value={formData.assignedTo} />
@@ -307,7 +307,7 @@ export default function CreateProblem() {
                 type="text"
                 value={formData.estimatedResolutionTime}
                 onChange={(e) => handleInputChange('estimatedResolutionTime', e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="e.g., 2 weeks, 30 days"
               />
             </div>
@@ -315,10 +315,10 @@ export default function CreateProblem() {
         </div>
 
         {/* Related Incidents */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <div className="flex items-center gap-2 mb-3">
-            <Link className="h-5 w-5 text-indigo-600" />
-            <h2 className="text-lg font-semibold text-gray-900">Related Incidents</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <div className="flex items-center gap-2 mb-2">
+            <Link className="h-4 w-4 text-indigo-600" />
+            <h2 className="text-base font-semibold text-gray-900">Related Incidents</h2>
           </div>
 
           <div className="space-y-2">
@@ -327,7 +327,7 @@ export default function CreateProblem() {
                 type="text"
                 value={incidentId}
                 onChange={(e) => setIncidentId(e.target.value)}
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                 placeholder="Enter Incident ID (e.g., INC-2024-001)"
                 onKeyPress={(e) => {
                   if (e.key === 'Enter') {
@@ -336,14 +336,13 @@ export default function CreateProblem() {
                   }
                 }}
               />
-              <button
+              <Button
                 type="button"
                 onClick={addRelatedIncident}
-                className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700"
               >
-                <Plus className="h-4 w-4 inline mr-2" />
+                <Plus />
                 Add
-              </button>
+              </Button>
             </div>
 
             {(formData.relatedIncidents ?? []).length > 0 && (
@@ -371,7 +370,7 @@ export default function CreateProblem() {
         {/* Info Box */}
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
           <div className="flex items-start gap-3">
-            <AlertTriangle className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
+            <AlertTriangle className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
             <div>
               <h3 className="text-sm font-semibold text-blue-900 mb-2">Problem Record Guidelines</h3>
               <ul className="text-sm text-blue-800 space-y-1">

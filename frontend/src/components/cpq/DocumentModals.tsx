@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useEffect, useState } from 'react'
 import {
@@ -81,16 +82,16 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({ isOpen
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl">
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-3 flex items-center justify-between rounded-t-xl">
-          <h2 className="text-2xl font-bold">{initial ? 'Edit Document Template' : 'Create Document Template'}</h2>
-          <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-lg transition-colors">
-            <X className="h-6 w-6" />
-          </button>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl">
+        <div className="p-3 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold">{initial ? 'Edit Document Template' : 'Create Document Template'}</h2>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-2">
+        <form onSubmit={handleSubmit} className="p-3 space-y-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Template Name *</label>
             <input
@@ -98,7 +99,7 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({ isOpen
               required
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="e.g., Standard Quote Template"
             />
           </div>
@@ -108,7 +109,7 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({ isOpen
             <textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               rows={3}
             />
           </div>
@@ -119,7 +120,7 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({ isOpen
               <select
                 value={formData.type}
                 onChange={(e) => setFormData({ ...formData, type: e.target.value as DocumentType })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="quote">Quote</option>
                 <option value="proposal">Proposal</option>
@@ -135,7 +136,7 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({ isOpen
               <select
                 value={formData.status}
                 onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="active">Active</option>
                 <option value="archived">Archived</option>
@@ -148,27 +149,26 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({ isOpen
             <textarea
               value={formData.content}
               onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="py-1.5 w-full font-mono rounded border border-gray-300 px-2 text-sm"
               rows={8}
               placeholder="Dear {{customerName}}, ... Placeholders in {{double braces}} are filled when a document is generated."
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="flex items-center gap-2 px-6 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-colors"
             >
-              <Save className="h-5 w-5" />
+              <Save />
               {initial ? 'Save Template' : 'Create Template'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -207,19 +207,19 @@ export const GenerateDocumentModal: React.FC<GenerateDocumentModalProps> = ({ is
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl">
-        <div className="bg-gradient-to-r from-purple-600 to-pink-600 text-white p-3 flex items-center justify-between rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl">
+        <div className="p-3 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div>
-            <h2 className="text-2xl font-bold">Generate Document</h2>
+            <h2 className="text-base font-semibold">Generate Document</h2>
             <p className="text-sm opacity-90 mt-1">Using template: {template.name}</p>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-lg transition-colors">
-            <X className="h-6 w-6" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Document Title *</label>
             <input
@@ -227,13 +227,13 @@ export const GenerateDocumentModal: React.FC<GenerateDocumentModalProps> = ({ is
               required
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="e.g., Q1 2025 Manufacturing Solution Quote"
             />
           </div>
 
           <div className="space-y-2">
-            <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">Customer Information</h3>
+            <h3 className="text-sm font-semibold text-gray-900 border-b pb-2">Customer Information</h3>
 
             <div className="grid grid-cols-2 gap-2">
               <div>
@@ -243,7 +243,7 @@ export const GenerateDocumentModal: React.FC<GenerateDocumentModalProps> = ({ is
                   required
                   value={formData.customerName}
                   onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -254,7 +254,7 @@ export const GenerateDocumentModal: React.FC<GenerateDocumentModalProps> = ({ is
                   required
                   value={formData.customerEmail}
                   onChange={(e) => setFormData({ ...formData, customerEmail: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -266,7 +266,7 @@ export const GenerateDocumentModal: React.FC<GenerateDocumentModalProps> = ({ is
                 required
                 value={formData.customerCompany}
                 onChange={(e) => setFormData({ ...formData, customerCompany: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -278,7 +278,7 @@ export const GenerateDocumentModal: React.FC<GenerateDocumentModalProps> = ({ is
                 type="number"
                 value={formData.dealValue}
                 onChange={(e) => setFormData({ ...formData, dealValue: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 step="0.01"
               />
             </div>
@@ -289,26 +289,25 @@ export const GenerateDocumentModal: React.FC<GenerateDocumentModalProps> = ({ is
                 type="number"
                 value={formData.expiresInDays}
                 onChange={(e) => setFormData({ ...formData, expiresInDays: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="flex items-center gap-2 px-6 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:from-purple-700 hover:to-pink-700 transition-colors"
             >
-              <Wand2 className="h-5 w-5" />
+              <Wand2 />
               Generate Document
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -320,26 +319,26 @@ export const ViewDocumentModal: React.FC<ViewDocumentModalProps> = ({ isOpen, on
   if (!isOpen || !document) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl w-full  max-h-[90vh] overflow-y-auto">
-        <div className={`text-white p-3 flex items-center justify-between rounded-t-xl ${
-          document.status === 'signed' ? 'bg-gradient-to-r from-green-600 to-emerald-600' :
-          document.status === 'sent' ? 'bg-gradient-to-r from-blue-600 to-indigo-600' :
-          'bg-gradient-to-r from-gray-600 to-slate-600'
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className={`text-white p-3 flex items-center justify-between rounded-t-lg ${
+          document.status === 'signed' ? 'bg-green-600' :
+          document.status === 'sent' ? 'bg-primary-600' :
+          'bg-gray-600'
         }`}>
           <div>
-            <h2 className="text-2xl font-bold">{document.title}</h2>
+            <h2 className="text-base font-semibold">{document.title}</h2>
             <p className="text-sm opacity-90 mt-1">{document.templateName}</p>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-lg transition-colors">
-            <X className="h-6 w-6" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Status & Type */}
           <div className="flex items-center gap-3">
-            <span className={`px-3 py-1 rounded-full text-sm font-semibold ${
+            <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${
               document.status === 'signed' ? 'bg-green-100 text-green-700' :
               document.status === 'sent' ? 'bg-blue-100 text-blue-700' :
               document.status === 'viewed' ? 'bg-purple-100 text-purple-700' :
@@ -347,14 +346,14 @@ export const ViewDocumentModal: React.FC<ViewDocumentModalProps> = ({ isOpen, on
             }`}>
               {document.status.toUpperCase()}
             </span>
-            <span className="px-3 py-1 rounded-full text-sm font-semibold bg-indigo-100 text-indigo-700">
+            <span className="px-1.5 py-0.5 rounded text-xs font-semibold bg-indigo-100 text-indigo-700">
               {document.documentType.toUpperCase()}
             </span>
           </div>
 
           {/* Customer Info */}
           <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-            <h3 className="text-sm font-semibold text-gray-900 mb-3">Customer Information</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Customer Information</h3>
             <div className="grid grid-cols-3 gap-2 text-sm">
               <div className="flex items-center gap-2">
                 <Building2 className="h-4 w-4 text-gray-600" />
@@ -382,7 +381,7 @@ export const ViewDocumentModal: React.FC<ViewDocumentModalProps> = ({ isOpen, on
 
           {/* Timeline */}
           <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-            <h3 className="text-sm font-semibold text-blue-900 mb-3">Document Timeline</h3>
+            <h3 className="text-sm font-semibold text-blue-900 mb-2">Document Timeline</h3>
             <div className="space-y-2 text-sm">
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-blue-600" />
@@ -416,38 +415,36 @@ export const ViewDocumentModal: React.FC<ViewDocumentModalProps> = ({ isOpen, on
           </div>
 
           {/* Document Preview Placeholder */}
-          <div className="bg-white border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-            <FileText className="h-16 w-16 text-gray-400 mb-3" />
+          <div className="bg-white border-2 border-dashed border-gray-300 rounded-lg p-3 text-center">
+            <FileText className="h-5 w-5 text-gray-400 mb-3" />
             <p className="text-gray-600">Document preview would appear here</p>
             <p className="text-sm text-gray-500 mt-1">Full document viewer implementation in production</p>
           </div>
         </div>
 
-        <div className="p-6 border-t bg-gray-50 flex justify-between">
-          <button
+        <div className="p-3 border-t bg-gray-50 flex justify-between">
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-white transition-colors"
           >
             Close
-          </button>
+          </Button>
           <div className="flex gap-3">
             {onDownload && (
-              <button
+              <Button
                 onClick={() => onDownload(document.id)}
-                className="flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
               >
-                <Download className="h-5 w-5" />
+                <Download />
                 Download PDF
-              </button>
+              </Button>
             )}
             {onSend && document.status === 'draft' && (
-              <button
+              <Button
                 onClick={() => onSend(document.id)}
-                className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
-                <Send className="h-5 w-5" />
+                <Send />
                 Send to Customer
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -460,19 +457,19 @@ export const PreviewTemplateModal: React.FC<PreviewTemplateModalProps> = ({ isOp
   if (!isOpen || !template) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl w-full  max-h-[90vh] overflow-y-auto">
-        <div className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-3 flex items-center justify-between rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="p-3 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div>
-            <h2 className="text-2xl font-bold">Template Preview</h2>
+            <h2 className="text-base font-semibold">Template Preview</h2>
             <p className="text-sm opacity-90 mt-1">{template.name}</p>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-lg transition-colors">
-            <X className="h-6 w-6" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Template Info */}
           <div className="grid grid-cols-4 gap-2">
             <div className="bg-gray-50 rounded-lg p-3">
@@ -494,21 +491,21 @@ export const PreviewTemplateModal: React.FC<PreviewTemplateModalProps> = ({ isOp
           </div>
 
           {/* Template Preview */}
-          <div className="bg-white border-2 border-gray-200 rounded-lg p-8 min-h-96">
+          <div className="bg-white border-2 border-gray-200 rounded-lg p-3 min-h-96">
             <div className="max-w-3xl">
-              <h3 className="text-2xl font-bold text-gray-900 mb-2">{template.name}</h3>
-              <p className="text-gray-600 mb-3">{template.description}</p>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">{template.name}</h3>
+              <p className="text-gray-600 mb-2">{template.description}</p>
 
               {(template.sections ?? []).map(section => (
-                <div key={section.id} className="mb-3">
-                  <h4 className="text-lg font-semibold text-gray-800 mb-2">{section.title}</h4>
+                <div key={section.id} className="mb-2">
+                  <h4 className="text-sm font-semibold text-gray-800 mb-2">{section.title}</h4>
                   <p className="text-gray-600">{section.content}</p>
                 </div>
               ))}
 
               {(template.fields ?? []).length > 0 && (
-                <div className="mt-6 pt-6 border-t">
-                  <h4 className="text-sm font-semibold text-gray-700 mb-3">Template Fields:</h4>
+                <div className="mt-3 pt-3 border-t">
+                  <h4 className="text-sm font-semibold text-gray-700 mb-2">Template Fields:</h4>
                   <div className="grid grid-cols-2 gap-2">
                     {(template.fields ?? []).map(field => (
                       <div key={field.id} className="text-sm text-gray-600 flex items-center gap-2">
@@ -523,13 +520,14 @@ export const PreviewTemplateModal: React.FC<PreviewTemplateModalProps> = ({ isOp
           </div>
         </div>
 
-        <div className="p-6 border-t bg-gray-50">
-          <button
+        <div className="p-3 border-t bg-gray-50">
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="w-full px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-white transition-colors"
+            className="w-full"
           >
             Close Preview
-          </button>
+          </Button>
         </div>
       </div>
     </div>

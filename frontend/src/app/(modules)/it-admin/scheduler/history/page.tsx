@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -63,28 +65,28 @@ function HistoryView() {
 
   return (
     <div className="min-h-screen bg-gray-50 px-3 py-2 w-full max-w-full">
-      <div className="mb-3 flex items-center gap-2">
-        <Link href="/it-admin/scheduler/jobs" className="p-2 hover:bg-gray-100 rounded-lg">
-          <ArrowLeft className="w-5 h-5 text-gray-600" />
+      <div className="mb-2 flex items-center gap-2">
+        <Link href="/it-admin/scheduler/jobs" className={buttonVariants({ variant: 'ghost', size: 'icon' })}>
+          <ArrowLeft />
         </Link>
         <div className="flex-1">
-          <h1 className="text-2xl font-bold text-gray-900">Job Run History</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Job Run History</h1>
           <p className="text-sm text-gray-600 mt-1">Every run of the scheduled jobs in the last 30 days</p>
         </div>
-        <button onClick={exportCsv} disabled={!shown.length} className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm flex items-center gap-1 disabled:opacity-50">
-          <Download className="w-4 h-4" /> Export CSV
-        </button>
-        <button onClick={load} className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm flex items-center gap-1">
-          <RefreshCw className="w-4 h-4" /> Refresh
-        </button>
+        <Button variant="outline" onClick={exportCsv} disabled={!shown.length}>
+          <Download /> Export CSV
+        </Button>
+        <Button variant="outline" onClick={load}>
+          <RefreshCw /> Refresh
+        </Button>
       </div>
 
-      {error && <div className="mb-3 rounded-lg bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-700">{error}</div>}
+      {error && <div className="mb-2 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{error}</div>}
 
       <div className="mb-2 flex flex-wrap items-center gap-3">
         <label className="text-sm text-gray-600">
           Job{' '}
-          <select value={job} onChange={(e) => setJob(e.target.value)} className="border border-gray-300 rounded-lg px-2 py-1 text-sm">
+          <select value={job} onChange={(e) => setJob(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="">All jobs</option>
             {jobs.map((j) => (
               <option key={j.jobName} value={j.jobName}>
@@ -95,7 +97,7 @@ function HistoryView() {
         </label>
         <label className="text-sm text-gray-600">
           Status{' '}
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className="border border-gray-300 rounded-lg px-2 py-1 text-sm">
+          <select value={status} onChange={(e) => setStatus(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="all">All</option>
             <option value="done">Succeeded</option>
             <option value="failed">Failed</option>
@@ -107,36 +109,36 @@ function HistoryView() {
 
       <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
         {loading ? (
-          <p className="p-4 text-sm text-gray-500">Loading run history...</p>
+          <p className="p-3 text-sm text-gray-500">Loading run history...</p>
         ) : shown.length === 0 ? (
-          <p className="p-4 text-sm text-gray-500">No runs recorded.</p>
+          <p className="p-3 text-sm text-gray-500">No runs recorded.</p>
         ) : (
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-left text-xs text-gray-500">
+          <DataGrid emptyText={null}>
+            <thead className="text-gray-500">
               <tr>
-                <th className="px-3 py-2">Job</th>
-                <th className="px-3 py-2">Started</th>
-                <th className="px-3 py-2">Finished</th>
-                <th className="px-3 py-2">Duration</th>
-                <th className="px-3 py-2">Status</th>
-                <th className="px-3 py-2">Error</th>
+                <th>Job</th>
+                <th>Started</th>
+                <th>Finished</th>
+                <th>Duration</th>
+                <th>Status</th>
+                <th>Error</th>
               </tr>
             </thead>
             <tbody>
               {shown.map((r) => (
-                <tr key={`${r.jobName}-${r.slot}`} className="border-t border-gray-100 align-top">
-                  <td className="px-3 py-2 font-mono">{r.jobName}</td>
-                  <td className="px-3 py-2 whitespace-nowrap">{fmt(r.startedAt)}</td>
-                  <td className="px-3 py-2 whitespace-nowrap">{fmt(r.finishedAt)}</td>
-                  <td className="px-3 py-2">{dur(r.durationMs)}</td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2 py-0.5 rounded-full text-xs ${TONE[r.status] ?? 'bg-gray-100 text-gray-700'}`}>{r.status}</span>
+                <tr key={`${r.jobName}-${r.slot}`} className="border-t align-top">
+                  <td className="font-mono">{r.jobName}</td>
+                  <td>{fmt(r.startedAt)}</td>
+                  <td>{fmt(r.finishedAt)}</td>
+                  <td>{dur(r.durationMs)}</td>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs ${TONE[r.status] ?? 'bg-gray-100 text-gray-700'}`}>{r.status}</span>
                   </td>
-                  <td className="px-3 py-2 text-xs text-red-600">{r.error ?? ''}</td>
+                  <td className="text-red-600">{r.error ?? ''}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         )}
       </div>
     </div>
@@ -145,7 +147,7 @@ function HistoryView() {
 
 export default function JobHistoryPage() {
   return (
-    <Suspense fallback={<p className="p-4 text-sm text-gray-500">Loading...</p>}>
+    <Suspense fallback={<p className="p-3 text-sm text-gray-500">Loading...</p>}>
       <HistoryView />
     </Suspense>
   );

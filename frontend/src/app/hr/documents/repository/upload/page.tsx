@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useRef, useState } from 'react';
 import { Upload, Folder, AlertCircle } from 'lucide-react';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
@@ -43,18 +44,18 @@ export default function UploadRepositoryPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Upload to Repository</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Upload to Repository</h1>
         <p className="text-sm text-gray-600 mt-1">Upload documents to the company repository</p>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-        <h2 className="text-lg font-semibold text-gray-900 mb-2">Select Destination Folder</h2>
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
+        <h2 className="text-base font-semibold text-gray-900 mb-2">Select Destination Folder</h2>
         <select
           value={folder}
           onChange={(e) => setFolder(e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
         >
           {FOLDERS.map((f) => (
             <option key={f} value={f}>{f}</option>
@@ -62,13 +63,13 @@ export default function UploadRepositoryPage() {
         </select>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div
-          className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center"
+          className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center"
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => { e.preventDefault(); handleFiles(e.dataTransfer.files); }}
         >
-          <Upload className="h-12 w-12 text-gray-400 mb-2" />
+          <Upload className="h-5 w-5 text-gray-400 mb-2" />
           <p className="text-gray-700 font-medium mb-2">Click to upload or drag and drop</p>
           <p className="text-sm text-gray-500">PDF, DOC, DOCX, XLS, XLSX up to 10MB</p>
           <input
@@ -78,14 +79,14 @@ export default function UploadRepositoryPage() {
             className="hidden"
             onChange={(e) => handleFiles(e.target.files)}
           />
-          <button
+          <Button
             type="button"
             disabled={saving}
             onClick={() => fileInputRef.current?.click()}
-            className="mt-4 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-60"
+            className="mt-3"
           >
             {saving ? 'Uploading...' : 'Select Files'}
-          </button>
+          </Button>
           {message && (
             <p className={`mt-3 text-sm ${message.type === 'success' ? 'text-green-600' : 'text-red-600'}`}>
               {message.text}
@@ -96,7 +97,7 @@ export default function UploadRepositoryPage() {
 
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          <AlertCircle className="h-5 w-5" />
+          <AlertCircle className="h-4 w-4" />
           Upload Guidelines
         </h3>
         <ul className="text-sm text-blue-800 space-y-1 ml-7">

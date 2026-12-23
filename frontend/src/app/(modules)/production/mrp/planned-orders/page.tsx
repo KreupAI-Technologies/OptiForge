@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { commonMastersService } from '@/services/common-masters.service';
 import { useRouter } from 'next/navigation';
@@ -262,50 +264,52 @@ export default function MRPPlannedOrdersPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading planned orders…
         </div>
       )}
       {notice && (
-        <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+        <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
           <span>{notice}</span>
           <button onClick={() => setNotice(null)} className="text-green-700">Dismiss</button>
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertTriangle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && plannedOrders.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No planned orders found.
         </div>
       )}
       {/* Inline Header */}
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Planned Orders</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Planned Orders</h1>
             <p className="text-sm text-gray-500 mt-1">MRP - Generated purchase and production orders</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={handleCreate} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
-            <Plus className="w-4 h-4" />
+          <Button onClick={handleCreate}>
+            <Plus />
             <span>Create Order</span>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={() =>
               exportToCsv(
                 'planned-orders',
@@ -314,73 +318,72 @@ export default function MRPPlannedOrdersPage() {
                 ),
               )
             }
-            className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             <span>Export</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Planned Orders</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{totalOrders}</p>
+              <p className="text-sm font-medium text-gray-600">Total Planned Orders</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalOrders}</p>
             </div>
-            <div className="p-3 bg-blue-200 rounded-lg">
-              <Package className="w-6 h-6 text-blue-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Package className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Total Estimated Value</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">₹{(totalValue / 100000).toFixed(1)}L</p>
+              <p className="text-sm font-medium text-gray-600">Total Estimated Value</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalValue / 100000).toFixed(1)}L</p>
             </div>
-            <div className="p-3 bg-green-200 rounded-lg">
-              <Calendar className="w-6 h-6 text-green-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Calendar className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-xl p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">Urgent Orders</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{urgentOrders}</p>
+              <p className="text-sm font-medium text-gray-600">Urgent Orders</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{urgentOrders}</p>
             </div>
-            <div className="p-3 bg-red-200 rounded-lg">
-              <AlertTriangle className="w-6 h-6 text-red-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <AlertTriangle className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-xl p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600">Pending Approval</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{pendingApproval}</p>
+              <p className="text-sm font-medium text-gray-600">Pending Approval</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{pendingApproval}</p>
             </div>
-            <div className="p-3 bg-yellow-200 rounded-lg">
-              <Clock className="w-6 h-6 text-yellow-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Clock className="h-4 w-4" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-2">
-          <Filter className="w-5 h-5 text-gray-400" />
+          <Filter className="w-4 h-4 text-gray-400" />
           <select
             value={filterOrderType}
             onChange={(e) => setFilterOrderType(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Order Types</option>
             <option value="purchase">Purchase</option>
@@ -390,7 +393,7 @@ export default function MRPPlannedOrdersPage() {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="pending-approval">Pending Approval</option>
@@ -402,109 +405,115 @@ export default function MRPPlannedOrdersPage() {
       </div>
 
       {/* Planned Orders Table */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Material</th>
-                <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Release Date</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Receipt Date</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Supplier</th>
-                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Est. Cost</th>
-                <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Priority</th>
-                <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th>Order</th>
+                <th>Material</th>
+                <th className="text-center">Type</th>
+                <th className="text-right">Quantity</th>
+                <th>Release Date</th>
+                <th>Receipt Date</th>
+                <th>Supplier</th>
+                <th className="text-right">Est. Cost</th>
+                <th className="text-center">Priority</th>
+                <th className="text-center">Status</th>
+                <th className="text-center">Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredOrders.map((order) => (
-                <tr key={order.id} className="hover:bg-gray-50 cursor-pointer" onClick={() => handleView(order)}>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm font-medium text-blue-600">{order.plannedOrderNumber}</div>
+                <tr key={order.id} className="cursor-pointer" onClick={() => handleView(order)}>
+                  <td>
+                    <div className="font-medium text-blue-600">{order.plannedOrderNumber}</div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div>
-                      <div className="text-sm font-medium text-gray-900">{order.materialCode}</div>
-                      <div className="text-sm text-gray-500">{order.materialName}</div>
+                      <div className="font-medium text-gray-900">{order.materialCode}</div>
+                      <div className="text-gray-500">{order.materialName}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center">
-                    <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${getOrderTypeColor(order.orderType)}`}>
+                  <td className="text-center">
+                    <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium ${getOrderTypeColor(order.orderType)}`}>
                       {order.orderType}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <span className="text-sm font-medium text-gray-900">{(order.quantity ?? 0).toLocaleString()}</span>
+                  <td className="text-right">
+                    <span className="font-medium text-gray-900">{(order.quantity ?? 0).toLocaleString()}</span>
                     <span className="text-xs text-gray-500 ml-1">{order.uom}</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="flex items-center gap-1 text-sm text-gray-700">
+                  <td>
+                    <div className="flex items-center gap-1 text-gray-700">
                       <Calendar className="w-4 h-4 text-gray-400" />
                       {order.plannedReleaseDate}
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="flex items-center gap-1 text-sm text-gray-700">
+                  <td>
+                    <div className="flex items-center gap-1 text-gray-700">
                       <Calendar className="w-4 h-4 text-gray-400" />
                       {order.plannedReceiptDate}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className="text-sm text-gray-700">{vendorName(order.supplier)}</span>
+                  <td>
+                    <span className="text-gray-700">{vendorName(order.supplier)}</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <span className="text-sm font-medium text-gray-900">
+                  <td className="text-right">
+                    <span className="font-medium text-gray-900">
                       {order.estimatedCost > 0 ? `₹${(order.estimatedCost ?? 0).toLocaleString()}` : '-'}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center">
-                    <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${getPriorityColor(order.priority)}`}>
+                  <td className="text-center">
+                    <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium ${getPriorityColor(order.priority)}`}>
                       {order.priority}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center">
-                    <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(order.status)}`}>
+                  <td className="text-center">
+                    <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(order.status)}`}>
                       {getStatusIcon(order.status)}
                       {order.status}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center" onClick={(e) => e.stopPropagation()}>
+                  <td className="text-center" onClick={(e) => e.stopPropagation()}>
                     <div className="flex items-center justify-center gap-2">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleView(order)}
-                        className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                        className="h-7 w-7"
                         title="View Details"
                       >
-                        <Eye className="w-4 h-4" />
-                      </button>
+                        <Eye />
+                      </Button>
                       {order.status === 'pending-approval' && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => handleApprove(order)}
-                          className="p-1.5 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                          className="h-7 w-7"
                           title="Approve Order"
                         >
-                          <ThumbsUp className="w-4 h-4" />
-                        </button>
+                          <ThumbsUp />
+                        </Button>
                       )}
                       {(order.status === 'approved' || order.status === 'released') && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => handleConvert(order)}
-                          className="p-1.5 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
+                          className="h-7 w-7"
                           title="Convert to PO"
                         >
-                          <ArrowRight className="w-4 h-4" />
-                        </button>
+                          <ArrowRight />
+                        </Button>
                       )}
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 

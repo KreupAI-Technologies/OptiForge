@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
@@ -153,26 +155,26 @@ export default function WorkflowsListPage() {
     }
 
     return (
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
             {(error || actionError) && (
-                <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{actionError || error}</div>
+                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError || error}</div>
             )}
             {/* Header */}
             <div className="flex justify-between items-start">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Workflow Management</h1>
+                    <h1 className="text-xl font-semibold text-gray-900">Workflow Management</h1>
                     <p className="text-gray-500 mt-1">Configure and manage approval workflows</p>
                 </div>
                 <div className="flex gap-3">
-                    <button onClick={() => exportReport('Workflows', filteredWorkflows)} className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-                        <Download className="h-4 w-4" />
+                    <Button variant="outline" onClick={() => exportReport('Workflows', filteredWorkflows)}>
+                        <Download />
                         Export
-                    </button>
+                    </Button>
                     <Link
                         href="/admin/workflows/builder"
-                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+                        className={buttonVariants()}
                     >
-                        <Plus className="h-4 w-4" />
+                        <Plus />
                         Create Workflow
                     </Link>
                 </div>
@@ -184,9 +186,9 @@ export default function WorkflowsListPage() {
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-sm text-gray-500">Total Workflows</p>
-                            <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+                            <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
                         </div>
-                        <Settings className="h-8 w-8 text-gray-400" />
+                        <Settings className="h-5 w-5 text-gray-400" />
                     </div>
                 </div>
 
@@ -194,9 +196,9 @@ export default function WorkflowsListPage() {
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-sm text-gray-500">Active</p>
-                            <p className="text-2xl font-bold text-green-600">{stats.active}</p>
+                            <p className="text-xl font-semibold text-green-600">{stats.active}</p>
                         </div>
-                        <CheckCircle className="h-8 w-8 text-green-400" />
+                        <CheckCircle className="h-5 w-5 text-green-400" />
                     </div>
                 </div>
 
@@ -204,9 +206,9 @@ export default function WorkflowsListPage() {
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-sm text-gray-500">Inactive</p>
-                            <p className="text-2xl font-bold text-gray-600">{stats.inactive}</p>
+                            <p className="text-xl font-semibold text-gray-600">{stats.inactive}</p>
                         </div>
-                        <PowerOff className="h-8 w-8 text-gray-400" />
+                        <PowerOff className="h-5 w-5 text-gray-400" />
                     </div>
                 </div>
 
@@ -214,9 +216,9 @@ export default function WorkflowsListPage() {
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-sm text-gray-500">Times Used</p>
-                            <p className="text-2xl font-bold text-blue-600">{stats.totalRuns}</p>
+                            <p className="text-xl font-semibold text-blue-600">{stats.totalRuns}</p>
                         </div>
-                        <BarChart3 className="h-8 w-8 text-blue-400" />
+                        <BarChart3 className="h-5 w-5 text-blue-400" />
                     </div>
                 </div>
             </div>
@@ -226,13 +228,13 @@ export default function WorkflowsListPage() {
                 <div className="flex flex-col lg:flex-row gap-2">
                     {/* Search */}
                     <div className="flex-1 relative">
-                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                         <input
                             type="text"
                             placeholder="Search workflows..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
 
@@ -240,7 +242,7 @@ export default function WorkflowsListPage() {
                     <select
                         value={filterStatus}
                         onChange={(e) => setFilterStatus(e.target.value as any)}
-                        className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 rounded border border-gray-300 px-2 text-sm"
                     >
                         <option value="all">All Status</option>
                         <option value="active">Active Only</option>
@@ -251,7 +253,7 @@ export default function WorkflowsListPage() {
                     <select
                         value={filterPhase}
                         onChange={(e) => setFilterPhase(e.target.value)}
-                        className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 rounded border border-gray-300 px-2 text-sm"
                     >
                         <option value="all">All Phases</option>
                         <option value="sales">Sales</option>
@@ -268,74 +270,74 @@ export default function WorkflowsListPage() {
 
             {/* Workflows Table */}
             {isLoading ? (
-                <div className="bg-white rounded-lg border border-gray-200 p-8">
+                <div className="bg-white rounded-lg border border-gray-200 p-3">
                     <div className="flex items-center justify-center">
-                        <Activity className="h-8 w-8 text-gray-400 animate-spin" />
+                        <Activity className="h-5 w-5 text-gray-400 animate-spin" />
                     </div>
                 </div>
             ) : (
                 <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-                    <table className="min-w-full">
-                        <thead className="bg-gray-50">
+                    <DataGrid search={false} emptyText={null}>
+                        <thead>
                             <tr>
-                                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th>
                                     Workflow Name
                                 </th>
-                                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th>
                                     Entity Type
                                 </th>
-                                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th>
                                     Levels
                                 </th>
-                                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th>
                                     Avg SLA
                                 </th>
-                                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th>
                                     Usage
                                 </th>
-                                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th>
                                     Status
                                 </th>
-                                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th>
                                     Actions
                                 </th>
                             </tr>
                         </thead>
-                        <tbody className="bg-white divide-y divide-gray-200">
+                        <tbody>
                             {filteredWorkflows.map((workflow) => (
-                                <tr key={workflow.id} className="hover:bg-gray-50">
-                                    <td className="px-3 py-2">
+                                <tr key={workflow.id}>
+                                    <td>
                                         <div>
-                                            <div className="text-sm font-medium text-gray-900">{workflow.name}</div>
+                                            <div className="font-medium text-gray-900">{workflow.name}</div>
                                             <div className="text-xs text-gray-500">
                                                 Updated {dateText(workflow.updatedAt)}
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="px-3 py-2">
-                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                                    <td>
+                                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-800">
                                             {workflow.entityType}
                                         </span>
                                     </td>
-                                    <td className="px-3 py-2">
-                                        <div className="flex items-center space-x-1 text-sm text-gray-900">
+                                    <td>
+                                        <div className="flex items-center space-x-1 text-gray-900">
                                             <Users className="h-4 w-4 text-gray-400" />
                                             <span>{workflow.levelCount} levels</span>
                                         </div>
                                     </td>
-                                    <td className="px-3 py-2">
-                                        <div className="flex items-center space-x-1 text-sm text-gray-900">
+                                    <td>
+                                        <div className="flex items-center space-x-1 text-gray-900">
                                             <Clock className="h-4 w-4 text-gray-400" />
                                             <span>{workflow.avgSlaHours}h</span>
                                         </div>
                                     </td>
-                                    <td className="px-3 py-2 text-sm text-gray-900">
+                                    <td className="text-gray-900">
                                         {workflow.usageCount || 0} times
                                     </td>
-                                    <td className="px-3 py-2">
+                                    <td>
                                         <button
                                             onClick={() => handleToggleActive(workflow.id)}
-                                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${workflow.isActive
+                                            className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${workflow.isActive
                                                 ? 'bg-green-100 text-green-800'
                                                 : 'bg-gray-100 text-gray-800'
                                                 }`}
@@ -353,37 +355,39 @@ export default function WorkflowsListPage() {
                                             )}
                                         </button>
                                     </td>
-                                    <td className="px-3 py-2">
+                                    <td>
                                         <div className="flex items-center gap-2">
                                             <Link
                                                 href={`/admin/workflows/builder?id=${workflow.id}`}
-                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                                                className={buttonVariants({ variant: 'outline', size: 'sm' })}
                                             >
-                                                <Edit className="h-4 w-4 text-gray-600" />
+                                                <Edit />
                                                 <span className="text-gray-700">Edit</span>
                                             </Link>
-                                            <button
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
                                                 onClick={() => handleDuplicate(workflow.id)}
-                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                                             >
-                                                <Copy className="h-4 w-4 text-gray-600" />
-                                            </button>
-                                            <button
+                                                <Copy />
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
                                                 onClick={() => handleDelete(workflow.id)}
-                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-red-300 rounded-lg hover:bg-red-50 text-sm"
                                             >
-                                                <Trash2 className="h-4 w-4 text-red-600" />
-                                            </button>
+                                                <Trash2 />
+                                            </Button>
                                         </div>
                                     </td>
                                 </tr>
                             ))}
                         </tbody>
-                    </table>
+                    </DataGrid>
 
                     {filteredWorkflows.length === 0 && (
-                        <div className="text-center py-12">
-                            <AlertCircle className="mx-auto h-12 w-12 text-gray-400" />
+                        <div className="text-center py-6">
+                            <AlertCircle className="mx-auto h-5 w-5 text-gray-400" />
                             <h3 className="mt-2 text-sm font-medium text-gray-900">No workflows found</h3>
                             <p className="mt-1 text-sm text-gray-500">
                                 Try adjusting your search or filter criteria

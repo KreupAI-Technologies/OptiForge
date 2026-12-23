@@ -1,9 +1,10 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { PerformanceManagementService } from '@/services/performance-management.service';
-import { Calendar, Clock, MapPin, Users, Plus, Video, Monitor } from 'lucide-react';
+import { Clock, MapPin, Users, Plus, Video, Monitor } from 'lucide-react';
 
 interface Meeting {
   id: string;
@@ -147,51 +148,49 @@ export default function ReviewMeetingsPage() {
   };
 
   const getMeetingIcon = (type: string) => {
-    return type === 'remote' ? <Video className="h-5 w-5" /> : <Users className="h-5 w-5" />;
+    return type === 'remote' ? <Video className="h-4 w-4" /> : <Users className="h-4 w-4" />;
   };
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Calendar className="h-8 w-8 text-purple-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Review Meetings
           </h1>
           <p className="text-gray-500 mt-1">Schedule and manage 1:1 performance review discussions.</p>
         </div>
-        <button
+        <Button
           onClick={() => setShowModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors"
         >
-          <Plus className="h-4 w-4" />
+          <Plus />
           Schedule Meeting
-        </button>
+        </Button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
         {/* Today's Schedule */}
-        <div className="lg:col-span-2 space-y-3">
-          <h2 className="text-lg font-semibold text-gray-900">Upcoming Schedule</h2>
+        <div className="lg:col-span-2 space-y-2">
+          <h2 className="text-base font-semibold text-gray-900">Upcoming Schedule</h2>
 
           <div className="space-y-2">
             {meetings.map((meeting) => (
               <div
                 key={meeting.id}
-                className="bg-white p-5 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow"
+                className="bg-white p-3 rounded-lg border border-gray-100"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex items-start gap-2">
-                    <div className="h-12 w-12 bg-purple-50 rounded-xl flex flex-col items-center justify-center min-w-[3rem]">
-                      <span className="text-xs font-semibold text-purple-600 uppercase">
+                    <div className="h-12 w-12 bg-purple-50 rounded-lg flex flex-col items-center justify-center min-w-[3rem]">
+                      <span className="text-xs font-semibold text-purple-600 capitalize">
                         {dateText(meeting.date, 'en-US', { month: 'short' })}
                       </span>
-                      <span className="text-lg font-bold text-purple-700">
+                      <span className="text-base font-semibold text-purple-700">
                         {dateText(meeting.date, 'en-IN', { day: 'numeric' })}
                       </span>
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900 text-lg">{meeting.employeeName}</h3>
+                      <h3 className="font-semibold text-gray-900 text-sm">{meeting.employeeName}</h3>
                       <p className="text-sm text-gray-500">{meeting.role}</p>
                       <div className="flex flex-wrap items-center gap-2 mt-2 text-sm text-gray-600">
                         <div className="flex items-center gap-1.5">
@@ -206,18 +205,19 @@ export default function ReviewMeetingsPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2 self-start sm:self-center">
-                    <button
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => openReschedule(meeting)}
-                      className="px-3 py-1.5 text-sm font-medium text-purple-600 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors"
                     >
                       Reschedule
-                    </button>
+                    </Button>
                     {meeting.type === 'remote' && meeting.meetingLink && (
                       <a
                         href={meeting.meetingLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-3 py-1.5 text-sm font-medium text-white bg-purple-600 hover:bg-purple-700 rounded-lg transition-colors"
+                        className={buttonVariants({ size: 'sm' })}
                       >
                         Join Call
                       </a>
@@ -230,10 +230,10 @@ export default function ReviewMeetingsPage() {
         </div>
 
         {/* Hints / Sidebar */}
-        <div className="space-y-3">
-          <div className="bg-gradient-to-br from-purple-50 to-white p-3 rounded-xl border border-purple-100">
+        <div className="space-y-2">
+          <div className="bg-white p-3 rounded-lg border border-purple-100">
             <h3 className="font-semibold text-purple-900 mb-2">Meeting Tips</h3>
-            <ul className="space-y-3 text-sm text-purple-800">
+            <ul className="space-y-2 text-sm text-purple-800">
               <li className="flex items-start gap-2">
                 <span className="mt-1">•</span>
                 <span>Review the employee's self-assessment 24h before the meeting.</span>
@@ -257,25 +257,25 @@ export default function ReviewMeetingsPage() {
 
       {/* Schedule Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full">
-            <div className="p-6 border-b border-gray-200 flex justify-between items-center">
-              <h2 className="text-xl font-semibold text-gray-900">Schedule Review</h2>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-md w-full">
+            <div className="p-3 border-b border-gray-200 flex justify-between items-center">
+              <h2 className="text-base font-semibold text-gray-900">Schedule Review</h2>
               <button
                 onClick={() => setShowModal(false)}
-                className="text-gray-400 hover:text-gray-500 text-2xl"
+                className="text-gray-400 hover:text-gray-500 text-xl"
               >
                 &times;
               </button>
             </div>
 
-            <form onSubmit={handleSchedule} className="p-6 space-y-2">
+            <form onSubmit={handleSchedule} className="p-3 space-y-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Employee Name</label>
                 <input
                   type="text"
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g. Rahul Sharma"
                   value={formData.employeeName}
                   onChange={e => setFormData({ ...formData, employeeName: e.target.value })}
@@ -288,7 +288,7 @@ export default function ReviewMeetingsPage() {
                   <input
                     type="date"
                     required
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     value={formData.date}
                     onChange={e => setFormData({ ...formData, date: e.target.value })}
                   />
@@ -298,7 +298,7 @@ export default function ReviewMeetingsPage() {
                   <input
                     type="time"
                     required
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     value={formData.time}
                     onChange={e => setFormData({ ...formData, time: e.target.value })}
                   />
@@ -315,7 +315,7 @@ export default function ReviewMeetingsPage() {
                       value="remote"
                       checked={formData.type === 'remote'}
                       onChange={e => setFormData({ ...formData, type: 'remote' })}
-                      className="text-purple-600 focus:ring-purple-500"
+                      className="text-purple-600"
                     />
                     <span>Remote (Video)</span>
                   </label>
@@ -326,7 +326,7 @@ export default function ReviewMeetingsPage() {
                       value="in_person"
                       checked={formData.type === 'in_person'}
                       onChange={e => setFormData({ ...formData, type: 'in_person' })}
-                      className="text-purple-600 focus:ring-purple-500"
+                      className="text-purple-600"
                     />
                     <span>In Person</span>
                   </label>
@@ -338,7 +338,7 @@ export default function ReviewMeetingsPage() {
                   <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>
                   <input
                     type="text"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="e.g. Conference Room B"
                     value={formData.location}
                     onChange={e => setFormData({ ...formData, location: e.target.value })}
@@ -352,21 +352,20 @@ export default function ReviewMeetingsPage() {
                 </div>
               )}
 
-              <div className="flex justify-end gap-3 pt-4">
-                <button
+              <div className="flex justify-end gap-3 pt-3">
+                <Button
+                  variant="ghost"
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-4 py-2 text-gray-700 font-medium hover:bg-gray-50 rounded-lg transition-colors"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   disabled={isSaving}
-                  className="px-6 py-2 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-60"
                 >
                   {isSaving ? 'Scheduling…' : 'Schedule'}
-                </button>
+                </Button>
               </div>
             </form>
           </div>
@@ -375,19 +374,19 @@ export default function ReviewMeetingsPage() {
 
       {/* Reschedule Modal */}
       {rescheduleTarget && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full">
-            <div className="p-6 border-b border-gray-200 flex justify-between items-center">
-              <h2 className="text-xl font-semibold text-gray-900">Reschedule Meeting</h2>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-md w-full">
+            <div className="p-3 border-b border-gray-200 flex justify-between items-center">
+              <h2 className="text-base font-semibold text-gray-900">Reschedule Meeting</h2>
               <button
                 onClick={() => setRescheduleTarget(null)}
-                className="text-gray-400 hover:text-gray-500 text-2xl"
+                className="text-gray-400 hover:text-gray-500 text-xl"
               >
                 &times;
               </button>
             </div>
 
-            <form onSubmit={handleReschedule} className="p-6 space-y-2">
+            <form onSubmit={handleReschedule} className="p-3 space-y-2">
               <p className="text-sm text-gray-500">
                 Rescheduling review with <span className="font-medium text-gray-700">{rescheduleTarget.employeeName}</span>.
               </p>
@@ -398,7 +397,7 @@ export default function ReviewMeetingsPage() {
                   <input
                     type="date"
                     required
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     value={rescheduleForm.date}
                     onChange={e => setRescheduleForm({ ...rescheduleForm, date: e.target.value })}
                   />
@@ -408,7 +407,7 @@ export default function ReviewMeetingsPage() {
                   <input
                     type="time"
                     required
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     value={rescheduleForm.time}
                     onChange={e => setRescheduleForm({ ...rescheduleForm, time: e.target.value })}
                   />
@@ -419,7 +418,7 @@ export default function ReviewMeetingsPage() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">Location (optional)</label>
                 <input
                   type="text"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g. Conference Room B"
                   value={rescheduleForm.location}
                   onChange={e => setRescheduleForm({ ...rescheduleForm, location: e.target.value })}
@@ -432,21 +431,20 @@ export default function ReviewMeetingsPage() {
                 </div>
               )}
 
-              <div className="flex justify-end gap-3 pt-4">
-                <button
+              <div className="flex justify-end gap-3 pt-3">
+                <Button
+                  variant="ghost"
                   type="button"
                   onClick={() => setRescheduleTarget(null)}
-                  className="px-4 py-2 text-gray-700 font-medium hover:bg-gray-50 rounded-lg transition-colors"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   disabled={isRescheduling}
-                  className="px-6 py-2 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-60"
                 >
                   {isRescheduling ? 'Rescheduling…' : 'Reschedule'}
-                </button>
+                </Button>
               </div>
             </form>
           </div>

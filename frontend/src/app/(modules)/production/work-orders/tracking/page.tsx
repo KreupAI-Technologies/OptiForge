@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -184,51 +185,50 @@ export default function WorkOrderTrackingPage() {
   };
 
   return (
-    <div className="w-full px-3 py-2">
-      {isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
-      {loadError && !isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>)}
+    <div className="p-3">
+      {isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
+      {loadError && !isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
       {/* Inline Header */}
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <button
             onClick={() => router.back()}
             className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-4 w-4" />
             <span>Back</span>
           </button>
           <div className="h-6 w-px bg-gray-300" />
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Work Order Tracking</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Work Order Tracking</h1>
             <p className="text-sm text-gray-600">Real-time production status and progress tracking</p>
           </div>
         </div>
-        <button
+        <Button
           onClick={handleRefresh}
           disabled={isRefreshing}
-          className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
           {isRefreshing ? 'Refreshing...' : 'Refresh'}
-        </button>
+        </Button>
       </div>
 
       {/* Search */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
             type="text"
             placeholder="Search by work order, product, or customer..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
       </div>
 
       {/* Work Orders List */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {filteredOrders.map((order) => {
           const statusInfo = getStatusBadge(order.currentStatus);
           const StatusIcon = statusInfo.icon;
@@ -237,18 +237,18 @@ export default function WorkOrderTrackingPage() {
           return (
             <div
               key={order.id}
-              className={`bg-white rounded-lg shadow-sm border-2 transition-all cursor-pointer ${
-                isSelected ? 'border-blue-500 shadow-md' : 'border-gray-200 hover:border-gray-300'
+              className={`bg-white rounded-lg border-2 cursor-pointer ${
+                isSelected ? 'border-blue-500' : 'border-gray-200 hover:border-gray-300'
               }`}
               onClick={() => setSelectedOrder(order)}
             >
-              <div className="p-5">
+              <div className="p-3">
                 {/* Header */}
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
-                      <h3 className="text-lg font-semibold text-gray-900">{order.workOrderNumber}</h3>
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${statusInfo.color}`}>
+                      <h3 className="text-sm font-semibold text-gray-900">{order.workOrderNumber}</h3>
+                      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${statusInfo.color}`}>
                         <StatusIcon className="h-3 w-3" />
                         {statusInfo.label}
                       </span>
@@ -265,14 +265,14 @@ export default function WorkOrderTrackingPage() {
                     }}
                     className="text-blue-600 hover:text-blue-900"
                   >
-                    <Eye className="h-5 w-5" />
+                    <Eye className="h-4 w-4" />
                   </button>
                 </div>
 
                 {/* Product Info */}
                 <div className="bg-blue-50 rounded-lg p-3 mb-2">
                   <div className="flex items-start gap-2">
-                    <Package className="h-5 w-5 text-blue-600 mt-0.5" />
+                    <Package className="h-4 w-4 text-blue-600 mt-0.5" />
                     <div className="flex-1">
                       <div className="font-medium text-gray-900 text-sm">{order.productName}</div>
                       <div className="text-xs text-gray-600 mt-1">{order.quantity} {order.unit} • {order.productCode}</div>
@@ -284,11 +284,11 @@ export default function WorkOrderTrackingPage() {
                 <div className="mb-2">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-sm font-medium text-gray-700">Overall Progress</span>
-                    <span className="text-lg font-bold text-blue-900">{order.completionPercentage}%</span>
+                    <span className="text-base font-semibold text-blue-900">{order.completionPercentage}%</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2">
                     <div
-                      className="bg-blue-600 h-2 rounded-full transition-all"
+                      className="bg-blue-600 h-2 rounded-full"
                       style={{ width: `${order.completionPercentage}%` }}
                     ></div>
                   </div>
@@ -315,7 +315,7 @@ export default function WorkOrderTrackingPage() {
                 </div>
 
                 {/* Footer Info */}
-                <div className="grid grid-cols-2 gap-3 text-xs">
+                <div className="grid grid-cols-2 gap-2 text-xs">
                   <div>
                     <div className="text-gray-600">Started</div>
                     <div className="font-medium text-gray-900">{order.startDate}</div>
@@ -341,11 +341,11 @@ export default function WorkOrderTrackingPage() {
 
       {/* Detailed Timeline Modal/Panel */}
       {selectedOrder && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white border-b border-gray-200 p-3 flex items-center justify-between">
               <div>
-                <h2 className="text-2xl font-bold text-gray-900">{selectedOrder.workOrderNumber}</h2>
+                <h2 className="text-base font-semibold text-gray-900">{selectedOrder.workOrderNumber}</h2>
                 <p className="text-sm text-gray-600">{selectedOrder.productName}</p>
               </div>
               <WorkOrderActions
@@ -366,9 +366,9 @@ export default function WorkOrderTrackingPage() {
               </button>
             </div>
 
-            <div className="p-6">
+            <div className="p-3">
               {/* Timeline */}
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {(selectedOrder.timeline ?? []).map((event, idx) => (
                   <div key={event.id} className="flex gap-2">
                     {/* Status Indicator */}
@@ -379,11 +379,11 @@ export default function WorkOrderTrackingPage() {
                         'bg-gray-300'
                       }`}>
                         {event.status === 'completed' ? (
-                          <CheckCircle2 className="h-6 w-6 text-white" />
+                          <CheckCircle2 className="h-4 w-4 text-white" />
                         ) : event.status === 'in-progress' ? (
-                          <Activity className="h-6 w-6 text-white" />
+                          <Activity className="h-4 w-4 text-white" />
                         ) : (
-                          <Clock className="h-6 w-6 text-white" />
+                          <Clock className="h-4 w-4 text-white" />
                         )}
                       </div>
                       {idx < (selectedOrder.timeline ?? []).length - 1 && (
@@ -394,7 +394,7 @@ export default function WorkOrderTrackingPage() {
                     </div>
 
                     {/* Event Details */}
-                    <div className="flex-1 pb-8">
+                    <div className="flex-1 pb-3">
                       <div className={`rounded-lg border-2 p-3 ${
                         event.status === 'completed' ? 'border-green-200 bg-green-50' :
                         event.status === 'in-progress' ? 'border-blue-200 bg-blue-50' :
@@ -404,7 +404,7 @@ export default function WorkOrderTrackingPage() {
 
                         {event.status !== 'pending' && (
                           <>
-                            <div className="grid grid-cols-2 gap-3 text-sm mb-3">
+                            <div className="grid grid-cols-2 gap-2 text-sm mb-2">
                               <div>
                                 <div className="text-gray-600">Operator</div>
                                 <div className="font-medium text-gray-900">{event.operator}</div>
@@ -467,7 +467,7 @@ export default function WorkOrderTrackingPage() {
       )}
 
       {/* Footer Info */}
-      <div className="mt-6 text-sm text-gray-600">
+      <div className="mt-3 text-sm text-gray-600">
         Showing {filteredOrders.length} work orders • Click on any order for detailed timeline
       </div>
     </div>

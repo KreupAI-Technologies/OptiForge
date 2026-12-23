@@ -77,13 +77,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
           ref={ref}
           type={inputType}
           disabled={disabled}
-          className={`
-            w-full rounded
-            ${sizeClasses[size]}
+          className={`w-full rounded ${sizeClasses[size]}
             ${variantClasses[variant]}
             ${leftIcon ? 'pl-10' : ''}
             ${rightIcon || type === 'password' ? 'pr-10' : ''}
-            ${error ? 'border-red-500 focus:border-red-500' : ''}
+            ${error ? 'border-red-500' : ''}
             ${disabled ? 'bg-gray-100 cursor-not-allowed opacity-60' : ''}
             ${className}
           `}
@@ -98,9 +96,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
             tabIndex={-1}
           >
             {showPassword ? (
-              <EyeOff className="h-5 w-5" />
+              <EyeOff className="h-4 w-4" />
             ) : (
-              <Eye className="h-5 w-5" />
+              <Eye className="h-4 w-4" />
             )}
           </button>
         )}

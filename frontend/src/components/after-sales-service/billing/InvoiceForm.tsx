@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Trash2 } from 'lucide-react';
@@ -80,7 +81,7 @@ export function InvoiceForm({ existing }: { existing?: ServiceInvoice }) {
   };
 
   return (
-    <form onSubmit={submit} className="bg-white border rounded-lg p-4 space-y-4 max-w-4xl">
+    <form onSubmit={submit} className="bg-white border rounded-lg p-3 space-y-3 max-w-4xl">
       <h1 className="text-xl font-semibold">{existing ? `Edit ${existing.invoiceNumber}` : 'New service invoice'}</h1>
       {!existing && (
         <div className="grid md:grid-cols-3 gap-3">
@@ -139,8 +140,8 @@ export function InvoiceForm({ existing }: { existing?: ServiceInvoice }) {
       )}
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={() => router.back()} className="px-4 py-2 text-sm rounded-lg border">Cancel</button>
-        <button type="submit" disabled={busy} className="px-4 py-2 text-sm rounded-lg bg-blue-600 text-white disabled:opacity-50">{busy ? 'Saving…' : existing ? 'Save' : 'Create draft'}</button>
+        <Button variant="outline" type="button" onClick={() => router.back()}>Cancel</Button>
+        <Button type="submit" disabled={busy}>{busy ? 'Saving…' : existing ? 'Save' : 'Create draft'}</Button>
       </div>
     </form>
   );

@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect, useRef } from 'react'
 import { X, MessageSquare, AtSign, Eye, Edit3 } from 'lucide-react'
 import DOMPurify from 'dompurify'
@@ -149,28 +150,29 @@ export default function CommentModal({ isOpen, onClose, onSave, comment, mode = 
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3" onClick={onClose}>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" onClick={onClose}>
       <div
-        className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl"
+        className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
         {/* Header */}
         <div className="sticky top-0 bg-white border-b border-gray-200 px-3 py-2 flex items-center justify-between z-10">
-          <h2 className="text-xl font-bold text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">
             {mode === 'edit' ? 'Edit Comment' : 'Add Comment'}
           </h2>
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
             type="button"
           >
-            <X className="w-5 h-5 text-gray-500" />
-          </button>
+            <X />
+          </Button>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           {/* Mode Toggle */}
           <div className="flex gap-2 mb-2">
             <button
@@ -211,7 +213,7 @@ export default function CommentModal({ isOpen, onClose, onSave, comment, mode = 
                   value={formData.content}
                   onChange={(e) => handleChange(e.target.value)}
                   rows={6}
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${errors.content ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-3 py-2 border rounded-lg ${errors.content ? 'border-red-500' : 'border-gray-300'
                     }`}
                   placeholder="Write your comment... Use @ to mention users"
                   autoFocus
@@ -219,7 +221,7 @@ export default function CommentModal({ isOpen, onClose, onSave, comment, mode = 
 
                 {/* Mention Dropdown */}
                 {showMentionDropdown && filteredUsers.length > 0 && (
-                  <div className="absolute z-20 mt-1 w-full max-w-xs bg-white border border-gray-300 rounded-lg shadow-lg max-h-48 overflow-y-auto">
+                  <div className="absolute z-20 mt-1 w-full max-w-xs bg-white border border-gray-300 rounded-lg shadow-xl max-h-48 overflow-y-auto">
                     {filteredUsers.map((user) => (
                       <button
                         key={user.id}
@@ -266,7 +268,7 @@ export default function CommentModal({ isOpen, onClose, onSave, comment, mode = 
                 {(formData.mentions ?? []).map((mention) => (
                   <span
                     key={mention}
-                    className="inline-flex items-center gap-1 px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm"
+                    className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs"
                   >
                     @{mention}
                     <button
@@ -295,20 +297,19 @@ export default function CommentModal({ isOpen, onClose, onSave, comment, mode = 
           </div>
 
           {/* Actions */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
               {mode === 'edit' ? 'Save Changes' : 'Add Comment'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

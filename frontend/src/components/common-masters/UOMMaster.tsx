@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, Filter, Edit, Trash2, Eye, Scale, ArrowLeftRight, Calculator, TrendingUp, Download, Upload, Grid, List, Package } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
@@ -302,35 +304,33 @@ export default function UOMMaster() {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-3">
       {viewingRecord && (
         <RecordDetailsDialog title={String(viewingRecord.uomName ?? 'Unit')} record={viewingRecord} onClose={() => setViewingRecord(null)} />
       )}
       <div className="mb-3">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <Scale className="w-8 h-8 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
               Unit of Measure Master
             </h1>
             <p className="text-gray-600">Manage units of measurement and their conversions</p>
           </div>
           <div className="flex gap-2">
-            <button onClick={handleImport} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Upload className="w-4 h-4" />
+            <Button variant="outline" onClick={handleImport}>
+              <Upload />
               Import
-            </button>
-            <button onClick={() => exportReport('Units of Measure', filteredUOMs)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Download className="w-4 h-4" />
+            </Button>
+            <Button variant="outline" onClick={() => exportReport('Units of Measure', filteredUOMs)}>
+              <Download />
               Export
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleAddUOM}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               Add UOM
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -360,19 +360,19 @@ export default function UOMMaster() {
         {viewMode === 'list' && (
           <div className="flex flex-col sm:flex-row gap-2 mb-2">
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
                 type="text"
                 placeholder="Search UOMs..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
               {uomTypes.map(type => (
@@ -382,7 +382,7 @@ export default function UOMMaster() {
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="active">Active</option>
@@ -391,7 +391,7 @@ export default function UOMMaster() {
             <select
               value={filterUsage}
               onChange={(e) => setFilterUsage(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Usage</option>
               <option value="purchasing">Purchasing</option>
@@ -404,173 +404,174 @@ export default function UOMMaster() {
       </div>
 
       {isLoading && (
-        <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           Loading UOMs…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && viewMode === 'list' && uoms.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No UOMs found.
         </div>
       )}
 
       {viewMode === 'list' ? (
-        <div className="bg-white rounded-lg shadow overflow-hidden">
+        <div className="bg-white rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+            <DataGrid search={false} emptyText={null}>
+              <thead>
                 <tr>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">UOM</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Settings</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Usage</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statistics</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                  <th>UOM</th>
+                  <th>Type</th>
+                  <th>Settings</th>
+                  <th>Usage</th>
+                  <th>Statistics</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody>
                 {filteredUOMs.map((uom) => (
-                  <tr key={uom.id} className="hover:bg-gray-50">
-                    <td className="px-3 py-2 whitespace-nowrap">
+                  <tr key={uom.id}>
+                    <td>
                       <div>
-                        <div className="text-sm font-medium text-gray-900 flex items-center gap-2">
+                        <div className="font-medium text-gray-900 flex items-center gap-2">
                           {uom.uomName}
                           {uom.baseUnit && (
-                            <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">Base</span>
+                            <span className="px-1.5 py-0.5 bg-blue-100 text-blue-800 text-xs rounded">Base</span>
                           )}
                         </div>
-                        <div className="text-sm text-gray-500">{uom.uomCode}</div>
+                        <div className="text-gray-500">{uom.uomCode}</div>
                         {uom.symbol && (
-                          <div className="text-sm text-gray-500">Symbol: {uom.symbol}</div>
+                          <div className="text-gray-500">Symbol: {uom.symbol}</div>
                         )}
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
+                    <td>
                       <span className={getTypeBadge(uom.uomType)}>
                         {uom.uomType}
                       </span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">Precision: {uom.precision}</div>
-                      <div className="text-sm text-gray-500">Rounding: {uom.rounding}</div>
-                      <div className="text-sm text-gray-500">
+                    <td>
+                      <div className="text-gray-900">Precision: {uom.precision}</div>
+                      <div className="text-gray-500">Rounding: {uom.rounding}</div>
+                      <div className="text-gray-500">
                         {uom.conversionRules.allowFractional ? 'Fractional' : 'Whole numbers'}
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
+                    <td>
                       <div className="flex flex-wrap gap-1">
                         {uom.usage.purchasing && (
-                          <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">Purchase</span>
+                          <span className="px-1.5 py-0.5 bg-green-100 text-green-800 text-xs rounded">Purchase</span>
                         )}
                         {uom.usage.sales && (
-                          <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">Sales</span>
+                          <span className="px-1.5 py-0.5 bg-blue-100 text-blue-800 text-xs rounded">Sales</span>
                         )}
                         {uom.usage.inventory && (
-                          <span className="px-2 py-1 bg-purple-100 text-purple-800 text-xs rounded-full">Inventory</span>
+                          <span className="px-1.5 py-0.5 bg-purple-100 text-purple-800 text-xs rounded">Inventory</span>
                         )}
                         {uom.usage.manufacturing && (
-                          <span className="px-2 py-1 bg-orange-100 text-orange-800 text-xs rounded-full">Manufacturing</span>
+                          <span className="px-1.5 py-0.5 bg-orange-100 text-orange-800 text-xs rounded">Manufacturing</span>
                         )}
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{uom.statistics.itemCount} items</div>
-                      <div className="text-sm text-gray-500">{uom.statistics.conversionCount} conversions</div>
-                      <div className="text-sm text-gray-500">Last: {uom.statistics.lastUsed}</div>
+                    <td>
+                      <div className="text-gray-900">{uom.statistics.itemCount} items</div>
+                      <div className="text-gray-500">{uom.statistics.conversionCount} conversions</div>
+                      <div className="text-gray-500">Last: {uom.statistics.lastUsed}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
+                    <td>
                       <span className={getStatusBadge(uom.status)}>
                         {uom.status}
                       </span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm font-medium">
+                    <td className="font-medium">
                       <div className="flex items-center gap-2">
-                        <button
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => handleEditUOM(uom)}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                         >
-                          <Edit className="w-4 h-4 text-gray-600" />
+                          <Edit />
                           <span className="text-gray-700">Edit</span>
-                        </button>
-                        <button onClick={() => setViewingRecord(uom as unknown as Record<string, unknown>)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                          <Eye className="w-4 h-4 text-gray-600" />
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => setViewingRecord(uom as unknown as Record<string, unknown>)}>
+                          <Eye />
                           <span className="text-gray-700">View</span>
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => handleDeleteUOM(uom.id)}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm"
                         >
-                          <Trash2 className="w-4 h-4 text-red-600" />
+                          <Trash2 />
                           <span className="text-red-600">Delete</span>
-                        </button>
+                        </Button>
                       </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
       ) : (
-        <div className="bg-white rounded-lg shadow overflow-hidden">
+        <div className="bg-white rounded-lg overflow-hidden">
           <div className="px-3 py-2 border-b border-gray-200 flex justify-between items-center">
-            <h3 className="text-lg font-medium text-gray-900">UOM Conversions</h3>
-            <button
+            <h3 className="text-sm font-medium text-gray-900">UOM Conversions</h3>
+            <Button
               onClick={handleAddConversion}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               Add Conversion
-            </button>
+            </Button>
           </div>
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+            <DataGrid search={false} emptyText={null}>
+              <thead>
                 <tr>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">From UOM</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">To UOM</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Conversion</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Validity</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                  <th>From UOM</th>
+                  <th>To UOM</th>
+                  <th>Conversion</th>
+                  <th>Validity</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody>
                 {conversions.map((conversion) => (
-                  <tr key={conversion.id} className="hover:bg-gray-50">
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm font-medium text-gray-900">{getUOMName(conversion.fromUOM)}</div>
+                  <tr key={conversion.id}>
+                    <td>
+                      <div className="font-medium text-gray-900">{getUOMName(conversion.fromUOM)}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm font-medium text-gray-900">{getUOMName(conversion.toUOM)}</div>
+                    <td>
+                      <div className="font-medium text-gray-900">{getUOMName(conversion.toUOM)}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">1 : {conversion.factor}</div>
+                    <td>
+                      <div className="text-gray-900">1 : {conversion.factor}</div>
                       {conversion.formula && (
-                        <div className="text-sm text-gray-500">{conversion.formula}</div>
+                        <div className="text-gray-500">{conversion.formula}</div>
                       )}
                       {conversion.isReversible && (
-                        <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">Reversible</span>
+                        <span className="px-1.5 py-0.5 bg-green-100 text-green-800 text-xs rounded">Reversible</span>
                       )}
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">From: {conversion.validFrom}</div>
+                    <td>
+                      <div className="text-gray-900">From: {conversion.validFrom}</div>
                       {conversion.validTo && (
-                        <div className="text-sm text-gray-500">To: {conversion.validTo}</div>
+                        <div className="text-gray-500">To: {conversion.validTo}</div>
                       )}
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
+                    <td>
                       <span className={getStatusBadge(conversion.status)}>
                         {conversion.status}
                       </span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm font-medium">
+                    <td className="font-medium">
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleEditConversion(conversion)}
@@ -589,7 +590,7 @@ export default function UOMMaster() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
       )}
@@ -671,10 +672,10 @@ function UOMModal({ uom, onSave, onClose, activeTab, setActiveTab }: UOMModalPro
   ];
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden">
         <div className="px-3 py-2 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">
             {uom ? 'Edit UOM' : 'Add New UOM'}
           </h2>
         </div>
@@ -711,7 +712,7 @@ function UOMModal({ uom, onSave, onClose, activeTab, setActiveTab }: UOMModalPro
                     type="text"
                     value={formData.uomCode}
                     onChange={(e) => setFormData({...formData, uomCode: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -721,7 +722,7 @@ function UOMModal({ uom, onSave, onClose, activeTab, setActiveTab }: UOMModalPro
                     type="text"
                     value={formData.uomName}
                     onChange={(e) => setFormData({...formData, uomName: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -730,7 +731,7 @@ function UOMModal({ uom, onSave, onClose, activeTab, setActiveTab }: UOMModalPro
                   <select
                     value={formData.uomType}
                     onChange={(e) => setFormData({...formData, uomType: e.target.value as any})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {uomTypes.map(type => (
                       <option key={type} value={type}>{type}</option>
@@ -743,7 +744,7 @@ function UOMModal({ uom, onSave, onClose, activeTab, setActiveTab }: UOMModalPro
                     type="text"
                     value={formData.symbol}
                     onChange={(e) => setFormData({...formData, symbol: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -751,7 +752,7 @@ function UOMModal({ uom, onSave, onClose, activeTab, setActiveTab }: UOMModalPro
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData({...formData, status: e.target.value as any})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
@@ -774,7 +775,7 @@ function UOMModal({ uom, onSave, onClose, activeTab, setActiveTab }: UOMModalPro
                     value={formData.description}
                     onChange={(e) => setFormData({...formData, description: e.target.value})}
                     rows={3}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -790,7 +791,7 @@ function UOMModal({ uom, onSave, onClose, activeTab, setActiveTab }: UOMModalPro
                     max="6"
                     value={formData.precision}
                     onChange={(e) => setFormData({...formData, precision: Number(e.target.value)})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -798,7 +799,7 @@ function UOMModal({ uom, onSave, onClose, activeTab, setActiveTab }: UOMModalPro
                   <select
                     value={formData.rounding}
                     onChange={(e) => setFormData({...formData, rounding: e.target.value as any})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {roundingOptions.map(option => (
                       <option key={option} value={option}>{option.replace('_', ' ')}</option>
@@ -811,7 +812,7 @@ function UOMModal({ uom, onSave, onClose, activeTab, setActiveTab }: UOMModalPro
                     type="number"
                     value={formData.conversionRules.minValue}
                     onChange={(e) => setFormData({...formData, conversionRules: {...formData.conversionRules, minValue: Number(e.target.value)}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -820,7 +821,7 @@ function UOMModal({ uom, onSave, onClose, activeTab, setActiveTab }: UOMModalPro
                     type="number"
                     value={formData.conversionRules.maxValue}
                     onChange={(e) => setFormData({...formData, conversionRules: {...formData.conversionRules, maxValue: Number(e.target.value)}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div className="md:col-span-2">
@@ -844,7 +845,7 @@ function UOMModal({ uom, onSave, onClose, activeTab, setActiveTab }: UOMModalPro
                   <select
                     value={formData.displaySettings.symbolPosition}
                     onChange={(e) => setFormData({...formData, displaySettings: {...formData.displaySettings, symbolPosition: e.target.value as any}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="before">Before</option>
                     <option value="after">After</option>
@@ -858,7 +859,7 @@ function UOMModal({ uom, onSave, onClose, activeTab, setActiveTab }: UOMModalPro
                     max="6"
                     value={formData.displaySettings.decimalPlaces}
                     onChange={(e) => setFormData({...formData, displaySettings: {...formData.displaySettings, decimalPlaces: Number(e.target.value)}})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div className="md:col-span-2">
@@ -921,18 +922,17 @@ function UOMModal({ uom, onSave, onClose, activeTab, setActiveTab }: UOMModalPro
         </form>
 
         <div className="px-3 py-2 border-t border-gray-200 flex justify-end gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             {uom ? 'Update UOM' : 'Create UOM'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -964,10 +964,10 @@ function ConversionModal({ conversion, uoms, onSave, onClose }: ConversionModalP
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg w-full max-w-2xl">
         <div className="px-3 py-2 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">
             {conversion ? 'Edit Conversion' : 'Add New Conversion'}
           </h2>
         </div>
@@ -979,7 +979,7 @@ function ConversionModal({ conversion, uoms, onSave, onClose }: ConversionModalP
               <select
                 value={formData.fromUOM}
                 onChange={(e) => setFormData({...formData, fromUOM: e.target.value})}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               >
                 <option value="">Select UOM</option>
@@ -993,7 +993,7 @@ function ConversionModal({ conversion, uoms, onSave, onClose }: ConversionModalP
               <select
                 value={formData.toUOM}
                 onChange={(e) => setFormData({...formData, toUOM: e.target.value})}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               >
                 <option value="">Select UOM</option>
@@ -1009,7 +1009,7 @@ function ConversionModal({ conversion, uoms, onSave, onClose }: ConversionModalP
                 step="0.001"
                 value={formData.factor}
                 onChange={(e) => setFormData({...formData, factor: Number(e.target.value)})}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               />
             </div>
@@ -1018,7 +1018,7 @@ function ConversionModal({ conversion, uoms, onSave, onClose }: ConversionModalP
               <select
                 value={formData.status}
                 onChange={(e) => setFormData({...formData, status: e.target.value as any})}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
@@ -1030,7 +1030,7 @@ function ConversionModal({ conversion, uoms, onSave, onClose }: ConversionModalP
                 type="date"
                 value={formData.validFrom}
                 onChange={(e) => setFormData({...formData, validFrom: e.target.value})}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               />
             </div>
@@ -1040,7 +1040,7 @@ function ConversionModal({ conversion, uoms, onSave, onClose }: ConversionModalP
                 type="date"
                 value={formData.validTo}
                 onChange={(e) => setFormData({...formData, validTo: e.target.value})}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div className="md:col-span-2">
@@ -1049,7 +1049,7 @@ function ConversionModal({ conversion, uoms, onSave, onClose }: ConversionModalP
                 type="text"
                 value={formData.formula}
                 onChange={(e) => setFormData({...formData, formula: e.target.value})}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="e.g., sqft * 12 = lf (for 1ft width)"
               />
             </div>
@@ -1068,18 +1068,17 @@ function ConversionModal({ conversion, uoms, onSave, onClose }: ConversionModalP
         </form>
 
         <div className="px-3 py-2 border-t border-gray-200 flex justify-end gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             {conversion ? 'Update Conversion' : 'Create Conversion'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

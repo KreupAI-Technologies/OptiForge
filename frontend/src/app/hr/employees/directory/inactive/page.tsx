@@ -1,10 +1,11 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { exportToCsv } from '@/lib/export';
-import { UserX, Search, Filter, X, Download, Calendar, Mail, Phone, Building, Briefcase } from 'lucide-react';
+import { Search, Filter, X, Download, Calendar, Mail, Phone, Building, Briefcase } from 'lucide-react';
 import DataTable, { Column } from '@/components/DataTable';
 import StatusBadge from '@/components/StatusBadge';
 import { HrPagesService } from '@/services/hr-pages.service';
@@ -256,29 +257,28 @@ export default function InactiveEmployeesPage() {
   const activeFilterCount = [filterDepartment !== 'All Departments', filterSeparationType !== 'all', searchTerm !== ''].filter(Boolean).length;
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-3">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <UserX className="w-7 h-7 text-red-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Inactive Employees
           </h1>
           <p className="text-gray-600 mt-1">Separated and inactive employee records</p>
         </div>
-        <button onClick={() => exportToCsv('inactive-employees', filteredData as unknown as Record<string, unknown>[])} className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-          <Download className="w-4 h-4" />
+        <Button variant="outline" onClick={() => exportToCsv('inactive-employees', filteredData as unknown as Record<string, unknown>[])}>
+          <Download />
           Export
-        </button>
+        </Button>
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
           Loading inactive employees…
         </div>
       )}
       {loadError && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
@@ -286,44 +286,44 @@ export default function InactiveEmployeesPage() {
       <div className="grid grid-cols-1 md:grid-cols-7 gap-2">
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Total Inactive</div>
-          <div className="text-2xl font-bold text-gray-900">{stats.total}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.total}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Resignations</div>
-          <div className="text-2xl font-bold text-blue-600">{stats.resignation}</div>
+          <div className="text-xl font-semibold text-blue-600">{stats.resignation}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Terminations</div>
-          <div className="text-2xl font-bold text-red-600">{stats.termination}</div>
+          <div className="text-xl font-semibold text-red-600">{stats.termination}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Retirements</div>
-          <div className="text-2xl font-bold text-green-600">{stats.retirement}</div>
+          <div className="text-xl font-semibold text-green-600">{stats.retirement}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Avg Service</div>
-          <div className="text-2xl font-bold text-purple-600">{Number(stats.avgServiceYears ?? 0).toFixed(1)}y</div>
+          <div className="text-xl font-semibold text-purple-600">{Number(stats.avgServiceYears ?? 0).toFixed(1)}y</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Rehire Eligible</div>
-          <div className="text-2xl font-bold text-orange-600">{stats.rehireEligible}</div>
+          <div className="text-xl font-semibold text-orange-600">{stats.rehireEligible}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Pending Clearance</div>
-          <div className="text-2xl font-bold text-yellow-600">{stats.pendingClearance}</div>
+          <div className="text-xl font-semibold text-yellow-600">{stats.pendingClearance}</div>
         </div>
       </div>
 
       <div className="bg-white rounded-lg border p-3">
         <div className="flex items-center gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-            <input type="text" placeholder="Search by name, code, or email..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <input type="text" placeholder="Search by name, code, or email..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm" />
           </div>
           <button onClick={() => setShowFilters(!showFilters)} className={`inline-flex items-center gap-2 px-4 py-2 border rounded-lg ${showFilters ? 'bg-blue-50 border-blue-300 text-blue-700' : 'border-gray-300 hover:bg-gray-50'}`}>
             <Filter className="w-4 h-4" />
             Filters
-            {activeFilterCount > 0 && <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-blue-600 rounded-full">{activeFilterCount}</span>}
+            {activeFilterCount > 0 && <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-semibold text-white bg-blue-600 rounded-full">{activeFilterCount}</span>}
           </button>
           {activeFilterCount > 0 && (
             <button onClick={clearFilters} className="inline-flex items-center gap-2 px-4 py-2 text-gray-600 hover:text-gray-900">
@@ -333,16 +333,16 @@ export default function InactiveEmployeesPage() {
           )}
         </div>
         {showFilters && (
-          <div className="mt-4 pt-4 border-t grid md:grid-cols-2 gap-2">
+          <div className="mt-3 pt-3 border-t grid md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
-              <select value={filterDepartment} onChange={(e) => setFilterDepartment(e.target.value)} className="w-full px-3 py-2 border rounded-lg">
+              <select value={filterDepartment} onChange={(e) => setFilterDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 {departments.map(dept => <option key={dept} value={dept}>{dept}</option>)}
               </select>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Separation Type</label>
-              <select value={filterSeparationType} onChange={(e) => setFilterSeparationType(e.target.value)} className="w-full px-3 py-2 border rounded-lg">
+              <select value={filterSeparationType} onChange={(e) => setFilterSeparationType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 <option value="all">All Types</option>
                 <option value="resignation">Resignation</option>
                 <option value="termination">Termination</option>
@@ -362,7 +362,6 @@ export default function InactiveEmployeesPage() {
 
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="font-semibold text-blue-900 mb-2">
-          <UserX className="w-5 h-5 inline mr-2" />
           Inactive Employee Management
         </h3>
         <ul className="text-sm text-blue-800 space-y-1 ml-7">

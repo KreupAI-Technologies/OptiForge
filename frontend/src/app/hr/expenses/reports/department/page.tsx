@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { Building, Download, TrendingUp, Users, DollarSign, BarChart3, AlertCircle } from 'lucide-react';
+import { Building, Download, TrendingUp, Users, DollarSign, AlertCircle } from 'lucide-react';
 import * as XLSX from '@/lib/xlsx-export';
 import { toast } from '@/hooks/use-toast';
 import { HrPagesService } from '@/services/hr-pages.service';
@@ -152,85 +153,83 @@ export default function DepartmentExpensesPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3 flex justify-between items-start">
+    <div className="p-3">
+      <div className="mb-2 flex justify-between items-start">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Building className="h-7 w-7 text-purple-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Department Expenses
           </h1>
           <p className="text-sm text-gray-600 mt-1">Department-wise expense breakdown and analysis</p>
         </div>
-        <button
+        <Button
           onClick={handleExportToExcel}
-          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2 font-medium"
         >
-          <Download className="h-5 w-5" />
+          <Download />
           Export Report
-        </button>
+        </Button>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading department expenses…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-sm border border-purple-200 p-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-purple-700">Total Expenses</p>
-            <DollarSign className="h-8 w-8 text-purple-400" />
+            <p className="text-sm text-gray-600">Total Expenses</p>
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-3xl font-bold text-purple-900">₹{((Number(totals.totalExpenses) || 0) / 10000000).toFixed(2)}Cr</p>
-          <p className="text-xs text-purple-600 mt-1">All departments</p>
+          <p className="text-xl font-semibold text-gray-900">₹{((Number(totals.totalExpenses) || 0) / 10000000).toFixed(2)}Cr</p>
+          <p className="text-xs text-gray-600 mt-1">All departments</p>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow-sm border border-blue-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-blue-700">Departments</p>
-            <Building className="h-8 w-8 text-blue-400" />
+            <p className="text-sm text-gray-600">Departments</p>
+            <Building className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-3xl font-bold text-blue-900">{departmentData.length}</p>
-          <p className="text-xs text-blue-600 mt-1">Active departments</p>
+          <p className="text-xl font-semibold text-gray-900">{departmentData.length}</p>
+          <p className="text-xs text-gray-600 mt-1">Active departments</p>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg shadow-sm border border-green-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-green-700">Total Employees</p>
-            <Users className="h-8 w-8 text-green-400" />
+            <p className="text-sm text-gray-600">Total Employees</p>
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-3xl font-bold text-green-900">{totals.headCount}</p>
-          <p className="text-xs text-green-600 mt-1">Across all departments</p>
+          <p className="text-xl font-semibold text-gray-900">{totals.headCount}</p>
+          <p className="text-xs text-gray-600 mt-1">Across all departments</p>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg shadow-sm border border-orange-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-orange-700">Avg Per Employee</p>
-            <TrendingUp className="h-8 w-8 text-orange-400" />
+            <p className="text-sm text-gray-600">Avg Per Employee</p>
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-3xl font-bold text-orange-900">₹{(avgPerEmployee / 1000).toFixed(1)}k</p>
-          <p className="text-xs text-orange-600 mt-1">Company average</p>
+          <p className="text-xl font-semibold text-gray-900">₹{(avgPerEmployee / 1000).toFixed(1)}k</p>
+          <p className="text-xs text-gray-600 mt-1">Company average</p>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Year</label>
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value={currentYear}>{currentYear}</option>
               <option value={currentYear - 1}>{currentYear - 1}</option>
@@ -242,7 +241,7 @@ export default function DepartmentExpensesPage() {
             <select
               value={selectedQuarter}
               onChange={(e) => setSelectedQuarter(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Quarters</option>
               <option value="q1">Q1 (Apr-Jun)</option>
@@ -257,7 +256,7 @@ export default function DepartmentExpensesPage() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as 'total' | 'perEmployee')}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="total">Total Expenses</option>
               <option value="perEmployee">Per Employee</option>
@@ -267,27 +266,27 @@ export default function DepartmentExpensesPage() {
       </div>
 
       {/* Department Cards */}
-      <div className="space-y-2 mb-3">
+      <div className="space-y-2 mb-2">
         {sortedData.map((dept) => (
-          <div key={dept.department} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={dept.department} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-3">
-                <div className="bg-purple-100 p-3 rounded-lg">
-                  <Building className="h-6 w-6 text-purple-600" />
+                <div className="flex-shrink-0 text-gray-400">
+                  <Building className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900">{dept.department}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{dept.department}</h3>
                   <p className="text-sm text-gray-500">{dept.headCount} employees</p>
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-2xl font-bold text-gray-900">₹{((Number(dept.totalExpenses) || 0) / 100000).toFixed(1)}L</p>
+                <p className="text-xl font-semibold text-gray-900">₹{((Number(dept.totalExpenses) || 0) / 100000).toFixed(1)}L</p>
                 <p className="text-sm text-gray-500">₹{((Number(dept.avgPerEmployee) || 0) / 1000).toFixed(1)}k per employee</p>
               </div>
             </div>
 
             {/* Expense Breakdown */}
-            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2">
               <div className="bg-blue-50 rounded-lg p-3">
                 <p className="text-xs text-blue-700 mb-1">Travel</p>
                 <p className="text-sm font-semibold text-blue-900">₹{((Number(dept.travelExpenses) || 0) / 1000).toFixed(0)}k</p>
@@ -329,9 +328,8 @@ export default function DepartmentExpensesPage() {
       </div>
 
       {/* Category Comparison */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-        <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-          <BarChart3 className="h-5 w-5 text-purple-600" />
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
           Expense Category Comparison
         </h2>
         <div className="space-y-2">

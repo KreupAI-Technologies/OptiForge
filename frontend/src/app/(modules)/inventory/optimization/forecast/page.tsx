@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
 import { useRouter } from 'next/navigation';
@@ -135,33 +137,33 @@ export default function ForecastOptimizationPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {loadError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
       {isLoading && (
-        <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           Loading forecast…
         </div>
       )}
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={() => router.back()}>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Demand Forecast Optimization</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Demand Forecast Optimization</h1>
             <p className="text-sm text-gray-500 mt-1">Predict future demand using statistical forecasting methods</p>
           </div>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => setReloadKey((k) => k + 1)} disabled={isLoading} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-            <RefreshCw className="w-4 h-4" />
+          <Button variant="outline" onClick={() => setReloadKey((k) => k + 1)} disabled={isLoading}>
+            <RefreshCw />
             <span>Recalculate</span>
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() =>
               exportToCsv(
                 'demand-forecast',
@@ -172,78 +174,77 @@ export default function ForecastOptimizationPage() {
                 })),
               )
             }
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             <span>Export Forecast</span>
-          </button>
+          </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 border border-green-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Avg Accuracy</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">{getAvgAccuracy()}%</p>
-              <p className="text-xs text-green-600 mt-1">Across all items</p>
+              <p className="text-sm font-medium text-gray-600">Avg Accuracy</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{getAvgAccuracy()}%</p>
+              <p className="text-xs text-gray-600 mt-1">Across all items</p>
             </div>
-            <BarChart3 className="w-6 h-6 text-green-700" />
+            <BarChart3 className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Items Forecasted</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">{forecastData.length}</p>
-              <p className="text-xs text-blue-600 mt-1">Total inventory items</p>
+              <p className="text-sm font-medium text-gray-600">Items Forecasted</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{forecastData.length}</p>
+              <p className="text-xs text-gray-600 mt-1">Total inventory items</p>
             </div>
-            <LineChart className="w-6 h-6 text-blue-700" />
+            <LineChart className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Forecast Period</p>
-              <p className="text-3xl font-bold text-purple-900 mt-1">{forecastPeriod}</p>
-              <p className="text-xs text-purple-600 mt-1">Months ahead</p>
+              <p className="text-sm font-medium text-gray-600">Forecast Period</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{forecastPeriod}</p>
+              <p className="text-xs text-gray-600 mt-1">Months ahead</p>
             </div>
-            <Calendar className="w-6 h-6 text-purple-700" />
+            <Calendar className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Avg MAPE</p>
-              <p className="text-3xl font-bold text-orange-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Avg MAPE</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {(forecastData.length === 0 ? 0 : forecastData.reduce((sum, item) => sum + (Number(item.mape) || 0), 0) / (forecastData.length || 1)).toFixed(1)}%
               </p>
-              <p className="text-xs text-orange-600 mt-1">Mean Abs % Error</p>
+              <p className="text-xs text-gray-600 mt-1">Mean Abs % Error</p>
             </div>
-            <AlertCircle className="w-6 h-6 text-orange-700" />
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div className="relative">
-            <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search by item code or name..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <select
             value={filterMethod}
             onChange={(e) => setFilterMethod(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Methods</option>
             <option value="moving-avg">Moving Average</option>
@@ -261,92 +262,92 @@ export default function ForecastOptimizationPage() {
               onChange={(e) => setForecastPeriod(Number(e.target.value))}
               className="flex-1"
             />
-            <span className="text-sm font-bold text-blue-600 w-8">{forecastPeriod}</span>
+            <span className="text-sm font-semibold text-blue-600 w-8">{forecastPeriod}</span>
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Item</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Method</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Last 6 Months</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Forecast</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Accuracy</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">MAE</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">MAPE</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Trend</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Seasonality</th>
+                <th>Item</th>
+                <th className="text-center">Method</th>
+                <th className="text-right">Last 6 Months</th>
+                <th className="text-right">Forecast</th>
+                <th className="text-center">Accuracy</th>
+                <th className="text-center">MAE</th>
+                <th className="text-center">MAPE</th>
+                <th className="text-center">Trend</th>
+                <th className="text-center">Seasonality</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {filteredData.map((item) => (
-                <tr key={item.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3">
-                    <div className="text-sm font-semibold text-gray-900">{item.itemCode}</div>
+                <tr key={item.id}>
+                  <td>
+                    <div className="font-semibold text-gray-900">{item.itemCode}</div>
                     <div className="text-xs text-gray-500">{item.itemName}</div>
                     <div className="text-xs text-gray-400 mt-1">{item.category}</div>
                   </td>
-                  <td className="px-4 py-3 text-center">
+                  <td className="text-center">
                     <span className={`inline-block px-2 py-1 rounded text-xs font-medium ${getMethodColor(item.forecastMethod)}`}>
                       {getMethodLabel(item.forecastMethod)}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="text-right">
                     <div className="text-xs text-gray-700 space-y-0.5">
                       {(item.actualDemand ?? []).map((value, idx) => (
                         <div key={idx} className="font-mono">{value} {item.uom}</div>
                       ))}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="text-right">
                     <div className="text-xs text-blue-700 space-y-0.5">
                       {(item.forecastDemand ?? []).map((value, idx) => (
                         <div key={idx} className="font-mono font-semibold">{value} {item.uom}</div>
                       ))}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-center">
-                    <div className={`text-sm font-bold ${getAccuracyColor(item.accuracy)}`}>
+                  <td className="text-center">
+                    <div className={`font-semibold ${getAccuracyColor(item.accuracy)}`}>
                       {Number(item.accuracy ?? 0).toFixed(1)}%
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-center">
-                    <div className="text-sm font-semibold text-gray-900">{Number(item.mae ?? 0).toFixed(1)}</div>
+                  <td className="text-center">
+                    <div className="font-semibold text-gray-900">{Number(item.mae ?? 0).toFixed(1)}</div>
                   </td>
-                  <td className="px-4 py-3 text-center">
-                    <div className="text-sm font-semibold text-orange-600">{Number(item.mape ?? 0).toFixed(1)}%</div>
+                  <td className="text-center">
+                    <div className="font-semibold text-orange-600">{Number(item.mape ?? 0).toFixed(1)}%</div>
                   </td>
-                  <td className="px-4 py-3 text-center">
+                  <td className="text-center">
                     <div className="flex items-center justify-center gap-1">
                       {getTrendIcon(item.trend)}
                       <span className="text-xs font-medium capitalize text-gray-700">{item.trend}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-center">
-                    <div className="text-sm font-semibold text-purple-600">{Number(item.seasonalityIndex ?? 0).toFixed(2)}</div>
+                  <td className="text-center">
+                    <div className="font-semibold text-purple-600">{Number(item.seasonalityIndex ?? 0).toFixed(2)}</div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {filteredData.length === 0 && (
-          <div className="text-center py-12">
+          <div className="text-center py-6">
             <p className="text-gray-500">No items found matching your criteria</p>
           </div>
         )}
       </div>
 
-      <div className="mt-6 bg-blue-50 border border-blue-200 rounded-xl p-3">
+      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-blue-900 mb-2">Forecasting Methods & Accuracy Metrics:</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-blue-700">
           <div className="bg-white p-3 rounded border border-blue-200">
-            <h4 className="font-bold mb-2">Forecasting Methods:</h4>
+            <h4 className="font-semibold mb-2">Forecasting Methods:</h4>
             <ul className="space-y-1 text-xs list-disc list-inside">
               <li><strong>Moving Average:</strong> Simple average of last N periods</li>
               <li><strong>Exponential Smoothing:</strong> Weighted average with decay</li>
@@ -355,7 +356,7 @@ export default function ForecastOptimizationPage() {
             </ul>
           </div>
           <div className="bg-white p-3 rounded border border-blue-200">
-            <h4 className="font-bold mb-2">Accuracy Metrics:</h4>
+            <h4 className="font-semibold mb-2">Accuracy Metrics:</h4>
             <ul className="space-y-1 text-xs list-disc list-inside">
               <li><strong>Accuracy %:</strong> 100% - MAPE (higher is better)</li>
               <li><strong>MAE:</strong> Mean Absolute Error (lower is better)</li>

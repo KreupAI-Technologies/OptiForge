@@ -11,7 +11,7 @@ function Tracking() {
 
 export default function FieldServiceTrackingPage() {
   return (
-    <div className="p-4 bg-gray-50 min-h-screen">
+    <div className="p-3">
       <Suspense fallback={null}>
         <Tracking />
       </Suspense>

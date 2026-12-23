@@ -1,8 +1,9 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, Save, Users, DollarSign, Phone, Mail, AlertCircle, Star, FileText, X } from 'lucide-react'
+import { ArrowLeft, Save, Phone, Mail, AlertCircle, X } from 'lucide-react';
 import { estimationResourceRateService } from '@/services/estimation-resource-rate.service'
 
 const companyId = 'default-company-id'
@@ -183,7 +184,7 @@ export default function AddSubcontractorPage() {
   }
 
   return (
-    <div className="w-full h-full flex flex-col bg-gray-50">
+    <div className="w-full h-full flex flex-col">
       <div className="flex-none bg-white border-b border-gray-200 px-3 py-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -191,43 +192,41 @@ export default function AddSubcontractorPage() {
               onClick={handleBack}
               className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-4 h-4" />
               Back
             </button>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Add Subcontractor</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Add Subcontractor</h1>
               <p className="text-sm text-gray-500 mt-1">Register new subcontractor and service rates</p>
             </div>
           </div>
-          <button
+          <Button
             onClick={handleSave}
             disabled={submitting}
-            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Save className="w-4 h-4" />
+            <Save />
             {submitting ? 'Saving...' : 'Save Subcontractor'}
-          </button>
+          </Button>
         </div>
       </div>
 
       <div className="flex-1 overflow-auto p-3">
-        <div className="space-y-3">
+        <div className="space-y-2">
           {/* Info Banner */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
             <div className="text-sm text-blue-900">
               <p className="font-semibold mb-1">Important Note</p>
               <p>Subcontractor information is used for vendor management and project costing. Ensure all contact details, rates, and payment terms are accurate. Verify credentials before approving for projects.</p>
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 gap-2">
             {/* Left Column - Main Information */}
-            <div className="col-span-2 space-y-3">
+            <div className="col-span-2 space-y-2">
               {/* Basic Information */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  <Users className="w-5 h-5 text-blue-600" />
+                <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Basic Information
                 </h2>
 
@@ -241,7 +240,7 @@ export default function AddSubcontractorPage() {
                       value={contractorCode}
                       onChange={(e) => setContractorCode(e.target.value.toUpperCase())}
                       placeholder="e.g., SUB-INST-001"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                     <p className="text-xs text-gray-500 mt-1">Unique identifier</p>
                   </div>
@@ -253,7 +252,7 @@ export default function AddSubcontractorPage() {
                     <select
                       value={serviceType}
                       onChange={(e) => setServiceType(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Service Type</option>
                       {serviceTypes.map(type => (
@@ -271,7 +270,7 @@ export default function AddSubcontractorPage() {
                       value={contractorName}
                       onChange={(e) => setContractorName(e.target.value)}
                       placeholder="e.g., Premium Kitchen Installers Pvt Ltd"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
@@ -286,21 +285,20 @@ export default function AddSubcontractorPage() {
                         onChange={(e) => setNewSpecialization(e.target.value)}
                         onKeyPress={(e) => e.key === 'Enter' && handleAddSpecialization()}
                         placeholder="e.g., Modular Kitchen, Countertops"
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                       />
-                      <button
+                      <Button
                         type="button"
                         onClick={handleAddSpecialization}
-                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                       >
                         Add
-                      </button>
+                      </Button>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {specializations.map((spec, idx) => (
                         <span
                           key={idx}
-                          className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm flex items-center gap-2"
+                          className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs flex items-center gap-2"
                         >
                           {spec}
                           <button
@@ -324,7 +322,7 @@ export default function AddSubcontractorPage() {
                       onChange={(e) => setCompanyAddress(e.target.value)}
                       rows={2}
                       placeholder="Complete business address"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -332,8 +330,7 @@ export default function AddSubcontractorPage() {
 
               {/* Rate Information */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  <DollarSign className="w-5 h-5 text-green-600" />
+                <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Rate Information
                 </h2>
 
@@ -345,7 +342,7 @@ export default function AddSubcontractorPage() {
                     <select
                       value={rateType}
                       onChange={(e) => handleRateTypeChange(e.target.value as 'per-hour' | 'per-sqft' | 'per-unit' | 'fixed')}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="per-hour">Per Hour</option>
                       <option value="per-sqft">Per Square Foot</option>
@@ -362,7 +359,7 @@ export default function AddSubcontractorPage() {
                       type="text"
                       value={unit}
                       readOnly
-                      className="w-full px-3 py-2 border border-gray-200 rounded-lg bg-gray-50 text-gray-700"
+                      className="h-8 w-full bg-gray-50 text-gray-700 rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
@@ -379,7 +376,7 @@ export default function AddSubcontractorPage() {
                         placeholder="0.00"
                         min="0"
                         step="0.01"
-                        className="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <p className="text-xs text-gray-500 mt-1">Rate per {unit}</p>
@@ -395,7 +392,7 @@ export default function AddSubcontractorPage() {
                       onChange={(e) => setMinimumOrder(e.target.value)}
                       placeholder="0"
                       min="0"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                     <p className="text-xs text-gray-500 mt-1">Minimum {unit} required</p>
                   </div>
@@ -410,7 +407,7 @@ export default function AddSubcontractorPage() {
                       onChange={(e) => setLeadTime(e.target.value)}
                       placeholder="0"
                       min="0"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                     <p className="text-xs text-gray-500 mt-1">Days needed for mobilization</p>
                   </div>
@@ -422,7 +419,7 @@ export default function AddSubcontractorPage() {
                     <select
                       value={paymentTerms}
                       onChange={(e) => setPaymentTerms(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Payment Terms</option>
                       {paymentTermsList.map(term => (
@@ -439,7 +436,7 @@ export default function AddSubcontractorPage() {
                       type="date"
                       value={effectiveFrom}
                       onChange={(e) => setEffectiveFrom(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
@@ -450,7 +447,7 @@ export default function AddSubcontractorPage() {
                     <select
                       value={status}
                       onChange={(e) => setStatus(e.target.value as 'active' | 'inactive' | 'blacklisted')}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="active">Active</option>
                       <option value="inactive">Inactive</option>
@@ -462,8 +459,7 @@ export default function AddSubcontractorPage() {
 
               {/* Contact Information */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  <Phone className="w-5 h-5 text-purple-600" />
+                <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Contact Information
                 </h2>
 
@@ -477,7 +473,7 @@ export default function AddSubcontractorPage() {
                       value={contactPerson}
                       onChange={(e) => setContactPerson(e.target.value)}
                       placeholder="e.g., Mr. Rajesh Kumar"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
@@ -490,7 +486,7 @@ export default function AddSubcontractorPage() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+91-98765-43210"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
@@ -503,7 +499,7 @@ export default function AddSubcontractorPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="contact@company.com"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -511,8 +507,7 @@ export default function AddSubcontractorPage() {
 
               {/* Legal & Financial Information */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-orange-600" />
+                <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Legal & Financial Information
                 </h2>
 
@@ -526,7 +521,7 @@ export default function AddSubcontractorPage() {
                       value={gstNumber}
                       onChange={(e) => setGstNumber(e.target.value.toUpperCase())}
                       placeholder="22AAAAA0000A1Z5"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
@@ -539,7 +534,7 @@ export default function AddSubcontractorPage() {
                       value={panNumber}
                       onChange={(e) => setPanNumber(e.target.value.toUpperCase())}
                       placeholder="ABCDE1234F"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
@@ -552,7 +547,7 @@ export default function AddSubcontractorPage() {
                       onChange={(e) => setBankDetails(e.target.value)}
                       rows={2}
                       placeholder="Bank name, Account number, IFSC code"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
@@ -565,7 +560,7 @@ export default function AddSubcontractorPage() {
                       onChange={(e) => setInsuranceDetails(e.target.value)}
                       rows={2}
                       placeholder="Liability insurance, Worker's compensation details"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
@@ -578,7 +573,7 @@ export default function AddSubcontractorPage() {
                       onChange={(e) => setNotes(e.target.value)}
                       rows={3}
                       placeholder="Any additional notes or special conditions"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -586,10 +581,9 @@ export default function AddSubcontractorPage() {
             </div>
 
             {/* Right Column - Summary Preview */}
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="bg-white rounded-lg border border-gray-200 p-3 sticky top-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  <Star className="w-5 h-5 text-yellow-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Summary Preview
                 </h3>
 
@@ -623,18 +617,18 @@ export default function AddSubcontractorPage() {
                     )}
                   </div>
 
-                  <div className="pt-4 border-t border-gray-200">
+                  <div className="pt-3 border-t border-gray-200">
                     <p className="text-xs text-gray-500 mb-2">Rate Information</p>
-                    <div className="p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-lg border border-green-200">
-                      <p className="text-3xl font-bold text-green-900">₹{rate || '0.00'}</p>
-                      <p className="text-sm text-green-700 mt-1">per {unit}</p>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                      <p className="text-xl font-semibold text-gray-900">₹{rate || '0.00'}</p>
+                      <p className="text-sm text-gray-600 mt-1">per {unit}</p>
                       {minimumOrder && (
-                        <p className="text-xs text-green-600 mt-2">Min: {minimumOrder} {unit}</p>
+                        <p className="text-xs text-gray-600 mt-2">Min: {minimumOrder} {unit}</p>
                       )}
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-gray-200">
+                  <div className="pt-3 border-t border-gray-200">
                     <p className="text-xs text-gray-500 mb-2">Contact Details</p>
                     <div className="space-y-2">
                       <div>
@@ -657,7 +651,7 @@ export default function AddSubcontractorPage() {
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-gray-200">
+                  <div className="pt-3 border-t border-gray-200">
                     <p className="text-xs text-gray-500 mb-2">Terms</p>
                     <div className="space-y-2 text-sm">
                       <div className="flex justify-between">
@@ -690,21 +684,20 @@ export default function AddSubcontractorPage() {
           </div>
 
           {/* Action Buttons */}
-          <div className="flex justify-end gap-3 pb-6">
-            <button
+          <div className="flex justify-end gap-3 pb-3">
+            <Button
+              variant="outline"
               onClick={handleBack}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleSave}
               disabled={submitting}
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Save className="w-4 h-4" />
+              <Save />
               {submitting ? 'Saving...' : 'Save Subcontractor'}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

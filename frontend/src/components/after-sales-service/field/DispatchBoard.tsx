@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, RefreshCw, Send, UserPlus } from 'lucide-react';
@@ -59,29 +60,29 @@ export function DispatchBoard() {
     });
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Field Service Dispatch Board</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Field Service Dispatch Board</h1>
           <p className="text-sm text-gray-500">Assign the day&apos;s visits and send technicians out</p>
         </div>
         <div className="flex items-center gap-2">
-          <button aria-label="Previous day" onClick={() => setDate(shift(date, -1))} className="p-2 border rounded-lg bg-white"><ChevronLeft className="h-4 w-4" /></button>
-          <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className="px-2 py-2 text-sm border rounded-lg" />
-          <button aria-label="Next day" onClick={() => setDate(shift(date, 1))} className="p-2 border rounded-lg bg-white"><ChevronRight className="h-4 w-4" /></button>
-          <button aria-label="Refresh" onClick={load} className="p-2 border rounded-lg bg-white"><RefreshCw className="h-4 w-4" /></button>
-          <Link href="/after-sales-service/field-service/add" className="px-3 py-2 text-sm rounded-lg bg-blue-600 text-white">New job</Link>
+          <Button variant="ghost" size="icon" aria-label="Previous day" onClick={() => setDate(shift(date, -1))}><ChevronLeft /></Button>
+          <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm" />
+          <Button variant="ghost" size="icon" aria-label="Next day" onClick={() => setDate(shift(date, 1))}><ChevronRight /></Button>
+          <Button variant="ghost" size="icon" aria-label="Refresh" onClick={load}><RefreshCw /></Button>
+          <Link href="/after-sales-service/field-service/add" className={buttonVariants()}>New job</Link>
         </div>
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
       {!board ? (
         <p className="text-gray-500">Loading…</p>
       ) : (
-        <div className="grid lg:grid-cols-3 gap-4">
+        <div className="grid lg:grid-cols-3 gap-2">
           <div className="bg-white border rounded-lg">
             <h2 className="font-semibold px-4 py-3 border-b">Unassigned ({(board.unassigned ?? []).length})</h2>
             <div className="divide-y">
-              {(board.unassigned ?? []).length === 0 && <p className="p-4 text-sm text-gray-500">Every job that day has a technician.</p>}
+              {(board.unassigned ?? []).length === 0 && <p className="p-3 text-sm text-gray-500">Every job that day has a technician.</p>}
               {(board.unassigned ?? []).map((j) => (
                 <div key={j.id} className="p-3 space-y-2">
                   <div className="flex justify-between">
@@ -93,24 +94,25 @@ export function DispatchBoard() {
                   {(j.suggestions ?? []).length === 0 && <p className="text-xs text-gray-500">No technician available.</p>}
                   <div className="flex flex-wrap gap-1">
                     {(j.suggestions ?? []).map((s) => (
-                      <button
+                      <Button
+                        variant="outline"
+                        size="sm"
                         key={s.technicianId}
                         disabled={!!busy || s.full}
                         title={(s.reasons ?? []).join(' · ')}
                         onClick={() => run(j.id, () => fieldService.assign(j.id, s.technicianId))}
-                        className="px-2 py-1 text-xs rounded border hover:bg-blue-50 disabled:opacity-50 inline-flex items-center gap-1"
                       >
-                        <UserPlus className="h-3 w-3" /> {s.technicianName}
+                        <UserPlus /> {s.technicianName}
                         {s.distanceKm != null && <span className="text-gray-400">{s.distanceKm} km</span>}
-                      </button>
+                      </Button>
                     ))}
-                    <button onClick={() => setDialog({ job: j, action: 'assign' })} className="px-2 py-1 text-xs rounded border">Other…</button>
+                    <Button variant="outline" size="sm" onClick={() => setDialog({ job: j, action: 'assign' })}>Other…</Button>
                   </div>
                 </div>
               ))}
             </div>
           </div>
-          <div className="lg:col-span-2 grid md:grid-cols-2 gap-4 content-start">
+          <div className="lg:col-span-2 grid md:grid-cols-2 gap-2 content-start">
             {(board.technicians ?? []).length === 0 && (
               <p className="text-sm text-gray-500">
                 No technicians yet. <Link className="text-blue-600" href="/after-sales-service/field-service/schedule">Add technicians</Link>
@@ -137,12 +139,12 @@ export function DispatchBoard() {
                       <div className="flex gap-1 items-center">
                         <span className={`px-2 py-0.5 rounded text-xs ${FIELD_STATUS_TONE[j.status]}`}>{FIELD_STATUS_LABEL[j.status]}</span>
                         {j.status === 'assigned' && (
-                          <button disabled={!!busy} onClick={() => run(j.id, () => fieldService.dispatch(j.id))} className="px-2 py-1 text-xs rounded bg-blue-600 text-white disabled:opacity-50">
+                          <Button size="sm" disabled={!!busy} onClick={() => run(j.id, () => fieldService.dispatch(j.id))}>
                             Dispatch
-                          </button>
+                          </Button>
                         )}
                         {['assigned', 'dispatched'].includes(j.status) && (
-                          <button onClick={() => setDialog({ job: j, action: 'unassign' })} className="px-2 py-1 text-xs rounded border">Unassign</button>
+                          <Button variant="outline" size="sm" onClick={() => setDialog({ job: j, action: 'unassign' })}>Unassign</Button>
                         )}
                       </div>
                     </div>

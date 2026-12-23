@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -17,16 +18,15 @@ import {
 } from '@/services/ToolDeploymentService';
 import { Shell } from '@/components/sales/DialogShell';
 import {
-    ArrowLeft,
-    ArrowRight,
-    Wrench,
-    CheckCircle2,
-    AlertTriangle,
-    Package,
-    Search,
-    Loader2,
-    FolderKanban,
-    Building2
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  AlertTriangle,
+  Package,
+  Search,
+  Loader2,
+  FolderKanban,
+  Building2,
 } from 'lucide-react';
 
 interface ProjectInfo {
@@ -230,14 +230,11 @@ function ToolPrepPageContent() {
     if (!selectedProject) {
         return (
             <div className="w-full h-screen overflow-y-auto bg-gray-50">
-                <div className="px-4 py-4 space-y-4">
-                    <div className="bg-white rounded-lg border p-4">
+                <div className="px-3 py-3 space-y-3">
+                    <div className="bg-white rounded-lg border p-3">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                                <Wrench className="h-5 w-5 text-orange-600" />
-                            </div>
                             <div>
-                                <h1 className="text-2xl font-bold text-gray-900">Tool Preparation</h1>
+                                <h1 className="text-xl font-semibold text-gray-900">Tool Preparation</h1>
                                 <p className="text-sm text-gray-600">Select a project to prepare tools</p>
                             </div>
                         </div>
@@ -250,23 +247,23 @@ function ToolPrepPageContent() {
                             placeholder="Search projects..."
                             value={projectSearch}
                             onChange={(e) => setProjectSearch(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
 
                     {isLoadingProjects ? (
-                        <div className="flex items-center justify-center py-12">
-                            <Loader2 className="h-8 w-8 animate-spin text-orange-600" />
+                        <div className="flex items-center justify-center py-6">
+                            <Loader2 className="h-5 w-5 animate-spin text-orange-600" />
                             <span className="ml-2 text-gray-600">Loading projects...</span>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                             {filteredProjects.map((project) => (
-                                <Card key={project.id} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => handleProjectSelect(project)}>
+                                <Card key={project.id} className="cursor-pointer" onClick={() => handleProjectSelect(project)}>
                                     <CardHeader className="pb-2">
                                         <div className="flex items-start justify-between">
                                             <div className="flex items-center gap-2">
-                                                <FolderKanban className="h-5 w-5 text-orange-600" />
+                                                <FolderKanban className="h-4 w-4 text-orange-600" />
                                                 <CardTitle className="text-base">{project.name}</CardTitle>
                                             </div>
                                             <Badge variant="outline" className="capitalize">{project.status}</Badge>
@@ -296,11 +293,10 @@ function ToolPrepPageContent() {
     }
 
     return (
-        <div className="w-full py-2 space-y-8">
+        <div className="w-full py-2 space-y-2">
             <div className="flex justify-between items-center">
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-bold flex items-center gap-2">
-                        <Wrench className="h-8 w-8 text-orange-600" />
+                    <h1 className="text-xl font-semibold flex items-center gap-2">
                         8.1 Tool Preparation
                     </h1>
                     <p className="text-muted-foreground">
@@ -333,7 +329,7 @@ function ToolPrepPageContent() {
                         <CardTitle className="text-sm font-medium text-muted-foreground">Available Tools</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-green-600">
+                        <div className="text-xl font-semibold text-green-600">
                             {tools.filter(t => t.status === 'Available').length}
                         </div>
                     </CardContent>
@@ -343,7 +339,7 @@ function ToolPrepPageContent() {
                         <CardTitle className="text-sm font-medium text-muted-foreground">Selected for Job</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-blue-600">
+                        <div className="text-xl font-semibold text-blue-600">
                             {selectedTools.length}
                         </div>
                         <p className="text-xs text-muted-foreground">{onSiteCount} already issued to this site</p>
@@ -354,7 +350,7 @@ function ToolPrepPageContent() {
                         <CardTitle className="text-sm font-medium text-muted-foreground">Maintenance Required</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-yellow-600">
+                        <div className="text-xl font-semibold text-yellow-600">
                             {tools.filter(t => t.status === 'Maintenance').length}
                         </div>
                     </CardContent>
@@ -367,38 +363,38 @@ function ToolPrepPageContent() {
                 </CardHeader>
                 <CardContent>
                     <div className="rounded-md border">
-                        <table className="w-full text-sm text-left">
+                        <DataGrid search={false}>
                             <thead className="bg-muted/50 text-muted-foreground">
                                 <tr>
-                                    <th className="p-4 w-12">
+                                    <th className="w-12">
                                         <input type="checkbox" className="rounded border-gray-300" disabled />
                                     </th>
-                                    <th className="p-4 font-medium">Tool Name</th>
-                                    <th className="p-4 font-medium">Category</th>
-                                    <th className="p-4 font-medium">Condition</th>
-                                    <th className="p-4 font-medium">Last Checked</th>
-                                    <th className="p-4 font-medium">Status</th>
-                                    <th className="p-4 font-medium"></th>
+                                    <th>Tool Name</th>
+                                    <th>Category</th>
+                                    <th>Condition</th>
+                                    <th>Last Checked</th>
+                                    <th>Status</th>
+                                    <th></th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {isLoadingTools && (
                                     <tr>
-                                        <td colSpan={7} className="p-6 text-center text-muted-foreground">
+                                        <td colSpan={7} className="text-center text-muted-foreground">
                                             Loading tools…
                                         </td>
                                     </tr>
                                 )}
                                 {!isLoadingTools && toolsError && (
                                     <tr>
-                                        <td colSpan={7} className="p-6 text-center text-red-600">
+                                        <td colSpan={7} className="text-center text-red-600">
                                             {toolsError}
                                         </td>
                                     </tr>
                                 )}
                                 {!isLoadingTools && !toolsError && tools.length === 0 && (
                                     <tr>
-                                        <td colSpan={7} className="p-6 text-center text-muted-foreground">
+                                        <td colSpan={7} className="text-center text-muted-foreground">
                                             No tools in the register yet. Use Register Tool to add the installation kit.
                                         </td>
                                     </tr>
@@ -409,24 +405,24 @@ function ToolPrepPageContent() {
                                         className={`border-t hover:bg-muted/50 cursor-pointer ${selectedTools.includes(tool.id) ? 'bg-blue-50' : ''}`}
                                         onClick={() => tool.status === 'Available' && handleToggleTool(tool.id)}
                                     >
-                                        <td className="p-4">
+                                        <td>
                                             <input
                                                 type="checkbox"
                                                 checked={selectedTools.includes(tool.id)}
                                                 readOnly
                                                 disabled={tool.status !== 'Available'}
-                                                className="h-4 w-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500"
+                                                className="h-4 w-4 rounded border-gray-300 text-orange-600"
                                             />
                                         </td>
-                                        <td className="p-4 font-medium">{tool.name}</td>
-                                        <td className="p-4">{tool.category}</td>
-                                        <td className="p-4">{tool.condition}</td>
-                                        <td className="p-4">{tool.lastChecked}</td>
-                                        <td className="p-4">
+                                        <td className="font-medium">{tool.name}</td>
+                                        <td>{tool.category}</td>
+                                        <td>{tool.condition}</td>
+                                        <td>{tool.lastChecked}</td>
+                                        <td>
                                             {getStatusBadge(tool.status)}
                                             {tool.onThisSite && <span className="ml-2 text-xs text-blue-600">on this site</span>}
                                         </td>
-                                        <td className="p-4 text-right">
+                                        <td className="text-right">
                                             {tool.status === 'Maintenance' && (
                                                 <Button
                                                     size="sm"
@@ -440,7 +436,7 @@ function ToolPrepPageContent() {
                                     </tr>
                                 ))}
                             </tbody>
-                        </table>
+                        </DataGrid>
                     </div>
                 </CardContent>
             </Card>
@@ -461,7 +457,7 @@ function ToolPrepPageContent() {
                             value={registerForm.code}
                             onChange={(e) => setRegisterForm({ ...registerForm, code: e.target.value })}
                             placeholder="e.g. HD-DRILL-001"
-                            className="mt-1 w-full border rounded-lg px-3 py-2 text-sm"
+                            className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                             required
                         />
                     </label>
@@ -471,7 +467,7 @@ function ToolPrepPageContent() {
                             value={registerForm.name}
                             onChange={(e) => setRegisterForm({ ...registerForm, name: e.target.value })}
                             placeholder="e.g. Hammer drill"
-                            className="mt-1 w-full border rounded-lg px-3 py-2 text-sm"
+                            className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                             required
                         />
                     </label>
@@ -481,7 +477,7 @@ function ToolPrepPageContent() {
                             <select
                                 value={registerForm.category}
                                 onChange={(e) => setRegisterForm({ ...registerForm, category: e.target.value })}
-                                className="mt-1 w-full border rounded-lg px-3 py-2 text-sm"
+                                className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                             >
                                 {TOOL_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
                             </select>
@@ -491,7 +487,7 @@ function ToolPrepPageContent() {
                             <select
                                 value={registerForm.condition}
                                 onChange={(e) => setRegisterForm({ ...registerForm, condition: e.target.value })}
-                                className="mt-1 w-full border rounded-lg px-3 py-2 text-sm"
+                                className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                             >
                                 {TOOL_CONDITIONS.map((c) => <option key={c}>{c}</option>)}
                             </select>

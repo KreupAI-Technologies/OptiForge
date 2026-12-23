@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
@@ -221,7 +222,7 @@ export default function TeamLeaveBalancePage() {
             </div>
             <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
               <div
-                className={`h-full ${colorClass} rounded-full transition-all`}
+                className={`h-full ${colorClass} rounded-full`}
                 style={{ width: `${percentage}%` }}
               />
             </div>
@@ -278,7 +279,7 @@ export default function TeamLeaveBalancePage() {
         };
         const config = statusMap[value] || statusMap.active;
         return (
-          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${config.color}`}>
+          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${config.color}`}>
             {config.text}
           </span>
         );
@@ -321,24 +322,23 @@ export default function TeamLeaveBalancePage() {
   ].filter(Boolean).length;
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Users className="w-7 h-7 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Team Leave Balance
           </h1>
           <p className="text-gray-600 mt-1">Monitor and manage your team's leave balances and availability</p>
         </div>
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={() => exportToCsv('team-leave-balance', filteredData)}
-            className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             <span>Export</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -347,55 +347,55 @@ export default function TeamLeaveBalancePage() {
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <div className="text-sm text-gray-600">Team Size</div>
-            <Users className="w-5 h-5 text-gray-400" />
+            <Users className="w-4 h-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-gray-900">{teamMembers.length}</div>
+          <div className="text-xl font-semibold text-gray-900">{teamMembers.length}</div>
           <div className="text-xs text-gray-500 mt-1">members</div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border border-blue-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <div className="text-sm text-blue-700 font-medium">Total Entitlement</div>
-            <Calendar className="w-5 h-5 text-blue-600" />
+            <div className="text-sm text-gray-600 font-medium">Total Entitlement</div>
+            <Calendar className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-blue-900">{totalEntitlement}</div>
-          <div className="text-xs text-blue-600 mt-1">days</div>
+          <div className="text-xl font-semibold text-gray-900">{totalEntitlement}</div>
+          <div className="text-xs text-gray-600 mt-1">days</div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg border border-red-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <div className="text-sm text-red-700 font-medium">Taken</div>
-            <TrendingUp className="w-5 h-5 text-red-600" />
+            <div className="text-sm text-gray-600 font-medium">Taken</div>
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-red-900">{totalTaken}</div>
-          <div className="text-xs text-red-600 mt-1">{avgUtilization}% utilized</div>
+          <div className="text-xl font-semibold text-gray-900">{totalTaken}</div>
+          <div className="text-xs text-gray-600 mt-1">{avgUtilization}% utilized</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg border border-green-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <div className="text-sm text-green-700 font-medium">Available</div>
-            <UserCheck className="w-5 h-5 text-green-600" />
+            <div className="text-sm text-gray-600 font-medium">Available</div>
+            <UserCheck className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-green-900">{totalBalance}</div>
-          <div className="text-xs text-green-600 mt-1">days remaining</div>
+          <div className="text-xl font-semibold text-gray-900">{totalBalance}</div>
+          <div className="text-xs text-gray-600 mt-1">days remaining</div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg border border-orange-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <div className="text-sm text-orange-700 font-medium">On Leave</div>
-            <AlertCircle className="w-5 h-5 text-orange-600" />
+            <div className="text-sm text-gray-600 font-medium">On Leave</div>
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-orange-900">{onLeaveCount}</div>
-          <div className="text-xs text-orange-600 mt-1">currently away</div>
+          <div className="text-xl font-semibold text-gray-900">{onLeaveCount}</div>
+          <div className="text-xs text-gray-600 mt-1">currently away</div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg border border-yellow-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <div className="text-sm text-yellow-700 font-medium">Upcoming</div>
-            <Calendar className="w-5 h-5 text-yellow-600" />
+            <div className="text-sm text-gray-600 font-medium">Upcoming</div>
+            <Calendar className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-yellow-900">{upcomingLeaveCount}</div>
-          <div className="text-xs text-yellow-600 mt-1">scheduled</div>
+          <div className="text-xl font-semibold text-gray-900">{upcomingLeaveCount}</div>
+          <div className="text-xs text-gray-600 mt-1">scheduled</div>
         </div>
       </div>
 
@@ -403,13 +403,13 @@ export default function TeamLeaveBalancePage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-center gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search by employee name, code, or designation..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <button
@@ -421,7 +421,7 @@ export default function TeamLeaveBalancePage() {
             <Filter className="w-4 h-4" />
             <span>Filters</span>
             {activeFilterCount > 0 && (
-              <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-blue-600 rounded-full">
+              <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-semibold text-white bg-blue-600 rounded-full">
                 {activeFilterCount}
               </span>
             )}
@@ -439,7 +439,7 @@ export default function TeamLeaveBalancePage() {
 
         {/* Filter Panel */}
         {showFilters && (
-          <div className="mt-4 pt-4 border-t border-gray-200 grid grid-cols-1 md:grid-cols-3 gap-2">
+          <div className="mt-3 pt-3 border-t border-gray-200 grid grid-cols-1 md:grid-cols-3 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Shift
@@ -447,7 +447,7 @@ export default function TeamLeaveBalancePage() {
               <select
                 value={filterShift}
                 onChange={(e) => setFilterShift(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Shifts</option>
                 {shifts.map(shift => (
@@ -462,7 +462,7 @@ export default function TeamLeaveBalancePage() {
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="active">Active</option>
@@ -477,7 +477,7 @@ export default function TeamLeaveBalancePage() {
               <select
                 value={filterDesignation}
                 onChange={(e) => setFilterDesignation(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Designations</option>
                 {designations.map(designation => (
@@ -510,7 +510,7 @@ export default function TeamLeaveBalancePage() {
       {/* Information Panel */}
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          <AlertCircle className="w-5 h-5" />
+          <AlertCircle className="w-4 h-4" />
           Team Leave Management Tips
         </h3>
         <ul className="text-sm text-blue-800 space-y-1 ml-7">
@@ -524,26 +524,27 @@ export default function TeamLeaveBalancePage() {
 
       {/* Team Member Detail Modal */}
       {selectedMember && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
-            <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-3 rounded-t-lg flex items-center justify-between">
+            <div className="sticky top-0 p-3 rounded-t-lg flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
               <div>
-                <h2 className="text-2xl font-bold">{selectedMember.employeeName}</h2>
-                <p className="text-blue-100 mt-1">
+                <h2 className="text-base font-semibold">{selectedMember.employeeName}</h2>
+                <p className="text-gray-600 mt-1">
                   {selectedMember.employeeCode} • {selectedMember.designation}
                 </p>
               </div>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => setSelectedMember(null)}
-                className="p-2 hover:bg-white/20 rounded-lg transition-colors"
               >
-                <X className="w-6 h-6" />
-              </button>
+                <X />
+              </Button>
             </div>
 
             {/* Modal Content */}
-            <div className="p-6 space-y-3">
+            <div className="p-3 space-y-2">
               {/* Employee Information */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                 <div className="bg-gray-50 rounded-lg p-3">
@@ -570,41 +571,41 @@ export default function TeamLeaveBalancePage() {
 
               {/* Leave Summary Stats */}
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Leave Balance Summary</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Leave Balance Summary</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                  <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border border-blue-200 p-3">
-                    <div className="text-sm text-blue-700 font-medium mb-2">Total Entitlement</div>
-                    <div className="text-3xl font-bold text-blue-900">{selectedMember.totalEntitlement}</div>
-                    <div className="text-xs text-blue-600 mt-1">days per year</div>
+                  <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                    <div className="text-sm text-gray-600 font-medium mb-2">Total Entitlement</div>
+                    <div className="text-xl font-semibold text-gray-900">{selectedMember.totalEntitlement}</div>
+                    <div className="text-xs text-gray-600 mt-1">days per year</div>
                   </div>
 
-                  <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg border border-red-200 p-3">
-                    <div className="text-sm text-red-700 font-medium mb-2">Taken</div>
-                    <div className="text-3xl font-bold text-red-900">{selectedMember.totalTaken}</div>
-                    <div className="text-xs text-red-600 mt-1">days used</div>
+                  <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                    <div className="text-sm text-gray-600 font-medium mb-2">Taken</div>
+                    <div className="text-xl font-semibold text-gray-900">{selectedMember.totalTaken}</div>
+                    <div className="text-xs text-gray-600 mt-1">days used</div>
                   </div>
 
-                  <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg border border-yellow-200 p-3">
-                    <div className="text-sm text-yellow-700 font-medium mb-2">Pending</div>
-                    <div className="text-3xl font-bold text-yellow-900">{selectedMember.totalPending}</div>
-                    <div className="text-xs text-yellow-600 mt-1">awaiting approval</div>
+                  <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                    <div className="text-sm text-gray-600 font-medium mb-2">Pending</div>
+                    <div className="text-xl font-semibold text-gray-900">{selectedMember.totalPending}</div>
+                    <div className="text-xs text-gray-600 mt-1">awaiting approval</div>
                   </div>
 
-                  <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg border border-green-200 p-3">
-                    <div className="text-sm text-green-700 font-medium mb-2">Available</div>
-                    <div className="text-3xl font-bold text-green-900">{selectedMember.totalBalance}</div>
-                    <div className="text-xs text-green-600 mt-1">days remaining</div>
+                  <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                    <div className="text-sm text-gray-600 font-medium mb-2">Available</div>
+                    <div className="text-xl font-semibold text-gray-900">{selectedMember.totalBalance}</div>
+                    <div className="text-xs text-gray-600 mt-1">days remaining</div>
                   </div>
                 </div>
               </div>
 
               {/* Utilization Chart */}
               <div className="bg-gray-50 rounded-lg p-3">
-                <h4 className="text-sm font-semibold text-gray-700 mb-3">Leave Utilization</h4>
+                <h4 className="text-sm font-semibold text-gray-700 mb-2">Leave Utilization</h4>
                 <div className="relative">
                   <div className="h-4 bg-gray-200 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-blue-500 to-blue-600 rounded-full transition-all"
+                      className="h-full bg-primary-600 rounded-full"
                       style={{
                         width: `${selectedMember.totalEntitlement > 0
                           ? percentOf(selectedMember.totalTaken, selectedMember.totalEntitlement)
@@ -625,12 +626,12 @@ export default function TeamLeaveBalancePage() {
 
               {/* Leave History */}
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Leave Information</h3>
-                <div className="space-y-3">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Leave Information</h3>
+                <div className="space-y-2">
                   {selectedMember.lastLeaveDate && (
                     <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                       <div className="flex items-center gap-3">
-                        <Calendar className="w-5 h-5 text-gray-500" />
+                        <Calendar className="w-4 h-4 text-gray-500" />
                         <div>
                           <div className="text-sm font-medium text-gray-900">Last Leave Date</div>
                           <div className="text-xs text-gray-600">Most recent leave taken</div>
@@ -645,7 +646,7 @@ export default function TeamLeaveBalancePage() {
                   {selectedMember.upcomingLeave && (
                     <div className="flex items-start justify-between p-3 bg-amber-50 border border-amber-200 rounded-lg">
                       <div className="flex items-start gap-3">
-                        <AlertCircle className="w-5 h-5 text-amber-600 mt-0.5" />
+                        <AlertCircle className="w-4 h-4 text-amber-600 mt-0.5" />
                         <div>
                           <div className="text-sm font-medium text-amber-900">Upcoming Leave</div>
                           <div className="text-xs text-amber-700 mt-1">
@@ -668,8 +669,8 @@ export default function TeamLeaveBalancePage() {
                   )}
 
                   {!selectedMember.lastLeaveDate && !selectedMember.upcomingLeave && (
-                    <div className="text-center py-8 text-gray-500">
-                      <Calendar className="w-12 h-12 text-gray-300 mb-2" />
+                    <div className="text-center py-6 text-gray-500">
+                      <Calendar className="w-5 h-5 text-gray-300 mb-2" />
                       <p className="text-sm">No recent leave history</p>
                     </div>
                   )}
@@ -677,23 +678,23 @@ export default function TeamLeaveBalancePage() {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex items-center gap-3 pt-4 border-t border-gray-200">
-                <button
+              <div className="flex items-center gap-3 pt-3 border-t border-gray-200">
+                <Button
                   onClick={() => {
                     setSelectedMember(null);
                     // Navigate to employee profile or detailed leave view
                     router.push(`/hr/employees/${selectedMember.employeeId}`);
                   }}
-                  className="flex-1 px-4 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors"
+                  className="flex-1"
                 >
                   View Employee Profile
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={() => setSelectedMember(null)}
-                  className="px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium transition-colors"
                 >
                   Close
-                </button>
+                </Button>
               </div>
             </div>
           </div>

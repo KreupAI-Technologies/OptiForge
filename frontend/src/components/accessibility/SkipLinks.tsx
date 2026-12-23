@@ -61,16 +61,7 @@ export function SkipLinks({ links = defaultLinks, className = '' }: SkipLinksPro
               }}
               onFocus={() => setFocusedIndex(index)}
               onBlur={() => setFocusedIndex(null)}
-              className={`
-                fixed top-0 left-0 z-[9999]
-                px-4 py-3
-                bg-blue-600 text-white
-                font-semibold text-lg
-                rounded-br-lg
-                shadow-lg
-                transform transition-transform duration-200
-                focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-blue-600
-                ${focusedIndex === index ? 'translate-y-0' : '-translate-y-full'}
+              className={`fixed top-0 left-0 z-[9999] px-4 py-3 bg-blue-600 text-white font-semibold text-base rounded-br-lg shadow-xl ${focusedIndex === index ? 'translate-y-0' : '-translate-y-full'}
               `}
               style={{
                 // Ensure it's above everything when focused

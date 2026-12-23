@@ -96,7 +96,7 @@ export function RecordInspectionResultDialog({ inspection, onClose, onRecorded }
             <Label htmlFor="ir-result">Result</Label>
             <select
               id="ir-result"
-              className="w-full px-3 py-2 border rounded-md text-sm"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               value={result}
               onChange={(e) => setResult(e.target.value as InspectionResult)}
             >

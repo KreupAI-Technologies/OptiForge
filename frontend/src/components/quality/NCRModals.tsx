@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import {
   X,
@@ -8,17 +9,14 @@ import {
   AlertTriangle,
   Calendar,
   User,
-  Package,
   FileText,
   DollarSign,
-  Clock,
   CheckCircle,
   Edit3,
   XCircle,
   TrendingUp,
-  Shield,
   Target,
-  AlertCircle
+  AlertCircle,
 } from 'lucide-react';
 import { currentActorName } from '@/lib/current-actor';
 import { useEmployeeOptions, withValue } from '@/lib/use-employee-options';
@@ -186,37 +184,37 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-red-600 to-rose-600 text-white px-3 py-2 flex items-center justify-between">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <AlertTriangle className="h-8 w-8" />
+            <AlertTriangle className="h-5 w-5" />
             <div>
-              <h2 className="text-2xl font-bold">Raise Non-Conformance Report</h2>
+              <h2 className="text-base font-semibold">Raise Non-Conformance Report</h2>
               <p className="text-sm opacity-90">Document quality issues for investigation and resolution</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 rounded p-1">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded p-1">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-2">
           {/* Auto-generated NCR Number */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-blue-600 font-medium">Auto-Generated NCR Number</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">NCR-{Date.now()}</p>
+                <p className="text-sm text-gray-600 font-medium">Auto-Generated NCR Number</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">NCR-{Date.now()}</p>
               </div>
-              <FileText className="h-12 w-12 text-blue-400" />
+              <FileText className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
           {/* Basic Information */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 border-b pb-2">Basic Information</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 border-b pb-2">Basic Information</h3>
             <div className="grid grid-cols-2 gap-2">
               <div className="col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -226,7 +224,7 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
                   type="text"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.title ? 'border-red-500' : 'border-gray-300'
                   }`}
                   placeholder="Brief title describing the non-conformance"
@@ -244,7 +242,7 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
                     const item = items.find((i) => i.code === e.target.value);
                     setFormData({ ...formData, productCode: e.target.value, productName: item?.name ?? formData.productName });
                   }}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.productCode ? 'border-red-500' : 'border-gray-300'
                   }`}
                 >
@@ -264,7 +262,7 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
                 <input
                   value={formData.productName}
                   onChange={(e) => setFormData({ ...formData, productName: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Filled from the product code"
                   />
               </div>
@@ -275,7 +273,7 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
                   type="text"
                   value={formData.workOrder}
                   onChange={(e) => setFormData({ ...formData, workOrder: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="WO-12345"
                 />
               </div>
@@ -286,7 +284,7 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
                   type="text"
                   value={formData.lotNumber}
                   onChange={(e) => setFormData({ ...formData, lotNumber: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="LOT-2024-001"
                 />
               </div>
@@ -297,7 +295,7 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
                   type="number"
                   value={formData.quantityAffected}
                   onChange={(e) => setFormData({ ...formData, quantityAffected: parseInt(e.target.value) || 0 })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   min="0"
                   placeholder="0"
                 />
@@ -307,14 +305,14 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
 
           {/* Detection Details */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 border-b pb-2">Detection Details</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 border-b pb-2">Detection Details</h3>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Detected By</label>
                 <select
                   value={formData.detectedBy}
                   onChange={(e) => setFormData({ ...formData, detectedBy: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   {me && !users.includes(me) && <option value={me}>{me}</option>}
                   {withValue(users, formData.detectedBy).map((user) => (
@@ -329,7 +327,7 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
                   type="date"
                   value={formData.detectionDate}
                   onChange={(e) => setFormData({ ...formData, detectionDate: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -338,7 +336,7 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
                 <select
                   value={formData.detectionStage}
                   onChange={(e) => setFormData({ ...formData, detectionStage: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   {detectionStages.map((stage) => (
                     <option key={stage} value={stage}>{stage}</option>
@@ -356,7 +354,7 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
                       key={severity}
                       type="button"
                       onClick={() => setFormData({ ...formData, severity })}
-                      className={`flex-1 px-4 py-2 rounded-lg border-2 transition-all font-semibold ${
+                      className={`flex-1 px-4 py-2 rounded-lg border-2 font-semibold ${
                         formData.severity === severity
                           ? getSeverityColor(severity)
                           : 'border-gray-300 text-gray-600 hover:bg-gray-50'
@@ -373,7 +371,7 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
                 <select
                   value={formData.nonconformanceType}
                   onChange={(e) => setFormData({ ...formData, nonconformanceType: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   {nonconformanceTypes.map((type) => (
                     <option key={type.value} value={type.value}>{type.label}</option>
@@ -385,7 +383,7 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
 
           {/* Description */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 border-b pb-2">Nonconformance Description</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 border-b pb-2">Nonconformance Description</h3>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Detailed Description <span className="text-red-500">*</span>
@@ -394,7 +392,7 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
               <textarea
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   errors.description ? 'border-red-500' : 'border-gray-300'
                 }`}
                 rows={4}
@@ -411,7 +409,7 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
 
           {/* Assignment & Timeline */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 border-b pb-2">Assignment & Timeline</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 border-b pb-2">Assignment & Timeline</h3>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -420,7 +418,7 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
                 <select
                   value={formData.assignedTo}
                   onChange={(e) => setFormData({ ...formData, assignedTo: e.target.value })}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.assignedTo ? 'border-red-500' : 'border-gray-300'
                   }`}
                 >
@@ -438,7 +436,7 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
                   type="date"
                   value={formData.targetCloseDate}
                   onChange={(e) => setFormData({ ...formData, targetCloseDate: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   min={new Date().toISOString().split('T')[0]}
                 />
               </div>
@@ -447,7 +445,7 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
 
           {/* Impact Assessment */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 border-b pb-2">Impact Assessment</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 border-b pb-2">Impact Assessment</h3>
             <div className="space-y-2">
               <div className="flex items-center space-x-3">
                 <input
@@ -455,7 +453,7 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
                   id="customerImpact"
                   checked={formData.customerImpact}
                   onChange={(e) => setFormData({ ...formData, customerImpact: e.target.checked })}
-                  className="h-5 w-5 text-red-600 border-gray-300 rounded focus:ring-red-500"
+                  className="h-5 w-5 text-red-600 border-gray-300 rounded"
                 />
                 <label htmlFor="customerImpact" className="text-sm font-medium text-gray-700 cursor-pointer">
                   Customer Impact - This nonconformance affects or may affect the customer
@@ -467,12 +465,12 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
                   Estimated Cost Impact ($)
                 </label>
                 <div className="relative">
-                  <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
                     type="number"
                     value={formData.costImpact}
                     onChange={(e) => setFormData({ ...formData, costImpact: parseFloat(e.target.value) || 0 })}
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                    className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                     min="0"
                     step="0.01"
                     placeholder="0.00"
@@ -484,30 +482,30 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
 
           {/* Attachments */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 border-b pb-2">Attachments</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 border-b pb-2">Attachments</h3>
             <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center hover:border-red-400 transition-colors cursor-pointer">
-              <Upload className="h-12 w-12 text-gray-400 mb-2" />
+              <Upload className="h-5 w-5 text-gray-400 mb-2" />
               <p className="text-sm text-gray-600">Click to upload or drag and drop</p>
               <p className="text-xs text-gray-500 mt-1">Images, documents, or other evidence (Max 10MB)</p>
             </div>
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="destructive"
               type="submit"
-              className="px-6 py-2 bg-gradient-to-r from-red-600 to-rose-600 text-white rounded-lg hover:from-red-700 hover:to-rose-700 transition-colors flex items-center space-x-2"
             >
-              <Save className="h-5 w-5" />
+              <Save />
               <span>Raise NCR</span>
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -564,29 +562,28 @@ export const ViewNCRDetailsModal: React.FC<ViewNCRDetailsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-3 py-2 flex items-center justify-between">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div>
             <div className="flex items-center space-x-3">
-              <h2 className="text-2xl font-bold">{ncr.ncrNumber}</h2>
-              <span className={`px-3 py-1 rounded-full text-sm font-semibold ${getStatusColor(ncr.status)}`}>
+              <h2 className="text-base font-semibold">{ncr.ncrNumber}</h2>
+              <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${getStatusColor(ncr.status)}`}>
                 {ncr.status}
               </span>
             </div>
             <p className="text-sm opacity-90 mt-1">{ncr.title}</p>
           </div>
-          <button onClick={handleClose} className="text-white hover:bg-white/20 rounded p-1">
-            <X className="h-5 w-5" />
+          <button onClick={handleClose} className="text-gray-900 hover:bg-gray-100 rounded p-1">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Product & WO Information */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center space-x-2">
-              <Package className="h-4 w-4" />
+            <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center space-x-2">
               <span>Product & Work Order Information</span>
             </h3>
             <div className="grid grid-cols-3 gap-2">
@@ -615,7 +612,7 @@ export const ViewNCRDetailsModal: React.FC<ViewNCRDetailsModalProps> = ({
 
           {/* Detection Details */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center space-x-2">
+            <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center space-x-2">
               <AlertCircle className="h-4 w-4" />
               <span>Detection Details</span>
             </h3>
@@ -634,7 +631,7 @@ export const ViewNCRDetailsModal: React.FC<ViewNCRDetailsModalProps> = ({
               </div>
               <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
                 <p className="text-xs text-blue-600 mb-1">Severity</p>
-                <span className={`inline-block px-3 py-1 rounded-full text-sm font-semibold ${getSeverityColor(ncr.severity)}`}>
+                <span className={`inline-block px-1.5 py-0.5 rounded text-xs font-semibold ${getSeverityColor(ncr.severity)}`}>
                   {ncr.severity}
                 </span>
               </div>
@@ -647,11 +644,10 @@ export const ViewNCRDetailsModal: React.FC<ViewNCRDetailsModalProps> = ({
 
           {/* Nonconformance Description */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center space-x-2">
-              <FileText className="h-4 w-4" />
+            <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center space-x-2">
               <span>Nonconformance Description</span>
             </h3>
-            <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
+            <div className="p-3 bg-gray-50 rounded-lg border border-gray-200">
               <p className="text-sm text-gray-700">{ncr.description}</p>
             </div>
           </div>
@@ -659,11 +655,10 @@ export const ViewNCRDetailsModal: React.FC<ViewNCRDetailsModalProps> = ({
           {/* Root Cause Analysis */}
           {ncr.rootCause && (
             <div>
-              <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center space-x-2">
-                <Target className="h-4 w-4" />
+              <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center space-x-2">
                 <span>Root Cause Analysis</span>
               </h3>
-              <div className="p-4 bg-orange-50 rounded-lg border border-orange-200">
+              <div className="p-3 bg-orange-50 rounded-lg border border-orange-200">
                 <p className="text-sm text-gray-700">{ncr.rootCause}</p>
               </div>
             </div>
@@ -672,11 +667,11 @@ export const ViewNCRDetailsModal: React.FC<ViewNCRDetailsModalProps> = ({
           {/* Corrective Action Plan */}
           {ncr.correctiveAction && (
             <div>
-              <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center space-x-2">
+              <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center space-x-2">
                 <CheckCircle className="h-4 w-4" />
                 <span>Corrective Action Plan</span>
               </h3>
-              <div className="p-4 bg-green-50 rounded-lg border border-green-200">
+              <div className="p-3 bg-green-50 rounded-lg border border-green-200">
                 <p className="text-sm text-gray-700">{ncr.correctiveAction}</p>
               </div>
             </div>
@@ -685,11 +680,10 @@ export const ViewNCRDetailsModal: React.FC<ViewNCRDetailsModalProps> = ({
           {/* Preventive Action Plan */}
           {ncr.preventiveAction && (
             <div>
-              <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center space-x-2">
-                <Shield className="h-4 w-4" />
+              <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center space-x-2">
                 <span>Preventive Action Plan</span>
               </h3>
-              <div className="p-4 bg-purple-50 rounded-lg border border-purple-200">
+              <div className="p-3 bg-purple-50 rounded-lg border border-purple-200">
                 <p className="text-sm text-gray-700">{ncr.preventiveAction}</p>
               </div>
             </div>
@@ -697,8 +691,7 @@ export const ViewNCRDetailsModal: React.FC<ViewNCRDetailsModalProps> = ({
 
           {/* Assignment and Dates */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center space-x-2">
-              <Clock className="h-4 w-4" />
+            <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center space-x-2">
               <span>Assignment & Timeline</span>
             </h3>
             <div className="grid grid-cols-2 gap-2">
@@ -725,14 +718,13 @@ export const ViewNCRDetailsModal: React.FC<ViewNCRDetailsModalProps> = ({
 
           {/* Cost & Customer Impact */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center space-x-2">
-              <DollarSign className="h-4 w-4" />
+            <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center space-x-2">
               <span>Impact Assessment</span>
             </h3>
             <div className="grid grid-cols-2 gap-2">
-              <div className="p-3 bg-yellow-50 rounded-lg border border-yellow-200">
-                <p className="text-xs text-yellow-600 mb-1">Cost Impact</p>
-                <p className="text-xl font-bold text-yellow-900">${Number(ncr.costImpact ?? 0).toFixed(2)}</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-xs text-gray-600 mb-1">Cost Impact</p>
+                <p className="text-xl font-semibold text-gray-900">${Number(ncr.costImpact ?? 0).toFixed(2)}</p>
               </div>
               <div className={`p-3 rounded-lg border ${
                 ncr.customerImpact
@@ -742,7 +734,7 @@ export const ViewNCRDetailsModal: React.FC<ViewNCRDetailsModalProps> = ({
                 <p className={`text-xs mb-1 ${ncr.customerImpact ? 'text-red-600' : 'text-green-600'}`}>
                   Customer Impact
                 </p>
-                <p className={`text-xl font-bold ${ncr.customerImpact ? 'text-red-900' : 'text-green-900'}`}>
+                <p className={`text-xl font-semibold ${ncr.customerImpact ? 'text-red-900' : 'text-green-900'}`}>
                   {ncr.customerImpact ? 'Yes' : 'No'}
                 </p>
               </div>
@@ -752,7 +744,7 @@ export const ViewNCRDetailsModal: React.FC<ViewNCRDetailsModalProps> = ({
           {/* Approval/Verification Status */}
           {(ncr.approvedBy || ncr.verifiedBy) && (
             <div>
-              <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center space-x-2">
+              <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center space-x-2">
                 <CheckCircle className="h-4 w-4" />
                 <span>Approval & Verification</span>
               </h3>
@@ -774,32 +766,30 @@ export const ViewNCRDetailsModal: React.FC<ViewNCRDetailsModalProps> = ({
           )}
 
           {/* Footer */}
-          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               onClick={handleClose}
-              className="px-6 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Close
-            </button>
+            </Button>
             {ncr.status !== 'Closed' && (
               <>
-                <button
+                <Button
                   onClick={() => {
                     onEdit(ncr);
                     handleClose();
                   }}
-                  className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
                 >
-                  <Edit3 className="h-4 w-4" />
+                  <Edit3 />
                   <span>Edit</span>
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => handleCloseNCR?.(ncr.id)}
-                  className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-2"
                 >
-                  <CheckCircle className="h-4 w-4" />
+                  <CheckCircle />
                   <span>Close NCR</span>
-                </button>
+                </Button>
               </>
             )}
           </div>
@@ -901,26 +891,26 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-3 py-2 flex items-center justify-between">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Edit3 className="h-8 w-8" />
+            <Edit3 className="h-5 w-5" />
             <div>
-              <h2 className="text-2xl font-bold">Edit Non-Conformance Report</h2>
+              <h2 className="text-base font-semibold">Edit Non-Conformance Report</h2>
               <p className="text-sm opacity-90">{ncr.ncrNumber} - Update NCR details and resolution</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 rounded p-1">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded p-1">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-2">
           {/* Basic Information */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 border-b pb-2">Basic Information</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 border-b pb-2">Basic Information</h3>
             <div className="grid grid-cols-2 gap-2">
               <div className="col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -930,7 +920,7 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
                   type="text"
                   value={formData.title || ''}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.title ? 'border-red-500' : 'border-gray-300'
                   }`}
                   placeholder="Brief title describing the non-conformance"
@@ -946,7 +936,7 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
                     const item = items.find((i) => i.code === e.target.value);
                     setFormData({ ...formData, productCode: e.target.value, productName: item?.name ?? formData.productName });
                   }}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   {formData.productCode && !items.some((i) => i.code === formData.productCode) && (
                     <option value={formData.productCode}>{formData.productCode}</option>
@@ -962,7 +952,7 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
                 <input
                   value={formData.productName || ''}
                   onChange={(e) => setFormData({ ...formData, productName: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -972,7 +962,7 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
                   type="text"
                   value={formData.workOrder || ''}
                   onChange={(e) => setFormData({ ...formData, workOrder: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -982,7 +972,7 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
                   type="text"
                   value={formData.lotNumber || ''}
                   onChange={(e) => setFormData({ ...formData, lotNumber: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -991,7 +981,7 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
                 <select
                   value={formData.status || ''}
                   onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   {statusOptions.map((status) => (
                     <option key={status} value={status}>{status}</option>
@@ -1005,7 +995,7 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
                   type="number"
                   value={formData.quantityAffected || 0}
                   onChange={(e) => setFormData({ ...formData, quantityAffected: parseInt(e.target.value) || 0 })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   min="0"
                 />
               </div>
@@ -1014,14 +1004,14 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
 
           {/* Detection Details */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 border-b pb-2">Detection Details</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 border-b pb-2">Detection Details</h3>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Detection Stage</label>
                 <select
                   value={formData.detectionStage || ''}
                   onChange={(e) => setFormData({ ...formData, detectionStage: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   {detectionStages.map((stage) => (
                     <option key={stage} value={stage}>{stage}</option>
@@ -1037,7 +1027,7 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
                       key={severity}
                       type="button"
                       onClick={() => setFormData({ ...formData, severity })}
-                      className={`flex-1 px-4 py-2 rounded-lg border-2 transition-all font-semibold ${
+                      className={`flex-1 px-4 py-2 rounded-lg border-2 font-semibold ${
                         formData.severity === severity
                           ? getSeverityColor(severity)
                           : 'border-gray-300 text-gray-600 hover:bg-gray-50'
@@ -1054,7 +1044,7 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
                 <select
                   value={formData.nonconformanceType || ''}
                   onChange={(e) => setFormData({ ...formData, nonconformanceType: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   {nonconformanceTypes.map((type) => (
                     <option key={type.value} value={type.value}>{type.label}</option>
@@ -1066,7 +1056,7 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
 
           {/* Description */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 border-b pb-2">Nonconformance Description</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 border-b pb-2">Nonconformance Description</h3>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Detailed Description <span className="text-red-500">*</span>
@@ -1074,7 +1064,7 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
               <textarea
                 value={formData.description || ''}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   errors.description ? 'border-red-500' : 'border-gray-300'
                 }`}
                 rows={4}
@@ -1085,13 +1075,13 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
 
           {/* Root Cause */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 border-b pb-2">Root Cause Analysis</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 border-b pb-2">Root Cause Analysis</h3>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Root Cause</label>
               <textarea
                 value={formData.rootCause || ''}
                 onChange={(e) => setFormData({ ...formData, rootCause: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 rows={3}
                 placeholder="Identify the root cause of this nonconformance..."
               />
@@ -1100,13 +1090,13 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
 
           {/* Corrective Action */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 border-b pb-2">Corrective Action Plan</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 border-b pb-2">Corrective Action Plan</h3>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Corrective Action</label>
               <textarea
                 value={formData.correctiveAction || ''}
                 onChange={(e) => setFormData({ ...formData, correctiveAction: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 rows={3}
                 placeholder="Define the corrective actions to be taken..."
               />
@@ -1115,13 +1105,13 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
 
           {/* Preventive Action */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 border-b pb-2">Preventive Action Plan</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 border-b pb-2">Preventive Action Plan</h3>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Preventive Action</label>
               <textarea
                 value={formData.preventiveAction || ''}
                 onChange={(e) => setFormData({ ...formData, preventiveAction: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 rows={3}
                 placeholder="Define preventive actions to avoid future occurrences..."
               />
@@ -1130,14 +1120,14 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
 
           {/* Assignment & Dates */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 border-b pb-2">Assignment & Timeline</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 border-b pb-2">Assignment & Timeline</h3>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Assigned To</label>
                 <select
                   value={formData.assignedTo || ''}
                   onChange={(e) => setFormData({ ...formData, assignedTo: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   {withValue(users, formData.assignedTo).map((user) => (
                     <option key={user} value={user}>{user}</option>
@@ -1151,7 +1141,7 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
                   type="date"
                   value={formData.targetCloseDate || ''}
                   onChange={(e) => setFormData({ ...formData, targetCloseDate: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -1162,7 +1152,7 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
                     type="date"
                     value={formData.actualCloseDate || ''}
                     onChange={(e) => setFormData({ ...formData, actualCloseDate: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               )}
@@ -1171,14 +1161,14 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
 
           {/* Approval & Verification */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 border-b pb-2">Approval & Verification</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 border-b pb-2">Approval & Verification</h3>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Approved By</label>
                 <select
                   value={formData.approvedBy || ''}
                   onChange={(e) => setFormData({ ...formData, approvedBy: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Approver</option>
                   {withValue(users, formData.approvedBy).map((user) => (
@@ -1192,7 +1182,7 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
                 <select
                   value={formData.verifiedBy || ''}
                   onChange={(e) => setFormData({ ...formData, verifiedBy: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Verifier</option>
                   {withValue(users, formData.verifiedBy).map((user) => (
@@ -1205,7 +1195,7 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
 
           {/* Impact Assessment */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 border-b pb-2">Impact Assessment</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 border-b pb-2">Impact Assessment</h3>
             <div className="space-y-2">
               <div className="flex items-center space-x-3">
                 <input
@@ -1213,7 +1203,7 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
                   id="customerImpact"
                   checked={formData.customerImpact || false}
                   onChange={(e) => setFormData({ ...formData, customerImpact: e.target.checked })}
-                  className="h-5 w-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="h-5 w-5 text-blue-600 border-gray-300 rounded"
                 />
                 <label htmlFor="customerImpact" className="text-sm font-medium text-gray-700 cursor-pointer">
                   Customer Impact
@@ -1223,12 +1213,12 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Cost Impact ($)</label>
                 <div className="relative">
-                  <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
                     type="number"
                     value={formData.costImpact || 0}
                     onChange={(e) => setFormData({ ...formData, costImpact: parseFloat(e.target.value) || 0 })}
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                     min="0"
                     step="0.01"
                   />
@@ -1238,21 +1228,20 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-6 py-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-lg hover:from-blue-700 hover:to-cyan-700 transition-colors flex items-center space-x-2"
             >
-              <Save className="h-5 w-5" />
+              <Save />
               <span>Update NCR</span>
-            </button>
+            </Button>
           </div>
         </form>
       </div>

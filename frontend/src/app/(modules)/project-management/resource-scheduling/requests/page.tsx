@@ -123,9 +123,9 @@ export default function ResourceRequestsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen flex flex-col">
       <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
-        <div className=" px-3 py-4">
+        <div className="px-3 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Button variant="ghost" size="sm" onClick={() => router.back()}>
@@ -133,7 +133,7 @@ export default function ResourceRequestsPage() {
                 Back
               </Button>
               <div>
-                <h1 className="text-xl font-bold text-gray-900">Resource Requests</h1>
+                <h1 className="text-xl font-semibold text-gray-900">Resource Requests</h1>
                 <p className="text-sm text-gray-500">Request resources; approving one assigns a person and creates the allocation</p>
               </div>
             </div>
@@ -142,7 +142,7 @@ export default function ResourceRequestsPage() {
               New Request
             </Button>
           </div>
-          <div className="flex gap-2 mt-4">
+          <div className="flex gap-2 mt-3">
             {STATUSES.map((s) => (
               <Button key={s || 'all'} size="sm" variant={status === s ? 'default' : 'outline'} onClick={() => setStatus(s)}>
                 {label(s)}
@@ -152,25 +152,25 @@ export default function ResourceRequestsPage() {
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-3 sm:p-6 lg:p-8">
-        <div className=" space-y-3">
-          {isLoading && <div className="text-sm text-gray-500 py-4">Loading requests…</div>}
-          {loadError && <div className="text-sm text-red-600 py-4">{loadError}</div>}
+      <div className="flex-1 overflow-y-auto p-3 sm:p-3 lg:p-3">
+        <div className="space-y-2">
+          {isLoading && <div className="text-sm text-gray-500 py-3">Loading requests…</div>}
+          {loadError && <div className="text-sm text-red-600 py-3">{loadError}</div>}
           {!isLoading && !loadError && requests.length === 0 && (
-            <div className="text-sm text-gray-500 py-4">No {status || ''} resource requests.</div>
+            <div className="text-sm text-gray-500 py-3">No {status || ''} resource requests.</div>
           )}
           <div className="space-y-2">
             {requests.map((request) => (
-              <Card key={request.id} className="hover:shadow-md transition-shadow">
-                <CardContent className="p-6">
+              <Card key={request.id}>
+                <CardContent className="p-3">
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <div className="flex items-start gap-2">
-                      <div className="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-lg">
+                      <div className="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-semibold text-base">
                         {(request.requestedBy ?? '?').slice(0, 2).toUpperCase()}
                       </div>
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="text-lg font-semibold text-gray-900">
+                          <h3 className="text-sm font-semibold text-gray-900">
                             {request.resourceType || request.role}
                             {request.role && request.resourceType ? ` · ${request.role}` : ''}
                           </h3>
@@ -226,7 +226,7 @@ export default function ResourceRequestsPage() {
                     </div>
 
                     {request.status === 'pending' && (
-                      <div className="flex items-center gap-3 w-full lg:w-auto pt-4 lg:pt-0 border-t lg:border-t-0 border-gray-100">
+                      <div className="flex items-center gap-3 w-full lg:w-auto pt-3 lg:pt-0 border-t lg:border-t-0 border-gray-100">
                         <Button variant="ghost" size="sm" onClick={() => withdraw(request)} title="Withdraw request">
                           <Trash2 className="h-4 w-4" />
                         </Button>

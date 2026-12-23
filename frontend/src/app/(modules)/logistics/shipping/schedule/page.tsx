@@ -1,26 +1,25 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { LogisticsService } from '@/services/logistics.service';
 import {
-    Calendar,
-    Clock,
-    Truck,
-    Package,
-    MapPin,
-    Search,
-    Filter,
-    Plus,
-    ChevronLeft,
-    ChevronRight,
-    MoreVertical,
-    AlertCircle,
-    CheckCircle2,
-    Clock3,
-    ArrowUpRight,
-    Building2,
-    User
+  Truck,
+  Package,
+  MapPin,
+  Search,
+  Filter,
+  Plus,
+  ChevronLeft,
+  ChevronRight,
+  MoreVertical,
+  AlertCircle,
+  CheckCircle2,
+  Clock3,
+  ArrowUpRight,
+  Building2,
+  User,
 } from 'lucide-react';
 import { rowMatches } from '@/lib/row-search';
 
@@ -47,7 +46,6 @@ interface DockRow {
 }
 
 const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
 
 export default function ShippingSchedulePage() {
     const [searchTerm, setSearchTerm] = useState('');
@@ -125,20 +123,19 @@ export default function ShippingSchedulePage() {
     };
 
     return (
-        <div className="p-6 space-y-3 text-sm font-medium">
+        <div className="p-3 space-y-2 text-sm font-medium">
             {loadError && (
-                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-lg text-sm">
+                <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-sm">
                     {loadError}
                 </div>
             )}
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                        <Calendar className="h-8 w-8 text-orange-600" />
+                    <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
                         Shipping Schedule
                     </h1>
-                    <p className="text-gray-500 mt-1 uppercase text-[10px] font-black tracking-widest leading-none">
+                    <p className="text-gray-500 mt-1 text-xs font-semibold leading-none">
                         Daily outbound shipment scheduling and dock management
                     </p>
                 </div>
@@ -146,84 +143,84 @@ export default function ShippingSchedulePage() {
                     <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden">
                         <button
                             onClick={() => setViewMode('list')}
-                            className={`px-3 py-2 text-[10px] font-black uppercase tracking-widest ${viewMode === 'list' ? 'bg-orange-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
+                            className={`px-3 py-2 text-xs font-semibold uppercase ${viewMode === 'list' ? 'bg-orange-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
                         >
                             List View
                         </button>
                         <button
                             onClick={() => setViewMode('timeline')}
-                            className={`px-3 py-2 text-[10px] font-black uppercase tracking-widest ${viewMode === 'timeline' ? 'bg-orange-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
+                            className={`px-3 py-2 text-xs font-semibold uppercase ${viewMode === 'timeline' ? 'bg-orange-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
                         >
                             Timeline
                         </button>
                     </div>
-                    <button onClick={() => router.push('/logistics/shipping/add')} className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2 shadow-md font-black uppercase text-[10px] tracking-widest">
-                        <Plus className="w-4 h-4" /> Schedule Shipment
-                    </button>
+                    <Button onClick={() => router.push('/logistics/shipping/add')}>
+                        <Plus /> Schedule Shipment
+                    </Button>
                 </div>
             </div>
 
             {/* Date Navigation */}
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-3">
+            <div className="bg-white rounded-lg border border-gray-100 p-3">
                 <div className="flex items-center justify-between">
-                    <button title="Previous day" onClick={() => shiftDay(-1)} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-                        <ChevronLeft className="w-5 h-5 text-gray-600" />
-                    </button>
+                    <Button variant="ghost" size="icon" title="Previous day" onClick={() => shiftDay(-1)}>
+                        <ChevronLeft />
+                    </Button>
                     <div className="text-center">
-                        <p className="text-lg font-black text-gray-900">{formatDate(selectedDate)}</p>
-                        <p className="text-[10px] text-gray-500 uppercase tracking-widest mt-1">
+                        <p className="text-base font-semibold text-gray-900">{formatDate(selectedDate)}</p>
+                        <p className="text-xs text-gray-500 mt-1 capitalize">
                             {scheduleData.length} shipments scheduled
                         </p>
                     </div>
-                    <button title="Next day" onClick={() => shiftDay(1)} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-                        <ChevronRight className="w-5 h-5 text-gray-600" />
-                    </button>
+                    <Button variant="ghost" size="icon" title="Next day" onClick={() => shiftDay(1)}>
+                        <ChevronRight />
+                    </Button>
                 </div>
             </div>
 
             {/* Stats Overview */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-                <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm flex items-center gap-2">
-                    <div className="p-3 bg-blue-50 rounded-xl text-blue-600">
-                        <Truck className="w-5 h-5" />
+                <div className="bg-white p-3 rounded-lg border border-gray-100 flex items-center gap-2">
+                    <div className="flex-shrink-0 text-gray-400">
+                        <Truck className="h-4 w-4" />
                     </div>
                     <div>
-                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Total Shipments</p>
-                        <p className="text-2xl font-black text-gray-900 italic tracking-tighter">{scheduleData.length}</p>
+                        <p className="text-xs font-semibold text-gray-400">Total Shipments</p>
+                        <p className="text-xl font-semibold text-gray-900 italic">{scheduleData.length}</p>
                     </div>
                 </div>
 
-                <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm flex items-center gap-2">
-                    <div className="p-3 bg-green-50 rounded-xl text-green-600">
-                        <CheckCircle2 className="w-5 h-5" />
+                <div className="bg-white p-3 rounded-lg border border-gray-100 flex items-center gap-2">
+                    <div className="flex-shrink-0 text-gray-400">
+                        <CheckCircle2 className="h-4 w-4" />
                     </div>
                     <div>
-                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">On Time</p>
-                        <p className="text-2xl font-black text-green-600 italic tracking-tighter">
+                        <p className="text-xs font-semibold text-gray-400">On Time</p>
+                        <p className="text-xl font-semibold text-green-600 italic">
                             {scheduleData.filter(s => s.status === 'On Time').length}
                         </p>
                     </div>
                 </div>
 
-                <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm flex items-center gap-2">
-                    <div className="p-3 bg-red-50 rounded-xl text-red-600">
-                        <AlertCircle className="w-5 h-5" />
+                <div className="bg-white p-3 rounded-lg border border-gray-100 flex items-center gap-2">
+                    <div className="flex-shrink-0 text-gray-400">
+                        <AlertCircle className="h-4 w-4" />
                     </div>
                     <div>
-                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Delayed</p>
-                        <p className="text-2xl font-black text-red-600 italic tracking-tighter">
+                        <p className="text-xs font-semibold text-gray-400">Delayed</p>
+                        <p className="text-xl font-semibold text-red-600 italic">
                             {scheduleData.filter(s => s.status === 'Delayed').length}
                         </p>
                     </div>
                 </div>
 
-                <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm flex items-center gap-2">
-                    <div className="p-3 bg-orange-50 rounded-xl text-orange-600">
-                        <Package className="w-5 h-5" />
+                <div className="bg-white p-3 rounded-lg border border-gray-100 flex items-center gap-2">
+                    <div className="flex-shrink-0 text-gray-400">
+                        <Package className="h-4 w-4" />
                     </div>
                     <div>
-                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Total Items</p>
-                        <p className="text-2xl font-black text-gray-900 italic tracking-tighter">
+                        <p className="text-xs font-semibold text-gray-400">Total Items</p>
+                        <p className="text-xl font-semibold text-gray-900 italic">
                             {scheduleData.reduce((sum, s) => sum + (Number(s.items) || 0), 0)}
                         </p>
                     </div>
@@ -232,10 +229,10 @@ export default function ShippingSchedulePage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-3">
                 {/* Schedule List */}
-                <div className="lg:col-span-3 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-                    <div className="p-4 border-b border-gray-50 flex items-center justify-between">
-                        <h3 className="text-xs font-black text-gray-900 uppercase tracking-widest italic flex items-center gap-2">
-                            <Clock className="w-4 h-4 text-orange-600" /> Today's Schedule
+                <div className="lg:col-span-3 bg-white rounded-lg border border-gray-100 overflow-hidden">
+                    <div className="p-3 border-b border-gray-50 flex items-center justify-between">
+                        <h3 className="text-sm font-semibold text-gray-900 italic flex items-center gap-2 capitalize">
+                             Today's Schedule
                         </h3>
                         <div className="relative">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
@@ -244,18 +241,18 @@ export default function ShippingSchedulePage() {
                                 placeholder="Search shipments..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                className="pl-10 pr-4 py-1.5 border border-gray-100 bg-gray-50 rounded-lg text-xs w-64"
+                                className="h-8 pl-8 bg-gray-50 w-64 rounded border border-gray-300 px-2 text-sm"
                             />
                         </div>
                     </div>
 
                     <div className="divide-y divide-gray-50">
                         {scheduleData.filter((r) => rowMatches(r, searchTerm)).map((shipment) => (
-                            <div key={shipment.id} className="p-4 hover:bg-gray-50 transition-colors cursor-pointer group">
+                            <div key={shipment.id} className="p-3 hover:bg-gray-50 transition-colors cursor-pointer group">
                                 <div className="flex items-start gap-2">
                                     <div className="text-center min-w-[60px]">
-                                        <p className="text-xl font-black text-gray-900 italic tracking-tighter">{shipment.time}</p>
-                                        <span className={`inline-block px-2 py-0.5 rounded text-[9px] font-black uppercase border ${getStatusColor(shipment.status)}`}>
+                                        <p className="text-xl font-semibold text-gray-900 italic">{shipment.time}</p>
+                                        <span className={`inline-block px-2 py-0.5 rounded text-xs font-semibold uppercase border ${getStatusColor(shipment.status)}`}>
                                             {shipment.status}
                                         </span>
                                     </div>
@@ -263,20 +260,20 @@ export default function ShippingSchedulePage() {
                                     <div className="flex-1">
                                         <div className="flex items-start justify-between">
                                             <div>
-                                                <h4 className="font-bold text-gray-900 group-hover:text-orange-600 transition-colors flex items-center gap-2">
+                                                <h4 className="font-semibold text-gray-900 group-hover:text-orange-600 transition-colors flex items-center gap-2">
                                                     {shipment.id}
-                                                    <span className="text-[10px] text-gray-400 font-normal">{shipment.dock}</span>
+                                                    <span className="text-xs text-gray-400 font-normal">{shipment.dock}</span>
                                                 </h4>
-                                                <p className="text-[11px] text-gray-600 mt-1 flex items-center gap-1">
+                                                <p className="text-xs text-gray-600 mt-1 flex items-center gap-1">
                                                     <Building2 className="w-3 h-3" /> {shipment.customer}
                                                 </p>
                                             </div>
-                                            <button title="Open shipment" onClick={() => router.push(`/logistics/shipping/view/${shipment.recordId}`)} className="p-1 hover:bg-gray-100 rounded opacity-0 group-hover:opacity-100 transition-opacity">
-                                                <MoreVertical className="w-4 h-4 text-gray-400" />
-                                            </button>
+                                            <Button variant="ghost" size="icon" title="Open shipment" onClick={() => router.push(`/logistics/shipping/view/${shipment.recordId}`)} className="opacity-0">
+                                                <MoreVertical />
+                                            </Button>
                                         </div>
 
-                                        <div className="flex items-center gap-3 mt-3 text-[10px] text-gray-500">
+                                        <div className="flex items-center gap-3 mt-3 text-xs text-gray-500">
                                             <span className="flex items-center gap-1">
                                                 <MapPin className="w-3 h-3" /> {shipment.destination}
                                             </span>
@@ -296,25 +293,25 @@ export default function ShippingSchedulePage() {
 
                 {/* Dock Status Sidebar */}
                 <div className="space-y-2">
-                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-3">
-                        <h3 className="text-xs font-black text-gray-900 uppercase tracking-widest italic flex items-center gap-2 mb-2">
-                            <MapPin className="w-4 h-4 text-orange-600" /> Dock Status
+                    <div className="bg-white rounded-lg border border-gray-100 p-3">
+                        <h3 className="text-sm font-semibold text-gray-900 italic flex items-center gap-2 mb-2 capitalize">
+                             Dock Status
                         </h3>
-                        <div className="space-y-3">
+                        <div className="space-y-2">
                             {dockStatus.map((dock) => (
                                 <div key={dock.dock} className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 transition-colors">
                                     <div className="flex items-center gap-2">
                                         <span className={`w-2 h-2 rounded-full ${getDockStatusColor(dock.status)}`}></span>
-                                        <span className="text-[11px] font-bold text-gray-700">{dock.dock}</span>
+                                        <span className="text-xs font-semibold text-gray-700">{dock.dock}</span>
                                     </div>
                                     <div className="text-right">
-                                        <span className={`text-[9px] font-black uppercase ${dock.status === 'Available' ? 'text-green-600' :
+                                        <span className={`text-xs font-semibold uppercase ${dock.status === 'Available' ? 'text-green-600' :
                                                 dock.status === 'Occupied' ? 'text-blue-600' : 'text-yellow-600'
                                             }`}>
                                             {dock.status}
                                         </span>
                                         {dock.shipment && (
-                                            <p className="text-[9px] text-gray-400">{dock.shipment}</p>
+                                            <p className="text-xs text-gray-400">{dock.shipment}</p>
                                         )}
                                     </div>
                                 </div>
@@ -323,14 +320,14 @@ export default function ShippingSchedulePage() {
                     </div>
 
                     {delayed && (
-                    <div className="bg-orange-50 p-3 rounded-2xl border border-orange-100">
-                        <h3 className="text-xs font-black text-orange-800 uppercase tracking-widest italic flex items-center gap-2 mb-2">
+                    <div className="bg-orange-50 p-3 rounded-lg border border-orange-100">
+                        <h3 className="text-sm font-semibold text-orange-800 italic flex items-center gap-2 mb-2 capitalize">
                             <AlertCircle className="w-4 h-4" /> Attention Required
                         </h3>
-                        <p className="text-[11px] text-orange-700 font-bold">
+                        <p className="text-xs text-orange-700 font-semibold">
                             Shipment {delayed.id} for {delayed.customer} is delayed.
                         </p>
-                        <button onClick={() => router.push(`/logistics/shipping/view/${delayed.recordId}`)} className="mt-3 text-[10px] font-black text-orange-800 uppercase tracking-widest flex items-center gap-1 hover:text-orange-900">
+                        <button onClick={() => router.push(`/logistics/shipping/view/${delayed.recordId}`)} className="mt-3 text-xs font-semibold text-orange-800 flex items-center gap-1 hover:text-orange-900 capitalize">
                             View Details <ArrowUpRight className="w-3 h-3" />
                         </button>
                     </div>

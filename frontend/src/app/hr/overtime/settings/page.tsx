@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Settings, DollarSign, Clock, Users, Calendar, CheckCircle, AlertCircle, Save, Edit, Plus, Trash2, X } from 'lucide-react';
@@ -149,7 +150,7 @@ export default function OTSettingsPage() {
       render: (_: any, row: OTRate) => {
         const otRate = row.hourlyRate * row.multiplier;
         return (
-          <div className="font-bold text-indigo-700">₹{otRate.toLocaleString('en-IN')}/hr</div>
+          <div className="font-semibold text-indigo-700">₹{otRate.toLocaleString('en-IN')}/hr</div>
         );
       }
     },
@@ -166,12 +167,12 @@ export default function OTSettingsPage() {
     { key: 'id', label: 'Actions', sortable: false,
       render: (_: any, row: OTRate) => (
         <div className="flex gap-2">
-          <button onClick={() => openEditRate(row)} className="p-2 text-blue-600 hover:bg-blue-50 rounded transition-colors">
-            <Edit className="h-4 w-4" />
-          </button>
-          <button onClick={() => handleDeleteRate(row)} className="p-2 text-red-600 hover:bg-red-50 rounded transition-colors" title="Delete rate">
-            <Trash2 className="h-4 w-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={() => openEditRate(row)}>
+            <Edit />
+          </Button>
+          <Button variant="ghost" size="icon" onClick={() => handleDeleteRate(row)} className="text-red-700" title="Delete rate">
+            <Trash2 />
+          </Button>
         </div>
       )
     }
@@ -209,17 +210,16 @@ export default function OTSettingsPage() {
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <Settings className="h-8 w-8 text-blue-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Overtime Settings & Configuration
         </h1>
         <p className="text-gray-600 mt-2">Configure OT rates, rules, and compensation policies</p>
       </div>
 
       {/* Tabs */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 mb-2">
         <div className="flex border-b border-gray-200">
           <button
             onClick={() => setActiveTab('rates')}
@@ -230,7 +230,7 @@ export default function OTSettingsPage() {
             }`}
           >
             <div className="flex items-center justify-center gap-2">
-              <DollarSign className="w-5 h-5" />
+              <DollarSign className="w-4 h-4" />
               OT Rates
             </div>
           </button>
@@ -243,7 +243,7 @@ export default function OTSettingsPage() {
             }`}
           >
             <div className="flex items-center justify-center gap-2">
-              <Clock className="w-5 h-5" />
+              <Clock className="w-4 h-4" />
               OT Rules
             </div>
           </button>
@@ -256,7 +256,7 @@ export default function OTSettingsPage() {
             }`}
           >
             <div className="flex items-center justify-center gap-2">
-              <Calendar className="w-5 h-5" />
+              <Calendar className="w-4 h-4" />
               Comp-Off Policy
             </div>
           </button>
@@ -269,53 +269,52 @@ export default function OTSettingsPage() {
             }`}
           >
             <div className="flex items-center justify-center gap-2">
-              <Users className="w-5 h-5" />
+              <Users className="w-4 h-4" />
               OT Limits
             </div>
           </button>
         </div>
 
         {/* Tab Content */}
-        <div className="p-6">
+        <div className="p-3">
           {/* OT Rates Tab */}
           {activeTab === 'rates' && (
             <div>
-              <div className="flex justify-between items-center mb-3">
+              <div className="flex justify-between items-center mb-2">
                 <div>
-                  <h2 className="text-xl font-semibold text-gray-900">Overtime Rate Configuration</h2>
+                  <h2 className="text-base font-semibold text-gray-900">Overtime Rate Configuration</h2>
                   <p className="text-sm text-gray-600 mt-1">Define OT rates by grade and designation</p>
                 </div>
-                <button
+                <Button
                   onClick={() => setIsAddRateModalOpen(true)}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus />
                   Add Rate
-                </button>
+                </Button>
               </div>
 
               {/* Summary Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-                <div className="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-lg p-3">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <p className="text-sm text-gray-600 mb-1">Lowest OT Rate</p>
-                  <p className="text-2xl font-bold text-green-700">₹{Math.min(...otRates.map(r => r.hourlyRate * r.multiplier)).toLocaleString('en-IN')}/hr</p>
+                  <p className="text-xl font-semibold text-gray-900">₹{Math.min(...otRates.map(r => r.hourlyRate * r.multiplier)).toLocaleString('en-IN')}/hr</p>
                   <p className="text-xs text-gray-500 mt-1">Grade E1</p>
                 </div>
-                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-3">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <p className="text-sm text-gray-600 mb-1">Highest OT Rate</p>
-                  <p className="text-2xl font-bold text-blue-700">₹{Math.max(...otRates.map(r => r.hourlyRate * r.multiplier)).toLocaleString('en-IN')}/hr</p>
+                  <p className="text-xl font-semibold text-gray-900">₹{Math.max(...otRates.map(r => r.hourlyRate * r.multiplier)).toLocaleString('en-IN')}/hr</p>
                   <p className="text-xs text-gray-500 mt-1">Grade M3</p>
                 </div>
-                <div className="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-lg p-3">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <p className="text-sm text-gray-600 mb-1">Average OT Rate</p>
-                  <p className="text-2xl font-bold text-purple-700">
+                  <p className="text-xl font-semibold text-gray-900">
                     ₹{Math.round(otRates.reduce((sum, r) => sum + (r.hourlyRate * r.multiplier), 0) / (otRates.length || 1)).toLocaleString('en-IN')}/hr
                   </p>
                   <p className="text-xs text-gray-500 mt-1">Across all grades</p>
                 </div>
-                <div className="bg-gradient-to-r from-yellow-50 to-orange-50 border border-yellow-200 rounded-lg p-3">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <p className="text-sm text-gray-600 mb-1">Total Grades</p>
-                  <p className="text-2xl font-bold text-yellow-700">{otRates.length}</p>
+                  <p className="text-xl font-semibold text-gray-900">{otRates.length}</p>
                   <p className="text-xs text-gray-500 mt-1">Active configurations</p>
                 </div>
               </div>
@@ -323,7 +322,7 @@ export default function OTSettingsPage() {
               <DataTable data={otRates} columns={rateColumns} />
 
               {/* Rate Calculation Info */}
-              <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-3">
+              <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
                 <h3 className="text-sm font-semibold text-blue-900 mb-2 flex items-center gap-2">
                   <AlertCircle className="w-4 h-4" />
                   OT Rate Calculation Formula
@@ -341,9 +340,9 @@ export default function OTSettingsPage() {
           {/* OT Rules Tab */}
           {activeTab === 'rules' && (
             <div>
-              <div className="flex justify-between items-center mb-3">
+              <div className="flex justify-between items-center mb-2">
                 <div>
-                  <h2 className="text-xl font-semibold text-gray-900">Overtime Rules & Policies</h2>
+                  <h2 className="text-base font-semibold text-gray-900">Overtime Rules & Policies</h2>
                   <p className="text-sm text-gray-600 mt-1">Configure general OT eligibility and approval rules</p>
                 </div>
                 <button
@@ -359,10 +358,10 @@ export default function OTSettingsPage() {
                 </button>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {/* OT Hours Limits */}
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">OT Hours Limits</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">OT Hours Limits</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -374,7 +373,7 @@ export default function OTSettingsPage() {
                         onChange={(e) => setOtRules({ ...otRules, minOTHours: parseFloat(e.target.value) })}
                         disabled={!isEditMode}
                         step="0.5"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                        className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                       />
                       <p className="text-xs text-gray-500 mt-1">Minimum hours to qualify for OT</p>
                     </div>
@@ -388,7 +387,7 @@ export default function OTSettingsPage() {
                         onChange={(e) => setOtRules({ ...otRules, maxOTHoursPerDay: parseFloat(e.target.value) })}
                         disabled={!isEditMode}
                         step="0.5"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                        className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -400,7 +399,7 @@ export default function OTSettingsPage() {
                         value={otRules.maxOTHoursPerWeek}
                         onChange={(e) => setOtRules({ ...otRules, maxOTHoursPerWeek: parseFloat(e.target.value) })}
                         disabled={!isEditMode}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                        className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -412,7 +411,7 @@ export default function OTSettingsPage() {
                         value={otRules.maxOTHoursPerMonth}
                         onChange={(e) => setOtRules({ ...otRules, maxOTHoursPerMonth: parseFloat(e.target.value) })}
                         disabled={!isEditMode}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                        className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -420,7 +419,7 @@ export default function OTSettingsPage() {
 
                 {/* Special Multipliers */}
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Special OT Multipliers</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Special OT Multipliers</h3>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -432,7 +431,7 @@ export default function OTSettingsPage() {
                         onChange={(e) => setOtRules({ ...otRules, weekendMultiplier: parseFloat(e.target.value) })}
                         disabled={!isEditMode}
                         step="0.1"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                        className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                       />
                       <p className="text-xs text-gray-500 mt-1">Applied on Saturdays & Sundays</p>
                     </div>
@@ -446,7 +445,7 @@ export default function OTSettingsPage() {
                         onChange={(e) => setOtRules({ ...otRules, holidayMultiplier: parseFloat(e.target.value) })}
                         disabled={!isEditMode}
                         step="0.1"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                        className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                       />
                       <p className="text-xs text-gray-500 mt-1">Applied on public holidays</p>
                     </div>
@@ -460,7 +459,7 @@ export default function OTSettingsPage() {
                         onChange={(e) => setOtRules({ ...otRules, nightShiftMultiplier: parseFloat(e.target.value) })}
                         disabled={!isEditMode}
                         step="0.1"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                        className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                       />
                       <p className="text-xs text-gray-500 mt-1">Applied for 10 PM - 6 AM</p>
                     </div>
@@ -469,7 +468,7 @@ export default function OTSettingsPage() {
 
                 {/* Approval Settings */}
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Approval & Submission Settings</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Approval & Submission Settings</h3>
                   <div className="space-y-2">
                     <label className="flex items-start gap-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
                       <input
@@ -477,7 +476,7 @@ export default function OTSettingsPage() {
                         checked={otRules.requirePreApproval}
                         onChange={(e) => setOtRules({ ...otRules, requirePreApproval: e.target.checked })}
                         disabled={!isEditMode}
-                        className="mt-1 w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 disabled:bg-gray-100"
+                        className="mt-1 w-4 h-4 text-blue-600 border-gray-300 rounded disabled:bg-gray-100"
                       />
                       <div className="flex-1">
                         <div className="font-medium text-gray-900 text-sm">Require Pre-Approval</div>
@@ -498,7 +497,7 @@ export default function OTSettingsPage() {
                           onChange={(e) => setOtRules({ ...otRules, autoApproveThreshold: parseFloat(e.target.value) })}
                           disabled={!isEditMode}
                           step="0.5"
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                          className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                         />
                         <p className="text-xs text-gray-500 mt-1">OT below this will be auto-approved</p>
                       </div>
@@ -511,7 +510,7 @@ export default function OTSettingsPage() {
                           value={otRules.submissionDeadlineDays}
                           onChange={(e) => setOtRules({ ...otRules, submissionDeadlineDays: parseInt(e.target.value) })}
                           disabled={!isEditMode}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                          className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                         />
                         <p className="text-xs text-gray-500 mt-1">Days within which OT must be submitted</p>
                       </div>
@@ -521,19 +520,18 @@ export default function OTSettingsPage() {
 
                 {isEditMode && (
                   <div className="flex justify-end gap-3">
-                    <button
+                    <Button
+                      variant="outline"
                       onClick={() => setIsEditMode(false)}
-                      className="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors"
                     >
                       Cancel
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       onClick={handleSaveSettings}
-                      className="px-6 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors flex items-center gap-2"
                     >
-                      <Save className="w-4 h-4" />
+                      <Save />
                       Save Settings
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>
@@ -543,9 +541,9 @@ export default function OTSettingsPage() {
           {/* Comp-Off Policy Tab */}
           {activeTab === 'compoff' && (
             <div>
-              <div className="flex justify-between items-center mb-3">
+              <div className="flex justify-between items-center mb-2">
                 <div>
-                  <h2 className="text-xl font-semibold text-gray-900">Compensatory Off Policy</h2>
+                  <h2 className="text-base font-semibold text-gray-900">Compensatory Off Policy</h2>
                   <p className="text-sm text-gray-600 mt-1">Configure comp-off conversion and utilization rules</p>
                 </div>
                 <button
@@ -570,7 +568,7 @@ export default function OTSettingsPage() {
                       checked={compOffRules.enabled}
                       onChange={(e) => setCompOffRules({ ...compOffRules, enabled: e.target.checked })}
                       disabled={!isEditMode}
-                      className="mt-1 w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 disabled:bg-gray-100"
+                      className="mt-1 w-5 h-5 text-blue-600 border-gray-300 rounded disabled:bg-gray-100"
                     />
                     <div className="flex-1">
                       <div className="font-semibold text-gray-900">Enable Compensatory Off</div>
@@ -583,7 +581,7 @@ export default function OTSettingsPage() {
 
                 {/* Conversion Rules */}
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Conversion Rules</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Conversion Rules</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -595,7 +593,7 @@ export default function OTSettingsPage() {
                           value={compOffRules.conversionRatio}
                           onChange={(e) => setCompOffRules({ ...compOffRules, conversionRatio: parseInt(e.target.value) })}
                           disabled={!isEditMode || !compOffRules.enabled}
-                          className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                          className="h-8 flex-1 disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                         />
                         <span className="text-gray-600">hours = 1 day</span>
                       </div>
@@ -611,7 +609,7 @@ export default function OTSettingsPage() {
                         onChange={(e) => setCompOffRules({ ...compOffRules, halfDayMinHours: parseFloat(e.target.value) })}
                         disabled={!isEditMode || !compOffRules.enabled}
                         step="0.5"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                        className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                       />
                       <p className="text-xs text-gray-500 mt-1">Minimum OT hours for half-day comp-off</p>
                     </div>
@@ -620,7 +618,7 @@ export default function OTSettingsPage() {
 
                 {/* Accrual & Expiry */}
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Accrual & Expiry</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Accrual & Expiry</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -631,7 +629,7 @@ export default function OTSettingsPage() {
                         value={compOffRules.expiryDays}
                         onChange={(e) => setCompOffRules({ ...compOffRules, expiryDays: parseInt(e.target.value) })}
                         disabled={!isEditMode || !compOffRules.enabled}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                        className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                       />
                       <p className="text-xs text-gray-500 mt-1">Days from earning date before expiry</p>
                     </div>
@@ -645,7 +643,7 @@ export default function OTSettingsPage() {
                         onChange={(e) => setCompOffRules({ ...compOffRules, maxAccrualDays: parseFloat(e.target.value) })}
                         disabled={!isEditMode || !compOffRules.enabled}
                         step="0.5"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                        className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                       />
                       <p className="text-xs text-gray-500 mt-1">Maximum comp-off days an employee can accumulate</p>
                     </div>
@@ -654,7 +652,7 @@ export default function OTSettingsPage() {
 
                 {/* Additional Policies */}
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Additional Policies</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Additional Policies</h3>
                   <div className="space-y-3">
                     <label className="flex items-start gap-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
                       <input
@@ -662,7 +660,7 @@ export default function OTSettingsPage() {
                         checked={compOffRules.requireManagerApproval}
                         onChange={(e) => setCompOffRules({ ...compOffRules, requireManagerApproval: e.target.checked })}
                         disabled={!isEditMode || !compOffRules.enabled}
-                        className="mt-1 w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 disabled:bg-gray-100"
+                        className="mt-1 w-4 h-4 text-blue-600 border-gray-300 rounded disabled:bg-gray-100"
                       />
                       <div className="flex-1">
                         <div className="font-medium text-gray-900 text-sm">Require Manager Approval</div>
@@ -678,7 +676,7 @@ export default function OTSettingsPage() {
                         checked={compOffRules.allowNegativeBalance}
                         onChange={(e) => setCompOffRules({ ...compOffRules, allowNegativeBalance: e.target.checked })}
                         disabled={!isEditMode || !compOffRules.enabled}
-                        className="mt-1 w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 disabled:bg-gray-100"
+                        className="mt-1 w-4 h-4 text-blue-600 border-gray-300 rounded disabled:bg-gray-100"
                       />
                       <div className="flex-1">
                         <div className="font-medium text-gray-900 text-sm">Allow Negative Balance</div>
@@ -692,19 +690,18 @@ export default function OTSettingsPage() {
 
                 {isEditMode && (
                   <div className="flex justify-end gap-3">
-                    <button
+                    <Button
+                      variant="outline"
                       onClick={() => setIsEditMode(false)}
-                      className="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors"
                     >
                       Cancel
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       onClick={handleSaveSettings}
-                      className="px-6 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors flex items-center gap-2"
                     >
-                      <Save className="w-4 h-4" />
+                      <Save />
                       Save Policy
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>
@@ -714,20 +711,20 @@ export default function OTSettingsPage() {
           {/* OT Limits Tab */}
           {activeTab === 'limits' && (
             <div>
-              <div className="mb-3">
-                <h2 className="text-xl font-semibold text-gray-900">Overtime Limits Summary</h2>
+              <div className="mb-2">
+                <h2 className="text-base font-semibold text-gray-900">Overtime Limits Summary</h2>
                 <p className="text-sm text-gray-600 mt-1">Overview of all OT limits and thresholds</p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                 <div className="bg-white border-2 border-yellow-200 rounded-lg p-3">
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center">
-                      <Clock className="w-6 h-6 text-yellow-600" />
+                    <div className="flex-shrink-0 text-gray-400">
+                      <Clock className="h-4 w-4" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Per Day</p>
-                      <p className="text-2xl font-bold text-yellow-700">{otRules.maxOTHoursPerDay} hrs</p>
+                      <p className="text-xl font-semibold text-yellow-700">{otRules.maxOTHoursPerDay} hrs</p>
                     </div>
                   </div>
                   <p className="text-xs text-gray-500">Maximum overtime hours allowed in a single day</p>
@@ -735,12 +732,12 @@ export default function OTSettingsPage() {
 
                 <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center">
-                      <Calendar className="w-6 h-6 text-blue-600" />
+                    <div className="flex-shrink-0 text-gray-400">
+                      <Calendar className="h-4 w-4" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Per Week</p>
-                      <p className="text-2xl font-bold text-blue-700">{otRules.maxOTHoursPerWeek} hrs</p>
+                      <p className="text-xl font-semibold text-blue-700">{otRules.maxOTHoursPerWeek} hrs</p>
                     </div>
                   </div>
                   <p className="text-xs text-gray-500">Maximum overtime hours allowed in a week</p>
@@ -748,12 +745,12 @@ export default function OTSettingsPage() {
 
                 <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center">
-                      <Calendar className="w-6 h-6 text-indigo-600" />
+                    <div className="flex-shrink-0 text-gray-400">
+                      <Calendar className="h-4 w-4" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Per Month</p>
-                      <p className="text-2xl font-bold text-indigo-700">{otRules.maxOTHoursPerMonth} hrs</p>
+                      <p className="text-xl font-semibold text-indigo-700">{otRules.maxOTHoursPerMonth} hrs</p>
                     </div>
                   </div>
                   <p className="text-xs text-gray-500">Maximum overtime hours allowed in a month</p>
@@ -761,12 +758,12 @@ export default function OTSettingsPage() {
 
                 <div className="bg-white border-2 border-green-200 rounded-lg p-3">
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
-                      <CheckCircle className="w-6 h-6 text-green-600" />
+                    <div className="flex-shrink-0 text-gray-400">
+                      <CheckCircle className="h-4 w-4" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Auto-Approve</p>
-                      <p className="text-2xl font-bold text-green-700">≤ {otRules.autoApproveThreshold} hrs</p>
+                      <p className="text-xl font-semibold text-green-700">≤ {otRules.autoApproveThreshold} hrs</p>
                     </div>
                   </div>
                   <p className="text-xs text-gray-500">OT requests below this are auto-approved</p>
@@ -774,12 +771,12 @@ export default function OTSettingsPage() {
 
                 <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center">
-                      <AlertCircle className="w-6 h-6 text-purple-600" />
+                    <div className="flex-shrink-0 text-gray-400">
+                      <AlertCircle className="h-4 w-4" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Minimum OT</p>
-                      <p className="text-2xl font-bold text-purple-700">{otRules.minOTHours} hrs</p>
+                      <p className="text-xl font-semibold text-purple-700">{otRules.minOTHours} hrs</p>
                     </div>
                   </div>
                   <p className="text-xs text-gray-500">Minimum hours required to qualify for OT</p>
@@ -787,12 +784,12 @@ export default function OTSettingsPage() {
 
                 <div className="bg-white border-2 border-red-200 rounded-lg p-3">
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
-                      <Clock className="w-6 h-6 text-red-600" />
+                    <div className="flex-shrink-0 text-gray-400">
+                      <Clock className="h-4 w-4" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Deadline</p>
-                      <p className="text-2xl font-bold text-red-700">{otRules.submissionDeadlineDays} days</p>
+                      <p className="text-xl font-semibold text-red-700">{otRules.submissionDeadlineDays} days</p>
                     </div>
                   </div>
                   <p className="text-xs text-gray-500">Submit OT requests within this period</p>
@@ -800,21 +797,21 @@ export default function OTSettingsPage() {
               </div>
 
               {/* Multipliers Info */}
-              <div className="mt-8 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Special Multipliers</h3>
+              <div className="mt-3 rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Special Multipliers</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                   <div className="text-center">
-                    <div className="text-3xl font-bold text-yellow-600 mb-1">{otRules.weekendMultiplier}x</div>
+                    <div className="text-xl font-semibold text-gray-900 mb-1">{otRules.weekendMultiplier}x</div>
                     <div className="text-sm text-gray-700 font-medium">Weekend OT</div>
                     <div className="text-xs text-gray-500 mt-1">Saturday & Sunday</div>
                   </div>
                   <div className="text-center">
-                    <div className="text-3xl font-bold text-red-600 mb-1">{otRules.holidayMultiplier}x</div>
+                    <div className="text-xl font-semibold text-gray-900 mb-1">{otRules.holidayMultiplier}x</div>
                     <div className="text-sm text-gray-700 font-medium">Holiday OT</div>
                     <div className="text-xs text-gray-500 mt-1">Public holidays</div>
                   </div>
                   <div className="text-center">
-                    <div className="text-3xl font-bold text-indigo-600 mb-1">{otRules.nightShiftMultiplier}x</div>
+                    <div className="text-xl font-semibold text-gray-900 mb-1">{otRules.nightShiftMultiplier}x</div>
                     <div className="text-sm text-gray-700 font-medium">Night Shift OT</div>
                     <div className="text-xs text-gray-500 mt-1">10 PM - 6 AM</div>
                   </div>
@@ -829,7 +826,7 @@ export default function OTSettingsPage() {
       {!isEditMode && (
         <div className="bg-green-50 border-l-4 border-green-500 rounded-lg p-3">
           <div className="flex items-center gap-3">
-            <CheckCircle className="w-6 h-6 text-green-600" />
+            <CheckCircle className="w-4 h-4 text-green-600" />
             <div>
               <h3 className="font-semibold text-green-900">Settings Configured</h3>
               <p className="text-sm text-green-700">
@@ -849,20 +846,20 @@ export default function OTSettingsPage() {
 
       {/* Edit OT Rate Modal */}
       {editRate && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3" onClick={() => setEditRate(null)}>
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" onClick={() => setEditRate(null)}>
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
               <div className="flex items-center gap-2">
-                <DollarSign className="w-6 h-6" />
-                <h2 className="text-xl font-bold">Edit OT Rate</h2>
+                <DollarSign className="w-4 h-4" />
+                <h2 className="text-base font-semibold">Edit OT Rate</h2>
               </div>
-              <button onClick={() => setEditRate(null)} className="text-white hover:bg-white/20 p-1 rounded transition-colors">
-                <X className="h-6 w-6" />
+              <button onClick={() => setEditRate(null)} className="text-gray-900 hover:bg-gray-100 p-1 rounded transition-colors">
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="p-6 space-y-3">
+            <div className="p-3 space-y-3">
               {rateError && (
-                <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+                <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                   <AlertCircle className="h-4 w-4" />
                   {rateError}
                 </div>
@@ -870,31 +867,31 @@ export default function OTSettingsPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Grade Code</label>
-                  <input type="text" value={editForm.grade} onChange={(e) => setEditForm({ ...editForm, grade: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+                  <input type="text" value={editForm.grade} onChange={(e) => setEditForm({ ...editForm, grade: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Designation</label>
-                  <input type="text" value={editForm.designation} onChange={(e) => setEditForm({ ...editForm, designation: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+                  <input type="text" value={editForm.designation} onChange={(e) => setEditForm({ ...editForm, designation: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Base Hourly Rate (₹)</label>
-                  <input type="number" value={editForm.hourlyRate} onChange={(e) => setEditForm({ ...editForm, hourlyRate: e.target.value })} step="10" min="0" className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+                  <input type="number" value={editForm.hourlyRate} onChange={(e) => setEditForm({ ...editForm, hourlyRate: e.target.value })} step="10" min="0" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">OT Multiplier</label>
-                  <input type="number" value={editForm.multiplier} onChange={(e) => setEditForm({ ...editForm, multiplier: e.target.value })} step="0.1" min="0" className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+                  <input type="number" value={editForm.multiplier} onChange={(e) => setEditForm({ ...editForm, multiplier: e.target.value })} step="0.1" min="0" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Effective From</label>
-                  <input type="date" value={editForm.effectiveFrom} onChange={(e) => setEditForm({ ...editForm, effectiveFrom: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+                  <input type="date" value={editForm.effectiveFrom} onChange={(e) => setEditForm({ ...editForm, effectiveFrom: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
-                  <select value={editForm.status} onChange={(e) => setEditForm({ ...editForm, status: e.target.value as 'active' | 'inactive' })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                  <select value={editForm.status} onChange={(e) => setEditForm({ ...editForm, status: e.target.value as 'active' | 'inactive' })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
                   </select>
@@ -902,11 +899,11 @@ export default function OTSettingsPage() {
               </div>
             </div>
             <div className="sticky bottom-0 bg-gray-50 px-3 py-2 flex justify-end gap-3 border-t border-gray-200 rounded-b-lg">
-              <button onClick={() => setEditRate(null)} className="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 font-medium transition-colors">Cancel</button>
-              <button onClick={handleUpdateRate} disabled={savingRate} className="px-6 py-2.5 rounded-lg font-medium transition-colors flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50">
-                <Save className="w-4 h-4" />
+              <Button variant="outline" onClick={() => setEditRate(null)}>Cancel</Button>
+              <Button onClick={handleUpdateRate} disabled={savingRate}>
+                <Save />
                 {savingRate ? 'Saving…' : 'Save Changes'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

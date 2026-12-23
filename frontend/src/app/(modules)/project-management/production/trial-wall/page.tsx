@@ -153,49 +153,49 @@ export default function TrialWallPage() {
   // View 1: Project Selection
   if (!projectId) {
     return (
-      <div className="w-full py-2 space-y-6 px-3">
-        <div className="flex items-center gap-2 mb-3">
+      <div className="w-full py-2 space-y-2 px-3">
+        <div className="flex items-center gap-2 mb-2">
           <Button variant="ghost" onClick={() => router.back()} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Select Project for Trial Wall</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Select Project for Trial Wall</h1>
             <p className="text-sm text-gray-500 font-medium">Step 5.7: Verify assembly fit and alignment before final QC</p>
           </div>
         </div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20">
+          <div className="flex flex-col items-center justify-center py-6">
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-            <p className="mt-4 text-gray-500 font-medium">Loading projects...</p>
+            <p className="mt-3 text-gray-500 font-medium">Loading projects...</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {projects.map((project) => (
-              <Card key={project.id} className="hover:shadow-md transition-shadow group border-none shadow-sm ring-1 ring-gray-200 overflow-hidden">
+              <Card key={project.id} className="group border-none ring-1 ring-gray-200 overflow-hidden">
                 <CardHeader className="pb-3 bg-gray-50/50 border-b">
                   <div className="flex justify-between items-start">
-                    <Badge variant="outline" className="mb-2 font-bold tracking-tighter bg-white">{project.projectCode}</Badge>
+                    <Badge variant="outline" className="mb-2 font-semibold bg-white">{project.projectCode}</Badge>
                     <Badge className={project.status === 'In Progress' ? 'bg-blue-100 text-blue-700' : ''}>{project.status}</Badge>
                   </div>
-                  <CardTitle className="text-xl line-clamp-1 font-bold">{project.name}</CardTitle>
+                  <CardTitle className="text-xl line-clamp-1 font-semibold">{project.name}</CardTitle>
                   <CardDescription className="font-medium">{project.clientName}</CardDescription>
                 </CardHeader>
-                <CardContent className="pt-4">
+                <CardContent className="pt-3">
                   <div className="space-y-2 text-sm text-gray-600">
                     <div className="flex justify-between">
-                      <span className="text-gray-400 uppercase text-[10px] tracking-widest pt-0.5">Type</span>
+                      <span className="text-gray-400 text-xs pt-0.5">Type</span>
                       <span className="font-medium">{project.projectType}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-400 uppercase text-[10px] tracking-widest pt-0.5">Location</span>
+                      <span className="text-gray-400 text-xs pt-0.5">Location</span>
                       <span className="font-medium truncate ml-2 text-right">{project.location}</span>
                     </div>
                   </div>
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold"
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
                     onClick={() => router.push(`${window.location.pathname}?projectId=${project.id}`)}
                   >
                     Select Project
@@ -211,15 +211,14 @@ export default function TrialWallPage() {
 
   // View 2: Main Content
   return (
-    <div className="w-full py-2 space-y-4 px-3 font-sans">
-      <div className="flex items-center justify-between mb-3">
+    <div className="p-3 space-y-3 font-sans">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <Button variant="ghost" onClick={() => router.push(window.location.pathname)} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight flex items-center gap-2">
-              <LayoutGrid className="h-6 w-6 text-orange-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
               5.7 Trial Wall
             </h1>
             <p className="text-sm text-gray-500 font-medium">{selectedProject?.name}</p>
@@ -234,58 +233,58 @@ export default function TrialWallPage() {
       </div>
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-20">
+        <div className="flex flex-col items-center justify-center py-6">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-          <p className="mt-4 text-gray-500 font-medium">Loading trial assembly jobs...</p>
+          <p className="mt-3 text-gray-500 font-medium">Loading trial assembly jobs...</p>
         </div>
       ) : (
-        <Card className="border-none shadow-sm ring-1 ring-gray-200 overflow-hidden">
+        <Card className="border-none ring-1 ring-gray-200 overflow-hidden">
           <CardHeader className="bg-gray-50/50 border-b py-4">
             <div className="flex items-center gap-3">
-              <div className="bg-orange-100 p-2 rounded-lg">
-                <LayoutGrid className="w-5 h-5 text-orange-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <LayoutGrid className="h-4 w-4" />
               </div>
-              <CardTitle className="text-lg font-bold tracking-tight">Trial Assembly Queue</CardTitle>
+              <CardTitle className="text-base font-semibold">Trial Assembly Queue</CardTitle>
             </div>
           </CardHeader>
           <CardContent className="p-0">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-gray-50/30 text-[10px] font-bold uppercase tracking-widest text-gray-500">
+            <table className="of-table">
+              <thead className="font-semibold text-gray-500">
                 <tr>
-                  <th className="p-4">Job ID</th>
-                  <th className="p-4">Unit Name</th>
-                  <th className="p-4">Modules</th>
-                  <th className="p-4">Photo Proof</th>
-                  <th className="p-4">Status</th>
-                  <th className="p-4 text-right pr-6">Actions</th>
+                  <th>Job ID</th>
+                  <th>Unit Name</th>
+                  <th>Modules</th>
+                  <th>Photo Proof</th>
+                  <th>Status</th>
+                  <th className="text-right pr-6">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {jobs.map((job) => (
-                  <tr key={job.id} className="border-t hover:bg-blue-50/20 transition-colors">
-                    <td className="p-4 font-bold text-gray-900">{job.jobCode}</td>
-                    <td className="p-4 font-medium">{job.unitName}</td>
-                    <td className="p-4 font-medium">{job.modules} Units</td>
-                    <td className="p-4">
+                  <tr key={job.id} className="border-t">
+                    <td className="font-semibold text-gray-900">{job.jobCode}</td>
+                    <td className="font-medium">{job.unitName}</td>
+                    <td className="font-medium">{job.modules} Units</td>
+                    <td>
                       {job.photoUploaded ? (
-                        <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 text-[10px] font-bold">
+                        <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 text-xs font-semibold">
                           <Camera className="w-3 h-3 mr-1" /> Uploaded
                         </Badge>
                       ) : (
-                        <Badge variant="outline" className="text-gray-500 text-[10px] font-bold">
+                        <Badge variant="outline" className="text-gray-500 text-xs font-semibold">
                           Pending
                         </Badge>
                       )}
                     </td>
-                    <td className="p-4">
+                    <td>
                       <Badge variant={
                         job.status === 'Verified' ? 'default' :
                           job.status === 'Assembled' ? 'secondary' : 'outline'
-                      } className={`text-[10px] font-bold ${job.status === 'Verified' ? 'bg-green-100 text-green-800' :
+                      } className={`text-xs font-semibold ${job.status === 'Verified' ? 'bg-green-100 text-green-800' :
                           job.status === 'Assembled' ? 'bg-blue-100 text-blue-800' : ''
                         }`}>{job.status}</Badge>
                     </td>
-                    <td className="p-4 text-right pr-6">
+                    <td className="text-right pr-6">
                       <div className="flex justify-end gap-2">
                         {!job.photoUploaded && (
                           <>
@@ -296,14 +295,14 @@ export default function TrialWallPage() {
                               className="hidden"
                               onChange={(e) => handlePhotoChosen(job.id, e)}
                             />
-                            <Button size="sm" variant="outline" className="h-8 text-xs font-bold" disabled={uploadingId === job.id}
+                            <Button size="sm" variant="outline" className="h-8 text-xs font-semibold" disabled={uploadingId === job.id}
                               onClick={() => fileInputRefs.current[job.id]?.click()}>
                               <Upload className="h-3 w-3 mr-1" /> {uploadingId === job.id ? 'Uploading…' : 'Photo'}
                             </Button>
                           </>
                         )}
                         {job.status !== 'Verified' && (
-                          <Button size="sm" variant="outline" className="h-8 text-xs font-bold" disabled={savingId === job.id}
+                          <Button size="sm" variant="outline" className="h-8 text-xs font-semibold" disabled={savingId === job.id}
                             onClick={() => handleStatusChange(job.id, job.status === 'Pending' ? 'Assembled' : 'Verified')}>
                             {savingId === job.id ? 'Saving…' : job.status === 'Pending' ? 'Assemble' : 'Verify'}
                           </Button>

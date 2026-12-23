@@ -171,28 +171,28 @@ export default function SiteMeasurementsPage() {
   };
 
   return (
-    <div className="w-full h-screen flex flex-col bg-gray-50 overflow-hidden">
+    <div className="w-full h-screen flex flex-col overflow-hidden">
       {!projectId ? (
-        <div className="w-full py-2 space-y-6">
-          <div className="flex items-center gap-2 mb-3">
+        <div className="w-full py-2 space-y-2">
+          <div className="flex items-center gap-2 mb-2">
             <Button variant="ghost" onClick={() => router.back()} className="p-0 hover:bg-transparent">
-              <ArrowLeft className="w-6 h-6 text-gray-600" />
+              <ArrowLeft className="w-4 h-4 text-gray-600" />
             </Button>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Select Project for Measurements</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Select Project for Measurements</h1>
               <p className="text-sm text-gray-500">Choose a project to capture actual dimensions</p>
             </div>
           </div>
 
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-20">
+            <div className="flex flex-col items-center justify-center py-6">
               <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-              <p className="mt-4 text-gray-500">Loading projects...</p>
+              <p className="mt-3 text-gray-500">Loading projects...</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
               {projects.map((project) => (
-                <Card key={project.id} className="hover:shadow-md transition-shadow">
+                <Card key={project.id}>
                   <CardHeader className="pb-3">
                     <div className="flex justify-between items-start">
                       <Badge variant="outline" className="mb-2">{project.projectCode}</Badge>
@@ -230,13 +230,13 @@ export default function SiteMeasurementsPage() {
         </div>
       ) : (
         <div className="w-full py-2 space-y-3 px-3">
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
               <Button variant="ghost" onClick={() => router.push('/project-management/site-visit/measurements')} className="p-0 hover:bg-transparent">
-                <ArrowLeft className="w-6 h-6 text-gray-600" />
+                <ArrowLeft className="w-4 h-4 text-gray-600" />
               </Button>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Site Measurements</h1>
+                <h1 className="text-xl font-semibold text-gray-900">Site Measurements</h1>
                 <p className="text-sm text-gray-500">
                   {selectedProject?.name} • Step 2.5: Capture actual dimensions via mobile app
                 </p>
@@ -260,13 +260,13 @@ export default function SiteMeasurementsPage() {
           </div>
 
           {loading ? (
-            <p className="text-center py-12 text-gray-500">Loading measurements...</p>
+            <p className="text-center py-6 text-gray-500">Loading measurements...</p>
           ) : (
             <div className="space-y-3">
               {rooms.length === 0 ? (
-                <div className="text-center py-12 bg-gray-50 rounded-lg border border-dashed border-gray-300">
-                  <Ruler className="w-12 h-12 text-gray-400 mb-3" />
-                  <h3 className="text-lg font-medium text-gray-900">No Measurements Yet</h3>
+                <div className="text-center py-6 bg-gray-50 rounded-lg border border-dashed border-gray-300">
+                  <Ruler className="w-5 h-5 text-gray-400 mb-3" />
+                  <h3 className="text-sm font-medium text-gray-900">No Measurements Yet</h3>
                   <p className="text-gray-500 mb-2">Start by adding a room to record dimensions.</p>
                   <Button onClick={handleAddRoom}>Add First Room</Button>
                 </div>
@@ -292,10 +292,10 @@ export default function SiteMeasurementsPage() {
                       </div>
                     </CardHeader>
                     {expandedRooms.has(room.id) && (
-                      <CardContent className="p-4">
+                      <CardContent className="p-3">
                         <div className="space-y-2">
                           {(room.measurements ?? []).map((measurement) => (
-                            <div key={measurement.id} className="grid grid-cols-12 gap-3 items-start p-3 rounded-lg border border-gray-100 hover:border-gray-200 hover:bg-gray-50/50 transition-all">
+                            <div key={measurement.id} className="grid grid-cols-12 gap-3 items-start p-3 rounded-lg border border-gray-100 hover:border-gray-200 hover:bg-gray-50/50">
                               <div className="col-span-3">
                                 <label className="text-xs font-medium text-gray-500 mb-1 block">Label</label>
                                 <Input
@@ -341,7 +341,7 @@ export default function SiteMeasurementsPage() {
                                   className="h-8"
                                 />
                               </div>
-                              <div className="col-span-1 flex justify-end pt-6">
+                              <div className="col-span-1 flex justify-end pt-3">
                                 <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-gray-400 hover:text-red-500" onClick={() => handleDeleteMeasurement(room.id, measurement.id)}>
                                   <Trash2 className="w-4 h-4" />
                                 </Button>

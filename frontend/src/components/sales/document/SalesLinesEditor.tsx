@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useRef, useState } from 'react';
 import { Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { PriceListItemDto, salesConfigService, TaxRateDto } from '@/services/sales-config.service';
@@ -102,17 +103,18 @@ export default function SalesLinesEditor({
           {pricing && <span className="ml-2 text-blue-600">Pricing…</span>}
         </p>
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             onClick={() => onChange(lines.map((l) => ({ ...l, manual: false })))}
-            className="flex items-center gap-1 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-xs"
             title="Discard typed prices and reprice every coded line"
           >
-            <RefreshCw className="w-3.5 h-3.5" /> Reprice
-          </button>
-          <button type="button" onClick={() => onChange([...lines, newLine(lines[lines.length - 1]?.taxRate ?? 18)])} className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-xs">
-            <Plus className="w-3.5 h-3.5" /> Add line
-          </button>
+            <RefreshCw /> Reprice
+          </Button>
+          <Button size="sm" type="button" onClick={() => onChange([...lines, newLine(lines[lines.length - 1]?.taxRate ?? 18)])}>
+            <Plus /> Add line
+          </Button>
         </div>
       </div>
       {pricingError && <p className="text-xs text-red-600 mb-2">Pricing: {pricingError}</p>}
@@ -124,47 +126,47 @@ export default function SalesLinesEditor({
         ))}
       </datalist>
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="of-table">
           <thead>
-            <tr className="border-b border-gray-200 bg-gray-50 text-xs text-gray-600">
-              <th className="text-left p-2 w-28">Code</th>
-              <th className="text-left p-2 min-w-[180px]">Product / description</th>
-              <th className="text-right p-2 w-20">Qty</th>
-              <th className="text-left p-2 w-16">Unit</th>
-              <th className="text-right p-2 w-28">Unit price</th>
-              <th className="text-right p-2 w-20">Disc %</th>
-              <th className="text-right p-2 w-20">Tax %</th>
-              {showMargin && <th className="text-right p-2 w-16">Margin</th>}
-              <th className="text-right p-2 w-28">Total</th>
-              <th className="p-2 w-8" />
+            <tr className="bg-gray-50 text-gray-600">
+              <th className="w-28">Code</th>
+              <th className="min-w-[180px]">Product / description</th>
+              <th className="text-right w-20">Qty</th>
+              <th className="w-16">Unit</th>
+              <th className="text-right w-28">Unit price</th>
+              <th className="text-right w-20">Disc %</th>
+              <th className="text-right w-20">Tax %</th>
+              {showMargin && <th className="text-right w-16">Margin</th>}
+              <th className="text-right w-28">Total</th>
+              <th className="w-8" />
             </tr>
           </thead>
           <tbody>
             {lines.map((l) => {
               const a = lineAmounts(l);
               return (
-                <tr key={l.key} className="border-b border-gray-100 align-top">
-                  <td className="p-2">
+                <tr key={l.key} className="align-top">
+                  <td>
                     <input list="sales-price-list" className={cell} value={l.productCode} placeholder="Code" onChange={(e) => pickCode(l.key, e.target.value)} />
                   </td>
-                  <td className="p-2 space-y-1">
+                  <td className="space-y-1">
                     <input className={cell} value={l.productName} placeholder="Product name" onChange={(e) => update(l.key, { productName: e.target.value })} />
                     <input className={`${cell} text-gray-500`} value={l.description} placeholder="Description" onChange={(e) => update(l.key, { description: e.target.value })} />
-                    {l.priceNote && <p className={`text-[10px] ${l.listPrice !== undefined ? 'text-green-700' : 'text-orange-600'}`}>{l.manual ? 'Price typed by hand' : l.priceNote}</p>}
+                    {l.priceNote && <p className={`text-xs ${l.listPrice !== undefined ? 'text-green-700' : 'text-orange-600'}`}>{l.manual ? 'Price typed by hand' : l.priceNote}</p>}
                   </td>
-                  <td className="p-2">
+                  <td>
                     <input type="number" min={0} step="any" className={`${cell} text-right`} value={l.quantity} onChange={(e) => update(l.key, { quantity: Number(e.target.value) })} />
                   </td>
-                  <td className="p-2">
+                  <td>
                     <input className={cell} value={l.unit} onChange={(e) => update(l.key, { unit: e.target.value })} />
                   </td>
-                  <td className="p-2">
+                  <td>
                     <input type="number" min={0} step="0.01" className={`${cell} text-right`} value={l.unitPrice} onChange={(e) => update(l.key, { unitPrice: Number(e.target.value), manual: true })} />
                   </td>
-                  <td className="p-2">
+                  <td>
                     <input type="number" min={0} max={100} step="0.01" className={`${cell} text-right`} value={l.discountPercent} onChange={(e) => update(l.key, { discountPercent: Number(e.target.value), manual: true })} />
                   </td>
-                  <td className="p-2">
+                  <td>
                     <select className={cell} value={l.taxRate} onChange={(e) => update(l.key, { taxRate: Number(e.target.value) })}>
                       {rates.map((r) => (
                         <option key={r} value={r}>
@@ -178,14 +180,14 @@ export default function SalesLinesEditor({
                       {a.margin === undefined ? 'no cost' : `${Number(a.margin ?? 0).toFixed(1)}%`}
                     </td>
                   )}
-                  <td className="p-2 text-right text-xs font-semibold text-gray-900">
+                  <td className="text-right font-semibold text-gray-900">
                     {currencySymbol}
                     {money(a.total)}
                   </td>
-                  <td className="p-2">
-                    <button type="button" aria-label="Remove line" disabled={lines.length === 1} onClick={() => onChange(lines.filter((x) => x.key !== l.key))} className="p-1 hover:bg-red-50 rounded disabled:opacity-30">
-                      <Trash2 className="w-3.5 h-3.5 text-red-500" />
-                    </button>
+                  <td>
+                    <Button variant="ghost" size="icon" type="button" aria-label="Remove line" disabled={lines.length === 1} onClick={() => onChange(lines.filter((x) => x.key !== l.key))} className="h-7 w-7">
+                      <Trash2 />
+                    </Button>
                   </td>
                 </tr>
               );

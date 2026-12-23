@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Calendar, Download } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -63,7 +64,7 @@ export default function MachineTimelinePage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Header */}
       <div className="bg-white border-b border-gray-200 px-3 py-2">
         <div className="flex items-center justify-between flex-wrap gap-2">
@@ -72,12 +73,12 @@ export default function MachineTimelinePage() {
               onClick={() => router.back()}
               className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
             >
-              <ArrowLeft className="h-5 w-5" />
+              <ArrowLeft className="h-4 w-4" />
               <span>Back</span>
             </button>
             <div className="h-6 w-px bg-gray-300" />
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Machine Timeline</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Machine Timeline</h1>
               <p className="text-sm text-gray-600">Visual machine utilization and event tracking</p>
             </div>
           </div>
@@ -90,12 +91,12 @@ export default function MachineTimelinePage() {
                 type="date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
             {/* Export Button */}
-            <button
+            <Button
               onClick={() => {
                 const byId = new Map(machines.map((m) => [m.id, m]));
                 exportToCsv(
@@ -115,24 +116,23 @@ export default function MachineTimelinePage() {
                 );
               }}
               disabled={!events.length}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               Export
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {loading && (
-        <div className="px-6 py-3 text-sm text-blue-700">Loading machine timelines…</div>
+        <div className="px-3 py-2 text-sm text-blue-700">Loading machine timelines…</div>
       )}
       {error && !loading && (
-        <div className="px-6 py-3 text-sm text-red-600">{error}</div>
+        <div className="px-3 py-2 text-sm text-red-600">{error}</div>
       )}
 
       {/* Machine Timeline Component */}
-      <div className="p-6">
+      <div className="p-3">
         <MachineTimeline
           machines={machines}
           events={events}

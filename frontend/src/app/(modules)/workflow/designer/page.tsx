@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -145,7 +146,7 @@ export default function WorkflowDesignerPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Header */}
       <div className="bg-white border-b border-gray-200">
         <div className="w-full px-3 py-2">
@@ -160,27 +161,26 @@ export default function WorkflowDesignerPage() {
               </Link>
               <div className="h-6 w-px bg-gray-300"></div>
               <div className="flex items-center gap-2">
-                <Workflow className="w-5 h-5 text-cyan-600" />
-                <h1 className="text-xl font-bold text-gray-900">Workflow Designer</h1>
+                <Workflow className="w-4 h-4 text-cyan-600" />
+                <h1 className="text-xl font-semibold text-gray-900">Workflow Designer</h1>
               </div>
             </div>
             <div className="flex gap-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => handleSave(false)}
                 disabled={!saved || saving || !dirty}
-                className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
               >
-                <Save className="w-4 h-4" />
+                <Save />
                 Save as Draft
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => handleSave(true)}
                 disabled={!saved || saving}
-                className="flex items-center gap-2 px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 disabled:opacity-50"
               >
-                <Play className="w-4 h-4" />
+                <Play />
                 Publish
-              </button>
+              </Button>
             </div>
           </div>
           {saveMsg && (
@@ -192,23 +192,23 @@ export default function WorkflowDesignerPage() {
         </div>
       </div>
 
-      <div className="w-full px-6 py-2">
-        <div className="grid grid-cols-12 gap-3">
+      <div className="w-full px-3 py-2">
+        <div className="grid grid-cols-12 gap-2">
           {/* Left Sidebar - Workflow Details */}
           <div className="col-span-3 space-y-3">
             {/* Definition Picker */}
-            <div className="bg-white rounded-lg shadow border border-gray-200 p-3">
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
               <h3 className="font-semibold text-gray-900 mb-2">Workflow Details</h3>
               {loading ? (
-                <div className="flex items-center gap-2 text-sm text-gray-500 py-4">
+                <div className="flex items-center gap-2 text-sm text-gray-500 py-3">
                   <Loader2 className="w-4 h-4 animate-spin" /> Loading definitions…
                 </div>
               ) : error ? (
-                <div className="flex items-center gap-2 text-sm text-red-600 py-4">
+                <div className="flex items-center gap-2 text-sm text-red-600 py-3">
                   <AlertCircle className="w-4 h-4" /> {error}
                 </div>
               ) : definitions.length === 0 ? (
-                <p className="text-sm text-gray-400 py-4">
+                <p className="text-sm text-gray-400 py-3">
                   No workflow definitions found.
                 </p>
               ) : (
@@ -220,7 +220,7 @@ export default function WorkflowDesignerPage() {
                     <select
                       value={selectedId}
                       onChange={(e) => setSelectedId(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       {definitions.map((d) => (
                         <option key={d.id} value={d.id}>
@@ -240,11 +240,11 @@ export default function WorkflowDesignerPage() {
                         </p>
                       </div>
                       <div className="flex flex-wrap gap-2 pt-1">
-                        <span className="px-2 py-0.5 rounded-full text-xs bg-cyan-100 text-cyan-700">
+                        <span className="px-1.5 py-0.5 rounded text-xs bg-cyan-100 text-cyan-700">
                           {selected.type}
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-xs ${
+                          className={`px-1.5 py-0.5 rounded text-xs ${
                             selected.status === 'active'
                               ? 'bg-green-100 text-green-700'
                               : 'bg-gray-100 text-gray-700'
@@ -252,7 +252,7 @@ export default function WorkflowDesignerPage() {
                         >
                           {selected.status}
                         </span>
-                        <span className="px-2 py-0.5 rounded-full text-xs bg-slate-100 text-slate-700">
+                        <span className="px-1.5 py-0.5 rounded text-xs bg-slate-100 text-slate-700">
                           {selected.steps?.length ?? 0} steps
                         </span>
                       </div>
@@ -263,24 +263,25 @@ export default function WorkflowDesignerPage() {
             </div>
 
             {/* Node Palette */}
-            <div className="bg-white rounded-lg shadow border border-gray-200 p-3">
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
               <h3 className="font-semibold text-gray-900 mb-2">Workflow Elements</h3>
               <div className="space-y-2">
                 {nodeTypes.map((node) => {
                   const Icon = node.icon;
                   return (
-                    <button
+                    <Button
+                      variant="outline"
                       key={node.id}
                       onClick={() => addStep(node.id, node.name)}
                       disabled={!saved}
                       title={saved ? `Add a ${node.name} step` : 'Select a workflow first'}
-                      className="disabled:opacity-50 w-full flex items-center gap-3 p-3 border border-gray-200 rounded-lg hover:border-cyan-500 hover:bg-cyan-50 transition-colors"
+                      className="w-full"
                     >
                       <div className={`${node.color} w-8 h-8 rounded flex items-center justify-center`}>
                         <Icon className="w-4 h-4 text-white" />
                       </div>
                       <span className="text-sm font-medium text-gray-900">{node.name}</span>
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -289,28 +290,28 @@ export default function WorkflowDesignerPage() {
 
           {/* Center - Canvas (renders real steps of the selected definition) */}
           <div className="col-span-6">
-            <div className="bg-white rounded-lg shadow border border-gray-200 h-[calc(100vh-200px)]">
-              <div className="border-b border-gray-200 px-4 py-3 flex items-center justify-between">
+            <div className="bg-white rounded-lg border border-gray-200 h-[calc(100vh-200px)]">
+              <div className="border-b border-gray-200 px-3 py-2 flex items-center justify-between">
                 <h3 className="font-semibold text-gray-900">
                   {selected ? `${selected.name} — Steps` : 'Workflow Canvas'}
                 </h3>
                 {dirty && <span className="text-xs text-amber-700">Unsaved changes</span>}
               </div>
 
-              <div className="p-6 h-full overflow-auto">
+              <div className="p-3 h-full overflow-auto">
                 {loading ? (
                   <div className="h-full flex items-center justify-center text-gray-500">
-                    <Loader2 className="w-6 h-6 animate-spin mr-2" /> Loading workflow…
+                    <Loader2 className="w-4 h-4 animate-spin mr-2" /> Loading workflow…
                   </div>
                 ) : error ? (
                   <div className="h-full flex items-center justify-center text-red-600">
-                    <AlertCircle className="w-6 h-6 mr-2" /> {error}
+                    <AlertCircle className="w-4 h-4 mr-2" /> {error}
                   </div>
                 ) : !selected || !selected.steps || (selected.steps ?? []).length === 0 ? (
                   <div className="border-2 border-dashed border-gray-300 rounded-lg h-full flex items-center justify-center bg-gray-50">
                     <div className="text-center">
-                      <GitBranch className="w-16 h-16 text-gray-400 mb-2 mx-auto" />
-                      <h4 className="text-lg font-semibold text-gray-900 mb-2">
+                      <GitBranch className="w-5 h-5 text-gray-400 mb-2 mx-auto" />
+                      <h4 className="text-sm font-semibold text-gray-900 mb-2">
                         No steps defined
                       </h4>
                       <p className="text-gray-600">
@@ -319,11 +320,11 @@ export default function WorkflowDesignerPage() {
                     </div>
                   </div>
                 ) : (
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {(selected.steps ?? []).map((step, idx) => (
                       <div key={step.id ?? idx}>
                         <div className="flex items-start gap-3 p-3 border border-gray-200 rounded-lg bg-white">
-                          <div className="w-8 h-8 rounded-full bg-cyan-100 text-cyan-700 flex items-center justify-center text-sm font-bold flex-shrink-0">
+                          <div className="w-8 h-8 rounded-full bg-cyan-100 text-cyan-700 flex items-center justify-center text-sm font-semibold flex-shrink-0">
                             {idx + 1}
                           </div>
                           <div className="flex-1">
@@ -369,7 +370,7 @@ export default function WorkflowDesignerPage() {
 
           {/* Right Sidebar - Triggers / Metadata */}
           <div className="col-span-3">
-            <div className="bg-white rounded-lg shadow border border-gray-200 p-3">
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
               <h3 className="font-semibold text-gray-900 mb-2">Triggers</h3>
               {selected && selected.triggers && (selected.triggers ?? []).length > 0 ? (
                 <div className="space-y-2">
@@ -383,8 +384,8 @@ export default function WorkflowDesignerPage() {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-6">
-                  <Settings className="w-10 h-10 text-gray-400 mb-2 mx-auto" />
+                <div className="text-center py-3">
+                  <Settings className="w-5 h-5 text-gray-400 mb-2 mx-auto" />
                   <p className="text-sm text-gray-600">
                     {selected ? 'No triggers defined for this workflow.' : 'Select a workflow to view its triggers.'}
                   </p>
@@ -394,7 +395,7 @@ export default function WorkflowDesignerPage() {
 
             {/* Version info */}
             {selected && (
-              <div className="bg-white rounded-lg shadow border border-gray-200 p-3 mt-6">
+              <div className="bg-white rounded-lg border border-gray-200 p-3 mt-3">
                 <h3 className="font-semibold text-gray-900 mb-2">Version Info</h3>
                 <dl className="space-y-1 text-sm">
                   <div className="flex justify-between">

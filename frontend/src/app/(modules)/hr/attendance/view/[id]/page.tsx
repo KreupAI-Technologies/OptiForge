@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { use, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, ArrowLeft, BarChart3, Calendar, CheckCircle2, Clock, MapPin, Timer, TrendingUp, XCircle } from 'lucide-react';
@@ -104,16 +106,16 @@ export default function ViewAttendancePage({ params: paramsPromise }: { params: 
   const s = useMemo(() => monthSummary(rows), [rows]);
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3">
-      {error && <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+    <div className="p-3">
+      {error && <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
       <div className="mb-3 flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2">
-          <button onClick={() => router.push('/hr/attendance')} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
+          <Button variant="outline" onClick={() => router.push('/hr/attendance')}>
+            <ArrowLeft />
             <span className="text-gray-700">Back</span>
-          </button>
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Attendance details</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Attendance details</h1>
             <p className="text-gray-600 mt-1 text-sm">
               {employee ? [`${employee.name}${employee.code ? ` (${employee.code})` : ''}`, employee.designation, employee.department].filter(Boolean).join(' • ') : 'Loading…'}
             </p>
@@ -121,35 +123,35 @@ export default function ViewAttendancePage({ params: paramsPromise }: { params: 
         </div>
         <label className="text-sm font-medium text-gray-700">
           Month
-          <input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className="ml-2 px-3 py-2 border border-gray-300 rounded-lg" />
+          <input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className="h-8 ml-2 rounded border border-gray-300 px-2 text-sm" />
         </label>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-green-600 p-3 rounded-xl text-white">
-          <div className="text-2xl font-bold">{s.presentDays}</div>
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-2">
+        <div className="bg-green-600 p-3 rounded-lg text-white">
+          <div className="text-xl font-semibold">{s.presentDays}</div>
           <div className="text-green-100 text-sm">Present days</div>
         </div>
-        <div className="bg-red-600 p-3 rounded-xl text-white">
-          <div className="text-2xl font-bold">{s.absentDays}</div>
+        <div className="bg-red-600 p-3 rounded-lg text-white">
+          <div className="text-xl font-semibold">{s.absentDays}</div>
           <div className="text-red-100 text-sm">Absent days</div>
         </div>
-        <div className="bg-blue-600 p-3 rounded-xl text-white">
-          <div className="text-2xl font-bold">{pct(s.attendancePct)}</div>
+        <div className="bg-blue-600 p-3 rounded-lg text-white">
+          <div className="text-xl font-semibold">{pct(s.attendancePct)}</div>
           <div className="text-blue-100 text-sm">Attendance rate</div>
         </div>
-        <div className="bg-purple-600 p-3 rounded-xl text-white">
-          <div className="text-2xl font-bold">{s.totalHours}</div>
+        <div className="bg-purple-600 p-3 rounded-lg text-white">
+          <div className="text-xl font-semibold">{s.totalHours}</div>
           <div className="text-purple-100 text-sm">Hours worked</div>
         </div>
-        <div className="bg-orange-500 p-3 rounded-xl text-white">
-          <div className="text-2xl font-bold">{s.overtimeHours}</div>
+        <div className="bg-orange-500 p-3 rounded-lg text-white">
+          <div className="text-xl font-semibold">{s.overtimeHours}</div>
           <div className="text-orange-100 text-sm">Overtime hours</div>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="border-b border-gray-200 flex gap-8 px-6">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="border-b border-gray-200 flex gap-3 px-3">
           {(
             [
               ['details', 'Daily details'],
@@ -166,38 +168,38 @@ export default function ViewAttendancePage({ params: paramsPromise }: { params: 
             </button>
           ))}
         </div>
-        <div className="p-4">
+        <div className="p-3">
           {loading && <p className="text-sm text-gray-500">Loading…</p>}
           {!loading && rows.length === 0 && <p className="text-sm text-gray-500">No attendance recorded for this month.</p>}
 
           {!loading && rows.length > 0 && activeTab === 'details' && (
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200">
+              <DataGrid emptyText={null}>
+                <thead>
                   <tr>
                     {['Date', 'Day', 'Check in', 'Check out', 'Hours', 'Status', 'Location', 'Remarks'].map((h) => (
-                      <th key={h} className="px-3 py-2 text-left text-xs font-medium text-gray-600 uppercase">
+                      <th key={h}>
                         {h}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {rows.map((r) => {
                     const st = STATUS[dayStatus(r.status)];
                     const d = new Date(r.date);
                     return (
-                      <tr key={r.id} className="hover:bg-gray-50 text-sm">
-                        <td className="px-3 py-2 font-semibold text-gray-900">{d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</td>
-                        <td className="px-3 py-2 text-gray-600">{d.toLocaleDateString('en-IN', { weekday: 'long' })}</td>
-                        <td className="px-3 py-2">
+                      <tr key={r.id}>
+                        <td className="font-semibold text-gray-900">{d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</td>
+                        <td className="text-gray-600">{d.toLocaleDateString('en-IN', { weekday: 'long' })}</td>
+                        <td>
                           <span className="inline-flex items-center gap-1">
                             {r.checkInTime && <Clock className="w-4 h-4 text-green-600" />}
                             {hhmm(r.checkInTime)}
                             {(r.lateByMinutes ?? 0) > 0 && <span className="px-2 py-0.5 bg-red-100 text-red-700 rounded text-xs">Late {r.lateByMinutes}m</span>}
                           </span>
                         </td>
-                        <td className="px-3 py-2">
+                        <td>
                           <span className="inline-flex items-center gap-1">
                             {r.checkOutTime && <Clock className="w-4 h-4 text-red-600" />}
                             {hhmm(r.checkOutTime)}
@@ -206,7 +208,7 @@ export default function ViewAttendancePage({ params: paramsPromise }: { params: 
                             )}
                           </span>
                         </td>
-                        <td className="px-3 py-2">
+                        <td>
                           {r.totalHours ? (
                             <>
                               {Number(r.totalHours ?? 0).toFixed(2)} hrs
@@ -216,26 +218,26 @@ export default function ViewAttendancePage({ params: paramsPromise }: { params: 
                             <span className="text-gray-400">-</span>
                           )}
                         </td>
-                        <td className="px-3 py-2">
-                          <span className={`px-2 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1 ${st.color}`}>
+                        <td>
+                          <span className={`px-1.5 py-0.5 rounded text-xs font-medium inline-flex items-center gap-1 ${st.color}`}>
                             {st.icon}
                             {st.label}
                           </span>
                         </td>
-                        <td className="px-3 py-2 text-gray-600">{r.location || '-'}</td>
-                        <td className="px-3 py-2 text-gray-600">{r.remarks || '-'}</td>
+                        <td className="text-gray-600">{r.location || '-'}</td>
+                        <td className="text-gray-600">{r.remarks || '-'}</td>
                       </tr>
                     );
                   })}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           )}
 
           {!loading && rows.length > 0 && activeTab === 'summary' && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div className="p-4 border border-gray-200 rounded-xl">
-                <h4 className="font-bold text-gray-900 mb-2">Days</h4>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+              <div className="p-3 border border-gray-200 rounded-lg">
+                <h4 className="font-semibold text-gray-900 mb-2">Days</h4>
                 <Row label="Present" value={`${s.presentDays} days`} tone="text-green-600" />
                 <Row label="Absent" value={`${s.absentDays} days`} tone="text-red-600" />
                 <Row label="Half day" value={`${s.halfDays} days`} tone="text-yellow-600" />
@@ -243,17 +245,17 @@ export default function ViewAttendancePage({ params: paramsPromise }: { params: 
                 <Row label="Holidays / week offs" value={`${s.holidays} days`} tone="text-purple-600" />
                 <Row label="Working days recorded" value={`${s.workingDays} days`} />
               </div>
-              <div className="p-4 border border-gray-200 rounded-xl">
-                <h4 className="font-bold text-gray-900 mb-2">Hours</h4>
+              <div className="p-3 border border-gray-200 rounded-lg">
+                <h4 className="font-semibold text-gray-900 mb-2">Hours</h4>
                 <Row label="Hours worked" value={`${s.totalHours} hrs`} />
                 <Row label="Overtime" value={`${s.overtimeHours} hrs`} tone="text-orange-600" />
                 <Row label="Average per day worked" value={s.avgHoursPerDay === null ? '—' : `${s.avgHoursPerDay} hrs`} />
                 <Row label="Late arrivals" value={`${s.lateCount} times`} tone="text-red-600" />
                 <Row label="Early leavings" value={`${s.earlyLeaveCount} times`} tone="text-yellow-600" />
               </div>
-              <div className="p-4 border border-gray-200 rounded-xl">
-                <h4 className="font-bold text-gray-900 mb-2">Attendance rate</h4>
-                <div className="text-4xl font-bold text-blue-600 mb-2">{pct(s.attendancePct)}</div>
+              <div className="p-3 border border-gray-200 rounded-lg">
+                <h4 className="font-semibold text-gray-900 mb-2">Attendance rate</h4>
+                <div className="text-xl font-semibold text-blue-600 mb-2">{pct(s.attendancePct)}</div>
                 <div className="w-full bg-gray-200 rounded-full h-3">
                   <div className="bg-blue-600 h-3 rounded-full" style={{ width: `${Math.min(s.attendancePct ?? 0, 100)}%` }} />
                 </div>
@@ -263,21 +265,21 @@ export default function ViewAttendancePage({ params: paramsPromise }: { params: 
           )}
 
           {!loading && rows.length > 0 && activeTab === 'analytics' && (
-            <div className="space-y-3">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div className="p-4 bg-green-50 rounded-xl border border-green-200">
-                  <h4 className="font-bold text-gray-900 mb-2 flex items-center gap-2">
-                    <Timer className="w-5 h-5 text-green-600" />
+            <div className="space-y-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                    <Timer className="h-4 w-4 text-gray-400" />
                     Punctuality
                   </h4>
-                  <div className="text-4xl font-bold text-green-600 mb-2">{pct(s.punctualityPct)}</div>
+                  <div className="text-xl font-semibold text-gray-900 mb-2">{pct(s.punctualityPct)}</div>
                   <Row label="On-time check-ins" value={`${s.onTimeCount} days`} tone="text-green-600" />
                   <Row label="Late arrivals" value={`${s.lateCount} days`} tone="text-red-600" />
                   <Row label="Perfect days (on time, full day)" value={`${s.perfectDays} days`} />
                 </div>
-                <div className="p-4 bg-orange-50 rounded-xl border border-orange-200">
-                  <h4 className="font-bold text-gray-900 mb-2 flex items-center gap-2">
-                    <AlertTriangle className="w-5 h-5 text-orange-600" />
+                <div className="p-3 bg-orange-50 rounded-lg border border-orange-200">
+                  <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 text-orange-600" />
                     Exceptions
                   </h4>
                   {(s.lateRuns ?? []).length === 0 && (s.earlyLeaveDates ?? []).length === 0 && (s.absentDates ?? []).length === 0 ? (
@@ -305,19 +307,19 @@ export default function ViewAttendancePage({ params: paramsPromise }: { params: 
                   )}
                 </div>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div className="p-4 bg-purple-50 rounded-xl border border-purple-200">
-                  <h4 className="font-bold text-gray-900 mb-2 flex items-center gap-2">
-                    <MapPin className="w-5 h-5 text-purple-600" />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div className="p-3 bg-purple-50 rounded-lg border border-purple-200">
+                  <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-purple-600" />
                     Check-in locations
                   </h4>
                   {(s.locations ?? []).map((l) => (
                     <Row key={l.location} label={l.location} value={`${l.days} days (${l.pct}%)`} />
                   ))}
                 </div>
-                <div className="p-4 bg-indigo-50 rounded-xl border border-indigo-200">
-                  <h4 className="font-bold text-gray-900 mb-2 flex items-center gap-2">
-                    <BarChart3 className="w-5 h-5 text-indigo-600" />
+                <div className="p-3 bg-indigo-50 rounded-lg border border-indigo-200">
+                  <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                    <BarChart3 className="w-4 h-4 text-indigo-600" />
                     Work pattern
                   </h4>
                   <Row label="Average hours per day worked" value={s.avgHoursPerDay === null ? '—' : s.avgHoursPerDay} />

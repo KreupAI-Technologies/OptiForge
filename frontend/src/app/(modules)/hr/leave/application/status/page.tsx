@@ -112,10 +112,10 @@ export default function LeaveStatusPage() {
 
     const getStepIcon = (status: string) => {
         switch (status) {
-            case 'Approved': return <CheckCircle className="w-5 h-5" />;
-            case 'Rejected': return <XCircle className="w-5 h-5" />;
-            case 'Pending': return <Clock className="w-5 h-5" />;
-            default: return <AlertCircle className="w-5 h-5" />;
+            case 'Approved': return <CheckCircle className="w-4 h-4" />;
+            case 'Rejected': return <XCircle className="w-4 h-4" />;
+            case 'Pending': return <Clock className="w-4 h-4" />;
+            default: return <AlertCircle className="w-4 h-4" />;
         }
     };
 
@@ -126,70 +126,69 @@ export default function LeaveStatusPage() {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 p-3">
-            <div className="w-full space-y-3">
+        <div className="p-3 bg-gray-900">
+            <div className="w-full space-y-2">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                     <div>
-                        <h1 className="text-3xl font-bold text-white flex items-center gap-3">
-                            <Clock className="w-8 h-8 text-yellow-500" />
+                        <h1 className="text-xl font-semibold text-white flex items-center gap-3">
                             Leave Status
                         </h1>
                         <p className="text-gray-400 mt-1">Track your leave request approval status</p>
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                    <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3">
                         <p className="text-yellow-400 text-sm">In Progress</p>
-                        <p className="text-3xl font-bold text-white">{stats.pending}</p>
+                        <p className="text-xl font-semibold text-white">{stats.pending}</p>
                     </div>
-                    <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4">
+                    <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-3">
                         <p className="text-green-400 text-sm">Fully Approved</p>
-                        <p className="text-3xl font-bold text-white">{stats.approved}</p>
+                        <p className="text-xl font-semibold text-white">{stats.approved}</p>
                     </div>
-                    <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4">
+                    <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-3">
                         <p className="text-red-400 text-sm">Rejected</p>
-                        <p className="text-3xl font-bold text-white">{stats.rejected}</p>
+                        <p className="text-xl font-semibold text-white">{stats.rejected}</p>
                     </div>
                 </div>
 
                 {isLoading && (
-                    <div className="flex items-center gap-2 rounded-xl border border-yellow-500/30 bg-yellow-500/10 px-4 py-3 text-sm text-yellow-300">
+                    <div className="flex items-center gap-2 rounded-lg border border-yellow-500/30 bg-yellow-500/10 px-3 py-2 text-sm text-yellow-300">
                         <div className="h-4 w-4 animate-spin rounded-full border-2 border-yellow-400/40 border-t-yellow-400" />
                         Loading leave requests…
                     </div>
                 )}
                 {loadError && !isLoading && (
-                    <div className="flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+                    <div className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
                         <AlertCircle className="h-4 w-4" />
                         {loadError}
                     </div>
                 )}
                 {!isLoading && !loadError && leaveRequests.length === 0 && (
-                    <div className="rounded-xl border border-gray-700 bg-gray-800/50 px-4 py-3 text-sm text-gray-400">
+                    <div className="rounded-lg border border-gray-700 bg-gray-800/50 px-3 py-2 text-sm text-gray-400">
                         No leave requests found.
                     </div>
                 )}
 
-                <div className="space-y-3">
+                <div className="space-y-2">
                     {leaveRequests.map((request) => (
-                        <div key={request.id} className="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+                        <div key={request.id} className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
                             <div
-                                className="p-6 cursor-pointer hover:bg-gray-700/30 transition-colors"
+                                className="p-3 cursor-pointer hover:bg-gray-700/30 transition-colors"
                                 onClick={() => setExpandedRequest(expandedRequest === request.id ? null : request.id)}
                             >
-                                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                                     <div>
                                         <div className="flex items-center gap-3 mb-2">
                                             <span className="text-sm font-mono text-gray-400">{request.id}</span>
-                                            <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(request.status)}`}>
+                                            <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(request.status)}`}>
                                                 {request.status}
                                             </span>
                                         </div>
-                                        <h3 className="text-lg font-semibold text-white">{request.leaveType}</h3>
+                                        <h3 className="text-sm font-semibold text-white">{request.leaveType}</h3>
                                         <p className="text-gray-400 mt-1">{request.reason}</p>
 
-                                        <div className="flex flex-wrap gap-4 mt-3 text-sm">
+                                        <div className="flex flex-wrap gap-3 mt-3 text-sm">
                                             <div className="flex items-center gap-1 text-gray-300">
                                                 <Calendar className="w-4 h-4 text-gray-500" />
                                                 {dateText(request.startDate)} - {dateText(request.endDate)}
@@ -217,11 +216,11 @@ export default function LeaveStatusPage() {
                             </div>
 
                             {expandedRequest === request.id && (
-                                <div className="border-t border-gray-700 p-6 bg-gray-700/20">
-                                    <h4 className="text-white font-medium mb-4">Approval Workflow</h4>
-                                    <div className="space-y-4">
+                                <div className="border-t border-gray-700 p-3 bg-gray-700/20">
+                                    <h4 className="text-white font-medium mb-2">Approval Workflow</h4>
+                                    <div className="space-y-2">
                                         {(request.approvalSteps ?? []).map((step, index) => (
-                                            <div key={step.level} className="flex items-start gap-4">
+                                            <div key={step.level} className="flex items-start gap-3">
                                                 <div className="flex flex-col items-center">
                                                     <div className={`w-10 h-10 rounded-full flex items-center justify-center ${getStepStatusColor(step.status)}`}>
                                                         {getStepIcon(step.status)}
@@ -230,7 +229,7 @@ export default function LeaveStatusPage() {
                                                         <div className="w-0.5 h-12 bg-gray-600 mt-2"></div>
                                                     )}
                                                 </div>
-                                                <div className="flex-1 pb-4">
+                                                <div className="flex-1 pb-3">
                                                     <div className="flex items-center gap-2">
                                                         <span className="text-white font-medium">Level {step.level}</span>
                                                         <span className={`px-2 py-0.5 rounded text-xs ${getStepStatusColor(step.status)}`}>

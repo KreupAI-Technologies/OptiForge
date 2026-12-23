@@ -2,7 +2,7 @@
 
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { FileText, Users, BookOpen, Award, TrendingUp, Clock, Calendar, BarChart3, IndianRupee, AlertCircle } from 'lucide-react';
+import { Users, BookOpen, Award, TrendingUp, Clock, Calendar, BarChart3, IndianRupee, AlertCircle } from 'lucide-react';
 import DataTable from '@/components/DataTable';
 import { HrPagesService } from '@/services/hr-pages.service';
 
@@ -181,36 +181,35 @@ export default function TrainingSummaryPage() {
   ];
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <FileText className="h-8 w-8 text-emerald-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Training Summary Report
         </h1>
         <p className="text-gray-600 mt-2">Comprehensive overview of organizational training activities</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading training summary…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Period Selector */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-2">
           <label className="text-sm font-medium text-gray-700">Report Period:</label>
           <select
             value={selectedPeriod}
             onChange={(e) => setSelectedPeriod(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="2024-q3">Q3 2024 (Jul - Sep)</option>
             <option value="2024-q2">Q2 2024 (Apr - Jun)</option>
@@ -222,101 +221,100 @@ export default function TrainingSummaryPage() {
       </div>
 
       {/* Overall Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
         <div className="bg-white border-2 border-emerald-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Employees Trained</p>
-              <p className="text-2xl font-bold text-emerald-600">{overallStats.totalEmployees}</p>
+              <p className="text-xl font-semibold text-emerald-600">{overallStats.totalEmployees}</p>
             </div>
-            <Users className="h-10 w-10 text-emerald-400" />
+            <Users className="h-5 w-5 text-emerald-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-green-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Programs Completed</p>
-              <p className="text-2xl font-bold text-green-600">{overallStats.totalProgramsCompleted}</p>
+              <p className="text-xl font-semibold text-green-600">{overallStats.totalProgramsCompleted}</p>
             </div>
-            <BookOpen className="h-10 w-10 text-green-400" />
+            <BookOpen className="h-5 w-5 text-green-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">In Progress</p>
-              <p className="text-2xl font-bold text-blue-600">{overallStats.totalProgramsInProgress}</p>
+              <p className="text-xl font-semibold text-blue-600">{overallStats.totalProgramsInProgress}</p>
             </div>
-            <TrendingUp className="h-10 w-10 text-blue-400" />
+            <TrendingUp className="h-5 w-5 text-blue-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Completion</p>
-              <p className="text-2xl font-bold text-purple-600">{overallStats.avgCompletion}%</p>
+              <p className="text-xl font-semibold text-purple-600">{overallStats.avgCompletion}%</p>
             </div>
-            <BarChart3 className="h-10 w-10 text-purple-400" />
+            <BarChart3 className="h-5 w-5 text-purple-400" />
           </div>
         </div>
       </div>
 
       {/* Secondary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
         <div className="bg-white border-2 border-orange-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Training Hours</p>
-              <p className="text-2xl font-bold text-orange-600">{overallStats.totalHours}h</p>
+              <p className="text-xl font-semibold text-orange-600">{overallStats.totalHours}h</p>
             </div>
-            <Clock className="h-10 w-10 text-orange-400" />
+            <Clock className="h-5 w-5 text-orange-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-yellow-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Certifications Earned</p>
-              <p className="text-2xl font-bold text-yellow-600">{overallStats.totalCertifications}</p>
+              <p className="text-xl font-semibold text-yellow-600">{overallStats.totalCertifications}</p>
             </div>
-            <Award className="h-10 w-10 text-yellow-400" />
+            <Award className="h-5 w-5 text-yellow-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Budget Utilized</p>
-              <p className="text-xl font-bold text-indigo-600">₹{((Number(overallStats.totalBudgetSpent) || 0) / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold text-indigo-600">₹{((Number(overallStats.totalBudgetSpent) || 0) / 10000000).toFixed(2)}Cr</p>
               <p className="text-xs text-gray-500">of ₹{((Number(overallStats.totalBudget) || 0) / 10000000).toFixed(2)}Cr</p>
             </div>
-            <IndianRupee className="h-10 w-10 text-indigo-400" />
+            <IndianRupee className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-teal-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Hours/Employee</p>
-              <p className="text-2xl font-bold text-teal-600">
+              <p className="text-xl font-semibold text-teal-600">
                 {avgHoursPerEmployee}h
               </p>
             </div>
-            <Calendar className="h-10 w-10 text-teal-400" />
+            <Calendar className="h-5 w-5 text-teal-400" />
           </div>
         </div>
       </div>
 
       {/* Department-wise Table */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden mb-2">
         <div className="px-3 py-2 border-b border-gray-200 bg-gray-50">
-          <h3 className="text-lg font-semibold text-gray-900">Department-wise Training Summary</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Department-wise Training Summary</h3>
         </div>
         <DataTable data={mockDepartmentData} columns={columns} />
       </div>
 
       {/* Top Programs */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-            <TrendingUp className="h-5 w-5 text-emerald-600" />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Top Training Programs
           </h3>
           <div className="space-y-2">
@@ -329,7 +327,7 @@ export default function TrainingSummaryPage() {
                       {training.completions} completions / {training.enrollments} enrolled
                     </p>
                   </div>
-                  <span className="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                  <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-green-100 text-green-800">
                     {training.completionRate}%
                   </span>
                 </div>
@@ -345,21 +343,20 @@ export default function TrainingSummaryPage() {
         </div>
 
         {/* Budget Analysis */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-            <IndianRupee className="h-5 w-5 text-indigo-600" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Budget Analysis
           </h3>
           <div className="space-y-2">
-            <div className="p-4 bg-indigo-50 rounded-lg">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Total Budget Allocated</p>
-              <p className="text-2xl font-bold text-indigo-900">
+              <p className="text-xl font-semibold text-gray-900">
                 ₹{((Number(overallStats.totalBudget) || 0) / 10000000).toFixed(2)} Crore
               </p>
             </div>
-            <div className="p-4 bg-green-50 rounded-lg">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Budget Spent</p>
-              <p className="text-2xl font-bold text-green-900">
+              <p className="text-xl font-semibold text-gray-900">
                 ₹{((Number(overallStats.totalBudgetSpent) || 0) / 10000000).toFixed(2)} Crore
               </p>
               <div className="mt-2 w-full bg-gray-200 rounded-full h-2">
@@ -372,15 +369,15 @@ export default function TrainingSummaryPage() {
                 {budgetUtilPct}% utilized
               </p>
             </div>
-            <div className="p-4 bg-orange-50 rounded-lg">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Remaining Budget</p>
-              <p className="text-2xl font-bold text-orange-900">
+              <p className="text-xl font-semibold text-gray-900">
                 ₹{((overallStats.totalBudget - overallStats.totalBudgetSpent) / 10000000).toFixed(2)} Crore
               </p>
             </div>
-            <div className="p-4 bg-blue-50 rounded-lg">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Cost per Employee</p>
-              <p className="text-2xl font-bold text-blue-900">
+              <p className="text-xl font-semibold text-gray-900">
                 ₹{costPerEmployee.toLocaleString('en-IN')}
               </p>
             </div>
@@ -390,7 +387,7 @@ export default function TrainingSummaryPage() {
 
       {/* Key Insights */}
       <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3">
-        <h3 className="text-lg font-semibold text-emerald-900 mb-2">Key Insights & Recommendations</h3>
+        <h3 className="text-sm font-semibold text-emerald-900 mb-2">Key Insights & Recommendations</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div className="bg-white rounded-lg p-3 border border-emerald-200">
             <h4 className="font-semibold text-gray-900 mb-2">✓ Strengths</h4>

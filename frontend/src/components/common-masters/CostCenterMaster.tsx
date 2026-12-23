@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import { commonMastersService, CostCenter as ApiCostCenter } from '@/services/common-masters.service';
@@ -205,7 +207,7 @@ export default function CostCenterMaster() {
     const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
-      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
         <Icon className="h-3 w-3" />
         {status}
       </span>
@@ -222,7 +224,7 @@ export default function CostCenterMaster() {
     };
     const config = lookup(typeConfig, type);
     return (
-      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
+      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
         {type}
       </span>
     );
@@ -238,7 +240,7 @@ export default function CostCenterMaster() {
     const config = lookup(categoryConfig, category);
     const Icon = config.icon;
     return (
-      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
         <Icon className="h-3 w-3" />
         {category}
       </span>
@@ -308,14 +310,12 @@ export default function CostCenterMaster() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={() => handleEdit(node)}
-            className="p-1 hover:bg-gray-100 rounded">
-            <Edit2 className="h-4 w-4 text-gray-600" />
-          </button>
-          <button onClick={() => handleDelete(node.id)}
-            className="p-1 hover:bg-red-100 rounded">
-            <Trash2 className="h-4 w-4 text-red-600" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={() => handleEdit(node)}>
+            <Edit2 />
+          </Button>
+          <Button variant="ghost" size="icon" onClick={() => handleDelete(node.id)}>
+            <Trash2 />
+          </Button>
         </div>
       </div>
       {node.children && (node.children ?? []).length > 0 && expandedNodes.has(node.id) && (
@@ -340,14 +340,14 @@ export default function CostCenterMaster() {
   const costCenterTree = buildCostCenterTree(filteredCostCenters);
 
   return (
-    <div className="p-6 ">
-      <div className="mb-3">
-        <h2 className="text-2xl font-bold mb-2">Cost Center Master</h2>
+    <div className="p-3">
+      <div className="mb-2">
+        <h2 className="text-base font-semibold mb-2">Cost Center Master</h2>
         <p className="text-gray-600">Manage cost allocation centers and budgets</p>
       </div>
 
-      <div className="bg-white rounded-lg shadow">
-        <div className="p-4 border-b border-gray-200">
+      <div className="bg-white rounded-lg">
+        <div className="p-3 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between">
             <div className="flex flex-1 gap-2">
               <div className="relative flex-1 max-w-md">
@@ -357,13 +357,13 @@ export default function CostCenterMaster() {
                   placeholder="Search cost centers..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Types</option>
                 <option value="Main">Main</option>
@@ -375,7 +375,7 @@ export default function CostCenterMaster() {
               <select
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Categories</option>
                 <option value="Revenue">Revenue</option>
@@ -388,82 +388,81 @@ export default function CostCenterMaster() {
               <div className="flex bg-gray-100 rounded-lg p-1">
                 <button
                   onClick={() => setViewMode('tree')}
-                  className={`px-3 py-1 rounded ${viewMode === 'tree' ? 'bg-white shadow' : ''}`}
+                  className={`px-3 py-1 rounded ${viewMode === 'tree' ? 'bg-white' : ''}`}
                 >
                   Tree
                 </button>
                 <button
                   onClick={() => setViewMode('list')}
-                  className={`px-3 py-1 rounded ${viewMode === 'list' ? 'bg-white shadow' : ''}`}
+                  className={`px-3 py-1 rounded ${viewMode === 'list' ? 'bg-white' : ''}`}
                 >
                   List
                 </button>
               </div>
-              <button
+              <Button
                 onClick={() => {
                   setSelectedCostCenter(null); setDraft(toCostCenter({}));
                   setIsModalOpen(true);
                   setCurrentTab('basic');
                 }}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
               >
-                <Plus className="h-4 w-4" />
+                <Plus />
                 Add Cost Center
-              </button>
+              </Button>
             </div>
           </div>
         </div>
 
-        <div className="p-4">
+        <div className="p-3">
           {viewMode === 'tree' ? (
             <div>
               {costCenterTree.map(node => renderTreeNode(node))}
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
+              <DataGrid search={false} emptyText={null}>
+                <thead>
                   <tr>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Cost Center
                     </th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Type & Category
                     </th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Manager & Dept
                     </th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Budget
                     </th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Performance
                     </th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Status
                     </th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody>
                   {filteredCostCenters.map((cc) => (
-                    <tr key={cc.id} className="hover:bg-gray-50">
-                      <td className="px-3 py-2">
+                    <tr key={cc.id}>
+                      <td>
                         <div>
-                          <div className="text-sm font-medium text-gray-900">{cc.name}</div>
-                          <div className="text-sm text-gray-500">{cc.code}</div>
+                          <div className="font-medium text-gray-900">{cc.name}</div>
+                          <div className="text-gray-500">{cc.code}</div>
                         </div>
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <div className="space-y-1">
                           {getTypeBadge(cc.type)}
                           {getCategoryBadge(cc.category)}
                         </div>
                       </td>
-                      <td className="px-3 py-2">
-                        <div className="text-sm">
+                      <td>
+                        <div>
                           <div className="flex items-center gap-1">
                             <Users className="h-3 w-3 text-gray-400" />
                             <span>{cc.manager}</span>
@@ -473,16 +472,16 @@ export default function CostCenterMaster() {
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <div className="w-48">
-                          <div className="text-sm font-medium mb-1">
+                          <div className="font-medium mb-1">
                             ${((Number(cc.budget.annual) || 0) / 1000000).toFixed(1)}M Annual
                           </div>
                           {getBudgetUtilization(cc.budget)}
                         </div>
                       </td>
-                      <td className="px-3 py-2">
-                        <div className="text-sm">
+                      <td>
+                        <div>
                           <div className="flex items-center gap-1">
                             <Activity className="h-3 w-3 text-gray-400" />
                             <span>Efficiency: {cc.performance.efficiency}%</span>
@@ -492,10 +491,10 @@ export default function CostCenterMaster() {
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         {getStatusBadge(cc.status)}
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => handleEdit(cc)}
@@ -514,17 +513,17 @@ export default function CostCenterMaster() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           )}
         </div>
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-hidden">
-            <div className="p-4 border-b border-gray-200">
-              <h3 className="text-lg font-semibold">
+            <div className="p-3 border-b border-gray-200">
+              <h3 className="text-sm font-semibold">
                 {selectedCostCenter ? 'Edit Cost Center' : 'Add New Cost Center'}
               </h3>
             </div>
@@ -544,7 +543,7 @@ export default function CostCenterMaster() {
               ))}
             </div>
 
-            <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]" onChange={onFieldChange}>
+            <div className="p-3 overflow-y-auto max-h-[calc(90vh-180px)]" onChange={onFieldChange}>
               {currentTab === 'basic' && (
                 <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-2">
@@ -556,7 +555,7 @@ export default function CostCenterMaster() {
                         type="text"
                         data-field="code"
                         defaultValue={draft?.code}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="CC-XXX-000"
                       />
                     </div>
@@ -568,7 +567,7 @@ export default function CostCenterMaster() {
                         type="text"
                         data-field="name"
                         defaultValue={draft?.name}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Enter cost center name"
                       />
                     </div>
@@ -580,7 +579,7 @@ export default function CostCenterMaster() {
                         Type *
                       </label>
                       <select data-field="type" defaultValue={draft?.type || 'Main'}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                         <option value="Main">Main</option>
                         <option value="Support">Support</option>
                         <option value="Production">Production</option>
@@ -593,7 +592,7 @@ export default function CostCenterMaster() {
                         Category *
                       </label>
                       <select data-field="category" defaultValue={draft?.category || 'Cost'}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                         <option value="Revenue">Revenue</option>
                         <option value="Cost">Cost</option>
                         <option value="Profit">Profit</option>
@@ -608,7 +607,7 @@ export default function CostCenterMaster() {
                         Parent Cost Center
                       </label>
                       <select data-field="parentId" defaultValue={draft?.parentId}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                         <option value="">None (Top Level)</option>
                         {costCenters.filter((cc) => cc.id !== selectedCostCenter?.id).map(cc => (
                           <option key={cc.id} value={cc.id}>{cc.name}</option>
@@ -623,7 +622,7 @@ export default function CostCenterMaster() {
                         type="text"
                         data-field="manager"
                         defaultValue={draft?.manager}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Enter manager name"
                       />
                     </div>
@@ -638,7 +637,7 @@ export default function CostCenterMaster() {
                         type="text"
                         data-field="department"
                         defaultValue={draft?.department}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -649,7 +648,7 @@ export default function CostCenterMaster() {
                         type="text"
                         data-field="branch"
                         defaultValue={draft?.branch}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -659,7 +658,7 @@ export default function CostCenterMaster() {
                       Status
                     </label>
                     <select data-field="status" defaultValue={draft?.status || 'Active'}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                       <option value="Active">Active</option>
                       <option value="Inactive">Inactive</option>
                       <option value="Blocked">Blocked</option>
@@ -680,7 +679,7 @@ export default function CostCenterMaster() {
                         type="number"
                         data-field="budget.annual"
                         defaultValue={draft?.budget.annual}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -688,7 +687,7 @@ export default function CostCenterMaster() {
                         Currency *
                       </label>
                       <select data-field="budget.currency" defaultValue={draft?.budget.currency || 'INR'}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                         <option value="USD">USD</option>
                         <option value="EUR">EUR</option>
                         <option value="GBP">GBP</option>
@@ -706,7 +705,7 @@ export default function CostCenterMaster() {
                         type="number"
                         data-field="budget.quarterly"
                         defaultValue={draft?.budget.quarterly}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -717,7 +716,7 @@ export default function CostCenterMaster() {
                         type="number"
                         data-field="budget.monthly"
                         defaultValue={draft?.budget.monthly}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -731,7 +730,7 @@ export default function CostCenterMaster() {
                         type="number"
                         data-field="budget.allocated"
                         defaultValue={draft?.budget.allocated}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -742,7 +741,7 @@ export default function CostCenterMaster() {
                         type="number"
                         data-field="budget.utilized"
                         defaultValue={draft?.budget.utilized}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -752,14 +751,14 @@ export default function CostCenterMaster() {
                       <input
                         type="number"
                         value={(draft?.budget.allocated ?? 0) - (draft?.budget.utilized ?? 0)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         readOnly
                       />
                     </div>
                   </div>
 
-                  <div className="border-t pt-4">
-                    <h4 className="font-medium mb-3">Expense Breakdown</h4>
+                  <div className="border-t pt-3">
+                    <h4 className="font-medium mb-2">Expense Breakdown</h4>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -769,7 +768,7 @@ export default function CostCenterMaster() {
                           type="number"
                           data-field="expenses.direct"
                           defaultValue={draft?.expenses?.direct}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                       </div>
                       <div>
@@ -780,7 +779,7 @@ export default function CostCenterMaster() {
                           type="number"
                           data-field="expenses.indirect"
                           defaultValue={draft?.expenses?.indirect}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                       </div>
                       <div>
@@ -791,7 +790,7 @@ export default function CostCenterMaster() {
                           type="number"
                           data-field="expenses.fixed"
                           defaultValue={draft?.expenses?.fixed}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                       </div>
                       <div>
@@ -802,7 +801,7 @@ export default function CostCenterMaster() {
                           type="number"
                           data-field="expenses.variable"
                           defaultValue={draft?.expenses?.variable}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                       </div>
                     </div>
@@ -818,7 +817,7 @@ export default function CostCenterMaster() {
                         Allocation Method *
                       </label>
                       <select data-field="allocation.method" defaultValue={draft?.allocation?.method || 'Direct'}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                         <option value="Direct">Direct</option>
                         <option value="Step-down">Step-down</option>
                         <option value="Reciprocal">Reciprocal</option>
@@ -833,7 +832,7 @@ export default function CostCenterMaster() {
                         type="text"
                         data-field="allocation.basis"
                         defaultValue={draft?.allocation?.basis}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., Machine Hours, Headcount"
                       />
                     </div>
@@ -848,7 +847,7 @@ export default function CostCenterMaster() {
                       step="0.01"
                       data-field="allocation.rate"
                       defaultValue={draft?.allocation?.rate}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
@@ -859,7 +858,7 @@ export default function CostCenterMaster() {
                     <textarea
                       data-field="allocation.drivers" data-list
                       defaultValue={draft?.allocation?.drivers?.join(', ')}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                       rows={2}
                       placeholder="Enter cost drivers (comma-separated)"
                     />
@@ -878,7 +877,7 @@ export default function CostCenterMaster() {
                         type="text"
                         data-field="accounting.glAccount"
                         defaultValue={draft?.accounting?.glAccount}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -889,7 +888,7 @@ export default function CostCenterMaster() {
                         type="text"
                         data-field="accounting.profitCenter"
                         defaultValue={draft?.accounting?.profitCenter}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -903,7 +902,7 @@ export default function CostCenterMaster() {
                         type="text"
                         data-field="accounting.businessUnit"
                         defaultValue={draft?.accounting?.businessUnit}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -914,7 +913,7 @@ export default function CostCenterMaster() {
                         type="text"
                         data-field="accounting.segment"
                         defaultValue={draft?.accounting?.segment}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -927,7 +926,7 @@ export default function CostCenterMaster() {
                       type="text"
                       data-field="accounting.project"
                       defaultValue={draft?.accounting?.project}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -943,7 +942,7 @@ export default function CostCenterMaster() {
                       type="number"
                       data-field="controls.approvalLimit"
                       defaultValue={draft?.controls?.approvalLimit}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
@@ -954,7 +953,7 @@ export default function CostCenterMaster() {
                     <textarea
                       data-field="controls.approvers" data-list
                       defaultValue={draft?.controls?.approvers?.join(', ')}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                       rows={2}
                       placeholder="Enter approver roles (comma-separated)"
                     />
@@ -980,7 +979,7 @@ export default function CostCenterMaster() {
                         Over-budget Action
                       </label>
                       <select data-field="controls.overbudgetAction" defaultValue={draft?.controls?.overbudgetAction || 'Warn'}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                         <option value="Block">Block</option>
                         <option value="Warn">Warn</option>
                         <option value="Allow">Allow</option>
@@ -991,7 +990,7 @@ export default function CostCenterMaster() {
                         Review Cycle
                       </label>
                       <select data-field="controls.reviewCycle" defaultValue={draft?.controls?.reviewCycle || 'Monthly'}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                         <option value="Monthly">Monthly</option>
                         <option value="Quarterly">Quarterly</option>
                         <option value="Annually">Annually</option>
@@ -1014,7 +1013,7 @@ export default function CostCenterMaster() {
                         max="100"
                         data-field="performance.efficiency"
                         defaultValue={draft?.performance?.efficiency}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -1025,7 +1024,7 @@ export default function CostCenterMaster() {
                         type="number"
                         data-field="performance.variance"
                         defaultValue={draft?.performance?.variance}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -1041,7 +1040,7 @@ export default function CostCenterMaster() {
                         max="100"
                         data-field="performance.utilizationRate"
                         defaultValue={draft?.performance?.utilizationRate}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -1053,7 +1052,7 @@ export default function CostCenterMaster() {
                         step="0.01"
                         data-field="performance.costPerUnit"
                         defaultValue={draft?.performance?.costPerUnit}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -1067,26 +1066,25 @@ export default function CostCenterMaster() {
                       step="0.1"
                       data-field="performance.roi"
                       defaultValue={draft?.performance?.roi}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
               )}
             </div>
 
-            <div className="p-4 border-t border-gray-200 flex justify-end gap-2">
-              <button
+            <div className="p-3 border-t border-gray-200 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSave}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
                 {selectedCostCenter ? 'Update' : 'Create'} Cost Center
-              </button>
+              </Button>
             </div>
           </div>
         </div>

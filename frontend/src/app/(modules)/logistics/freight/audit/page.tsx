@@ -1,9 +1,26 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useEffect, useMemo, useState } from 'react';
 import { LogisticsService } from '@/services/logistics.service';
-import { AlertTriangle, BarChart3, CheckCircle2, Clock, Download, Eye, FileSearch, FileText, IndianRupee, Receipt, RefreshCw, Search, TrendingDown, TrendingUp, Truck } from 'lucide-react';
+import {
+  AlertTriangle,
+  BarChart3,
+  CheckCircle2,
+  Clock,
+  Download,
+  Eye,
+  FileText,
+  IndianRupee,
+  Receipt,
+  RefreshCw,
+  Search,
+  TrendingDown,
+  TrendingUp,
+  Truck,
+} from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 import { AuditRecord, TOLERANCE, auditSummary, toAuditRecord } from '@/components/logistics/freight-audit';
@@ -27,11 +44,11 @@ const STATUS_COLOUR: Record<AuditRecord['status'], string> = {
 
 function Stat({ label, value, icon, tone }: { label: string; value: React.ReactNode; icon: React.ReactNode; tone: string }) {
   return (
-    <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
+    <div className="bg-white p-3 rounded-lg border border-gray-100">
       <div className="flex justify-between items-start">
         <div>
-          <p className={`text-[10px] font-black uppercase tracking-widest ${tone}`}>{label}</p>
-          <p className={`text-2xl font-black mt-1 tracking-tighter ${tone}`}>{value}</p>
+          <p className={`text-xs font-semibold uppercase ${tone}`}>{label}</p>
+          <p className={`text-xl font-semibold mt-1 ${tone}`}>{value}</p>
         </div>
         <div className="p-2 bg-gray-50 rounded-lg text-gray-600">{icon}</div>
       </div>
@@ -59,24 +76,24 @@ function BillDialog({ record, onClose, onSaved }: { record: AuditRecord; onClose
   };
   const diff = Number(billedAmount) > 0 ? Number(billedAmount) - record.expected : null;
   return (
-    <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-4 space-y-3">
-        <h3 className="text-lg font-bold text-gray-900">Record carrier bill</h3>
+    <div className="fixed inset-0 bg-gray-950/40 z-50 flex items-center justify-center p-3">
+      <div className="bg-white rounded-lg w-full max-w-md p-3 space-y-3">
+        <h3 className="text-sm font-semibold text-gray-900">Record carrier bill</h3>
         <p className="text-xs text-gray-500">
           {record.reference} · {record.chargeType} · {record.carrier}. Expected {inr(record.expected)}.
         </p>
         {error && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded text-xs">{error}</div>}
         <label className="block text-xs font-medium text-gray-700">
           Carrier invoice number
-          <input className="mt-1 w-full border border-gray-300 rounded px-3 py-2 text-sm" value={invoiceNumber} onChange={(e) => setInvoiceNumber(e.target.value)} />
+          <input className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={invoiceNumber} onChange={(e) => setInvoiceNumber(e.target.value)} />
         </label>
         <label className="block text-xs font-medium text-gray-700">
           Invoice date
-          <input type="date" className="mt-1 w-full border border-gray-300 rounded px-3 py-2 text-sm" value={invoiceDate} onChange={(e) => setInvoiceDate(e.target.value)} />
+          <input type="date" className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={invoiceDate} onChange={(e) => setInvoiceDate(e.target.value)} />
         </label>
         <label className="block text-xs font-medium text-gray-700">
           Amount billed (₹)
-          <input type="number" min="0" step="0.01" className="mt-1 w-full border border-gray-300 rounded px-3 py-2 text-sm" value={billedAmount} onChange={(e) => setBilledAmount(e.target.value)} />
+          <input type="number" min="0" step="0.01" className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={billedAmount} onChange={(e) => setBilledAmount(e.target.value)} />
         </label>
         {diff !== null && (
           <p className={`text-xs ${Math.abs(diff) <= TOLERANCE ? 'text-green-600' : diff > 0 ? 'text-red-600' : 'text-blue-600'}`}>
@@ -84,16 +101,15 @@ function BillDialog({ record, onClose, onSaved }: { record: AuditRecord; onClose
           </p>
         )}
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-3 py-2 border border-gray-300 rounded text-sm">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={save}
             disabled={saving || !invoiceNumber.trim() || !(Number(billedAmount) > 0)}
-            className="px-3 py-2 bg-orange-600 text-white rounded text-sm disabled:opacity-50"
           >
             {saving ? 'Saving…' : 'Save bill'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -147,29 +163,29 @@ export default function FreightAuditPage() {
   });
 
   return (
-    <div className="p-6 space-y-3 text-sm font-medium">
-      {loadError && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-lg text-sm">{loadError}</div>}
+    <div className="p-3 space-y-2 text-sm font-medium">
+      {loadError && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-sm">{loadError}</div>}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <FileSearch className="h-8 w-8 text-orange-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Freight Audit
           </h1>
           <p className="text-gray-500 mt-1 text-xs">Carrier bills checked against the expected charge. Within {inr(TOLERANCE)} counts as correct.</p>
         </div>
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => setReloadKey((k) => k + 1)}
-            className="px-4 py-2 border border-gray-200 bg-white text-gray-600 rounded-lg text-xs hover:bg-gray-50 flex items-center gap-2"
           >
-            <RefreshCw className="w-4 h-4" /> Refresh
-          </button>
-          <button
+            <RefreshCw /> Refresh
+          </Button>
+          <Button
+            size="sm"
             onClick={() => exportToCsv('freight-audit', filtered)}
-            className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2 text-xs"
           >
-            <Download className="w-4 h-4" /> Export
-          </button>
+            <Download /> Export
+          </Button>
         </div>
       </div>
 
@@ -187,7 +203,7 @@ export default function FreightAuditPage() {
         />
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+      <div className="bg-white rounded-lg border border-gray-100 p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2 flex-wrap">
           {FILTERS.map(([f, label]) => (
             <button
@@ -207,49 +223,49 @@ export default function FreightAuditPage() {
             placeholder="Search reference, invoice, carrier…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-xs"
+            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-x-auto">
-        <table className="w-full text-left">
-          <thead className="bg-gray-50 text-[10px] uppercase font-black text-gray-400 border-b border-gray-100">
+      <div className="bg-white rounded-lg border border-gray-100 overflow-x-auto">
+        <DataGrid search={false}>
+          <thead className="font-semibold text-gray-400">
             <tr>
-              <th className="px-3 py-2">Charge</th>
-              <th className="px-3 py-2">Carrier invoice</th>
-              <th className="px-3 py-2">Carrier</th>
-              <th className="px-3 py-2 text-right">Expected</th>
-              <th className="px-3 py-2 text-right">Billed</th>
-              <th className="px-3 py-2 text-right">Variance</th>
-              <th className="px-3 py-2 text-center">Status</th>
-              <th className="px-3 py-2 text-right">Actions</th>
+              <th>Charge</th>
+              <th>Carrier invoice</th>
+              <th>Carrier</th>
+              <th className="text-right">Expected</th>
+              <th className="text-right">Billed</th>
+              <th className="text-right">Variance</th>
+              <th className="text-center">Status</th>
+              <th className="text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50">
+          <tbody>
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-3 py-6 text-center text-gray-400 text-xs">
+                <td colSpan={8} className="text-center text-gray-400">
                   {records.length ? 'No charges match.' : 'No freight charges yet.'}
                 </td>
               </tr>
             )}
             {filtered.map((r) => (
-              <tr key={r.id} className="hover:bg-gray-50">
-                <td className="px-3 py-2">
-                  <p className="font-bold text-gray-900">{r.reference}</p>
-                  <p className="text-[10px] text-gray-400">{r.chargeType}</p>
+              <tr key={r.id}>
+                <td>
+                  <p className="font-semibold text-gray-900">{r.reference}</p>
+                  <p className="text-xs text-gray-400">{r.chargeType}</p>
                 </td>
-                <td className="px-3 py-2 text-xs">
-                  <p className="font-bold text-gray-900">{r.invoiceNo || '—'}</p>
+                <td>
+                  <p className="font-semibold text-gray-900">{r.invoiceNo || '—'}</p>
                   <p className="text-gray-400">{r.invoiceDate ? dateText(r.invoiceDate, 'en-IN') : ''}</p>
                 </td>
-                <td className="px-3 py-2 text-gray-700">{r.carrier}</td>
-                <td className="px-3 py-2 text-right text-gray-600">{inr(r.expected)}</td>
-                <td className="px-3 py-2 text-right text-gray-900">{r.billed === null ? '—' : inr(r.billed)}</td>
-                <td className="px-3 py-2 text-right">
+                <td className="text-gray-700">{r.carrier}</td>
+                <td className="text-right text-gray-600">{inr(r.expected)}</td>
+                <td className="text-right text-gray-900">{r.billed === null ? '—' : inr(r.billed)}</td>
+                <td className="text-right">
                   <span
-                    className={`font-bold flex items-center justify-end gap-1 ${
+                    className={`font-semibold flex items-center justify-end gap-1 ${
                       r.varianceType === 'Overbilled' ? 'text-red-600' : r.varianceType === 'Underbilled' ? 'text-blue-600' : 'text-green-600'
                     }`}
                   >
@@ -257,78 +273,78 @@ export default function FreightAuditPage() {
                     {r.varianceType === 'Underbilled' && <TrendingDown className="w-3 h-3" />}
                     {r.billed === null ? '' : inr(Math.abs(r.variance))}
                   </span>
-                  <p className="text-[10px] text-gray-400">{r.varianceType}</p>
+                  <p className="text-xs text-gray-400">{r.varianceType}</p>
                 </td>
-                <td className="px-3 py-2 text-center">
-                  <span className={`inline-block px-2 py-0.5 rounded text-[10px] border ${STATUS_COLOUR[r.status]}`}>{r.status}</span>
+                <td className="text-center">
+                  <span className={`inline-block px-2 py-0.5 rounded text-xs border ${STATUS_COLOUR[r.status]}`}>{r.status}</span>
                 </td>
-                <td className="px-3 py-2 text-right">
+                <td className="text-right">
                   <div className="flex items-center gap-2 justify-end">
-                    <button title="Details" onClick={() => setDetails(r)} className="p-1.5 bg-gray-100 rounded-lg text-gray-500 hover:bg-gray-200">
-                      <Eye className="w-3 h-3" />
-                    </button>
+                    <Button variant="ghost" size="icon" title="Details" onClick={() => setDetails(r)} className="h-7 w-7">
+                      <Eye />
+                    </Button>
                     {r.status !== 'Approved' && (
-                      <button title="Record carrier bill" onClick={() => setBilling(r)} className="p-1.5 bg-orange-100 rounded-lg text-orange-600 hover:bg-orange-200">
-                        <Receipt className="w-3 h-3" />
-                      </button>
+                      <Button variant="ghost" size="icon" title="Record carrier bill" onClick={() => setBilling(r)} className="h-7 w-7">
+                        <Receipt />
+                      </Button>
                     )}
                     {r.status === 'Pending review' && (
-                      <button title="Approve" onClick={() => approve(r.id)} className="p-1.5 bg-green-100 rounded-lg text-green-600 hover:bg-green-200">
-                        <CheckCircle2 className="w-3 h-3" />
-                      </button>
+                      <Button variant="ghost" size="icon" title="Approve" onClick={() => approve(r.id)} className="h-7 w-7">
+                        <CheckCircle2 />
+                      </Button>
                     )}
                   </div>
                 </td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-        <div className="bg-red-50 p-3 rounded-xl border border-red-100">
-          <h4 className="text-xs font-black text-red-800 uppercase tracking-widest mb-2 flex items-center gap-2">
+        <div className="bg-red-50 p-3 rounded-lg border border-red-100">
+          <h4 className="text-sm font-semibold text-red-800 mb-2 flex items-center gap-2 capitalize">
             <AlertTriangle className="w-4 h-4" /> Discrepancies by charge type
           </h4>
           {(summary.topTypes ?? []).length === 0 ? (
-            <p className="text-[11px] text-red-700">None.</p>
+            <p className="text-xs text-red-700">None.</p>
           ) : (
-            <ul className="space-y-2 text-[11px] text-red-700">
+            <ul className="space-y-2 text-xs text-red-700">
               {(summary.topTypes ?? []).map((t) => (
                 <li key={t.type} className="flex justify-between">
                   <span>{t.type}</span>
-                  <span className="font-bold">{t.count}</span>
+                  <span className="font-semibold">{t.count}</span>
                 </li>
               ))}
             </ul>
           )}
         </div>
 
-        <div className="bg-orange-50 p-3 rounded-xl border border-orange-100">
-          <h4 className="text-xs font-black text-orange-800 uppercase tracking-widest mb-2 flex items-center gap-2">
+        <div className="bg-orange-50 p-3 rounded-lg border border-orange-100">
+          <h4 className="text-sm font-semibold text-orange-800 mb-2 flex items-center gap-2 capitalize">
             <IndianRupee className="w-4 h-4" /> Overbilled (by invoice date)
           </h4>
-          <ul className="space-y-2 text-[11px] text-orange-800">
-            <li className="flex justify-between"><span>This month</span><span className="font-bold">{inr(summary.overbilled.thisMonth)}</span></li>
-            <li className="flex justify-between"><span>Last month</span><span className="font-bold">{inr(summary.overbilled.lastMonth)}</span></li>
-            <li className="flex justify-between"><span>This year</span><span className="font-bold">{inr(summary.overbilled.yearToDate)}</span></li>
+          <ul className="space-y-2 text-xs text-orange-800">
+            <li className="flex justify-between"><span>This month</span><span className="font-semibold">{inr(summary.overbilled.thisMonth)}</span></li>
+            <li className="flex justify-between"><span>Last month</span><span className="font-semibold">{inr(summary.overbilled.lastMonth)}</span></li>
+            <li className="flex justify-between"><span>This year</span><span className="font-semibold">{inr(summary.overbilled.yearToDate)}</span></li>
           </ul>
         </div>
 
-        <div className="bg-blue-50 p-3 rounded-xl border border-blue-100">
-          <h4 className="text-xs font-black text-blue-800 uppercase tracking-widest mb-2 flex items-center gap-2">
+        <div className="bg-blue-50 p-3 rounded-lg border border-blue-100">
+          <h4 className="text-sm font-semibold text-blue-800 mb-2 flex items-center gap-2 capitalize">
             <Truck className="w-4 h-4" /> Carrier bill accuracy
           </h4>
           {(summary.carrierAccuracy ?? []).length === 0 ? (
-            <p className="text-[11px] text-blue-700">No carrier bills recorded yet.</p>
+            <p className="text-xs text-blue-700">No carrier bills recorded yet.</p>
           ) : (
-            <ul className="space-y-2 text-[11px] text-blue-700">
+            <ul className="space-y-2 text-xs text-blue-700">
               {summary.carrierAccuracy.slice(0, 5).map((c) => (
                 <li key={c.carrier} className="flex justify-between">
                   <span>
                     {c.carrier} <span className="text-blue-400">({c.billed} bills)</span>
                   </span>
-                  <span className="font-bold">{c.accuracy}%</span>
+                  <span className="font-semibold">{c.accuracy}%</span>
                 </li>
               ))}
             </ul>

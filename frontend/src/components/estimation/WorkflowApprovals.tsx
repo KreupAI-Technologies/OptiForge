@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
@@ -175,29 +176,29 @@ export const WorkflowApprovals: React.FC<WorkflowApprovalsProps> = ({
   };
 
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div className={`space-y-2 ${className}`}>
       {/* Stats */}
       <div className="grid grid-cols-5 gap-2">
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
+        <div className="bg-primary-600 rounded-lg p-3 text-white">
           <p className="text-sm opacity-90">Total Requests</p>
-          <p className="text-3xl font-bold">{stats.total}</p>
+          <p className="text-xl font-semibold">{stats.total}</p>
         </div>
-        <div className="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-lg p-3 text-white">
+        <div className="bg-amber-600 rounded-lg p-3 text-white">
           <p className="text-sm opacity-90">Pending</p>
-          <p className="text-3xl font-bold">{stats.pending}</p>
+          <p className="text-xl font-semibold">{stats.pending}</p>
         </div>
-        <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
+        <div className="bg-green-600 rounded-lg p-3 text-white">
           <p className="text-sm opacity-90">Approved</p>
-          <p className="text-3xl font-bold">{stats.approved}</p>
+          <p className="text-xl font-semibold">{stats.approved}</p>
         </div>
-        <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-lg p-3 text-white">
+        <div className="bg-red-600 rounded-lg p-3 text-white">
           <p className="text-sm opacity-90">Rejected</p>
-          <p className="text-3xl font-bold">{stats.rejected}</p>
+          <p className="text-xl font-semibold">{stats.rejected}</p>
         </div>
         {currentUserRole && (
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
             <p className="text-sm opacity-90">My Pending</p>
-            <p className="text-3xl font-bold">{stats.myPending}</p>
+            <p className="text-xl font-semibold">{stats.myPending}</p>
           </div>
         )}
       </div>
@@ -225,9 +226,9 @@ export const WorkflowApprovals: React.FC<WorkflowApprovalsProps> = ({
 
         {/* Requests Tab */}
         {activeTab === 'requests' && (
-          <div className="p-6">
+          <div className="p-3">
             {/* Filters */}
-            <div className="flex items-center space-x-2 mb-3">
+            <div className="flex items-center space-x-2 mb-2">
               {['all', 'my-approvals', 'pending', 'approved', 'rejected'].map((f) => (
                 <button
                   key={f}
@@ -250,33 +251,33 @@ export const WorkflowApprovals: React.FC<WorkflowApprovalsProps> = ({
                 const canApprove = currentUserRole && (request.approvers ?? []).some((a) => a.role === currentUserRole && a.status === 'pending');
 
                 return (
-                  <div key={request.id} className="bg-white border-2 border-gray-200 rounded-lg hover:shadow-lg transition-all">
-                    <div className="p-4">
+                  <div key={request.id} className="bg-white border-2 border-gray-200 rounded-lg">
+                    <div className="p-3">
                       <div className="flex items-start justify-between">
-                        <div className="flex items-start space-x-4 flex-1">
+                        <div className="flex items-start space-x-3 flex-1">
                           <div className={`p-3 rounded-lg ${statusConfig.bg}`}>
                             <StatusIcon className={`h-6 w-6 ${statusConfig.color}`} />
                           </div>
                           <div className="flex-1">
                             <div className="flex items-center space-x-3 mb-2">
-                              <h3 className="text-lg font-bold text-gray-900">{request.estimateName}</h3>
-                              <span className={`px-2 py-1 rounded-full text-xs font-semibold border ${statusConfig.bg} ${statusConfig.color} ${statusConfig.border}`}>
+                              <h3 className="text-sm font-semibold text-gray-900">{request.estimateName}</h3>
+                              <span className={`px-1.5 py-0.5 rounded text-xs font-semibold border ${statusConfig.bg} ${statusConfig.color} ${statusConfig.border}`}>
                                 {statusConfig.label}
                               </span>
                             </div>
 
-                            <div className="grid grid-cols-3 gap-2 mb-3">
+                            <div className="grid grid-cols-3 gap-2 mb-2">
                               <div>
                                 <p className="text-xs text-gray-500">Estimate Value</p>
-                                <p className="text-sm font-bold text-gray-900">${(request.estimateValue ?? 0).toLocaleString()}</p>
+                                <p className="text-sm font-semibold text-gray-900">${(request.estimateValue ?? 0).toLocaleString()}</p>
                               </div>
                               <div>
                                 <p className="text-xs text-gray-500">Margin</p>
-                                <p className="text-sm font-bold text-green-600">{request.marginPercent}%</p>
+                                <p className="text-sm font-semibold text-green-600">{request.marginPercent}%</p>
                               </div>
                               <div>
                                 <p className="text-xs text-gray-500">Progress</p>
-                                <p className="text-sm font-bold text-blue-600">
+                                <p className="text-sm font-semibold text-blue-600">
                                   {request.currentLevel}/{request.totalLevels} Levels
                                 </p>
                               </div>
@@ -312,69 +313,73 @@ export const WorkflowApprovals: React.FC<WorkflowApprovalsProps> = ({
                         {/* Actions */}
                         <div className="flex items-center space-x-2 ml-4">
                           {canApprove && onApprove && (
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => onApprove(request.id)}
-                              className="p-2 text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors"
                               title="Approve"
                             >
-                              <ThumbsUp className="h-5 w-5" />
-                            </button>
+                              <ThumbsUp />
+                            </Button>
                           )}
                           {canApprove && onReject && (
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => setRejectingRequest(request.id)}
-                              className="p-2 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
+                              className="text-red-700"
                               title="Reject"
                             >
-                              <ThumbsDown className="h-5 w-5" />
-                            </button>
+                              <ThumbsDown />
+                            </Button>
                           )}
                           {onViewDetails && (
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => onViewDetails(request.id)}
-                              className="p-2 text-blue-600 hover:bg-blue-50 rounded transition-colors"
                               title="View Details"
                             >
-                              <Eye className="h-4 w-4" />
-                            </button>
+                              <Eye />
+                            </Button>
                           )}
-                          <button
+                          <Button
+                            variant="ghost"
                             onClick={() => toggleExpanded(request.id)}
-                            className="p-2 text-gray-600 hover:bg-gray-100 rounded transition-colors"
                           >
                             {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                          </button>
+                          </Button>
                         </div>
                       </div>
 
                       {/* Reject Form */}
                       {rejectingRequest === request.id && (
-                        <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+                        <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">
                           <label className="block text-sm font-semibold text-red-900 mb-2">Rejection Reason (Required)</label>
                           <textarea
                             value={rejectReason}
                             onChange={(e) => setRejectReason(e.target.value)}
-                            className="w-full px-3 py-2 border border-red-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 mb-2"
+                            className="py-1.5 w-full border-red-300 mb-2 rounded border border-gray-300 px-2 text-sm"
                             rows={3}
                             placeholder="Please provide a reason for rejection..."
                           />
                           <div className="flex items-center space-x-2">
-                            <button
+                            <Button
+                              variant="destructive"
                               onClick={() => handleReject(request.id)}
                               disabled={!rejectReason.trim()}
-                              className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               Confirm Rejection
-                            </button>
-                            <button
+                            </Button>
+                            <Button
+                              variant="outline"
                               onClick={() => {
                                 setRejectingRequest(null);
                                 setRejectReason('');
                               }}
-                              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
                             >
                               Cancel
-                            </button>
+                            </Button>
                           </div>
                         </div>
                       )}
@@ -383,7 +388,7 @@ export const WorkflowApprovals: React.FC<WorkflowApprovalsProps> = ({
                     {/* Expanded Details */}
                     {isExpanded && (
                       <div className="border-t border-gray-200 p-3 bg-gray-50">
-                        <h4 className="text-sm font-semibold text-gray-900 mb-3">Approver Details</h4>
+                        <h4 className="text-sm font-semibold text-gray-900 mb-2">Approver Details</h4>
                         <div className="space-y-2">
                           {(request.approvers ?? []).map((approver) => (
                             <div key={approver.id} className="flex items-start space-x-3 bg-white p-3 rounded border border-gray-200">
@@ -418,13 +423,14 @@ export const WorkflowApprovals: React.FC<WorkflowApprovalsProps> = ({
                                 )}
                               </div>
                               {onSendReminder && approver.status === 'pending' && (
-                                <button
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
                                   onClick={() => onSendReminder(request.id, approver.id)}
-                                  className="p-1 text-orange-600 hover:bg-orange-50 rounded transition-colors"
                                   title="Send Reminder"
                                 >
-                                  <Bell className="h-4 w-4" />
-                                </button>
+                                  <Bell />
+                                </Button>
                               )}
                             </div>
                           ))}
@@ -437,8 +443,8 @@ export const WorkflowApprovals: React.FC<WorkflowApprovalsProps> = ({
             </div>
 
             {filteredRequests.length === 0 && (
-              <div className="text-center py-12">
-                <Shield className="h-12 w-12 text-gray-400 mb-3" />
+              <div className="text-center py-6">
+                <Shield className="h-5 w-5 text-gray-400 mb-3" />
                 <p className="text-gray-600">No approval requests found</p>
               </div>
             )}
@@ -447,29 +453,28 @@ export const WorkflowApprovals: React.FC<WorkflowApprovalsProps> = ({
 
         {/* Thresholds Tab */}
         {activeTab === 'thresholds' && (
-          <div className="p-6">
-            <div className="flex justify-between items-center mb-3">
-              <h3 className="text-lg font-bold text-gray-900">Approval Thresholds</h3>
+          <div className="p-3">
+            <div className="flex justify-between items-center mb-2">
+              <h3 className="text-sm font-semibold text-gray-900">Approval Thresholds</h3>
               {onCreateThreshold && (
-                <button
+                <Button
                   onClick={onCreateThreshold}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
                 >
-                  <Shield className="h-4 w-4" />
+                  <Shield />
                   <span>New Threshold</span>
-                </button>
+                </Button>
               )}
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-2">
               {thresholds.map((threshold) => (
-                <div key={threshold.id} className="bg-white border-2 border-gray-200 rounded-lg p-3 hover:shadow-md transition-all">
+                <div key={threshold.id} className="bg-white border-2 border-gray-200 rounded-lg p-3">
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
-                      <h4 className="text-lg font-bold text-gray-900 mb-1">{threshold.name}</h4>
-                      <p className="text-sm text-gray-600 mb-3">{threshold.description}</p>
+                      <h4 className="text-sm font-semibold text-gray-900 mb-1">{threshold.name}</h4>
+                      <p className="text-sm text-gray-600 mb-2">{threshold.description}</p>
 
-                      <div className="bg-blue-50 border border-blue-200 rounded p-3 mb-3">
+                      <div className="bg-blue-50 border border-blue-200 rounded p-3 mb-2">
                         <p className="text-xs font-semibold text-blue-900">Condition:</p>
                         <p className="text-sm text-blue-800">
                           When {(threshold.condition.type ?? '').replace('_', ' ')} {(threshold.condition.operator ?? '').replace('_', ' ')}{' '}
@@ -493,13 +498,14 @@ export const WorkflowApprovals: React.FC<WorkflowApprovalsProps> = ({
                     </div>
 
                     {onEditThreshold && (
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => onEditThreshold(threshold.id)}
-                        className="p-2 text-blue-600 hover:bg-blue-50 rounded transition-colors"
                         title="Edit"
                       >
-                        <Edit className="h-4 w-4" />
-                      </button>
+                        <Edit />
+                      </Button>
                     )}
                   </div>
                 </div>

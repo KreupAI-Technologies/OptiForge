@@ -211,22 +211,22 @@ export default function ActivitiesPage() {
   };
 
   return (
-    <div className="p-8">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
-      <div className="mb-8">
-        <div className="flex justify-between items-center mb-3">
+      <div className="mb-2">
+        <div className="flex justify-between items-center mb-2">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Activities Overview</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Activities Overview</h1>
             <p className="text-gray-600 mt-1">Track and manage all CRM activities</p>
           </div>
           <div className="flex gap-2">
@@ -252,87 +252,87 @@ export default function ActivitiesPage() {
         </div>
 
         {/* Overall Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-8">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <Activity className="w-8 h-8 opacity-80" />
+              <Activity className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{totalStats.totalActivities}</div>
+            <div className="text-xl font-semibold mb-1">{totalStats.totalActivities}</div>
             <div className="text-blue-100">Total Activities</div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
+          <div className="bg-green-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <CheckCircle className="w-8 h-8 opacity-80" />
+              <CheckCircle className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{totalStats.totalCompleted}</div>
+            <div className="text-xl font-semibold mb-1">{totalStats.totalCompleted}</div>
             <div className="text-green-100">Completed</div>
           </div>
 
-          <div className="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-lg p-3 text-white">
+          <div className="bg-amber-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <Clock className="w-8 h-8 opacity-80" />
+              <Clock className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{totalStats.totalPending}</div>
+            <div className="text-xl font-semibold mb-1">{totalStats.totalPending}</div>
             <div className="text-yellow-100">Pending</div>
           </div>
 
-          <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-lg p-3 text-white">
+          <div className="bg-red-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <AlertCircle className="w-8 h-8 opacity-80" />
+              <AlertCircle className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{totalStats.totalOverdue}</div>
+            <div className="text-xl font-semibold mb-1">{totalStats.totalOverdue}</div>
             <div className="text-red-100">Overdue</div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <Target className="w-8 h-8 opacity-80" />
+              <Target className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{Number(totalStats.completionRate ?? 0).toFixed(1)}%</div>
+            <div className="text-xl font-semibold mb-1">{Number(totalStats.completionRate ?? 0).toFixed(1)}%</div>
             <div className="text-purple-100">Completion Rate</div>
           </div>
         </div>
 
         {/* Activity Type Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
           {activityStats.map((stat) => {
             const Icon = stat.icon;
             return (
               <Link key={stat.type} href={stat.href}>
-                <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow cursor-pointer">
+                <div className="bg-white rounded-lg border border-gray-200 p-3 cursor-pointer">
                   <div className="flex items-center justify-between mb-2">
                     <div className={`p-3 rounded-lg ${getActivityColor((stat.type ?? '').toLowerCase())}`}>
-                      <Icon className="w-6 h-6" />
+                      <Icon className="w-4 h-4" />
                     </div>
-                    <ArrowRight className="w-5 h-5 text-gray-400" />
+                    <ArrowRight className="w-4 h-4 text-gray-400" />
                   </div>
 
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">{stat.type}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">{stat.type}</h3>
 
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     <div className="flex justify-between items-center">
                       <span className="text-sm text-gray-600">Total</span>
-                      <span className="text-lg font-bold text-gray-900">{stat.count}</span>
+                      <span className="text-base font-semibold text-gray-900">{stat.count}</span>
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="text-sm text-green-600">Completed</span>
-                      <span className="text-lg font-bold text-green-600">{stat.completed}</span>
+                      <span className="text-base font-semibold text-green-600">{stat.completed}</span>
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="text-sm text-yellow-600">Pending</span>
-                      <span className="text-lg font-bold text-yellow-600">{stat.pending}</span>
+                      <span className="text-base font-semibold text-yellow-600">{stat.pending}</span>
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="text-sm text-red-600">Overdue</span>
-                      <span className="text-lg font-bold text-red-600">{stat.overdue}</span>
+                      <span className="text-base font-semibold text-red-600">{stat.overdue}</span>
                     </div>
                   </div>
 
-                  <div className="mt-4 pt-4 border-t border-gray-100">
+                  <div className="mt-3 pt-3 border-t border-gray-100">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs text-gray-600">Completion Rate</span>
-                      <span className="text-xs font-bold text-gray-900">
+                      <span className="text-xs font-semibold text-gray-900">
                         {stat.count > 0 ? percentText(stat.completed, stat.count, 0) : 0}%
                       </span>
                     </div>
@@ -350,12 +350,12 @@ export default function ActivitiesPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
         {/* Recent Activities */}
         <div className="lg:col-span-2">
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <div className="flex justify-between items-center mb-3">
-              <h2 className="text-xl font-bold text-gray-900">Recent Activities</h2>
+            <div className="flex justify-between items-center mb-2">
+              <h2 className="text-base font-semibold text-gray-900">Recent Activities</h2>
               <Link href="/crm/activities/calendar" className="text-blue-600 hover:text-blue-700 text-sm font-medium">
                 View Calendar
               </Link>
@@ -363,15 +363,15 @@ export default function ActivitiesPage() {
 
             <div className="space-y-2">
               {!isLoading && !loadError && activities.length === 0 && (
-                <div className="py-8 text-center text-gray-500 text-sm">No activities found.</div>
+                <div className="py-6 text-center text-gray-500 text-sm">No activities found.</div>
               )}
               {activities.map((activity) => {
                 const Icon = getActivityIcon(activity.type);
                 return (
                   <div key={activity.id} className="border border-gray-200 rounded-lg p-3 hover:bg-gray-50 transition-colors">
                     <div className="flex items-start gap-2">
-                      <div className={`p-2 rounded-lg ${getActivityColor(activity.type)}`}>
-                        <Icon className="w-5 h-5" />
+                      <div className="flex-shrink-0 text-gray-400">
+                        <Icon className="h-4 w-4" />
                       </div>
 
                       <div className="flex-1">
@@ -380,15 +380,15 @@ export default function ActivitiesPage() {
                             <h3 className="font-semibold text-gray-900 mb-1">{activity.title}</h3>
                             <p className="text-sm text-gray-600">{activity.description}</p>
                           </div>
-                          <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(activity.status)}`}>
+                          <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(activity.status)}`}>
                             {activity.status}
                           </span>
                         </div>
 
                         <div className="flex items-center gap-2 text-sm text-gray-600">
-                          <span>👤 {activity.assignedTo}</span>
+                          <span>{activity.assignedTo}</span>
                           <span>•</span>
-                          <span>🏢 {activity.relatedTo}</span>
+                          <span>{activity.relatedTo}</span>
                           <span>•</span>
                           <span className={`font-medium ${getPriorityColor(activity.priority)}`}>
                             {(activity.priority ?? '').toUpperCase()} Priority
@@ -419,16 +419,16 @@ export default function ActivitiesPage() {
         {/* Team Performance */}
         <div className="lg:col-span-1">
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-xl font-bold text-gray-900 mb-3">Team Performance</h2>
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Team Performance</h2>
 
             <div className="space-y-2">
               {!isLoading && teamMembers.length === 0 && (
-                <div className="py-8 text-center text-gray-500 text-sm">No team performance data available.</div>
+                <div className="py-6 text-center text-gray-500 text-sm">No team performance data available.</div>
               )}
               {teamMembers.map((member) => (
                 <div key={member.id} className="border border-gray-200 rounded-lg p-3">
-                  <div className="flex items-start gap-3 mb-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
+                  <div className="flex items-start gap-3 mb-2">
+                    <div className="w-10 h-10 rounded-full flex items-center justify-center font-semibold bg-primary-100 text-primary-800">
                       {member.avatar}
                     </div>
                     <div className="flex-1">
@@ -437,7 +437,7 @@ export default function ActivitiesPage() {
                     </div>
                   </div>
 
-                  <div className="space-y-2 mb-3">
+                  <div className="space-y-2 mb-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Tasks</span>
                       <span className="font-medium">{member.tasksCompleted}/{member.tasksTotal}</span>
@@ -450,24 +450,24 @@ export default function ActivitiesPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 text-center mb-3">
+                  <div className="grid grid-cols-3 gap-2 text-center mb-2">
                     <div className="bg-purple-50 rounded p-2">
                       <div className="text-xs text-purple-600 mb-1">Meetings</div>
-                      <div className="text-lg font-bold text-purple-900">{member.meetingsToday}</div>
+                      <div className="text-base font-semibold text-purple-900">{member.meetingsToday}</div>
                     </div>
                     <div className="bg-green-50 rounded p-2">
                       <div className="text-xs text-green-600 mb-1">Calls</div>
-                      <div className="text-lg font-bold text-green-900">{member.callsToday}</div>
+                      <div className="text-base font-semibold text-green-900">{member.callsToday}</div>
                     </div>
                     <div className="bg-orange-50 rounded p-2">
                       <div className="text-xs text-orange-600 mb-1">Emails</div>
-                      <div className="text-lg font-bold text-orange-900">{member.emailsSent}</div>
+                      <div className="text-base font-semibold text-orange-900">{member.emailsSent}</div>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between pt-3 border-t border-gray-100">
                     <span className="text-xs text-gray-600">Productivity Score</span>
-                    <span className={`text-lg font-bold ${getProductivityColor(member.productivityScore)}`}>
+                    <span className={`text-base font-semibold ${getProductivityColor(member.productivityScore)}`}>
                       {member.productivityScore}
                     </span>
                   </div>

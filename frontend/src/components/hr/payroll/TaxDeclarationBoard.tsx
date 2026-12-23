@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { FileText } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -77,7 +78,7 @@ export default function TaxDeclarationBoard() {
   return (
     <div className="w-full h-full px-3 py-2 space-y-3">
       <BoardHeader
-        icon={<FileText className="h-6 w-6 text-blue-600" />}
+        icon={<FileText className="h-4 w-4 text-blue-600" />}
         title="Investment Declarations"
         subtitle="80C, 80D, HRA and other deductions under the old regime; approved amounts reduce TDS in payroll"
         onRefresh={load}
@@ -110,14 +111,14 @@ export default function TaxDeclarationBoard() {
       <Notices error={dialog ? null : act.error} notice={act.notice} />
       <div className="flex flex-wrap gap-2 items-center">
         <SearchBox value={search} onChange={setSearch} />
-        <select className="border rounded-lg px-2 py-2 text-sm" value={fy} onChange={(e) => setFy(e.target.value)} aria-label="Financial year">
+        <select className="h-8 rounded border border-gray-300 px-2 text-sm" value={fy} onChange={(e) => setFy(e.target.value)} aria-label="Financial year">
           {fyOptions().map((y) => (
             <option key={y} value={y}>
               FY {y}
             </option>
           ))}
         </select>
-        <select className="border rounded-lg px-2 py-2 text-sm" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status">
+        <select className="h-8 rounded border border-gray-300 px-2 text-sm" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status">
           {['all', 'draft', 'submitted', 'verified', 'approved', 'rejected'].map((s) => (
             <option key={s} value={s}>
               {s === 'all' ? 'All statuses' : s}
@@ -128,19 +129,19 @@ export default function TaxDeclarationBoard() {
       <TableShell head={['Employee', 'Regime', 'Declared (capped)', 'Proofs', 'Status', '']} loading={loading} empty={!shown.length}>
         {shown.map((r) => (
           <tr key={r.id} className="border-t">
-            <td className="px-3 py-2">
+            <td>
               <div className="font-medium">{r.employeeName}</div>
               <div className="text-xs text-gray-500">
                 {r.employeeCode} · {r.department ?? ''}
               </div>
             </td>
-            <td className="px-3 py-2 capitalize">{r.details?.regime ?? '—'}</td>
-            <td className="px-3 py-2">{inr(cappedTotal(r.details?.declared))}</td>
-            <td className="px-3 py-2">{r.details?.proofs?.length ?? 0}</td>
-            <td className="px-3 py-2">
-              <span className={`px-2 py-0.5 rounded-full text-xs ${TONE[r.status] ?? ''}`}>{r.status}</span>
+            <td className="capitalize">{r.details?.regime ?? '—'}</td>
+            <td>{inr(cappedTotal(r.details?.declared))}</td>
+            <td>{r.details?.proofs?.length ?? 0}</td>
+            <td>
+              <span className={`px-1.5 py-0.5 rounded text-xs ${TONE[r.status] ?? ''}`}>{r.status}</span>
             </td>
-            <td className="px-3 py-2">
+            <td>
               <div className="flex flex-wrap gap-1">
                 {(r.status === 'draft' || r.status === 'rejected') && (
                   <>
@@ -223,8 +224,8 @@ export default function TaxDeclarationBoard() {
       )}
       {dialog?.kind === 'details' && (
         <Shell title={`${dialog.row.employeeName} — FY ${dialog.row.financialYear}`} onClose={() => setDialog(null)} onSubmit={() => setDialog(null)} submitLabel="Close" busy={false} error={null} wide>
-          <table className="w-full text-sm">
-            <thead className="text-left text-gray-600">
+          <DataGrid>
+            <thead className="text-gray-600">
               <tr>
                 <th>Section</th>
                 <th>Declared</th>
@@ -239,7 +240,7 @@ export default function TaxDeclarationBoard() {
                 if (!declared && !proven) return null;
                 return (
                   <tr key={s.key} className="border-t">
-                    <td className="py-1">{s.label}</td>
+                    <td>{s.label}</td>
                     <td>{inr(declared)}</td>
                     <td>{inr(proven)}</td>
                     <td>{dialog.row.details?.verified ? inr(dialog.row.details.verified[s.key]) : '—'}</td>
@@ -247,7 +248,7 @@ export default function TaxDeclarationBoard() {
                 );
               })}
             </tbody>
-          </table>
+          </DataGrid>
           <h4 className="font-medium mt-3 text-sm">Proofs</h4>
           <ul className="text-sm">
             {(dialog.row.details?.proofs ?? []).map((p, i) => (
@@ -432,8 +433,8 @@ function VerifyDialog({
       error={error}
       onSubmit={() => onSubmit(Object.fromEntries(Object.entries(values).map(([k, v]) => [k, Number(v) || 0])), note.trim() || undefined)}
     >
-      <table className="w-full text-sm">
-        <thead className="text-left text-gray-600">
+      <table className="of-table">
+        <thead className="text-gray-600">
           <tr>
             <th>Section</th>
             <th>Declared</th>
@@ -444,11 +445,11 @@ function VerifyDialog({
         <tbody>
           {sections.map((s) => (
             <tr key={s.key} className="border-t">
-              <td className="py-1">{s.key}</td>
+              <td>{s.key}</td>
               <td>{inr(row.details?.declared?.[s.key])}</td>
               <td>{inr(proven(s.key))}</td>
               <td>
-                <input className="border rounded px-1 py-0.5 w-28" type="number" min={0} value={values[s.key]} onChange={(e) => setValues({ ...values, [s.key]: e.target.value })} />
+                <input className="h-8 w-28 rounded border border-gray-300 px-2 text-sm" type="number" min={0} value={values[s.key]} onChange={(e) => setValues({ ...values, [s.key]: e.target.value })} />
               </td>
             </tr>
           ))}

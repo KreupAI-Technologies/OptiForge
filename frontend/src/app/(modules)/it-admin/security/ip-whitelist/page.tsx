@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect, useCallback } from 'react';
 import { Shield, Plus, Trash2, CheckCircle2, XCircle, Globe, MapPin, Building, User, Clock, Download, Save } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -234,16 +236,16 @@ const IPWhitelistPage = () => {
   };
 
   return (
-    <div className="p-6 max-w-[1600px]">
+    <div className="p-3 max-w-[1600px]">
       {loading && (
-        <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">Loading IP whitelist...</div>
+        <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading IP whitelist...</div>
       )}
       {error && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
       )}
       {banner && (
         <div
-          className={`mb-3 rounded-lg border px-4 py-2 text-sm ${
+          className={`mb-2 rounded-lg border px-3 py-2 text-sm ${
             banner.type === 'success'
               ? 'border-green-200 bg-green-50 text-green-700'
               : 'border-red-200 bg-red-50 text-red-700'
@@ -253,91 +255,86 @@ const IPWhitelistPage = () => {
         </div>
       )}
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <Shield className="w-6 h-6 text-green-600" />
-            </div>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">IP Whitelist</h1>
+              <h1 className="text-xl font-semibold text-gray-900">IP Whitelist</h1>
               <p className="text-gray-600">While any entry is active, your company's users can sign in and use the system only from these addresses (platform administrators are exempt). With no active entries, any address is allowed.</p>
             </div>
           </div>
           <div className="flex gap-2">
-            <button
+            <Button
               onClick={handleExport}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
-              <Download className="w-4 h-4" />
+              <Download />
               Export
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleAddEntry}
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               Add IP Entry
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-2 mb-3">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-2 mb-2">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Total Entries</span>
             <Shield className="w-4 h-4 text-blue-600" />
           </div>
-          <div className="text-2xl font-bold text-gray-900">{stats.totalEntries}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.totalEntries}</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Active</span>
             <CheckCircle2 className="w-4 h-4 text-green-600" />
           </div>
-          <div className="text-2xl font-bold text-green-600">{stats.activeEntries}</div>
+          <div className="text-xl font-semibold text-green-600">{stats.activeEntries}</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Expiring Soon</span>
             <Clock className="w-4 h-4 text-yellow-600" />
           </div>
-          <div className="text-2xl font-bold text-yellow-600">{stats.expiringEntries}</div>
+          <div className="text-xl font-semibold text-yellow-600">{stats.expiringEntries}</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Access Today</span>
             <Globe className="w-4 h-4 text-purple-600" />
           </div>
-          <div className="text-2xl font-bold text-purple-600">{stats.totalAccessToday}</div>
+          <div className="text-xl font-semibold text-purple-600">{stats.totalAccessToday}</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Allowed Today</span>
             <CheckCircle2 className="w-4 h-4 text-green-600" />
           </div>
-          <div className="text-2xl font-bold text-green-600">{stats.allowedToday}</div>
+          <div className="text-xl font-semibold text-green-600">{stats.allowedToday}</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Blocked Today</span>
             <XCircle className="w-4 h-4 text-red-600" />
           </div>
-          <div className="text-2xl font-bold text-red-600">{stats.blockedToday}</div>
+          <div className="text-xl font-semibold text-red-600">{stats.blockedToday}</div>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 mb-2">
         <div className="border-b border-gray-200">
-          <div className="flex gap-2 px-6">
+          <div className="flex gap-2 px-3">
             <button
               onClick={() => setActiveTab('whitelist')}
               className={`py-4 px-2 border-b-2 font-medium text-sm transition-colors ${
@@ -363,7 +360,7 @@ const IPWhitelistPage = () => {
 
         {/* Whitelist Tab */}
         {activeTab === 'whitelist' && (
-          <div className="p-6">
+          <div className="p-3">
             {/* Filters */}
             <div className="flex flex-wrap gap-2 mb-3">
               <div className="flex-1 min-w-[300px]">
@@ -372,13 +369,13 @@ const IPWhitelistPage = () => {
                   placeholder="Search by IP or description..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <select
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 {categories.map(cat => (
                   <option key={cat} value={cat.toLowerCase()}>{cat}</option>
@@ -387,7 +384,7 @@ const IPWhitelistPage = () => {
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="active">Active</option>
@@ -398,46 +395,46 @@ const IPWhitelistPage = () => {
 
             {/* Entries Table */}
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <DataGrid search={false} emptyText={null}>
                 <thead>
-                  <tr className="border-b border-gray-200">
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">IP Address</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Type</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Description</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Category</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Added By</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Added Date</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Last Access</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Access Count</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Status</th>
-                    <th className="text-right py-3 px-4 text-sm font-semibold text-gray-900">Actions</th>
+                  <tr>
+                    <th>IP Address</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Added By</th>
+                    <th>Added Date</th>
+                    <th>Last Access</th>
+                    <th>Access Count</th>
+                    <th>Status</th>
+                    <th className="text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredEntries.map((entry) => (
-                    <tr key={entry.id} className="border-b border-gray-100 hover:bg-gray-50">
-                      <td className="py-3 px-4">
-                        <code className="text-sm bg-gray-100 px-2 py-1 rounded">{entry.ipAddress}</code>
+                    <tr key={entry.id}>
+                      <td>
+                        <code className="bg-gray-100 px-2 py-1 rounded">{entry.ipAddress}</code>
                       </td>
-                      <td className="py-3 px-4">
-                        <span className="text-sm text-gray-600">{entry.type}</span>
+                      <td>
+                        <span className="text-gray-600">{entry.type}</span>
                       </td>
-                      <td className="py-3 px-4">
-                        <span className="text-sm text-gray-900">{entry.description}</span>
+                      <td>
+                        <span className="text-gray-900">{entry.description}</span>
                       </td>
-                      <td className="py-3 px-4">
+                      <td>
                         <div className="flex items-center gap-2">
                           {getCategoryIcon(entry.category)}
-                          <span className="text-sm text-gray-600">{entry.category}</span>
+                          <span className="text-gray-600">{entry.category}</span>
                         </div>
                       </td>
-                      <td className="py-3 px-4 text-sm text-gray-600">{entry.addedBy}</td>
-                      <td className="py-3 px-4 text-sm text-gray-600">{entry.addedDate}</td>
-                      <td className="py-3 px-4 text-sm text-gray-600">{entry.lastAccess}</td>
-                      <td className="py-3 px-4 text-sm text-gray-600">{(entry.accessCount ?? 0).toLocaleString()}</td>
-                      <td className="py-3 px-4">
+                      <td className="text-gray-600">{entry.addedBy}</td>
+                      <td className="text-gray-600">{entry.addedDate}</td>
+                      <td className="text-gray-600">{entry.lastAccess}</td>
+                      <td className="text-gray-600">{(entry.accessCount ?? 0).toLocaleString()}</td>
+                      <td>
                         <div>
-                          <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(entry.status)}`}>
+                          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(entry.status)}`}>
                             {entry.status}
                           </span>
                           {entry.expiresAt && (
@@ -447,7 +444,7 @@ const IPWhitelistPage = () => {
                           )}
                         </div>
                       </td>
-                      <td className="py-3 px-4 text-right">
+                      <td className="text-right">
                         <button
                           onClick={() => handleDeleteEntry(entry.id)}
                           disabled={deletingId === entry.id}
@@ -460,12 +457,12 @@ const IPWhitelistPage = () => {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
 
             {filteredEntries.length === 0 && (
-              <div className="text-center py-12">
-                <Shield className="w-12 h-12 text-gray-400 mb-3" />
+              <div className="text-center py-6">
+                <Shield className="w-5 h-5 text-gray-400 mb-3" />
                 <p className="text-gray-600">No IP entries found matching your criteria</p>
               </div>
             )}
@@ -474,56 +471,56 @@ const IPWhitelistPage = () => {
 
         {/* Access Logs Tab */}
         {activeTab === 'logs' && (
-          <div className="p-6">
+          <div className="p-3">
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <DataGrid search={false} emptyText={null}>
                 <thead>
-                  <tr className="border-b border-gray-200">
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">IP Address</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">User</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Action</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Timestamp</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Location</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Device</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Status</th>
+                  <tr>
+                    <th>IP Address</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Timestamp</th>
+                    <th>Location</th>
+                    <th>Device</th>
+                    <th>Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   {accessLogs.map((log) => (
-                    <tr key={log.id} className="border-b border-gray-100 hover:bg-gray-50">
-                      <td className="py-3 px-4">
-                        <code className="text-sm bg-gray-100 px-2 py-1 rounded">{log.ipAddress}</code>
+                    <tr key={log.id}>
+                      <td>
+                        <code className="bg-gray-100 px-2 py-1 rounded">{log.ipAddress}</code>
                       </td>
-                      <td className="py-3 px-4">
+                      <td>
                         <div>
-                          <div className="text-sm font-medium text-gray-900">{log.userName}</div>
+                          <div className="font-medium text-gray-900">{log.userName}</div>
                           {log.email !== '-' && (
                             <div className="text-xs text-gray-500">{log.email}</div>
                           )}
                         </div>
                       </td>
-                      <td className="py-3 px-4 text-sm text-gray-600">{log.action}</td>
-                      <td className="py-3 px-4 text-sm text-gray-600">{log.timestamp}</td>
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
+                      <td className="text-gray-600">{log.action}</td>
+                      <td className="text-gray-600">{log.timestamp}</td>
+                      <td>
+                        <div className="flex items-center gap-2 text-gray-600">
                           <MapPin className="w-4 h-4" />
                           {log.location}
                         </div>
                       </td>
-                      <td className="py-3 px-4 text-sm text-gray-600">{log.device}</td>
-                      <td className="py-3 px-4">
-                        <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(log.status)}`}>
+                      <td className="text-gray-600">{log.device}</td>
+                      <td>
+                        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(log.status)}`}>
                           {log.status}
                         </span>
                       </td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
             {accessLogs.length === 0 && (
-              <div className="text-center py-12">
-                <Globe className="w-12 h-12 text-gray-400 mb-3" />
+              <div className="text-center py-6">
+                <Globe className="w-5 h-5 text-gray-400 mb-3" />
                 <p className="text-gray-600">No access logs found</p>
               </div>
             )}
@@ -533,19 +530,19 @@ const IPWhitelistPage = () => {
 
       {/* Add Entry Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full mx-4">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg max-w-2xl w-full mx-3">
             <div className="flex items-center justify-between p-3 border-b border-gray-200">
-              <h3 className="text-xl font-bold text-gray-900">Add IP Whitelist Entry</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Add IP Whitelist Entry</h3>
               <button
                 onClick={() => setShowAddModal(false)}
                 className="text-gray-400 hover:text-gray-600"
               >
-                <XCircle className="w-6 h-6" />
+                <XCircle className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveEntry} className="p-6">
+            <form onSubmit={handleSaveEntry} className="p-3">
               <div className="space-y-2">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -557,7 +554,7 @@ const IPWhitelistPage = () => {
                     value={formIp}
                     onChange={(e) => setFormIp(e.target.value)}
                     placeholder="e.g., 192.168.1.100 or 192.168.1.0/24"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                   <p className="text-xs text-gray-500 mt-1">
                     Enter a single IP address or CIDR notation for range
@@ -572,7 +569,7 @@ const IPWhitelistPage = () => {
                     required
                     value={formType}
                     onChange={(e) => setFormType(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select type</option>
                     <option value="single">Single IP</option>
@@ -590,7 +587,7 @@ const IPWhitelistPage = () => {
                     value={formDescription}
                     onChange={(e) => setFormDescription(e.target.value)}
                     placeholder="e.g., Corporate Office Network"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -602,7 +599,7 @@ const IPWhitelistPage = () => {
                     required
                     value={formCategory}
                     onChange={(e) => setFormCategory(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select category</option>
                     <option value="office">Office</option>
@@ -622,7 +619,7 @@ const IPWhitelistPage = () => {
                     type="date"
                     value={formExpiresAt}
                     onChange={(e) => setFormExpiresAt(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                   <p className="text-xs text-gray-500 mt-1">
                     Leave empty for permanent access
@@ -630,22 +627,21 @@ const IPWhitelistPage = () => {
                 </div>
               </div>
 
-              <div className="flex gap-3 mt-6">
-                <button
+              <div className="flex gap-3 mt-3">
+                <Button
                   type="submit"
                   disabled={submitting}
-                  className="flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-60"
                 >
-                  <Save className="w-4 h-4" />
+                  <Save />
                   {submitting ? 'Adding...' : 'Add Entry'}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
                 >
                   Cancel
-                </button>
+                </Button>
               </div>
             </form>
           </div>

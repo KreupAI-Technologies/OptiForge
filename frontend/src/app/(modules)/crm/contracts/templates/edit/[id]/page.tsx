@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { ArrowLeft, Save, FileText, Calendar, DollarSign, AlertCircle, Plus, X } from 'lucide-react';
+import { ArrowLeft, Save, DollarSign, AlertCircle, Plus, X } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
 
 interface TemplateFormData {
@@ -181,31 +182,30 @@ export default function EditTemplatePage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       <div className="w-full">
         {/* Header */}
-        <div className="mb-3">
+        <div className="mb-2">
           <button
             onClick={handleCancel}
             className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-2 transition-colors"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <ArrowLeft className="w-4 h-4" />
             Back to Templates
           </button>
-          <h1 className="text-3xl font-bold text-gray-900">Edit Contract Template</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Edit Contract Template</h1>
           <p className="text-gray-600 mt-2">Update template details and default terms</p>
         </div>
 
         {/* Form */}
         {submitError && (
-          <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{submitError}</div>
+          <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{submitError}</div>
         )}
-        <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-gray-200 shadow-sm">
-          <div className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-gray-200">
+          <div className="p-3 space-y-2">
             {/* Basic Information */}
             <div>
-              <h2 className="text-xl font-bold text-gray-900 mb-2 flex items-center gap-2">
-                <FileText className="w-5 h-5" />
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Template Information
               </h2>
               <div className="space-y-2">
@@ -218,7 +218,7 @@ export default function EditTemplatePage() {
                     value={formData.name}
                     onChange={(e) => handleChange('name', e.target.value)}
                     placeholder="e.g., Enterprise Software License Agreement"
-                    className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                    className={`w-full px-4 py-2 border rounded-lg ${
                       errors.name ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -237,7 +237,7 @@ export default function EditTemplatePage() {
                   <select
                     value={formData.category}
                     onChange={(e) => handleChange('category', e.target.value as TemplateFormData['category'])}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="service">Service</option>
                     <option value="subscription">Subscription</option>
@@ -257,7 +257,7 @@ export default function EditTemplatePage() {
                     onChange={(e) => handleChange('description', e.target.value)}
                     placeholder="Brief description of the template..."
                     rows={3}
-                    className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                    className={`w-full px-4 py-2 border rounded-lg ${
                       errors.description ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -269,9 +269,8 @@ export default function EditTemplatePage() {
             </div>
 
             {/* Default Terms */}
-            <div className="pt-6 border-t border-gray-200">
-              <h2 className="text-xl font-bold text-gray-900 mb-2 flex items-center gap-2">
-                <Calendar className="w-5 h-5" />
+            <div className="pt-3 border-t border-gray-200">
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Default Contract Terms
               </h2>
               <div className="space-y-2">
@@ -285,7 +284,7 @@ export default function EditTemplatePage() {
                       value={formData.defaultDuration}
                       onChange={(e) => handleChange('defaultDuration', parseInt(e.target.value) || 0)}
                       min="1"
-                      className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                      className={`w-full px-4 py-2 border rounded-lg ${
                         errors.defaultDuration ? 'border-red-500' : 'border-gray-300'
                       }`}
                     />
@@ -299,13 +298,13 @@ export default function EditTemplatePage() {
                       Default Value <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
-                      <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                       <input
                         type="number"
                         value={formData.defaultValue}
                         onChange={(e) => handleChange('defaultValue', parseFloat(e.target.value) || 0)}
                         step="0.01"
-                        className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                        className={`w-full pl-10 pr-4 py-2 border rounded-lg ${
                           errors.defaultValue ? 'border-red-500' : 'border-gray-300'
                         }`}
                       />
@@ -324,7 +323,7 @@ export default function EditTemplatePage() {
                     <select
                       value={formData.billingCycle}
                       onChange={(e) => handleChange('billingCycle', e.target.value as TemplateFormData['billingCycle'])}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="monthly">Monthly</option>
                       <option value="quarterly">Quarterly</option>
@@ -340,7 +339,7 @@ export default function EditTemplatePage() {
                       value={formData.paymentTerms}
                       onChange={(e) => handleChange('paymentTerms', e.target.value)}
                       placeholder="e.g., Net 30"
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -351,7 +350,7 @@ export default function EditTemplatePage() {
                       type="checkbox"
                       checked={formData.autoRenew}
                       onChange={(e) => handleChange('autoRenew', e.target.checked)}
-                      className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                      className="w-4 h-4 text-blue-600 rounded border-gray-300"
                     />
                     <span className="text-sm font-medium text-gray-700">Auto-Renewal</span>
                   </label>
@@ -366,7 +365,7 @@ export default function EditTemplatePage() {
                         value={formData.renewalNoticeDays}
                         onChange={(e) => handleChange('renewalNoticeDays', parseInt(e.target.value) || 0)}
                         min="0"
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   )}
@@ -375,8 +374,8 @@ export default function EditTemplatePage() {
             </div>
 
             {/* Contract Clauses */}
-            <div className="pt-6 border-t border-gray-200">
-              <h2 className="text-xl font-bold text-gray-900 mb-2">Contract Clauses</h2>
+            <div className="pt-3 border-t border-gray-200">
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Contract Clauses</h2>
               <div className="space-y-3">
                 {(formData.clauses ?? []).map((clause, index) => (
                   <div key={index} className="flex items-center gap-2">
@@ -388,15 +387,17 @@ export default function EditTemplatePage() {
                         newClauses[index] = e.target.value;
                         handleChange('clauses', newClauses);
                       }}
-                      className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                     />
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       type="button"
                       onClick={() => removeClause(index)}
-                      className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      className="text-red-700"
                     >
-                      <X className="w-5 h-5" />
-                    </button>
+                      <X />
+                    </Button>
                   </div>
                 ))}
 
@@ -407,30 +408,29 @@ export default function EditTemplatePage() {
                     onChange={(e) => setNewClause(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addClause())}
                     placeholder="Add new clause..."
-                    className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                   />
-                  <button
+                  <Button
                     type="button"
                     onClick={addClause}
-                    className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                   >
-                    <Plus className="w-4 h-4" />
+                    <Plus />
                     Add
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>
 
             {/* Legal Protections */}
-            <div className="pt-6 border-t border-gray-200">
-              <h2 className="text-xl font-bold text-gray-900 mb-2">Legal Protections</h2>
+            <div className="pt-3 border-t border-gray-200">
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Legal Protections</h2>
               <div className="space-y-3">
                 <label className="flex items-center gap-3 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formData.includesSLA}
                     onChange={(e) => handleChange('includesSLA', e.target.checked)}
-                    className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                    className="w-4 h-4 text-blue-600 rounded border-gray-300"
                   />
                   <span className="text-sm font-medium text-gray-700">Include Service Level Agreement (SLA)</span>
                 </label>
@@ -440,7 +440,7 @@ export default function EditTemplatePage() {
                     type="checkbox"
                     checked={formData.includesTermination}
                     onChange={(e) => handleChange('includesTermination', e.target.checked)}
-                    className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                    className="w-4 h-4 text-blue-600 rounded border-gray-300"
                   />
                   <span className="text-sm font-medium text-gray-700">Include Termination Clauses</span>
                 </label>
@@ -450,7 +450,7 @@ export default function EditTemplatePage() {
                     type="checkbox"
                     checked={formData.includesIPRights}
                     onChange={(e) => handleChange('includesIPRights', e.target.checked)}
-                    className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                    className="w-4 h-4 text-blue-600 rounded border-gray-300"
                   />
                   <span className="text-sm font-medium text-gray-700">Include Intellectual Property Rights</span>
                 </label>
@@ -460,7 +460,7 @@ export default function EditTemplatePage() {
                     type="checkbox"
                     checked={formData.includesConfidentiality}
                     onChange={(e) => handleChange('includesConfidentiality', e.target.checked)}
-                    className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                    className="w-4 h-4 text-blue-600 rounded border-gray-300"
                   />
                   <span className="text-sm font-medium text-gray-700">Include Confidentiality (NDA)</span>
                 </label>
@@ -468,8 +468,8 @@ export default function EditTemplatePage() {
             </div>
 
             {/* Tags */}
-            <div className="pt-6 border-t border-gray-200">
-              <h2 className="text-xl font-bold text-gray-900 mb-2">Tags</h2>
+            <div className="pt-3 border-t border-gray-200">
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Tags</h2>
               <div className="space-y-3">
                 <div className="flex flex-wrap gap-2">
                   {(formData.tags ?? []).map((tag, index) => (
@@ -496,16 +496,15 @@ export default function EditTemplatePage() {
                     onChange={(e) => setNewTag(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addTag())}
                     placeholder="Add new tag..."
-                    className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                   />
-                  <button
+                  <Button
                     type="button"
                     onClick={addTag}
-                    className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                   >
-                    <Plus className="w-4 h-4" />
+                    <Plus />
                     Add
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>
@@ -513,21 +512,20 @@ export default function EditTemplatePage() {
 
           {/* Actions */}
           <div className="px-3 py-2 bg-gray-50 border-t border-gray-200 rounded-b-lg flex items-center justify-end gap-3">
-            <button
+            <Button
+              variant="outline"
               type="button"
               onClick={handleCancel}
-              className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={submitting || loading}
-              className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-60"
             >
-              <Save className="w-4 h-4" />
+              <Save />
               {submitting ? 'Updating...' : 'Update Template'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

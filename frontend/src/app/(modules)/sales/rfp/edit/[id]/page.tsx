@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ui/button';
 import { use } from 'react';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -67,9 +68,9 @@ export default function RFPEditPage({ params: paramsPromise }: { params: Promise
 
   if (loading) {
     return (
-      <div className="w-full min-h-screen px-4 py-2 flex items-center justify-center">
+      <div className="w-full min-h-screen px-3 py-2 flex items-center justify-center">
         <div className="flex flex-col items-center gap-2">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+          <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
           <p className="text-gray-600">Loading RFP…</p>
         </div>
       </div>
@@ -78,16 +79,15 @@ export default function RFPEditPage({ params: paramsPromise }: { params: Promise
 
   if (error || !rfp) {
     return (
-      <div className="w-full min-h-screen px-4 py-2 flex items-center justify-center">
+      <div className="w-full min-h-screen px-3 py-2 flex items-center justify-center">
         <div className="flex flex-col items-center gap-2 text-center">
-          <AlertCircle className="h-12 w-12 text-red-500" />
+          <AlertCircle className="h-5 w-5 text-red-500" />
           <p className="text-red-600 font-medium">{error || 'RFP not found'}</p>
-          <button
+          <Button
             onClick={() => router.push('/sales/rfp')}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             Back to RFPs
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -97,7 +97,7 @@ export default function RFPEditPage({ params: paramsPromise }: { params: Promise
     'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent';
 
   return (
-    <div className="w-full min-h-screen px-4 py-2">
+    <div className="p-3">
       <button
         onClick={() => router.push(`/sales/rfp/view/${rfp.id}`)}
         className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 mb-2"
@@ -105,31 +105,30 @@ export default function RFPEditPage({ params: paramsPromise }: { params: Promise
         <ChevronLeft className="w-4 h-4" /> Back to RFP
       </button>
 
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Edit RFP</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Edit RFP</h1>
           <p className="text-sm text-gray-600">{rfp.rfpNumber}</p>
         </div>
-        <button
+        <Button
           onClick={handleSave}
           disabled={saving}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2 text-sm"
         >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           Save Changes
-        </button>
+        </Button>
       </div>
 
       {saveError && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="w-4 h-4" />
           <span>{saveError}</span>
         </div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 space-y-3">
-          <h3 className="text-lg font-semibold text-gray-900">Overview</h3>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 space-y-3">
+          <h3 className="text-sm font-semibold text-gray-900">Overview</h3>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>
             <input type="text" value={rfp.title || ''} onChange={(e) => update('title', e.target.value)} className={inputClass} />
@@ -162,8 +161,8 @@ export default function RFPEditPage({ params: paramsPromise }: { params: Promise
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 space-y-3">
-          <h3 className="text-lg font-semibold text-gray-900">Scope & Commercial</h3>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 space-y-3">
+          <h3 className="text-sm font-semibold text-gray-900">Scope & Commercial</h3>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Project Scope</label>
             <textarea value={rfp.projectScope || ''} onChange={(e) => update('projectScope', e.target.value)} rows={3} className={inputClass} />

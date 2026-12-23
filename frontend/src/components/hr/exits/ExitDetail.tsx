@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { CheckCircle2, Circle, MinusCircle, Printer, X } from 'lucide-react';
 import {
@@ -76,13 +77,13 @@ export default function ExitDetail({
   const depts = department ? [department] : EXIT_DEPARTMENTS;
 
   return (
-    <aside className="w-[30rem] shrink-0 bg-white border rounded-lg p-4 space-y-3">
+    <aside className="w-[30rem] shrink-0 bg-white border rounded-lg p-3 space-y-2">
       <div className="flex justify-between items-start">
         <div>
           <h2 className="font-semibold text-gray-900">{x.employeeName}</h2>
           <p className="text-xs text-gray-500">{x.resignationNumber} · {x.employeeCode} · last day {day(x.lastWorkingDay)}</p>
         </div>
-        <button onClick={onClose} aria-label="Close" className="p-1 rounded hover:bg-gray-100"><X className="h-4 w-4" /></button>
+        <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close"><X /></Button>
       </div>
       <StageBadge stage={x.stage} />
       <div className="flex gap-1 border-b">
@@ -267,8 +268,8 @@ export default function ExitDetail({
           {s ? (
             <>
               <p className="text-xs text-gray-600">{s.settlementNumber} · <Badge value={(s.status ?? '').replace('_', ' ')} />{s.calculatedBy ? ` · calculated by ${s.calculatedBy}` : ''}{s.approvedBy ? ` · approved by ${s.approvedBy}` : ''}</p>
-              <table className="w-full text-xs">
-                <tbody className="divide-y">
+              <table className="of-table">
+                <tbody>
                   <tr><td>Salary ({s.otherEarningsDetails?.salaryDays ?? '—'} of {s.otherEarningsDetails?.daysInMonth ?? '—'} days)</td><td className="text-right">{money(s.salaryDue)}</td></tr>
                   <tr><td>Leave encashment ({s.leaveEncashDays} days)</td><td className="text-right">{money(s.leaveEncashment)}</td></tr>
                   <tr><td>Gratuity ({Number(s.gratuityYears).toFixed(1)} yrs service)</td><td className="text-right">{money(s.gratuity)}</td></tr>

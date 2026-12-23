@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
@@ -123,7 +124,7 @@ export function RecordFormDialog({
               <select
                 value={String(raw[f.name] ?? '')}
                 onChange={(e) => setRaw((r) => ({ ...r, [f.name]: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select…</option>
                 {(loaded[f.name] ?? f.options ?? []).map((o) => {
@@ -141,7 +142,7 @@ export function RecordFormDialog({
                 onChange={(e) => setRaw((r) => ({ ...r, [f.name]: e.target.value }))}
                 rows={3}
                 placeholder={f.placeholder}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               />
             ) : f.type === 'checkbox' ? (
               <input
@@ -157,7 +158,7 @@ export function RecordFormDialog({
                 onChange={(e) => setRaw((r) => ({ ...r, [f.name]: e.target.value }))}
                 placeholder={f.placeholder}
                 step={f.type === 'number' ? 'any' : undefined}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             )}
           </label>
@@ -195,15 +196,15 @@ export function RecordDetailsDialog({
     ([k, v]) => !hide.includes(k) && (v === null || typeof v !== 'object'),
   );
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3" role="dialog" aria-modal="true">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col">
-        <div className="flex justify-between items-center px-4 py-3 border-b">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" role="dialog" aria-modal="true">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] flex flex-col">
+        <div className="flex justify-between items-center px-3 py-2 border-b">
           <h2 className="font-semibold text-gray-900">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="p-1 rounded hover:bg-gray-100">
-            <X className="h-5 w-5" />
-          </button>
+          <Button variant="ghost" size="icon" type="button" onClick={onClose} aria-label="Close">
+            <X />
+          </Button>
         </div>
-        <dl className="p-4 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 overflow-y-auto text-sm">
+        <dl className="p-3 grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2 overflow-y-auto text-sm">
           {entries.map(([k, v]) => (
             <div key={k} className="flex justify-between gap-3 border-b border-gray-100 py-1">
               <dt className="text-gray-500">{label(k)}</dt>
@@ -211,11 +212,11 @@ export function RecordDetailsDialog({
             </div>
           ))}
         </dl>
-        <div className="px-4 py-3 border-t bg-gray-50 rounded-b-lg flex justify-end gap-2">
+        <div className="px-3 py-2 border-t bg-gray-50 rounded-b-lg flex justify-end gap-2">
           {actions}
-          <button type="button" onClick={onClose} className="px-4 py-2 text-sm rounded-lg border border-gray-300 bg-white">
+          <Button variant="outline" type="button" onClick={onClose}>
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -269,13 +270,12 @@ export function RecordDialogHost({
         onClose={close}
         actions={
           editable && record.id ? (
-            <button
+            <Button
               type="button"
               onClick={() => setState({ mode: 'edit', record })}
-              className="px-4 py-2 text-sm rounded-lg bg-blue-600 text-white hover:bg-blue-700"
             >
               Edit
-            </button>
+            </Button>
           ) : undefined
         }
       />

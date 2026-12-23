@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { projectIssuesService, IssueAttachment, IssueActivity, IssueLink } from '@/services/project-issues.service';
@@ -40,16 +41,10 @@ import {
   Link as LinkIcon,
   ArrowUp,
   FileText,
-  TrendingUp,
   Search,
-  BarChart3,
   GitBranch,
-  Flag,
   XCircle,
   Target,
-  Clock,
-  Users,
-  Shield,
   Calendar,
 } from 'lucide-react';
 import { ProjectOptions } from '@/components/ui/MasterOptions';
@@ -123,30 +118,27 @@ export function LogIssueModal({ isOpen, onClose, onSubmit }: LogIssueModalProps)
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl  w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-red-600 to-red-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <AlertCircle className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Log New Issue</h2>
-              <p className="text-red-100 text-sm">Report a new project issue</p>
+              <h2 className="text-base font-semibold">Log New Issue</h2>
+              <p className="text-gray-600 text-sm">Report a new project issue</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-2">
           {/* Basic Information */}
           <div className="space-y-2">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-red-600" />
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-red-600" />
               Issue Details
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -159,7 +151,7 @@ export function LogIssueModal({ isOpen, onClose, onSubmit }: LogIssueModalProps)
                   required
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Brief description of the issue"
                 />
               </div>
@@ -171,7 +163,7 @@ export function LogIssueModal({ isOpen, onClose, onSubmit }: LogIssueModalProps)
                   required
                   value={formData.projectNumber}
                   onChange={(e) => setFormData({ ...formData, projectNumber: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select project</option>
                   <ProjectOptions />
@@ -185,7 +177,7 @@ export function LogIssueModal({ isOpen, onClose, onSubmit }: LogIssueModalProps)
                   required
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value as any })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="Technical">Technical</option>
                   <option value="Financial">Financial</option>
@@ -207,7 +199,7 @@ export function LogIssueModal({ isOpen, onClose, onSubmit }: LogIssueModalProps)
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 rows={4}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Detailed description of the issue..."
               />
             </div>
@@ -215,8 +207,7 @@ export function LogIssueModal({ isOpen, onClose, onSubmit }: LogIssueModalProps)
 
           {/* Impact Assessment */}
           <div className="space-y-2">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-red-600" />
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
               Impact Assessment
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -228,7 +219,7 @@ export function LogIssueModal({ isOpen, onClose, onSubmit }: LogIssueModalProps)
                   required
                   value={formData.impact}
                   onChange={(e) => setFormData({ ...formData, impact: e.target.value as any })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="Low">Low</option>
                   <option value="Medium">Medium</option>
@@ -244,7 +235,7 @@ export function LogIssueModal({ isOpen, onClose, onSubmit }: LogIssueModalProps)
                   required
                   value={formData.priority}
                   onChange={(e) => setFormData({ ...formData, priority: e.target.value as any })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="P4">P4 - Low</option>
                   <option value="P3">P3 - Medium</option>
@@ -261,7 +252,7 @@ export function LogIssueModal({ isOpen, onClose, onSubmit }: LogIssueModalProps)
                   min="0"
                   value={formData.costImpact}
                   onChange={(e) => setFormData({ ...formData, costImpact: parseFloat(e.target.value) || 0 })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="0"
                 />
               </div>
@@ -274,7 +265,7 @@ export function LogIssueModal({ isOpen, onClose, onSubmit }: LogIssueModalProps)
                   min="0"
                   value={formData.scheduleImpact}
                   onChange={(e) => setFormData({ ...formData, scheduleImpact: parseInt(e.target.value) || 0 })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="0"
                 />
               </div>
@@ -283,8 +274,7 @@ export function LogIssueModal({ isOpen, onClose, onSubmit }: LogIssueModalProps)
 
           {/* Assignment */}
           <div className="space-y-2">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <Users className="w-5 h-5 text-red-600" />
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
               Assignment & Timeline
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -296,7 +286,7 @@ export function LogIssueModal({ isOpen, onClose, onSubmit }: LogIssueModalProps)
                   required
                   value={formData.assignedTo}
                   onChange={(e) => setFormData({ ...formData, assignedTo: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select person/team</option>
                   {assigneeOptions.map((name) => (
@@ -313,7 +303,7 @@ export function LogIssueModal({ isOpen, onClose, onSubmit }: LogIssueModalProps)
                   required
                   value={formData.targetDate}
                   onChange={(e) => setFormData({ ...formData, targetDate: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -329,27 +319,27 @@ export function LogIssueModal({ isOpen, onClose, onSubmit }: LogIssueModalProps)
               value={formData.mitigationPlan}
               onChange={(e) => setFormData({ ...formData, mitigationPlan: e.target.value })}
               rows={3}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Describe the plan to resolve or mitigate this issue..."
             />
           </div>
 
           {/* Footer */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="destructive"
               type="submit"
-              className="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors flex items-center gap-2"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               Log Issue
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -377,26 +367,23 @@ export function EditIssueModal({ isOpen, onClose, issue, onSubmit }: EditIssueMo
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl  w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-purple-600 to-purple-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <AlertCircle className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Edit Issue</h2>
-              <p className="text-purple-100 text-sm">{issue.number} - Update issue details</p>
+              <h2 className="text-base font-semibold">Edit Issue</h2>
+              <p className="text-gray-600 text-sm">{issue.number} - Update issue details</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body - Similar fields to Log Issue Modal */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-1">Issue Title</label>
@@ -405,7 +392,7 @@ export function EditIssueModal({ isOpen, onClose, issue, onSubmit }: EditIssueMo
                 required
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -414,7 +401,7 @@ export function EditIssueModal({ isOpen, onClose, issue, onSubmit }: EditIssueMo
                 required
                 value={formData.status}
                 onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="Open">Open</option>
                 <option value="In Progress">In Progress</option>
@@ -429,7 +416,7 @@ export function EditIssueModal({ isOpen, onClose, issue, onSubmit }: EditIssueMo
                 required
                 value={formData.priority}
                 onChange={(e) => setFormData({ ...formData, priority: e.target.value as any })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="P4">P4 - Low</option>
                 <option value="P3">P3 - Medium</option>
@@ -444,7 +431,7 @@ export function EditIssueModal({ isOpen, onClose, issue, onSubmit }: EditIssueMo
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 rows={4}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -454,7 +441,7 @@ export function EditIssueModal({ isOpen, onClose, issue, onSubmit }: EditIssueMo
                 required
                 value={formData.assignedTo}
                 onChange={(e) => setFormData({ ...formData, assignedTo: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -464,27 +451,26 @@ export function EditIssueModal({ isOpen, onClose, issue, onSubmit }: EditIssueMo
                 required
                 value={formData.targetDate}
                 onChange={(e) => setFormData({ ...formData, targetDate: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
 
           {/* Footer */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center gap-2"
             >
-              <Save className="w-4 h-4" />
+              <Save />
               Save Changes
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -516,28 +502,24 @@ export function AssignIssueModal({ isOpen, onClose, issue, onSubmit }: AssignIss
     onClose();
   };
 
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+        <div className="px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Users className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Assign Issue</h2>
-              <p className="text-blue-100 text-sm">{issue.number} - {issue.title}</p>
+              <h2 className="text-base font-semibold">Assign Issue</h2>
+              <p className="text-gray-600 text-sm">{issue.number} - {issue.title}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Assign To <span className="text-red-500">*</span>
@@ -546,7 +528,7 @@ export function AssignIssueModal({ isOpen, onClose, issue, onSubmit }: AssignIss
               required
               value={formData.assignedTo}
               onChange={(e) => setFormData({ ...formData, assignedTo: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select person or team</option>
               {teamMembers.map((member, index) => (
@@ -565,7 +547,7 @@ export function AssignIssueModal({ isOpen, onClose, issue, onSubmit }: AssignIss
               value={formData.comment}
               onChange={(e) => setFormData({ ...formData, comment: e.target.value })}
               rows={3}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Add a note about this assignment..."
             />
           </div>
@@ -576,7 +558,7 @@ export function AssignIssueModal({ isOpen, onClose, issue, onSubmit }: AssignIss
               id="notifyUser"
               checked={formData.notifyUser}
               onChange={(e) => setFormData({ ...formData, notifyUser: e.target.checked })}
-              className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+              className="w-4 h-4 text-blue-600 rounded"
             />
             <label htmlFor="notifyUser" className="text-sm text-gray-700">
               Send email notification to assignee
@@ -590,21 +572,20 @@ export function AssignIssueModal({ isOpen, onClose, issue, onSubmit }: AssignIss
           </div>
 
           {/* Footer */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
             >
-              <CheckCircle className="w-4 h-4" />
+              <CheckCircle />
               Assign
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -635,24 +616,21 @@ export function UpdateStatusModal({ isOpen, onClose, issue, onSubmit }: UpdateSt
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-green-600 to-green-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Flag className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Update Status</h2>
-              <p className="text-green-100 text-sm">{issue.number} - Change issue status</p>
+              <h2 className="text-base font-semibold">Update Status</h2>
+              <p className="text-gray-600 text-sm">{issue.number} - Change issue status</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               New Status <span className="text-red-500">*</span>
@@ -661,7 +639,7 @@ export function UpdateStatusModal({ isOpen, onClose, issue, onSubmit }: UpdateSt
               required
               value={formData.status}
               onChange={(e) => setFormData({ ...formData, status: e.target.value as IssueRisk['status'] })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="Open">Open</option>
               <option value="In Progress">In Progress</option>
@@ -680,7 +658,7 @@ export function UpdateStatusModal({ isOpen, onClose, issue, onSubmit }: UpdateSt
               value={formData.comment}
               onChange={(e) => setFormData({ ...formData, comment: e.target.value })}
               rows={4}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Explain the reason for this status change..."
             />
           </div>
@@ -692,14 +670,14 @@ export function UpdateStatusModal({ isOpen, onClose, issue, onSubmit }: UpdateSt
             </p>
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-            <button type="button" onClick={onClose} className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+            <Button variant="outline" type="button" onClick={onClose}>
               Cancel
-            </button>
-            <button type="submit" className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2">
-              <CheckCircle className="w-4 h-4" />
+            </Button>
+            <Button type="submit">
+              <CheckCircle />
               Update Status
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -735,28 +713,25 @@ export function AddCommentModal({ isOpen, onClose, issue, onSubmit }: AddComment
     .map((a, i) => ({ id: i, user: a.by, time: dateTimeText(a.at), text: a.text, isPrivate: !!a.isPrivate }));
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-cyan-600 to-cyan-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <MessageSquare className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Comments & Discussion</h2>
-              <p className="text-cyan-100 text-sm">{issue.number} - {issue.title}</p>
+              <h2 className="text-base font-semibold">Comments & Discussion</h2>
+              <p className="text-gray-600 text-sm">{issue.number} - {issue.title}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Existing Comments */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-900 mb-3">Previous Comments</h3>
-            <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Previous Comments</h3>
+            <div className="space-y-2">
               {comments.length === 0 && <p className="text-sm text-gray-500">No comments yet.</p>}
               {comments.map(comment => (
                 <div key={comment.id} className="border border-gray-200 rounded-lg p-3">
@@ -788,7 +763,7 @@ export function AddCommentModal({ isOpen, onClose, issue, onSubmit }: AddComment
                 value={formData.comment}
                 onChange={(e) => setFormData({ ...formData, comment: e.target.value })}
                 rows={4}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Type your comment here..."
               />
             </div>
@@ -806,14 +781,14 @@ export function AddCommentModal({ isOpen, onClose, issue, onSubmit }: AddComment
               </label>
             </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-              <button type="button" onClick={onClose} className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+            <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+              <Button variant="outline" type="button" onClick={onClose}>
                 Close
-              </button>
-              <button type="submit" className="px-6 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 flex items-center gap-2">
-                <MessageSquare className="w-4 h-4" />
+              </Button>
+              <Button type="submit">
+                <MessageSquare />
                 Add Comment
-              </button>
+              </Button>
             </div>
           </form>
         </div>
@@ -853,35 +828,31 @@ export function AttachFilesModal({ isOpen, onClose, issue, onSubmit }: AttachFil
     onClose();
   };
 
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Paperclip className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Attachments</h2>
-              <p className="text-indigo-100 text-sm">{issue.number} - Upload files and documents</p>
+              <h2 className="text-base font-semibold">Attachments</h2>
+              <p className="text-gray-600 text-sm">{issue.number} - Upload files and documents</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Existing Attachments */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-900 mb-3">Existing Attachments</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Existing Attachments</h3>
             <div className="space-y-2">
               {existing.length === 0 && <p className="text-sm text-gray-500">No attachments yet.</p>}
               {existing.map(attachment => (
                 <div key={attachment.id} className="flex items-center justify-between border border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-3">
-                    <FileText className="w-5 h-5 text-gray-400" />
+                    <FileText className="w-4 h-4 text-gray-400" />
                     <div>
                       <p className="text-sm font-medium text-gray-900">{attachment.fileName}</p>
                       <p className="text-xs text-gray-500">
@@ -900,7 +871,7 @@ export function AttachFilesModal({ isOpen, onClose, issue, onSubmit }: AttachFil
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Upload New Files</label>
               <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center">
-                <Paperclip className="w-12 h-12 text-gray-400 mb-3" />
+                <Paperclip className="w-5 h-5 text-gray-400 mb-3" />
                 <input
                   type="file"
                   multiple
@@ -927,18 +898,17 @@ export function AttachFilesModal({ isOpen, onClose, issue, onSubmit }: AttachFil
               )}
             </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-              <button type="button" onClick={onClose} className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+            <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+              <Button variant="outline" type="button" onClick={onClose}>
                 Close
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
                 disabled={files.length === 0}
-                className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
               >
-                <Paperclip className="w-4 h-4" />
+                <Paperclip />
                 Upload Files ({files.length})
-              </button>
+              </Button>
             </div>
           </form>
         </div>
@@ -974,33 +944,30 @@ export function LinkItemsModal({ isOpen, onClose, issue, onSubmit, onUnlink }: L
   const linkedItems = (issue.links ?? []).map((l) => ({ type: l.itemType, id: l.itemId, title: `linked by ${l.by}`, relationship: l.relationshipType }));
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-teal-600 to-teal-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <LinkIcon className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Linked Items</h2>
-              <p className="text-teal-100 text-sm">{issue.number} - Link to tasks, risks, changes</p>
+              <h2 className="text-base font-semibold">Linked Items</h2>
+              <p className="text-gray-600 text-sm">{issue.number} - Link to tasks, risks, changes</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Existing Links */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-900 mb-3">Current Links</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Current Links</h3>
             <div className="space-y-2">
               {linkedItems.length === 0 && <p className="text-sm text-gray-500">Nothing linked yet.</p>}
               {linkedItems.map((item, index) => (
                 <div key={index} className="flex items-center justify-between border border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-3">
-                    <GitBranch className="w-5 h-5 text-gray-400" />
+                    <GitBranch className="w-4 h-4 text-gray-400" />
                     <div>
                       <p className="text-sm font-medium text-gray-900">
                         {item.id} - {item.title}
@@ -1030,7 +997,7 @@ export function LinkItemsModal({ isOpen, onClose, issue, onSubmit, onUnlink }: L
                 <select
                   value={formData.itemType}
                   onChange={(e) => setFormData({ ...formData, itemType: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="Task">Task</option>
                   <option value="Risk">Risk</option>
@@ -1043,7 +1010,7 @@ export function LinkItemsModal({ isOpen, onClose, issue, onSubmit, onUnlink }: L
                 <select
                   value={formData.relationshipType}
                   onChange={(e) => setFormData({ ...formData, relationshipType: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="Relates to">Relates to</option>
                   <option value="Blocks">Blocks</option>
@@ -1058,25 +1025,25 @@ export function LinkItemsModal({ isOpen, onClose, issue, onSubmit, onUnlink }: L
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Search Item</label>
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
                   type="text"
                   value={formData.itemId}
                   onChange={(e) => setFormData({ ...formData, itemId: e.target.value })}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                   placeholder="Search by ID or title..."
                 />
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-              <button type="button" onClick={onClose} className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+            <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+              <Button variant="outline" type="button" onClick={onClose}>
                 Close
-              </button>
-              <button type="submit" className="px-6 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 flex items-center gap-2">
-                <LinkIcon className="w-4 h-4" />
+              </Button>
+              <Button type="submit">
+                <LinkIcon />
                 Add Link
-              </button>
+              </Button>
             </div>
           </form>
         </div>
@@ -1109,27 +1076,24 @@ export function EscalateIssueModal({ isOpen, onClose, issue, onSubmit }: Escalat
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-orange-600 to-orange-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <ArrowUp className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Escalate Issue</h2>
-              <p className="text-orange-100 text-sm">{issue.number} - Escalate to management</p>
+              <h2 className="text-base font-semibold">Escalate Issue</h2>
+              <p className="text-gray-600 text-sm">{issue.number} - Escalate to management</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
             <div className="flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-orange-600 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-orange-600 mt-0.5" />
               <div>
                 <p className="text-sm font-medium text-orange-900">Issue Details</p>
                 <p className="text-sm text-orange-700 mt-1">{issue.title}</p>
@@ -1148,7 +1112,7 @@ export function EscalateIssueModal({ isOpen, onClose, issue, onSubmit }: Escalat
               required
               value={formData.escalateTo}
               onChange={(e) => setFormData({ ...formData, escalateTo: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select escalation level</option>
               <option value="Senior Project Manager">Senior Project Manager</option>
@@ -1166,7 +1130,7 @@ export function EscalateIssueModal({ isOpen, onClose, issue, onSubmit }: Escalat
               required
               value={formData.urgency}
               onChange={(e) => setFormData({ ...formData, urgency: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="Medium">Medium - Standard escalation</option>
               <option value="High">High - Urgent attention required</option>
@@ -1183,19 +1147,19 @@ export function EscalateIssueModal({ isOpen, onClose, issue, onSubmit }: Escalat
               value={formData.reason}
               onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
               rows={4}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Explain why this issue needs to be escalated..."
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-            <button type="button" onClick={onClose} className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+            <Button variant="outline" type="button" onClick={onClose}>
               Cancel
-            </button>
-            <button type="submit" className="px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2">
-              <ArrowUp className="w-4 h-4" />
+            </Button>
+            <Button type="submit">
+              <ArrowUp />
               Escalate Issue
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -1228,24 +1192,21 @@ export function ResolveIssueModal({ isOpen, onClose, issue, onSubmit }: ResolveI
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-green-600 to-green-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <CheckCircle className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Resolve Issue</h2>
-              <p className="text-green-100 text-sm">{issue.number} - Mark issue as resolved</p>
+              <h2 className="text-base font-semibold">Resolve Issue</h2>
+              <p className="text-gray-600 text-sm">{issue.number} - Mark issue as resolved</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Resolution Description <span className="text-red-500">*</span>
@@ -1255,7 +1216,7 @@ export function ResolveIssueModal({ isOpen, onClose, issue, onSubmit }: ResolveI
               value={formData.resolution}
               onChange={(e) => setFormData({ ...formData, resolution: e.target.value })}
               rows={4}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Describe how the issue was resolved..."
             />
           </div>
@@ -1268,7 +1229,7 @@ export function ResolveIssueModal({ isOpen, onClose, issue, onSubmit }: ResolveI
                 min="0"
                 value={formData.actualCost}
                 onChange={(e) => setFormData({ ...formData, actualCost: parseFloat(e.target.value) || 0 })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
               <p className="text-xs text-gray-500 mt-1">Estimated: ₹{(issue.costImpact ?? 0).toLocaleString()}</p>
             </div>
@@ -1279,7 +1240,7 @@ export function ResolveIssueModal({ isOpen, onClose, issue, onSubmit }: ResolveI
                 min="0"
                 value={formData.actualDays}
                 onChange={(e) => setFormData({ ...formData, actualDays: parseInt(e.target.value) || 0 })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
               <p className="text-xs text-gray-500 mt-1">Estimated: {issue.scheduleImpact} days</p>
             </div>
@@ -1291,7 +1252,7 @@ export function ResolveIssueModal({ isOpen, onClose, issue, onSubmit }: ResolveI
               value={formData.lessonsLearned}
               onChange={(e) => setFormData({ ...formData, lessonsLearned: e.target.value })}
               rows={3}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="What did we learn from this issue?"
             />
           </div>
@@ -1305,14 +1266,14 @@ export function ResolveIssueModal({ isOpen, onClose, issue, onSubmit }: ResolveI
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-            <button type="button" onClick={onClose} className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+            <Button variant="outline" type="button" onClick={onClose}>
               Cancel
-            </button>
-            <button type="submit" className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2">
-              <CheckCircle className="w-4 h-4" />
+            </Button>
+            <Button type="submit">
+              <CheckCircle />
               Mark as Resolved
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -1343,27 +1304,24 @@ export function CloseIssueModal({ isOpen, onClose, issue, onSubmit }: CloseIssue
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-gray-600 to-gray-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="bg-gray-600 text-white px-3 py-2 flex items-center justify-between rounded-t-lg">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <XCircle className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Close Issue</h2>
+              <h2 className="text-base font-semibold">Close Issue</h2>
               <p className="text-gray-100 text-sm">{issue.number} - Close and archive issue</p>
             </div>
           </div>
           <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
             <div className="flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-yellow-600 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-yellow-600 mt-0.5" />
               <div>
                 <p className="text-sm font-medium text-yellow-900">Closure Confirmation</p>
                 <p className="text-sm text-yellow-700 mt-1">
@@ -1382,7 +1340,7 @@ export function CloseIssueModal({ isOpen, onClose, issue, onSubmit }: CloseIssue
               value={formData.closureNotes}
               onChange={(e) => setFormData({ ...formData, closureNotes: e.target.value })}
               rows={4}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Add final notes before closing..."
             />
           </div>
@@ -1400,18 +1358,18 @@ export function CloseIssueModal({ isOpen, onClose, issue, onSubmit }: CloseIssue
             </label>
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-            <button type="button" onClick={onClose} className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+            <Button variant="outline" type="button" onClick={onClose}>
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               type="submit"
               disabled={!formData.verified}
-              className="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
-              <XCircle className="w-4 h-4" />
+              <XCircle />
               Close Issue
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -1454,41 +1412,37 @@ export function ImpactAnalysisModal({ isOpen, onClose, issue }: ImpactAnalysisMo
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl  w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-amber-600 to-amber-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <BarChart3 className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Impact Analysis</h2>
-              <p className="text-amber-100 text-sm">{issue.number} - Comprehensive impact assessment</p>
+              <h2 className="text-base font-semibold">Impact Analysis</h2>
+              <p className="text-gray-600 text-sm">{issue.number} - Comprehensive impact assessment</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Schedule Impact */}
-          <div className="border border-gray-200 rounded-lg p-5">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2 mb-2">
-              <Clock className="w-5 h-5 text-amber-600" />
+          <div className="border border-gray-200 rounded-lg p-3">
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 mb-2">
               Schedule Impact
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-              <div className="bg-red-50 rounded-lg p-3">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-sm text-gray-600">Estimated Delay</p>
-                <p className="text-2xl font-bold text-red-900">{impactData.schedule.estimatedDelay} days</p>
+                <p className="text-xl font-semibold text-gray-900">{impactData.schedule.estimatedDelay} days</p>
               </div>
-              <div className="bg-orange-50 rounded-lg p-3">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-sm text-gray-600">Critical Path Impact</p>
-                <p className="text-2xl font-bold text-orange-900">{impactData.schedule.criticalPath}</p>
+                <p className="text-xl font-semibold text-gray-900">{impactData.schedule.criticalPath}</p>
               </div>
             </div>
-            <div className="mt-4">
+            <div className="mt-3">
               <p className="text-sm font-medium text-gray-700 mb-2">Affected Milestones:</p>
               <ul className="list-disc list-inside space-y-1">
                 {(impactData.schedule.affectedMilestones ?? []).map((milestone, index) => (
@@ -1496,7 +1450,7 @@ export function ImpactAnalysisModal({ isOpen, onClose, issue }: ImpactAnalysisMo
                 ))}
               </ul>
             </div>
-            <div className="mt-4">
+            <div className="mt-3">
               <p className="text-sm font-medium text-gray-700 mb-2">Recovery Options:</p>
               <ul className="list-disc list-inside space-y-1">
                 {(impactData.schedule.recoveryOptions ?? []).map((option, index) => (
@@ -1507,43 +1461,41 @@ export function ImpactAnalysisModal({ isOpen, onClose, issue }: ImpactAnalysisMo
           </div>
 
           {/* Cost Impact */}
-          <div className="border border-gray-200 rounded-lg p-5">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2 mb-2">
-              <TrendingUp className="w-5 h-5 text-amber-600" />
+          <div className="border border-gray-200 rounded-lg p-3">
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 mb-2">
               Financial Impact
             </h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               <div className="bg-blue-50 rounded-lg p-3">
                 <p className="text-xs text-gray-600">Direct Cost</p>
-                <p className="text-lg font-bold text-blue-900">₹{(impactData.cost.directCost ?? 0).toLocaleString()}</p>
+                <p className="text-base font-semibold text-blue-900">₹{(impactData.cost.directCost ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-purple-50 rounded-lg p-3">
                 <p className="text-xs text-gray-600">Indirect Cost</p>
-                <p className="text-lg font-bold text-purple-900">₹{(impactData.cost.indirectCost ?? 0).toLocaleString()}</p>
+                <p className="text-base font-semibold text-purple-900">₹{(impactData.cost.indirectCost ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-yellow-50 rounded-lg p-3">
                 <p className="text-xs text-gray-600">Contingency Used</p>
-                <p className="text-lg font-bold text-yellow-900">₹{(impactData.cost.contingencyUsed ?? 0).toLocaleString()}</p>
+                <p className="text-base font-semibold text-yellow-900">₹{(impactData.cost.contingencyUsed ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-red-50 rounded-lg p-3">
                 <p className="text-xs text-gray-600">Total Impact</p>
-                <p className="text-lg font-bold text-red-900">₹{(impactData.cost.totalImpact ?? 0).toLocaleString()}</p>
+                <p className="text-base font-semibold text-red-900">₹{(impactData.cost.totalImpact ?? 0).toLocaleString()}</p>
               </div>
             </div>
           </div>
 
           {/* Resource Impact */}
-          <div className="border border-gray-200 rounded-lg p-5">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2 mb-2">
-              <Users className="w-5 h-5 text-amber-600" />
+          <div className="border border-gray-200 rounded-lg p-3">
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 mb-2">
               Resource Impact
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div>
                 <p className="text-sm font-medium text-gray-700 mb-2">Additional Resources Needed:</p>
                 <div className="flex flex-wrap gap-2">
                   {(impactData.resources.additionalResources ?? []).map((resource, index) => (
-                    <span key={index} className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm">
+                    <span key={index} className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs">
                       {resource}
                     </span>
                   ))}
@@ -1561,14 +1513,13 @@ export function ImpactAnalysisModal({ isOpen, onClose, issue }: ImpactAnalysisMo
           </div>
 
           {/* Quality Impact */}
-          <div className="border border-gray-200 rounded-lg p-5">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2 mb-2">
-              <Shield className="w-5 h-5 text-amber-600" />
+          <div className="border border-gray-200 rounded-lg p-3">
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 mb-2">
               Quality Impact
             </h3>
-            <div className="bg-yellow-50 rounded-lg p-3">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Risk to Quality</p>
-              <p className="text-xl font-bold text-yellow-900 mb-3">{impactData.quality.riskToQuality}</p>
+              <p className="text-xl font-semibold text-gray-900 mb-2">{impactData.quality.riskToQuality}</p>
               <p className="text-sm font-medium text-gray-700 mb-2">Mitigation Actions:</p>
               <ul className="list-disc list-inside space-y-1">
                 {(impactData.quality.mitigationActions ?? []).map((action, index) => (
@@ -1579,10 +1530,10 @@ export function ImpactAnalysisModal({ isOpen, onClose, issue }: ImpactAnalysisMo
           </div>
         </div>
 
-        <div className="bg-gray-50 px-3 py-2 border-t border-gray-200 flex justify-end rounded-b-xl">
-          <button onClick={onClose} className="px-6 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700">
+        <div className="bg-gray-50 px-3 py-2 border-t border-gray-200 flex justify-end rounded-b-lg">
+          <Button onClick={onClose}>
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1621,27 +1572,24 @@ export function RootCauseModal({ isOpen, onClose, issue, onSubmit }: RootCauseMo
   ];
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl  w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-violet-600 to-violet-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Target className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Root Cause Analysis</h2>
-              <p className="text-violet-100 text-sm">{issue.number} - Identify underlying causes</p>
+              <h2 className="text-base font-semibold">Root Cause Analysis</h2>
+              <p className="text-gray-600 text-sm">{issue.number} - Identify underlying causes</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           {/* 5 Whys Analysis Example */}
-          <div className="bg-violet-50 border border-violet-200 rounded-lg p-5">
-            <h3 className="text-sm font-semibold text-gray-900 mb-3">5 Whys Analysis Framework</h3>
+          <div className="bg-violet-50 border border-violet-200 rounded-lg p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">5 Whys Analysis Framework</h3>
             <div className="space-y-2">
               {whyAnalysis.map((why, index) => (
                 <div key={index} className="flex items-start gap-2">
@@ -1661,7 +1609,7 @@ export function RootCauseModal({ isOpen, onClose, issue, onSubmit }: RootCauseMo
               value={formData.rootCause}
               onChange={(e) => setFormData({ ...formData, rootCause: e.target.value })}
               rows={3}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="What is the fundamental cause of this issue?"
             />
           </div>
@@ -1675,7 +1623,7 @@ export function RootCauseModal({ isOpen, onClose, issue, onSubmit }: RootCauseMo
               value={formData.analysis}
               onChange={(e) => setFormData({ ...formData, analysis: e.target.value })}
               rows={5}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Provide detailed analysis of the root cause..."
             />
           </div>
@@ -1689,19 +1637,19 @@ export function RootCauseModal({ isOpen, onClose, issue, onSubmit }: RootCauseMo
               value={formData.preventiveMeasures}
               onChange={(e) => setFormData({ ...formData, preventiveMeasures: e.target.value })}
               rows={4}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="What measures should be taken to prevent recurrence?"
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-            <button type="button" onClick={onClose} className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+            <Button variant="outline" type="button" onClick={onClose}>
               Cancel
-            </button>
-            <button type="submit" className="px-6 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 flex items-center gap-2">
-              <Save className="w-4 h-4" />
+            </Button>
+            <Button type="submit">
+              <Save />
               Save Analysis
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -1737,31 +1685,28 @@ export function IssueReportModal({ isOpen, onClose, onSubmit }: IssueReportModal
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full">
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full">
+        <div className="px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <FileText className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Generate Issue Report</h2>
-              <p className="text-blue-100 text-sm">Create customized issue reports</p>
+              <h2 className="text-base font-semibold">Generate Issue Report</h2>
+              <p className="text-gray-600 text-sm">Create customized issue reports</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Report Type</label>
               <select
                 value={formData.reportType}
                 onChange={(e) => setFormData({ ...formData, reportType: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="Summary">Summary Report</option>
                 <option value="Detailed">Detailed Report</option>
@@ -1774,7 +1719,7 @@ export function IssueReportModal({ isOpen, onClose, onSubmit }: IssueReportModal
               <select
                 value={formData.format}
                 onChange={(e) => setFormData({ ...formData, format: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="PDF">PDF</option>
                 <option value="Excel">Excel</option>
@@ -1791,7 +1736,7 @@ export function IssueReportModal({ isOpen, onClose, onSubmit }: IssueReportModal
                 type="date"
                 value={formData.dateFrom}
                 onChange={(e) => setFormData({ ...formData, dateFrom: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -1800,7 +1745,7 @@ export function IssueReportModal({ isOpen, onClose, onSubmit }: IssueReportModal
                 type="date"
                 value={formData.dateTo}
                 onChange={(e) => setFormData({ ...formData, dateTo: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -1811,7 +1756,7 @@ export function IssueReportModal({ isOpen, onClose, onSubmit }: IssueReportModal
               <select
                 value={formData.status}
                 onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Status</option>
                 <option value="Open">Open Only</option>
@@ -1825,7 +1770,7 @@ export function IssueReportModal({ isOpen, onClose, onSubmit }: IssueReportModal
               <select
                 value={formData.impact}
                 onChange={(e) => setFormData({ ...formData, impact: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Impact Levels</option>
                 <option value="Critical">Critical Only</option>
@@ -1847,14 +1792,14 @@ export function IssueReportModal({ isOpen, onClose, onSubmit }: IssueReportModal
             </ul>
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-            <button type="button" onClick={onClose} className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+            <Button variant="outline" type="button" onClick={onClose}>
               Cancel
-            </button>
-            <button type="submit" className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
-              <FileText className="w-4 h-4" />
+            </Button>
+            <Button type="submit">
+              <FileText />
               Generate Report
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -1885,24 +1830,21 @@ export function BulkUpdateModal({ isOpen, onClose, selectedIssues, onSubmit }: B
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-pink-600 to-pink-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <CheckCircle className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Bulk Update Issues</h2>
-              <p className="text-pink-100 text-sm">Update {selectedIssues.length} selected issues</p>
+              <h2 className="text-base font-semibold">Bulk Update Issues</h2>
+              <p className="text-gray-600 text-sm">Update {selectedIssues.length} selected issues</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           <div className="bg-pink-50 border border-pink-200 rounded-lg p-3">
             <p className="text-sm font-medium text-gray-900 mb-2">Selected Issues ({selectedIssues.length})</p>
             <div className="max-h-32 overflow-y-auto space-y-1">
@@ -1919,7 +1861,7 @@ export function BulkUpdateModal({ isOpen, onClose, selectedIssues, onSubmit }: B
             <select
               value={formData.action}
               onChange={(e) => setFormData({ ...formData, action: e.target.value, value: '' })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="status">Change Status</option>
               <option value="priority">Change Priority</option>
@@ -1934,7 +1876,7 @@ export function BulkUpdateModal({ isOpen, onClose, selectedIssues, onSubmit }: B
               <select
                 value={formData.value}
                 onChange={(e) => setFormData({ ...formData, value: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select status</option>
                 <option value="Open">Open</option>
@@ -1947,7 +1889,7 @@ export function BulkUpdateModal({ isOpen, onClose, selectedIssues, onSubmit }: B
               <select
                 value={formData.value}
                 onChange={(e) => setFormData({ ...formData, value: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select priority</option>
                 <option value="P1">P1 - Critical</option>
@@ -1961,7 +1903,7 @@ export function BulkUpdateModal({ isOpen, onClose, selectedIssues, onSubmit }: B
                 type="text"
                 value={formData.value}
                 onChange={(e) => setFormData({ ...formData, value: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Enter assignee name"
               />
             )}
@@ -1969,7 +1911,7 @@ export function BulkUpdateModal({ isOpen, onClose, selectedIssues, onSubmit }: B
               <select
                 value={formData.value}
                 onChange={(e) => setFormData({ ...formData, value: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select category</option>
                 <option value="Technical">Technical</option>
@@ -1983,14 +1925,14 @@ export function BulkUpdateModal({ isOpen, onClose, selectedIssues, onSubmit }: B
             )}
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-            <button type="button" onClick={onClose} className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+            <Button variant="outline" type="button" onClick={onClose}>
               Cancel
-            </button>
-            <button type="submit" className="px-6 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 flex items-center gap-2">
-              <CheckCircle className="w-4 h-4" />
+            </Button>
+            <Button type="submit">
+              <CheckCircle />
               Update All ({selectedIssues.length})
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -2016,24 +1958,21 @@ export function IssueBoardModal({ isOpen, onClose, issues }: IssueBoardModalProp
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl  w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-slate-600 to-slate-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 bg-gray-600 text-white px-3 py-2 flex items-center justify-between rounded-t-lg">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <BarChart3 className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Issue Board</h2>
+              <h2 className="text-base font-semibold">Issue Board</h2>
               <p className="text-slate-100 text-sm">Kanban view of all issues</p>
             </div>
           </div>
           <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
             {Object.entries(statusColumns).map(([status, statusIssues]) => (
               <div key={status} className="bg-gray-50 rounded-lg p-3">
@@ -2043,9 +1982,9 @@ export function IssueBoardModal({ isOpen, onClose, issues }: IssueBoardModalProp
                     {statusIssues.length}
                   </span>
                 </div>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   {statusIssues.map(issue => (
-                    <div key={issue.id} className="bg-white border border-gray-200 rounded-lg p-3 cursor-pointer hover:shadow-md transition-shadow">
+                    <div key={issue.id} className="bg-white border border-gray-200 rounded-lg p-3 cursor-pointer">
                       <div className="flex items-start justify-between mb-2">
                         <span className={`px-2 py-0.5 rounded text-xs font-medium ${
                           issue.priority === 'P1' ? 'bg-red-100 text-red-700' :
@@ -2076,10 +2015,10 @@ export function IssueBoardModal({ isOpen, onClose, issues }: IssueBoardModalProp
           </div>
         </div>
 
-        <div className="bg-gray-50 px-3 py-2 border-t border-gray-200 flex justify-end rounded-b-xl">
-          <button onClick={onClose} className="px-6 py-2 bg-slate-600 text-white rounded-lg hover:bg-slate-700">
+        <div className="bg-gray-50 px-3 py-2 border-t border-gray-200 flex justify-end rounded-b-lg">
+          <Button variant="outline" onClick={onClose}>
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { ArrowLeft, Plus, X, Save } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -165,7 +166,7 @@ export default function CreateBOQTemplate() {
   };
 
   return (
-    <div className="w-full h-full flex flex-col bg-gray-50">
+    <div className="w-full h-full flex flex-col">
       <div className="flex-none bg-white border-b border-gray-200 px-3 py-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -173,27 +174,26 @@ export default function CreateBOQTemplate() {
               onClick={handleBack}
               className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-4 h-4" />
               Back
             </button>
-            <h1 className="text-2xl font-bold text-gray-900">Create BOQ Template</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Create BOQ Template</h1>
           </div>
-          <button
+          <Button
             onClick={handleSave}
             disabled={isSaving}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-60"
           >
-            <Save className="w-4 h-4" />
+            <Save />
             {isSaving ? 'Saving...' : 'Save Template'}
-          </button>
+          </Button>
         </div>
       </div>
 
       <div className="flex-1 overflow-auto p-3">
-        <div className="space-y-3">
+        <div className="space-y-2">
           {/* Template Information */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">Template Information</h2>
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Template Information</h2>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -204,7 +204,7 @@ export default function CreateBOQTemplate() {
                   value={templateName}
                   onChange={(e) => setTemplateName(e.target.value)}
                   placeholder="e.g., Standard Commercial Building"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -216,7 +216,7 @@ export default function CreateBOQTemplate() {
                   value={templateCode}
                   onChange={(e) => setTemplateCode(e.target.value)}
                   placeholder="e.g., BOQ-TEMP-001"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -226,7 +226,7 @@ export default function CreateBOQTemplate() {
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Category</option>
                   <option value="Construction">Construction</option>
@@ -245,7 +245,7 @@ export default function CreateBOQTemplate() {
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Brief description of the template"
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -254,14 +254,13 @@ export default function CreateBOQTemplate() {
           {/* BOQ Items */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
-              <h2 className="text-lg font-semibold text-gray-900">BOQ Items</h2>
-              <button
+              <h2 className="text-base font-semibold text-gray-900">BOQ Items</h2>
+              <Button
                 onClick={addItem}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
               >
-                <Plus className="w-4 h-4" />
+                <Plus />
                 Add Item
-              </button>
+              </Button>
             </div>
 
             <div className="space-y-2">
@@ -270,14 +269,14 @@ export default function CreateBOQTemplate() {
                   key={item.id}
                   className="border border-gray-200 rounded-lg p-3 bg-gray-50 relative"
                 >
-                  <div className="flex items-start justify-between mb-3">
+                  <div className="flex items-start justify-between mb-2">
                     <h3 className="text-sm font-semibold text-gray-900">Item #{index + 1}</h3>
                     {items.length > 1 && (
                       <button
                         onClick={() => removeItem(item.id)}
                         className="text-red-600 hover:text-red-700"
                       >
-                        <X className="w-5 h-5" />
+                        <X className="w-4 h-4" />
                       </button>
                     )}
                   </div>
@@ -292,7 +291,7 @@ export default function CreateBOQTemplate() {
                         value={item.itemCode}
                         onChange={(e) => updateItem(item.id, 'itemCode', e.target.value)}
                         placeholder="e.g., CIVIL-001"
-                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div className="col-span-2">
@@ -304,7 +303,7 @@ export default function CreateBOQTemplate() {
                         value={item.description}
                         onChange={(e) => updateItem(item.id, 'description', e.target.value)}
                         placeholder="Item description"
-                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -314,7 +313,7 @@ export default function CreateBOQTemplate() {
                       <select
                         value={item.category}
                         onChange={(e) => updateItem(item.id, 'category', e.target.value)}
-                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select</option>
                         {categoryOptions.map((cat) => (
@@ -337,7 +336,7 @@ export default function CreateBOQTemplate() {
                         placeholder="0"
                         min="0"
                         step="0.01"
-                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -347,7 +346,7 @@ export default function CreateBOQTemplate() {
                       <select
                         value={item.unit}
                         onChange={(e) => updateItem(item.id, 'unit', e.target.value)}
-                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         {unitOptions.map((unit) => (
                           <option key={unit} value={unit}>
@@ -369,7 +368,7 @@ export default function CreateBOQTemplate() {
                         placeholder="0"
                         min="0"
                         step="0.01"
-                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -380,7 +379,7 @@ export default function CreateBOQTemplate() {
                         type="text"
                         value={(item.amount ?? 0).toLocaleString()}
                         disabled
-                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-gray-100 text-gray-700"
+                        className="h-8 w-full bg-gray-100 text-gray-700 rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div className="col-span-4">
@@ -392,7 +391,7 @@ export default function CreateBOQTemplate() {
                         value={item.specifications}
                         onChange={(e) => updateItem(item.id, 'specifications', e.target.value)}
                         placeholder="Technical specifications, standards, brand, etc."
-                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -401,12 +400,12 @@ export default function CreateBOQTemplate() {
             </div>
 
             {/* Total */}
-            <div className="mt-6 pt-6 border-t border-gray-300">
+            <div className="mt-3 pt-3 border-t border-gray-300">
               <div className="flex justify-between items-center">
                 <div className="text-base font-semibold text-gray-900">
                   Total Estimated Value ({items.length} items)
                 </div>
-                <div className="text-2xl font-bold text-blue-600">
+                <div className="text-xl font-semibold text-blue-600">
                   ₹{calculateTotal().toLocaleString()}
                 </div>
               </div>
@@ -414,22 +413,21 @@ export default function CreateBOQTemplate() {
           </div>
 
           {/* Action Buttons */}
-          <div className="flex justify-end gap-3 pb-6">
-            <button
+          <div className="flex justify-end gap-3 pb-3">
+            <Button
+              variant="outline"
               onClick={handleBack}
               disabled={isSaving}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-60"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleSave}
               disabled={isSaving}
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-60"
             >
-              <Save className="w-4 h-4" />
+              <Save />
               {isSaving ? 'Saving...' : 'Save Template'}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

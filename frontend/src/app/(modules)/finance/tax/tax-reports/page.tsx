@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import {
   FileText,
@@ -237,18 +238,18 @@ export default function TaxReportsPage() {
     .reduce((sum, r) => sum + (Number(r.taxAmount) || 0), 0)
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-green-50 to-emerald-50 px-3 py-2">
-      <div className="w-full space-y-3">
+    <div className="p-3">
+      <div className="w-full space-y-2">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Tax Reports & Filing</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Tax Reports & Filing</h1>
             <p className="text-gray-600 mt-1">Manage tax returns, compliance, and filing status</p>
           </div>
-          <button onClick={handleDownloadAll} disabled={taxReturns.length === 0} className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-lg hover:from-green-700 hover:to-emerald-700 transition-all shadow-md disabled:opacity-50">
-            <Download className="h-5 w-5" />
+          <Button onClick={handleDownloadAll} disabled={taxReturns.length === 0}>
+            <Download />
             Download Reports
-          </button>
+          </Button>
         </div>
 
         {isLoading && (
@@ -268,106 +269,106 @@ export default function TaxReportsPage() {
         )}
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Total Returns</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{taxReturns.length}</p>
-                <p className="text-xs text-blue-700 mt-1">This period</p>
+                <p className="text-sm font-medium text-gray-600">Total Returns</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{taxReturns.length}</p>
+                <p className="text-xs text-gray-600 mt-1">This period</p>
               </div>
-              <FileText className="h-10 w-10 text-blue-600" />
+              <FileText className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Filed Returns</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">{filedReturns}</p>
-                <p className="text-xs text-green-700 mt-1">Acknowledged</p>
+                <p className="text-sm font-medium text-gray-600">Filed Returns</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{filedReturns}</p>
+                <p className="text-xs text-gray-600 mt-1">Acknowledged</p>
               </div>
-              <CheckCircle className="h-10 w-10 text-green-600" />
+              <CheckCircle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-orange-600">Pending Returns</p>
-                <p className="text-2xl font-bold text-orange-900 mt-1">{pendingReturns}</p>
-                <p className="text-xs text-orange-700 mt-1">Action required</p>
+                <p className="text-sm font-medium text-gray-600">Pending Returns</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{pendingReturns}</p>
+                <p className="text-xs text-gray-600 mt-1">Action required</p>
               </div>
-              <AlertCircle className="h-10 w-10 text-orange-600" />
+              <AlertCircle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">Tax Filed</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">{formatCurrency(totalTaxFiled)}</p>
-                <p className="text-xs text-purple-700 mt-1">This period</p>
+                <p className="text-sm font-medium text-gray-600">Tax Filed</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(totalTaxFiled)}</p>
+                <p className="text-xs text-gray-600 mt-1">This period</p>
               </div>
-              <BarChart3 className="h-10 w-10 text-purple-600" />
+              <BarChart3 className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
 
         {/* Tax Summary */}
-        <div className="bg-gradient-to-r from-green-600 to-emerald-600 rounded-xl p-3 text-white shadow-lg">
+        <div className="rounded-lg p-3 bg-white border border-gray-200 text-gray-900">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h2 className="text-2xl font-bold">Tax Summary</h2>
-              <p className="text-green-100 mt-1">{taxSummary.period}</p>
+              <h2 className="text-base font-semibold">Tax Summary</h2>
+              <p className="text-gray-600 mt-1">{taxSummary.period}</p>
             </div>
-            <Shield className="h-12 w-12 text-green-200" />
+            <Shield className="h-5 w-5 text-gray-600" />
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
             <div>
-              <p className="text-green-200 text-sm">GST Collected</p>
-              <p className="text-xl font-bold mt-1">{formatCurrency(taxSummary.gstCollected)}</p>
+              <p className="text-gray-600 text-sm">GST Collected</p>
+              <p className="text-xl font-semibold mt-1">{formatCurrency(taxSummary.gstCollected)}</p>
             </div>
             <div>
-              <p className="text-green-200 text-sm">GST Paid (ITC)</p>
-              <p className="text-xl font-bold mt-1">{formatCurrency(taxSummary.gstPaid)}</p>
+              <p className="text-gray-600 text-sm">GST Paid (ITC)</p>
+              <p className="text-xl font-semibold mt-1">{formatCurrency(taxSummary.gstPaid)}</p>
             </div>
             <div>
-              <p className="text-green-200 text-sm">Net GST</p>
-              <p className="text-xl font-bold mt-1">{formatCurrency(taxSummary.gstCollected - taxSummary.gstPaid)}</p>
+              <p className="text-gray-600 text-sm">Net GST</p>
+              <p className="text-xl font-semibold mt-1">{formatCurrency(taxSummary.gstCollected - taxSummary.gstPaid)}</p>
             </div>
             <div>
-              <p className="text-green-200 text-sm">TDS Deducted</p>
-              <p className="text-xl font-bold mt-1">{formatCurrency(taxSummary.tdsDeducted)}</p>
+              <p className="text-gray-600 text-sm">TDS Deducted</p>
+              <p className="text-xl font-semibold mt-1">{formatCurrency(taxSummary.tdsDeducted)}</p>
             </div>
             <div>
-              <p className="text-green-200 text-sm">TDS Deposited</p>
-              <p className="text-xl font-bold mt-1">{formatCurrency(taxSummary.tdsDeposited)}</p>
+              <p className="text-gray-600 text-sm">TDS Deposited</p>
+              <p className="text-xl font-semibold mt-1">{formatCurrency(taxSummary.tdsDeposited)}</p>
             </div>
             <div className="md:col-span-1">
-              <p className="text-green-200 text-sm">Net GST + undeposited TDS</p>
-              <p className="text-2xl font-bold mt-1">{formatCurrency(taxSummary.totalTaxLiability)}</p>
+              <p className="text-gray-600 text-sm">Net GST + undeposited TDS</p>
+              <p className="text-xl font-semibold mt-1">{formatCurrency(taxSummary.totalTaxLiability)}</p>
             </div>
           </div>
         </div>
 
         {/* Tax Returns List */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-          <div className="p-6 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">Tax Returns Status</h2>
+        <div className="bg-white rounded-lg border border-gray-200">
+          <div className="p-3 border-b border-gray-200">
+            <h2 className="text-base font-semibold text-gray-900">Tax Returns Status</h2>
           </div>
-          <div className="p-6">
+          <div className="p-3">
             <div className="space-y-2">
               {taxReturns.map((taxReturn) => (
-                <div key={taxReturn.id} className="p-5 rounded-lg border-2 border-gray-200 hover:shadow-lg transition-shadow">
+                <div key={taxReturn.id} className="p-3 rounded-lg border-2 border-gray-200">
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex items-start gap-2">
-                      <div className="p-3 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg">
-                        <FileText className="h-6 w-6 text-white" />
+                      <div className="flex-shrink-0 text-gray-400">
+                        <FileText className="h-4 w-4" />
                       </div>
                       <div>
                         <div className="flex items-center gap-3 mb-2">
-                          <h3 className="text-lg font-semibold text-gray-900">{taxReturn.returnType}</h3>
-                          <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getReturnTypeColor(taxReturn.returnType)}`}>
+                          <h3 className="text-sm font-semibold text-gray-900">{taxReturn.returnType}</h3>
+                          <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getReturnTypeColor(taxReturn.returnType)}`}>
                             {taxReturn.source === 'gst' ? 'GST' : 'TDS'}
                           </span>
                         </div>
@@ -375,7 +376,7 @@ export default function TaxReportsPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium border ${getStatusColor(taxReturn.status)}`}>
+                      <span className={`inline-flex items-center gap-2 px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(taxReturn.status)}`}>
                         {getStatusIcon(taxReturn.status)}
                         {(taxReturn.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
@@ -406,27 +407,27 @@ export default function TaxReportsPage() {
                   </div>
 
                   {taxReturn.status !== 'filed' && taxReturn.status !== 'acknowledged' && (
-                    <div className="mt-4 pt-4 border-t border-gray-200 flex items-center justify-end gap-2">
-                      <button onClick={() => openReturnPage(taxReturn)} className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium">
+                    <div className="mt-3 pt-3 border-t border-gray-200 flex items-center justify-end gap-2">
+                      <Button variant="outline" onClick={() => openReturnPage(taxReturn)}>
                         View Details
-                      </button>
-                      <button onClick={() => openReturnPage(taxReturn)} className="px-4 py-2 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-lg hover:from-green-700 hover:to-emerald-700 transition-all text-sm font-medium flex items-center gap-2">
-                        <Send className="h-4 w-4" />
+                      </Button>
+                      <Button onClick={() => openReturnPage(taxReturn)}>
+                        <Send />
                         File Return
-                      </button>
+                      </Button>
                     </div>
                   )}
 
                   {(taxReturn.status === 'filed' || taxReturn.status === 'acknowledged') && (
-                    <div className="mt-4 pt-4 border-t border-gray-200 flex items-center justify-between">
+                    <div className="mt-3 pt-3 border-t border-gray-200 flex items-center justify-between">
                       <div className="flex items-center gap-2 text-sm text-green-600">
                         <CheckCircle className="h-4 w-4" />
                         <span>Successfully filed and acknowledged</span>
                       </div>
-                      <button onClick={() => handleDownloadReceipt(taxReturn)} className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium flex items-center gap-2">
-                        <Download className="h-4 w-4" />
+                      <Button variant="outline" onClick={() => handleDownloadReceipt(taxReturn)}>
+                        <Download />
                         Download Return
-                      </button>
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -437,10 +438,10 @@ export default function TaxReportsPage() {
 
         {/* Compliance Dashboard */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-          <div className="bg-white rounded-lg p-5 border border-gray-200 shadow-sm">
-            <div className="flex items-center justify-between mb-3">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
+            <div className="flex items-center justify-between mb-2">
               <h3 className="font-semibold text-gray-900">GST Compliance</h3>
-              <FileCheck className="h-5 w-5 text-green-600" />
+              <FileCheck className="h-4 w-4 text-green-600" />
             </div>
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
@@ -458,10 +459,10 @@ export default function TaxReportsPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-lg p-5 border border-gray-200 shadow-sm">
-            <div className="flex items-center justify-between mb-3">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
+            <div className="flex items-center justify-between mb-2">
               <h3 className="font-semibold text-gray-900">TDS Compliance</h3>
-              <Shield className="h-5 w-5 text-blue-600" />
+              <Shield className="h-4 w-4 text-blue-600" />
             </div>
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
@@ -479,10 +480,10 @@ export default function TaxReportsPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-lg p-5 border border-gray-200 shadow-sm">
-            <div className="flex items-center justify-between mb-3">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
+            <div className="flex items-center justify-between mb-2">
               <h3 className="font-semibold text-gray-900">Filing Stats</h3>
-              <TrendingUp className="h-5 w-5 text-purple-600" />
+              <TrendingUp className="h-4 w-4 text-purple-600" />
             </div>
             <div className="space-y-2">
               <div className="flex justify-between text-sm">

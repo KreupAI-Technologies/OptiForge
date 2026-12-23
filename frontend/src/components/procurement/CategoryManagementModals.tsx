@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Download, Plus, Trash2 } from 'lucide-react';
 import { ModalWrapper } from '@/components/ui/ModalWrapper';
@@ -105,14 +107,13 @@ export function AssignSuppliersModal({
       size="lg"
       footer={
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 border rounded-lg">Cancel</button>
-          <button
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button
             onClick={save}
             disabled={busy}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg disabled:opacity-50"
           >
             {busy ? 'Saving…' : 'Save assignments'}
-          </button>
+          </Button>
         </div>
       }
     >
@@ -121,7 +122,7 @@ export function AssignSuppliersModal({
         <select
           value={pick}
           onChange={(e) => setPick(e.target.value)}
-          className="flex-1 border rounded-lg px-3 py-2 text-sm"
+          className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
           aria-label="Supplier to add"
         >
           <option value="">Select a supplier…</option>
@@ -131,35 +132,35 @@ export function AssignSuppliersModal({
             </option>
           ))}
         </select>
-        <button
+        <Button
+          variant="outline"
           onClick={add}
           disabled={!pick}
-          className="inline-flex items-center gap-1 px-3 py-2 bg-blue-50 text-blue-700 rounded-lg disabled:opacity-50"
         >
-          <Plus className="h-4 w-4" /> Add
-        </button>
+          <Plus /> Add
+        </Button>
       </div>
       {rows.length === 0 ? (
         <p className="text-sm text-gray-500">No suppliers assigned to this category yet.</p>
       ) : (
-        <table className="w-full text-sm">
+        <table className="of-table">
           <thead>
-            <tr className="text-left text-gray-500">
-              <th className="py-1">Supplier</th>
-              <th className="py-1">Role</th>
-              <th className="py-1">Allocation %</th>
+            <tr className="text-gray-500">
+              <th>Supplier</th>
+              <th>Role</th>
+              <th>Allocation %</th>
               <th />
             </tr>
           </thead>
           <tbody>
             {rows.map((r, i) => (
               <tr key={r.vendorId} className="border-t">
-                <td className="py-2">{r.vendorName || r.vendorId}</td>
-                <td className="py-2">
+                <td>{r.vendorName || r.vendorId}</td>
+                <td>
                   <select
                     value={r.role}
                     onChange={(e) => update(i, { role: e.target.value as CategorySupplierAssignment['role'] })}
-                    className="border rounded px-2 py-1"
+                    className="h-8 rounded border border-gray-300 px-2 text-sm"
                     aria-label="Role"
                   >
                     <option value="primary">Primary</option>
@@ -167,7 +168,7 @@ export function AssignSuppliersModal({
                     <option value="backup">Backup</option>
                   </select>
                 </td>
-                <td className="py-2">
+                <td>
                   <input
                     type="number"
                     min={0}
@@ -176,18 +177,20 @@ export function AssignSuppliersModal({
                     onChange={(e) =>
                       update(i, { allocationPct: e.target.value === '' ? undefined : Number(e.target.value) })
                     }
-                    className="w-24 border rounded px-2 py-1"
+                    className="h-8 w-24 rounded border border-gray-300 px-2 text-sm"
                     aria-label="Allocation percent"
                   />
                 </td>
-                <td className="py-2 text-right">
-                  <button
+                <td className="text-right">
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={() => setRows(rows.filter((_, idx) => idx !== i))}
-                    className="p-1 text-red-600 hover:bg-red-50 rounded"
+                    className="text-red-700 h-7 w-7"
                     title="Remove supplier"
                   >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                    <Trash2 />
+                  </Button>
                 </td>
               </tr>
             ))}
@@ -253,14 +256,13 @@ export function SetBudgetModal({
       size="md"
       footer={
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 border rounded-lg">Cancel</button>
-          <button
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button
             onClick={save}
             disabled={busy}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg disabled:opacity-50"
           >
             {busy ? 'Saving…' : 'Save budget'}
-          </button>
+          </Button>
         </div>
       }
     >
@@ -273,7 +275,7 @@ export function SetBudgetModal({
             min={0}
             value={budget}
             onChange={(e) => setBudget(e.target.value)}
-            className="mt-1 w-full border rounded-lg px-3 py-2"
+            className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
           />
         </label>
         <label className="block">
@@ -283,7 +285,7 @@ export function SetBudgetModal({
             min={0}
             value={target}
             onChange={(e) => setTarget(e.target.value)}
-            className="mt-1 w-full border rounded-lg px-3 py-2"
+            className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
           />
         </label>
         <div className="rounded-lg bg-gray-50 p-3">
@@ -339,21 +341,21 @@ export function CategoryAnalyticsModal({
       size="xl"
       footer={
         <div className="flex justify-end gap-2">
-          <button
+          <Button
+            variant="outline"
             onClick={exportCsv}
             disabled={!data || (data.supplierSpend ?? []).length === 0}
-            className="inline-flex items-center gap-1 px-4 py-2 border rounded-lg disabled:opacity-50"
           >
-            <Download className="h-4 w-4" /> Export supplier spend
-          </button>
-          <button onClick={onClose} className="px-4 py-2 bg-gray-100 rounded-lg">Close</button>
+            <Download /> Export supplier spend
+          </Button>
+          <Button variant="outline" onClick={onClose}>Close</Button>
         </div>
       }
     >
       {error && <div className="mb-2 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
       {!data && !error && <p className="text-sm text-gray-500">Loading…</p>}
       {data && (
-        <div className="space-y-4 text-sm">
+        <div className="space-y-2 text-sm">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
             <Stat label="Budget utilization" value={`${data.budgetUtilizationPct}%`} />
             <Stat label="Savings vs target" value={`${data.savingsAchievementPct}%`} />
@@ -365,25 +367,25 @@ export function CategoryAnalyticsModal({
             {(data.supplierSpend ?? []).length === 0 ? (
               <p className="text-gray-500">No suppliers assigned. Use Assign Suppliers to add them.</p>
             ) : (
-              <table className="w-full">
+              <DataGrid emptyText={null}>
                 <thead>
-                  <tr className="text-left text-gray-500">
+                  <tr className="text-gray-500">
                     <th>Supplier</th><th>Role</th><th>Planned %</th><th>Spend YTD</th><th>Orders</th><th>Actual share</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(data.supplierSpend ?? []).map((s) => (
                     <tr key={s.vendorId} className="border-t">
-                      <td className="py-1">{s.vendorName}</td>
-                      <td className="py-1 capitalize">{s.role}</td>
-                      <td className="py-1">{s.allocationPct ?? '—'}</td>
-                      <td className="py-1">{money(s.spend)}</td>
-                      <td className="py-1">{s.orders}</td>
-                      <td className="py-1">{s.sharePct}%</td>
+                      <td>{s.vendorName}</td>
+                      <td className="capitalize">{s.role}</td>
+                      <td>{s.allocationPct ?? '—'}</td>
+                      <td>{money(s.spend)}</td>
+                      <td>{s.orders}</td>
+                      <td>{s.sharePct}%</td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             )}
           </section>
           <section>
@@ -426,7 +428,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg bg-gray-50 p-3">
       <div className="text-xs text-gray-500">{label}</div>
-      <div className="text-lg font-semibold">{value}</div>
+      <div className="text-base font-semibold">{value}</div>
     </div>
   );
 }
@@ -475,47 +477,47 @@ export function BudgetForecastModal({
       size="xl"
       footer={
         <div className="flex justify-end gap-2">
-          <button
+          <Button
+            variant="outline"
             onClick={() => exportToCsv(`category-budget-forecast-${new Date().toISOString().slice(0, 10)}.csv`, rows)}
             disabled={rows.length === 0}
-            className="inline-flex items-center gap-1 px-4 py-2 border rounded-lg disabled:opacity-50"
           >
-            <Download className="h-4 w-4" /> Export forecast
-          </button>
-          <button onClick={onClose} className="px-4 py-2 bg-gray-100 rounded-lg">Close</button>
+            <Download /> Export forecast
+          </Button>
+          <Button variant="outline" onClick={onClose}>Close</Button>
         </div>
       }
     >
       {rows.length === 0 ? (
         <p className="text-sm text-gray-500">No categories to forecast.</p>
       ) : (
-        <table className="w-full text-sm">
+        <DataGrid emptyText={null}>
           <thead>
-            <tr className="text-left text-gray-500">
+            <tr className="text-gray-500">
               <th>Category</th><th>Budget</th><th>Spent to date</th><th>Projected year end</th><th>Variance</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.category} className="border-t">
-                <td className="py-1">{r.category}</td>
-                <td className="py-1">{money(r.budget)}</td>
-                <td className="py-1">{money(r.spentToDate)}</td>
-                <td className="py-1">{money(r.projectedYearEnd)}</td>
+                <td>{r.category}</td>
+                <td>{money(r.budget)}</td>
+                <td>{money(r.spentToDate)}</td>
+                <td>{money(r.projectedYearEnd)}</td>
                 <td className={`py-1 ${r.variance > 0 ? 'text-red-600' : 'text-green-700'}`}>
                   {r.variance > 0 ? '+' : ''}{money(r.variance)} ({r.variancePct}%)
                 </td>
               </tr>
             ))}
             <tr className="border-t font-semibold">
-              <td className="py-1">Total</td>
-              <td className="py-1">{money(totals.budget)}</td>
-              <td className="py-1">{money(totals.spent)}</td>
-              <td className="py-1">{money(totals.projected)}</td>
-              <td className="py-1">{money(totals.projected - totals.budget)}</td>
+              <td>Total</td>
+              <td>{money(totals.budget)}</td>
+              <td>{money(totals.spent)}</td>
+              <td>{money(totals.projected)}</td>
+              <td>{money(totals.projected - totals.budget)}</td>
             </tr>
           </tbody>
-        </table>
+        </DataGrid>
       )}
     </ModalWrapper>
   );

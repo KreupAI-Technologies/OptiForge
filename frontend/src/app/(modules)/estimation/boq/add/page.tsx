@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { estimationBOQService } from '@/services/estimation-boq.service';
@@ -222,20 +223,21 @@ export default function AddBOQPage() {
   };
 
   return (
-    <div className="w-full h-screen flex flex-col bg-gray-50">
+    <div className="w-full h-screen flex flex-col">
       <div className="flex-1 overflow-y-auto">
         <div className="px-3 py-2">
           {/* Header */}
-          <div className="mb-3 flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <button
+          <div className="mb-2 flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => router.back()}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
               >
-                <ArrowLeft className="h-5 w-5 text-gray-600" />
-              </button>
+                <ArrowLeft />
+              </Button>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Create New Bill of Quantities</h1>
+                <h1 className="text-xl font-semibold text-gray-900">Create New Bill of Quantities</h1>
                 <p className="text-sm text-gray-600">Fill in the project details and BOQ items</p>
               </div>
             </div>
@@ -243,9 +245,9 @@ export default function AddBOQPage() {
 
           {/* Project Details Section */}
           <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
-            <div className="flex items-center space-x-3 mb-3">
-              <Building2 className="h-6 w-6 text-blue-600" />
-              <h2 className="text-xl font-bold text-gray-900">Project Details</h2>
+            <div className="flex items-center space-x-3 mb-2">
+              <Building2 className="h-4 w-4 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900">Project Details</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -258,7 +260,7 @@ export default function AddBOQPage() {
                   value={formData.boqNumber}
                   readOnly
                   disabled
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50"
+                  className="h-8 w-full bg-gray-50 rounded border border-gray-300 px-2 text-sm"
                   placeholder="Assigned on save"
                 />
               </div>
@@ -271,7 +273,7 @@ export default function AddBOQPage() {
                   type="text"
                   value={formData.projectName}
                   onChange={(e) => updateFormData('projectName', e.target.value)}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.projectName ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2 border rounded-lg ${errors.projectName ? 'border-red-500' : 'border-gray-300'
                     }`}
                   placeholder="Manufacturing Plant Expansion"
                 />
@@ -288,7 +290,7 @@ export default function AddBOQPage() {
                   type="text"
                   value={formData.clientName}
                   onChange={(e) => updateFormData('clientName', e.target.value)}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.clientName ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2 border rounded-lg ${errors.clientName ? 'border-red-500' : 'border-gray-300'
                     }`}
                   placeholder="Tata Steel Ltd."
                 />
@@ -303,7 +305,7 @@ export default function AddBOQPage() {
                   type="text"
                   value={formData.projectLocation}
                   onChange={(e) => updateFormData('projectLocation', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Mumbai, Maharashtra"
                 />
               </div>
@@ -314,7 +316,7 @@ export default function AddBOQPage() {
                   type="text"
                   value={formData.projectDuration}
                   onChange={(e) => updateFormData('projectDuration', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="12 months"
                 />
               </div>
@@ -324,7 +326,7 @@ export default function AddBOQPage() {
                 <select
                   value={formData.currency}
                   onChange={(e) => updateFormData('currency', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   {currencies.map(curr => (
                     <option key={curr} value={curr}>{curr}</option>
@@ -333,13 +335,13 @@ export default function AddBOQPage() {
               </div>
             </div>
 
-            <div className="mt-6">
+            <div className="mt-3">
               <label className="block text-sm font-medium text-gray-700 mb-2">Notes / Special Instructions</label>
               <textarea
                 value={formData.notes}
                 onChange={(e) => updateFormData('notes', e.target.value)}
                 rows={3}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Enter any special instructions, terms, or conditions"
               />
             </div>
@@ -347,138 +349,139 @@ export default function AddBOQPage() {
 
           {/* BOQ Items Section */}
           <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between mb-2">
               <div className="flex items-center space-x-3">
-                <Package className="h-6 w-6 text-blue-600" />
-                <h2 className="text-xl font-bold text-gray-900">BOQ Items</h2>
+                <Package className="h-4 w-4 text-blue-600" />
+                <h2 className="text-base font-semibold text-gray-900">BOQ Items</h2>
               </div>
-              <button
+              <Button
                 onClick={addNewItem}
-                className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
               >
-                <Plus className="h-5 w-5" />
+                <Plus />
                 <span>Add Item</span>
-              </button>
+              </Button>
             </div>
 
             {errors.items && (
               <div className="mb-2 p-3 bg-red-50 border border-red-200 rounded-lg flex items-start space-x-2">
-                <AlertCircle className="h-5 w-5 text-red-600 mt-0.5" />
+                <AlertCircle className="h-4 w-4 text-red-600 mt-0.5" />
                 <p className="text-sm text-red-600">{errors.items}</p>
               </div>
             )}
 
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200">
+              <table className="of-table">
+                <thead>
                   <tr>
-                    <th className="px-3 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Item No</th>
-                    <th className="px-3 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Description *</th>
-                    <th className="px-3 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Specifications</th>
-                    <th className="px-3 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Category</th>
-                    <th className="px-3 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Unit</th>
-                    <th className="px-3 py-3 text-right text-xs font-semibold text-gray-700 uppercase">Qty *</th>
-                    <th className="px-3 py-3 text-right text-xs font-semibold text-gray-700 uppercase">Rate *</th>
-                    <th className="px-3 py-3 text-right text-xs font-semibold text-gray-700 uppercase">Amount</th>
-                    <th className="px-3 py-3 text-center text-xs font-semibold text-gray-700 uppercase">Actions</th>
+                    <th>Item No</th>
+                    <th>Description *</th>
+                    <th>Specifications</th>
+                    <th>Category</th>
+                    <th>Unit</th>
+                    <th className="text-right">Qty *</th>
+                    <th className="text-right">Rate *</th>
+                    <th className="text-right">Amount</th>
+                    <th className="text-center">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {(formData.items ?? []).map((item, index) => (
-                    <tr key={item.id} className="hover:bg-gray-50">
-                      <td className="px-3 py-3">
+                    <tr key={item.id}>
+                      <td>
                         <input
                           type="text"
                           value={item.itemNo}
                           onChange={(e) => updateItem(index, 'itemNo', e.target.value)}
-                          className="w-24 px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          className="h-8 w-24 rounded border border-gray-300 px-2 text-sm"
                           placeholder="A.1.1"
                         />
                       </td>
-                      <td className="px-3 py-3">
+                      <td>
                         <input
                           type="text"
                           value={item.description}
                           onChange={(e) => updateItem(index, 'description', e.target.value)}
-                          className={`w-full min-w-[200px] px-2 py-1 text-sm border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 ${errors[`item_${index}_description`] ? 'border-red-500' : 'border-gray-300'
+                          className={`w-full min-w-[200px] px-2 py-1 border rounded ${errors[`item_${index}_description`] ? 'border-red-500' : 'border-gray-300'
                             }`}
                           placeholder="Enter description"
                         />
                       </td>
-                      <td className="px-3 py-3">
+                      <td>
                         <input
                           type="text"
                           value={item.specifications}
                           onChange={(e) => updateItem(index, 'specifications', e.target.value)}
-                          className="w-full min-w-[150px] px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          className="h-8 w-full min-w-[150px] rounded border border-gray-300 px-2 text-sm"
                           placeholder="Specs"
                         />
                       </td>
-                      <td className="px-3 py-3">
+                      <td>
                         <select
                           value={item.category}
                           onChange={(e) => updateItem(index, 'category', e.target.value)}
-                          className="w-32 px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          className="h-8 w-32 rounded border border-gray-300 px-2 text-sm"
                         >
                           {categories.map(cat => (
                             <option key={cat} value={cat}>{cat}</option>
                           ))}
                         </select>
                       </td>
-                      <td className="px-3 py-3">
+                      <td>
                         <select
                           value={item.unit}
                           onChange={(e) => updateItem(index, 'unit', e.target.value)}
-                          className="w-20 px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          className="h-8 w-20 rounded border border-gray-300 px-2 text-sm"
                         >
                           {units.map(unit => (
                             <option key={unit} value={unit}>{unit}</option>
                           ))}
                         </select>
                       </td>
-                      <td className="px-3 py-3">
+                      <td>
                         <input
                           type="number"
                           value={item.quantity}
                           onChange={(e) => updateItem(index, 'quantity', parseFloat(e.target.value) || 0)}
-                          className={`w-24 px-2 py-1 text-sm text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 ${errors[`item_${index}_quantity`] ? 'border-red-500' : 'border-gray-300'
+                          className={`w-24 px-2 py-1 text-right border rounded ${errors[`item_${index}_quantity`] ? 'border-red-500' : 'border-gray-300'
                             }`}
                           min="0"
                           step="0.01"
                         />
                       </td>
-                      <td className="px-3 py-3">
+                      <td>
                         <input
                           type="number"
                           value={item.unitRate}
                           onChange={(e) => updateItem(index, 'unitRate', parseFloat(e.target.value) || 0)}
-                          className={`w-32 px-2 py-1 text-sm text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 ${errors[`item_${index}_unitRate`] ? 'border-red-500' : 'border-gray-300'
+                          className={`w-32 px-2 py-1 text-right border rounded ${errors[`item_${index}_unitRate`] ? 'border-red-500' : 'border-gray-300'
                             }`}
                           min="0"
                           step="0.01"
                         />
                       </td>
-                      <td className="px-3 py-3 text-right">
-                        <span className="text-sm font-semibold text-gray-900">
+                      <td className="text-right">
+                        <span className="font-semibold text-gray-900">
                           {formData.currency === 'INR' ? '₹' : formData.currency} {(item.totalAmount ?? 0).toLocaleString()}
                         </span>
                       </td>
-                      <td className="px-3 py-3">
+                      <td>
                         <div className="flex items-center justify-center space-x-1">
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => duplicateItem(index)}
-                            className="p-1 text-blue-600 hover:bg-blue-50 rounded transition-colors"
-
+                            className="h-7 w-7"
                           >
-                            <Copy className="h-4 w-4" />
-                          </button>
-                          <button
+                            <Copy />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => removeItem(index)}
-                            className="p-1 text-red-600 hover:bg-red-50 rounded transition-colors"
-
+                            className="text-red-700 h-7 w-7"
                           >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
+                            <Trash2 />
+                          </Button>
                         </div>
                       </td>
                     </tr>
@@ -486,11 +489,11 @@ export default function AddBOQPage() {
                 </tbody>
                 <tfoot className="bg-gray-50 border-t-2 border-gray-300">
                   <tr>
-                    <td colSpan={7} className="px-3 py-4 text-right text-base font-bold text-gray-900">
+                    <td colSpan={7} className="text-right font-semibold text-gray-900">
                       Total Estimated Value:
                     </td>
-                    <td className="px-3 py-4 text-right">
-                      <span className="text-xl font-bold text-blue-900">
+                    <td className="text-right">
+                      <span className="text-xl font-semibold text-gray-900">
                         {formData.currency === 'INR' ? '₹' : formData.currency} {(formData.estimatedValue ?? 0).toLocaleString()}
                       </span>
                     </td>
@@ -504,38 +507,37 @@ export default function AddBOQPage() {
       </div>
 
       {/* Fixed Footer */}
-      <div className="border-t border-gray-200 bg-white px-3 py-4 flex-shrink-0">
+      <div className="border-t border-gray-200 bg-white px-3 py-3 flex-shrink-0">
         {submitError && (
-          <div className="mb-3 p-3 bg-red-50 border border-red-200 rounded-lg flex items-start space-x-2">
-            <AlertCircle className="h-5 w-5 text-red-600 mt-0.5" />
+          <div className="mb-2 p-3 bg-red-50 border border-red-200 rounded-lg flex items-start space-x-2">
+            <AlertCircle className="h-4 w-4 text-red-600 mt-0.5" />
             <p className="text-sm text-red-600">{submitError}</p>
           </div>
         )}
         <div className="flex items-center justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={handleCancel}
             disabled={isSaving}
-            className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-60"
           >
             Cancel
-          </button>
+          </Button>
           <div className="flex items-center space-x-3">
-            <button
+            <Button
+              variant="outline"
               onClick={handleSaveAsDraft}
               disabled={isSaving}
-              className="flex items-center space-x-2 px-6 py-2 border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition-colors disabled:opacity-60"
             >
-              <Save className="h-5 w-5" />
+              <Save />
               <span>{isSaving ? 'Saving...' : 'Save as Draft'}</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleSubmit}
               disabled={isSaving}
-              className="flex items-center space-x-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-60"
             >
-              <Send className="h-5 w-5" />
+              <Send />
               <span>{isSaving ? 'Submitting...' : 'Submit for Review'}</span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>

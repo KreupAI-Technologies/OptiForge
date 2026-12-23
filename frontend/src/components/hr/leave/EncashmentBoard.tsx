@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, Plus, Search, X } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
@@ -112,8 +114,8 @@ export default function EncashmentBoard({ view }: { view: EncashmentView }) {
   );
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {(view === 'history'
           ? [
               { label: 'Paid out', value: inr(sum('processed')), sub: `${count('processed')} request(s)` },
@@ -141,17 +143,17 @@ export default function EncashmentBoard({ view }: { view: EncashmentView }) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search employee, leave type, year"
-            className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm"
+            className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+        <select value={status} onChange={(e) => setStatus(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="all">All statuses</option>
           {VIEW_STATUSES[view].map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
         </select>
         {view === 'requests' && (
-          <button type="button" onClick={() => setNewOpen(true)} className="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
-            <Plus className="h-4 w-4" /> New request
-          </button>
+          <Button type="button" onClick={() => setNewOpen(true)}>
+            <Plus /> New request
+          </Button>
         )}
       </div>
 
@@ -162,31 +164,31 @@ export default function EncashmentBoard({ view }: { view: EncashmentView }) {
       )}
 
       <div className="bg-white border border-gray-200 rounded-lg overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
+        <DataGrid search={false}>
+          <thead>
             <tr>
               {['Requested', 'Employee', 'Leave', 'Days', 'Per day', 'Amount', 'Status', 'Actions'].map((h) => (
-                <th key={h} className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">{h}</th>
+                <th key={h}>{h}</th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200">
-            {loading && <tr><td colSpan={8} className="px-3 py-6 text-center text-sm text-gray-500">Loading…</td></tr>}
+          <tbody>
+            {loading && <tr><td colSpan={8} className="text-center text-gray-500">Loading…</td></tr>}
             {!loading && !loadError && shown.length === 0 && (
-              <tr><td colSpan={8} className="px-3 py-6 text-center text-sm text-gray-500">No encashment requests here.</td></tr>
+              <tr><td colSpan={8} className="text-center text-gray-500">No encashment requests here.</td></tr>
             )}
             {shown.map((r) => (
-              <tr key={r.id} className="hover:bg-gray-50 align-top">
-                <td className="px-3 py-2 text-sm text-gray-700">
+              <tr key={r.id} className="align-top">
+                <td className="text-gray-700">
                   {day(r.requestDate || r.createdAt)}
                   <div className="text-xs text-gray-500">FY {r.financialYear}</div>
                 </td>
-                <td className="px-3 py-2 text-sm font-medium text-gray-900">{r.employeeName}</td>
-                <td className="px-3 py-2 text-sm text-gray-700">{r.leaveType} <span className="text-xs text-gray-500">({r.leaveTypeCode})</span></td>
-                <td className="px-3 py-2 text-sm text-gray-700">{Number(r.encashedDays)}</td>
-                <td className="px-3 py-2 text-sm text-gray-700">{inr(r.perDayRate)}</td>
-                <td className="px-3 py-2 text-sm font-semibold text-gray-900">{inr(r.grossAmount)}</td>
-                <td className="px-3 py-2 text-sm">
+                <td className="font-medium text-gray-900">{r.employeeName}</td>
+                <td className="text-gray-700">{r.leaveType} <span className="text-xs text-gray-500">({r.leaveTypeCode})</span></td>
+                <td className="text-gray-700">{Number(r.encashedDays)}</td>
+                <td className="text-gray-700">{inr(r.perDayRate)}</td>
+                <td className="font-semibold text-gray-900">{inr(r.grossAmount)}</td>
+                <td>
                   <span className={`px-2 py-1 rounded text-xs font-semibold ${STATUS_CLASS[r.status] ?? 'bg-gray-100'}`}>{STATUS_LABEL[r.status] ?? r.status}</span>
                   {r.status === 'pending' && (r.approvalLevel ?? 0) > 0 && (
                     <div className="text-xs text-gray-500 mt-1">{r.approvalLevel} level(s) approved</div>
@@ -200,7 +202,7 @@ export default function EncashmentBoard({ view }: { view: EncashmentView }) {
                   )}
                   {r.approvedBy && r.status !== 'rejected' && <div className="text-xs text-gray-500">Approved by {r.approvedBy}</div>}
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   <div className="flex flex-wrap gap-3">
                     {view === 'requests' && (r.status === 'draft' || r.status === 'rejected') &&
                       btn(r, 'submit', r.status === 'rejected' ? 'Resubmit' : 'Submit', 'text-green-700 hover:text-green-900', () =>
@@ -230,7 +232,7 @@ export default function EncashmentBoard({ view }: { view: EncashmentView }) {
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       {newOpen && <NewRequestDialog onClose={() => setNewOpen(false)} onDone={load} />}
@@ -264,11 +266,11 @@ export default function EncashmentBoard({ view }: { view: EncashmentView }) {
 
 function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between px-4 py-3 border-b">
-          <h2 className="text-lg font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} className="p-1 hover:bg-gray-100 rounded"><X className="h-5 w-5" /></button>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between px-3 py-2 border-b">
+          <h2 className="text-base font-semibold">{title}</h2>
+          <Button variant="ghost" size="icon" type="button" onClick={onClose}><X /></Button>
         </div>
         {children}
       </div>
@@ -279,12 +281,12 @@ function Dialog({ title, onClose, children }: { title: string; onClose: () => vo
 function Footer({ error, saving, onClose, label }: { error: string | null; saving: boolean; onClose: () => void; label: string }) {
   return (
     <>
-      {error && <div className="mx-4 mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
-      <div className="flex justify-end gap-2 px-4 py-3 border-t">
-        <button type="button" onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
-        <button type="submit" disabled={saving} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50">
+      {error && <div className="mx-3 mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+      <div className="flex justify-end gap-2 px-3 py-2 border-t">
+        <Button variant="outline" type="button" onClick={onClose}>Cancel</Button>
+        <Button type="submit" disabled={saving}>
           {saving ? 'Saving…' : label}
-        </button>
+        </Button>
       </div>
     </>
   );
@@ -338,7 +340,7 @@ function NewRequestDialog({ onClose, onDone }: { onClose: () => void; onDone: ()
   return (
     <Dialog title="New encashment request" onClose={onClose}>
       <form onSubmit={submit}>
-        <div className="p-4 space-y-3">
+        <div className="p-3 space-y-3">
           <label className="block text-sm font-medium text-gray-700">
             Employee
             <select required className={input} value={employeeId} onChange={(e) => setEmployeeId(e.target.value)}>
@@ -424,7 +426,7 @@ function ReasonDialog({ title, onClose, onSubmit }: { title: string; onClose: ()
           }
         }}
       >
-        <div className="p-4">
+        <div className="p-3">
           <label className="block text-sm font-medium text-gray-700">
             Reason
             <textarea required className={input} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />
@@ -466,7 +468,7 @@ function PayoutDialog({
           }
         }}
       >
-        <div className="p-4 space-y-3">
+        <div className="p-3 space-y-3">
           <label className="block text-sm font-medium text-gray-700">
             Paid
             <select className={input} value={paymentMode} onChange={(e) => setPaymentMode(e.target.value)}>

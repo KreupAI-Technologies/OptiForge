@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -52,15 +53,15 @@ function HierarchyNode({ node, level }: HierarchyNodeProps) {
   const getTypeIcon = (type: string) => {
     switch (type) {
       case 'parent':
-        return <Building2 className="w-5 h-5" />;
+        return <Building2 className="w-4 h-4" />;
       case 'subsidiary':
-        return <Network className="w-5 h-5" />;
+        return <Network className="w-4 h-4" />;
       case 'branch':
-        return <MapPin className="w-5 h-5" />;
+        return <MapPin className="w-4 h-4" />;
       case 'division':
-        return <Package className="w-5 h-5" />;
+        return <Package className="w-4 h-4" />;
       default:
-        return <Building2 className="w-5 h-5" />;
+        return <Building2 className="w-4 h-4" />;
     }
   };
 
@@ -69,21 +70,22 @@ function HierarchyNode({ node, level }: HierarchyNodeProps) {
 
   return (
     <div className="mb-2">
-      <div className="bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow">
-        <div className="p-6">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="p-3">
           <div className="flex items-start gap-2">
             {/* Expand/Collapse Button */}
             {hasChildren && (
-              <button
+              <Button
+                variant="ghost"
                 onClick={() => setIsExpanded(!isExpanded)}
-                className="mt-1 p-1 hover:bg-gray-100 rounded"
+                className="mt-1"
               >
                 {isExpanded ? (
-                  <ChevronDown className="w-5 h-5 text-gray-600" />
+                  <ChevronDown className="w-4 h-4 text-gray-600" />
                 ) : (
-                  <ChevronRight className="w-5 h-5 text-gray-600" />
+                  <ChevronRight className="w-4 h-4 text-gray-600" />
                 )}
-              </button>
+              </Button>
             )}
             {!hasChildren && <div className="w-7"></div>}
 
@@ -95,9 +97,9 @@ function HierarchyNode({ node, level }: HierarchyNodeProps) {
                     {getTypeIcon(node.type)}
                   </div>
                   <div>
-                    <h3 className="text-xl font-semibold text-gray-900">{node.name}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900">{node.name}</h3>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getTypeColor(node.type)}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getTypeColor(node.type)}`}>
                         {(node.type ?? '').charAt(0).toUpperCase() + (node.type ?? '').slice(1)}
                       </span>
                       <span className="text-gray-600 text-sm">{node.industry}</span>
@@ -105,25 +107,25 @@ function HierarchyNode({ node, level }: HierarchyNodeProps) {
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <button
+                  <Button
+                    variant="outline"
                     onClick={() => router.push(`/crm/customers/view/${node.id}`)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                   >
-                    <Eye className="w-4 h-4 text-gray-600" />
+                    <Eye />
                     <span>View</span>
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="outline"
                     onClick={() => router.push(`/crm/customers/edit/${node.id}`)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                   >
-                    <Edit className="w-4 h-4 text-gray-600" />
+                    <Edit />
                     <span>Edit</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
 
               {/* Contact Information */}
-              <div className="grid grid-cols-2 gap-2 mb-2 pb-4 border-b border-gray-100">
+              <div className="grid grid-cols-2 gap-2 mb-2 pb-3 border-b border-gray-100">
                 <div>
                   <div className="flex items-center gap-2 text-gray-600 text-sm mb-2">
                     <MapPin className="w-4 h-4" />
@@ -165,51 +167,51 @@ function HierarchyNode({ node, level }: HierarchyNodeProps) {
 
               {/* Metrics Grid */}
               <div className="grid grid-cols-4 gap-2">
-                <div className="bg-blue-50 rounded-lg p-3">
-                  <div className="flex items-center gap-2 text-blue-600 text-sm mb-1">
-                    <Users className="w-4 h-4" />
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <div className="flex items-center gap-2 text-gray-600 text-sm mb-1">
+                    <Users className="h-4 w-4 text-gray-400" />
                     Employees
                   </div>
-                  <div className="text-2xl font-bold text-blue-900">
+                  <div className="text-xl font-semibold text-gray-900">
                     {(node.employees ?? 0).toLocaleString()}
                   </div>
                 </div>
 
-                <div className="bg-green-50 rounded-lg p-3">
-                  <div className="flex items-center gap-2 text-green-600 text-sm mb-1">
-                    <DollarSign className="w-4 h-4" />
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <div className="flex items-center gap-2 text-gray-600 text-sm mb-1">
+                    <DollarSign className="h-4 w-4 text-gray-400" />
                     Annual Revenue
                   </div>
-                  <div className="text-2xl font-bold text-green-900">
+                  <div className="text-xl font-semibold text-gray-900">
                     ${(node.annualRevenue / 1000000000).toFixed(1)}B
                   </div>
                 </div>
 
-                <div className="bg-purple-50 rounded-lg p-3">
-                  <div className="flex items-center gap-2 text-purple-600 text-sm mb-1">
-                    <DollarSign className="w-4 h-4" />
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <div className="flex items-center gap-2 text-gray-600 text-sm mb-1">
+                    <DollarSign className="h-4 w-4 text-gray-400" />
                     Account Value
                   </div>
-                  <div className="text-2xl font-bold text-purple-900">
+                  <div className="text-xl font-semibold text-gray-900">
                     ${((Number(node.accountValue) || 0) / 1000000).toFixed(1)}M
                   </div>
                 </div>
 
-                <div className="bg-orange-50 rounded-lg p-3">
-                  <div className="flex items-center gap-2 text-orange-600 text-sm mb-1">
-                    <Package className="w-4 h-4" />
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <div className="flex items-center gap-2 text-gray-600 text-sm mb-1">
+                    <Package className="h-4 w-4 text-gray-400" />
                     Active Contracts
                   </div>
-                  <div className="text-2xl font-bold text-orange-900">
+                  <div className="text-xl font-semibold text-gray-900">
                     {node.activeContracts}
                   </div>
                 </div>
               </div>
 
               {/* Relationship Info */}
-              <div className="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center text-sm text-gray-600">
+              <div className="mt-3 pt-3 border-t border-gray-100 flex justify-between items-center text-sm text-gray-600">
                 <span>Customer since: {dateText(node.relationshipStart)}</span>
-                <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                   node.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'
                 }`}>
                   {node.status}
@@ -222,7 +224,7 @@ function HierarchyNode({ node, level }: HierarchyNodeProps) {
 
       {/* Children */}
       {hasChildren && isExpanded && (
-        <div className="ml-12 mt-4 pl-4 border-l-2 border-gray-200">
+        <div className="ml-12 mt-3 pl-4 border-l-2 border-gray-200">
           {node.children!.map((child) => (
             <HierarchyNode key={child.id} node={child} level={level + 1} />
           ))}
@@ -317,58 +319,58 @@ export default function CustomerHierarchyPage() {
   const stats = calculateTotalStats();
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
-      <div className="mb-8">
+    <div className="p-3">
+      <div className="mb-2">
         {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-8">
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <Building2 className="w-8 h-8 opacity-80" />
+              <Building2 className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.customers}</div>
+            <div className="text-xl font-semibold mb-1">{stats.customers}</div>
             <div className="text-purple-100">Total Entities</div>
           </div>
 
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <Users className="w-8 h-8 opacity-80" />
+              <Users className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{((Number(stats.employees) || 0) / 1000).toFixed(0)}K</div>
+            <div className="text-xl font-semibold mb-1">{((Number(stats.employees) || 0) / 1000).toFixed(0)}K</div>
             <div className="text-blue-100">Total Employees</div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
+          <div className="bg-green-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-8 h-8 opacity-80" />
+              <DollarSign className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">
+            <div className="text-xl font-semibold mb-1">
               ${(stats.revenue / 1000000000).toFixed(1)}B
             </div>
             <div className="text-green-100">Total Revenue</div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
+          <div className="bg-orange-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-8 h-8 opacity-80" />
+              <DollarSign className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">
+            <div className="text-xl font-semibold mb-1">
               ${((Number(stats.accountValue) || 0) / 1000000).toFixed(1)}M
             </div>
             <div className="text-orange-100">Account Value</div>
           </div>
 
-          <div className="bg-gradient-to-br from-pink-500 to-pink-600 rounded-lg p-3 text-white">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
             <div className="flex items-center justify-between mb-2">
-              <Package className="w-8 h-8 opacity-80" />
+              <Package className="w-5 h-5 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.contracts}</div>
+            <div className="text-xl font-semibold mb-1">{stats.contracts}</div>
             <div className="text-pink-100">Active Contracts</div>
           </div>
         </div>
       </div>
 
       {/* Hierarchy Tree */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         {hierarchies.map((hierarchy) => (
           <HierarchyNode key={hierarchy.id} node={hierarchy} level={0} />
         ))}

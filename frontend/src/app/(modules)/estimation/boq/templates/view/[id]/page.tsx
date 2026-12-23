@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Edit, Copy, Download, Trash2, Calendar, User, Hash, TrendingUp, AlertCircle } from 'lucide-react';
 import { useRouter, useParams } from 'next/navigation';
@@ -150,14 +152,14 @@ export default function ViewBOQTemplate() {
   if (error) {
     return (
       <div className="w-full h-full flex flex-col items-center justify-center bg-gray-50 gap-3">
-        <AlertCircle className="h-10 w-10 text-red-500" />
+        <AlertCircle className="h-5 w-5 text-red-500" />
         <p className="text-red-600">{error}</p>
-        <button
+        <Button
+          variant="outline"
           onClick={handleBack}
-          className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
         >
           Back to Templates
-        </button>
+        </Button>
       </div>
     );
   }
@@ -166,12 +168,12 @@ export default function ViewBOQTemplate() {
     return (
       <div className="w-full h-full flex flex-col items-center justify-center bg-gray-50 gap-3">
         <p className="text-gray-600">Template not found.</p>
-        <button
+        <Button
+          variant="outline"
           onClick={handleBack}
-          className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
         >
           Back to Templates
-        </button>
+        </Button>
       </div>
     );
   }
@@ -186,7 +188,7 @@ export default function ViewBOQTemplate() {
   }, {} as Record<string, TemplateItem[]>);
 
   return (
-    <div className="w-full h-full flex flex-col bg-gray-50">
+    <div className="w-full h-full flex flex-col">
       <div className="flex-none bg-white border-b border-gray-200 px-3 py-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -194,54 +196,54 @@ export default function ViewBOQTemplate() {
               onClick={handleBack}
               className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-4 h-4" />
               Back
             </button>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">{templateData.name}</h1>
+              <h1 className="text-xl font-semibold text-gray-900">{templateData.name}</h1>
               <p className="text-sm text-gray-500 mt-1">{templateData.templateCode}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button
+            <Button
               onClick={handleUse}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
             >
-              <Copy className="w-4 h-4" />
+              <Copy />
               Use Template
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleExport}
-              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 flex items-center gap-2"
             >
-              <Download className="w-4 h-4" />
+              <Download />
               Export
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleEdit}
-              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 flex items-center gap-2"
             >
-              <Edit className="w-4 h-4" />
+              <Edit />
               Edit
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleDelete}
               disabled={deleting}
-              className="px-4 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 flex items-center gap-2 disabled:opacity-60"
+              className="text-red-700"
             >
-              <Trash2 className="w-4 h-4" />
+              <Trash2 />
               {deleting ? 'Deleting...' : 'Delete'}
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       <div className="flex-1 overflow-auto p-3">
-        <div className="space-y-3">
+        <div className="space-y-2">
           {/* Template Information */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">Template Information</h2>
-            <div className="grid grid-cols-4 gap-3">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Template Information</h2>
+            <div className="grid grid-cols-4 gap-2">
               <div>
                 <p className="text-sm text-gray-500 mb-1">Category</p>
                 <p className="text-base font-medium text-gray-900">{templateData.category}</p>
@@ -267,11 +269,11 @@ export default function ViewBOQTemplate() {
                 </p>
               </div>
             </div>
-            <div className="mt-4 pt-4 border-t border-gray-200">
+            <div className="mt-3 pt-3 border-t border-gray-200">
               <p className="text-sm text-gray-500 mb-1">Description</p>
               <p className="text-base text-gray-700">{templateData.description}</p>
             </div>
-            <div className="mt-4 pt-4 border-t border-gray-200 grid grid-cols-3 gap-3">
+            <div className="mt-3 pt-3 border-t border-gray-200 grid grid-cols-3 gap-2">
               <div>
                 <p className="text-sm text-gray-500 mb-1 flex items-center gap-2">
                   <User className="w-4 h-4" />
@@ -302,99 +304,99 @@ export default function ViewBOQTemplate() {
 
           {/* BOQ Items by Category */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">BOQ Items</h2>
+            <h2 className="text-base font-semibold text-gray-900 mb-2">BOQ Items</h2>
 
             {(templateData.items ?? []).length === 0 && (
-              <p className="text-sm text-gray-500 py-6 text-center">
+              <p className="text-sm text-gray-500 py-3 text-center">
                 No items defined for this template.
               </p>
             )}
 
             {Object.entries(itemsByCategory).map(([category, items]) => (
-              <div key={category} className="mb-8 last:mb-0">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-base font-semibold text-gray-900">{category}</h3>
+              <div key={category} className="mb-2 last:mb-0">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-sm font-semibold text-gray-900">{category}</h3>
                   <span className="text-sm text-gray-500">
                     {items.length} items · ₹{items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0).toLocaleString()}
                   </span>
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full">
+                  <DataGrid emptyText={null}>
                     <thead>
-                      <tr className="bg-gray-50 border-y border-gray-200">
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <tr className="bg-gray-50 border-y">
+                        <th>
                           Item Code
                         </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th>
                           Description
                         </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th>
                           Specifications
                         </th>
-                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th className="text-right">
                           Quantity
                         </th>
-                        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th className="text-center">
                           Unit
                         </th>
-                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th className="text-right">
                           Rate (₹)
                         </th>
-                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th className="text-right">
                           Amount (₹)
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="bg-white divide-y divide-gray-200">
+                    <tbody>
                       {items.map((item) => (
-                        <tr key={item.id} className="hover:bg-gray-50">
-                          <td className="px-4 py-3 text-sm font-medium text-gray-900">
+                        <tr key={item.id}>
+                          <td className="font-medium text-gray-900">
                             {item.itemCode}
                           </td>
-                          <td className="px-4 py-3 text-sm text-gray-900">
+                          <td className="text-gray-900">
                             {item.description}
                           </td>
-                          <td className="px-4 py-3 text-sm text-gray-600">
+                          <td className="text-gray-600">
                             {item.specifications}
                           </td>
-                          <td className="px-4 py-3 text-sm text-gray-900 text-right">
+                          <td className="text-gray-900 text-right">
                             {(item.quantity ?? 0).toLocaleString()}
                           </td>
-                          <td className="px-4 py-3 text-sm text-gray-600 text-center">
+                          <td className="text-gray-600 text-center">
                             {item.unit}
                           </td>
-                          <td className="px-4 py-3 text-sm text-gray-900 text-right">
+                          <td className="text-gray-900 text-right">
                             {(item.rate ?? 0).toLocaleString()}
                           </td>
-                          <td className="px-4 py-3 text-sm font-medium text-gray-900 text-right">
+                          <td className="font-medium text-gray-900 text-right">
                             {(item.amount ?? 0).toLocaleString()}
                           </td>
                         </tr>
                       ))}
                     </tbody>
                     <tfoot>
-                      <tr className="bg-gray-50 border-t-2 border-gray-300">
-                        <td colSpan={6} className="px-4 py-3 text-sm font-semibold text-gray-900 text-right">
+                      <tr className="bg-gray-50 border-t-2">
+                        <td colSpan={6} className="font-semibold text-gray-900 text-right">
                           {category} Subtotal:
                         </td>
-                        <td className="px-4 py-3 text-sm font-bold text-gray-900 text-right">
+                        <td className="font-semibold text-gray-900 text-right">
                           ₹{items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0).toLocaleString()}
                         </td>
                       </tr>
                     </tfoot>
-                  </table>
+                  </DataGrid>
                 </div>
               </div>
             ))}
 
             {/* Grand Total */}
-            <div className="mt-6 pt-6 border-t-2 border-gray-300">
+            <div className="mt-3 pt-3 border-t-2 border-gray-300">
               <div className="flex justify-between items-center">
                 <div className="text-base font-semibold text-gray-900">
                   Grand Total ({templateData.totalItems} items)
                 </div>
-                <div className="text-2xl font-bold text-gray-900">
+                <div className="text-xl font-semibold text-gray-900">
                   ₹{(templateData.estimatedValue ?? 0).toLocaleString()}
                 </div>
               </div>

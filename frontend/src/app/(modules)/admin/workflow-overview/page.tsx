@@ -1,5 +1,6 @@
 'use client'
 
+import { buttonVariants } from '@/components/ui/button';
 import {
     TrendingUp,
     Clock,
@@ -24,11 +25,11 @@ const REPORT_DAYS = 30
 type Activity = ApprovalReport['activity'][number]
 
 const activityIcon: Record<Activity['type'], React.ReactNode> = {
-    approved: <CheckCircle className="h-5 w-5 text-green-500" />,
-    rejected: <XCircle className="h-5 w-5 text-red-500" />,
-    cancelled: <XCircle className="h-5 w-5 text-gray-400" />,
-    breached: <AlertCircle className="h-5 w-5 text-orange-500" />,
-    created: <FileText className="h-5 w-5 text-blue-500" />,
+    approved: <CheckCircle className="h-4 w-4 text-green-500" />,
+    rejected: <XCircle className="h-4 w-4 text-red-500" />,
+    cancelled: <XCircle className="h-4 w-4 text-gray-400" />,
+    breached: <AlertCircle className="h-4 w-4 text-orange-500" />,
+    created: <FileText className="h-4 w-4 text-blue-500" />,
 }
 
 function activityText({ type, actor }: Activity): string {
@@ -58,16 +59,16 @@ export default function WorkflowOverviewPage() {
 
     if (loading) {
         return (
-            <div className="p-6 flex items-center justify-center min-h-screen">
-                <RefreshCw className="h-8 w-8 text-blue-500 animate-spin" />
+            <div className="p-3 flex items-center justify-center min-h-screen">
+                <RefreshCw className="h-5 w-5 text-blue-500 animate-spin" />
             </div>
         )
     }
 
     if (error || !report) {
         return (
-            <div className="p-6">
-                <div className="flex items-center justify-between bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+            <div className="p-3">
+                <div className="flex items-center justify-between bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg">
                     <div>
                         <p className="font-medium">Error loading overview</p>
                         <p className="text-sm">{error ?? 'No data was returned'}</p>
@@ -137,10 +138,10 @@ export default function WorkflowOverviewPage() {
     ]
 
     return (
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
             {/* Header */}
             <div>
-                <h1 className="text-2xl font-bold text-gray-900">Workflow Automation Overview</h1>
+                <h1 className="text-xl font-semibold text-gray-900">Workflow Automation Overview</h1>
                 <p className="text-gray-500 mt-1">
                     Centralized hub for approval workflows and analytics
                 </p>
@@ -152,11 +153,11 @@ export default function WorkflowOverviewPage() {
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-sm text-gray-500">Total Workflows</p>
-                            <p className="text-3xl font-bold text-gray-900 mt-2">{totalWorkflows}</p>
+                            <p className="text-xl font-semibold text-gray-900 mt-2">{totalWorkflows}</p>
                             <p className="text-sm text-gray-500 mt-1">{activeWorkflows} active</p>
                         </div>
-                        <div className="p-3 bg-blue-100 rounded-full">
-                            <Settings className="h-8 w-8 text-blue-600" />
+                        <div className="flex-shrink-0 text-gray-400">
+                            <Settings className="h-4 w-4" />
                         </div>
                     </div>
                 </div>
@@ -165,11 +166,11 @@ export default function WorkflowOverviewPage() {
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-sm text-gray-500">Total Approvals</p>
-                            <p className="text-3xl font-bold text-gray-900 mt-2">{summary.total}</p>
+                            <p className="text-xl font-semibold text-gray-900 mt-2">{summary.total}</p>
                             <p className="text-sm text-gray-500 mt-1">Raised in the last {REPORT_DAYS} days</p>
                         </div>
-                        <div className="p-3 bg-purple-100 rounded-full">
-                            <Activity className="h-8 w-8 text-purple-600" />
+                        <div className="flex-shrink-0 text-gray-400">
+                            <Activity className="h-4 w-4" />
                         </div>
                     </div>
                 </div>
@@ -178,11 +179,11 @@ export default function WorkflowOverviewPage() {
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-sm text-gray-500">SLA Compliance</p>
-                            <p className="text-3xl font-bold text-gray-900 mt-2">{rateText(summary.complianceRate)}</p>
+                            <p className="text-xl font-semibold text-gray-900 mt-2">{rateText(summary.complianceRate)}</p>
                             <p className="text-sm text-gray-500 mt-1">Approvals that kept their deadlines</p>
                         </div>
-                        <div className="p-3 bg-green-100 rounded-full">
-                            <BarChart3 className="h-8 w-8 text-green-600" />
+                        <div className="flex-shrink-0 text-gray-400">
+                            <BarChart3 className="h-4 w-4" />
                         </div>
                     </div>
                 </div>
@@ -191,11 +192,11 @@ export default function WorkflowOverviewPage() {
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-sm text-gray-500">Avg Approval Time</p>
-                            <p className="text-3xl font-bold text-gray-900 mt-2">{hoursText(summary.averageApprovalHours)}</p>
+                            <p className="text-xl font-semibold text-gray-900 mt-2">{hoursText(summary.averageApprovalHours)}</p>
                             <p className="text-sm text-gray-500 mt-1">From request to decision</p>
                         </div>
-                        <div className="p-3 bg-orange-100 rounded-full">
-                            <Clock className="h-8 w-8 text-orange-600" />
+                        <div className="flex-shrink-0 text-gray-400">
+                            <Clock className="h-4 w-4" />
                         </div>
                     </div>
                 </div>
@@ -203,7 +204,7 @@ export default function WorkflowOverviewPage() {
 
             {/* Quick Access Cards */}
             <div>
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Quick Access</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Quick Access</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                     {quickLinks.map((link, index) => {
                         const Icon = link.icon
@@ -220,17 +221,17 @@ export default function WorkflowOverviewPage() {
                             <Link
                                 key={index}
                                 href={link.href}
-                                className="bg-white p-3 rounded-lg border border-gray-200 hover:border-gray-300 hover:shadow-md transition-all group"
+                                className={buttonVariants({ variant: 'outline' })}
                             >
                                 <div className="flex items-start justify-between">
                                     <div
                                         className={`p-3 rounded-lg ${colorClasses[link.color as keyof typeof colorClasses]}`}
                                     >
-                                        <Icon className="h-6 w-6" />
+                                        <Icon className="h-4 w-4" />
                                     </div>
-                                    <ArrowRight className="h-5 w-5 text-gray-400 group-hover:text-gray-600 transition-colors" />
+                                    <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-gray-600 transition-colors" />
                                 </div>
-                                <h3 className="text-lg font-semibold text-gray-900 mt-4">{link.title}</h3>
+                                <h3 className="text-sm font-semibold text-gray-900 mt-3">{link.title}</h3>
                                 <p className="text-sm text-gray-500 mt-1">{link.description}</p>
                                 <p className="text-sm font-medium text-gray-700 mt-3">{link.stats}</p>
                             </Link>
@@ -241,15 +242,15 @@ export default function WorkflowOverviewPage() {
 
             {/* Recent Activity */}
             <div className="bg-white rounded-lg border border-gray-200">
-                <div className="p-6 border-b border-gray-200">
-                    <h2 className="text-lg font-semibold text-gray-900">Recent Activity</h2>
+                <div className="p-3 border-b border-gray-200">
+                    <h2 className="text-base font-semibold text-gray-900">Recent Activity</h2>
                 </div>
                 <div className="divide-y divide-gray-200">
                     {activity.length === 0 && (
-                        <p className="p-4 text-sm text-gray-500">No approvals were raised in the last {REPORT_DAYS} days.</p>
+                        <p className="p-3 text-sm text-gray-500">No approvals were raised in the last {REPORT_DAYS} days.</p>
                     )}
                     {activity.map((entry) => (
-                        <div key={`${entry.approvalId}-${entry.type}-${entry.at}`} className="p-4 hover:bg-gray-50 transition-colors">
+                        <div key={`${entry.approvalId}-${entry.type}-${entry.at}`} className="p-3 hover:bg-gray-50 transition-colors">
                             <div className="flex items-start gap-2">
                                 <div className="flex-shrink-0 mt-0.5">{activityIcon[entry.type]}</div>
                                 <div className="flex-1 min-w-0">
@@ -268,10 +269,10 @@ export default function WorkflowOverviewPage() {
             </div>
 
             {/* Open approvals */}
-            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-3 rounded-lg border border-blue-200">
+            <div className="bg-white p-3 rounded-lg border border-blue-200">
                 <div className="flex items-start justify-between">
                     <div>
-                        <h3 className="text-lg font-semibold text-gray-900 mb-2">Open Approvals</h3>
+                        <h3 className="text-sm font-semibold text-gray-900 mb-2">Open Approvals</h3>
                         <ul className="space-y-2 text-sm text-gray-700">
                             <li>{waiting.open} waiting for a decision</li>
                             <li>{waiting.approaching} close to the deadline</li>
@@ -279,7 +280,7 @@ export default function WorkflowOverviewPage() {
                         </ul>
                     </div>
                     <div
-                        className={`flex-shrink-0 px-4 py-2 rounded-lg text-sm font-medium ${
+                        className={`flex-shrink-0 px-3 py-2 rounded-lg text-sm font-medium ${
                             waiting.overdue ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'
                         }`}
                     >

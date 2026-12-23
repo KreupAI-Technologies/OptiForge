@@ -1,5 +1,7 @@
 'use client';
 
+import { cn } from '@/lib/utils';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Search, MapPin, Briefcase, Calendar, Mail, Phone, Linkedin, Award, Building2, Users, TrendingUp, Download, Filter, X, Eye, MessageCircle, UserCheck, AlertCircle } from 'lucide-react';
@@ -148,106 +150,105 @@ export default function Page() {
   const handleRequestMentorship = (member: AlumniMember) => mailMember(member, 'Mentorship request');
 
   return (
-    <div className="w-full h-full px-3 py-2">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Alumni Directory</h1>
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Alumni Directory</h1>
         <p className="text-sm text-gray-600 mt-1">Connect with our former employees and industry experts</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading alumni directory…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Alumni</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+              <p className="text-sm font-medium text-gray-600">Total Alumni</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
             </div>
-            <Users className="h-8 w-8 text-blue-600" />
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Active Mentors</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.activeMentors}</p>
+              <p className="text-sm font-medium text-gray-600">Active Mentors</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.activeMentors}</p>
             </div>
-            <Award className="h-8 w-8 text-green-600" />
+            <Award className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Rehire Eligible</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{stats.rehireEligible}</p>
+              <p className="text-sm font-medium text-gray-600">Rehire Eligible</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.rehireEligible}</p>
             </div>
-            <TrendingUp className="h-8 w-8 text-purple-600" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Avg Tenure</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{stats.avgTenure} yrs</p>
+              <p className="text-sm font-medium text-gray-600">Avg Tenure</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgTenure} yrs</p>
             </div>
-            <Calendar className="h-8 w-8 text-orange-600" />
+            <Calendar className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search by name, designation, or company..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <button
+          <Button
+            variant="outline"
             onClick={() => setShowFilters(!showFilters)}
-            className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
           >
-            <Filter className="h-4 w-4" />
+            <Filter />
             Filters
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleExport}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             Export
-          </button>
+          </Button>
         </div>
 
         {showFilters && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-4 pt-4 border-t border-gray-200">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3 pt-3 border-t border-gray-200">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
               <select
                 value={selectedDepartment}
                 onChange={(e) => setSelectedDepartment(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {departments.map(dept => (
                   <option key={dept} value={dept}>{dept === 'all' ? 'All Departments' : dept}</option>
@@ -259,7 +260,7 @@ export default function Page() {
               <select
                 value={selectedLocation}
                 onChange={(e) => setSelectedLocation(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {locations.map(loc => (
                   <option key={loc} value={loc}>{loc === 'all' ? 'All Locations' : loc}</option>
@@ -271,7 +272,7 @@ export default function Page() {
               <select
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="active">Active</option>
@@ -283,24 +284,24 @@ export default function Page() {
       </div>
 
       {/* Alumni Cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {filteredAlumni.map(member => (
-          <div key={member.id} className="bg-white rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-            <div className="p-6">
+          <div key={member.id} className="bg-white rounded-lg border border-gray-200">
+            <div className="p-3">
               {/* Header with Name and Status */}
               <div className="flex items-start justify-between mb-2">
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900">{member.name}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{member.name}</h3>
                   <p className="text-sm text-gray-600">{member.employeeCode} • Worked {member.tenure}</p>
                 </div>
                 <div className="flex gap-2">
                   {member.willingToMentor && (
-                    <span className="px-2 py-1 bg-green-100 text-green-700 text-xs font-semibold rounded-full">
+                    <span className="px-1.5 py-0.5 bg-green-100 text-green-700 text-xs font-semibold rounded">
                       Mentor
                     </span>
                   )}
                   {member.availableForRehire && (
-                    <span className="px-2 py-1 bg-blue-100 text-blue-700 text-xs font-semibold rounded-full">
+                    <span className="px-1.5 py-0.5 bg-blue-100 text-blue-700 text-xs font-semibold rounded">
                       Rehire
                     </span>
                   )}
@@ -309,7 +310,7 @@ export default function Page() {
 
               {/* Previous Role */}
               <div className="bg-gray-50 rounded-lg p-3 mb-2">
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Previous Role</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Previous Role</p>
                 <p className="text-sm font-semibold text-gray-900">{member.designation}</p>
                 <p className="text-xs text-gray-600">{member.department} • {member.joinDate} to {member.exitDate}</p>
               </div>
@@ -332,10 +333,10 @@ export default function Page() {
               {/* Expertise Tags */}
               {(member.industryExpertise ?? []).length > 0 && (
                 <div className="mb-2">
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-2">Expertise</p>
+                  <p className="text-xs text-gray-500 font-medium mb-2">Expertise</p>
                   <div className="flex flex-wrap gap-2">
                     {(member.industryExpertise ?? []).map((skill, idx) => (
-                      <span key={idx} className="px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded-full">
+                      <span key={idx} className="px-1.5 py-0.5 bg-blue-50 text-blue-700 text-xs rounded">
                         {skill}
                       </span>
                     ))}
@@ -344,27 +345,27 @@ export default function Page() {
               )}
 
               {/* Contact Actions */}
-              <div className="space-y-2 pt-4 border-t border-gray-200">
-                <button
+              <div className="space-y-2 pt-3 border-t border-gray-200">
+                <Button
                   onClick={() => handleViewProfile(member)}
-                  className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium"
+                  className="w-full"
                 >
-                  <Eye className="h-4 w-4" />
+                  <Eye />
                   View Full Profile
-                </button>
+                </Button>
                 <div className="flex gap-2">
                   <a
                     href={`mailto:${member.email}`}
-                    className="flex items-center justify-center gap-2 flex-1 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm font-medium text-gray-700"
+                    className={cn(buttonVariants({ variant: 'outline' }), 'flex-1')}
                   >
-                    <Mail className="h-4 w-4" />
+                    <Mail />
                     Email
                   </a>
                   <a
                     href={`tel:${member.phone}`}
-                    className="flex items-center justify-center gap-2 flex-1 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm font-medium text-gray-700"
+                    className={cn(buttonVariants({ variant: 'outline' }), 'flex-1')}
                   >
-                    <Phone className="h-4 w-4" />
+                    <Phone />
                     Call
                   </a>
                   {member.linkedinUrl && (
@@ -372,9 +373,9 @@ export default function Page() {
                       href={member.linkedinUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-2 flex-1 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm font-medium text-gray-700"
+                      className={cn(buttonVariants({ variant: 'ghost' }), 'flex-1')}
                     >
-                      <Linkedin className="h-4 w-4" />
+                      <Linkedin />
                     </a>
                   )}
                 </div>
@@ -394,27 +395,27 @@ export default function Page() {
 
       {/* View Profile Modal */}
       {showProfileModal && selectedMember && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl shadow-2xl w-full  max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-700 text-white px-3 py-2 flex items-center justify-between rounded-t-xl z-10">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg z-10 bg-white border-b border-gray-200 text-gray-900">
               <div className="flex items-center gap-3">
-                <UserCheck className="h-6 w-6" />
-                <h2 className="text-xl font-bold">Alumni Profile</h2>
+                <UserCheck className="h-4 w-4" />
+                <h2 className="text-base font-semibold">Alumni Profile</h2>
               </div>
-              <button onClick={() => setShowProfileModal(false)} className="text-white hover:bg-white/20 rounded-lg p-1">
-                <X className="h-5 w-5" />
+              <button onClick={() => setShowProfileModal(false)} className="text-gray-900 hover:bg-gray-100 rounded-lg p-1">
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="p-6">
+            <div className="p-3">
               {/* Profile Header */}
-              <div className="mb-3 flex items-start justify-between">
+              <div className="mb-2 flex items-start justify-between">
                 <div className="flex items-start gap-2">
-                  <div className="h-24 w-24 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white text-3xl font-bold">
+                  <div className="h-24 w-24 rounded-full flex items-center justify-center text-xl font-semibold bg-primary-100 text-primary-800">
                     {(selectedMember.name ?? '').split(' ').map(n => n[0]).join('')}
                   </div>
                   <div>
-                    <h3 className="text-2xl font-bold text-gray-900 mb-1">{selectedMember.name}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900 mb-1">{selectedMember.name}</h3>
                     <p className="text-gray-600">{selectedMember.currentDesignation}</p>
                     <p className="text-gray-600 font-semibold">{selectedMember.currentCompany}</p>
                     <p className="text-sm text-gray-500 mt-1">Employee Code: {selectedMember.employeeCode}</p>
@@ -422,13 +423,13 @@ export default function Page() {
                 </div>
                 <div className="flex gap-2">
                   {selectedMember.willingToMentor && (
-                    <span className="px-3 py-1 bg-green-100 text-green-700 text-sm font-semibold rounded-full flex items-center gap-1">
+                    <span className="px-1.5 py-0.5 bg-green-100 text-green-700 text-xs font-semibold rounded flex items-center gap-1">
                       <Award className="h-4 w-4" />
                       Mentor Available
                     </span>
                   )}
                   {selectedMember.availableForRehire && (
-                    <span className="px-3 py-1 bg-blue-100 text-blue-700 text-sm font-semibold rounded-full">
+                    <span className="px-1.5 py-0.5 bg-blue-100 text-blue-700 text-xs font-semibold rounded">
                       Rehire Eligible
                     </span>
                   )}
@@ -436,12 +437,12 @@ export default function Page() {
               </div>
 
               {/* Quick Contact */}
-              <div className="mb-3 grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="mb-2 grid grid-cols-1 md:grid-cols-3 gap-2">
                 <a
                   href={`mailto:${selectedMember.email}`}
-                  className="flex items-center gap-2 px-4 py-3 border-2 border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                  className={buttonVariants({ variant: 'ghost' })}
                 >
-                  <Mail className="h-5 w-5 text-gray-600" />
+                  <Mail />
                   <div>
                     <p className="text-xs text-gray-500">Email</p>
                     <p className="text-sm font-medium text-gray-900">{selectedMember.email}</p>
@@ -449,9 +450,9 @@ export default function Page() {
                 </a>
                 <a
                   href={`tel:${selectedMember.phone}`}
-                  className="flex items-center gap-2 px-4 py-3 border-2 border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                  className={buttonVariants({ variant: 'ghost' })}
                 >
-                  <Phone className="h-5 w-5 text-gray-600" />
+                  <Phone />
                   <div>
                     <p className="text-xs text-gray-500">Phone</p>
                     <p className="text-sm font-medium text-gray-900">{selectedMember.phone}</p>
@@ -462,9 +463,9 @@ export default function Page() {
                     href={selectedMember.linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-2 px-4 py-3 border-2 border-blue-300 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors"
+                    className={buttonVariants({ variant: 'outline' })}
                   >
-                    <Linkedin className="h-5 w-5 text-blue-600" />
+                    <Linkedin />
                     <div>
                       <p className="text-xs text-blue-600">LinkedIn</p>
                       <p className="text-sm font-medium text-blue-900">View Profile</p>
@@ -474,14 +475,14 @@ export default function Page() {
               </div>
 
               {/* Two Column Layout */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
                 {/* Previous Role at Company */}
-                <div className="bg-gray-50 rounded-lg p-5 border border-gray-200">
+                <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
                   <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                    <Briefcase className="h-5 w-5 text-gray-600" />
+                    <Briefcase className="h-4 w-4 text-gray-600" />
                     Previous Role with Us
                   </h4>
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     <div>
                       <p className="text-xs text-gray-500">Designation</p>
                       <p className="font-medium text-gray-900">{selectedMember.designation}</p>
@@ -490,7 +491,7 @@ export default function Page() {
                       <p className="text-xs text-gray-500">Department</p>
                       <p className="font-medium text-gray-900">{selectedMember.department}</p>
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-2">
                       <div>
                         <p className="text-xs text-gray-500">Join Date</p>
                         <p className="font-medium text-gray-900">
@@ -524,12 +525,12 @@ export default function Page() {
                 </div>
 
                 {/* Current Role */}
-                <div className="bg-blue-50 rounded-lg p-5 border border-blue-200">
+                <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
                   <h4 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-                    <Building2 className="h-5 w-5 text-blue-600" />
+                    <Building2 className="h-4 w-4 text-blue-600" />
                     Current Role
                   </h4>
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     <div>
                       <p className="text-xs text-blue-600">Designation</p>
                       <p className="font-medium text-blue-900">{selectedMember.currentDesignation}</p>
@@ -563,9 +564,9 @@ export default function Page() {
 
               {/* Achievements */}
               {(selectedMember.achievements ?? []).length > 0 && (
-                <div className="mb-3 bg-green-50 rounded-lg p-5 border border-green-200">
-                  <h4 className="font-semibold text-green-900 mb-3 flex items-center gap-2">
-                    <Award className="h-5 w-5 text-green-600" />
+                <div className="mb-2 bg-green-50 rounded-lg p-3 border border-green-200">
+                  <h4 className="font-semibold text-green-900 mb-2 flex items-center gap-2">
+                    <Award className="h-4 w-4 text-green-600" />
                     Key Achievements
                   </h4>
                   <ul className="space-y-2">
@@ -581,9 +582,9 @@ export default function Page() {
 
               {/* Industry Expertise */}
               {(selectedMember.industryExpertise ?? []).length > 0 && (
-                <div className="mb-3">
-                  <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                    <TrendingUp className="h-5 w-5 text-gray-600" />
+                <div className="mb-2">
+                  <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                    <TrendingUp className="h-4 w-4 text-gray-600" />
                     Industry Expertise & Skills
                   </h4>
                   <div className="flex flex-wrap gap-2">
@@ -597,29 +598,29 @@ export default function Page() {
               )}
 
               {/* Action Buttons */}
-              <div className="flex gap-3 pt-6 border-t border-gray-200">
+              <div className="flex gap-3 pt-3 border-t border-gray-200">
                 {selectedMember.willingToMentor && (
-                  <button
+                  <Button
                     onClick={() => handleRequestMentorship(selectedMember)}
-                    className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold"
+                    className="flex-1"
                   >
-                    <UserCheck className="h-5 w-5" />
+                    <UserCheck />
                     Request Mentorship
-                  </button>
+                  </Button>
                 )}
-                <button
+                <Button
                   onClick={() => handleSendMessage(selectedMember)}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold"
+                  className="flex-1"
                 >
-                  <MessageCircle className="h-5 w-5" />
+                  <MessageCircle />
                   Send Message
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="ghost"
                   onClick={() => setShowProfileModal(false)}
-                  className="px-3 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-50 font-semibold"
                 >
                   Close
-                </button>
+                </Button>
               </div>
             </div>
           </div>

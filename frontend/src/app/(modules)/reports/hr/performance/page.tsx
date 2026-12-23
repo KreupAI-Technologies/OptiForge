@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -62,10 +63,10 @@ export default function PerformanceReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
-            <div className="flex justify-between items-center mb-3">
+        <div className="p-3">
+            <div className="flex justify-between items-center mb-2">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Performance Metrics</h1>
+                    <h1 className="text-xl font-semibold mb-2">Performance Metrics</h1>
                     <p className="text-gray-600">Employee performance evaluation analysis</p>
                 </div>
                 <Button variant="outline" onClick={() => exportReport('Performance Metrics', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
@@ -74,7 +75,7 @@ export default function PerformanceReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md://grid-cols-4 gap-3 mb-3">
+            <div className="grid grid-cols-1 md://grid-cols-4 gap-2 mb-2">
                 <ClickableKPICard
                     title="Avg Rating"
                     value={data.avgRating.toString()}
@@ -109,17 +110,17 @@ export default function PerformanceReport() {
             <Card>
                 <CardHeader><CardTitle>Performance by Department</CardTitle></CardHeader>
                 <CardContent className="p-0">
-                    <table className="w-full">
-                        <thead className="bg-gray-50">
+                    <DataGrid>
+                        <thead>
                             <tr>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Department</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Employees</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Avg Rating</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">High Performers</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Low Performers</th>
+                                <th>Department</th>
+                                <th className="text-center">Employees</th>
+                                <th className="text-center">Avg Rating</th>
+                                <th className="text-center">High Performers</th>
+                                <th className="text-center">Low Performers</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y">
+                        <tbody>
                             {(data.byDepartment ?? []).map((dept, idx) => (
                                 <ClickableTableRow
                                     key={idx}
@@ -127,19 +128,19 @@ export default function PerformanceReport() {
                                     basePath="/reports/hr/performance/department"
                                     queryParam="department"
                                 >
-                                    <td className="px-4 py-3 text-sm font-medium">{dept.dept}</td>
-                                    <td className="px-4 py-3 text-center text-sm">{dept.employees}</td>
-                                    <td className="px-4 py-3 text-center">
+                                    <td className="font-medium">{dept.dept}</td>
+                                    <td className="text-center">{dept.employees}</td>
+                                    <td className="text-center">
                                         <span className={`font-semibold ${dept.avgRating >= 4.0 ? 'text-green-600' : 'text-orange-600'}`}>
                                             {dept.avgRating}
                                         </span>
                                     </td>
-                                    <td className="px-4 py-3 text-center text-green-600">{dept.high}</td>
-                                    <td className="px-4 py-3 text-center text-red-600">{dept.low}</td>
+                                    <td className="text-center text-green-600">{dept.high}</td>
+                                    <td className="text-center text-red-600">{dept.low}</td>
                                 </ClickableTableRow>
                             ))}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </CardContent>
             </Card>
         </div>

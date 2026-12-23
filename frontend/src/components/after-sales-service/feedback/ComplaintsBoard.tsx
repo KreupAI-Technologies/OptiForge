@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -228,14 +229,15 @@ export function ComplaintsBoard() {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Customer Complaints</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Customer Complaints</h1>
           <p className="text-sm text-gray-600">Log, investigate and resolve complaints</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={load} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1">
+          <Button variant="outline" onClick={load}>
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={() =>
               csvDownload(
                 'complaints',
@@ -244,16 +246,15 @@ export function ComplaintsBoard() {
               )
             }
             disabled={!shown.length}
-            className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1 disabled:opacity-50"
           >
-            <Download className="h-4 w-4" /> Export
-          </button>
-          <button onClick={() => setCreating(true)} className="px-3 py-2 text-sm rounded-lg bg-emerald-600 text-white flex items-center gap-1">
-            <Plus className="h-4 w-4" /> Log complaint
-          </button>
+            <Download /> Export
+          </Button>
+          <Button onClick={() => setCreating(true)}>
+            <Plus /> Log complaint
+          </Button>
         </div>
       </div>
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
         {stats.map(([k, v]) => (
           <div key={String(k)} className="bg-white border rounded-lg p-3">
             <p className="text-xs text-gray-500">{k}</p>
@@ -265,9 +266,9 @@ export function ComplaintsBoard() {
         <div className="flex flex-wrap gap-2 p-3 border-b">
           <div className="relative">
             <Search className="h-4 w-4 absolute left-2 top-2.5 text-gray-400" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Reference, customer, subject…" className="pl-8 pr-3 py-2 text-sm border rounded-lg w-64" />
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Reference, customer, subject…" className="h-8 pl-8 w-64 rounded border border-gray-300 px-2 text-sm" />
           </div>
-          <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} className="border rounded-lg px-2 py-2 text-sm">
+          <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="">All</option>
             <option value="active">Not yet resolved</option>
             {Object.entries(COMPLAINT_STATUS_LABEL).map(([k, v]) => (
@@ -278,7 +279,7 @@ export function ComplaintsBoard() {
           </select>
         </div>
         {error && <p className="px-3 pt-2 text-sm text-red-600">{error}</p>}
-        {!loading && !shown.length && <p className="p-6 text-center text-sm text-gray-500">No complaints here.</p>}
+        {!loading && !shown.length && <p className="p-3 text-center text-sm text-gray-500">No complaints here.</p>}
         <ul className="divide-y">
           {shown.map((c) => (
             <li key={c.id} className="p-3">
@@ -301,12 +302,12 @@ export function ComplaintsBoard() {
                   </p>
                 </button>
                 <div className="flex flex-wrap items-center gap-1">
-                  <span className={`text-xs px-2 py-0.5 rounded-full capitalize ${PRIORITY_TONE[c.priority] ?? ''}`}>{c.priority}</span>
-                  <span className={`text-xs px-2 py-0.5 rounded-full ${COMPLAINT_STATUS_TONE[c.status]}`}>{COMPLAINT_STATUS_LABEL[c.status]}</span>
+                  <span className={`text-xs px-1.5 py-0.5 rounded capitalize ${PRIORITY_TONE[c.priority] ?? ''}`}>{c.priority}</span>
+                  <span className={`text-xs px-1.5 py-0.5 rounded ${COMPLAINT_STATUS_TONE[c.status]}`}>{COMPLAINT_STATUS_LABEL[c.status]}</span>
                   {ACTIONS[c.status].map((a) => (
-                    <button key={a} onClick={() => act(c, a)} className="px-2 py-1 text-xs rounded border hover:bg-gray-100">
+                    <Button variant="outline" size="sm" key={a} onClick={() => act(c, a)}>
                       {LABEL[a]}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>

@@ -127,14 +127,11 @@ function ToolDispatchPageContent() {
     if (!selectedProject) {
         return (
             <div className="w-full h-screen overflow-y-auto bg-gray-50">
-                <div className="px-4 py-4 space-y-4">
-                    <div className="bg-white rounded-lg border p-4">
+                <div className="px-3 py-3 space-y-3">
+                    <div className="bg-white rounded-lg border p-3">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                                <Truck className="h-5 w-5 text-orange-600" />
-                            </div>
                             <div>
-                                <h1 className="text-2xl font-bold text-gray-900">Tool Dispatch</h1>
+                                <h1 className="text-xl font-semibold text-gray-900">Tool Dispatch</h1>
                                 <p className="text-sm text-gray-600">Select a project to dispatch tools</p>
                             </div>
                         </div>
@@ -147,23 +144,23 @@ function ToolDispatchPageContent() {
                             placeholder="Search projects..."
                             value={projectSearch}
                             onChange={(e) => setProjectSearch(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
 
                     {isLoadingProjects ? (
-                        <div className="flex items-center justify-center py-12">
-                            <Loader2 className="h-8 w-8 animate-spin text-orange-600" />
+                        <div className="flex items-center justify-center py-6">
+                            <Loader2 className="h-5 w-5 animate-spin text-orange-600" />
                             <span className="ml-2 text-gray-600">Loading projects...</span>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                             {filteredProjects.map((project) => (
-                                <Card key={project.id} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => handleProjectSelect(project)}>
+                                <Card key={project.id} className="cursor-pointer" onClick={() => handleProjectSelect(project)}>
                                     <CardHeader className="pb-2">
                                         <div className="flex items-start justify-between">
                                             <div className="flex items-center gap-2">
-                                                <FolderKanban className="h-5 w-5 text-orange-600" />
+                                                <FolderKanban className="h-4 w-4 text-orange-600" />
                                                 <CardTitle className="text-base">{project.name}</CardTitle>
                                             </div>
                                             <Badge variant="outline" className="capitalize">{project.status}</Badge>
@@ -193,11 +190,10 @@ function ToolDispatchPageContent() {
     }
 
     return (
-        <div className="w-full py-2 space-y-8">
+        <div className="w-full py-2 space-y-3">
             <div className="flex justify-between items-center">
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-bold flex items-center gap-2">
-                        <Truck className="h-8 w-8 text-orange-600" />
+                    <h1 className="text-xl font-semibold flex items-center gap-2">
                         8.2 Tool Dispatch
                     </h1>
                     <p className="text-muted-foreground">
@@ -229,14 +225,14 @@ function ToolDispatchPageContent() {
                     </CardHeader>
                     <CardContent className="space-y-2">
                         <div className="flex items-start gap-3">
-                            <MapPin className="h-5 w-5 text-muted-foreground mt-0.5" />
+                            <MapPin className="h-4 w-4 text-muted-foreground mt-0.5" />
                             <div>
                                 <div className="font-medium">Destination</div>
                                 <div className="text-sm text-muted-foreground">{selectedProject.clientName}</div>
                             </div>
                         </div>
                         <div className="flex items-start gap-3">
-                            <PackageCheck className="h-5 w-5 text-muted-foreground mt-0.5" />
+                            <PackageCheck className="h-4 w-4 text-muted-foreground mt-0.5" />
                             <div>
                                 <div className="font-medium">Items</div>
                                 {siteTools.length === 0 ? (
@@ -253,28 +249,28 @@ function ToolDispatchPageContent() {
                             </div>
                         </div>
                         <div className="flex items-start gap-3">
-                            <Calendar className="h-5 w-5 text-muted-foreground mt-0.5" />
+                            <Calendar className="h-4 w-4 text-muted-foreground mt-0.5" />
                             <div className="grid gap-2 w-full">
                                 <div className="font-medium">Vehicle &amp; Driver</div>
                                 <input
                                     placeholder="Vehicle number"
                                     value={form.vehicleNo}
                                     onChange={(e) => setForm({ ...form, vehicleNo: e.target.value })}
-                                    className="border rounded-md px-3 py-2 text-sm"
+                                    className="h-8 rounded border border-gray-300 px-2 text-sm"
                                     disabled={dispatched}
                                 />
                                 <input
                                     placeholder="Driver name"
                                     value={form.driverName}
                                     onChange={(e) => setForm({ ...form, driverName: e.target.value })}
-                                    className="border rounded-md px-3 py-2 text-sm"
+                                    className="h-8 rounded border border-gray-300 px-2 text-sm"
                                     disabled={dispatched}
                                 />
                                 <input
                                     placeholder="Driver phone (optional)"
                                     value={form.driverPhone}
                                     onChange={(e) => setForm({ ...form, driverPhone: e.target.value })}
-                                    className="border rounded-md px-3 py-2 text-sm"
+                                    className="h-8 rounded border border-gray-300 px-2 text-sm"
                                     disabled={dispatched}
                                 />
                                 {formError && <p className="text-sm text-red-600">{formError}</p>}
@@ -290,18 +286,18 @@ function ToolDispatchPageContent() {
                     <CardContent className="flex flex-col items-center justify-center h-40">
                         {dispatched ? (
                             <div className="text-center space-y-2">
-                                <div className="h-12 w-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center">
-                                    <PackageCheck className="h-6 w-6" />
+                                <div className="flex-shrink-0 text-gray-400">
+                                    <PackageCheck className="h-4 w-4" />
                                 </div>
-                                <h3 className="font-bold text-lg text-green-700">Dispatched</h3>
+                                <h3 className="font-semibold text-sm text-green-700">Dispatched</h3>
                                 <p className="text-sm text-green-600">Tools are on the way</p>
                             </div>
                         ) : (
                             <div className="text-center space-y-2">
-                                <div className="h-12 w-12 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center">
-                                    <Truck className="h-6 w-6" />
+                                <div className="flex-shrink-0 text-gray-400">
+                                    <Truck className="h-4 w-4" />
                                 </div>
-                                <h3 className="font-bold text-lg text-orange-700">Ready for Dispatch</h3>
+                                <h3 className="font-semibold text-sm text-orange-700">Ready for Dispatch</h3>
                                 <p className="text-sm text-orange-600">Waiting for confirmation</p>
                             </div>
                         )}

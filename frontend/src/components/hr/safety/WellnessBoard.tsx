@@ -115,8 +115,8 @@ export default function WellnessBoard({ view, title, subtitle }: { view: Wellnes
   }[view];
 
   return (
-    <div className="w-full h-full px-3 py-2 space-y-3">
-      <BoardHeader icon={<HeartPulse className="h-6 w-6 text-orange-600" />} title={title} subtitle={subtitle} onRefresh={load} onExport={exportRows} actionLabel={actionLabel} onAction={() => setDialog({ kind: 'new' })} />
+    <div className="w-full h-full px-3 py-2 space-y-2">
+      <BoardHeader icon={<HeartPulse className="h-4 w-4 text-orange-600" />} title={title} subtitle={subtitle} onRefresh={load} onExport={exportRows} actionLabel={actionLabel} onAction={() => setDialog({ kind: 'new' })} />
       <StatGrid stats={stats} />
       <SearchBox value={search} onChange={setSearch} />
       <Notices error={act.error} notice={act.notice} />
@@ -126,19 +126,19 @@ export default function WellnessBoard({ view, title, subtitle }: { view: Wellnes
           <tr key={r.id} className="border-t align-top">
             {view === 'checkups' && (
               <>
-                <td className="px-3 py-2">
+                <td>
                   {r.employeeName}
                   <div className="text-xs text-gray-500">{r.department ?? ''}</div>
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   {r.category}
                   <div className="text-xs text-gray-500">{r.code}</div>
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   {r.completedDate ?? r.scheduledDate}
                   <div className="text-xs text-gray-500">{r.provider}</div>
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   {r.result ? <Pill value={r.riskLevel} /> : '—'} {r.result}
                   {r.remarks && <div className="text-xs text-gray-500 max-w-xs">{r.remarks}</div>}
                 </td>
@@ -147,7 +147,7 @@ export default function WellnessBoard({ view, title, subtitle }: { view: Wellnes
             )}
             {view === 'programs' && (
               <>
-                <td className="px-3 py-2 max-w-sm">
+                <td className="max-w-sm">
                   <div className="font-medium">{r.title}</div>
                   <div className="text-xs text-gray-500">
                     {r.code}
@@ -155,11 +155,11 @@ export default function WellnessBoard({ view, title, subtitle }: { view: Wellnes
                   </div>
                   {r.description && <div className="text-xs text-gray-500">{r.description}</div>}
                 </td>
-                <td className="px-3 py-2">{r.category}</td>
-                <td className="px-3 py-2">
+                <td>{r.category}</td>
+                <td>
                   {r.scheduledDate} → {r.nextDue}
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   {r.participants ?? 0}
                   {r.meta?.capacity ? ` / ${r.meta.capacity}` : ''}
                   <div className="text-xs text-gray-500 max-w-xs">{(r.meta?.enrolled ?? []).map((e: any) => e.name).join(', ')}</div>
@@ -168,19 +168,19 @@ export default function WellnessBoard({ view, title, subtitle }: { view: Wellnes
             )}
             {view === 'occupational' && (
               <>
-                <td className="px-3 py-2">
+                <td>
                   {r.title}
                   <div className="text-xs text-gray-500">
                     {r.code}
                     {r.department ? ` · ${r.department}` : ''}
                   </div>
                 </td>
-                <td className="px-3 py-2">{r.exposureType}</td>
-                <td className="px-3 py-2">
+                <td>{r.exposureType}</td>
+                <td>
                   {r.completedDate}
                   {r.provider && <div className="text-xs text-gray-500">{r.provider}</div>}
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   {r.result}
                   <div className="text-xs">
                     <Pill value={r.riskLevel} /> {r.score}% of limit
@@ -191,18 +191,18 @@ export default function WellnessBoard({ view, title, subtitle }: { view: Wellnes
             )}
             {view === 'ergonomics' && (
               <>
-                <td className="px-3 py-2">
+                <td>
                   {r.employeeName}
                   <div className="text-xs text-gray-500">
                     {r.title} · {r.code}
                   </div>
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   {r.completedDate ?? r.scheduledDate}
                   <div className="text-xs text-gray-500">{r.provider}</div>
                 </td>
-                <td className="px-3 py-2">{r.score != null ? <><Pill value={r.riskLevel} /> {r.score}</> : '—'}</td>
-                <td className="px-3 py-2 text-xs max-w-sm">
+                <td>{r.score != null ? <><Pill value={r.riskLevel} /> {r.score}</> : '—'}</td>
+                <td className="max-w-sm">
                   {(r.meta?.recommendations ?? []).map((x: any, i: number) => (
                     <div key={i} className="flex items-start gap-1 mb-1">
                       <span className={x.done ? 'line-through text-gray-400' : ''}>{x.text}</span>
@@ -216,10 +216,10 @@ export default function WellnessBoard({ view, title, subtitle }: { view: Wellnes
                 </td>
               </>
             )}
-            <td className="px-3 py-2">
+            <td>
               <Pill value={r.status} />
             </td>
-            <td className="px-3 py-2">
+            <td>
               <div className="flex flex-wrap gap-1">
                 {r.status === 'scheduled' && (
                   <>

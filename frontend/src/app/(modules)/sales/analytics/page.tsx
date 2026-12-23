@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { ArrowLeft, TrendingUp, TrendingDown, DollarSign, Package, Users, ShoppingCart, BarChart3, PieChart, Target, Calendar, AlertCircle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -68,18 +70,19 @@ export default function SalesAnalyticsPage() {
   const maxRegionalRevenue = Math.max(1, ...regionalData.map((r) => r.revenue))
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Inline Header */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="h-5 w-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Sales Analytics Dashboard</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Sales Analytics Dashboard</h1>
             <p className="text-sm text-gray-600 mt-1">Comprehensive sales performance insights</p>
           </div>
         </div>
@@ -87,7 +90,7 @@ export default function SalesAnalyticsPage() {
           <select
             value={timeframe}
             onChange={(e) => setTimeframe(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="week">This Week</option>
             <option value="month">This Month</option>
@@ -98,74 +101,74 @@ export default function SalesAnalyticsPage() {
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading sales analytics…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-5 text-white shadow-lg">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2 mb-2">
+        <div className="bg-primary-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm font-medium text-blue-100">Total Revenue</p>
-            <DollarSign className="h-5 w-5 text-blue-200" />
+            <DollarSign className="h-4 w-4 text-blue-200" />
           </div>
-          <p className="text-3xl font-bold">₹{((Number(currentStats.revenue) || 0) / 10000000).toFixed(2)}Cr</p>
+          <p className="text-xl font-semibold">₹{((Number(currentStats.revenue) || 0) / 10000000).toFixed(2)}Cr</p>
           <div className="flex items-center gap-1 mt-2">
             <TrendingUp className="h-4 w-4" />
             <span className="text-sm">{currentStats.revenueGrowth}% vs last month</span>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-5 text-white shadow-lg">
+        <div className="bg-green-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm font-medium text-green-100">Total Orders</p>
-            <ShoppingCart className="h-5 w-5 text-green-200" />
+            <ShoppingCart className="h-4 w-4 text-green-200" />
           </div>
-          <p className="text-3xl font-bold">{currentStats.orders}</p>
+          <p className="text-xl font-semibold">{currentStats.orders}</p>
           <div className="flex items-center gap-1 mt-2">
             <TrendingUp className="h-4 w-4" />
             <span className="text-sm">{currentStats.ordersGrowth}% vs last month</span>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-5 text-white shadow-lg">
+        <div className="bg-primary-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm font-medium text-purple-100">Avg Order Value</p>
-            <BarChart3 className="h-5 w-5 text-purple-200" />
+            <BarChart3 className="h-4 w-4 text-purple-200" />
           </div>
-          <p className="text-3xl font-bold">₹{((Number(currentStats.avgOrderValue) || 0) / 1000).toFixed(0)}K</p>
+          <p className="text-xl font-semibold">₹{((Number(currentStats.avgOrderValue) || 0) / 1000).toFixed(0)}K</p>
           <div className="flex items-center gap-1 mt-2">
             <TrendingUp className="h-4 w-4" />
             <span className="text-sm">{currentStats.avgOrderGrowth}% vs last month</span>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-5 text-white shadow-lg">
+        <div className="bg-orange-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm font-medium text-orange-100">Active Customers</p>
-            <Users className="h-5 w-5 text-orange-200" />
+            <Users className="h-4 w-4 text-orange-200" />
           </div>
-          <p className="text-3xl font-bold">{currentStats.customers}</p>
+          <p className="text-xl font-semibold">{currentStats.customers}</p>
           <div className="flex items-center gap-1 mt-2">
             <TrendingUp className="h-4 w-4" />
             <span className="text-sm">{currentStats.customersGrowth}% vs last month</span>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-pink-500 to-pink-600 rounded-lg p-5 text-white shadow-lg">
+        <div className="bg-primary-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm font-medium text-pink-100">Conversion Rate</p>
-            <Target className="h-5 w-5 text-pink-200" />
+            <Target className="h-4 w-4 text-pink-200" />
           </div>
-          <p className="text-3xl font-bold">{currentStats.conversionRate}%</p>
+          <p className="text-xl font-semibold">{currentStats.conversionRate}%</p>
           <div className="flex items-center gap-1 mt-2">
             <TrendingUp className="h-4 w-4" />
             <span className="text-sm">{currentStats.conversionGrowth}% vs last month</span>
@@ -174,11 +177,11 @@ export default function SalesAnalyticsPage() {
       </div>
 
       {/* Quick Links */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2 mb-3">
-        <Link href="/sales/analytics/reports" className="bg-white border border-gray-200 rounded-lg p-3 hover:shadow-md transition-shadow">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2 mb-2">
+        <Link href="/sales/analytics/reports" className={buttonVariants({ variant: 'outline' })}>
           <div className="flex items-center gap-3">
             <div className="p-3 bg-blue-100 rounded-lg">
-              <BarChart3 className="h-6 w-6 text-blue-600" />
+              <BarChart3 className="h-4 w-4 text-blue-600" />
             </div>
             <div>
               <h3 className="font-semibold text-gray-900">Reports</h3>
@@ -187,10 +190,10 @@ export default function SalesAnalyticsPage() {
           </div>
         </Link>
 
-        <Link href="/sales/analytics/products" className="bg-white border border-gray-200 rounded-lg p-3 hover:shadow-md transition-shadow">
+        <Link href="/sales/analytics/products" className={buttonVariants({ variant: 'outline' })}>
           <div className="flex items-center gap-3">
             <div className="p-3 bg-purple-100 rounded-lg">
-              <Package className="h-6 w-6 text-purple-600" />
+              <Package className="h-4 w-4 text-purple-600" />
             </div>
             <div>
               <h3 className="font-semibold text-gray-900">Products</h3>
@@ -199,10 +202,10 @@ export default function SalesAnalyticsPage() {
           </div>
         </Link>
 
-        <Link href="/sales/analytics/customers" className="bg-white border border-gray-200 rounded-lg p-3 hover:shadow-md transition-shadow">
+        <Link href="/sales/analytics/customers" className={buttonVariants({ variant: 'outline' })}>
           <div className="flex items-center gap-3">
             <div className="p-3 bg-green-100 rounded-lg">
-              <Users className="h-6 w-6 text-green-600" />
+              <Users className="h-4 w-4 text-green-600" />
             </div>
             <div>
               <h3 className="font-semibold text-gray-900">Customers</h3>
@@ -211,10 +214,10 @@ export default function SalesAnalyticsPage() {
           </div>
         </Link>
 
-        <Link href="/sales/analytics/forecast" className="bg-white border border-gray-200 rounded-lg p-3 hover:shadow-md transition-shadow">
+        <Link href="/sales/analytics/forecast" className={buttonVariants({ variant: 'outline' })}>
           <div className="flex items-center gap-3">
             <div className="p-3 bg-orange-100 rounded-lg">
-              <TrendingUp className="h-6 w-6 text-orange-600" />
+              <TrendingUp className="h-4 w-4 text-orange-600" />
             </div>
             <div>
               <h3 className="font-semibold text-gray-900">Forecast</h3>
@@ -223,10 +226,10 @@ export default function SalesAnalyticsPage() {
           </div>
         </Link>
 
-        <Link href="/sales/analytics/targets" className="bg-white border border-gray-200 rounded-lg p-3 hover:shadow-md transition-shadow">
+        <Link href="/sales/analytics/targets" className={buttonVariants({ variant: 'outline' })}>
           <div className="flex items-center gap-3">
             <div className="p-3 bg-pink-100 rounded-lg">
-              <Target className="h-6 w-6 text-pink-600" />
+              <Target className="h-4 w-4 text-pink-600" />
             </div>
             <div>
               <h3 className="font-semibold text-gray-900">Targets</h3>
@@ -237,9 +240,9 @@ export default function SalesAnalyticsPage() {
       </div>
 
       {/* Monthly Trend Chart */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-semibold text-gray-900">Revenue Trend (₹ Lakhs)</h2>
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-base font-semibold text-gray-900">Revenue Trend (₹ Lakhs)</h2>
           <div className="flex items-center gap-2">
             <span className="text-sm text-gray-600">Jan - Oct 2025</span>
           </div>
@@ -254,7 +257,7 @@ export default function SalesAnalyticsPage() {
               </div>
               <div className="relative w-full bg-gray-200 rounded-full h-3">
                 <div
-                  className="absolute top-0 left-0 h-3 rounded-full bg-gradient-to-r from-blue-500 to-purple-600"
+                  className="absolute top-0 left-0 h-3 rounded-full bg-primary-600"
                   style={{ width: `${(data.revenue / maxMonthlyRevenue) * 100}%` }}
                 />
               </div>
@@ -264,12 +267,12 @@ export default function SalesAnalyticsPage() {
       </div>
 
       {/* Category Performance & Regional Performance */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
         {/* Category Performance */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-semibold text-gray-900">Category Performance</h2>
-            <PieChart className="h-5 w-5 text-gray-600" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <div className="flex items-center justify-between mb-2">
+            <h2 className="text-base font-semibold text-gray-900">Category Performance</h2>
+            <PieChart className="h-4 w-4 text-gray-600" />
           </div>
           <div className="space-y-2">
             {categoryData.map((cat) => (
@@ -299,12 +302,12 @@ export default function SalesAnalyticsPage() {
         </div>
 
         {/* Regional Performance */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-semibold text-gray-900">Regional Performance</h2>
-            <BarChart3 className="h-5 w-5 text-gray-600" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <div className="flex items-center justify-between mb-2">
+            <h2 className="text-base font-semibold text-gray-900">Regional Performance</h2>
+            <BarChart3 className="h-4 w-4 text-gray-600" />
           </div>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {regionalData.map((region) => (
               <div key={region.region} className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -333,50 +336,50 @@ export default function SalesAnalyticsPage() {
       </div>
 
       {/* Top Performing Products */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-semibold text-gray-900">Top Performing Kitchen Products</h2>
-          <Package className="h-5 w-5 text-gray-600" />
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-base font-semibold text-gray-900">Top Performing Kitchen Products</h2>
+          <Package className="h-4 w-4 text-gray-600" />
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <DataGrid>
             <thead>
-              <tr className="border-b border-gray-200">
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Rank</th>
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Product Name</th>
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Product Code</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Units Sold</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Avg Price</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Revenue</th>
+              <tr>
+                <th>Rank</th>
+                <th>Product Name</th>
+                <th>Product Code</th>
+                <th className="text-right">Units Sold</th>
+                <th className="text-right">Avg Price</th>
+                <th className="text-right">Revenue</th>
               </tr>
             </thead>
             <tbody>
               {topProducts.map((product, index) => (
-                <tr key={product.code} className="border-b border-gray-100 hover:bg-gray-50">
-                  <td className="py-3 px-4">
-                    <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white font-bold text-sm">
+                <tr key={product.code}>
+                  <td>
+                    <div className="flex items-center justify-center w-8 h-8 rounded-full font-semibold bg-primary-100 text-primary-800">
                       {index + 1}
                     </div>
                   </td>
-                  <td className="py-3 px-4">
+                  <td>
                     <p className="font-medium text-gray-900">{product.name}</p>
                   </td>
-                  <td className="py-3 px-4">
-                    <span className="text-sm text-gray-600 font-mono">{product.code}</span>
+                  <td>
+                    <span className="text-gray-600 font-mono">{product.code}</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <span className="font-medium text-gray-900">{(product.units ?? 0).toLocaleString('en-IN')}</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <span className="text-gray-700">₹{(product.avgPrice ?? 0).toLocaleString('en-IN')}</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <span className="font-semibold text-green-600">₹{((Number(product.revenue) || 0) / 100000).toFixed(2)}L</span>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { AlertCircle, Search, Filter, PlusCircle, Download, Clock, User, AlertTriangle, CheckCircle } from 'lucide-react';
@@ -189,128 +190,127 @@ export default function IssueTrackingPage() {
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <AlertCircle className="h-8 w-8 text-teal-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
+          <AlertCircle className="h-5 w-5 text-teal-600" />
           Issue Tracking
         </h1>
         <p className="text-gray-600 mt-2">Track and resolve project issues with priority and impact assessment</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           Loading issues…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700 flex items-center gap-2">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 flex items-center gap-2">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Action Bar */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2 justify-between">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder="Search issues by title, number, description, or tags..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div className="flex gap-2">
-            <button onClick={() => exportToCsv('issue-tracking', filteredIssues as unknown as Record<string, unknown>[])} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Download className="h-4 w-4" />
+            <Button variant="outline" onClick={() => exportToCsv('issue-tracking', filteredIssues as unknown as Record<string, unknown>[])}>
+              <Download />
               Export
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => router.push('/project-management/issues?new=1')}
-              className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
             >
-              <PlusCircle className="h-4 w-4" />
+              <PlusCircle />
               Log Issue
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3 border border-teal-200">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-teal-600 text-sm font-medium">Total Issues</p>
-              <p className="text-3xl font-bold text-teal-900 mt-1">{stats.totalIssues}</p>
+              <p className="text-gray-600 text-sm font-medium">Total Issues</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalIssues}</p>
             </div>
-            <AlertCircle className="h-12 w-12 text-teal-600 opacity-50" />
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-blue-600 text-sm font-medium">Open</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">{stats.openIssues}</p>
+              <p className="text-gray-600 text-sm font-medium">Open</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.openIssues}</p>
             </div>
-            <AlertCircle className="h-12 w-12 text-blue-600 opacity-50" />
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-red-600 text-sm font-medium">Critical</p>
-              <p className="text-3xl font-bold text-red-900 mt-1">{stats.criticalIssues}</p>
+              <p className="text-gray-600 text-sm font-medium">Critical</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.criticalIssues}</p>
             </div>
-            <AlertTriangle className="h-12 w-12 text-red-600 opacity-50" />
+            <AlertTriangle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-orange-600 text-sm font-medium">Escalated</p>
-              <p className="text-3xl font-bold text-orange-900 mt-1">{stats.escalatedIssues}</p>
+              <p className="text-gray-600 text-sm font-medium">Escalated</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.escalatedIssues}</p>
             </div>
-            <AlertTriangle className="h-12 w-12 text-orange-600 opacity-50" />
+            <AlertTriangle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-green-600 text-sm font-medium">Resolved</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">{stats.resolvedIssues}</p>
+              <p className="text-gray-600 text-sm font-medium">Resolved</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.resolvedIssues}</p>
             </div>
-            <CheckCircle className="h-12 w-12 text-green-600 opacity-50" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-purple-600 text-sm font-medium">Avg Resolution</p>
-              <p className="text-3xl font-bold text-purple-900 mt-1">{stats.avgResolutionDays}d</p>
+              <p className="text-gray-600 text-sm font-medium">Avg Resolution</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgResolutionDays}d</p>
             </div>
-            <Clock className="h-12 w-12 text-purple-600 opacity-50" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-3 flex-wrap">
           <Filter className="h-4 w-4 text-gray-500" />
 
           <select
             value={projectFilter}
             onChange={(e) => setProjectFilter(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {projects.map(project => (
               <option key={project} value={project}>
@@ -322,7 +322,7 @@ export default function IssueTrackingPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="open">Open</option>
@@ -336,7 +336,7 @@ export default function IssueTrackingPage() {
           <select
             value={severityFilter}
             onChange={(e) => setSeverityFilter(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Severity</option>
             <option value="critical">Critical</option>
@@ -348,7 +348,7 @@ export default function IssueTrackingPage() {
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
             <option value="technical">Technical</option>
@@ -370,11 +370,11 @@ export default function IssueTrackingPage() {
       {/* Issues List */}
       <div className="space-y-2">
         {filteredIssues.map((issue) => (
-          <div key={issue.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 hover:shadow-md transition-shadow">
+          <div key={issue.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-lg font-semibold text-gray-900">{issue.title}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{issue.title}</h3>
                   <span className={`px-2 py-1 text-xs font-medium rounded border ${getSeverityColor(issue.severity)}`}>
                     {(issue.severity ?? '').toUpperCase()}
                   </span>
@@ -388,7 +388,7 @@ export default function IssueTrackingPage() {
                     </span>
                   )}
                 </div>
-                <p className="text-sm text-gray-600 mb-3">{issue.description}</p>
+                <p className="text-sm text-gray-600 mb-2">{issue.description}</p>
                 <div className="flex items-center gap-2 text-sm text-gray-600">
                   <span className="font-medium">{issue.issueNumber}</span>
                   <span>•</span>
@@ -452,7 +452,7 @@ export default function IssueTrackingPage() {
 
             <div className="flex items-center gap-2">
               {(issue.tags ?? []).map((tag) => (
-                <span key={tag} className="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded-full">
+                <span key={tag} className="px-1.5 py-0.5 text-xs bg-gray-100 text-gray-700 rounded">
                   {tag}
                 </span>
               ))}
@@ -461,19 +461,19 @@ export default function IssueTrackingPage() {
         ))}
 
         {filteredIssues.length === 0 && (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
-            <AlertCircle className="h-16 w-16 mb-2 text-gray-400" />
-            <h3 className="text-lg font-semibold text-gray-700 mb-2">No Issues Found</h3>
+          <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+            <AlertCircle className="h-5 w-5 mb-2 text-gray-400" />
+            <h3 className="text-sm font-semibold text-gray-700 mb-2">No Issues Found</h3>
             <p className="text-gray-600">No issues match your current filters</p>
           </div>
         )}
       </div>
 
       {/* Guidelines Section */}
-      <div className="mt-8 bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-3 border border-gray-200">
-        <h2 className="text-lg font-semibold text-gray-800 mb-2">Issue Management Guidelines</h2>
+      <div className="mt-3 bg-white rounded-lg p-3 border border-gray-200">
+        <h2 className="text-base font-semibold text-gray-800 mb-2">Issue Management Guidelines</h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div>
             <h3 className="font-medium text-gray-700 mb-2">Severity Levels</h3>
             <ul className="space-y-2 text-sm text-gray-600">

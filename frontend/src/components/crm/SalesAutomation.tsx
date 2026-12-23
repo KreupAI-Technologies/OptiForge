@@ -1,8 +1,21 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText, percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
-import { Zap, GitBranch, Mail, Users, FileText, DollarSign, CheckCircle2, Clock, TrendingUp, Bot, PlayCircle, Pause } from 'lucide-react';
+import {
+  Zap,
+  GitBranch,
+  Mail,
+  Users,
+  DollarSign,
+  CheckCircle2,
+  Clock,
+  TrendingUp,
+  Bot,
+  PlayCircle,
+  Pause,
+} from 'lucide-react';
 import { crmService, asArray } from '@/services/crm.service';
 import { useRouter } from 'next/navigation';
 import CrmDataState from './CrmDataState';
@@ -110,11 +123,10 @@ export default function SalesAutomation() {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {/* Header */}
       <div>
-        <h2 className="text-2xl font-bold text-gray-900 flex items-center">
-          <Zap className="h-8 w-8 text-yellow-600 mr-3" />
+        <h2 className="text-base font-semibold text-gray-900 flex items-center">
           Sales Automation & Workflows
         </h2>
         <p className="text-gray-600 mt-1">Automated lead routing, email sequences, deal progression, and approval workflows</p>
@@ -130,81 +142,80 @@ export default function SalesAutomation() {
 
       {/* Statistics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600">Total Rules</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.totalRules}</p>
+              <p className="text-sm font-medium text-gray-600">Total Rules</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalRules}</p>
             </div>
-            <GitBranch className="h-8 w-8 text-yellow-600" />
+            <GitBranch className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Active Rules</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.activeRules}</p>
+              <p className="text-sm font-medium text-gray-600">Active Rules</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.activeRules}</p>
             </div>
-            <PlayCircle className="h-8 w-8 text-green-600" />
+            <PlayCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Executions</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.totalExecutions}</p>
+              <p className="text-sm font-medium text-gray-600">Total Executions</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalExecutions}</p>
             </div>
-            <TrendingUp className="h-8 w-8 text-blue-600" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Success Rate</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{stats.avgSuccessRate}%</p>
+              <p className="text-sm font-medium text-gray-600">Success Rate</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgSuccessRate}%</p>
             </div>
-            <CheckCircle2 className="h-8 w-8 text-purple-600" />
+            <CheckCircle2 className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Rules with errors</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{stats.rulesWithErrors}</p>
+              <p className="text-sm font-medium text-gray-600">Rules with errors</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.rulesWithErrors}</p>
             </div>
-            <Clock className="h-8 w-8 text-orange-600" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg p-3 border border-indigo-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-indigo-600">Auto-Assigned</p>
-              <p className="text-2xl font-bold text-indigo-900 mt-1">{stats.leadsAutoAssigned}</p>
+              <p className="text-sm font-medium text-gray-600">Auto-Assigned</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.leadsAutoAssigned}</p>
             </div>
-            <Users className="h-8 w-8 text-indigo-600" />
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Quick Actions */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-center justify-between">
-          <button
+          <Button
             onClick={() => router.push('/crm/advanced-features/workflow-automation?new=1')}
-            className="flex items-center space-x-2 px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors"
           >
-            <Zap className="h-4 w-4" />
+            <Zap />
             <span>Create New Automation</span>
-          </button>
+          </Button>
           <select
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
             <option value="lead-routing">Lead Routing</option>
@@ -220,22 +231,22 @@ export default function SalesAutomation() {
       {/* Automation Rules */}
       <div className="space-y-2">
         {filteredRules.map((rule) => (
-          <div key={rule.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 hover:shadow-md transition-shadow">
+          <div key={rule.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center space-x-3 mb-2">
-                  <h3 className="text-lg font-bold text-gray-900">{rule.name}</h3>
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full capitalize ${statusColors[rule.status]}`}>
+                  <h3 className="text-sm font-semibold text-gray-900">{rule.name}</h3>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded capitalize ${statusColors[rule.status]}`}>
                     {rule.status}
                   </span>
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full border capitalize ${categoryColors[rule.category]}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded border capitalize ${categoryColors[rule.category]}`}>
                     {(rule.category ?? '').replace('-', ' ')}
                   </span>
                 </div>
-                <div className="flex items-center space-x-4 text-sm text-gray-600 mb-3">
+                <div className="flex items-center space-x-3 text-sm text-gray-600 mb-2">
                   <span>✅ {rule.executionCount} executions</span>
-                  <span>📊 {rule.successRate}% success</span>
-                  <span>🕒 {rule.lastRun}</span>
+                  <span>{rule.successRate}% success</span>
+                  <span>{rule.lastRun}</span>
                 </div>
               </div>
               <button
@@ -263,7 +274,7 @@ export default function SalesAutomation() {
             {/* Trigger */}
             <div className="mb-2">
               <div className="flex items-center space-x-2 mb-2">
-                <Bot className="h-5 w-5 text-blue-600" />
+                <Bot className="h-4 w-4 text-blue-600" />
                 <span className="text-sm font-semibold text-gray-700">TRIGGER:</span>
               </div>
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
@@ -274,14 +285,14 @@ export default function SalesAutomation() {
             {/* Actions */}
             <div>
               <div className="flex items-center space-x-2 mb-2">
-                <Zap className="h-5 w-5 text-yellow-600" />
+                <Zap className="h-4 w-4 text-yellow-600" />
                 <span className="text-sm font-semibold text-gray-700">ACTIONS:</span>
               </div>
               <div className="space-y-2">
                 {(rule.actions ?? []).map((action, index) => (
                   <div key={index} className="flex items-center space-x-3">
                     <div className="h-6 w-6 bg-yellow-100 rounded-full flex items-center justify-center flex-shrink-0">
-                      <span className="text-xs font-bold text-yellow-700">{index + 1}</span>
+                      <span className="text-xs font-semibold text-yellow-700">{index + 1}</span>
                     </div>
                     <div className="flex-1 bg-yellow-50 border border-yellow-200 rounded-lg p-2">
                       <p className="text-sm text-yellow-900">{action}</p>
@@ -292,10 +303,10 @@ export default function SalesAutomation() {
             </div>
 
             {/* Success Rate Bar */}
-            <div className="mt-4 pt-4 border-t border-gray-200">
+            <div className="mt-3 pt-3 border-t border-gray-200">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium text-gray-700">Success Rate</span>
-                <span className="text-sm font-bold text-gray-900">{rule.successRate}%</span>
+                <span className="text-sm font-semibold text-gray-900">{rule.successRate}%</span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2">
                 <div
@@ -312,21 +323,20 @@ export default function SalesAutomation() {
       </div>
 
       {/* Email Sequence Builder */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-          <Mail className="h-5 w-5 text-purple-600 mr-2" />
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
           Email Sequence Template Example
         </h3>
-        <div className="space-y-3">
+        <div className="space-y-2">
           {[
             { day: 'Day 0', subject: 'Welcome! Here\'s what you need to know', sent: 512 },
             { day: 'Day 3', subject: 'Quick question about your requirements', sent: 487 },
             { day: 'Day 7', subject: 'Case study: How TechCorp achieved 40% efficiency', sent: 412 },
             { day: 'Day 14', subject: 'Limited time offer - 15% discount', sent: 348 }
           ].map((email, index, arr) => (
-            <div key={index} className="flex items-center space-x-4">
-              <div className="h-10 w-10 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">
-                <Mail className="h-5 w-5 text-purple-600" />
+            <div key={index} className="flex items-center space-x-3">
+              <div className="flex-shrink-0 text-gray-400">
+                <Mail className="h-4 w-4" />
               </div>
               <div className="flex-1 bg-purple-50 border border-purple-200 rounded-lg p-3">
                 <div className="flex items-center justify-between">
@@ -350,9 +360,8 @@ export default function SalesAutomation() {
       </div>
 
       {/* Approval Workflow Example */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-          <FileText className="h-5 w-5 text-red-600 mr-2" />
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
           Discount Approval Workflow
         </h3>
         <div className="flex items-center justify-between">
@@ -362,17 +371,17 @@ export default function SalesAutomation() {
             { role: 'VP Sales', discount: '25%+', auto: false }
           ].map((step, index, arr) => (
             <React.Fragment key={index}>
-              <div className="flex-1 bg-gradient-to-br from-red-50 to-orange-50 border border-red-200 rounded-lg p-3 text-center">
+              <div className="flex-1 bg-white border border-red-200 rounded-lg p-3 text-center">
                 <p className="text-sm font-semibold text-red-900">{step.role}</p>
                 <p className="text-xs text-red-600 mt-1">{step.discount}</p>
                 {step.auto && (
-                  <span className="inline-block mt-2 px-2 py-1 bg-green-100 text-green-700 text-xs font-semibold rounded-full">
+                  <span className="inline-block mt-2 px-1.5 py-0.5 bg-green-100 text-green-700 text-xs font-semibold rounded">
                     Auto-approved
                   </span>
                 )}
               </div>
               {index < arr.length - 1 && (
-                <div className="px-4">
+                <div className="px-3">
                   <div className="h-0.5 w-12 bg-red-300"></div>
                 </div>
               )}

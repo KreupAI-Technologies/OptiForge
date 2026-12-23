@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { ArrowLeft, Plus, Search, Filter, Star, Building2, TrendingDown, Package, Calendar, Award } from 'lucide-react'
@@ -165,81 +166,81 @@ export default function SpecialPricingPage() {
   }
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Inline Header */}
-      <div className="flex items-center justify-end mb-3">
-        <button onClick={() => setDialog({})} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
-          <Plus className="h-5 w-5" />
+      <div className="flex items-center justify-end mb-2">
+        <Button onClick={() => setDialog({})}>
+          <Plus />
           Create Special Price
-        </button>
+        </Button>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-5 text-white shadow-lg">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
+        <div className="bg-green-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-green-100">Active Contracts</p>
-              <p className="text-3xl font-bold mt-1">{stats.activeContracts}</p>
+              <p className="text-xl font-semibold mt-1">{stats.activeContracts}</p>
               <p className="text-xs text-green-100 mt-1">Special pricing active</p>
             </div>
-            <Award className="h-10 w-10 text-green-200" />
+            <Award className="h-5 w-5 text-green-200" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-5 text-white shadow-lg">
+        <div className="bg-primary-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-purple-100">Total Revenue</p>
-              <p className="text-3xl font-bold mt-1">₹{((Number(stats.totalRevenue) || 0) / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold mt-1">₹{((Number(stats.totalRevenue) || 0) / 10000000).toFixed(2)}Cr</p>
               <p className="text-xs text-purple-100 mt-1">From special pricing</p>
             </div>
-            <TrendingDown className="h-10 w-10 text-purple-200" />
+            <TrendingDown className="h-5 w-5 text-purple-200" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-5 text-white shadow-lg">
+        <div className="bg-primary-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-blue-100">Avg Discount</p>
-              <p className="text-3xl font-bold mt-1">{stats.avgDiscount.toFixed(1)}%</p>
+              <p className="text-xl font-semibold mt-1">{stats.avgDiscount.toFixed(1)}%</p>
               <p className="text-xs text-blue-100 mt-1">Across contracts</p>
             </div>
-            <Star className="h-10 w-10 text-blue-200" />
+            <Star className="h-5 w-5 text-blue-200" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-lg p-5 text-white shadow-lg">
+        <div className="bg-amber-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-yellow-100">Pending Approvals</p>
-              <p className="text-3xl font-bold mt-1">{stats.pendingApprovals}</p>
+              <p className="text-xl font-semibold mt-1">{stats.pendingApprovals}</p>
               <p className="text-xs text-yellow-100 mt-1">Awaiting review</p>
             </div>
-            <Calendar className="h-10 w-10 text-yellow-200" />
+            <Calendar className="h-5 w-5 text-yellow-200" />
           </div>
         </div>
       </div>
 
       {/* Filters and Search */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search by customer, product code, or name..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div className="relative">
-            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white"
+              className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
             >
               {customerTypes.map(type => (
                 <option key={type} value={type}>
@@ -252,10 +253,10 @@ export default function SpecialPricingPage() {
       </div>
 
       {/* Special Prices Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {filteredPrices.map((price) => (
-          <div key={price.id} className="bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-            <div className="p-6">
+          <div key={price.id} className="bg-white rounded-lg border border-gray-200">
+            <div className="p-3">
               {/* Header */}
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
@@ -269,14 +270,14 @@ export default function SpecialPricingPage() {
                     </div>
                   </div>
                 </div>
-                <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(price.status)}`}>
+                <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(price.status)}`}>
                   {price.status.replace('_', ' ').toUpperCase()}
                 </span>
               </div>
 
               {/* Customer Type Badge */}
               <div className="mb-2">
-                <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium border ${getCustomerTypeColor(price.customerType)}`}>
+                <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium border ${getCustomerTypeColor(price.customerType)}`}>
                   {price.customerType.toUpperCase()}
                 </span>
               </div>
@@ -306,8 +307,8 @@ export default function SpecialPricingPage() {
               </div>
 
               {/* Discount Badge */}
-              <div className="bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-lg p-3 mb-2 text-center">
-                <p className="text-2xl font-bold">{price.discountPercent}% OFF</p>
+              <div className="bg-orange-600 text-white rounded-lg p-3 mb-2 text-center">
+                <p className="text-xl font-semibold">{price.discountPercent}% OFF</p>
                 <p className="text-xs mt-1">Savings: ₹{(price.standardPrice - price.specialPrice).toLocaleString('en-IN')} per unit</p>
               </div>
 
@@ -350,17 +351,17 @@ export default function SpecialPricingPage() {
 
               {/* Actions */}
               <div className="flex gap-2">
-                <button onClick={() => setViewing(price)} className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+                <Button variant="outline" onClick={() => setViewing(price)} className="flex-1">
                   View Contract
-                </button>
+                </Button>
                 {price.status === 'pending_approval' && (
-                  <button onClick={() => approve(price)} className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                  <Button onClick={() => approve(price)} className="flex-1">
                     Approve
-                  </button>
+                  </Button>
                 )}
-                <button onClick={() => setDialog({ row: price })} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                <Button onClick={() => setDialog({ row: price })} className="flex-1">
                   Edit
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -368,8 +369,8 @@ export default function SpecialPricingPage() {
       </div>
 
       {filteredPrices.length === 0 && (
-        <div className="text-center py-12">
-          <Award className="h-12 w-12 text-gray-400 mb-2" />
+        <div className="text-center py-6">
+          <Award className="h-5 w-5 text-gray-400 mb-2" />
           <p className="text-gray-600">No special pricing found matching your criteria</p>
         </div>
       )}

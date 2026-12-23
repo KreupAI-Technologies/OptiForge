@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -70,8 +72,6 @@ export default function ProcurementRFQPage() {
   const [searchTerm, setSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [categoryFilter, setCategoryFilter] = useState('all')
-  const [currentPage, setCurrentPage] = useState(1)
-  const itemsPerPage = 10
 
   // Map service status to local status
   const mapStatus = (status: RFQStatus): RFQ['status'] => {
@@ -135,9 +135,6 @@ export default function ProcurementRFQPage() {
     return matchesSearch && matchesStatus && matchesCategory
   })
 
-  const totalPages = Math.ceil(filteredRFQs.length / itemsPerPage)
-  const startIndex = (currentPage - 1) * itemsPerPage
-  const paginatedRFQs = filteredRFQs.slice(startIndex, startIndex + itemsPerPage)
 
   const stats = {
     openRFQs: rfqs.filter(r => r.status === 'issued').length,
@@ -196,96 +193,98 @@ export default function ProcurementRFQPage() {
     return (
       <div className="w-full min-h-screen px-3 py-2 flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="h-12 w-12 animate-spin text-purple-600" />
-          <p className="mt-4 text-gray-600">Loading RFQs...</p>
+          <Loader2 className="h-5 w-5 animate-spin text-purple-600" />
+          <p className="mt-3 text-gray-600">Loading RFQs...</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="w-full min-h-screen px-3 py-2">
-      <div className="w-full space-y-3">
+    <div className="p-3">
+      <div className="w-full space-y-2">
         {/* Error Display */}
         {error && (
           <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-center gap-3">
-            <AlertCircle className="h-5 w-5 text-red-600" />
+            <AlertCircle className="h-4 w-4 text-red-600" />
             <span className="text-red-700">{error}</span>
-            <button
+            <Button
+              variant="destructive"
+              size="sm"
               onClick={loadRFQs}
-              className="ml-auto px-3 py-1 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm"
+              className="ml-auto"
             >
               Retry
-            </button>
+            </Button>
           </div>
         )}
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Open RFQs</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{stats.openRFQs}</p>
+                <p className="text-sm font-medium text-gray-600">Open RFQs</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.openRFQs}</p>
               </div>
-              <FileText className="h-8 w-8 text-blue-600" />
+              <FileText className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-yellow-600">Quotes Received</p>
-                <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.quotesReceived}</p>
+                <p className="text-sm font-medium text-gray-600">Quotes Received</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.quotesReceived}</p>
               </div>
-              <Users className="h-8 w-8 text-yellow-600" />
+              <Users className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Awarded</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">{stats.awarded}</p>
+                <p className="text-sm font-medium text-gray-600">Awarded</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.awarded}</p>
               </div>
-              <CheckCircle className="h-8 w-8 text-green-600" />
+              <CheckCircle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">Avg Response Time</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">{stats.avgResponseTime} days</p>
+                <p className="text-sm font-medium text-gray-600">Avg Response Time</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgResponseTime} days</p>
               </div>
-              <Clock className="h-8 w-8 text-purple-600" />
+              <Clock className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
 
         {/* Filters and Actions */}
-        <div className="bg-white rounded-2xl shadow-lg p-3 border border-gray-100">
+        <div className="bg-white rounded-lg p-3 border border-gray-100">
           <div className="flex flex-col lg:flex-row gap-2 items-center justify-between">
             <div className="flex-1 w-full lg:w-auto">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
                   type="text"
                   placeholder="Search by RFQ number, title, or creator..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
 
             <div className="flex flex-wrap gap-3 w-full lg:w-auto">
               <div className="relative">
-                <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <Filter className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="pl-10 pr-8 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent appearance-none bg-white cursor-pointer transition-all"
+                  className="h-8 pl-8 pr-8 appearance-none cursor-pointer rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Status</option>
                   <option value="draft">Draft</option>
@@ -298,11 +297,11 @@ export default function ProcurementRFQPage() {
               </div>
 
               <div className="relative">
-                <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <Filter className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <select
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="pl-10 pr-8 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent appearance-none bg-white cursor-pointer transition-all"
+                  className="h-8 pl-8 pr-8 appearance-none cursor-pointer rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Categories</option>
                   <option value="raw_materials">Raw Materials</option>
@@ -313,164 +312,125 @@ export default function ProcurementRFQPage() {
                 </select>
               </div>
 
-              <button
+              <Button
                 onClick={handleExport}
-                className="px-3 py-2 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl hover:from-green-700 hover:to-emerald-700 transition-all duration-300 flex items-center gap-2 shadow-lg hover:shadow-xl font-medium"
               >
-                <Download className="w-4 h-4" />
+                <Download />
                 Export Report
-              </button>
+              </Button>
             </div>
           </div>
         </div>
 
         {/* RFQ Table */}
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+        <div className="bg-white rounded-lg border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-24rem)]">
-            <table className="w-full">
+            <DataGrid search={false} emptyText={null}>
               <thead>
-                <tr className="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200">
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                <tr>
+                  <th>
                     RFQ Number
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Title
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Issue Date
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Closing Date
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Vendors Invited
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Quotes Received
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Category
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Estimated Value
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Status
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
-                {paginatedRFQs.map((rfq) => (
-                  <tr key={rfq.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-3 py-2 whitespace-nowrap">
+              <tbody>
+                {filteredRFQs.map((rfq) => (
+                  <tr key={rfq.id}>
+                    <td>
                       <div className="flex items-center">
-                        <div className="text-sm font-semibold text-gray-900">{rfq.rfqNumber}</div>
+                        <div className="font-semibold text-gray-900">{rfq.rfqNumber}</div>
                       </div>
                     </td>
-                    <td className="px-3 py-2">
-                      <div className="text-sm text-gray-900 max-w-xs truncate">{rfq.title}</div>
+                    <td>
+                      <div className="text-gray-900 max-w-xs truncate">{rfq.title}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-600">{rfq.issueDate}</div>
+                    <td>
+                      <div className="text-gray-600">{rfq.issueDate}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-600">{rfq.closingDate}</div>
+                    <td>
+                      <div className="text-gray-600">{rfq.closingDate}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900 text-center">{rfq.vendorsInvited}</div>
+                    <td>
+                      <div className="text-gray-900 text-center">{rfq.vendorsInvited}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm font-semibold text-blue-600 text-center">{rfq.quotesReceived}</div>
+                    <td>
+                      <div className="font-semibold text-blue-600 text-center">{rfq.quotesReceived}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{formatCategory(rfq.category)}</div>
+                    <td>
+                      <div className="text-gray-900">{formatCategory(rfq.category)}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm font-semibold text-gray-900">{formatCurrency(rfq.estimatedValue)}</div>
+                    <td>
+                      <div className="font-semibold text-gray-900">{formatCurrency(rfq.estimatedValue)}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${getStatusBadge(rfq.status)}`}>
+                    <td>
+                      <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded border ${getStatusBadge(rfq.status)}`}>
                         {formatStatus(rfq.status)}
                       </span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm">
+                    <td>
                       <div className="flex items-center gap-2">
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => handleView(rfq.id)}
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-
+                          className="h-7 w-7"
                         >
-                          <Eye className="w-4 h-4" />
-                        </button>
-                        <button
+                          <Eye />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => handleEdit(rfq.id)}
-                          className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
-
+                          className="h-7 w-7"
                         >
-                          <Edit2 className="w-4 h-4" />
-                        </button>
+                          <Edit2 />
+                        </Button>
                         {rfq.quotesReceived > 0 && (
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => handleCompareQuotes(rfq.id)}
-                            className="p-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
-
+                            className="h-7 w-7"
                           >
-                            <GitCompare className="w-4 h-4" />
-                          </button>
+                            <GitCompare />
+                          </Button>
                         )}
                       </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
 
           {/* Pagination */}
-          <div className="bg-gray-50 px-3 py-2 border-t border-gray-200">
-            <div className="flex items-center justify-between">
-              <div className="text-sm text-gray-600">
-                Showing <span className="font-semibold">{startIndex + 1}</span> to{' '}
-                <span className="font-semibold">{Math.min(startIndex + itemsPerPage, filteredRFQs.length)}</span> of{' '}
-                <span className="font-semibold">{filteredRFQs.length}</span> RFQs
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                  disabled={currentPage === 1}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                  Previous
-                </button>
-                <div className="flex items-center gap-1">
-                  {[...Array(totalPages)].map((_, i) => (
-                    <button
-                      key={i + 1}
-                      onClick={() => setCurrentPage(i + 1)}
-                      className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${currentPage === i + 1
-                          ? 'bg-purple-600 text-white'
-                          : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-                        }`}
-                    >
-                      {i + 1}
-                    </button>
-                  ))}
-                </div>
-                <button
-                  onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                  disabled={currentPage === totalPages}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
-                >
-                  Next
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>

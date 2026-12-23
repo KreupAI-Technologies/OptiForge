@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
@@ -125,10 +126,10 @@ export const BOMImport: React.FC<BOMImportProps> = ({
     <div className={`space-y-3 ${className}`}>
       {/* Upload Area */}
       <div className="bg-white rounded-lg border border-gray-200 p-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2">Import Bill of Materials</h3>
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Import Bill of Materials</h3>
 
         {/* Source Selection */}
-        <div className="grid grid-cols-5 gap-3 mb-3">
+        <div className="grid grid-cols-5 gap-2 mb-2">
           {(['excel', 'csv', 'erp', 'cad', 'plm'] as ImportSource[]).map((source) => {
             const config = getSourceConfig(source);
             const SourceIcon = config.icon;
@@ -136,7 +137,7 @@ export const BOMImport: React.FC<BOMImportProps> = ({
               <button
                 key={source}
                 onClick={() => setSelectedSource(source)}
-                className={`p-4 rounded-lg border-2 transition-all ${
+                className={`p-4 rounded-lg border-2 ${
                   selectedSource === source
                     ? `${config.bg} border-current ${config.color}`
                     : 'border-gray-200 hover:border-blue-300'
@@ -160,12 +161,12 @@ export const BOMImport: React.FC<BOMImportProps> = ({
               onDragLeave={handleDrag}
               onDragOver={handleDrag}
               onDrop={handleDrop}
-              className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
+              className={`border-2 border-dashed rounded-lg p-3 text-center transition-colors ${
                 dragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:border-blue-400'
               }`}
             >
-              <Upload className="h-12 w-12 text-gray-400 mb-3" />
-              <p className="text-lg font-semibold text-gray-900 mb-1">Drop your file here</p>
+              <Upload className="h-5 w-5 text-gray-400 mb-3" />
+              <p className="text-base font-semibold text-gray-900 mb-1">Drop your file here</p>
               <p className="text-sm text-gray-600 mb-2">or click to browse</p>
               <input
                 type="file"
@@ -186,7 +187,7 @@ export const BOMImport: React.FC<BOMImportProps> = ({
             {onDownloadTemplate && (
               <button
                 onClick={() => onDownloadTemplate(selectedSource)}
-                className="mt-4 text-sm text-blue-600 hover:underline flex items-center space-x-1"
+                className="mt-3 text-sm text-blue-600 hover:underline flex items-center space-x-1"
               >
                 <Download className="h-4 w-4" />
                 <span>Download template for {getSourceConfig(selectedSource).label}</span>
@@ -197,26 +198,25 @@ export const BOMImport: React.FC<BOMImportProps> = ({
 
         {/* ERP/CAD/PLM Connection */}
         {selectedSource !== 'excel' && selectedSource !== 'csv' && (
-          <div className="text-center py-8">
-            <Database className="h-16 w-16 text-gray-400 mb-2" />
-            <h4 className="text-xl font-bold text-gray-900 mb-2">Connect to {getSourceConfig(selectedSource).label}</h4>
-            <p className="text-gray-600 mb-3">Integrate with your existing system to import BOMs automatically</p>
-            <button
+          <div className="text-center py-6">
+            <Database className="h-5 w-5 text-gray-400 mb-2" />
+            <h4 className="text-sm font-semibold text-gray-900 mb-2">Connect to {getSourceConfig(selectedSource).label}</h4>
+            <p className="text-gray-600 mb-2">Integrate with your existing system to import BOMs automatically</p>
+            <Button
               onClick={selectedSource === 'erp' ? onConnectERP : onConnectCAD}
-              className="px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors inline-flex items-center space-x-2"
             >
-              <LinkIcon className="h-5 w-5" />
+              <LinkIcon />
               <span>Configure Connection</span>
-            </button>
+            </Button>
           </div>
         )}
       </div>
 
       {/* Import History */}
       <div className="bg-white rounded-lg border border-gray-200 p-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2">Import History</h3>
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Import History</h3>
 
-        <div className="space-y-3">
+        <div className="space-y-2">
           {sessions.map((session) => {
             const sourceConfig = getSourceConfig(session.source);
             const statusConfig = getStatusConfig(session.status);
@@ -224,15 +224,15 @@ export const BOMImport: React.FC<BOMImportProps> = ({
             const StatusIcon = statusConfig.icon;
 
             return (
-              <div key={session.id} className="border-2 border-gray-200 rounded-lg p-3 hover:shadow-md transition-all">
+              <div key={session.id} className="border-2 border-gray-200 rounded-lg p-3">
                 <div className="flex items-start justify-between">
-                  <div className="flex items-start space-x-4 flex-1">
-                    <div className={`p-3 rounded-lg ${sourceConfig.bg}`}>
-                      <SourceIcon className={`h-6 w-6 ${sourceConfig.color}`} />
+                  <div className="flex items-start space-x-3 flex-1">
+                    <div className="flex-shrink-0 text-gray-400">
+                      <SourceIcon className="h-4 w-4" />
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center space-x-3 mb-2">
-                        <h4 className="text-lg font-bold text-gray-900">{session.fileName}</h4>
+                        <h4 className="text-sm font-semibold text-gray-900">{session.fileName}</h4>
                         <span className={`px-2 py-1 rounded text-xs font-semibold flex items-center space-x-1 ${statusConfig.color}`}>
                           <StatusIcon className="h-3 w-3" />
                           <span>{statusConfig.label}</span>
@@ -242,19 +242,19 @@ export const BOMImport: React.FC<BOMImportProps> = ({
                       <div className="grid grid-cols-4 gap-2 mb-2">
                         <div>
                           <p className="text-xs text-gray-500">Total Items</p>
-                          <p className="text-sm font-bold text-gray-900">{session.totalItems}</p>
+                          <p className="text-sm font-semibold text-gray-900">{session.totalItems}</p>
                         </div>
                         <div>
                           <p className="text-xs text-gray-500">Valid</p>
-                          <p className="text-sm font-bold text-green-600">{session.validItems}</p>
+                          <p className="text-sm font-semibold text-green-600">{session.validItems}</p>
                         </div>
                         <div>
                           <p className="text-xs text-gray-500">Warnings</p>
-                          <p className="text-sm font-bold text-yellow-600">{session.itemsWithWarnings}</p>
+                          <p className="text-sm font-semibold text-yellow-600">{session.itemsWithWarnings}</p>
                         </div>
                         <div>
                           <p className="text-xs text-gray-500">Errors</p>
-                          <p className="text-sm font-bold text-red-600">{session.itemsWithErrors}</p>
+                          <p className="text-sm font-semibold text-red-600">{session.itemsWithErrors}</p>
                         </div>
                       </div>
 
@@ -266,20 +266,18 @@ export const BOMImport: React.FC<BOMImportProps> = ({
 
                   <div className="flex items-center space-x-2 ml-4">
                     {onValidateItems && session.status === 'ready' && (
-                      <button
+                      <Button
                         onClick={() => onValidateItems(session.id)}
-                        className="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
                       >
                         Validate
-                      </button>
+                      </Button>
                     )}
                     {onImportToEstimate && session.status === 'completed' && (
-                      <button
+                      <Button
                         onClick={() => onImportToEstimate(session.id, 'EST-001')}
-                        className="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm"
                       >
                         Import
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>
@@ -289,8 +287,8 @@ export const BOMImport: React.FC<BOMImportProps> = ({
         </div>
 
         {sessions.length === 0 && (
-          <div className="text-center py-12">
-            <FileText className="h-12 w-12 text-gray-400 mb-3" />
+          <div className="text-center py-6">
+            <FileText className="h-5 w-5 text-gray-400 mb-3" />
             <p className="text-gray-600">No import history yet</p>
           </div>
         )}

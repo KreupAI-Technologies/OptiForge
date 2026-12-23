@@ -308,14 +308,11 @@ export default function DeliveryConfirmationPage() {
     if (!selectedProject) {
         return (
             <div className="w-full h-screen overflow-y-auto bg-gray-50">
-                <div className="px-4 py-4 space-y-4">
-                    <div className="bg-white rounded-lg border p-4">
+                <div className="px-3 py-3 space-y-3">
+                    <div className="bg-white rounded-lg border p-3">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                                <PackageCheck className="h-5 w-5 text-orange-600" />
-                            </div>
                             <div>
-                                <h1 className="text-2xl font-bold text-gray-900">Delivery Confirmation</h1>
+                                <h1 className="text-xl font-semibold text-gray-900">Delivery Confirmation</h1>
                                 <p className="text-sm text-gray-600">Select a project to confirm delivery</p>
                             </div>
                         </div>
@@ -328,33 +325,33 @@ export default function DeliveryConfirmationPage() {
                             placeholder="Search projects..."
                             value={projectSearch}
                             onChange={(e) => setProjectSearch(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
 
                     {error ? (
-                        <div className="rounded-lg border border-red-200 bg-red-50 p-6 text-center">
+                        <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-center">
                             <p className="text-red-700 font-medium">Failed to load projects</p>
                             <p className="text-sm text-red-600 mt-1">{error}</p>
-                            <Button className="mt-4" variant="outline" onClick={loadProjects}>Retry</Button>
+                            <Button className="mt-3" variant="outline" onClick={loadProjects}>Retry</Button>
                         </div>
                     ) : isLoadingProjects ? (
-                        <div className="flex items-center justify-center py-12">
-                            <Loader2 className="h-8 w-8 animate-spin text-orange-600" />
+                        <div className="flex items-center justify-center py-6">
+                            <Loader2 className="h-5 w-5 animate-spin text-orange-600" />
                             <span className="ml-2 text-gray-600">Loading projects...</span>
                         </div>
                     ) : filteredProjects.length === 0 ? (
-                        <div className="rounded-lg border bg-white p-12 text-center text-gray-500">
+                        <div className="rounded-lg border bg-white p-3 text-center text-gray-500">
                             No projects found.
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                             {filteredProjects.map((project) => (
-                                <Card key={project.id} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => handleProjectSelect(project)}>
+                                <Card key={project.id} className="cursor-pointer" onClick={() => handleProjectSelect(project)}>
                                     <CardHeader className="pb-2">
                                         <div className="flex items-start justify-between">
                                             <div className="flex items-center gap-2">
-                                                <FolderKanban className="h-5 w-5 text-orange-600" />
+                                                <FolderKanban className="h-4 w-4 text-orange-600" />
                                                 <CardTitle className="text-base">{project.name}</CardTitle>
                                             </div>
                                             <Badge variant="outline" className="capitalize">{project.status}</Badge>
@@ -380,11 +377,11 @@ export default function DeliveryConfirmationPage() {
 
     // Main Content View
     return (
-        <div className="w-full py-2 space-y-8">
+        <div className="p-3 space-y-2">
             <div className="flex justify-between items-center">
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-bold flex items-center gap-2">
-                        <PackageCheck className="h-8 w-8 text-orange-600" />
+                    <h1 className="text-xl font-semibold flex items-center gap-2">
+                        <PackageCheck className="h-5 w-5 text-orange-600" />
                         7.8 Delivery Confirmation
                     </h1>
                     <p className="text-muted-foreground">
@@ -405,7 +402,7 @@ export default function DeliveryConfirmationPage() {
             </div>
 
             {error && (
-                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-lg text-sm">{error}</div>
+                <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-sm">{error}</div>
             )}
 
             {/* Delivery Summary */}
@@ -415,7 +412,7 @@ export default function DeliveryConfirmationPage() {
                         <CardTitle className="text-sm font-medium text-muted-foreground">Total Items</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{deliveryItems.length}</div>
+                        <div className="text-xl font-semibold">{deliveryItems.length}</div>
                     </CardContent>
                 </Card>
                 <Card>
@@ -423,7 +420,7 @@ export default function DeliveryConfirmationPage() {
                         <CardTitle className="text-sm font-medium text-muted-foreground">Received</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-green-600">
+                        <div className="text-xl font-semibold text-green-600">
                             {deliveryItems.filter(i => i.receivedQty > 0).length}
                         </div>
                     </CardContent>
@@ -433,7 +430,7 @@ export default function DeliveryConfirmationPage() {
                         <CardTitle className="text-sm font-medium text-muted-foreground">Damaged</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-red-600">
+                        <div className="text-xl font-semibold text-red-600">
                             {deliveryItems.filter(i => i.damagedQty > 0).length}
                         </div>
                     </CardContent>
@@ -443,7 +440,7 @@ export default function DeliveryConfirmationPage() {
                         <CardTitle className="text-sm font-medium text-muted-foreground">Short / Missing</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-gray-600">
+                        <div className="text-xl font-semibold text-gray-600">
                             {deliveryItems.filter(i => conditionOf(i) === 'Missing' || conditionOf(i) === 'Short').length}
                         </div>
                     </CardContent>
@@ -462,7 +459,7 @@ export default function DeliveryConfirmationPage() {
                         <select
                             value={shipmentId}
                             onChange={(e) => { setShipmentId(e.target.value); setDeliveryConfirmed(false); }}
-                            className="border rounded px-3 py-2 w-full md:w-auto"
+                            className="h-8 w-full md:w-auto rounded border border-gray-300 px-2 text-sm"
                         >
                             <option value="">Select a shipment…</option>
                             {shipments.map((x) => (
@@ -485,45 +482,45 @@ export default function DeliveryConfirmationPage() {
                 </CardHeader>
                 <CardContent>
                     <div className="rounded-md border">
-                        <table className="w-full text-sm text-left">
+                        <table className="of-table">
                             <thead className="bg-muted/50 text-muted-foreground">
                                 <tr>
-                                    <th className="p-4 font-medium">Item</th>
-                                    <th className="p-4 font-medium">Description</th>
-                                    <th className="p-4 font-medium">Shipped</th>
-                                    <th className="p-4 font-medium">Received (good)</th>
-                                    <th className="p-4 font-medium">Damaged</th>
-                                    <th className="p-4 font-medium">Condition</th>
-                                    <th className="p-4 font-medium">Notes</th>
-                                    <th className="p-4 font-medium text-right">Photos</th>
+                                    <th>Item</th>
+                                    <th>Description</th>
+                                    <th>Shipped</th>
+                                    <th>Received (good)</th>
+                                    <th>Damaged</th>
+                                    <th>Condition</th>
+                                    <th>Notes</th>
+                                    <th className="text-right">Photos</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {deliveryItems.length === 0 && (
-                                    <tr><td colSpan={8} className="p-4 text-center text-muted-foreground">No lines on this shipment.</td></tr>
+                                    <tr><td colSpan={8} className="text-center text-muted-foreground">No lines on this shipment.</td></tr>
                                 )}
                                 {deliveryItems.map((item) => (
                                     <tr key={item.id} className="border-t hover:bg-muted/50">
-                                        <td className="p-4 font-medium">{item.packageId}</td>
-                                        <td className="p-4">{item.description}</td>
-                                        <td className="p-4">{item.quantity} {item.unit}</td>
-                                        <td className="p-4">
+                                        <td className="font-medium">{item.packageId}</td>
+                                        <td>{item.description}</td>
+                                        <td>{item.quantity} {item.unit}</td>
+                                        <td>
                                             <input type="number" min={0} max={item.quantity} value={item.receivedQty}
                                                 onChange={(e) => setQty(item.id, 'receivedQty', Number(e.target.value))}
-                                                className="w-20 text-sm border rounded px-2 py-1" />
+                                                className="h-8 w-20 rounded border border-gray-300 px-2 text-sm" />
                                         </td>
-                                        <td className="p-4">
+                                        <td>
                                             <input type="number" min={0} max={item.quantity} value={item.damagedQty}
                                                 onChange={(e) => setQty(item.id, 'damagedQty', Number(e.target.value))}
-                                                className="w-20 text-sm border rounded px-2 py-1" />
+                                                className="h-8 w-20 rounded border border-gray-300 px-2 text-sm" />
                                         </td>
-                                        <td className="p-4">{getConditionBadge(item)}</td>
-                                        <td className="p-4">
+                                        <td>{getConditionBadge(item)}</td>
+                                        <td>
                                             <input value={item.notes} placeholder="e.g. crate dented"
                                                 onChange={(e) => setDeliveryItems((items) => items.map((i) => (i.id === item.id ? { ...i, notes: e.target.value } : i)))}
-                                                className="w-40 text-sm border rounded px-2 py-1" />
+                                                className="h-8 w-40 rounded border border-gray-300 px-2 text-sm" />
                                         </td>
-                                        <td className="p-4 text-right">
+                                        <td className="text-right">
                                             <Button size="sm" variant="ghost" onClick={() => { setPhotoFor(item.id); itemPhotoInput.current?.click(); }}>
                                                 <Camera className="h-4 w-4" />
                                                 {(item.photos ?? []).length > 0 && <span className="ml-1 text-xs">{(item.photos ?? []).length}</span>}
@@ -548,11 +545,11 @@ export default function DeliveryConfirmationPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                         <label className="text-sm">
                             <span className="block font-medium mb-1">Received by *</span>
-                            <input value={receivedBy} onChange={(e) => setReceivedBy(e.target.value)} className="w-full border rounded px-3 py-2" />
+                            <input value={receivedBy} onChange={(e) => setReceivedBy(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                         </label>
                         <label className="text-sm">
                             <span className="block font-medium mb-1">Designation</span>
-                            <input value={designation} onChange={(e) => setDesignation(e.target.value)} className="w-full border rounded px-3 py-2" />
+                            <input value={designation} onChange={(e) => setDesignation(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                         </label>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -570,7 +567,7 @@ export default function DeliveryConfirmationPage() {
                         </div>
                         <div className="space-y-2">
                             <div className="text-sm font-medium">Delivery Photos</div>
-                            <div className="border-2 border-dashed rounded-lg p-8 text-center">
+                            <div className="border-2 border-dashed rounded-lg p-3 text-center">
                                 <Button variant="outline" onClick={() => photoInput.current?.click()}>
                                     <Camera className="mr-2 h-4 w-4" />
                                     Upload Photos
@@ -602,9 +599,9 @@ export default function DeliveryConfirmationPage() {
                     </Button>
                 ) : (
                     <Card className="flex-1 border-l-4 border-l-green-500 bg-green-50">
-                        <CardContent className="pt-6 flex items-center justify-between">
+                        <CardContent className="pt-3 flex items-center justify-between">
                             <div className="flex items-center gap-2 text-green-600">
-                                <CheckCircle2 className="h-5 w-5" />
+                                <CheckCircle2 className="h-4 w-4" />
                                 <span className="font-medium">
                                     {shipment?.status === 'Partially Delivered' ? 'Partial delivery recorded; exceptions raised' : 'Delivery confirmed successfully'}
                                 </span>

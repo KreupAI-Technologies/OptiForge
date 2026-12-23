@@ -1,5 +1,7 @@
 'use client';
 
+import { cn } from '@/lib/utils';
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import { crmService, asArray } from '@/services/crm.service';
@@ -340,7 +342,7 @@ export function PipelineKanban({
       <div className="flex-shrink-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-3 py-2">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-3">
-            <Target className="w-6 h-6 text-blue-600" />
+            <Target className="w-4 h-4 text-blue-600" />
             <div>
               <h1 className="text-xl font-semibold text-gray-900 dark:text-white">Sales Pipeline</h1>
               <p className="text-sm text-gray-500">
@@ -359,7 +361,7 @@ export function PipelineKanban({
                 placeholder="Search opportunities..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="pl-9 pr-4 py-2 w-64 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-sm"
+                className="h-8 pl-9 w-64 dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -367,7 +369,7 @@ export function PipelineKanban({
             <select
               value={filterOwner}
               onChange={e => setFilterOwner(e.target.value)}
-              className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-sm"
+              className="h-8 dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Owners</option>
               {owners.map(owner => (
@@ -381,7 +383,7 @@ export function PipelineKanban({
             <select
               value={filterPriority}
               onChange={e => setFilterPriority(e.target.value)}
-              className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-sm"
+              className="h-8 dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Priorities</option>
               <option value="high">High</option>
@@ -390,8 +392,8 @@ export function PipelineKanban({
             </select>
 
             {/* Add Button */}
-            <Link href="/crm/opportunities/add" className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-              <Plus className="w-4 h-4" />
+            <Link href="/crm/opportunities/add" className={buttonVariants()}>
+              <Plus />
               New Opportunity
             </Link>
           </div>
@@ -409,7 +411,7 @@ export function PipelineKanban({
             return (
               <div
                 key={stage.id}
-                className={`flex-shrink-0 w-80 flex flex-col rounded-xl transition-all duration-200 ${
+                className={`flex-shrink-0 w-80 flex flex-col rounded-lg ${
                   isOver
                     ? 'bg-blue-50 dark:bg-blue-900/20 ring-2 ring-blue-400 ring-offset-2'
                     : 'bg-white dark:bg-gray-800'
@@ -427,16 +429,17 @@ export function PipelineKanban({
                         style={{ backgroundColor: stage.color }}
                       />
                       <h3 className="font-semibold text-gray-900 dark:text-white">{stage.name}</h3>
-                      <span className="px-2 py-0.5 text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-full">
+                      <span className="px-1.5 py-0.5 text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 rounded">
                         {totals.count}
                       </span>
                     </div>
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => onAddOpportunity?.(stage.id)}
-                      className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
                     >
-                      <Plus className="w-4 h-4 text-gray-400" />
-                    </button>
+                      <Plus />
+                    </Button>
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-500">{formatCurrency(totals.value)}</span>
@@ -445,7 +448,7 @@ export function PipelineKanban({
                 </div>
 
                 {/* Opportunity Cards */}
-                <div className="flex-1 overflow-y-auto p-3 space-y-3">
+                <div className="flex-1 overflow-y-auto p-3 space-y-2">
                   {stageOpps.map(opp => {
                     const isExpanded = expandedCard === opp.id;
 
@@ -456,7 +459,7 @@ export function PipelineKanban({
                         onDragStart={e => handleDragStart(e, opp)}
                         onDragEnd={handleDragEnd}
                         onClick={() => onOpportunityClick?.(opp.id)}
-                        className={`group bg-white dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600 shadow-sm hover:shadow-md transition-all cursor-grab active:cursor-grabbing ${
+                        className={`group bg-white dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600 cursor-grab active:cursor-grabbing ${
                           draggedOpp?.id === opp.id ? 'opacity-50' : ''
                         }`}
                       >
@@ -467,19 +470,20 @@ export function PipelineKanban({
                               <GripVertical className="w-4 h-4 text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity" />
                               {getHealthIndicator(opp.health)}
                             </div>
-                            <button
+                            <Button
+                              variant="ghost"
                               onClick={e => {
                                 e.stopPropagation();
                                 setExpandedCard(isExpanded ? null : opp.id);
                               }}
-                              className="p-1 hover:bg-gray-100 dark:hover:bg-gray-600 rounded opacity-0 group-hover:opacity-100 transition-opacity"
+                              className="opacity-0"
                             >
                               {isExpanded ? (
                                 <ChevronUp className="w-4 h-4 text-gray-400" />
                               ) : (
                                 <ChevronDown className="w-4 h-4 text-gray-400" />
                               )}
-                            </button>
+                            </Button>
                           </div>
 
                           <h4 className="font-medium text-gray-900 dark:text-white text-sm mb-1 line-clamp-2">
@@ -492,7 +496,7 @@ export function PipelineKanban({
                           </div>
 
                           <div className="flex items-center justify-between">
-                            <span className="text-lg font-bold text-gray-900 dark:text-white">
+                            <span className="text-base font-semibold text-gray-900 dark:text-white">
                               {formatCurrency(opp.value, opp.currency)}
                             </span>
                             <span className={`px-2 py-0.5 text-xs font-medium rounded ${getPriorityBadge(opp.priority)}`}>
@@ -517,11 +521,11 @@ export function PipelineKanban({
 
                         {/* Expanded Details */}
                         {isExpanded && (
-                          <div className="px-3 pb-3 border-t border-gray-100 dark:border-gray-600 pt-3 space-y-3">
+                          <div className="px-3 pb-3 border-t border-gray-100 dark:border-gray-600 pt-3 space-y-2">
                             {/* Owner */}
                             <div className="flex items-center gap-2">
-                              <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center">
-                                <User className="w-3.5 h-3.5 text-blue-600" />
+                              <div className="flex-shrink-0 text-gray-400">
+                                <User className="h-4 w-4" />
                               </div>
                               <span className="text-sm text-gray-700 dark:text-gray-300">{opp.owner.name}</span>
                             </div>
@@ -560,9 +564,9 @@ export function PipelineKanban({
                                 <a
                                   href={`tel:${opp.contacts[0].phone.replace(/[^+\d]/g, '')}`}
                                   onClick={e => e.stopPropagation()}
-                                  className="flex-1 flex items-center justify-center gap-1 px-3 py-1.5 text-xs bg-gray-100 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-200 dark:hover:bg-gray-500"
+                                  className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'flex-1')}
                                 >
-                                  <Phone className="w-3.5 h-3.5" />
+                                  <Phone />
                                   Call
                                 </a>
                               ) : (
@@ -575,9 +579,9 @@ export function PipelineKanban({
                                 <a
                                   href={`mailto:${encodeURIComponent(opp.contacts[0].email)}?subject=${encodeURIComponent(opp.name)}`}
                                   onClick={e => e.stopPropagation()}
-                                  className="flex-1 flex items-center justify-center gap-1 px-3 py-1.5 text-xs bg-gray-100 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-200 dark:hover:bg-gray-500"
+                                  className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'flex-1')}
                                 >
-                                  <Mail className="w-3.5 h-3.5" />
+                                  <Mail />
                                   Email
                                 </a>
                               ) : (
@@ -586,15 +590,17 @@ export function PipelineKanban({
                                   Email
                                 </span>
                               )}
-                              <button
+                              <Button
+                                variant="outline"
+                                size="sm"
                                 onClick={e => {
                                   e.stopPropagation();
                                   onOpportunityEdit?.(opp.id);
                                 }}
-                                className="flex-1 flex items-center justify-center gap-1 px-3 py-1.5 text-xs bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 rounded hover:bg-blue-200"
+                                className="flex-1"
                               >
                                 Edit
-                              </button>
+                              </Button>
                             </div>
                           </div>
                         )}
@@ -604,8 +610,8 @@ export function PipelineKanban({
 
                   {/* Empty State */}
                   {stageOpps.length === 0 && (
-                    <div className="flex flex-col items-center justify-center py-8 text-gray-400">
-                      <Target className="w-8 h-8 mb-2 opacity-50" />
+                    <div className="flex flex-col items-center justify-center py-6 text-gray-400">
+                      <Target className="w-5 h-5 mb-2 opacity-50" />
                       <p className="text-sm">No opportunities</p>
                       <button
                         onClick={() => onAddOpportunity?.(stage.id)}

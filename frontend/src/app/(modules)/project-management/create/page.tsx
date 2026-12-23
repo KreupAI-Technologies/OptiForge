@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { exportTemplatesJson, importTemplatesJson } from '@/components/project-management/template-transfer';
 import React, { useState } from 'react';
@@ -316,10 +317,10 @@ export default function CreateProjectPage() {
         <div className="w-full h-screen overflow-y-auto overflow-x-hidden">
             <div className="w-full px-3 py-2">
                 {/* Page Header with Template Actions */}
-                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+                <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
                     <div className="flex items-center justify-between mb-2">
                         <div>
-                            <h1 className="text-2xl font-bold text-gray-900">Create New Project</h1>
+                            <h1 className="text-xl font-semibold text-gray-900">Create New Project</h1>
                             <p className="text-sm text-gray-600 mt-1">
                                 Fill in the project details or start from a template to create a new project
                             </p>
@@ -328,50 +329,50 @@ export default function CreateProjectPage() {
 
                     {/* Template Action Buttons */}
                     <div className="flex flex-wrap gap-3">
-                        <button
+                        <Button
+                            variant="outline"
                             type="button"
                             onClick={() => setShowImportTemplateModal(true)}
-                            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-50 to-blue-100 text-blue-700 rounded-lg hover:from-blue-100 hover:to-blue-200 transition-all border border-blue-200"
                         >
-                            <Layers className="w-4 h-4" />
+                            <Layers />
                             Use Template
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                            variant="outline"
                             type="button"
                             onClick={() => setShowCreateTemplateModal(true)}
-                            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-50 to-green-100 text-green-700 rounded-lg hover:from-green-100 hover:to-green-200 transition-all border border-green-200"
                         >
-                            <Plus className="w-4 h-4" />
+                            <Plus />
                             Create Template
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                            variant="outline"
                             type="button"
                             onClick={() => setShowImportTemplateModal(true)}
-                            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-indigo-50 to-indigo-100 text-indigo-700 rounded-lg hover:from-indigo-100 hover:to-indigo-200 transition-all border border-indigo-200"
                         >
-                            <FileUp className="w-4 h-4" />
+                            <FileUp />
                             Import Template
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                            variant="outline"
                             type="button"
                             onClick={() => setShowTemplateSettingsModal(true)}
-                            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-orange-50 to-orange-100 text-orange-700 rounded-lg hover:from-orange-100 hover:to-orange-200 transition-all border border-orange-200"
                         >
-                            <Settings className="w-4 h-4" />
+                            <Settings />
                             Template Settings
-                        </button>
+                        </Button>
                     </div>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-3">
+                <form onSubmit={handleSubmit} className="space-y-2">
                     {/* Basic Information */}
-                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+                    <div className="bg-white rounded-lg border border-gray-200 p-3">
                         <div className="flex items-center gap-2 mb-2">
-                            <Building2 className="w-5 h-5 text-blue-600" />
-                            <h2 className="text-xl font-semibold text-gray-900">Basic Information</h2>
+                            <Building2 className="w-4 h-4 text-blue-600" />
+                            <h2 className="text-base font-semibold text-gray-900">Basic Information</h2>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-2">
                                     Project Name <span className="text-red-500">*</span>
@@ -380,7 +381,7 @@ export default function CreateProjectPage() {
                                     type="text"
                                     value={projectName}
                                     onChange={(e) => setProjectName(e.target.value)}
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                     placeholder="e.g., Taj Hotel Commercial Kitchen Installation"
                                     required
                                 />
@@ -393,7 +394,7 @@ export default function CreateProjectPage() {
                                 <select
                                     value={projectType}
                                     onChange={(e) => setProjectType(e.target.value)}
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                     required
                                 >
                                     <option value="Commercial Kitchen">Commercial Kitchen</option>
@@ -413,7 +414,7 @@ export default function CreateProjectPage() {
                                     type="text"
                                     value={salesOrderNumber}
                                     onChange={(e) => setSalesOrderNumber(e.target.value)}
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                     placeholder="SO-2024-XXX"
                                     required
                                 />
@@ -427,7 +428,7 @@ export default function CreateProjectPage() {
                                     type="text"
                                     value={customerId}
                                     onChange={(e) => setCustomerId(e.target.value)}
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                     placeholder="CUST-XXX"
                                 />
                             </div>
@@ -440,7 +441,7 @@ export default function CreateProjectPage() {
                                     type="text"
                                     value={customerName}
                                     onChange={(e) => setCustomerName(e.target.value)}
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                     placeholder="e.g., Taj Hotels Limited"
                                     required
                                 />
@@ -454,7 +455,7 @@ export default function CreateProjectPage() {
                                     type="text"
                                     value={location}
                                     onChange={(e) => setLocation(e.target.value)}
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                     placeholder="e.g., Mumbai, Maharashtra"
                                     required
                                 />
@@ -465,12 +466,12 @@ export default function CreateProjectPage() {
                                     Work Awarded Date <span className="text-red-500">*</span>
                                 </label>
                                 <div className="relative">
-                                    <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                                     <input
                                         type="date"
                                         value={awardDate}
                                         onChange={(e) => setAwardDate(e.target.value)}
-                                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                                        className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                                         required
                                     />
                                 </div>
@@ -481,12 +482,12 @@ export default function CreateProjectPage() {
                                     Client Contact Person
                                 </label>
                                 <div className="relative">
-                                    <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                                    <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                                     <input
                                         type="text"
                                         value={clientContactPerson}
                                         onChange={(e) => setClientContactPerson(e.target.value)}
-                                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                                        className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                                         placeholder="e.g., John Doe"
                                     />
                                 </div>
@@ -497,12 +498,12 @@ export default function CreateProjectPage() {
                                     Client Contact Email
                                 </label>
                                 <div className="relative">
-                                    <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                                     <input
                                         type="email"
                                         value={clientContactEmail}
                                         onChange={(e) => setClientContactEmail(e.target.value)}
-                                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                                        className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                                         placeholder="e.g., john@example.com"
                                     />
                                 </div>
@@ -516,7 +517,7 @@ export default function CreateProjectPage() {
                                     value={description}
                                     onChange={(e) => setDescription(e.target.value)}
                                     rows={3}
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                                     placeholder="Brief description of the project scope and objectives..."
                                 />
                             </div>
@@ -524,10 +525,10 @@ export default function CreateProjectPage() {
                     </div>
 
                     {/* Timeline & Budget */}
-                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+                    <div className="bg-white rounded-lg border border-gray-200 p-3">
                         <div className="flex items-center gap-2 mb-2">
-                            <Calendar className="w-5 h-5 text-blue-600" />
-                            <h2 className="text-xl font-semibold text-gray-900">Timeline & Budget</h2>
+                            <Calendar className="w-4 h-4 text-blue-600" />
+                            <h2 className="text-base font-semibold text-gray-900">Timeline & Budget</h2>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -539,7 +540,7 @@ export default function CreateProjectPage() {
                                     type="date"
                                     value={startDate}
                                     onChange={(e) => setStartDate(e.target.value)}
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                     required
                                 />
                             </div>
@@ -552,7 +553,7 @@ export default function CreateProjectPage() {
                                     type="date"
                                     value={endDate}
                                     onChange={(e) => setEndDate(e.target.value)}
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                     required
                                 />
                             </div>
@@ -572,12 +573,12 @@ export default function CreateProjectPage() {
                                     Estimated Budget <span className="text-red-500">*</span>
                                 </label>
                                 <div className="relative">
-                                    <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">₹</span>
+                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
                                     <input
                                         type="number"
                                         value={estimatedBudget}
                                         onChange={(e) => setEstimatedBudget(e.target.value)}
-                                        className="w-full pl-8 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                        className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                                         placeholder="0"
                                         required
                                     />
@@ -589,12 +590,12 @@ export default function CreateProjectPage() {
                                     Contract Value <span className="text-red-500">*</span>
                                 </label>
                                 <div className="relative">
-                                    <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">₹</span>
+                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
                                     <input
                                         type="number"
                                         value={contractValue}
                                         onChange={(e) => setContractValue(e.target.value)}
-                                        className="w-full pl-8 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                        className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                                         placeholder="0"
                                         required
                                     />
@@ -616,10 +617,10 @@ export default function CreateProjectPage() {
                     </div>
 
                     {/* Project Management */}
-                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+                    <div className="bg-white rounded-lg border border-gray-200 p-3">
                         <div className="flex items-center gap-2 mb-2">
-                            <User className="w-5 h-5 text-blue-600" />
-                            <h2 className="text-xl font-semibold text-gray-900">Project Management</h2>
+                            <User className="w-4 h-4 text-blue-600" />
+                            <h2 className="text-base font-semibold text-gray-900">Project Management</h2>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -630,7 +631,7 @@ export default function CreateProjectPage() {
                                 <select
                                     value={projectManager}
                                     onChange={(e) => setProjectManager(e.target.value)}
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                     required
                                 >
                                     <option value="">Select Manager</option>
@@ -645,7 +646,7 @@ export default function CreateProjectPage() {
                                 <select
                                     value={priority}
                                     onChange={(e) => setPriority(e.target.value)}
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                     required
                                 >
                                     <option value="P1">P1 - Critical</option>
@@ -662,7 +663,7 @@ export default function CreateProjectPage() {
                                 <select
                                     value={department}
                                     onChange={(e) => setDepartment(e.target.value)}
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                 >
                                     <option value="Project Management">Project Management</option>
                                     <option value="Engineering">Engineering</option>
@@ -674,20 +675,21 @@ export default function CreateProjectPage() {
                     </div>
 
                     {/* Team Members */}
-                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+                    <div className="bg-white rounded-lg border border-gray-200 p-3">
                         <div className="flex items-center justify-between mb-2">
                             <div className="flex items-center gap-2">
-                                <Users className="w-5 h-5 text-blue-600" />
-                                <h2 className="text-xl font-semibold text-gray-900">Team Members</h2>
+                                <Users className="w-4 h-4 text-blue-600" />
+                                <h2 className="text-base font-semibold text-gray-900">Team Members</h2>
                             </div>
-                            <button
+                            <Button
+                                variant="outline"
+                                size="sm"
                                 type="button"
                                 onClick={addTeamMember}
-                                className="flex items-center gap-2 px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors"
                             >
-                                <Plus className="w-4 h-4" />
+                                <Plus />
                                 Add Member
-                            </button>
+                            </Button>
                         </div>
 
                         <div className="space-y-3">
@@ -700,7 +702,7 @@ export default function CreateProjectPage() {
                                                 type="text"
                                                 value={member.role}
                                                 onChange={(e) => updateTeamMember(member.id, 'role', e.target.value)}
-                                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                                                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                                 placeholder="e.g., Site Supervisor"
                                             />
                                         </div>
@@ -710,7 +712,7 @@ export default function CreateProjectPage() {
                                                 type="text"
                                                 value={member.name}
                                                 onChange={(e) => updateTeamMember(member.id, 'name', e.target.value)}
-                                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                                                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                                 placeholder="Employee name"
                                             />
                                         </div>
@@ -720,21 +722,22 @@ export default function CreateProjectPage() {
                                                 type="number"
                                                 value={member.allocation}
                                                 onChange={(e) => updateTeamMember(member.id, 'allocation', parseInt(e.target.value))}
-                                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                                                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                                 min="0"
                                                 max="100"
                                             />
                                         </div>
                                     </div>
                                     {teamMembers.length > 1 && (
-                                        <button
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
                                             type="button"
                                             onClick={() => removeTeamMember(member.id)}
-                                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-
+                                            className="text-red-700"
                                         >
-                                            <Trash2 className="w-4 h-4" />
-                                        </button>
+                                            <Trash2 />
+                                        </Button>
                                     )}
                                 </div>
                             ))}
@@ -742,20 +745,21 @@ export default function CreateProjectPage() {
                     </div>
 
                     {/* Key Deliverables */}
-                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+                    <div className="bg-white rounded-lg border border-gray-200 p-3">
                         <div className="flex items-center justify-between mb-2">
                             <div className="flex items-center gap-2">
-                                <Package className="w-5 h-5 text-blue-600" />
-                                <h2 className="text-xl font-semibold text-gray-900">Key Deliverables</h2>
+                                <Package className="w-4 h-4 text-blue-600" />
+                                <h2 className="text-base font-semibold text-gray-900">Key Deliverables</h2>
                             </div>
-                            <button
+                            <Button
+                                variant="outline"
+                                size="sm"
                                 type="button"
                                 onClick={addDeliverable}
-                                className="flex items-center gap-2 px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors"
                             >
-                                <Plus className="w-4 h-4" />
+                                <Plus />
                                 Add Deliverable
-                            </button>
+                            </Button>
                         </div>
 
                         <div className="space-y-3">
@@ -768,7 +772,7 @@ export default function CreateProjectPage() {
                                                 type="text"
                                                 value={deliverable.name}
                                                 onChange={(e) => updateDeliverable(deliverable.id, 'name', e.target.value)}
-                                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                                                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                                 placeholder="e.g., Equipment Installation"
                                             />
                                         </div>
@@ -777,7 +781,7 @@ export default function CreateProjectPage() {
                                             <select
                                                 value={deliverable.type}
                                                 onChange={(e) => updateDeliverable(deliverable.id, 'type', e.target.value)}
-                                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                                                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                             >
                                                 <option value="Equipment">Equipment</option>
                                                 <option value="Installation">Installation</option>
@@ -792,19 +796,20 @@ export default function CreateProjectPage() {
                                                 type="date"
                                                 value={deliverable.plannedDate}
                                                 onChange={(e) => updateDeliverable(deliverable.id, 'plannedDate', e.target.value)}
-                                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                                                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                             />
                                         </div>
                                     </div>
                                     {deliverables.length > 1 && (
-                                        <button
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
                                             type="button"
                                             onClick={() => removeDeliverable(deliverable.id)}
-                                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-
+                                            className="text-red-700"
                                         >
-                                            <Trash2 className="w-4 h-4" />
-                                        </button>
+                                            <Trash2 />
+                                        </Button>
                                     )}
                                 </div>
                             ))}
@@ -812,10 +817,10 @@ export default function CreateProjectPage() {
                     </div>
 
                     {/* Scope & Requirements */}
-                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+                    <div className="bg-white rounded-lg border border-gray-200 p-3">
                         <div className="flex items-center gap-2 mb-2">
-                            <FileText className="w-5 h-5 text-blue-600" />
-                            <h2 className="text-xl font-semibold text-gray-900">Scope & Requirements</h2>
+                            <FileText className="w-4 h-4 text-blue-600" />
+                            <h2 className="text-base font-semibold text-gray-900">Scope & Requirements</h2>
                         </div>
 
                         <div className="space-y-2">
@@ -827,7 +832,7 @@ export default function CreateProjectPage() {
                                     value={scope}
                                     onChange={(e) => setScope(e.target.value)}
                                     rows={4}
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                                     placeholder="Define the project scope, inclusions, and exclusions..."
                                 />
                             </div>
@@ -840,7 +845,7 @@ export default function CreateProjectPage() {
                                     value={specialRequirements}
                                     onChange={(e) => setSpecialRequirements(e.target.value)}
                                     rows={3}
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                                     placeholder="Any special client requirements, certifications needed, etc..."
                                 />
                             </div>
@@ -853,7 +858,7 @@ export default function CreateProjectPage() {
                                     value={safetyRequirements}
                                     onChange={(e) => setSafetyRequirements(e.target.value)}
                                     rows={3}
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                                     placeholder="Safety protocols, PPE requirements, site restrictions..."
                                 />
                             </div>
@@ -861,13 +866,13 @@ export default function CreateProjectPage() {
                     </div>
 
                     {/* Phase 1.2: Handover Package & Attachments */}
-                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
-                        <div className="flex items-center gap-2 mb-3">
-                            <FileUp className="w-5 h-5 text-blue-600" />
-                            <h2 className="text-xl font-semibold text-gray-900">Handover Package (Confirmation DOCS)</h2>
+                    <div className="bg-white rounded-lg border border-gray-200 p-3">
+                        <div className="flex items-center gap-2 mb-2">
+                            <FileUp className="w-4 h-4 text-blue-600" />
+                            <h2 className="text-base font-semibold text-gray-900">Handover Package (Confirmation DOCS)</h2>
                         </div>
 
-                        <div className="p-6 border-2 border-dashed border-gray-300 rounded-lg bg-gray-50 flex flex-col items-center justify-center transition-colors hover:border-blue-400">
+                        <div className="p-3 border-2 border-dashed border-gray-300 rounded-lg bg-gray-50 flex flex-col items-center justify-center transition-colors hover:border-blue-400">
                             <input
                                 type="file"
                                 multiple
@@ -880,15 +885,15 @@ export default function CreateProjectPage() {
                                 id="file-upload"
                             />
                             <label htmlFor="file-upload" className="cursor-pointer flex flex-col items-center">
-                                <Plus className="w-12 h-12 text-blue-500 mb-2" />
+                                <Plus className="w-5 h-5 text-blue-500 mb-2" />
                                 <span className="text-sm text-gray-700 font-semibold text-center">Click to upload confirmation emails or award letters</span>
                                 <span className="text-xs text-gray-500 mt-1">PDF, JPG, PNG supported (Max 10MB)</span>
                             </label>
 
                             {attachments.length > 0 && (
-                                <div className="mt-6 w-full max-w-md">
+                                <div className="mt-3 w-full max-w-md">
                                     <div className="flex items-center justify-between mb-2">
-                                        <p className="text-sm font-bold text-gray-800">Selected Files ({attachments.length}):</p>
+                                        <p className="text-sm font-semibold text-gray-800">Selected Files ({attachments.length}):</p>
                                         <button
                                             type="button"
                                             onClick={() => setAttachments([])}
@@ -899,7 +904,7 @@ export default function CreateProjectPage() {
                                     </div>
                                     <ul className="space-y-2">
                                         {attachments.map((file, i) => (
-                                            <li key={i} className="text-sm text-blue-700 flex items-center justify-between bg-blue-50 p-3 rounded-lg border border-blue-100 shadow-sm animate-in fade-in slide-in-from-top-1">
+                                            <li key={i} className="text-sm text-blue-700 flex items-center justify-between bg-blue-50 p-3 rounded-lg border border-blue-100 animate-in fade-in slide-in-from-top-1">
                                                 <div className="flex items-center gap-3 truncate">
                                                     <FileText className="w-4 h-4 flex-shrink-0" />
                                                     <span className="truncate font-medium">{file.name}</span>
@@ -921,44 +926,43 @@ export default function CreateProjectPage() {
                     </div>
 
                     {/* Action Buttons */}
-                    <div className="flex items-center justify-between bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+                    <div className="flex items-center justify-between bg-white rounded-lg border border-gray-200 p-3">
                         {/* Template Quick Actions */}
                         <div className="flex items-center gap-3">
-                            <button
+                            <Button
+                                variant="outline"
                                 type="button"
                                 onClick={() => setShowCreateTemplateModal(true)}
-                                className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-50 to-purple-100 text-purple-700 rounded-lg hover:from-purple-100 hover:to-purple-200 transition-all border border-purple-200"
                             >
-                                <FileDown className="w-4 h-4" />
+                                <FileDown />
                                 Save as Template
-                            </button>
-                            <button
+                            </Button>
+                            <Button
+                                variant="outline"
                                 type="button"
                                 onClick={() => setShowImportTemplateModal(true)}
-                                className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-50 to-cyan-100 text-cyan-700 rounded-lg hover:from-cyan-100 hover:to-cyan-200 transition-all border border-cyan-200"
                             >
-                                <Layers className="w-4 h-4" />
+                                <Layers />
                                 Use Template
-                            </button>
+                            </Button>
                         </div>
 
                         {/* Main Action Buttons */}
                         <div className="flex items-center gap-2">
-                            <button
+                            <Button
+                                variant="outline"
                                 type="button"
                                 onClick={handleCancel}
-                                className="flex items-center gap-2 px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
                             >
-                                <X className="w-5 h-5" />
+                                <X />
                                 Cancel
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                                 type="submit"
-                                className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                             >
-                                <Save className="w-5 h-5" />
+                                <Save />
                                 Create Project
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </form>

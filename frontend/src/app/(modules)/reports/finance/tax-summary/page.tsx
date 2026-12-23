@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useLoader } from '@/components/ui/LiveTabShell';
@@ -34,7 +35,7 @@ export default function TaxSummaryReport() {
     >
       {t && (
         <>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
             <Figure label="GST on sales (output)" value={formatAmount(t.summary.gstOutput)} />
             <Figure label="GST on purchases (input credit)" value={formatAmount(t.summary.gstInput)} />
             <Figure
@@ -44,43 +45,43 @@ export default function TaxSummaryReport() {
             />
             <Figure label="TDS deducted (to deposit)" value={formatAmount(t.summary.tdsDeducted)} note={`TDS suffered: ${formatAmount(t.summary.tdsSuffered)}`} />
           </div>
-          <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-100 text-xs uppercase text-gray-600">
+          <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+            <DataGrid>
+              <thead className="text-gray-600">
                 <tr>
-                  <th className="px-3 py-2 text-left">Account</th>
-                  <th className="px-3 py-2 text-left">Kind</th>
-                  <th className="px-3 py-2 text-right">Opening</th>
-                  <th className="px-3 py-2 text-right">Debit</th>
-                  <th className="px-3 py-2 text-right">Credit</th>
-                  <th className="px-3 py-2 text-right">Closing</th>
+                  <th>Account</th>
+                  <th>Kind</th>
+                  <th className="text-right">Opening</th>
+                  <th className="text-right">Debit</th>
+                  <th className="text-right">Credit</th>
+                  <th className="text-right">Closing</th>
                 </tr>
               </thead>
               <tbody>
                 {(t.accounts ?? []).map((a) => (
-                  <tr key={a.accountId} className="border-t border-gray-100">
-                    <td className="px-3 py-1.5">
+                  <tr key={a.accountId} className="border-t">
+                    <td>
                       <Link href={`/reports/finance/tax-summary/details?code=${encodeURIComponent(a.accountCode)}`} className="text-blue-700 hover:underline">
                         <span className="mr-1 font-mono text-xs text-gray-400">{a.accountCode}</span>
                         {a.accountName}
                       </Link>
                     </td>
-                    <td className="px-3 py-1.5 text-gray-600">
+                    <td className="text-gray-600">
                       {a.group} <span className="text-xs text-gray-400">({a.side})</span>
                     </td>
-                    <td className="px-3 py-1.5 text-right tabular-nums">{formatAmount(a.opening)}</td>
-                    <td className="px-3 py-1.5 text-right tabular-nums">{a.debit ? formatAmount(a.debit) : ''}</td>
-                    <td className="px-3 py-1.5 text-right tabular-nums">{a.credit ? formatAmount(a.credit) : ''}</td>
-                    <td className="px-3 py-1.5 text-right font-medium tabular-nums">{formatAmount(a.closing)}</td>
+                    <td className="text-right tabular-nums">{formatAmount(a.opening)}</td>
+                    <td className="text-right tabular-nums">{a.debit ? formatAmount(a.debit) : ''}</td>
+                    <td className="text-right tabular-nums">{a.credit ? formatAmount(a.credit) : ''}</td>
+                    <td className="text-right font-medium tabular-nums">{formatAmount(a.closing)}</td>
                   </tr>
                 ))}
                 {!t.accounts.length && (
                   <tr>
-                    <td colSpan={6} className="px-3 py-4 text-center text-gray-500">No tax account was found in the chart of accounts.</td>
+                    <td colSpan={6} className="text-center text-gray-500">No tax account was found in the chart of accounts.</td>
                   </tr>
                 )}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
           <p className="text-xs text-gray-500">Closing balances read in each account&apos;s own direction: payable for liabilities, recoverable for assets.</p>
         </>

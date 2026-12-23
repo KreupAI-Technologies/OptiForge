@@ -1,10 +1,11 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { costEstimateService, CostEstimateItem } from '@/services/estimation-cost-estimate.service'
-import { ArrowLeft, Save, FileText, Plus, Trash2, Calculator } from 'lucide-react'
+import { ArrowLeft, Save, Plus, Trash2, Calculator } from 'lucide-react';
 
 const companyId = 'default-company-id'
 
@@ -184,7 +185,7 @@ export default function EditDraftPage() {
   }
 
   return (
-    <div className="w-full h-full flex flex-col bg-gray-50">
+    <div className="w-full h-full flex flex-col">
       <div className="flex-none bg-white border-b border-gray-200 px-3 py-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -192,11 +193,11 @@ export default function EditDraftPage() {
               onClick={handleCancel}
               className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-4 h-4" />
               Back
             </button>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Edit Estimate Draft</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Edit Estimate Draft</h1>
               <p className="text-sm text-gray-500 mt-1">Draft ID: {draftId}</p>
             </div>
           </div>
@@ -204,24 +205,22 @@ export default function EditDraftPage() {
             <div className="text-sm text-gray-600">
               Completion: <span className="font-semibold">{calculateCompletion()}%</span>
             </div>
-            <button
+            <Button
               onClick={handleSaveDraft}
               disabled={saving}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50"
             >
-              <Save className="w-4 h-4" />
+              <Save />
               {saving ? 'Saving...' : 'Save Changes'}
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       <div className="flex-1 overflow-auto p-3">
-        <div className="space-y-3">
+        <div className="space-y-2">
           {/* Basic Information */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <FileText className="w-5 h-5 text-blue-600" />
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Basic Information
             </h2>
 
@@ -235,7 +234,7 @@ export default function EditDraftPage() {
                   value={projectName}
                   onChange={(e) => setProjectName(e.target.value)}
                   placeholder="e.g., Luxury Villa - Complete Kitchen Setup"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -246,7 +245,7 @@ export default function EditDraftPage() {
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   {categories.map(cat => (
                     <option key={cat} value={cat}>{cat}</option>
@@ -263,7 +262,7 @@ export default function EditDraftPage() {
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="e.g., Prestige Constructions Pvt Ltd"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -276,7 +275,7 @@ export default function EditDraftPage() {
                   value={contactPerson}
                   onChange={(e) => setContactPerson(e.target.value)}
                   placeholder="e.g., Mr. Rajesh Kumar"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -289,7 +288,7 @@ export default function EditDraftPage() {
                   onChange={(e) => setNotes(e.target.value)}
                   rows={3}
                   placeholder="Add any notes or comments about this estimate"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -298,115 +297,115 @@ export default function EditDraftPage() {
           {/* Estimate Items */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
-              <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <Calculator className="w-5 h-5 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
                 Estimate Items ({items.length})
               </h2>
-              <button
+              <Button
                 onClick={handleAddItem}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
               >
-                <Plus className="w-4 h-4" />
+                <Plus />
                 Add Item
-              </button>
+              </Button>
             </div>
 
             {items.length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gray-50 border-b border-gray-200">
+                <table className="of-table">
+                  <thead>
                     <tr>
-                      <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Item Code</th>
-                      <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
-                      <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
-                      <th className="px-3 py-3 text-right text-xs font-medium text-gray-500 uppercase">Qty</th>
-                      <th className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase">Unit</th>
-                      <th className="px-3 py-3 text-right text-xs font-medium text-gray-500 uppercase">Rate</th>
-                      <th className="px-3 py-3 text-right text-xs font-medium text-gray-500 uppercase">Amount</th>
-                      <th className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase">Action</th>
+                      <th>Item Code</th>
+                      <th>Description</th>
+                      <th>Category</th>
+                      <th className="text-right">Qty</th>
+                      <th className="text-center">Unit</th>
+                      <th className="text-right">Rate</th>
+                      <th className="text-right">Amount</th>
+                      <th className="text-center">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody>
                     {items.map((item) => (
-                      <tr key={item.id} className="hover:bg-gray-50">
-                        <td className="px-3 py-3">
+                      <tr key={item.id}>
+                        <td>
                           <input
                             type="text"
                             value={item.itemCode}
                             onChange={(e) => updateItem(item.id, 'itemCode', e.target.value)}
-                            className="w-full px-2 py-1 border border-gray-300 rounded text-sm"
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                             placeholder="Code"
                           />
                         </td>
-                        <td className="px-3 py-3">
+                        <td>
                           <input
                             type="text"
                             value={item.description}
                             onChange={(e) => updateItem(item.id, 'description', e.target.value)}
-                            className="w-full px-2 py-1 border border-gray-300 rounded text-sm"
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                             placeholder="Description"
                           />
                         </td>
-                        <td className="px-3 py-3">
+                        <td>
                           <input
                             type="text"
                             value={item.category}
                             onChange={(e) => updateItem(item.id, 'category', e.target.value)}
-                            className="w-full px-2 py-1 border border-gray-300 rounded text-sm"
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                             placeholder="Category"
                           />
                         </td>
-                        <td className="px-3 py-3">
+                        <td>
                           <input
                             type="number"
                             value={item.quantity}
                             onChange={(e) => updateItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
-                            className="w-20 px-2 py-1 border border-gray-300 rounded text-sm text-right"
+                            className="h-8 w-20 text-right rounded border border-gray-300 px-2 text-sm"
                             min="0"
                           />
                         </td>
-                        <td className="px-3 py-3">
+                        <td>
                           <select
                             value={item.unit}
                             onChange={(e) => updateItem(item.id, 'unit', e.target.value)}
-                            className="w-20 px-2 py-1 border border-gray-300 rounded text-sm"
+                            className="h-8 w-20 rounded border border-gray-300 px-2 text-sm"
                           >
                             {units.map(u => (
                               <option key={u} value={u}>{u}</option>
                             ))}
                           </select>
                         </td>
-                        <td className="px-3 py-3">
+                        <td>
                           <input
                             type="number"
                             value={item.rate}
                             onChange={(e) => updateItem(item.id, 'rate', parseFloat(e.target.value) || 0)}
-                            className="w-24 px-2 py-1 border border-gray-300 rounded text-sm text-right"
+                            className="h-8 w-24 text-right rounded border border-gray-300 px-2 text-sm"
                             min="0"
                           />
                         </td>
-                        <td className="px-3 py-3">
-                          <div className="text-sm font-semibold text-gray-900 text-right">
+                        <td>
+                          <div className="font-semibold text-gray-900 text-right">
                             ₹{(item.amount ?? 0).toLocaleString()}
                           </div>
                         </td>
-                        <td className="px-3 py-3 text-center">
-                          <button
+                        <td className="text-center">
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => handleRemoveItem(item.id)}
-                            className="p-1 text-red-600 hover:bg-red-50 rounded"
+                            className="text-red-700 h-7 w-7"
                           >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                            <Trash2 />
+                          </Button>
                         </td>
                       </tr>
                     ))}
                   </tbody>
                   <tfoot className="bg-gray-50 border-t-2 border-gray-300">
                     <tr>
-                      <td colSpan={6} className="px-3 py-3 text-sm font-semibold text-gray-900 text-right">
+                      <td colSpan={6} className="font-semibold text-gray-900 text-right">
                         Total Estimated Value:
                       </td>
-                      <td className="px-3 py-3 text-sm font-bold text-blue-600 text-right">
+                      <td className="font-semibold text-blue-600 text-right">
                         ₹{calculateTotal().toLocaleString()}
                       </td>
                       <td></td>
@@ -415,37 +414,35 @@ export default function EditDraftPage() {
                 </table>
               </div>
             ) : (
-              <div className="text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
-                <Calculator className="h-12 w-12 text-gray-400 mb-3" />
+              <div className="text-center py-6 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
+                <Calculator className="h-5 w-5 text-gray-400 mb-3" />
                 <p className="text-gray-600 font-medium mb-2">No items added yet</p>
                 <p className="text-sm text-gray-500 mb-2">Start by adding items to your estimate</p>
-                <button
+                <Button
                   onClick={handleAddItem}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus />
                   Add First Item
-                </button>
+                </Button>
               </div>
             )}
           </div>
 
           {/* Action Buttons */}
-          <div className="flex justify-end gap-3 pb-6">
-            <button
+          <div className="flex justify-end gap-3 pb-3">
+            <Button
+              variant="outline"
               onClick={handleCancel}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleSaveDraft}
               disabled={saving}
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50"
             >
-              <Save className="w-4 h-4" />
+              <Save />
               {saving ? 'Saving...' : 'Save Changes'}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

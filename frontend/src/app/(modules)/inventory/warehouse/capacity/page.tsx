@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -88,19 +89,19 @@ export default function WarehouseCapacityPage() {
     );
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg">
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={() => router.back()}>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Warehouse Capacity</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Warehouse Capacity</h1>
             <p className="text-sm text-gray-500 mt-1">Used and free capacity of storage locations, by warehouse and zone</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <select value={selectedWarehouse} onChange={(e) => setSelectedWarehouse(e.target.value)} className="px-4 py-2 border border-gray-300 rounded-lg">
+          <select value={selectedWarehouse} onChange={(e) => setSelectedWarehouse(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="all">All Warehouses</option>
             {warehouses.map((w) => (
               <option key={w.id} value={w.id}>
@@ -108,13 +109,13 @@ export default function WarehouseCapacityPage() {
               </option>
             ))}
           </select>
-          <button onClick={handleExport} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
-            <Download className="w-4 h-4" /> Export Report
-          </button>
+          <Button onClick={handleExport}>
+            <Download /> Export Report
+          </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
         {[
           { label: 'Total Capacity', value: total.capacity, icon: Layers, c: 'blue' },
           { label: 'Used', value: total.used, icon: Package, c: 'purple' },
@@ -133,26 +134,26 @@ export default function WarehouseCapacityPage() {
         ))}
       </div>
 
-      {isLoading && <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">Loading capacity…</div>}
+      {isLoading && <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading capacity…</div>}
       {loadError && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertTriangle className="h-4 w-4" /> {loadError}
         </div>
       )}
       {!isLoading && !loadError && rows.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-600">
           No storage locations yet. <Link href="/inventory/warehouse/locations" className="text-blue-600 underline">Add locations</Link> with a maximum capacity to see it here.
         </div>
       )}
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         {rows.map((w) => {
           const st = statusOf(w.utilization);
           return (
-            <div key={w.key} className="bg-white rounded-xl border border-gray-200 p-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div key={w.key} className="bg-white rounded-lg border border-gray-200 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900">{name(w.key)}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{name(w.key)}</h3>
                   <p className="text-sm text-gray-500">
                     {w.locations} locations ({w.freeLocations} empty) in {w.zoneCount} zone(s)
                   </p>
@@ -161,7 +162,7 @@ export default function WarehouseCapacityPage() {
                   <span className="text-sm">
                     {w.used} / {w.capacity} used
                   </span>
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusColor[st]}`}>
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${statusColor[st]}`}>
                     {w.utilization}% {st}
                   </span>
                   <Link href={`/inventory/warehouse/view/${w.key}`} className="text-sm text-blue-600 hover:underline">

@@ -137,26 +137,26 @@ export default function DiscrepanciesPage() {
 
   if (!projectId) {
     return (
-      <div className="w-full py-2 space-y-6">
-        <div className="flex items-center gap-2 mb-3">
+      <div className="w-full py-2 space-y-2">
+        <div className="flex items-center gap-2 mb-2">
           <Button variant="ghost" onClick={() => router.back()} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Select Project for Discrepancies</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Select Project for Discrepancies</h1>
             <p className="text-sm text-gray-500">Choose a project to record mismatches for client clarification</p>
           </div>
         </div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20">
+          <div className="flex flex-col items-center justify-center py-6">
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-            <p className="mt-4 text-gray-500">Loading projects...</p>
+            <p className="mt-3 text-gray-500">Loading projects...</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {projects.map((project) => (
-              <Card key={project.id} className="hover:shadow-md transition-shadow">
+              <Card key={project.id}>
                 <CardHeader className="pb-3">
                   <div className="flex justify-between items-start">
                     <Badge variant="outline" className="mb-2">{project.projectCode}</Badge>
@@ -196,14 +196,14 @@ export default function DiscrepanciesPage() {
   }
 
   return (
-    <div className="w-full py-2 space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <Button variant="ghost" onClick={() => router.push('/project-management/discrepancies')} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Log Discrepancies</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Log Discrepancies</h1>
             <p className="text-sm text-gray-500">
               {selectedProject?.name} • Step 2.3: Record mismatches for client clarification
             </p>
@@ -228,7 +228,7 @@ export default function DiscrepanciesPage() {
                   Describe the issue found during verification.
                 </DialogDescription>
               </DialogHeader>
-              <div className="grid gap-2 py-4">
+              <div className="grid gap-2 py-3">
                 <div className="grid gap-2">
                   <Label htmlFor="title">Issue Title</Label>
                   <Input
@@ -273,7 +273,7 @@ export default function DiscrepanciesPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3">
+      <div className="grid grid-cols-1 gap-2">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
@@ -287,11 +287,11 @@ export default function DiscrepanciesPage() {
           </CardHeader>
           <CardContent>
             {loading ? (
-              <p className="text-center py-8 text-gray-500">Loading discrepancies...</p>
+              <p className="text-center py-6 text-gray-500">Loading discrepancies...</p>
             ) : (
               <div className="space-y-2">
                 {visibleDiscrepancies.length === 0 ? (
-                  <p className="text-center py-8 text-gray-500">
+                  <p className="text-center py-6 text-gray-500">
                     {showActiveOnly ? 'No active discrepancies.' : 'No discrepancies logged yet.'}
                   </p>
                 ) : (
@@ -302,7 +302,7 @@ export default function DiscrepanciesPage() {
                           issue.priority === 'Medium' ? 'bg-yellow-100 text-yellow-600' :
                             'bg-blue-100 text-blue-600'
                           }`}>
-                          <AlertOctagon className="w-5 h-5" />
+                          <AlertOctagon className="w-4 h-4" />
                         </div>
                         <div>
                           <h4 className="text-sm font-semibold text-gray-900">{issue.title}</h4>
@@ -317,7 +317,7 @@ export default function DiscrepanciesPage() {
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${issue.status === 'Open' ? 'bg-red-100 text-red-700' :
+                        <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${issue.status === 'Open' ? 'bg-red-100 text-red-700' :
                           issue.status === 'In Review' ? 'bg-yellow-100 text-yellow-700' :
                             'bg-green-100 text-green-700'
                           }`}>
@@ -349,7 +349,7 @@ export default function DiscrepanciesPage() {
                   viewIssue.priority === 'Medium' ? 'bg-yellow-100 text-yellow-700' :
                   'bg-blue-100 text-blue-700'
                 }>{viewIssue.priority} Priority</Badge>
-                <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                   viewIssue.status === 'Open' ? 'bg-red-100 text-red-700' :
                   viewIssue.status === 'In Review' ? 'bg-yellow-100 text-yellow-700' :
                   'bg-green-100 text-green-700'
@@ -359,7 +359,7 @@ export default function DiscrepanciesPage() {
                 <Label className="text-gray-500">Description</Label>
                 <p className="text-gray-900 mt-1">{viewIssue.description}</p>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2">
                 <div>
                   <Label className="text-gray-500">Reported By</Label>
                   <p className="text-gray-900 mt-1">{viewIssue.reportedBy}</p>

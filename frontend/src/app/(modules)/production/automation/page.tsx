@@ -55,15 +55,15 @@ function QuickStats({ workflows, integrations }: { workflows: any[]; integration
         const Icon = stat.icon;
         return (
           <Card key={index}>
-            <CardContent className="pt-4">
+            <CardContent className="pt-3">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-gray-500 dark:text-gray-400">{stat.label}</p>
-                  <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
+                  <p className={`text-xl font-semibold ${stat.color}`}>{stat.value}</p>
                   <p className="text-xs text-gray-400 mt-1">{stat.trend}</p>
                 </div>
-                <div className={`p-3 rounded-lg bg-gray-100 dark:bg-gray-700`}>
-                  <Icon className={`w-6 h-6 ${stat.color}`} />
+                <div className="flex-shrink-0 text-gray-400">
+                  <Icon className="h-4 w-4" />
                 </div>
               </div>
             </CardContent>
@@ -102,9 +102,7 @@ function ViewSelector({
           <button
             key={view.id}
             onClick={() => onViewChange(view.id)}
-            className={`
-              flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm transition-colors
-              ${isActive
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm transition-colors ${isActive
                 ? 'bg-orange-600 text-white'
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'
               }
@@ -228,9 +226,9 @@ export default function AutomationPage() {
       default:
         // Overview - show all components in a compact layout
         return (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Workflows and Health side by side */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
               {workflowPanel}
               {healthPanel}
             </div>
@@ -249,13 +247,13 @@ export default function AutomationPage() {
   };
 
   return (
-    <div className="w-full py-2 space-y-3 max-w-full px-4">
+    <div className="p-3 space-y-2">
       {/* Page Header */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-orange-600 to-amber-600 rounded-lg flex items-center justify-center">
-              <Plug className="w-6 h-6 text-white" />
+          <h1 className="text-xl font-semibold text-gray-900 dark:text-white flex items-center gap-3">
+            <div className="flex-shrink-0 text-gray-400">
+              <Plug className="h-4 w-4" />
             </div>
             Automation & Integration
           </h1>

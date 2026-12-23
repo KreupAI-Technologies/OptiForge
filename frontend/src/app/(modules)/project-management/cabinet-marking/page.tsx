@@ -252,13 +252,13 @@ export default function CabinetMarkingPage() {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'Scheduled':
-        return <Calendar className="w-5 h-5 text-blue-600" />;
+        return <Calendar className="w-4 h-4 text-blue-600" />;
       case 'In Progress':
-        return <Clock className="w-5 h-5 text-yellow-600" />;
+        return <Clock className="w-4 h-4 text-yellow-600" />;
       case 'Completed':
-        return <CheckCircle className="w-5 h-5 text-green-600" />;
+        return <CheckCircle className="w-4 h-4 text-green-600" />;
       case 'Pending Review':
-        return <AlertCircle className="w-5 h-5 text-purple-600" />;
+        return <AlertCircle className="w-4 h-4 text-purple-600" />;
       default:
         return null;
     }
@@ -276,26 +276,26 @@ export default function CabinetMarkingPage() {
 
   if (!projectId) {
     return (
-      <div className="w-full py-2 space-y-6">
-        <div className="flex items-center gap-2 mb-3">
+      <div className="w-full py-2 space-y-2">
+        <div className="flex items-center gap-2 mb-2">
           <Button variant="ghost" onClick={() => router.back()} className="p-0 hover:bg-transparent px-3">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Select Project for Cabinet Marking</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Select Project for Cabinet Marking</h1>
             <p className="text-sm text-gray-500">Choose a project to coordinate cabinet labeling and inspection</p>
           </div>
         </div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20">
+          <div className="flex flex-col items-center justify-center py-6">
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-            <p className="mt-4 text-gray-500">Loading projects...</p>
+            <p className="mt-3 text-gray-500">Loading projects...</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 px-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 px-3">
             {projects.map((project) => (
-              <Card key={project.id} className="hover:shadow-md transition-shadow">
+              <Card key={project.id}>
                 <CardHeader className="pb-3">
                   <div className="flex justify-between items-start">
                     <Badge variant="outline" className="mb-2">{project.projectCode}</Badge>
@@ -335,8 +335,8 @@ export default function CabinetMarkingPage() {
   }
 
   return (
-    <div className="w-full h-screen overflow-y-auto overflow-x-hidden bg-gray-50">
-      <div className="px-3 py-2 space-y-3">
+    <div className="w-full h-screen overflow-y-auto overflow-x-hidden">
+      <div className="px-3 py-2 space-y-2">
         {/* Header */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
@@ -346,10 +346,10 @@ export default function CabinetMarkingPage() {
                 onClick={() => router.push('/project-management/cabinet-marking')}
                 className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
               >
-                <ArrowLeft className="w-5 h-5" />
+                <ArrowLeft className="w-4 h-4" />
               </Button>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">
+                <h1 className="text-xl font-semibold text-gray-900">
                   Cabinet Marking Management
                 </h1>
                 <p className="text-sm text-gray-600">
@@ -375,7 +375,7 @@ export default function CabinetMarkingPage() {
                       Create a new cabinet marking task.
                     </DialogDescription>
                   </DialogHeader>
-                  <div className="grid gap-2 py-4">
+                  <div className="grid gap-2 py-3">
                     <div className="grid grid-cols-4 items-center gap-2">
                       <Label htmlFor="project" className="text-right">
                         Project
@@ -434,9 +434,9 @@ export default function CabinetMarkingPage() {
         </div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20">
+          <div className="flex flex-col items-center justify-center py-6">
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-            <p className="mt-4 text-gray-500">Loading details...</p>
+            <p className="mt-3 text-gray-500">Loading details...</p>
           </div>
         ) : (
           <>
@@ -447,9 +447,9 @@ export default function CabinetMarkingPage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm text-gray-600">Total Tasks</p>
-                      <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+                      <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
                     </div>
-                    <FileText className="w-8 h-8 text-gray-600" />
+                    <FileText className="w-5 h-5 text-gray-600" />
                   </div>
                 </CardContent>
               </Card>
@@ -458,9 +458,9 @@ export default function CabinetMarkingPage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm text-gray-600">In Progress</p>
-                      <p className="text-2xl font-bold text-yellow-600">{stats.inProgress}</p>
+                      <p className="text-xl font-semibold text-yellow-600">{stats.inProgress}</p>
                     </div>
-                    <Clock className="w-8 h-8 text-yellow-600" />
+                    <Clock className="w-5 h-5 text-yellow-600" />
                   </div>
                 </CardContent>
               </Card>
@@ -469,9 +469,9 @@ export default function CabinetMarkingPage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm text-gray-600">Completed</p>
-                      <p className="text-2xl font-bold text-green-600">{stats.completed}</p>
+                      <p className="text-xl font-semibold text-green-600">{stats.completed}</p>
                     </div>
-                    <CheckCircle className="w-8 h-8 text-green-600" />
+                    <CheckCircle className="w-5 h-5 text-green-600" />
                   </div>
                 </CardContent>
               </Card>
@@ -480,11 +480,11 @@ export default function CabinetMarkingPage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm text-gray-600">Cabinets Marked</p>
-                      <p className="text-2xl font-bold text-blue-600">
+                      <p className="text-xl font-semibold text-blue-600">
                         {stats.markedCabinets}/{stats.totalCabinets}
                       </p>
                     </div>
-                    <Package className="w-8 h-8 text-blue-600" />
+                    <Package className="w-5 h-5 text-blue-600" />
                   </div>
                 </CardContent>
               </Card>
@@ -492,15 +492,15 @@ export default function CabinetMarkingPage() {
 
             {/* Overall Progress */}
             <Card className="p-3">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-lg font-semibold text-gray-900">Overall Marking Progress</h3>
-                <span className="text-2xl font-bold text-gray-900">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-sm font-semibold text-gray-900">Overall Marking Progress</h3>
+                <span className="text-xl font-semibold text-gray-900">
                   {stats.totalCabinets > 0 ? percentOf(stats.markedCabinets, stats.totalCabinets) : 0}%
                 </span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-4">
                 <div
-                  className="bg-blue-600 h-4 rounded-full transition-all duration-300"
+                  className="bg-blue-600 h-4 rounded-full"
                   style={{ width: `${stats.totalCabinets > 0 ? (stats.markedCabinets / stats.totalCabinets) * 100 : 0}%` }}
                 ></div>
               </div>
@@ -516,7 +516,7 @@ export default function CabinetMarkingPage() {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="All">All Status</option>
                   <option value="Scheduled">Scheduled</option>
@@ -530,22 +530,22 @@ export default function CabinetMarkingPage() {
             {/* Marking Tasks List */}
             <Card className="overflow-hidden">
               <CardHeader className="bg-gray-50 py-2 border-b">
-                <CardTitle className="text-lg">Cabinet Marking Tasks</CardTitle>
+                <CardTitle className="text-base">Cabinet Marking Tasks</CardTitle>
               </CardHeader>
               <div className="divide-y divide-gray-200">
                 {filteredTasks.length === 0 ? (
-                  <div className="p-12 text-center text-gray-500">
+                  <div className="p-3 text-center text-gray-500">
                     No marking tasks found for this project.
                   </div>
                 ) : (
                   filteredTasks.map((task) => (
-                    <div key={task.id} className="p-6 hover:bg-gray-50">
+                    <div key={task.id} className="p-3 hover:bg-gray-50">
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
-                          <div className="flex items-center gap-3 mb-3">
+                          <div className="flex items-center gap-3 mb-2">
                             {getStatusIcon(task.status)}
                             <div>
-                              <h3 className="text-lg font-semibold text-gray-900">
+                              <h3 className="text-sm font-semibold text-gray-900">
                                 {task.taskNumber} - {task.cabinetType}
                               </h3>
                               <p className="text-sm text-gray-600">{task.projectName}</p>
@@ -603,7 +603,7 @@ export default function CabinetMarkingPage() {
 
                         <div className="ml-6 flex flex-col items-end gap-3">
                           <span
-                            className={`px-3 py-1 text-xs font-medium rounded-full ${getStatusColor(task.status)}`}
+                            className={`px-1.5 py-0.5 text-xs font-medium rounded ${getStatusColor(task.status)}`}
                           >
                             {task.status}
                           </span>
@@ -688,7 +688,7 @@ export default function CabinetMarkingPage() {
             {/* Info Box */}
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
               <div className="flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5" />
+                <AlertCircle className="w-4 h-4 text-blue-600 mt-0.5" />
                 <div>
                   <h3 className="text-sm font-medium text-blue-900">About Cabinet Marking</h3>
                   <p className="text-sm text-blue-700 mt-1">

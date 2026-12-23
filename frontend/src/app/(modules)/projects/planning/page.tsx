@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { exportToCsv } from '@/lib/export';
@@ -108,8 +110,6 @@ export default function ProjectPlanningPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
 
   const filteredProjects = projects.filter((project) => {
     const matchesSearch =
@@ -121,9 +121,6 @@ export default function ProjectPlanningPage() {
     return matchesSearch && matchesStatus && matchesPriority;
   });
 
-  const totalPages = Math.ceil(filteredProjects.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedProjects = filteredProjects.slice(startIndex, startIndex + itemsPerPage);
 
   const stats = {
     totalProjects: projects.length,
@@ -156,79 +153,79 @@ export default function ProjectPlanningPage() {
   };
 
   return (
-    <div className="w-full min-h-screen px-3 py-2 ">
-      {isLoading && (<div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading project plans...</div>)}
-      {actionError && (<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>)}
-      {loadError && !isLoading && (<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
+    <div className="p-3">
+      {isLoading && (<div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading project plans...</div>)}
+      {actionError && (<div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>)}
+      {loadError && !isLoading && (<div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
       {/* Stats with Add Button */}
-      <div className="mb-3 flex items-start gap-2">
+      <div className="mb-2 flex items-start gap-2">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 flex-1">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Total Projects</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{stats.totalProjects}</p>
+                <p className="text-sm font-medium text-gray-600">Total Projects</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalProjects}</p>
               </div>
-              <FolderKanban className="h-8 w-8 text-blue-600" />
+              <FolderKanban className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-yellow-600">In Execution</p>
-                <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.inExecution}</p>
+                <p className="text-sm font-medium text-gray-600">In Execution</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.inExecution}</p>
               </div>
-              <TrendingUp className="h-8 w-8 text-yellow-600" />
+              <TrendingUp className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Completed</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">{stats.completed}</p>
+                <p className="text-sm font-medium text-gray-600">Completed</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.completed}</p>
               </div>
-              <CheckCircle className="h-8 w-8 text-green-600" />
+              <CheckCircle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">Total Budget</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">{formatIndianCurrency(stats.totalBudget)}</p>
+                <p className="text-sm font-medium text-gray-600">Total Budget</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{formatIndianCurrency(stats.totalBudget)}</p>
               </div>
-              <DollarSign className="h-8 w-8 text-purple-600" />
+              <DollarSign className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
 
-        <button
+        <Button
           onClick={() => router.push('/projects/planning/create')}
-          className="flex items-center space-x-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors h-fit flex-shrink-0"
+          className="flex-shrink-0"
         >
-          <Plus className="h-5 w-5" />
+          <Plus />
           <span>Create Plan</span>
-        </button>
+        </Button>
       </div>
 
       {/* Filters */}
       <div className="mb-3 flex gap-2">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
             type="text"
             placeholder="Search projects by code, name, or client..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Status</option>
           <option value="planning">Planning</option>
@@ -240,7 +237,7 @@ export default function ProjectPlanningPage() {
         <select
           value={priorityFilter}
           onChange={(e) => setPriorityFilter(e.target.value)}
-          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Priority</option>
           <option value="low">Low</option>
@@ -248,49 +245,48 @@ export default function ProjectPlanningPage() {
           <option value="high">High</option>
           <option value="critical">Critical</option>
         </select>
-        <button
+        <Button
           onClick={() => exportToCsv('project-plans', filteredProjects as unknown as Record<string, unknown>[])}
-          className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
         >
-          <Download className="h-5 w-5" />
+          <Download />
           <span>Export</span>
-        </button>
+        </Button>
       </div>
 
       {/* Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto max-h-[calc(100vh-400px)] overflow-y-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200 sticky top-0">
+          <DataGrid search={false}>
+            <thead className="sticky top-0">
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Project Details</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Client & Manager</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Timeline</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Budget</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Progress</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Milestones</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Risk</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Priority</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th>Project Details</th>
+                <th>Client & Manager</th>
+                <th>Timeline</th>
+                <th>Budget</th>
+                <th>Progress</th>
+                <th>Milestones</th>
+                <th>Risk</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
-              {paginatedProjects.map((project) => (
-                <tr key={project.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3">
+            <tbody>
+              {filteredProjects.map((project) => (
+                <tr key={project.id}>
+                  <td>
                     <div className="font-medium text-gray-900">{project.projectCode}</div>
-                    <div className="text-sm text-gray-700">{project.projectName}</div>
+                    <div className="text-gray-700">{project.projectName}</div>
                     <div className="text-xs text-gray-500 mt-0.5">{project.location}</div>
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="text-sm text-gray-900">{project.client}</div>
+                  <td>
+                    <div className="text-gray-900">{project.client}</div>
                     <div className="text-xs text-blue-600 mt-0.5 flex items-center">
                       <Users className="h-3 w-3 mr-1" />
                       {project.projectManager}
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="flex items-center text-xs text-gray-600">
                       <Calendar className="h-3 w-3 mr-1" />
                       <span>{project.startDate}</span>
@@ -300,11 +296,11 @@ export default function ProjectPlanningPage() {
                       <span>{project.endDate}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="text-sm font-semibold text-gray-900">{formatIndianCurrency(project.estimatedBudget)}</div>
+                  <td>
+                    <div className="font-semibold text-gray-900">{formatIndianCurrency(project.estimatedBudget)}</div>
                     <div className="text-xs text-gray-500">Actual: {formatIndianCurrency(project.actualBudget)}</div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="w-full">
                       <div className="flex items-center justify-between text-xs mb-1">
                         <span className="font-semibold text-gray-700">{project.progressPercentage}%</span>
@@ -323,85 +319,64 @@ export default function ProjectPlanningPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="flex items-center space-x-1">
                       <Target className="h-4 w-4 text-gray-400" />
-                      <span className="text-sm font-medium text-gray-900">
+                      <span className="font-medium text-gray-900">
                         {project.completedMilestones}/{project.milestones}
                       </span>
                     </div>
                   </td>
-                  <td className="px-4 py-3">
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full ${riskLevelColors[project.riskLevel]}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${riskLevelColors[project.riskLevel]}`}>
                       {(project.riskLevel ?? '').charAt(0).toUpperCase() + (project.riskLevel ?? '').slice(1)}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full ${priorityColors[project.priority]}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${priorityColors[project.priority]}`}>
                       {(project.priority ?? '').charAt(0).toUpperCase() + (project.priority ?? '').slice(1)}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full ${statusColors[project.status]}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[project.status]}`}>
                       {(project.status ?? '').split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="flex items-center space-x-1">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => router.push(`/projects/planning/view/${project.id}`)}
-                        className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors"
-                       
+                        className="h-7 w-7"
                       >
-                        <Eye className="h-4 w-4" />
-                      </button>
-                      <button
+                        <Eye />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => router.push(`/projects/planning/edit/${project.id}`)}
-                        className="p-1.5 text-green-600 hover:bg-green-50 rounded transition-colors"
-                       
+                        className="h-7 w-7"
                       >
-                        <Edit className="h-4 w-4" />
-                      </button>
-                      <button
+                        <Edit />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleDelete(project.id)}
-                        className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
-                       
+                        className="text-red-700 h-7 w-7"
                       >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                        <Trash2 />
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {/* Pagination */}
-        <div className="px-3 py-2 border-t border-gray-200 flex items-center justify-between">
-          <div className="text-sm text-gray-700">
-            Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredProjects.length)} of {filteredProjects.length} projects
-          </div>
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <span className="text-sm text-gray-700">
-              Page {currentPage} of {totalPages}
-            </span>
-            <button
-              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-              disabled={currentPage === totalPages}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );

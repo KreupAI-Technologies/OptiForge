@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -166,23 +167,23 @@ export default function SafetyProceduresPage() {
   });
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Toast */}
       {toast && (
-        <div className={`fixed top-4 right-4 z-[60] flex items-center gap-2 rounded-lg border px-4 py-3 text-sm shadow-lg ${toast.type === 'success' ? 'border-green-200 bg-green-50 text-green-800' : 'border-red-200 bg-red-50 text-red-800'}`}>
+        <div className={`fixed top-4 right-4 z-[60] flex items-center gap-2 rounded-lg border px-3 py-2 text-sm shadow-xl ${toast.type === 'success' ? 'border-green-200 bg-green-50 text-green-800' : 'border-red-200 bg-red-50 text-red-800'}`}>
           {toast.type === 'success' ? <CheckCircle className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
           {toast.message}
         </div>
       )}
 
       {loading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading procedures…
         </div>
       )}
       {loadError && !loading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
@@ -190,8 +191,7 @@ export default function SafetyProceduresPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <ClipboardList className="h-8 w-8 text-orange-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Standard Operating Procedures
           </h1>
           <p className="text-gray-500 mt-1">Access safety protocols and emergency guides</p>
@@ -202,7 +202,7 @@ export default function SafetyProceduresPage() {
             <input
               type="text"
               placeholder="Search procedures..."
-              className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-orange-500 focus:border-orange-500 w-full sm:w-64"
+              className="h-8 pl-8 w-full sm:w-64 rounded border border-gray-300 px-2 text-sm"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
@@ -210,9 +210,9 @@ export default function SafetyProceduresPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
         {/* Main Content: Procedure List */}
-        <div className="lg:col-span-2 space-y-3">
+        <div className="lg:col-span-2 space-y-2">
           {/* Tabs */}
           <div className="flex border-b border-gray-200">
             <button
@@ -237,15 +237,15 @@ export default function SafetyProceduresPage() {
 
           <div className="space-y-2">
             {filteredProcedures.map((proc) => (
-              <div key={proc.id} className="bg-white rounded-xl border border-gray-200 shadow-sm p-3 hover:shadow-md transition-shadow group">
+              <div key={proc.id} className="bg-white rounded-lg border border-gray-200 p-3 group">
                 <div className="flex items-start justify-between">
                   <div className="flex gap-2 flex-1">
                     <div className={`p-3 rounded-lg flex-shrink-0 ${proc.importance === 'Critical' ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-600'}`}>
-                      {proc.importance === 'Critical' ? <ShieldAlert className="w-6 h-6" /> : <FileCheck className="w-6 h-6" />}
+                      {proc.importance === 'Critical' ? <ShieldAlert className="w-4 h-4" /> : <FileCheck className="w-4 h-4" />}
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
-                        <h3 className="text-lg font-semibold text-gray-900 group-hover:text-orange-600 transition-colors">{proc.title}</h3>
+                        <h3 className="text-sm font-semibold text-gray-900 group-hover:text-orange-600 transition-colors">{proc.title}</h3>
                         <span className="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-500 border border-gray-200">{proc.id}</span>
                         {proc.importance === 'Critical' && (
                           <span className="text-xs px-2 py-0.5 rounded bg-red-100 text-red-700 font-medium">CRITICAL</span>
@@ -259,22 +259,24 @@ export default function SafetyProceduresPage() {
                       </div>
                       {/* Per-card actions */}
                       <div className="flex items-center gap-2 mt-3 pt-2 border-t border-gray-100">
-                        <button
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => setViewProc(proc)}
-                          className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors"
                         >
-                          <Eye className="h-3.5 w-3.5" />
+                          <Eye />
                           View Details
-                        </button>
+                        </Button>
                         {proc.status !== 'in_progress' && (
-                          <button
+                          <Button
+                            variant="outline"
+                            size="sm"
                             onClick={() => handleStartProcedure(proc)}
                             disabled={statusUpdating === proc.id}
-                            className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-orange-700 bg-orange-50 border border-orange-200 rounded-lg hover:bg-orange-100 transition-colors disabled:opacity-50"
                           >
-                            <PlayCircle className="h-3.5 w-3.5" />
+                            <PlayCircle />
                             {statusUpdating === proc.id ? 'Updating…' : 'Start'}
-                          </button>
+                          </Button>
                         )}
                         {proc.status === 'in_progress' && (
                           <span className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-orange-700 bg-orange-50 border border-orange-200 rounded-lg">
@@ -285,7 +287,7 @@ export default function SafetyProceduresPage() {
                       </div>
                     </div>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-gray-300 group-hover:text-orange-500 flex-shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-orange-500 flex-shrink-0" />
                 </div>
               </div>
             ))}
@@ -293,27 +295,27 @@ export default function SafetyProceduresPage() {
         </div>
 
         {/* Sidebar: Emergency & Quick Actions */}
-        <div className="space-y-3">
+        <div className="space-y-2">
           {/* Emergency Contacts Card */}
-          <div className="bg-red-50 rounded-xl border border-red-100 p-3">
-            <h3 className="text-lg font-bold text-red-800 flex items-center mb-2">
-              <AlertTriangle className="w-5 h-5 mr-2" />
+          <div className="bg-red-50 rounded-lg border border-red-100 p-3">
+            <h3 className="text-sm font-semibold text-red-800 flex items-center mb-2">
+              <AlertTriangle className="w-4 h-4 mr-2" />
               Emergency Contacts
             </h3>
-            <ul className="space-y-3">
+            <ul className="space-y-2">
               {importantContacts.map((contact, idx) => (
                 <li key={idx} className="flex justify-between items-center pb-2 border-b border-red-100 last:border-0 last:pb-0">
                   <div>
                     <p className="text-sm font-medium text-red-900">{contact.name}</p>
                     <p className="text-xs text-red-600">{contact.type}</p>
                   </div>
-                  <span className="text-sm font-bold text-red-800 bg-white px-2 py-1 rounded border border-red-100">
+                  <span className="text-sm font-semibold text-red-800 bg-white px-2 py-1 rounded border border-red-100">
                     {contact.number}
                   </span>
                 </li>
               ))}
             </ul>
-            <div className="mt-4 pt-4 border-t border-red-100">
+            <div className="mt-3 pt-3 border-t border-red-100">
               <button
                 onClick={() => router.push('/hr/safety/incidents/tracking')}
                 className="w-full py-2 bg-red-600 text-white rounded-lg font-medium text-sm hover:bg-red-700 transition-colors flex items-center justify-center"
@@ -325,14 +327,14 @@ export default function SafetyProceduresPage() {
           </div>
 
           {/* Quick Guides */}
-          <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-3">
-            <h3 className="text-lg font-bold text-gray-900 mb-2">Quick Guides</h3>
-            <div className="space-y-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Quick Guides</h3>
+            <div className="space-y-2">
               {QUICK_GUIDES.map((guide) => (
                 <button
                   key={guide.title}
                   onClick={() => setActiveGuide(guide)}
-                  className="w-full text-left flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-transparent hover:border-gray-200 transition-all"
+                  className="w-full text-left flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-transparent hover:border-gray-200"
                 >
                   <PlayCircle className={`w-8 h-8 ${guide.color} flex-shrink-0`} />
                   <div>
@@ -349,18 +351,18 @@ export default function SafetyProceduresPage() {
       {/* Quick Guide Modal */}
       {activeGuide && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3"
           onClick={() => setActiveGuide(null)}
         >
           <div
-            className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+            className="w-full max-w-md rounded-lg bg-white p-3"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mb-4 flex items-start justify-between gap-4">
+            <div className="mb-2 flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <PlayCircle className={`w-8 h-8 ${activeGuide.color} flex-shrink-0`} />
                 <div>
-                  <h2 className="text-lg font-bold text-gray-900">{activeGuide.title}</h2>
+                  <h2 className="text-base font-semibold text-gray-900">{activeGuide.title}</h2>
                   <p className="text-xs text-gray-500">{activeGuide.meta}</p>
                 </div>
               </div>
@@ -369,17 +371,16 @@ export default function SafetyProceduresPage() {
                 className="p-1 text-gray-400 hover:text-gray-700"
                 aria-label="Close guide"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
             <p className="text-sm leading-relaxed text-gray-700">{activeGuide.body}</p>
-            <div className="mt-6 flex justify-end">
-              <button
+            <div className="mt-3 flex justify-end">
+              <Button
                 onClick={() => setActiveGuide(null)}
-                className="rounded-lg bg-orange-600 px-4 py-2 text-sm font-medium text-white hover:bg-orange-700"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -388,20 +389,20 @@ export default function SafetyProceduresPage() {
       {/* Procedure Detail Modal */}
       {viewProc && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3"
           onClick={() => setViewProc(null)}
         >
           <div
-            className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl"
+            className="w-full max-w-lg rounded-lg bg-white p-3"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mb-4 flex items-start justify-between gap-4">
+            <div className="mb-2 flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className={`p-2 rounded-lg ${viewProc.importance === 'Critical' ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-600'}`}>
-                  {viewProc.importance === 'Critical' ? <ShieldAlert className="w-6 h-6" /> : <FileCheck className="w-6 h-6" />}
+                  {viewProc.importance === 'Critical' ? <ShieldAlert className="w-4 h-4" /> : <FileCheck className="w-4 h-4" />}
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-gray-900">{viewProc.title}</h2>
+                  <h2 className="text-base font-semibold text-gray-900">{viewProc.title}</h2>
                   <p className="text-xs text-gray-500">{viewProc.id}</p>
                 </div>
               </div>
@@ -410,21 +411,21 @@ export default function SafetyProceduresPage() {
                 className="p-1 text-gray-400 hover:text-gray-700"
                 aria-label="Close"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <dl className="space-y-3 text-sm">
+            <dl className="space-y-2 text-sm">
               <div>
-                <dt className="text-xs font-semibold text-gray-500 uppercase">Description</dt>
+                <dt className="text-xs font-semibold text-gray-500">Description</dt>
                 <dd className="mt-1 text-gray-700">{viewProc.description || '—'}</dd>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <dt className="text-xs font-semibold text-gray-500 uppercase">Category</dt>
+                  <dt className="text-xs font-semibold text-gray-500">Category</dt>
                   <dd className="mt-1 text-gray-700">{viewProc.category || '—'}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold text-gray-500 uppercase">Importance</dt>
+                  <dt className="text-xs font-semibold text-gray-500">Importance</dt>
                   <dd className="mt-1">
                     {viewProc.importance === 'Critical'
                       ? <span className="px-2 py-0.5 text-xs bg-red-100 text-red-700 rounded font-medium">CRITICAL</span>
@@ -433,40 +434,39 @@ export default function SafetyProceduresPage() {
                   </dd>
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-3 gap-2">
                 <div>
-                  <dt className="text-xs font-semibold text-gray-500 uppercase">Steps</dt>
+                  <dt className="text-xs font-semibold text-gray-500">Steps</dt>
                   <dd className="mt-1 font-medium text-gray-900">{viewProc.steps}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold text-gray-500 uppercase">Duration</dt>
+                  <dt className="text-xs font-semibold text-gray-500">Duration</dt>
                   <dd className="mt-1 text-gray-700">{viewProc.duration || '—'}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold text-gray-500 uppercase">Status</dt>
+                  <dt className="text-xs font-semibold text-gray-500">Status</dt>
                   <dd className="mt-1 text-gray-700 capitalize">{(viewProc.status ?? '').replace('_', ' ')}</dd>
                 </div>
               </div>
               <div>
-                <dt className="text-xs font-semibold text-gray-500 uppercase">Last Reviewed</dt>
+                <dt className="text-xs font-semibold text-gray-500">Last Reviewed</dt>
                 <dd className="mt-1 text-gray-700">{viewProc.lastReview || '—'}</dd>
               </div>
             </dl>
-            <div className="mt-6 flex justify-end gap-2">
+            <div className="mt-3 flex justify-end gap-2">
               {viewProc.status !== 'in_progress' && (
-                <button
+                <Button
                   onClick={() => { setViewProc(null); handleStartProcedure(viewProc); }}
-                  className="rounded-lg bg-orange-600 px-4 py-2 text-sm font-medium text-white hover:bg-orange-700"
                 >
                   Start Procedure
-                </button>
+                </Button>
               )}
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setViewProc(null)}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>

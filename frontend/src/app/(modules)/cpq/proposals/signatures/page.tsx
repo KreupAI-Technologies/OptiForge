@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { PenTool, Search, Download, CheckCircle, XCircle, Clock, Eye, Printer, ExternalLink } from 'lucide-react'
@@ -69,25 +71,26 @@ export default function CPQProposalsSignaturesPage() {
   }
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       <Notice notice={notice} onClose={() => setNotice(null)} />
-      <div className="mb-3 flex justify-between items-center">
+      <div className="mb-2 flex justify-between items-center">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Proposal Signatures</h2>
+          <h2 className="text-base font-semibold text-gray-900">Proposal Signatures</h2>
           <p className="text-sm text-gray-600">Sent proposals that need the customer&apos;s signature</p>
         </div>
-        <button
+        <Button
+          variant="outline"
           onClick={() => exportToCsv('proposal-signatures', shown.map((p) => ({ proposal: p.proposalNumber, customer: p.customerName ?? '', value: Number(p.totalValue ?? 0), state: sigState(p), sent: p.sentAt ?? '', lastViewed: p.lastViewedAt ?? '', views: p.viewCount, signedBy: p.signedBy ?? '', signed: p.signedAt ?? '', expires: p.expirationDate ?? '' })))}
-          disabled={!shown.length} className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2 disabled:opacity-50">
-          <Download className="h-4 w-4" /> Export
-        </button>
+          disabled={!shown.length}>
+          <Download /> Export
+        </Button>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
-        <Stat label="Awaiting signature" value={count('awaiting') + count('viewed')} icon={<Clock className="h-6 w-6 text-gray-600" />} />
-        <Stat label="Signed" value={count('signed')} icon={<CheckCircle className="h-6 w-6 text-green-600" />} />
-        <Stat label="Signature rate" value={`${rate}%`} icon={<PenTool className="h-6 w-6 text-blue-600" />} />
-        <Stat label="Signed value" value={money(signedValue)} icon={<CheckCircle className="h-6 w-6 text-purple-600" />} />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
+        <Stat label="Awaiting signature" value={count('awaiting') + count('viewed')} icon={<Clock className="h-4 w-4 text-gray-600" />} />
+        <Stat label="Signed" value={count('signed')} icon={<CheckCircle className="h-4 w-4 text-green-600" />} />
+        <Stat label="Signature rate" value={`${rate}%`} icon={<PenTool className="h-4 w-4 text-blue-600" />} />
+        <Stat label="Signed value" value={money(signedValue)} icon={<CheckCircle className="h-4 w-4 text-purple-600" />} />
       </div>
 
       <div className="mb-3 flex flex-wrap gap-2">
@@ -98,50 +101,50 @@ export default function CPQProposalsSignaturesPage() {
         ))}
         <div className="relative ml-auto w-full md:w-72">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search…" className="w-full pl-9 pr-3 py-1.5 border border-gray-300 rounded-lg text-sm" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search…" className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm" />
         </div>
       </div>
 
       <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50"><tr>
-            <th className="px-3 py-2 text-left text-xs text-gray-500 uppercase">Proposal</th>
-            <th className="px-3 py-2 text-left text-xs text-gray-500 uppercase">Customer</th>
-            <th className="px-3 py-2 text-right text-xs text-gray-500 uppercase">Value</th>
-            <th className="px-3 py-2 text-left text-xs text-gray-500 uppercase">Sent / viewed</th>
-            <th className="px-3 py-2 text-left text-xs text-gray-500 uppercase">Signature</th>
-            <th className="px-3 py-2 text-right text-xs text-gray-500 uppercase">Actions</th>
+        <DataGrid search={false}>
+          <thead><tr>
+            <th>Proposal</th>
+            <th>Customer</th>
+            <th className="text-right">Value</th>
+            <th>Sent / viewed</th>
+            <th>Signature</th>
+            <th className="text-right">Actions</th>
           </tr></thead>
-          <tbody className="divide-y">
-            {loading && <tr><td colSpan={6} className="px-3 py-6 text-center text-gray-500">Loading…</td></tr>}
-            {!loading && !shown.length && <tr><td colSpan={6} className="px-3 py-6 text-center text-gray-500">Nothing here.</td></tr>}
+          <tbody>
+            {loading && <tr><td colSpan={6} className="text-center text-gray-500">Loading…</td></tr>}
+            {!loading && !shown.length && <tr><td colSpan={6} className="text-center text-gray-500">Nothing here.</td></tr>}
             {shown.map((p) => {
               const s = sigState(p)
               const open = s === 'awaiting' || s === 'viewed'
               return (
                 <tr key={p.id}>
-                  <td className="px-3 py-2"><p className="font-medium">{p.proposalNumber}</p><p className="text-xs text-gray-500">{p.name}</p></td>
-                  <td className="px-3 py-2">{p.customerName}</td>
-                  <td className="px-3 py-2 text-right">{money(p.totalValue, p.currency)}</td>
-                  <td className="px-3 py-2 text-xs text-gray-600">Sent {day(p.sentAt)}<br />{p.viewCount ? `Viewed ${p.viewCount}× (last ${day(p.lastViewedAt)})` : 'Not viewed'}</td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2 py-0.5 rounded-full text-xs capitalize ${STYLE[s]}`}>{s}</span>
+                  <td><p className="font-medium">{p.proposalNumber}</p><p className="text-xs text-gray-500">{p.name}</p></td>
+                  <td>{p.customerName}</td>
+                  <td className="text-right">{money(p.totalValue, p.currency)}</td>
+                  <td className="text-gray-600">Sent {day(p.sentAt)}<br />{p.viewCount ? `Viewed ${p.viewCount}× (last ${day(p.lastViewedAt)})` : 'Not viewed'}</td>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs capitalize ${STYLE[s]}`}>{s}</span>
                     {p.signedAt && <p className="text-xs text-gray-500 mt-1">{p.signedBy}, {day(p.signedAt)}</p>}
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex justify-end gap-1">
-                      <button onClick={() => router.push(`/cpq/proposals/${p.id}`)} className="p-1.5 rounded border border-gray-300" aria-label="Open proposal" title="Open proposal"><ExternalLink className="h-4 w-4" /></button>
-                      {p.status === 'Sent' && <button onClick={() => recordView(p)} className="p-1.5 rounded border border-gray-300" aria-label="Customer viewed" title="Record that the customer viewed it"><Eye className="h-4 w-4" /></button>}
-                      {open && <button onClick={() => setDialog({ kind: 'sign', p })} className="p-1.5 rounded border border-green-300 text-green-700" aria-label="Record signature" title="Record signature"><PenTool className="h-4 w-4" /></button>}
-                      {open && ['Sent', 'Viewed'].includes(p.status) && <button onClick={() => setDialog({ kind: 'decline', p })} className="p-1.5 rounded border border-red-300 text-red-700" aria-label="Customer declined" title="Customer declined"><XCircle className="h-4 w-4" /></button>}
-                      {s === 'signed' && <button onClick={() => router.push(`/cpq/proposals/${p.id}?print=1`)} className="p-1.5 rounded border border-gray-300" aria-label="Print signed copy" title="Print signed copy"><Printer className="h-4 w-4" /></button>}
+                      <Button variant="ghost" size="icon" onClick={() => router.push(`/cpq/proposals/${p.id}`)} className="h-7 w-7" aria-label="Open proposal" title="Open proposal"><ExternalLink /></Button>
+                      {p.status === 'Sent' && <Button variant="ghost" size="icon" onClick={() => recordView(p)} className="h-7 w-7" aria-label="Customer viewed" title="Record that the customer viewed it"><Eye /></Button>}
+                      {open && <Button variant="ghost" size="icon" onClick={() => setDialog({ kind: 'sign', p })} className="h-7 w-7" aria-label="Record signature" title="Record signature"><PenTool /></Button>}
+                      {open && ['Sent', 'Viewed'].includes(p.status) && <Button variant="ghost" size="icon" onClick={() => setDialog({ kind: 'decline', p })} className="text-red-700 h-7 w-7" aria-label="Customer declined" title="Customer declined"><XCircle /></Button>}
+                      {s === 'signed' && <Button variant="ghost" size="icon" onClick={() => router.push(`/cpq/proposals/${p.id}?print=1`)} className="h-7 w-7" aria-label="Print signed copy" title="Print signed copy"><Printer /></Button>}
                     </div>
                   </td>
                 </tr>
               )
             })}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       {dialog?.kind === 'sign' && (
@@ -159,7 +162,7 @@ export default function CPQProposalsSignaturesPage() {
 function Stat({ label, value, icon }: { label: string; value: React.ReactNode; icon: React.ReactNode }) {
   return (
     <div className="bg-white rounded-lg p-3 border border-gray-200 flex items-center justify-between">
-      <div><p className="text-xs text-gray-600">{label}</p><p className="text-xl font-bold text-gray-900">{value}</p></div>
+      <div><p className="text-xs text-gray-600">{label}</p><p className="text-xl font-semibold text-gray-900">{value}</p></div>
       {icon}
     </div>
   )

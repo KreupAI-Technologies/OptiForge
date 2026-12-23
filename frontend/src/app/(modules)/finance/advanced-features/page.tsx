@@ -134,11 +134,11 @@ export default function FinanceAdvancedFeaturesPage() {
   const HeaderIcon = activeFeature?.icon || Calculator;
 
   return (
-    <div className="w-full h-screen overflow-hidden bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50">
+    <div className="w-full h-screen overflow-hidden bg-white border border-gray-200">
       <div className="h-full flex flex-col px-2 py-2">
         {/* Header */}
         <div className="mb-2 flex-shrink-0">
-          <h1 className="text-2xl font-bold text-gray-900 mb-1">Finance Advanced Features</h1>
+          <h1 className="text-xl font-semibold text-gray-900 mb-1">Finance Advanced Features</h1>
           <p className="text-sm text-gray-600">
             Enterprise-grade financial management tools for comprehensive accounting, compliance, and treasury operations
           </p>
@@ -156,7 +156,7 @@ export default function FinanceAdvancedFeaturesPage() {
         </div>
 
         {/* Feature Tabs */}
-        <div className="bg-white rounded-lg shadow-lg border border-gray-200 mb-3 overflow-hidden flex-shrink-0">
+        <div className="bg-white rounded-lg border border-gray-200 mb-2 overflow-hidden flex-shrink-0">
           <div className="border-b border-gray-200 p-2 bg-gray-50">
             <div className="flex gap-2 overflow-x-auto">
               {features.map((feature) => {
@@ -165,13 +165,13 @@ export default function FinanceAdvancedFeaturesPage() {
                   <button
                     key={feature.id}
                     onClick={() => setActiveTab(feature.id)}
-                    className={`flex items-center gap-2 px-4 py-3 rounded-lg font-medium text-sm whitespace-nowrap transition-all ${
+                    className={`flex items-center gap-2 px-4 py-3 rounded-lg font-medium text-sm whitespace-nowrap ${
                       activeTab === feature.id
-                        ? `${feature.bg} ${feature.color} shadow-md`
+                        ? `${feature.bg} ${feature.color} `
                         : 'text-gray-600 hover:bg-gray-100'
                     }`}
                   >
-                    <Icon className="w-5 h-5" />
+                    <Icon className="w-4 h-4" />
                     {feature.name}
                   </button>
                 );
@@ -180,13 +180,13 @@ export default function FinanceAdvancedFeaturesPage() {
           </div>
 
           {/* Feature Description */}
-          <div className="p-3 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200">
+          <div className="p-3 bg-white border-b border-gray-200">
             <div className="flex items-start gap-3">
               <div className={`p-2 rounded-lg ${activeFeature?.bg}`}>
                 <HeaderIcon className={`w-6 h-6 ${activeFeature?.color}`} />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-gray-900 mb-1">
+                <h2 className="text-base font-semibold text-gray-900 mb-1">
                   {activeFeature?.name}
                 </h2>
                 <p className="text-sm text-gray-600">{getFeatureDescription(activeTab)}</p>
@@ -201,13 +201,13 @@ export default function FinanceAdvancedFeaturesPage() {
         </div>
 
         {/* Feature Content */}
-        <div className="bg-white rounded-lg shadow-lg border border-gray-200 p-3 flex-1 overflow-auto">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 flex-1 overflow-auto">
           {activeTab === 'controls' ? (
-            <div className="flex flex-col items-center justify-center text-center py-12">
-              <div className="mb-2 p-3 rounded-full bg-gray-100">
-                <Lock className="w-16 h-16 text-red-600" />
+            <div className="flex flex-col items-center justify-center text-center py-6">
+              <div className="flex-shrink-0 text-gray-400">
+                <Lock className="h-4 w-4" />
               </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Financial Controls Module</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Financial Controls Module</h3>
               <p className="text-gray-600">
                 Access the complete Financial Controls module at{' '}
                 <a href="/finance/controls" className="text-blue-600 hover:underline">

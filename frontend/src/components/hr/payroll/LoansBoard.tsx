@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, Plus, RefreshCw, Search, X } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -161,35 +163,35 @@ export default function LoansBoard({ view, title, subtitle }: { view: LoansView;
   const btn = 'px-2 py-1 text-xs rounded border disabled:opacity-50';
 
   return (
-    <div className="w-full h-full px-3 py-2 space-y-3">
+    <div className="w-full h-full px-3 py-2 space-y-2">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
+          <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
           <p className="text-sm text-gray-600">{subtitle}</p>
         </div>
         <div className="flex flex-wrap gap-2 items-center">
           {view === 'recovery' && (
             <>
-              <select aria-label="Month" className="border rounded-lg px-2 py-2 text-sm" value={month} onChange={(e) => setMonth(Number(e.target.value))}>
+              <select aria-label="Month" className="h-8 rounded border border-gray-300 px-2 text-sm" value={month} onChange={(e) => setMonth(Number(e.target.value))}>
                 {Array.from({ length: 12 }, (_, i) => (
                   <option key={i + 1} value={i + 1}>
                     {monthName(i + 1)}
                   </option>
                 ))}
               </select>
-              <input aria-label="Year" type="number" className="border rounded-lg px-2 py-2 text-sm w-24" value={year} onChange={(e) => setYear(Number(e.target.value))} />
+              <input aria-label="Year" type="number" className="h-8 w-24 rounded border border-gray-300 px-2 text-sm" value={year} onChange={(e) => setYear(Number(e.target.value))} />
             </>
           )}
-          <button onClick={load} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1">
-            <RefreshCw className="h-4 w-4" /> Refresh
-          </button>
-          <button onClick={handleExport} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1">
-            <Download className="h-4 w-4" /> Export
-          </button>
+          <Button variant="outline" onClick={load}>
+            <RefreshCw /> Refresh
+          </Button>
+          <Button variant="outline" onClick={handleExport}>
+            <Download /> Export
+          </Button>
           {view === 'requests' && (
-            <button onClick={() => setDialog({ kind: 'new' })} className="px-3 py-2 text-sm rounded-lg bg-blue-600 text-white flex items-center gap-1">
-              <Plus className="h-4 w-4" /> New loan request
-            </button>
+            <Button onClick={() => setDialog({ kind: 'new' })}>
+              <Plus /> New loan request
+            </Button>
           )}
         </div>
       </div>
@@ -205,7 +207,7 @@ export default function LoansBoard({ view, title, subtitle }: { view: LoansView;
 
       <div className="relative w-80">
         <Search className="h-4 w-4 absolute left-2 top-2.5 text-gray-400" />
-        <input className="pl-8 pr-3 py-2 border rounded-lg text-sm w-full" placeholder="Search loan or employee" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="Search loan or employee" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
 
       {error && <div className="p-2 text-sm rounded bg-red-50 text-red-700 border border-red-200">{error}</div>}
@@ -213,105 +215,105 @@ export default function LoansBoard({ view, title, subtitle }: { view: LoansView;
 
       <div className="bg-white border rounded-lg overflow-x-auto">
         {view === 'recovery' ? (
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-left text-gray-600">
+          <DataGrid search={false}>
+            <thead className="text-gray-600">
               <tr>
-                <th className="px-3 py-2">Loan</th>
-                <th className="px-3 py-2">Employee</th>
-                <th className="px-3 py-2">EMI</th>
-                <th className="px-3 py-2">Due</th>
-                <th className="px-3 py-2 text-right">Principal</th>
-                <th className="px-3 py-2 text-right">Interest</th>
-                <th className="px-3 py-2 text-right">Amount</th>
-                <th className="px-3 py-2">Status</th>
+                <th>Loan</th>
+                <th>Employee</th>
+                <th>EMI</th>
+                <th>Due</th>
+                <th className="text-right">Principal</th>
+                <th className="text-right">Interest</th>
+                <th className="text-right">Amount</th>
+                <th>Status</th>
               </tr>
             </thead>
             <tbody>
               {loading && (
                 <tr>
-                  <td colSpan={8} className="px-3 py-6 text-center text-gray-500">Loading…</td>
+                  <td colSpan={8} className="text-center text-gray-500">Loading…</td>
                 </tr>
               )}
               {!loading && shownEmis.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-3 py-6 text-center text-gray-500">
+                  <td colSpan={8} className="text-center text-gray-500">
                     No EMIs pending for {monthName(month)} {year}. EMIs are withheld by the month&apos;s payroll and marked deducted when it is paid.
                   </td>
                 </tr>
               )}
               {shownEmis.map((r) => (
                 <tr key={r.id} className="border-t">
-                  <td className="px-3 py-2 font-medium">{r.loan?.loanNumber}</td>
-                  <td className="px-3 py-2">{empName(byId.get(r.loan?.employeeId ?? ''))}</td>
-                  <td className="px-3 py-2">
+                  <td className="font-medium">{r.loan?.loanNumber}</td>
+                  <td>{empName(byId.get(r.loan?.employeeId ?? ''))}</td>
+                  <td>
                     {r.emiNumber} of {r.loan?.tenureMonths}
                   </td>
-                  <td className="px-3 py-2">{day(r.dueDate)}</td>
-                  <td className="px-3 py-2 text-right">{inr(r.principalAmount)}</td>
-                  <td className="px-3 py-2 text-right">{inr(r.interestAmount)}</td>
-                  <td className="px-3 py-2 text-right font-medium">{inr(r.emiAmount)}</td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2 py-0.5 rounded-full text-xs ${TONE[r.status] ?? 'bg-gray-100'}`}>{r.status}</span>
+                  <td>{day(r.dueDate)}</td>
+                  <td className="text-right">{inr(r.principalAmount)}</td>
+                  <td className="text-right">{inr(r.interestAmount)}</td>
+                  <td className="text-right font-medium">{inr(r.emiAmount)}</td>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs ${TONE[r.status] ?? 'bg-gray-100'}`}>{r.status}</span>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         ) : (
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-left text-gray-600">
+          <DataGrid search={false}>
+            <thead className="text-gray-600">
               <tr>
-                <th className="px-3 py-2">Loan</th>
-                <th className="px-3 py-2">Employee</th>
-                <th className="px-3 py-2 text-right">Amount</th>
-                <th className="px-3 py-2">EMI × tenure</th>
-                <th className="px-3 py-2 text-right">Outstanding</th>
-                <th className="px-3 py-2">Status</th>
-                <th className="px-3 py-2">Actions</th>
+                <th>Loan</th>
+                <th>Employee</th>
+                <th className="text-right">Amount</th>
+                <th>EMI × tenure</th>
+                <th className="text-right">Outstanding</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading && (
                 <tr>
-                  <td colSpan={7} className="px-3 py-6 text-center text-gray-500">Loading…</td>
+                  <td colSpan={7} className="text-center text-gray-500">Loading…</td>
                 </tr>
               )}
               {!loading && shown.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-3 py-6 text-center text-gray-500">No loans here.</td>
+                  <td colSpan={7} className="text-center text-gray-500">No loans here.</td>
                 </tr>
               )}
               {shown.map((l) => {
                 const b = busy === l.id;
                 return (
                   <tr key={l.id} className="border-t align-top">
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="font-medium">{l.loanNumber}</div>
                       <div className="text-xs text-gray-500">
                         {l.loanType?.name ?? ''} · {l.interestRate}% · requested {day(l.requestDate)}
                       </div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       {empName(byId.get(l.employeeId))}
                       <div className="text-xs text-gray-500">{byId.get(l.employeeId)?.employeeCode}</div>
                     </td>
-                    <td className="px-3 py-2 text-right">
+                    <td className="text-right">
                       {inr(l.approvedAmount ?? l.requestedAmount)}
                       {l.approvedAmount != null && l.approvedAmount !== l.requestedAmount && (
                         <div className="text-xs text-gray-500">asked {inr(l.requestedAmount)}</div>
                       )}
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       {inr(l.emiAmount)} × {l.tenureMonths}
                       {l.paidEMIs > 0 && <div className="text-xs text-gray-500">{l.paidEMIs} paid</div>}
                     </td>
-                    <td className="px-3 py-2 text-right">{l.outstandingBalance != null ? inr(l.outstandingBalance) : '—'}</td>
-                    <td className="px-3 py-2">
-                      <span className={`px-2 py-0.5 rounded-full text-xs ${TONE[l.status] ?? 'bg-gray-100'}`}>{l.status}</span>
+                    <td className="text-right">{l.outstandingBalance != null ? inr(l.outstandingBalance) : '—'}</td>
+                    <td>
+                      <span className={`px-1.5 py-0.5 rounded text-xs ${TONE[l.status] ?? 'bg-gray-100'}`}>{l.status}</span>
                       {l.approvedBy && <div className="text-xs text-gray-500">by {l.approvedBy}</div>}
                       {l.rejectionReason && <div className="text-xs text-red-600">{l.rejectionReason}</div>}
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="flex flex-wrap gap-1">
                         {['Disbursed', 'Active', 'Closed'].includes(l.status) && (
                           <button className={btn} onClick={() => openSchedule(l)}>
@@ -352,54 +354,54 @@ export default function LoansBoard({ view, title, subtitle }: { view: LoansView;
                 );
               })}
             </tbody>
-          </table>
+          </DataGrid>
         )}
       </div>
 
       {open && (
-        <div className="fixed inset-0 bg-black/40 z-40 flex justify-end" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 bg-gray-950/40 z-40 flex justify-end" role="dialog" aria-modal="true">
           <div className="bg-white w-full max-w-3xl h-full flex flex-col">
-            <div className="flex items-center justify-between px-4 py-3 border-b">
+            <div className="flex items-center justify-between px-3 py-2 border-b">
               <div>
                 <h2 className="font-semibold">EMI schedule · {open.loanNumber}</h2>
                 <p className="text-sm text-gray-500">
                   {empName(byId.get(open.employeeId))} · {inr(open.approvedAmount)} at {open.interestRate}% · outstanding {inr(open.outstandingBalance)}
                 </p>
               </div>
-              <button aria-label="Close" className="p-1 rounded hover:bg-gray-100" onClick={() => setOpen(null)}>
-                <X className="h-5 w-5" />
-              </button>
+              <Button variant="ghost" size="icon" aria-label="Close" onClick={() => setOpen(null)}>
+                <X />
+              </Button>
             </div>
             <div className="overflow-y-auto">
-              <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-left text-gray-600">
+              <DataGrid search={false} emptyText={null}>
+                <thead className="text-gray-600">
                   <tr>
-                    <th className="px-3 py-2">#</th>
-                    <th className="px-3 py-2">Due</th>
-                    <th className="px-3 py-2 text-right">Principal</th>
-                    <th className="px-3 py-2 text-right">Interest</th>
-                    <th className="px-3 py-2 text-right">EMI</th>
-                    <th className="px-3 py-2 text-right">Balance after</th>
-                    <th className="px-3 py-2">Status</th>
+                    <th>#</th>
+                    <th>Due</th>
+                    <th className="text-right">Principal</th>
+                    <th className="text-right">Interest</th>
+                    <th className="text-right">EMI</th>
+                    <th className="text-right">Balance after</th>
+                    <th>Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(open.repayments ?? []).map((r) => (
                     <tr key={r.id} className="border-t">
-                      <td className="px-3 py-2">{r.emiNumber}</td>
-                      <td className="px-3 py-2">{day(r.dueDate)}</td>
-                      <td className="px-3 py-2 text-right">{inr(r.principalAmount)}</td>
-                      <td className="px-3 py-2 text-right">{inr(r.interestAmount)}</td>
-                      <td className="px-3 py-2 text-right">{inr(r.emiAmount)}</td>
-                      <td className="px-3 py-2 text-right">{inr(r.balanceAfterEMI)}</td>
-                      <td className="px-3 py-2">
-                        <span className={`px-2 py-0.5 rounded-full text-xs ${TONE[r.status] ?? 'bg-gray-100'}`}>{r.status}</span>
+                      <td>{r.emiNumber}</td>
+                      <td>{day(r.dueDate)}</td>
+                      <td className="text-right">{inr(r.principalAmount)}</td>
+                      <td className="text-right">{inr(r.interestAmount)}</td>
+                      <td className="text-right">{inr(r.emiAmount)}</td>
+                      <td className="text-right">{inr(r.balanceAfterEMI)}</td>
+                      <td>
+                        <span className={`px-1.5 py-0.5 rounded text-xs ${TONE[r.status] ?? 'bg-gray-100'}`}>{r.status}</span>
                         {r.deductionDate && <div className="text-xs text-gray-500">{day(r.deductionDate)}</div>}
                       </td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
         </div>
@@ -543,9 +545,9 @@ function NewLoanDialog({
       <div className="border-t pt-3">
         <div className="text-sm font-medium mb-1">Add a loan type</div>
         <div className="grid grid-cols-4 gap-2">
-          <input className="border rounded px-2 py-1.5 text-sm" placeholder="Code" value={newType.code} onChange={(e) => setNewType({ ...newType, code: e.target.value })} />
-          <input className="border rounded px-2 py-1.5 text-sm col-span-2" placeholder="Name" value={newType.name} onChange={(e) => setNewType({ ...newType, name: e.target.value })} />
-          <input type="number" min={0} className="border rounded px-2 py-1.5 text-sm" placeholder="Rate %" value={newType.rate} onChange={(e) => setNewType({ ...newType, rate: Number(e.target.value) })} />
+          <input className="h-8 rounded border border-gray-300 px-2 text-sm" placeholder="Code" value={newType.code} onChange={(e) => setNewType({ ...newType, code: e.target.value })} />
+          <input className="h-8 col-span-2 rounded border border-gray-300 px-2 text-sm" placeholder="Name" value={newType.name} onChange={(e) => setNewType({ ...newType, name: e.target.value })} />
+          <input type="number" min={0} className="h-8 rounded border border-gray-300 px-2 text-sm" placeholder="Rate %" value={newType.rate} onChange={(e) => setNewType({ ...newType, rate: Number(e.target.value) })} />
         </div>
         <button type="button" className="mt-2 text-sm text-blue-600 disabled:opacity-50" disabled={!newType.code || !newType.name} onClick={addType}>
           + Add type

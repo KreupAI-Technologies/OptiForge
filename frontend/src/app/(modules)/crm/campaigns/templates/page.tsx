@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Copy, Plus, Search, Eye, Edit, Trash2, Star, Download, Send, Image, FileText, Layout, Mail } from 'lucide-react';
@@ -162,9 +163,9 @@ export default function CampaignTemplatesPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
-      {error && (<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>)}
-      {loading && <div className="mb-3 text-sm text-gray-500">Loading templates…</div>}
+    <div className="p-3">
+      {error && (<div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>)}
+      {loading && <div className="mb-2 text-sm text-gray-500">Loading templates…</div>}
       {dialog && (
         <RecordFormDialog
           title={dialog.template ? (dialog.mode === 'view' ? dialog.template.name : 'Edit template') : 'New campaign template'}
@@ -176,37 +177,37 @@ export default function CampaignTemplatesPage() {
           onSave={saveTemplate}
         />
       )}
-      <div className="mb-8">
-        <div className="flex justify-end mb-3">
-          <button onClick={() => setDialog({ mode: 'edit' })} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-            <Plus className="w-4 h-4" />
+      <div className="mb-3">
+        <div className="flex justify-end mb-2">
+          <Button onClick={() => setDialog({ mode: 'edit' })}>
+            <Plus />
             Create Template
-          </button>
+          </Button>
         </div>
 
         {/* Statistics */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-8">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
-            <Layout className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.totalTemplates}</div>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
+            <Layout className="w-5 h-5 opacity-80 mb-2" />
+            <div className="text-xl font-semibold mb-1">{stats.totalTemplates}</div>
             <div className="text-blue-100">Total Templates</div>
           </div>
 
-          <div className="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-lg p-3 text-white">
-            <Star className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.favorites}</div>
+          <div className="bg-amber-600 rounded-lg p-3 text-white">
+            <Star className="w-5 h-5 opacity-80 mb-2" />
+            <div className="text-xl font-semibold mb-1">{stats.favorites}</div>
             <div className="text-yellow-100">Favorites</div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
-            <Send className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.totalUsage}</div>
+          <div className="bg-primary-600 rounded-lg p-3 text-white">
+            <Send className="w-5 h-5 opacity-80 mb-2" />
+            <div className="text-xl font-semibold mb-1">{stats.totalUsage}</div>
             <div className="text-purple-100">Total Uses</div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
-            <Mail className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.avgUsage}</div>
+          <div className="bg-green-600 rounded-lg p-3 text-white">
+            <Mail className="w-5 h-5 opacity-80 mb-2" />
+            <div className="text-xl font-semibold mb-1">{stats.avgUsage}</div>
             <div className="text-green-100">Avg Uses</div>
           </div>
         </div>
@@ -216,13 +217,13 @@ export default function CampaignTemplatesPage() {
           <div className="flex gap-2 items-center">
             <div className="flex-1">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
                   type="text"
                   placeholder="Search templates..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -230,7 +231,7 @@ export default function CampaignTemplatesPage() {
             <select
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value as any)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Categories</option>
               <option value="promotional">Promotional</option>
@@ -255,20 +256,20 @@ export default function CampaignTemplatesPage() {
       </div>
 
       {/* Templates Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
         {filteredTemplates.map((template) => (
-          <div key={template.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow">
+          <div key={template.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
             {/* Template Preview */}
-            <div className="bg-gradient-to-br from-gray-50 to-gray-100 p-8 flex items-center justify-center h-48 border-b border-gray-200">
+            <div className="bg-white p-3 flex items-center justify-center h-48 border-b border-gray-200">
               <div className="text-7xl">{template.thumbnail}</div>
             </div>
 
             {/* Template Info */}
-            <div className="p-6">
-              <div className="flex items-start justify-between mb-3">
+            <div className="p-3">
+              <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
-                    <h3 className="text-lg font-semibold text-gray-900">{template.name}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900">{template.name}</h3>
                     {template.isFavorite && (
                       <Star className="w-4 h-4 fill-yellow-500 text-yellow-500" />
                     )}
@@ -279,7 +280,7 @@ export default function CampaignTemplatesPage() {
                 </div>
               </div>
 
-              <p className="text-sm text-gray-600 mb-3">{template.description}</p>
+              <p className="text-sm text-gray-600 mb-2">{template.description}</p>
 
               <div className="space-y-2 mb-2">
                 <div>
@@ -306,10 +307,10 @@ export default function CampaignTemplatesPage() {
               </div>
 
               {/* Stats */}
-              <div className="grid grid-cols-2 gap-2 mb-2 pt-4 border-t border-gray-100">
+              <div className="grid grid-cols-2 gap-2 mb-2 pt-3 border-t border-gray-100">
                 <div>
                   <div className="text-xs text-gray-600 mb-1">Times Used</div>
-                  <div className="text-lg font-bold text-gray-900">{template.usageCount}</div>
+                  <div className="text-base font-semibold text-gray-900">{template.usageCount}</div>
                 </div>
                 <div>
                   <div className="text-xs text-gray-600 mb-1">Last Used</div>
@@ -321,29 +322,29 @@ export default function CampaignTemplatesPage() {
 
               {/* Actions */}
               <div className="flex gap-2">
-                <button onClick={() => useTemplate(template)} disabled={busyId === template.id} className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
-                  <Send className="w-4 h-4" />
+                <Button onClick={() => useTemplate(template)} disabled={busyId === template.id} className="flex-1">
+                  <Send />
                   Use
-                </button>
-                <button onClick={() => setDialog({ mode: 'view', template })} className="flex items-center justify-center gap-2 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                  <Eye className="w-4 h-4" />
+                </Button>
+                <Button variant="outline" onClick={() => setDialog({ mode: 'view', template })}>
+                  <Eye />
                   <span>View</span>
-                </button>
-                <button onClick={() => setDialog({ mode: 'edit', template })} className="flex items-center justify-center gap-2 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                  <Edit className="w-4 h-4" />
+                </Button>
+                <Button variant="outline" onClick={() => setDialog({ mode: 'edit', template })}>
+                  <Edit />
                   <span>Edit</span>
-                </button>
-                <button onClick={() => copyTemplate(template)} disabled={busyId === template.id} className="flex items-center justify-center gap-2 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                  <Copy className="w-4 h-4" />
+                </Button>
+                <Button variant="outline" onClick={() => copyTemplate(template)} disabled={busyId === template.id}>
+                  <Copy />
                   <span>Copy</span>
-                </button>
-                <button onClick={() => deleteTemplate(template)} disabled={busyId === template.id} className="flex items-center justify-center gap-2 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm">
-                  <Trash2 className="w-4 h-4 text-red-600" />
+                </Button>
+                <Button variant="outline" onClick={() => deleteTemplate(template)} disabled={busyId === template.id}>
+                  <Trash2 />
                   <span className="text-red-600">Delete</span>
-                </button>
+                </Button>
               </div>
 
-              <div className="mt-4 pt-4 border-t border-gray-100 text-xs text-gray-500">
+              <div className="mt-3 pt-3 border-t border-gray-100 text-xs text-gray-500">
                 Created: {dateText(template.createdDate)}
               </div>
             </div>
@@ -352,9 +353,9 @@ export default function CampaignTemplatesPage() {
       </div>
 
       {filteredTemplates.length === 0 && (
-        <div className="text-center py-12">
-          <FileText className="w-16 h-16 text-gray-400 mb-2" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No templates found</h3>
+        <div className="text-center py-6">
+          <FileText className="w-5 h-5 text-gray-400 mb-2" />
+          <h3 className="text-sm font-medium text-gray-900 mb-2">No templates found</h3>
           <p className="text-gray-600">Try adjusting your search or filters</p>
         </div>
       )}

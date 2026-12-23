@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Shield, AlertTriangle, CheckCircle, Clock, FileText, Calendar, Bell, TrendingUp, Activity, Download, Eye, Plus, X } from 'lucide-react';
@@ -197,10 +198,10 @@ export default function ComplianceTracking() {
 
   const getSeverityIcon = (severity: string) => {
     switch (severity) {
-      case 'critical': return <AlertTriangle className="w-5 h-5 text-red-600" />;
-      case 'error': return <AlertTriangle className="w-5 h-5 text-orange-600" />;
-      case 'warning': return <Clock className="w-5 h-5 text-yellow-600" />;
-      default: return <Bell className="w-5 h-5 text-blue-600" />;
+      case 'critical': return <AlertTriangle className="w-4 h-4 text-red-600" />;
+      case 'error': return <AlertTriangle className="w-4 h-4 text-orange-600" />;
+      case 'warning': return <Clock className="w-4 h-4 text-yellow-600" />;
+      default: return <Bell className="w-4 h-4 text-blue-600" />;
     }
   };
 
@@ -214,16 +215,16 @@ export default function ComplianceTracking() {
   const input = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm';
 
   return (
-    <div className="w-full h-full bg-gradient-to-br from-gray-50 via-green-50 to-emerald-50 p-3">
+    <div className="w-full h-full bg-white border border-gray-200 p-3">
       <div>
-        <div className="mb-3">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Compliance Tracking & Alerts</h1>
+        <div className="mb-2">
+          <h1 className="text-xl font-semibold text-gray-900 mb-2">Compliance Tracking & Alerts</h1>
           <p className="text-gray-600">Requirements from the compliance tracker; alerts from licences, returns, grievances, registers and audits.</p>
         </div>
 
-        {error && <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>}
+        {error && <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 mb-2">
           <div className="flex">
             {(['overview', 'requirements', 'alerts', 'reports'] as const).map((tab) => (
               <button
@@ -239,34 +240,34 @@ export default function ComplianceTracking() {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-3">
-          {loading && <p className="py-6 text-center text-sm text-gray-500">Loading…</p>}
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          {loading && <p className="py-3 text-center text-sm text-gray-500">Loading…</p>}
 
           {!loading && activeTab === 'overview' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-                <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-3 border border-green-200">
-                  <div className="flex items-center gap-3 mb-2"><CheckCircle className="w-5 h-5 text-green-600" /><p className="text-sm font-medium text-gray-700">Compliant</p></div>
-                  <p className="text-3xl font-bold text-green-600">{stats.compliant}</p>
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <div className="flex items-center gap-3 mb-2"><CheckCircle className="h-4 w-4 text-gray-400" /><p className="text-sm font-medium text-gray-700">Compliant</p></div>
+                  <p className="text-xl font-semibold text-gray-900">{stats.compliant}</p>
                 </div>
-                <div className="bg-gradient-to-br from-yellow-50 to-amber-50 rounded-lg p-3 border border-yellow-200">
-                  <div className="flex items-center gap-3 mb-2"><Clock className="w-5 h-5 text-yellow-600" /><p className="text-sm font-medium text-gray-700">At Risk</p></div>
-                  <p className="text-3xl font-bold text-yellow-600">{stats.atRisk}</p>
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <div className="flex items-center gap-3 mb-2"><Clock className="h-4 w-4 text-gray-400" /><p className="text-sm font-medium text-gray-700">At Risk</p></div>
+                  <p className="text-xl font-semibold text-gray-900">{stats.atRisk}</p>
                 </div>
-                <div className="bg-gradient-to-br from-red-50 to-orange-50 rounded-lg p-3 border border-red-200">
-                  <div className="flex items-center gap-3 mb-2"><AlertTriangle className="w-5 h-5 text-red-600" /><p className="text-sm font-medium text-gray-700">Non-Compliant</p></div>
-                  <p className="text-3xl font-bold text-red-600">{stats.nonCompliant}</p>
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <div className="flex items-center gap-3 mb-2"><AlertTriangle className="h-4 w-4 text-gray-400" /><p className="text-sm font-medium text-gray-700">Non-Compliant</p></div>
+                  <p className="text-xl font-semibold text-gray-900">{stats.nonCompliant}</p>
                 </div>
-                <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-3 border border-purple-200">
-                  <div className="flex items-center gap-3 mb-2"><TrendingUp className="w-5 h-5 text-purple-600" /><p className="text-sm font-medium text-gray-700">Compliance Score</p></div>
-                  <p className="text-3xl font-bold text-purple-600">{stats.score}%</p>
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <div className="flex items-center gap-3 mb-2"><TrendingUp className="h-4 w-4 text-gray-400" /><p className="text-sm font-medium text-gray-700">Compliance Score</p></div>
+                  <p className="text-xl font-semibold text-gray-900">{stats.score}%</p>
                 </div>
               </div>
 
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Recent Alerts</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Recent Alerts</h3>
                 {alerts.length === 0 && <p className="text-sm text-gray-500">Nothing needs attention.</p>}
-                <div className="space-y-3">
+                <div className="space-y-2">
                   {alerts.slice(0, 3).map((alert) => (
                     <div key={alert.id} className="bg-gray-50 rounded-lg p-3 border border-gray-200">
                       <div className="flex items-start gap-3">
@@ -290,11 +291,11 @@ export default function ComplianceTracking() {
           {!loading && activeTab === 'requirements' && (
             <div className="space-y-2">
               <div className="flex items-center justify-between mb-2">
-                <h2 className="text-2xl font-bold text-gray-900">Compliance Requirements</h2>
-                <button onClick={() => setShowAdd(true)} className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
-                  <Plus className="w-4 h-4" />
+                <h2 className="text-base font-semibold text-gray-900">Compliance Requirements</h2>
+                <Button onClick={() => setShowAdd(true)}>
+                  <Plus />
                   Add Requirement
-                </button>
+                </Button>
               </div>
 
               {showAdd && (
@@ -312,19 +313,19 @@ export default function ComplianceTracking() {
                     <input className={input} placeholder="Owner" value={form.responsibility} onChange={(e) => setForm({ ...form, responsibility: e.target.value })} />
                     <input className={input} type="date" value={form.nextDue} onChange={(e) => setForm({ ...form, nextDue: e.target.value })} />
                   </div>
-                  <button onClick={addRequirement} disabled={saving} className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm disabled:opacity-50">{saving ? 'Saving…' : 'Save'}</button>
+                  <Button onClick={addRequirement} disabled={saving}>{saving ? 'Saving…' : 'Save'}</Button>
                 </div>
               )}
 
               {requirements.length === 0 && <p className="text-sm text-gray-500">No requirements tracked yet.</p>}
               {requirements.map((req) => (
                 <div key={req.id} className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                  <div className="flex items-start justify-between mb-3">
+                  <div className="flex items-start justify-between mb-2">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
                         <h3 className="font-semibold text-gray-900">{req.title}</h3>
                         <span className={`px-2 py-1 rounded text-xs font-medium ${getRiskColor(req.riskLevel)}`}>{(req.riskLevel ?? '').toUpperCase()}</span>
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(req.status)}`}>{(req.status ?? '').replace('-', ' ').toUpperCase()}</span>
+                        <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(req.status)}`}>{(req.status ?? '').replace('-', ' ').toUpperCase()}</span>
                       </div>
                       <p className="text-sm text-gray-600 mb-2">{req.description}</p>
                       <div className="flex items-center gap-2 text-sm text-gray-600">
@@ -333,8 +334,8 @@ export default function ComplianceTracking() {
                         <span>Owner: {req.assignedTo}</span>
                       </div>
                     </div>
-                    <Link href="/hr/compliance/labor/tracker" className="flex items-center gap-2 px-3 py-1.5 bg-blue-600 text-white rounded text-sm hover:bg-blue-700">
-                      <Eye className="w-4 h-4" />
+                    <Link href="/hr/compliance/labor/tracker" className={buttonVariants({ size: 'sm' })}>
+                      <Eye />
                       Details
                     </Link>
                   </div>
@@ -345,7 +346,7 @@ export default function ComplianceTracking() {
 
           {!loading && activeTab === 'alerts' && (
             <div className="space-y-2">
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Compliance Alerts</h2>
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Compliance Alerts</h2>
               {alerts.length === 0 && <p className="text-sm text-gray-500">Nothing needs attention.</p>}
               {alerts.map((alert) => (
                 <div
@@ -375,13 +376,13 @@ export default function ComplianceTracking() {
 
           {!loading && activeTab === 'reports' && (
             <div className="space-y-2">
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Compliance Reports</h2>
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Compliance Reports</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {reports.map((report) => {
                   const Icon = report.icon;
                   return (
-                    <div key={report.name} className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-3 border border-gray-200">
-                      <Icon className="w-8 h-8 text-green-600 mb-3" />
+                    <div key={report.name} className="bg-white rounded-lg p-3 border border-gray-200">
+                      <Icon className="w-5 h-5 text-green-600 mb-3" />
                       <h3 className="font-semibold text-gray-900 mb-2">{report.name}</h3>
                       <button
                         onClick={() => runReport(report.name, report.run)}

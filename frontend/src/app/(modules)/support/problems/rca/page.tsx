@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useState } from 'react'
 import { Search, Plus, FileText, CheckCircle, AlertTriangle, Clock, Eye, Loader2, X } from 'lucide-react'
 import { itil, fmtDate, type ProblemRecord } from '@/services/support-itil.service'
@@ -52,16 +53,16 @@ export default function RootCauseAnalysis() {
   )
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-3">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Root Cause Analysis</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Root Cause Analysis</h1>
           <p className="text-gray-600 mt-1">Investigations into problem root causes, workarounds and fixes</p>
         </div>
-        <button onClick={() => setPicking(true)} className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg hover:from-purple-700 hover:to-indigo-700">
-          <Plus className="h-4 w-4 inline mr-2" />
+        <Button onClick={() => setPicking(true)}>
+          <Plus />
           Start New RCA
-        </button>
+        </Button>
       </div>
 
       {error && (
@@ -74,20 +75,20 @@ export default function RootCauseAnalysis() {
         {stats.map(s => {
           const Icon = s.icon
           return (
-            <div key={s.label} className="rounded-lg border bg-white p-3 shadow-sm">
+            <div key={s.label} className="rounded-lg border bg-white p-3">
               <div className="flex items-center justify-between text-sm text-gray-600">{s.label}<Icon className={`h-4 w-4 ${s.tone}`} /></div>
-              <div className="mt-1 text-2xl font-bold text-gray-900">{loading ? '…' : s.value}</div>
+              <div className="mt-1 text-xl font-semibold text-gray-900">{loading ? '…' : s.value}</div>
             </div>
           )
         })}
       </div>
 
-      <div className="flex flex-col gap-2 rounded-lg border bg-white p-3 shadow-sm md:flex-row">
+      <div className="flex flex-col gap-2 rounded-lg border bg-white p-3 md:flex-row">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
-          <input value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Search analyses…" className="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-3" />
+          <input value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Search analyses…" className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm" />
         </div>
-        <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="rounded-lg border border-gray-300 px-3 py-2">
+        <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="all">All statuses</option>
           <option value="investigating">In progress</option>
           <option value="known_error">Known error</option>
@@ -97,12 +98,12 @@ export default function RootCauseAnalysis() {
       </div>
 
       <div className="space-y-2">
-        {loading && problems.length === 0 && <p className="flex items-center justify-center gap-2 p-10 text-gray-500"><Loader2 className="h-5 w-5 animate-spin" /> Loading…</p>}
+        {loading && problems.length === 0 && <p className="flex items-center justify-center gap-2 p-3 text-gray-500"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</p>}
         {!loading && shown.length === 0 && (
-          <p className="rounded-lg border bg-white p-10 text-center text-gray-500">{analyses.length ? 'No analysis matches your filters.' : 'No root cause analysis has been started yet.'}</p>
+          <p className="rounded-lg border bg-white p-3 text-center text-gray-500">{analyses.length ? 'No analysis matches your filters.' : 'No root cause analysis has been started yet.'}</p>
         )}
         {shown.map(p => (
-          <div key={p.id} className="rounded-lg border bg-white p-4 shadow-sm">
+          <div key={p.id} className="rounded-lg border bg-white p-3">
             <div className="flex items-start justify-between gap-3">
               <div className="flex-1">
                 <div className="mb-1 flex items-center gap-2">
@@ -111,7 +112,7 @@ export default function RootCauseAnalysis() {
                   <span className="text-xs text-gray-500">{p.priority}</span>
                 </div>
                 <h3 className="font-semibold text-gray-900">{p.title}</h3>
-                <div className="mt-1 flex flex-wrap gap-4 text-xs text-gray-500">
+                <div className="mt-1 flex flex-wrap gap-3 text-xs text-gray-500">
                   <span>Analyst: {p.assignedTo || '—'}</span>
                   <span>Started {fmtDate(p.investigationStarted)}</span>
                   {p.resolvedAt && <span>Resolved {fmtDate(p.resolvedAt)}</span>}
@@ -120,23 +121,23 @@ export default function RootCauseAnalysis() {
                   ? <p className="mt-2 rounded bg-green-50 p-2 text-sm text-green-900"><strong>Root cause:</strong> {p.rootCause}</p>
                   : <p className="mt-2 text-sm text-gray-500">Root cause not identified yet.</p>}
               </div>
-              <button onClick={() => { setOpenStep(undefined); setOpenId(p.id) }} className="flex items-center gap-1 rounded-lg border px-3 py-1.5 text-sm hover:bg-gray-50">
-                <Eye className="h-4 w-4" /> Open
-              </button>
+              <Button variant="outline" size="sm" onClick={() => { setOpenStep(undefined); setOpenId(p.id) }}>
+                <Eye /> Open
+              </Button>
             </div>
           </div>
         ))}
       </div>
 
       {picking && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
-          <div className="w-full max-w-lg rounded-lg bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b px-5 py-3">
-              <h2 className="text-lg font-semibold">Start a root cause analysis</h2>
-              <button onClick={() => setPicking(false)} className="rounded p-1 hover:bg-gray-100" aria-label="Close"><X className="h-5 w-5 text-gray-500" /></button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" role="dialog" aria-modal="true">
+          <div className="w-full max-w-lg rounded-lg bg-white">
+            <div className="flex items-center justify-between border-b px-3 py-2">
+              <h2 className="text-base font-semibold">Start a root cause analysis</h2>
+              <Button variant="ghost" size="icon" onClick={() => setPicking(false)} aria-label="Close"><X /></Button>
             </div>
             <div className="max-h-96 overflow-y-auto p-3">
-              {waiting.length === 0 && <p className="p-4 text-sm text-gray-500">Every logged problem already has an analysis. Log a new problem first.</p>}
+              {waiting.length === 0 && <p className="p-3 text-sm text-gray-500">Every logged problem already has an analysis. Log a new problem first.</p>}
               {waiting.map(p => (
                 <button
                   key={p.id}

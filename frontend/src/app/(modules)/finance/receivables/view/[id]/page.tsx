@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -25,7 +27,6 @@ import {
   IndianRupee,
   User,
   XCircle,
-  Target,
   PhoneCall,
   MessageSquare,
   Activity,
@@ -443,33 +444,35 @@ export default function ViewReceivablePage() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 bg-blue-50 border border-blue-200 rounded-lg p-2 text-sm text-blue-700">
+        <div className="mb-2 bg-blue-50 border border-blue-200 rounded-lg p-2 text-sm text-blue-700">
           Loading…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center justify-between">
+        <div className="mb-2 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center justify-between">
           <span className="flex items-center">
             <AlertCircle className="h-4 w-4 mr-1" />
             {loadError}
           </span>
-          <button
+          <Button
+            variant="destructive"
+            size="sm"
             onClick={() => setReloadKey((k) => k + 1)}
-            className="ml-3 px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700"
+            className="ml-3"
           >
             Retry
-          </button>
+          </Button>
         </div>
       )}
       {notFound && !isLoading && (
-        <div className="mb-3 bg-yellow-50 border border-yellow-200 rounded-lg p-2 text-sm text-yellow-700">
+        <div className="mb-2 bg-yellow-50 border border-yellow-200 rounded-lg p-2 text-sm text-yellow-700">
           Receivable not found.
         </div>
       )}
       {reminderSent && (
-        <div className="mb-3 bg-green-50 border border-green-200 rounded-lg p-2 text-sm text-green-700 flex items-center">
+        <div className="mb-2 bg-green-50 border border-green-200 rounded-lg p-2 text-sm text-green-700 flex items-center">
           <CheckCircle className="h-4 w-4 mr-1" />
           Reminder sent.
         </div>
@@ -477,51 +480,48 @@ export default function ViewReceivablePage() {
       {!isLoading && !notFound && (
       <>
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={() => router.push('/finance/receivables')}
           className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" />
           <span className="font-medium">Back to Receivables</span>
         </button>
 
         {/* Receivable Header Card */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <div className="flex items-start justify-between mb-3">
-            <div className="flex items-start space-x-4">
-              <div className="h-16 w-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
-                <Building2 className="h-8 w-8 text-white" />
-              </div>
+          <div className="flex items-start justify-between mb-2">
+            <div className="flex items-start space-x-3">
               <div>
                 <div className="flex items-center space-x-3 mb-2">
-                  <h1 className="text-3xl font-bold text-gray-900">{receivable.customerName}</h1>
+                  <h1 className="text-xl font-semibold text-gray-900">{receivable.customerName}</h1>
                   <span className="px-3 py-1 text-xs font-semibold rounded bg-gray-100 text-gray-600">
                     {receivable.customerCode}
                   </span>
                 </div>
-                <div className="flex items-center space-x-4 text-sm text-gray-600 mb-2">
+                <div className="flex items-center space-x-3 text-sm text-gray-600 mb-2">
                   <span>GST: {receivable.gstNumber}</span>
                   <span>•</span>
                   <span>PAN: {receivable.panNumber}</span>
                 </div>
                 <div className="flex items-center space-x-3 mt-2 flex-wrap gap-2">
-                  <span className={`px-3 py-1 text-sm font-semibold rounded-full border ${statusColors[receivable.accountStatus]}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded border ${statusColors[receivable.accountStatus]}`}>
                     {(receivable.accountStatus ?? '').replace('_', ' ').charAt(0).toUpperCase() + (receivable.accountStatus ?? '').replace('_', ' ').slice(1)}
                   </span>
-                  <span className={`px-3 py-1 text-sm font-semibold rounded-full ${receivable.riskRating === 'low' ? 'bg-green-100 text-green-700' :
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${receivable.riskRating === 'low' ? 'bg-green-100 text-green-700' :
                       receivable.riskRating === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                         'bg-red-100 text-red-700'
                     }`}>
                     {(receivable.riskRating ?? '').charAt(0).toUpperCase() + (receivable.riskRating ?? '').slice(1)} Risk
                   </span>
-                  <span className={`px-3 py-1 text-sm font-semibold rounded-full ${receivable.collectionPriority === 'high' ? 'bg-red-100 text-red-700' :
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${receivable.collectionPriority === 'high' ? 'bg-red-100 text-red-700' :
                       receivable.collectionPriority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                         'bg-green-100 text-green-700'
                     }`}>
                     {(receivable.collectionPriority ?? '').charAt(0).toUpperCase() + (receivable.collectionPriority ?? '').slice(1)} Priority
                   </span>
-                  <span className="px-3 py-1 text-sm font-semibold rounded-full bg-purple-100 text-purple-700 capitalize">
+                  <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-purple-100 text-purple-700 capitalize">
                     {receivable.customerCategory}
                   </span>
                 </div>
@@ -529,90 +529,87 @@ export default function ViewReceivablePage() {
             </div>
 
             <div className="flex items-center space-x-2">
-              <button
+              <Button
                 onClick={() => router.push(`/finance/receivables/edit/${receivableId}`)}
-                className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
-                <Edit className="h-4 w-4" />
+                <Edit />
                 <span>Edit</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => router.push('/finance/payments/add?type=received')}
-                className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
               >
-                <CreditCard className="h-4 w-4" />
+                <CreditCard />
                 <span>Record Payment</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => {
                   setReminderMessage('');
                   setReminderError(null);
                   setReminderModalOpen(true);
                 }}
-                className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
               >
-                <Send className="h-4 w-4" />
+                <Send />
                 <span>Send Reminder</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={handleGenerateSOA}
-                className="flex items-center space-x-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
               >
-                <Download className="h-4 w-4" />
+                <Download />
                 <span>Generate SOA</span>
-              </button>
+              </Button>
             </div>
           </div>
 
           {/* Quick Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-            <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center space-x-2 mb-2">
-                <AlertCircle className="h-5 w-5 text-red-600" />
-                <p className="text-xs font-medium text-red-600 uppercase">Total Outstanding</p>
+                <AlertCircle className="h-4 w-4 text-gray-400" />
+                <p className="text-xs font-medium text-gray-600">Total Outstanding</p>
               </div>
-              <p className="text-2xl font-bold text-red-900">{formatLakhsCrores(receivable.totalOutstanding)}</p>
-              <p className="text-xs text-red-600 mt-1">{formatCurrency(receivable.totalOutstanding)}</p>
+              <p className="text-xl font-semibold text-gray-900">{formatLakhsCrores(receivable.totalOutstanding)}</p>
+              <p className="text-xs text-gray-600 mt-1">{formatCurrency(receivable.totalOutstanding)}</p>
             </div>
 
-            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center space-x-2 mb-2">
-                <XCircle className="h-5 w-5 text-orange-600" />
-                <p className="text-xs font-medium text-orange-600 uppercase">Overdue Amount</p>
+                <XCircle className="h-4 w-4 text-gray-400" />
+                <p className="text-xs font-medium text-gray-600">Overdue Amount</p>
               </div>
-              <p className="text-2xl font-bold text-orange-900">{formatLakhsCrores(receivable.overdueAmount)}</p>
-              <p className="text-xs text-orange-600 mt-1">{receivable.totalOutstanding ? percentText(receivable.overdueAmount, receivable.totalOutstanding, 1) : '0.0'}% of total</p>
+              <p className="text-xl font-semibold text-gray-900">{formatLakhsCrores(receivable.overdueAmount)}</p>
+              <p className="text-xs text-gray-600 mt-1">{receivable.totalOutstanding ? percentText(receivable.overdueAmount, receivable.totalOutstanding, 1) : '0.0'}% of total</p>
             </div>
 
-            <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center space-x-2 mb-2">
-                <Clock className="h-5 w-5 text-yellow-600" />
-                <p className="text-xs font-medium text-yellow-600 uppercase">Due This Week</p>
+                <Clock className="h-4 w-4 text-gray-400" />
+                <p className="text-xs font-medium text-gray-600">Due This Week</p>
               </div>
-              <p className="text-2xl font-bold text-yellow-900">{formatLakhsCrores(receivable.dueThisWeek)}</p>
-              <p className="text-xs text-yellow-600 mt-1">Requires attention</p>
+              <p className="text-xl font-semibold text-gray-900">{formatLakhsCrores(receivable.dueThisWeek)}</p>
+              <p className="text-xs text-gray-600 mt-1">Requires attention</p>
             </div>
 
-            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center space-x-2 mb-2">
-                <CheckCircle className="h-5 w-5 text-green-600" />
-                <p className="text-xs font-medium text-green-600 uppercase">Last Collection</p>
+                <CheckCircle className="h-4 w-4 text-gray-400" />
+                <p className="text-xs font-medium text-gray-600">Last Collection</p>
               </div>
-              <p className="text-2xl font-bold text-green-900">{formatLakhsCrores(receivable.lastCollectionAmount)}</p>
-              <p className="text-xs text-green-600 mt-1">{receivable.lastCollectionDate}</p>
+              <p className="text-xl font-semibold text-gray-900">{formatLakhsCrores(receivable.lastCollectionAmount)}</p>
+              <p className="text-xs text-gray-600 mt-1">{receivable.lastCollectionDate}</p>
             </div>
           </div>
 
           {/* Aging Progress Tracker */}
           <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-            <h3 className="text-sm font-bold text-gray-900 mb-2">Aging Analysis</h3>
-            <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Aging Analysis</h3>
+            <div className="space-y-2">
               {/* Progress Bar */}
               <div className="flex h-8 rounded-lg overflow-hidden border-2 border-gray-300">
                 {(receivable.agingBuckets ?? []).map((bucket, index) => (
                   <div
                     key={index}
-                    className={`${bucket.bgColor} flex items-center justify-center text-xs font-bold ${bucket.color}`}
+                    className={`${bucket.bgColor} flex items-center justify-center text-xs font-semibold ${bucket.color}`}
                     style={{ width: `${bucket.percentage}%` }}
                   >
                     {bucket.percentage > 10 && `${Number(bucket.percentage ?? 0).toFixed(0)}%`}
@@ -621,14 +618,14 @@ export default function ViewReceivablePage() {
               </div>
 
               {/* Legend */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                 {(receivable.agingBuckets ?? []).map((bucket, index) => (
                   <div key={index} className={`${bucket.bgColor} rounded-lg p-3 border ${bucket.borderColor}`}>
                     <div className="flex items-center justify-between mb-1">
                       <p className={`text-xs font-medium ${bucket.color} uppercase`}>{bucket.days} Days</p>
-                      <span className={`text-xs font-bold ${bucket.color}`}>{Number(bucket.percentage ?? 0).toFixed(1)}%</span>
+                      <span className={`text-xs font-semibold ${bucket.color}`}>{Number(bucket.percentage ?? 0).toFixed(1)}%</span>
                     </div>
-                    <p className={`text-lg font-bold ${bucket.color}`}>{formatLakhsCrores(bucket.amount)}</p>
+                    <p className={`text-base font-semibold ${bucket.color}`}>{formatLakhsCrores(bucket.amount)}</p>
                     <p className={`text-xs ${bucket.color} mt-0.5`}>{formatCurrency(bucket.amount)}</p>
                   </div>
                 ))}
@@ -639,9 +636,9 @@ export default function ViewReceivablePage() {
       </div>
 
       {/* Tabs */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="border-b border-gray-200 bg-white rounded-t-lg">
-          <nav className="flex space-x-8 px-6">
+          <nav className="flex space-x-3 px-3">
             {tabs.map((tab) => {
               const TabIcon = tab.icon;
               return (
@@ -653,7 +650,7 @@ export default function ViewReceivablePage() {
                       : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                     }`}
                 >
-                  <TabIcon className="h-5 w-5" />
+                  <TabIcon className="h-4 w-4" />
                   <span>{tab.name}</span>
                 </button>
               );
@@ -666,39 +663,38 @@ export default function ViewReceivablePage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         {/* Overview Tab */}
         {activeTab === 'overview' && (
-          <div className="space-y-3">
-            <h2 className="text-2xl font-bold text-gray-900 mb-3">Customer Overview</h2>
+          <div className="space-y-2">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Customer Overview</h2>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
               {/* Customer Details */}
               <div className="border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <Building2 className="h-5 w-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Customer Details
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Customer Name</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Customer Name</p>
                     <p className="text-sm font-semibold text-gray-900">{receivable.customerName}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Customer Code</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Customer Code</p>
                     <p className="text-sm text-gray-900">{receivable.customerCode}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Customer Category</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Customer Category</p>
                     <p className="text-sm text-gray-900 capitalize">{receivable.customerCategory}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">GST Number</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">GST Number</p>
                     <p className="text-sm text-gray-900">{receivable.gstNumber}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">PAN Number</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">PAN Number</p>
                     <p className="text-sm text-gray-900">{receivable.panNumber}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Customer Since</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Customer Since</p>
                     <p className="text-sm text-gray-900">{receivable.customerSince}</p>
                   </div>
                 </div>
@@ -706,21 +702,20 @@ export default function ViewReceivablePage() {
 
               {/* Credit Limit & DSO */}
               <div className="border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <CreditCard className="h-5 w-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Credit Limit & Performance
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Credit Limit</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Credit Limit</p>
                     <p className="text-sm font-semibold text-gray-900">{formatCurrency(receivable.creditLimit)}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Available Credit</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Available Credit</p>
                     <p className="text-sm font-semibold text-green-600">{formatCurrency(receivable.availableCredit)}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-2">Credit Utilization</p>
+                    <p className="text-xs font-medium text-gray-500 mb-2">Credit Utilization</p>
                     <div className="w-full bg-gray-200 rounded-full h-2">
                       <div
                         className={`h-2 rounded-full ${receivable.creditLimit && (receivable.creditUsed / receivable.creditLimit) * 100 > 80
@@ -737,14 +732,14 @@ export default function ViewReceivablePage() {
                     </p>
                   </div>
                   <div className="border-t border-gray-200 pt-3">
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-2">
                       <div className="bg-blue-50 rounded p-2">
-                        <p className="text-xs font-medium text-blue-600 uppercase mb-1">DSO</p>
-                        <p className="text-lg font-bold text-blue-900">{receivable.dso} Days</p>
+                        <p className="text-xs font-medium text-blue-600 mb-1">DSO</p>
+                        <p className="text-base font-semibold text-blue-900">{receivable.dso} Days</p>
                       </div>
                       <div className="bg-orange-50 rounded p-2">
-                        <p className="text-xs font-medium text-orange-600 uppercase mb-1">Avg Delay</p>
-                        <p className="text-lg font-bold text-orange-900">{receivable.averageDaysDelayed} Days</p>
+                        <p className="text-xs font-medium text-orange-600 mb-1">Avg Delay</p>
+                        <p className="text-base font-semibold text-orange-900">{receivable.averageDaysDelayed} Days</p>
                       </div>
                     </div>
                   </div>
@@ -753,18 +748,17 @@ export default function ViewReceivablePage() {
 
               {/* Contact Information */}
               <div className="border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <User className="h-5 w-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Contact Information
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Contact Person</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Contact Person</p>
                     <p className="text-sm font-semibold text-gray-900">{receivable.customerContact.name}</p>
                     <p className="text-xs text-gray-600">{receivable.customerContact.designation}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Department</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Department</p>
                     <p className="text-sm text-gray-900">{receivable.customerContact.department}</p>
                   </div>
                   <div className="flex items-center space-x-2">
@@ -780,7 +774,7 @@ export default function ViewReceivablePage() {
                     </a>
                   </div>
                   <div className="border-t border-gray-200 pt-3">
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Address</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Address</p>
                     <div className="flex items-start space-x-2">
                       <MapPin className="h-4 w-4 text-gray-500 mt-0.5" />
                       <div>
@@ -794,18 +788,17 @@ export default function ViewReceivablePage() {
 
               {/* Collection Info */}
               <div className="border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <Target className="h-5 w-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Collection Information
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Collection Agent</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Collection Agent</p>
                     <p className="text-sm font-semibold text-gray-900">{receivable.collectionAgent}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Collection Priority</p>
-                    <span className={`px-3 py-1 text-sm font-semibold rounded-full ${receivable.collectionPriority === 'high' ? 'bg-red-100 text-red-700' :
+                    <p className="text-xs font-medium text-gray-500 mb-1">Collection Priority</p>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${receivable.collectionPriority === 'high' ? 'bg-red-100 text-red-700' :
                         receivable.collectionPriority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                           'bg-green-100 text-green-700'
                       }`}>
@@ -813,11 +806,11 @@ export default function ViewReceivablePage() {
                     </span>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Payment Terms</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Payment Terms</p>
                     <p className="text-sm text-gray-900">{receivable.paymentTerms}</p>
                   </div>
                   <div className="border-t border-gray-200 pt-3">
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-2">Recent Payment History</p>
+                    <p className="text-xs font-medium text-gray-500 mb-2">Recent Payment History</p>
                     {receivable.paymentHistory.slice(0, 3).map((payment) => (
                       <div key={payment.id} className="bg-gray-50 rounded p-2 mb-2">
                         <div className="flex items-center justify-between">
@@ -837,27 +830,27 @@ export default function ViewReceivablePage() {
         {/* Invoices Tab */}
         {activeTab === 'invoices' && (
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xl font-bold text-gray-900">Outstanding Invoices</h3>
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-sm font-semibold text-gray-900">Outstanding Invoices</h3>
               <div className="flex items-center space-x-3">
                 <span className="text-sm text-gray-600">{(receivable.invoices ?? []).length} invoices</span>
               </div>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <DataGrid emptyText={null}>
                 <thead>
-                  <tr className="border-b border-gray-200 bg-gray-50">
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Invoice Number</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Invoice Date</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Due Date</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">SO Reference</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Paid</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Balance</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aging</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                  <tr className="bg-gray-50">
+                    <th>Invoice Number</th>
+                    <th>Invoice Date</th>
+                    <th>Due Date</th>
+                    <th>SO Reference</th>
+                    <th>Amount</th>
+                    <th>Paid</th>
+                    <th>Balance</th>
+                    <th>Aging</th>
+                    <th>Status</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -865,35 +858,35 @@ export default function ViewReceivablePage() {
                     const agingStatus = getAgingStatus(invoice.agingDays);
                     return (
                       <tr key={invoice.id} className={`border-b border-gray-200 hover:bg-gray-50 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
-                        <td className="px-4 py-4 text-sm font-medium text-blue-600 hover:underline cursor-pointer">
+                        <td className="font-medium text-blue-600 hover:underline cursor-pointer">
                           {invoice.invoiceNumber}
                         </td>
-                        <td className="px-4 py-4 text-sm text-gray-900">{invoice.invoiceDate}</td>
-                        <td className="px-4 py-4 text-sm text-gray-900">{invoice.dueDate}</td>
-                        <td className="px-4 py-4 text-sm text-gray-600">{invoice.soReference}</td>
-                        <td className="px-4 py-4 text-sm font-semibold text-gray-900">{formatCurrency(invoice.amount)}</td>
-                        <td className="px-4 py-4 text-sm text-gray-900">{formatCurrency(invoice.paidAmount)}</td>
-                        <td className="px-4 py-4 text-sm font-bold text-gray-900">{formatCurrency(invoice.balanceAmount)}</td>
-                        <td className="px-4 py-4">
-                          <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${agingStatus.bgColor} ${agingStatus.color}`}>
+                        <td className="text-gray-900">{invoice.invoiceDate}</td>
+                        <td className="text-gray-900">{invoice.dueDate}</td>
+                        <td className="text-gray-600">{invoice.soReference}</td>
+                        <td className="font-semibold text-gray-900">{formatCurrency(invoice.amount)}</td>
+                        <td className="text-gray-900">{formatCurrency(invoice.paidAmount)}</td>
+                        <td className="font-semibold text-gray-900">{formatCurrency(invoice.balanceAmount)}</td>
+                        <td>
+                          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${agingStatus.bgColor} ${agingStatus.color}`}>
                             {invoice.agingDays} days
                           </span>
                         </td>
-                        <td className="px-4 py-4">
-                          <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${invoiceStatusColors[invoice.status]}`}>
+                        <td>
+                          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${invoiceStatusColors[invoice.status]}`}>
                             {invoice.status === 'paid' && <CheckCircle className="h-3 w-3 mr-1" />}
                             {invoice.status === 'overdue' && <AlertCircle className="h-3 w-3 mr-1" />}
                             {(invoice.status ?? '').replace('_', ' ').charAt(0).toUpperCase() + (invoice.status ?? '').replace('_', ' ').slice(1)}
                           </span>
                         </td>
-                        <td className="px-4 py-4">
-                          <button onClick={() => router.push(`/finance/invoices/view/${invoice.id}`)} className="text-blue-600 hover:text-blue-800 text-sm font-medium">View</button>
+                        <td>
+                          <button onClick={() => router.push(`/finance/invoices/view/${invoice.id}`)} className="text-blue-600 hover:text-blue-800 font-medium">View</button>
                         </td>
                       </tr>
                     );
                   })}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
         )}
@@ -901,30 +894,33 @@ export default function ViewReceivablePage() {
         {/* Collection Activities Tab */}
         {activeTab === 'collection_activities' && (
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xl font-bold text-gray-900">Collection Activity Timeline</h3>
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-sm font-semibold text-gray-900">Collection Activity Timeline</h3>
               <div className="flex flex-wrap gap-2">
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => openActivityModal('call')}
-                  className="flex items-center space-x-1 px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg text-sm font-medium"
                 >
-                  <PhoneCall className="h-4 w-4" />
+                  <PhoneCall />
                   <span>Log Call</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => openActivityModal('email')}
-                  className="flex items-center space-x-1 px-3 py-1.5 bg-purple-50 text-purple-600 hover:bg-purple-100 rounded-lg text-sm font-medium"
                 >
-                  <Mail className="h-4 w-4" />
+                  <Mail />
                   <span>Send Email</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => openActivityModal('meeting')}
-                  className="flex items-center space-x-1 px-3 py-1.5 bg-green-50 text-green-600 hover:bg-green-100 rounded-lg text-sm font-medium"
                 >
-                  <User className="h-4 w-4" />
+                  <User />
                   <span>Schedule Meeting</span>
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -946,15 +942,15 @@ export default function ViewReceivablePage() {
                         <div className="absolute left-5 top-12 bottom-0 w-0.5 bg-gray-300"></div>
                       )}
 
-                      <div className="flex items-start space-x-4">
-                        <div className={`h-10 w-10 rounded-full flex items-center justify-center border-2 flex-shrink-0 ${colorClass}`}>
-                          <ActivityIcon className="h-5 w-5" />
+                      <div className="flex items-start space-x-3">
+                        <div className="flex-shrink-0 text-gray-400">
+                          <ActivityIcon className="h-4 w-4" />
                         </div>
 
-                        <div className="flex-1 bg-gray-50 rounded-lg p-3 border border-gray-200 hover:shadow-md transition-shadow">
+                        <div className="flex-1 bg-gray-50 rounded-lg p-3 border border-gray-200">
                           <div className="flex items-start justify-between mb-2">
                             <div className="flex items-center space-x-2">
-                              <h4 className="text-base font-bold text-gray-900 capitalize">{String(activity.activityType || '').replace('_', ' ')}</h4>
+                              <h4 className="text-sm font-semibold text-gray-900 capitalize">{String(activity.activityType || '').replace('_', ' ')}</h4>
                               {activity.outcome && (
                                 <span className={`text-xs font-semibold px-2 py-1 rounded ${colorClass}`}>
                                   {activity.outcome}
@@ -1005,17 +1001,17 @@ export default function ViewReceivablePage() {
 
       {/* Log Call / Send Email / Schedule Meeting Modal */}
       {activityModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-lg shadow-2xl w-full max-w-lg">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900 capitalize">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="bg-white rounded-lg w-full max-w-lg">
+            <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-900 capitalize">
                 {activityModal === 'call' ? 'Log Call' : activityModal === 'email' ? 'Send Email' : 'Schedule Meeting'}
               </h3>
               <button onClick={() => setActivityModal(null)} className="p-1 text-gray-400 hover:text-gray-600">
-                <XCircle className="h-5 w-5" />
+                <XCircle className="h-4 w-4" />
               </button>
             </div>
-            <div className="p-4 space-y-3">
+            <div className="p-3 space-y-3">
               {activityError && (
                 <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                   {activityError}
@@ -1027,7 +1023,7 @@ export default function ViewReceivablePage() {
                   value={activityNotes}
                   onChange={(e) => setActivityNotes(e.target.value)}
                   rows={3}
-                  className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter details…"
                 />
               </label>
@@ -1037,21 +1033,20 @@ export default function ViewReceivablePage() {
                   type="date"
                   value={activityFollowUp}
                   onChange={(e) => setActivityFollowUp(e.target.value)}
-                  className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </label>
             </div>
-            <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-gray-200">
-              <button onClick={() => setActivityModal(null)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            <div className="flex items-center justify-end gap-2 px-3 py-2 border-t border-gray-200">
+              <Button variant="outline" onClick={() => setActivityModal(null)}>
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSubmitActivity}
                 disabled={savingActivity || !activityNotes.trim()}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50"
               >
                 {savingActivity ? 'Saving…' : 'Save'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1059,15 +1054,15 @@ export default function ViewReceivablePage() {
 
       {/* Send Reminder Modal */}
       {reminderModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-lg shadow-2xl w-full max-w-lg">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900">Send Payment Reminder</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="bg-white rounded-lg w-full max-w-lg">
+            <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-900">Send Payment Reminder</h3>
               <button onClick={() => setReminderModalOpen(false)} className="p-1 text-gray-400 hover:text-gray-600">
-                <XCircle className="h-5 w-5" />
+                <XCircle className="h-4 w-4" />
               </button>
             </div>
-            <div className="p-4 space-y-3">
+            <div className="p-3 space-y-3">
               {reminderError && (
                 <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                   {reminderError}
@@ -1082,22 +1077,21 @@ export default function ViewReceivablePage() {
                   value={reminderMessage}
                   onChange={(e) => setReminderMessage(e.target.value)}
                   rows={3}
-                  className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Optional custom message…"
                 />
               </label>
             </div>
-            <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-gray-200">
-              <button onClick={() => setReminderModalOpen(false)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            <div className="flex items-center justify-end gap-2 px-3 py-2 border-t border-gray-200">
+              <Button variant="outline" onClick={() => setReminderModalOpen(false)}>
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSendReminder}
                 disabled={sendingReminder}
-                className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg disabled:opacity-50"
               >
                 {sendingReminder ? 'Sending…' : 'Send Reminder'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

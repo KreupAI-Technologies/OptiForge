@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -34,48 +35,48 @@ function CustomerRevenue() {
     >
       {d && (
         <>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
             <Figure label="Revenue (before tax)" value={formatAmount(net)} />
             <Figure label="Documents" value={(d.documents ?? []).length} />
             <Figure label="Still owed" value={formatAmount((d.documents ?? []).reduce((s, x) => s + (x.invoiceType === 'Credit Note' ? 0 : x.balance), 0))} />
           </div>
-          <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-100 text-xs uppercase text-gray-600">
+          <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+            <DataGrid>
+              <thead className="text-gray-600">
                 <tr>
-                  <th className="px-3 py-2 text-left">Document</th>
-                  <th className="px-3 py-2 text-left">Date</th>
-                  <th className="px-3 py-2 text-left">Status</th>
-                  <th className="px-3 py-2 text-right">Before tax</th>
-                  <th className="px-3 py-2 text-right">Tax</th>
-                  <th className="px-3 py-2 text-right">Total</th>
-                  <th className="px-3 py-2 text-right">Balance</th>
+                  <th>Document</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th className="text-right">Before tax</th>
+                  <th className="text-right">Tax</th>
+                  <th className="text-right">Total</th>
+                  <th className="text-right">Balance</th>
                 </tr>
               </thead>
               <tbody>
                 {(d.documents ?? []).map((x) => (
-                  <tr key={x.id} className="border-t border-gray-100">
-                    <td className="px-3 py-1.5">
+                  <tr key={x.id} className="border-t">
+                    <td>
                       <Link href={`/finance/invoices/view/${x.id}`} className="text-blue-700 hover:underline">
                         {x.invoiceNumber}
                       </Link>
                       {x.invoiceType === 'Credit Note' && <span className="ml-2 rounded bg-orange-100 px-1.5 text-xs text-orange-700">Credit note</span>}
                     </td>
-                    <td className="px-3 py-1.5">{x.invoiceDate}</td>
-                    <td className="px-3 py-1.5">{x.status}</td>
-                    <td className="px-3 py-1.5 text-right tabular-nums">{formatAmount(x.subtotal)}</td>
-                    <td className="px-3 py-1.5 text-right tabular-nums">{formatAmount(x.tax)}</td>
-                    <td className="px-3 py-1.5 text-right tabular-nums">{formatAmount(x.total)}</td>
-                    <td className="px-3 py-1.5 text-right tabular-nums">{formatAmount(x.balance)}</td>
+                    <td>{x.invoiceDate}</td>
+                    <td>{x.status}</td>
+                    <td className="text-right tabular-nums">{formatAmount(x.subtotal)}</td>
+                    <td className="text-right tabular-nums">{formatAmount(x.tax)}</td>
+                    <td className="text-right tabular-nums">{formatAmount(x.total)}</td>
+                    <td className="text-right tabular-nums">{formatAmount(x.balance)}</td>
                   </tr>
                 ))}
                 {!d.documents.length && (
                   <tr>
-                    <td colSpan={7} className="px-3 py-4 text-center text-gray-500">No posted invoices for this customer in the period.</td>
+                    <td colSpan={7} className="text-center text-gray-500">No posted invoices for this customer in the period.</td>
                   </tr>
                 )}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </>
       )}

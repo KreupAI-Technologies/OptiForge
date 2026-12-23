@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useRef } from 'react';
 import {
     FileText,
@@ -142,36 +144,35 @@ export default function FreightQuotesPage() {
     });
 
     return (
-        <div className="p-6 space-y-3 text-sm font-medium">
+        <div className="p-3 space-y-2 text-sm font-medium">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                        <FileText className="h-8 w-8 text-orange-600" />
+                    <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
                         Freight Quotes
                     </h1>
-                    <p className="text-gray-500 mt-1 uppercase text-[10px] font-black tracking-widest leading-none">
+                    <p className="text-gray-500 mt-1 text-xs font-semibold leading-none">
                         Request and manage freight quotations
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <button onClick={() => exportToCsv('freight-quotes', filteredQuotes)} className="px-4 py-2 border border-gray-200 bg-white text-gray-600 rounded-lg font-black uppercase text-[10px] tracking-widest hover:bg-gray-50 transition-colors flex items-center gap-2">
-                        <Download className="w-4 h-4" /> Export
-                    </button>
-                    <button onClick={() => setDialog({ mode: 'create' })} className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2 shadow-md font-black uppercase text-[10px] tracking-widest">
-                        <Plus className="w-4 h-4" /> Request Quote
-                    </button>
+                    <Button variant="outline" onClick={() => exportToCsv('freight-quotes', filteredQuotes)}>
+                        <Download /> Export
+                    </Button>
+                    <Button onClick={() => setDialog({ mode: 'create' })}>
+                        <Plus /> Request Quote
+                    </Button>
                 </div>
             </div>
 
             {isLoading && (
-                <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+                <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
                     <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
                     Loading freight quotes…
                 </div>
             )}
             {loadError && !isLoading && (
-                <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                     <AlertCircle className="h-4 w-4" />
                     {loadError}
                 </div>
@@ -179,90 +180,90 @@ export default function FreightQuotesPage() {
 
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
-                <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
+                <div className="bg-white p-3 rounded-lg border border-gray-100">
                     <div className="flex justify-between items-start">
                         <div>
-                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Total Quotes</p>
-                            <p className="text-2xl font-black text-gray-900 mt-1 italic tracking-tighter">{quoteStats.total}</p>
+                            <p className="text-xs font-semibold text-gray-400">Total Quotes</p>
+                            <p className="text-xl font-semibold text-gray-900 mt-1 italic">{quoteStats.total}</p>
                         </div>
-                        <div className="p-2 bg-gray-100 rounded-lg text-gray-600">
-                            <FileText className="w-4 h-4" />
+                        <div className="flex-shrink-0 text-gray-400">
+                            <FileText className="h-4 w-4" />
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-white p-3 rounded-xl border border-yellow-100 shadow-sm">
+                <div className="bg-white p-3 rounded-lg border border-yellow-100">
                     <div className="flex justify-between items-start">
                         <div>
-                            <p className="text-[10px] font-black text-yellow-600 uppercase tracking-widest">Pending</p>
-                            <p className="text-2xl font-black text-yellow-600 mt-1 italic tracking-tighter">{quoteStats.pending}</p>
+                            <p className="text-xs font-semibold text-yellow-600">Pending</p>
+                            <p className="text-xl font-semibold text-yellow-600 mt-1 italic">{quoteStats.pending}</p>
                         </div>
-                        <div className="p-2 bg-yellow-50 rounded-lg text-yellow-600">
-                            <Clock className="w-4 h-4" />
+                        <div className="flex-shrink-0 text-gray-400">
+                            <Clock className="h-4 w-4" />
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-white p-3 rounded-xl border border-green-100 shadow-sm">
+                <div className="bg-white p-3 rounded-lg border border-green-100">
                     <div className="flex justify-between items-start">
                         <div>
-                            <p className="text-[10px] font-black text-green-600 uppercase tracking-widest">Approved</p>
-                            <p className="text-2xl font-black text-green-600 mt-1 italic tracking-tighter">{quoteStats.approved}</p>
+                            <p className="text-xs font-semibold text-green-600">Approved</p>
+                            <p className="text-xl font-semibold text-green-600 mt-1 italic">{quoteStats.approved}</p>
                         </div>
-                        <div className="p-2 bg-green-50 rounded-lg text-green-600">
-                            <CheckCircle2 className="w-4 h-4" />
+                        <div className="flex-shrink-0 text-gray-400">
+                            <CheckCircle2 className="h-4 w-4" />
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-white p-3 rounded-xl border border-red-100 shadow-sm">
+                <div className="bg-white p-3 rounded-lg border border-red-100">
                     <div className="flex justify-between items-start">
                         <div>
-                            <p className="text-[10px] font-black text-red-600 uppercase tracking-widest">Rejected</p>
-                            <p className="text-2xl font-black text-red-600 mt-1 italic tracking-tighter">{quoteStats.rejected}</p>
+                            <p className="text-xs font-semibold text-red-600">Rejected</p>
+                            <p className="text-xl font-semibold text-red-600 mt-1 italic">{quoteStats.rejected}</p>
                         </div>
-                        <div className="p-2 bg-red-50 rounded-lg text-red-600">
-                            <XCircle className="w-4 h-4" />
+                        <div className="flex-shrink-0 text-gray-400">
+                            <XCircle className="h-4 w-4" />
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-white p-3 rounded-xl border border-blue-100 shadow-sm">
+                <div className="bg-white p-3 rounded-lg border border-blue-100">
                     <div className="flex justify-between items-start">
                         <div>
-                            <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">Avg Response</p>
-                            <p className="text-2xl font-black text-blue-600 mt-1 italic tracking-tighter">{quoteStats.avgResponseTime}</p>
+                            <p className="text-xs font-semibold text-blue-600">Avg Response</p>
+                            <p className="text-xl font-semibold text-blue-600 mt-1 italic">{quoteStats.avgResponseTime}</p>
                         </div>
-                        <div className="p-2 bg-blue-50 rounded-lg text-blue-600">
-                            <TrendingUp className="w-4 h-4" />
+                        <div className="flex-shrink-0 text-gray-400">
+                            <TrendingUp className="h-4 w-4" />
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-gray-900 p-3 rounded-xl text-white shadow-xl">
+                <div className="bg-gray-900 p-3 rounded-lg text-white">
                     <div className="flex justify-between items-start">
                         <div>
-                            <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Total Value</p>
-                            <p className="text-xl font-black text-white mt-1 italic tracking-tighter">
+                            <p className="text-xs font-semibold text-gray-500">Total Value</p>
+                            <p className="text-xl font-semibold text-white mt-1 italic">
                                 ${((Number(quoteStats.totalValue) || 0) / 1000000).toFixed(2)}M
                             </p>
                         </div>
-                        <div className="p-2 bg-gray-800 rounded-lg text-green-500">
-                            <DollarSign className="w-4 h-4" />
+                        <div className="flex-shrink-0 text-gray-400">
+                            <DollarSign className="h-4 w-4" />
                         </div>
                     </div>
                 </div>
             </div>
 
             {/* Filters & Search */}
-            <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-3">
+            <div className="bg-white rounded-lg border border-gray-100 p-3">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2 flex-wrap">
                         {['all', 'pending', 'approved', 'rejected'].map((f) => (
                             <button
                                 key={f}
                                 onClick={() => setFilter(f)}
-                                className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors ${filter === f
+                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase transition-colors ${filter === f
                                         ? 'bg-orange-600 text-white'
                                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                                     }`}
@@ -278,46 +279,46 @@ export default function FreightQuotesPage() {
                             placeholder="Search quotes..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-xs"
+                            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
                 </div>
             </div>
 
             {/* Quotes Table */}
-            <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+            <div className="bg-white rounded-lg border border-gray-100 overflow-hidden">
                 <div className="overflow-x-auto">
-                    <table className="w-full text-left">
-                        <thead className="bg-gray-50 text-[10px] uppercase font-black text-gray-400 border-b border-gray-100">
+                    <DataGrid search={false}>
+                        <thead className="font-semibold text-gray-400">
                             <tr>
-                                <th className="px-3 py-2">Quote ID</th>
-                                <th className="px-3 py-2">Customer</th>
-                                <th className="px-3 py-2">Route</th>
-                                <th className="px-3 py-2 text-center">Mode</th>
-                                <th className="px-3 py-2 text-center">Weight</th>
-                                <th className="px-3 py-2 text-center">Amount</th>
-                                <th className="px-3 py-2 text-center">Valid Until</th>
-                                <th className="px-3 py-2 text-center">Status</th>
-                                <th className="px-3 py-2 text-right">Actions</th>
+                                <th>Quote ID</th>
+                                <th>Customer</th>
+                                <th>Route</th>
+                                <th className="text-center">Mode</th>
+                                <th className="text-center">Weight</th>
+                                <th className="text-center">Amount</th>
+                                <th className="text-center">Valid Until</th>
+                                <th className="text-center">Status</th>
+                                <th className="text-right">Actions</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-50">
+                        <tbody>
                             {filteredQuotes.map((quote) => (
-                                <tr key={quote.id} className="hover:bg-gray-50 transition-colors group cursor-pointer">
-                                    <td className="px-3 py-2">
-                                        <span className="font-black text-gray-900 group-hover:text-orange-600 transition-colors">
+                                <tr key={quote.id} className="group cursor-pointer">
+                                    <td>
+                                        <span className="font-semibold text-gray-900 group-hover:text-orange-600 transition-colors">
                                             {quote.id}
                                         </span>
                                     </td>
-                                    <td className="px-3 py-2">
+                                    <td>
                                         <div>
-                                            <span className="font-bold text-gray-900">{quote.customer}</span>
-                                            <p className="text-[10px] text-gray-400">{quote.carrier}</p>
+                                            <span className="font-semibold text-gray-900">{quote.customer}</span>
+                                            <p className="text-xs text-gray-400">{quote.carrier}</p>
                                         </div>
                                     </td>
-                                    <td className="px-3 py-2">
-                                        <div className="text-[10px]">
-                                            <p className="text-gray-600 font-bold flex items-center gap-1">
+                                    <td>
+                                        <div className="text-xs">
+                                            <p className="text-gray-600 font-semibold flex items-center gap-1">
                                                 <MapPin className="w-3 h-3" /> {quote.origin}
                                             </p>
                                             <p className="text-gray-400 flex items-center gap-1 mt-0.5">
@@ -325,73 +326,73 @@ export default function FreightQuotesPage() {
                                             </p>
                                         </div>
                                     </td>
-                                    <td className="px-3 py-2 text-center">
+                                    <td className="text-center">
                                         <div className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 rounded text-gray-600">
                                             {getModeIcon(quote.mode)}
-                                            <span className="text-[10px] font-bold">{quote.mode}</span>
+                                            <span className="text-xs font-semibold">{quote.mode}</span>
                                         </div>
                                     </td>
-                                    <td className="px-3 py-2 text-center text-gray-600 font-bold text-[11px]">
+                                    <td className="text-center text-gray-600 font-semibold">
                                         {quote.weight}
                                     </td>
-                                    <td className="px-3 py-2 text-center">
-                                        <span className="font-black text-gray-900">${(quote.amount ?? 0).toLocaleString()}</span>
-                                        <p className="text-[9px] text-gray-400">{quote.transitTime}</p>
+                                    <td className="text-center">
+                                        <span className="font-semibold text-gray-900">${(quote.amount ?? 0).toLocaleString()}</span>
+                                        <p className="text-xs text-gray-400">{quote.transitTime}</p>
                                     </td>
-                                    <td className="px-3 py-2 text-center text-[10px] text-gray-600">
+                                    <td className="text-center text-gray-600">
                                         {quote.validUntil}
                                     </td>
-                                    <td className="px-3 py-2 text-center">
-                                        <span className={`inline-block px-2 py-0.5 rounded text-[9px] font-black uppercase border ${getStatusColor(quote.status)}`}>
+                                    <td className="text-center">
+                                        <span className={`inline-block px-2 py-0.5 rounded text-xs font-semibold uppercase border ${getStatusColor(quote.status)}`}>
                                             {quote.status}
                                         </span>
                                     </td>
-                                    <td className="px-3 py-2 text-right">
+                                    <td className="text-right">
                                         <div className="flex items-center gap-2 justify-end opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <button onClick={() => setDialog({ mode: 'view', record: rawOf.current.get(quote) })} className="p-1.5 bg-gray-100 rounded-lg text-gray-500 hover:bg-gray-200 transition-colors">
-                                                <Eye className="w-3 h-3" />
-                                            </button>
-                                            <button onClick={() => setDialog({ mode: 'edit', record: rawOf.current.get(quote) })} className="p-1.5 bg-blue-100 rounded-lg text-blue-600 hover:bg-blue-200 transition-colors">
-                                                <Edit className="w-3 h-3" />
-                                            </button>
+                                            <Button variant="ghost" size="icon" onClick={() => setDialog({ mode: 'view', record: rawOf.current.get(quote) })} className="h-7 w-7">
+                                                <Eye />
+                                            </Button>
+                                            <Button variant="ghost" size="icon" onClick={() => setDialog({ mode: 'edit', record: rawOf.current.get(quote) })} className="h-7 w-7">
+                                                <Edit />
+                                            </Button>
                                             {quote.status === 'Pending' && (
-                                                <button onClick={() => approve(quote.id)} className="p-1.5 bg-green-100 rounded-lg text-green-600 hover:bg-green-200 transition-colors">
-                                                    <CheckCircle2 className="w-3 h-3" />
-                                                </button>
+                                                <Button variant="ghost" size="icon" onClick={() => approve(quote.id)} className="h-7 w-7">
+                                                    <CheckCircle2 />
+                                                </Button>
                                             )}
                                         </div>
                                     </td>
                                 </tr>
                             ))}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </div>
             </div>
 
             {/* Quick Actions */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                <div className="bg-yellow-50 p-3 rounded-xl border border-yellow-100 flex items-start gap-2">
-                    <div className="p-2 bg-yellow-100 rounded-lg text-yellow-600">
-                        <Clock className="w-5 h-5" />
+                <div className="bg-yellow-50 p-3 rounded-lg border border-yellow-100 flex items-start gap-2">
+                    <div className="flex-shrink-0 text-gray-400">
+                        <Clock className="h-4 w-4" />
                     </div>
                     <div>
-                        <h4 className="text-xs font-black text-yellow-800 uppercase tracking-widest mb-1">Pending Review</h4>
-                        <p className="text-[11px] text-yellow-700">
+                        <h4 className="text-sm font-semibold text-yellow-800 mb-1">Pending Review</h4>
+                        <p className="text-xs text-yellow-700">
                             {quotes.filter((q) => q.status === 'Pending').length} quotes are waiting for approval.
                         </p>
-                        <button onClick={() => setFilter('pending')} className="mt-2 text-[10px] font-black text-yellow-800 uppercase tracking-widest flex items-center gap-1 hover:text-yellow-900">
+                        <button onClick={() => setFilter('pending')} className="mt-2 text-xs font-semibold text-yellow-800 flex items-center gap-1 hover:text-yellow-900 capitalize">
                             Review Pending <ChevronRight className="w-3 h-3" />
                         </button>
                     </div>
                 </div>
 
-                <div className="bg-orange-50 p-3 rounded-xl border border-orange-100 flex items-start gap-2">
-                    <div className="p-2 bg-orange-100 rounded-lg text-orange-600">
-                        <AlertCircle className="w-5 h-5" />
+                <div className="bg-orange-50 p-3 rounded-lg border border-orange-100 flex items-start gap-2">
+                    <div className="flex-shrink-0 text-gray-400">
+                        <AlertCircle className="h-4 w-4" />
                     </div>
                     <div>
-                        <h4 className="text-xs font-black text-orange-800 uppercase tracking-widest mb-1">Expiring Soon</h4>
-                        <p className="text-[11px] text-orange-700">
+                        <h4 className="text-sm font-semibold text-orange-800 mb-1">Expiring Soon</h4>
+                        <p className="text-xs text-orange-700">
                             Quotes past their validity date should be re-quoted before approval.
                         </p>
                     </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
 import { projectManagementService, type Project } from '@/services/ProjectManagementService'
 import { LiveTabShell, StatCard, money, useLoader } from '@/components/ui/LiveTabShell'
 
@@ -27,37 +28,37 @@ export default function FinancialRollup() {
       emptyText="No projects yet."
       onRetry={retry}
     >
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         <StatCard label="Portfolio budget" value={money(budget)} />
         <StatCard label="Spent" value={money(spent)} tone="text-blue-600" />
         <StatCard label="Remaining" value={money(budget - spent)} tone={budget - spent < 0 ? 'text-red-600' : 'text-green-600'} />
         <StatCard label="Projects over budget" value={over.length} tone={over.length ? 'text-red-600' : 'text-gray-900'} />
       </div>
-      <div className="overflow-x-auto rounded-lg bg-white shadow-sm">
-        <table className="min-w-full text-sm">
-          <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
+      <div className="overflow-x-auto rounded-lg bg-white">
+        <DataGrid>
+          <thead className="text-gray-500">
             <tr>
-              <th className="px-3 py-2">Project</th>
-              <th className="px-3 py-2">Status</th>
-              <th className="px-3 py-2 text-right">Budget</th>
-              <th className="px-3 py-2 text-right">Spent</th>
-              <th className="px-3 py-2 text-right">Variance</th>
-              <th className="px-3 py-2 text-right">Used</th>
+              <th>Project</th>
+              <th>Status</th>
+              <th className="text-right">Budget</th>
+              <th className="text-right">Spent</th>
+              <th className="text-right">Variance</th>
+              <th className="text-right">Used</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody>
             {[...rows].sort((a, b) => b.used - a.used).map((r) => (
               <tr key={r.id}>
-                <td className="px-3 py-2 font-medium text-gray-900">{r.name}</td>
-                <td className="px-3 py-2">{r.status}</td>
-                <td className="px-3 py-2 text-right">{money(r.budget)}</td>
-                <td className="px-3 py-2 text-right">{money(r.spent)}</td>
+                <td className="font-medium text-gray-900">{r.name}</td>
+                <td>{r.status}</td>
+                <td className="text-right">{money(r.budget)}</td>
+                <td className="text-right">{money(r.spent)}</td>
                 <td className={`px-3 py-2 text-right ${r.variance < 0 ? 'text-red-600' : ''}`}>{money(r.variance)}</td>
-                <td className="px-3 py-2 text-right">{r.budget > 0 ? `${Number(r.used ?? 0).toFixed(0)}%` : '—'}</td>
+                <td className="text-right">{r.budget > 0 ? `${Number(r.used ?? 0).toFixed(0)}%` : '—'}</td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
     </LiveTabShell>
   )

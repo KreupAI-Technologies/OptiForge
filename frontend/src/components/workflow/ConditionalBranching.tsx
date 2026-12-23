@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useCallback, useEffect, useState } from 'react'
 import { GitBranch, Plus, Trash2, Settings, Play, Check, X } from 'lucide-react'
@@ -113,7 +114,7 @@ export default function ConditionalBranching() {
   const renderCondition = (condition: Condition, key: number) => (
     <div key={key} className="flex items-center gap-2 p-2 bg-blue-50 border border-blue-200 rounded text-sm">
       <span className="font-medium text-blue-900">{condition.field}</span>
-      <span className="text-blue-600 font-bold">{OP_LABEL[condition.operator]}</span>
+      <span className="text-blue-600 font-semibold">{OP_LABEL[condition.operator]}</span>
       {condition.value !== undefined && <span className="text-blue-800">{JSON.stringify(condition.value)}</span>}
       {condition.description && <span className="text-xs text-blue-600 ml-2">({condition.description})</span>}
     </div>
@@ -127,7 +128,7 @@ export default function ConditionalBranching() {
             {renderCondition(condition, idx)}
             {idx < (group.conditions ?? []).length - 1 && (
               <div className="flex items-center justify-center my-1">
-                <span className="px-2 py-1 bg-purple-600 text-white text-xs font-bold rounded">{group.logicOperator}</span>
+                <span className="px-2 py-1 bg-purple-600 text-white text-xs font-semibold rounded">{group.logicOperator}</span>
               </div>
             )}
           </div>
@@ -137,9 +138,9 @@ export default function ConditionalBranching() {
   )
 
   const renderBranch = (branch: Branch, key: number) => (
-    <div key={key} className="p-4 bg-white border-2 border-gray-300 rounded-lg shadow-sm">
-      <div className="flex items-center gap-2 mb-3">
-        <GitBranch className="h-5 w-5 text-purple-600" />
+    <div key={key} className="p-3 bg-white border-2 border-gray-300 rounded-lg">
+      <div className="flex items-center gap-2 mb-2">
+        <GitBranch className="h-4 w-4 text-purple-600" />
         <h4 className="font-semibold text-gray-900">{branch.name}</h4>
         <span className="px-2 py-1 bg-purple-100 text-purple-700 text-xs font-medium rounded">Priority {branch.priority}</span>
       </div>
@@ -149,7 +150,7 @@ export default function ConditionalBranching() {
             {renderConditionGroup(group, idx)}
             {idx < (branch.conditionGroups ?? []).length - 1 && (
               <div className="flex items-center justify-center my-2">
-                <span className="px-3 py-1 bg-orange-600 text-white text-sm font-bold rounded">{branch.groupLogicOperator}</span>
+                <span className="px-3 py-1 bg-orange-600 text-white text-sm font-semibold rounded">{branch.groupLogicOperator}</span>
               </div>
             )}
           </div>
@@ -159,7 +160,7 @@ export default function ConditionalBranching() {
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-2">
             <Check className="h-4 w-4 text-green-600" />
-            <span className="text-xs font-medium text-green-700 uppercase">Then Actions</span>
+            <span className="text-xs font-medium text-green-700">Then Actions</span>
           </div>
           {(branch.thenActions ?? []).map((action, idx) => (
             <div key={idx} className="text-sm text-gray-700 bg-green-50 px-2 py-1 rounded mb-1">• {pretty(action)}</div>
@@ -169,7 +170,7 @@ export default function ConditionalBranching() {
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-2">
               <X className="h-4 w-4 text-red-600" />
-              <span className="text-xs font-medium text-red-700 uppercase">Else Actions</span>
+              <span className="text-xs font-medium text-red-700">Else Actions</span>
             </div>
             {(branch.elseActions ?? []).map((action, idx) => (
               <div key={idx} className="text-sm text-gray-700 bg-red-50 px-2 py-1 rounded mb-1">• {pretty(action)}</div>
@@ -182,33 +183,32 @@ export default function ConditionalBranching() {
 
   return (
     <div className="space-y-3">
-      <div className="bg-white shadow-lg p-3">
+      <div className="bg-white p-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-              <GitBranch className="h-8 w-8 text-purple-600" />
+            <h2 className="text-base font-semibold text-gray-900 flex items-center gap-3">
               Conditional Branching & Logic Builder
             </h2>
             <p className="text-gray-600 mt-1">IF/THEN/ELSE logic with AND/OR operators</p>
           </div>
-          <button onClick={() => setEditing({})} className="px-4 py-2 bg-purple-600 text-white rounded-lg flex items-center gap-2 hover:bg-purple-700">
-            <Plus className="h-5 w-5" />
+          <Button onClick={() => setEditing({})}>
+            <Plus />
             New Rule
-          </button>
+          </Button>
         </div>
         {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
       </div>
 
       {rules.length === 0 && !error && (
-        <div className="bg-white shadow p-6 text-center text-gray-500">No branching rules yet. Create one with New Rule.</div>
+        <div className="bg-white p-3 text-center text-gray-500">No branching rules yet. Create one with New Rule.</div>
       )}
 
       {rules.map((rule) => (
-        <div key={rule.id} className="bg-white shadow-lg border border-gray-200">
-          <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-purple-50 to-indigo-50">
+        <div key={rule.id} className="bg-white border border-gray-200">
+          <div className="p-3 border-b border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-semibold text-gray-900">{rule.name}</h3>
+                <h3 className="text-sm font-semibold text-gray-900">{rule.name}</h3>
                 {rule.description && <p className="text-sm text-gray-600 mt-1">{rule.description}</p>}
               </div>
               <div className="flex items-center gap-3">
@@ -216,51 +216,52 @@ export default function ConditionalBranching() {
                 <select
                   value={rule.status}
                   onChange={(e) => setStatus(rule, e.target.value)}
-                  className={`px-3 py-1 rounded-full text-sm font-medium border-0 ${getStatusColor(rule.status)}`}
+                  className={`px-1.5 py-0.5 rounded text-xs font-medium border-0 ${getStatusColor(rule.status)}`}
                 >
                   <option value="draft">DRAFT</option>
                   <option value="active">ACTIVE</option>
                   <option value="inactive">INACTIVE</option>
                 </select>
-                <button onClick={() => setEditing({ rule })} className="px-3 py-1 text-gray-700 hover:bg-gray-100 rounded flex items-center gap-1">
-                  <Settings className="h-4 w-4" />
+                <Button variant="ghost" size="sm" onClick={() => setEditing({ rule })}>
+                  <Settings />
                   Edit
-                </button>
+                </Button>
               </div>
             </div>
           </div>
 
-          <div className="p-8 bg-gray-50 space-y-3">
+          <div className="p-3 bg-gray-50 space-y-2">
             {[...rule.branches].sort((a, b) => a.priority - b.priority).map((branch, idx) => renderBranch(branch, idx))}
             {rule.defaultAction && (
-              <div className="p-4 bg-gray-100 border-2 border-dashed border-gray-400 rounded-lg">
-                <div className="text-sm font-medium text-gray-700 uppercase mb-2">Default Action</div>
+              <div className="p-3 bg-gray-100 border-2 border-dashed border-gray-400 rounded-lg">
+                <div className="text-sm font-medium text-gray-700 mb-2">Default Action</div>
                 <div className="text-sm text-gray-900">• {pretty(rule.defaultAction)}</div>
               </div>
             )}
           </div>
 
-          <div className="p-4 bg-white border-t border-gray-200 flex justify-between items-center">
+          <div className="p-3 bg-white border-t border-gray-200 flex justify-between items-center">
             <div className="text-sm text-gray-600">
               {(rule.branches ?? []).length} branches • {(rule.branches ?? []).reduce((sum, b) => sum + (b.conditionGroups ?? []).reduce((s, g) => s + (g.conditions ?? []).length, 0), 0)} conditions
             </div>
             <div className="flex gap-2">
-              <button
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => {
                   setTesting(rule)
                   setSample(sampleFor(rule))
                   setResult(null)
                   setTestError(null)
                 }}
-                className="px-3 py-1 text-green-700 hover:bg-green-100 rounded flex items-center gap-1"
               >
-                <Play className="h-4 w-4" />
+                <Play />
                 Test Rule
-              </button>
-              <button onClick={() => remove(rule)} className="px-3 py-1 text-red-700 hover:bg-red-100 rounded flex items-center gap-1">
-                <Trash2 className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => remove(rule)} className="text-red-700">
+                <Trash2 />
                 Delete
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -289,7 +290,7 @@ export default function ConditionalBranching() {
           error={testError}
           wide
         >
-          <textarea value={sample} onChange={(e) => setSample(e.target.value)} rows={8} className="w-full font-mono text-xs rounded border border-gray-300 p-2" />
+          <textarea value={sample} onChange={(e) => setSample(e.target.value)} rows={8} className="py-1.5 w-full font-mono rounded border border-gray-300 px-2 text-sm" />
           {result && (
             <div className="space-y-2 text-sm">
               <p className="font-semibold">

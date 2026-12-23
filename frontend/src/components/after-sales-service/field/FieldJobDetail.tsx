@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Edit, Printer } from 'lucide-react';
@@ -27,8 +29,8 @@ export function FieldJobDetail({ id }: { id: string }) {
   }, [id]);
   useEffect(load, [load]);
 
-  if (error && !job) return <p className="p-4 text-red-600">{error}</p>;
-  if (!job) return <p className="p-4 text-gray-500">Loading…</p>;
+  if (error && !job) return <p className="p-3 text-red-600">{error}</p>;
+  if (!job) return <p className="p-3 text-gray-500">Loading…</p>;
 
   const act = async (a: FieldAction) => {
     if (!FIELD_INSTANT.includes(a)) return setAction(a);
@@ -49,13 +51,13 @@ export function FieldJobDetail({ id }: { id: string }) {
   );
 
   return (
-    <div className="space-y-4 max-w-5xl">
+    <div className="space-y-2 max-w-5xl">
       <div className="flex flex-wrap justify-between gap-3 items-start">
         <div>
           <Link href="/after-sales-service/field-service" className="text-sm text-blue-600 inline-flex items-center gap-1">
             <ArrowLeft className="h-4 w-4" /> Field service
           </Link>
-          <h1 className="text-2xl font-bold">{job.jobNumber}</h1>
+          <h1 className="text-xl font-semibold">{job.jobNumber}</h1>
           <div className="flex gap-2 mt-1">
             <span className={`px-2 py-0.5 rounded text-xs ${FIELD_STATUS_TONE[job.status]}`}>{FIELD_STATUS_LABEL[job.status]}</span>
             <span className={`px-2 py-0.5 rounded text-xs capitalize ${PRIORITY_TONE[job.priority] ?? ''}`}>{job.priority}</span>
@@ -69,19 +71,19 @@ export function FieldJobDetail({ id }: { id: string }) {
             </button>
           ))}
           {['scheduled', 'assigned', 'dispatched'].includes(job.status) && (
-            <Link href={`/after-sales-service/field-service/edit/${job.id}`} className="px-3 py-2 text-sm rounded-lg border bg-white inline-flex items-center gap-1">
-              <Edit className="h-4 w-4" /> Edit
+            <Link href={`/after-sales-service/field-service/edit/${job.id}`} className={buttonVariants({ variant: 'outline' })}>
+              <Edit /> Edit
             </Link>
           )}
-          <button onClick={() => window.print()} className="px-3 py-2 text-sm rounded-lg border bg-white inline-flex items-center gap-1">
-            <Printer className="h-4 w-4" /> Print
-          </button>
+          <Button variant="outline" onClick={() => window.print()}>
+            <Printer /> Print
+          </Button>
         </div>
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      <div className="grid md:grid-cols-3 gap-4">
-        <div className="bg-white border rounded-lg p-4">
+      <div className="grid md:grid-cols-3 gap-2">
+        <div className="bg-white border rounded-lg p-3">
           <h2 className="font-semibold mb-2">Customer and site</h2>
           {row('Customer', job.customerName)}
           {row('Contact', job.customerContact)}
@@ -98,7 +100,7 @@ export function FieldJobDetail({ id }: { id: string }) {
               </Link>,
             )}
         </div>
-        <div className="bg-white border rounded-lg p-4">
+        <div className="bg-white border rounded-lg p-3">
           <h2 className="font-semibold mb-2">Schedule</h2>
           {row('Type', <span className="capitalize">{humanise(job.jobType)}</span>)}
           {row('Date', fmtDate(job.scheduledDate))}
@@ -112,7 +114,7 @@ export function FieldJobDetail({ id }: { id: string }) {
           {row('Finished', fmtDateTime(job.actualEndTime))}
           {row('Travel', job.travelTime != null ? `${job.travelTime} min` : null)}
         </div>
-        <div className="bg-white border rounded-lg p-4">
+        <div className="bg-white border rounded-lg p-3">
           <h2 className="font-semibold mb-2">Equipment and billing</h2>
           {row('Product', job.productName)}
           {row('Serial', job.serialNumber)}
@@ -126,13 +128,13 @@ export function FieldJobDetail({ id }: { id: string }) {
         </div>
       </div>
 
-      <div className="bg-white border rounded-lg p-4 space-y-2">
+      <div className="bg-white border rounded-lg p-3 space-y-2">
         <h2 className="font-semibold">Work</h2>
         <p className="text-sm"><span className="text-gray-500">To do: </span>{job.workDescription ?? '-'}</p>
         {job.workPerformed && <p className="text-sm"><span className="text-gray-500">Performed: </span>{job.workPerformed}</p>}
         {job.partsUsed && (job.partsUsed ?? []).length > 0 && (
-          <table className="text-sm min-w-full">
-            <thead className="text-left text-gray-500">
+          <DataGrid emptyText={null}>
+            <thead className="text-gray-500">
               <tr><th>Part</th><th>Description</th><th>Qty</th><th>Unit price</th></tr>
             </thead>
             <tbody>
@@ -140,7 +142,7 @@ export function FieldJobDetail({ id }: { id: string }) {
                 <tr key={i}><td>{p.partNumber ?? '-'}</td><td>{p.description}</td><td>{p.quantity}</td><td>{fmtMoney(p.unitPrice)}</td></tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         )}
         {job.status === 'completed' && (
           <p className="text-sm text-gray-600">
@@ -151,7 +153,7 @@ export function FieldJobDetail({ id }: { id: string }) {
         {job.cancellationReason && <p className="text-sm text-red-600">Cancelled: {job.cancellationReason}</p>}
       </div>
 
-      <div className="bg-white border rounded-lg p-4">
+      <div className="bg-white border rounded-lg p-3">
         <h2 className="font-semibold mb-2">Timeline</h2>
         <ol className="space-y-1 text-sm">
           {[...job.timeline].reverse().map((e, i) => (

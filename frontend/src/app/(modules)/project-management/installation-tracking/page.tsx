@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { exportToCsv } from '@/lib/export';
@@ -60,8 +62,6 @@ export default function InstallationTrackingPage() {
  const [filterStatus, setFilterStatus] = useState<string>('all');
  const [filterProject, setFilterProject] = useState<string>('all');
  const [selectedActivity, setSelectedActivity] = useState<InstallationActivity | null>(null);
- const [currentPage, setCurrentPage] = useState(1);
- const itemsPerPage = 10;
 
  // Modal states
  const [showAddModal, setShowAddModal] = useState(false);
@@ -128,9 +128,6 @@ export default function InstallationTrackingPage() {
   return matchesSearch && matchesStatus && matchesProject;
  });
 
- const totalPages = Math.ceil(filteredActivities.length / itemsPerPage);
- const startIndex = (currentPage - 1) * itemsPerPage;
- const paginatedActivities = filteredActivities.slice(startIndex, startIndex + itemsPerPage);
 
  const uniqueProjects = Array.from(new Set(mockActivities.map(a => a.projectId)));
 
@@ -154,15 +151,15 @@ export default function InstallationTrackingPage() {
  const getStatusIcon = (status: string) => {
   switch (status) {
    case 'Completed':
-    return <CheckCircle className="h-5 w-5 text-green-600" />;
+    return <CheckCircle className="h-4 w-4 text-green-600" />;
    case 'In Progress':
-    return <Clock className="h-5 w-5 text-blue-600" />;
+    return <Clock className="h-4 w-4 text-blue-600" />;
    case 'Delayed':
-    return <AlertTriangle className="h-5 w-5 text-red-600" />;
+    return <AlertTriangle className="h-4 w-4 text-red-600" />;
    case 'On Hold':
-    return <AlertTriangle className="h-5 w-5 text-yellow-600" />;
+    return <AlertTriangle className="h-4 w-4 text-yellow-600" />;
    default:
-    return <Clock className="h-5 w-5 text-gray-600" />;
+    return <Clock className="h-4 w-4 text-gray-600" />;
   }
  };
 
@@ -314,35 +311,32 @@ export default function InstallationTrackingPage() {
  };
 
  return (
-  <div className="p-6 space-y-3">
+  <div className="p-3 space-y-2">
    {/* Header */}
    <div className="flex justify-between items-center">
     <div>
-     <h1 className="text-3xl font-bold text-gray-900">Installation Tracking</h1>
+     <h1 className="text-xl font-semibold text-gray-900">Installation Tracking</h1>
      <p className="text-gray-600 mt-1">Real-time equipment installation progress monitoring</p>
     </div>
     <div className="flex flex-wrap gap-3">
-     <button
+     <Button
       onClick={() => setShowReportModal(true)}
-      className="flex items-center space-x-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
      >
-      <FileText className="h-5 w-5" />
+      <FileText />
       <span>Generate Report</span>
-     </button>
-     <button
+     </Button>
+     <Button
       onClick={() => setShowExportModal(true)}
-      className="flex items-center space-x-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700"
      >
-      <Download className="h-5 w-5" />
+      <Download />
       <span>Export</span>
-     </button>
-     <button
+     </Button>
+     <Button
       onClick={() => setShowAddModal(true)}
-      className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
      >
-      <Plus className="h-5 w-5" />
+      <Plus />
       <span>Add Activity</span>
-     </button>
+     </Button>
     </div>
    </div>
 
@@ -352,63 +346,63 @@ export default function InstallationTrackingPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Total Activities</p>
-       <p className="text-2xl font-bold text-gray-900">{stats.totalActivities}</p>
+       <p className="text-xl font-semibold text-gray-900">{stats.totalActivities}</p>
       </div>
-      <Wrench className="h-8 w-8 text-blue-600" />
+      <Wrench className="h-5 w-5 text-blue-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Completed</p>
-       <p className="text-2xl font-bold text-green-600">{stats.completed}</p>
+       <p className="text-xl font-semibold text-green-600">{stats.completed}</p>
       </div>
-      <CheckCircle className="h-8 w-8 text-green-600" />
+      <CheckCircle className="h-5 w-5 text-green-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">In Progress</p>
-       <p className="text-2xl font-bold text-blue-600">{stats.inProgress}</p>
+       <p className="text-xl font-semibold text-blue-600">{stats.inProgress}</p>
       </div>
-      <Clock className="h-8 w-8 text-blue-600" />
+      <Clock className="h-5 w-5 text-blue-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Not Started</p>
-       <p className="text-2xl font-bold text-gray-600">{stats.notStarted}</p>
+       <p className="text-xl font-semibold text-gray-600">{stats.notStarted}</p>
       </div>
-      <Calendar className="h-8 w-8 text-gray-600" />
+      <Calendar className="h-5 w-5 text-gray-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Delayed</p>
-       <p className="text-2xl font-bold text-red-600">{stats.delayed}</p>
+       <p className="text-xl font-semibold text-red-600">{stats.delayed}</p>
       </div>
-      <AlertTriangle className="h-8 w-8 text-red-600" />
+      <AlertTriangle className="h-5 w-5 text-red-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">On Hold</p>
-       <p className="text-2xl font-bold text-yellow-600">{stats.onHold}</p>
+       <p className="text-xl font-semibold text-yellow-600">{stats.onHold}</p>
       </div>
-      <AlertTriangle className="h-8 w-8 text-yellow-600" />
+      <AlertTriangle className="h-5 w-5 text-yellow-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Avg Progress</p>
-       <p className="text-2xl font-bold text-purple-600">{stats.avgProgress}%</p>
+       <p className="text-xl font-semibold text-purple-600">{stats.avgProgress}%</p>
       </div>
-      <TrendingUp className="h-8 w-8 text-purple-600" />
+      <TrendingUp className="h-5 w-5 text-purple-600" />
      </div>
     </div>
    </div>
@@ -423,7 +417,7 @@ export default function InstallationTrackingPage() {
        placeholder="Search by activity, equipment, project, location..."
        value={searchQuery}
        onChange={(e) => setSearchQuery(e.target.value)}
-       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       />
      </div>
      <div>
@@ -431,7 +425,7 @@ export default function InstallationTrackingPage() {
       <select
        value={filterStatus}
        onChange={(e) => setFilterStatus(e.target.value)}
-       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       >
        <option value="all">All Status</option>
        <option value="Not Started">Not Started</option>
@@ -446,7 +440,7 @@ export default function InstallationTrackingPage() {
       <select
        value={filterProject}
        onChange={(e) => setFilterProject(e.target.value)}
-       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       >
        <option value="all">All Projects</option>
        {uniqueProjects.map((project) => (
@@ -462,48 +456,48 @@ export default function InstallationTrackingPage() {
    {/* Installation Activities Table */}
    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
     <div className="overflow-x-auto">
-     <table className="w-full">
-      <thead className="bg-gray-50 border-b border-gray-200">
+     <DataGrid search={false} emptyText={null}>
+      <thead>
        <tr>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Activity / Equipment
         </th>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Project / Location
         </th>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Timeline
         </th>
-        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th className="text-center">
          Progress
         </th>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Team
         </th>
-        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Status
         </th>
-        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th className="text-center">
          Actions
         </th>
        </tr>
       </thead>
-      <tbody className="bg-white divide-y divide-gray-200">
-       {paginatedActivities.map((activity) => (
-        <tr key={activity.id} className="hover:bg-gray-50">
-         <td className="px-4 py-4">
+      <tbody>
+       {filteredActivities.map((activity) => (
+        <tr key={activity.id}>
+         <td>
           <div>
-           <div className="text-sm font-medium text-gray-900">{activity.activityNumber}</div>
-           <div className="text-sm text-gray-600">{activity.equipmentItem}</div>
+           <div className="font-medium text-gray-900">{activity.activityNumber}</div>
+           <div className="text-gray-600">{activity.equipmentItem}</div>
            <div className="text-xs text-gray-500">{activity.equipmentCode}</div>
           </div>
          </td>
-         <td className="px-4 py-4">
-          <div className="text-sm text-gray-900">{activity.projectId}</div>
+         <td>
+          <div className="text-gray-900">{activity.projectId}</div>
           <div className="text-xs text-gray-600">{activity.projectName}</div>
           <div className="text-xs text-gray-500">{activity.location}</div>
          </td>
-         <td className="px-4 py-4">
+         <td>
           <div className="text-xs text-gray-600">
            <div>Plan: {activity.plannedStartDate} to {activity.plannedEndDate}</div>
            {activity.actualStartDate && (
@@ -511,7 +505,7 @@ export default function InstallationTrackingPage() {
            )}
           </div>
          </td>
-         <td className="px-4 py-4">
+         <td>
           <div className="flex flex-col items-center">
            <div className="w-full bg-gray-200 rounded-full h-2 mb-1">
             <div
@@ -527,18 +521,18 @@ export default function InstallationTrackingPage() {
            <span className="text-xs font-semibold text-gray-900">{activity.progress}%</span>
           </div>
          </td>
-         <td className="px-4 py-4">
-          <div className="text-sm text-gray-900">{activity.assignedTeam}</div>
+         <td>
+          <div className="text-gray-900">{activity.assignedTeam}</div>
           <div className="text-xs text-gray-500">{activity.supervisor}</div>
           <div className="flex items-center text-xs text-gray-500">
            <Users className="h-3 w-3 mr-1" />
            {activity.teamSize} members
           </div>
          </td>
-         <td className="px-4 py-4">
+         <td>
           <div className="flex items-center space-x-2">
            {getStatusIcon(activity.status)}
-           <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(activity.status)}`}>
+           <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(activity.status)}`}>
             {activity.status}
            </span>
           </div>
@@ -548,145 +542,131 @@ export default function InstallationTrackingPage() {
            </div>
           )}
          </td>
-         <td className="px-4 py-4">
+         <td>
           <div className="flex flex-col gap-1">
            <div className="flex items-center justify-center gap-1">
-            <button
+            <Button
+             variant="ghost"
+             size="icon"
              onClick={() => openDetailsModal(activity)}
-             className="p-1.5 text-slate-600 hover:bg-slate-50 rounded"
+             className="h-7 w-7"
              title="View Details"
             >
-             <Eye className="h-4 w-4" />
-            </button>
-            <button
+             <Eye />
+            </Button>
+            <Button
+             variant="ghost"
+             size="icon"
              onClick={() => openEditModal(activity)}
-             className="p-1.5 text-green-600 hover:bg-green-50 rounded"
+             className="h-7 w-7"
              title="Edit Activity"
             >
-             <Edit className="h-4 w-4" />
-            </button>
-            <button
+             <Edit />
+            </Button>
+            <Button
+             variant="ghost"
+             size="icon"
              onClick={() => openProgressModal(activity)}
-             className="p-1.5 text-purple-600 hover:bg-purple-50 rounded"
+             className="h-7 w-7"
              title="Update Progress"
             >
-             <TrendingUp className="h-4 w-4" />
-            </button>
-            <button
+             <TrendingUp />
+            </Button>
+            <Button
+             variant="ghost"
+             size="icon"
              onClick={() => openPhotosModal(activity)}
-             className="p-1.5 text-orange-600 hover:bg-orange-50 rounded"
+             className="h-7 w-7"
              title="Upload Photos"
             >
-             <Upload className="h-4 w-4" />
-            </button>
+             <Upload />
+            </Button>
            </div>
            <div className="flex items-center justify-center gap-1">
-            <button
+            <Button
+             variant="ghost"
+             size="icon"
              onClick={() => openSafetyModal(activity)}
-             className="p-1.5 text-green-600 hover:bg-green-50 rounded"
+             className="h-7 w-7"
              title="Safety Checklist"
             >
-             <CheckCircle className="h-4 w-4" />
-            </button>
-            <button
+             <CheckCircle />
+            </Button>
+            <Button
+             variant="ghost"
+             size="icon"
              onClick={() => openQualityModal(activity)}
-             className="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded"
+             className="h-7 w-7"
              title="Quality Check"
             >
-             <CheckCircle className="h-4 w-4" />
-            </button>
-            <button
+             <CheckCircle />
+            </Button>
+            <Button
+             variant="ghost"
+             size="icon"
              onClick={() => openIssueModal(activity)}
-             className="p-1.5 text-red-600 hover:bg-red-50 rounded"
+             className="text-red-700 h-7 w-7"
              title="Report Issue"
             >
-             <AlertTriangle className="h-4 w-4" />
-            </button>
-            <button
+             <AlertTriangle />
+            </Button>
+            <Button
+             variant="ghost"
+             size="icon"
              onClick={() => openStatusModal(activity)}
-             className="p-1.5 text-yellow-600 hover:bg-yellow-50 rounded"
+             className="h-7 w-7"
              title="Update Status"
             >
-             <AlertTriangle className="h-4 w-4" />
-            </button>
+             <AlertTriangle />
+            </Button>
            </div>
            <div className="flex items-center justify-center gap-1">
-            <button
+            <Button
+             variant="ghost"
+             size="icon"
              onClick={() => openTeamModal(activity)}
-             className="p-1.5 text-cyan-600 hover:bg-cyan-50 rounded"
+             className="h-7 w-7"
              title="Assign Team"
             >
-             <Users className="h-4 w-4" />
-            </button>
-            <button
+             <Users />
+            </Button>
+            <Button
+             variant="ghost"
+             size="icon"
              onClick={() => openScheduleModal(activity)}
-             className="p-1.5 text-pink-600 hover:bg-pink-50 rounded"
+             className="h-7 w-7"
              title="Schedule"
             >
-             <Calendar className="h-4 w-4" />
-            </button>
-            <button
+             <Calendar />
+            </Button>
+            <Button
+             variant="ghost"
+             size="icon"
              onClick={() => openMaterialsModal(activity)}
-             className="p-1.5 text-teal-600 hover:bg-teal-50 rounded"
+             className="h-7 w-7"
              title="Materials"
             >
-             <Package className="h-4 w-4" />
-            </button>
-            <button
+             <Package />
+            </Button>
+            <Button
+             variant="ghost"
+             size="icon"
              onClick={() => openDependenciesModal(activity)}
-             className="p-1.5 text-violet-600 hover:bg-violet-50 rounded"
+             className="h-7 w-7"
              title="Dependencies"
             >
-             <Link className="h-4 w-4" />
-            </button>
+             <Link />
+            </Button>
            </div>
           </div>
          </td>
         </tr>
        ))}
       </tbody>
-     </table>
+     </DataGrid>
     </div>
 
     {/* Pagination */}
-    <div className="bg-gray-50 px-4 py-3 border-t border-gray-200">
-     <div className="flex items-center justify-between">
-      <div className="text-sm text-gray-700">
-       Showing <span className="font-medium">{startIndex + 1}</span> to{' '}
-       <span className="font-medium">{Math.min(startIndex + itemsPerPage, filteredActivities.length)}</span> of{' '}
-       <span className="font-medium">{filteredActivities.length}</span> activities
-      </div>
-      <div className="flex space-x-2">
-       <button
-        onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-        disabled={currentPage === 1}
-        className="px-3 py-1 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-       >
-        Previous
-       </button>
-       {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-        <button
-         key={page}
-         onClick={() => setCurrentPage(page)}
-         className={`px-3 py-1 border rounded-md text-sm font-medium ${
-          currentPage === page
-           ? 'bg-blue-600 text-white border-blue-600'
-           : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
-         }`}
-        >
-         {page}
-        </button>
-       ))}
-       <button
-        onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-        disabled={currentPage === totalPages}
-        className="px-3 py-1 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-       >
-        Next
-       </button>
-      </div>
-     </div>
-    </div>
    </div>
 
    {/* Modals */}

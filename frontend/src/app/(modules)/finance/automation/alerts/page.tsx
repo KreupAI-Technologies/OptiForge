@@ -1,5 +1,6 @@
 'use client'
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { useState, useEffect, useCallback } from 'react'
 import { Bell, AlertTriangle, Info, CheckCircle, Clock, DollarSign, TrendingUp, Settings, Mail } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
@@ -104,10 +105,10 @@ export default function AlertsNotificationsPage() {
 
   const getAlertIcon = (type: string) => {
     switch (type) {
-      case 'critical': return <AlertTriangle className="h-5 w-5 text-red-600" />
-      case 'warning': return <Bell className="h-5 w-5 text-yellow-600" />
-      case 'success': return <CheckCircle className="h-5 w-5 text-green-600" />
-      default: return <Info className="h-5 w-5 text-blue-600" />
+      case 'critical': return <AlertTriangle className="h-4 w-4 text-red-600" />
+      case 'warning': return <Bell className="h-4 w-4 text-yellow-600" />
+      case 'success': return <CheckCircle className="h-4 w-4 text-green-600" />
+      default: return <Info className="h-4 w-4 text-blue-600" />
     }
   }
 
@@ -133,18 +134,18 @@ export default function AlertsNotificationsPage() {
   }
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-rose-50 to-pink-50 px-3 py-2">
-      <div className="w-full space-y-3">
+    <div className="p-3">
+      <div className="w-full space-y-2">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Alerts & Notifications</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Alerts & Notifications</h1>
             <p className="text-gray-600 mt-1">Smart notification system for financial events</p>
           </div>
           <a
             href="#notification-rules"
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-rose-600 to-pink-600 text-white rounded-lg hover:from-rose-700 hover:to-pink-700"
+            className={buttonVariants({ variant: 'destructive' })}
           >
-            <Settings className="h-5 w-5" />
+            <Settings />
             Configure Rules
           </a>
         </div>
@@ -153,64 +154,64 @@ export default function AlertsNotificationsPage() {
         {error && <p className="text-sm text-red-600">{error}</p>}
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center gap-3 mb-2">
-              <Bell className="h-6 w-6 text-rose-600" />
+              <Bell className="h-4 w-4 text-rose-600" />
               <span className="text-sm text-gray-600">Total Alerts</span>
             </div>
-            <p className="text-2xl font-bold text-gray-900">{stats.totalAlerts}</p>
+            <p className="text-xl font-semibold text-gray-900">{stats.totalAlerts}</p>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center gap-3 mb-2">
-              <Mail className="h-6 w-6 text-blue-600" />
+              <Mail className="h-4 w-4 text-blue-600" />
               <span className="text-sm text-gray-600">Unread</span>
             </div>
-            <p className="text-2xl font-bold text-blue-600">{stats.unreadAlerts}</p>
+            <p className="text-xl font-semibold text-blue-600">{stats.unreadAlerts}</p>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center gap-3 mb-2">
-              <AlertTriangle className="h-6 w-6 text-red-600" />
+              <AlertTriangle className="h-4 w-4 text-red-600" />
               <span className="text-sm text-gray-600">Critical</span>
             </div>
-            <p className="text-2xl font-bold text-red-600">{stats.criticalAlerts}</p>
+            <p className="text-xl font-semibold text-red-600">{stats.criticalAlerts}</p>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center gap-3 mb-2">
-              <Clock className="h-6 w-6 text-orange-600" />
+              <Clock className="h-4 w-4 text-orange-600" />
               <span className="text-sm text-gray-600">Action Required</span>
             </div>
-            <p className="text-2xl font-bold text-orange-600">{stats.actionRequired}</p>
+            <p className="text-xl font-semibold text-orange-600">{stats.actionRequired}</p>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center gap-3 mb-2">
-              <CheckCircle className="h-6 w-6 text-green-600" />
+              <CheckCircle className="h-4 w-4 text-green-600" />
               <span className="text-sm text-gray-600">Active Rules</span>
             </div>
-            <p className="text-2xl font-bold text-green-600">{stats.activeRules}</p>
+            <p className="text-xl font-semibold text-green-600">{stats.activeRules}</p>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center gap-3 mb-2">
-              <TrendingUp className="h-6 w-6 text-purple-600" />
+              <TrendingUp className="h-4 w-4 text-purple-600" />
               <span className="text-sm text-gray-600">Today</span>
             </div>
-            <p className="text-2xl font-bold text-purple-600">{stats.alertsToday}</p>
+            <p className="text-xl font-semibold text-purple-600">{stats.alertsToday}</p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
           <div className="space-y-2">
-            <h2 className="text-xl font-semibold text-gray-900">Recent Alerts</h2>
+            <h2 className="text-base font-semibold text-gray-900">Recent Alerts</h2>
             {!loading && alerts.length === 0 && (
               <p className="text-sm text-gray-500">No alerts found.</p>
             )}
             {alerts.map((alert) => (
-              <div key={alert.id} className={`rounded-xl shadow-sm border-2 p-5 ${getAlertColor(alert.type)} ${!alert.read ? 'ring-2 ring-offset-2 ring-rose-500' : ''}`}>
-                <div className="flex items-start justify-between mb-3">
+              <div key={alert.id} className={`rounded-lg border-2 p-3 ${getAlertColor(alert.type)} ${!alert.read ? 'ring-2 ring-offset-2 ring-rose-500' : ''}`}>
+                <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-3">
                     {getAlertIcon(alert.type)}
                     <div>
@@ -219,33 +220,35 @@ export default function AlertsNotificationsPage() {
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCategoryColor(alert.category)}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getCategoryColor(alert.category)}`}>
                       {(alert.category ?? '').toUpperCase()}
                     </span>
                     {alert.actionRequired && (
-                      <span className="px-2 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-700">
+                      <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-orange-100 text-orange-700">
                         ACTION
                       </span>
                     )}
                   </div>
                 </div>
-                <p className="text-sm text-gray-700 mb-3">{alert.message}</p>
+                <p className="text-sm text-gray-700 mb-2">{alert.message}</p>
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-gray-600">Related to: <span className="font-mono font-semibold">{alert.relatedTo}</span></span>
                   <div className="flex gap-2">
-                    <button
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => handleDeleteAlert(alert.id)}
-                      className="px-3 py-1 text-xs border border-gray-300 rounded hover:bg-white"
                     >
                       Dismiss
-                    </button>
+                    </Button>
                     {alert.actionRequired && (
-                      <button
+                      <Button
+                        variant="destructive"
+                        size="sm"
                         onClick={() => handleToggleAlert(alert.id, alert.read)}
-                        className="px-3 py-1 text-xs bg-rose-600 text-white rounded hover:bg-rose-700"
                       >
                         Take Action
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>

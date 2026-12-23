@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -164,21 +165,21 @@ export default function EditPricingRulePage() {
 
   const getRuleTypeIcon = (type: string) => {
     switch (type) {
-      case 'volume': return <TrendingUp className="w-5 h-5" />;
-      case 'customer': return <Users className="w-5 h-5" />;
-      case 'product': return <Package className="w-5 h-5" />;
-      case 'seasonal': return <Calendar className="w-5 h-5" />;
-      case 'bundle': return <Package className="w-5 h-5" />;
-      case 'time-limited': return <Calendar className="w-5 h-5" />;
-      default: return <AlertCircle className="w-5 h-5" />;
+      case 'volume': return <TrendingUp className="w-4 h-4" />;
+      case 'customer': return <Users className="w-4 h-4" />;
+      case 'product': return <Package className="w-4 h-4" />;
+      case 'seasonal': return <Calendar className="w-4 h-4" />;
+      case 'bundle': return <Package className="w-4 h-4" />;
+      case 'time-limited': return <Calendar className="w-4 h-4" />;
+      default: return <AlertCircle className="w-4 h-4" />;
     }
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       <div className="">
         {/* Header */}
-        <div className="mb-8">
+        <div className="mb-2">
           <button
             onClick={() => router.back()}
             className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-2"
@@ -186,17 +187,17 @@ export default function EditPricingRulePage() {
             <ArrowLeft className="w-4 h-4" />
             Back to Pricing Rules
           </button>
-          <h1 className="text-3xl font-bold text-gray-900">Edit Pricing Rule</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Edit Pricing Rule</h1>
           <p className="text-gray-600 mt-2">Update pricing rule configuration</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <form onSubmit={handleSubmit} className="space-y-2">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
             {/* Main Form */}
-            <div className="lg:col-span-2 space-y-3">
+            <div className="lg:col-span-2 space-y-2">
               {/* Basic Information */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Basic Information</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Basic Information</h2>
                 <div className="space-y-2">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -206,7 +207,7 @@ export default function EditPricingRulePage() {
                       type="text"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                      className={`w-full px-3 py-2 border rounded-lg ${
                         errors.name ? 'border-red-500' : 'border-gray-300'
                       }`}
                       placeholder="e.g., Enterprise Volume Discount"
@@ -222,7 +223,7 @@ export default function EditPricingRulePage() {
                       value={formData.description}
                       onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                       rows={3}
-                      className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                      className={`w-full px-3 py-2 border rounded-lg ${
                         errors.description ? 'border-red-500' : 'border-gray-300'
                       }`}
                       placeholder="Describe when and how this rule should be applied"
@@ -238,7 +239,7 @@ export default function EditPricingRulePage() {
                       <select
                         value={formData.ruleType}
                         onChange={(e) => setFormData({ ...formData, ruleType: e.target.value as any })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="volume">Volume Based</option>
                         <option value="customer">Customer Based</option>
@@ -258,7 +259,7 @@ export default function EditPricingRulePage() {
                         value={formData.priority}
                         onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
                         min="1"
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                        className={`w-full px-3 py-2 border rounded-lg ${
                           errors.priority ? 'border-red-500' : 'border-gray-300'
                         }`}
                         placeholder="1"
@@ -271,7 +272,7 @@ export default function EditPricingRulePage() {
 
               {/* Discount Configuration */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Discount Configuration</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Discount Configuration</h2>
                 <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-2">
                     <div>
@@ -281,7 +282,7 @@ export default function EditPricingRulePage() {
                       <select
                         value={formData.discountType}
                         onChange={(e) => setFormData({ ...formData, discountType: e.target.value as any })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="percentage">Percentage</option>
                         <option value="fixed">Fixed Amount</option>
@@ -300,15 +301,15 @@ export default function EditPricingRulePage() {
                           onChange={(e) => setFormData({ ...formData, discountValue: e.target.value })}
                           min="0"
                           step="0.01"
-                          className={`w-full pl-10 pr-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                          className={`w-full pl-10 pr-3 py-2 border rounded-lg ${
                             errors.discountValue ? 'border-red-500' : 'border-gray-300'
                           }`}
                           placeholder={formData.discountType === 'percentage' ? '15' : '500'}
                         />
                         {formData.discountType === 'percentage' ? (
-                          <Percent className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                          <Percent className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                         ) : (
-                          <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                          <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                         )}
                       </div>
                       {errors.discountValue && <p className="text-red-600 text-sm mt-1">{errors.discountValue}</p>}
@@ -319,7 +320,7 @@ export default function EditPricingRulePage() {
 
               {/* Validity Period */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Validity Period</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Validity Period</h2>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -329,7 +330,7 @@ export default function EditPricingRulePage() {
                       type="date"
                       value={formData.validFrom}
                       onChange={(e) => setFormData({ ...formData, validFrom: e.target.value })}
-                      className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                      className={`w-full px-3 py-2 border rounded-lg ${
                         errors.validFrom ? 'border-red-500' : 'border-gray-300'
                       }`}
                     />
@@ -344,7 +345,7 @@ export default function EditPricingRulePage() {
                       type="date"
                       value={formData.validUntil}
                       onChange={(e) => setFormData({ ...formData, validUntil: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                     <p className="text-xs text-gray-500 mt-1">Leave empty for no end date</p>
                   </div>
@@ -354,7 +355,7 @@ export default function EditPricingRulePage() {
               {/* Conditions */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <h2 className="text-lg font-semibold text-gray-900">Conditions *</h2>
+                  <h2 className="text-base font-semibold text-gray-900">Conditions *</h2>
                   <button
                     type="button"
                     onClick={addCondition}
@@ -371,17 +372,19 @@ export default function EditPricingRulePage() {
                         type="text"
                         value={condition}
                         onChange={(e) => updateCondition(index, e.target.value)}
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., Order quantity > 100"
                       />
                       {conditions.length > 1 && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           type="button"
                           onClick={() => removeCondition(index)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                          className="text-red-700"
                         >
-                          <X className="w-5 h-5" />
-                        </button>
+                          <X />
+                        </Button>
                       )}
                     </div>
                   ))}
@@ -392,7 +395,7 @@ export default function EditPricingRulePage() {
               {/* Applicable Products */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <h2 className="text-lg font-semibold text-gray-900">Applicable Products *</h2>
+                  <h2 className="text-base font-semibold text-gray-900">Applicable Products *</h2>
                   <button
                     type="button"
                     onClick={addProduct}
@@ -409,17 +412,19 @@ export default function EditPricingRulePage() {
                         type="text"
                         value={product}
                         onChange={(e) => updateProduct(index, e.target.value)}
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., All Software Products"
                       />
                       {applicableProducts.length > 1 && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           type="button"
                           onClick={() => removeProduct(index)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                          className="text-red-700"
                         >
-                          <X className="w-5 h-5" />
-                        </button>
+                          <X />
+                        </Button>
                       )}
                     </div>
                   ))}
@@ -430,7 +435,7 @@ export default function EditPricingRulePage() {
               {/* Applicable Customers */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <h2 className="text-lg font-semibold text-gray-900">Applicable Customers *</h2>
+                  <h2 className="text-base font-semibold text-gray-900">Applicable Customers *</h2>
                   <button
                     type="button"
                     onClick={addCustomer}
@@ -447,17 +452,19 @@ export default function EditPricingRulePage() {
                         type="text"
                         value={customer}
                         onChange={(e) => updateCustomer(index, e.target.value)}
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., All Customers"
                       />
                       {applicableCustomers.length > 1 && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           type="button"
                           onClick={() => removeCustomer(index)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                          className="text-red-700"
                         >
-                          <X className="w-5 h-5" />
-                        </button>
+                          <X />
+                        </Button>
                       )}
                     </div>
                   ))}
@@ -470,20 +477,21 @@ export default function EditPricingRulePage() {
                 <p className="text-sm text-red-600">{submitError}</p>
               )}
               <div className="flex gap-2">
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={() => router.back()}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 font-medium"
+                  className="flex-1"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   disabled={saving}
-                  className="flex-1 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-60"
+                  className="flex-1"
                 >
                   {saving ? 'Saving…' : 'Save Changes'}
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -491,21 +499,21 @@ export default function EditPricingRulePage() {
             <div className="space-y-3">
               {/* Current Performance */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Current Performance</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Current Performance</h3>
                 <div className="space-y-2">
-                  <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3">
-                    <div className="text-sm text-blue-700 mb-1">Times Applied</div>
-                    <div className="text-2xl font-bold text-blue-900">{stats.usageCount}</div>
+                  <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                    <div className="text-sm text-gray-600 mb-1">Times Applied</div>
+                    <div className="text-xl font-semibold text-gray-900">{stats.usageCount}</div>
                   </div>
 
-                  <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3">
-                    <div className="text-sm text-green-700 mb-1">Total Savings</div>
-                    <div className="text-2xl font-bold text-green-900">
+                  <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                    <div className="text-sm text-gray-600 mb-1">Total Savings</div>
+                    <div className="text-xl font-semibold text-gray-900">
                       ${((Number(stats.totalSavings) || 0) / 1000).toFixed(0)}K
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-gray-200">
+                  <div className="pt-3 border-t border-gray-200">
                     <div className="text-sm text-gray-600 mb-1">Created</div>
                     <div className="text-gray-900">
                       {dateText(stats.createdDate)}
@@ -516,7 +524,7 @@ export default function EditPricingRulePage() {
 
               {/* Rule Summary */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Rule Summary</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Rule Summary</h3>
                 <div className="space-y-2">
                   <div>
                     <div className="text-sm text-gray-600 mb-1">Rule Type</div>
@@ -560,13 +568,13 @@ export default function EditPricingRulePage() {
                     </span>
                   </div>
 
-                  <div className="pt-4 border-t border-gray-200">
+                  <div className="pt-3 border-t border-gray-200">
                     <label className="flex items-center gap-2 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={formData.isActive}
                         onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                        className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                        className="w-4 h-4 text-blue-600 rounded"
                       />
                       <span className="text-sm text-gray-700">Rule is active</span>
                     </label>

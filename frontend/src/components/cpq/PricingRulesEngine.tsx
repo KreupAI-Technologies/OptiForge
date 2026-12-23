@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
@@ -122,38 +123,38 @@ export const PricingRulesEngine: React.FC<PricingRulesEngineProps> = ({
   };
 
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div className={`space-y-2 ${className}`}>
       {/* Stats Bar */}
       <div className="grid grid-cols-4 gap-2">
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
+        <div className="bg-primary-600 rounded-lg p-3 text-white">
           <p className="text-sm opacity-90">Total Rules</p>
-          <p className="text-3xl font-bold">{stats.total}</p>
+          <p className="text-xl font-semibold">{stats.total}</p>
         </div>
-        <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
+        <div className="bg-green-600 rounded-lg p-3 text-white">
           <p className="text-sm opacity-90">Active</p>
-          <p className="text-3xl font-bold">{stats.active}</p>
+          <p className="text-xl font-semibold">{stats.active}</p>
         </div>
-        <div className="bg-gradient-to-br from-gray-500 to-gray-600 rounded-lg p-3 text-white">
+        <div className="bg-gray-600 rounded-lg p-3 text-white">
           <p className="text-sm opacity-90">Inactive</p>
-          <p className="text-3xl font-bold">{stats.inactive}</p>
+          <p className="text-xl font-semibold">{stats.inactive}</p>
         </div>
-        <div className="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-lg p-3 text-white">
+        <div className="bg-amber-600 rounded-lg p-3 text-white">
           <p className="text-sm opacity-90">Draft</p>
-          <p className="text-3xl font-bold">{stats.draft}</p>
+          <p className="text-xl font-semibold">{stats.draft}</p>
         </div>
       </div>
 
       {/* Toolbar */}
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-4 flex-1">
+          <div className="flex items-center space-x-3 flex-1">
             {/* Search */}
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search rules..."
-              className="flex-1 max-w-md px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 flex-1 max-w-md rounded border border-gray-300 px-2 text-sm"
             />
 
             {/* Filter */}
@@ -176,19 +177,18 @@ export const PricingRulesEngine: React.FC<PricingRulesEngineProps> = ({
 
           {/* Create Button */}
           {onCreateRule && (
-            <button
+            <Button
               onClick={onCreateRule}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               <span>New Rule</span>
-            </button>
+            </Button>
           )}
         </div>
       </div>
 
       {/* Rules List */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         {filteredRules.length > 0 ? (
           filteredRules
             .sort((a, b) => b.priority - a.priority)
@@ -199,15 +199,15 @@ export const PricingRulesEngine: React.FC<PricingRulesEngineProps> = ({
               return (
                 <div
                   key={rule.id}
-                  className="bg-white rounded-lg border-2 border-gray-200 hover:border-blue-400 hover:shadow-lg transition-all p-3"
+                  className="bg-white rounded-lg border-2 border-gray-200 hover:border-blue-400 p-3"
                 >
                   <div className="flex items-start justify-between">
                     {/* Rule Info */}
-                    <div className="flex items-start space-x-4 flex-1">
+                    <div className="flex items-start space-x-3 flex-1">
                       {/* Icon & Priority */}
                       <div className="flex flex-col items-center space-y-2">
-                        <div className={`p-3 rounded-lg ${typeConfig.bg}`}>
-                          <Icon className={`h-6 w-6 ${typeConfig.color}`} />
+                        <div className="flex-shrink-0 text-gray-400">
+                          <Icon className="h-4 w-4" />
                         </div>
                         <div className="text-xs text-gray-500">
                           <div className="font-semibold">Priority</div>
@@ -218,12 +218,12 @@ export const PricingRulesEngine: React.FC<PricingRulesEngineProps> = ({
                       {/* Details */}
                       <div className="flex-1">
                         <div className="flex items-center space-x-3 mb-2">
-                          <h3 className="text-lg font-bold text-gray-900">{rule.name}</h3>
-                          <span className={`px-2 py-1 rounded-full text-xs font-semibold ${typeConfig.bg} ${typeConfig.color}`}>
+                          <h3 className="text-sm font-semibold text-gray-900">{rule.name}</h3>
+                          <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${typeConfig.bg} ${typeConfig.color}`}>
                             {typeConfig.label}
                           </span>
                           <span
-                            className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                            className={`px-1.5 py-0.5 rounded text-xs font-semibold ${
                               rule.status === 'active'
                                 ? 'bg-green-100 text-green-700'
                                 : rule.status === 'inactive'
@@ -236,17 +236,17 @@ export const PricingRulesEngine: React.FC<PricingRulesEngineProps> = ({
                         </div>
 
                         {rule.description && (
-                          <p className="text-sm text-gray-600 mb-3">{rule.description}</p>
+                          <p className="text-sm text-gray-600 mb-2">{rule.description}</p>
                         )}
 
                         {/* Conditions */}
-                        <div className="mb-3">
+                        <div className="mb-2">
                           <p className="text-xs font-semibold text-gray-700 mb-2">Conditions:</p>
                           <div className="flex flex-wrap gap-2">
                             {(rule.conditions ?? []).map((condition, idx) => (
                               <div key={condition.id} className="flex items-center space-x-2">
                                 {idx > 0 && (
-                                  <span className="text-xs font-bold text-purple-600">
+                                  <span className="text-xs font-semibold text-purple-600">
                                     {condition.logicOperator || 'AND'}
                                   </span>
                                 )}
@@ -259,7 +259,7 @@ export const PricingRulesEngine: React.FC<PricingRulesEngineProps> = ({
                         </div>
 
                         {/* Actions */}
-                        <div className="mb-3">
+                        <div className="mb-2">
                           <p className="text-xs font-semibold text-gray-700 mb-2">Actions:</p>
                           <div className="flex flex-wrap gap-2">
                             {(rule.actions ?? []).map((action, idx) => (
@@ -272,7 +272,7 @@ export const PricingRulesEngine: React.FC<PricingRulesEngineProps> = ({
                         </div>
 
                         {/* Validity & Stats */}
-                        <div className="flex items-center space-x-4 text-xs text-gray-600">
+                        <div className="flex items-center space-x-3 text-xs text-gray-600">
                           {rule.validFrom && (
                             <span>Valid: {dateText(rule.validFrom)} - {rule.validTo ? dateText(rule.validTo) : 'Ongoing'}</span>
                           )}
@@ -287,13 +287,14 @@ export const PricingRulesEngine: React.FC<PricingRulesEngineProps> = ({
                     {/* Action Buttons */}
                     <div className="flex items-center space-x-2 ml-4">
                       {onTestRule && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => onTestRule(rule.id)}
-                          className="p-2 text-purple-600 hover:bg-purple-50 rounded transition-colors"
                           title="Test Rule"
                         >
-                          <Play className="h-4 w-4" />
-                        </button>
+                          <Play />
+                        </Button>
                       )}
                       {onToggleStatus && (
                         <button
@@ -313,31 +314,35 @@ export const PricingRulesEngine: React.FC<PricingRulesEngineProps> = ({
                         </button>
                       )}
                       {onDuplicateRule && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => onDuplicateRule(rule.id)}
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded transition-colors"
                           title="Duplicate"
                         >
-                          <Copy className="h-4 w-4" />
-                        </button>
+                          <Copy />
+                        </Button>
                       )}
                       {onEditRule && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => onEditRule(rule.id)}
-                          className="p-2 text-green-600 hover:bg-green-50 rounded transition-colors"
                           title="Edit"
                         >
-                          <Edit className="h-4 w-4" />
-                        </button>
+                          <Edit />
+                        </Button>
                       )}
                       {onDeleteRule && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => onDeleteRule(rule.id)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded transition-colors"
+                          className="text-red-700"
                           title="Delete"
                         >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
+                          <Trash2 />
+                        </Button>
                       )}
                     </div>
                   </div>
@@ -345,16 +350,16 @@ export const PricingRulesEngine: React.FC<PricingRulesEngineProps> = ({
               );
             })
         ) : (
-          <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
-            <Filter className="h-12 w-12 text-gray-400 mb-3" />
+          <div className="text-center py-6 bg-white rounded-lg border border-gray-200">
+            <Filter className="h-5 w-5 text-gray-400 mb-3" />
             <p className="text-gray-600">No pricing rules found</p>
             {onCreateRule && (
-              <button
+              <Button
                 onClick={onCreateRule}
-                className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                className="mt-3"
               >
                 Create Your First Rule
-              </button>
+              </Button>
             )}
           </div>
         )}

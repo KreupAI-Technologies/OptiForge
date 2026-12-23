@@ -74,30 +74,30 @@ export default function FinancialRatiosPage() {
     >
       {r && (
         <>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-5">
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-5">
             <Figure label="Revenue" value={formatAmount(r.basis.revenue)} />
             <Figure label="Net profit" value={formatAmount(r.basis.netProfit)} tone={r.basis.netProfit < 0 ? 'text-red-600' : 'text-green-700'} />
             <Figure label="Total assets" value={formatAmount(r.basis.totalAssets)} />
             <Figure label="Total liabilities" value={formatAmount(r.basis.totalLiabilities)} />
             <Figure label="Equity" value={formatAmount(r.basis.equity)} />
           </div>
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 xl:grid-cols-2">
             {GROUPS.map((g) => (
-              <div key={g.key} className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
-                <div className="border-b border-gray-100 px-4 py-2 font-semibold text-gray-900">{g.title}</div>
-                <table className="w-full text-sm">
+              <div key={g.key} className="overflow-hidden rounded-lg border border-gray-200 bg-white">
+                <div className="border-b border-gray-100 px-3 py-2 font-semibold text-gray-900">{g.title}</div>
+                <table className="of-table">
                   <tbody>
                     {DEFS.filter((d) => d.group === g.key).map((d) => {
                       const v = (r[g.key] as Record<string, number | null>)[d.key]
                       const judged = d.guide && v !== null && v !== undefined
                       return (
-                        <tr key={d.key} className="border-t border-gray-100">
-                          <td className="px-4 py-2">
+                        <tr key={d.key} className="border-t">
+                          <td>
                             <div className="font-medium text-gray-900">{d.name}</div>
                             <div className="text-xs text-gray-500">{d.formula}</div>
                           </td>
-                          <td className="px-4 py-2 text-right text-lg font-semibold tabular-nums">{show(v, d.unit)}</td>
-                          <td className="w-40 px-4 py-2 text-xs">
+                          <td className="text-right text-base font-semibold tabular-nums">{show(v, d.unit)}</td>
+                          <td className="w-40">
                             {d.guide && (
                               <span className={judged ? (d.guide.ok(v as number) ? 'text-green-700' : 'text-orange-600') : 'text-gray-500'}>
                                 Rule of thumb: {d.guide.text}

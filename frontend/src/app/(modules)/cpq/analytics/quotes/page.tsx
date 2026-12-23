@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useEffect, useState } from 'react'
 import { exportDashboardCsv } from '@/components/cpq/CpqUi'
@@ -142,8 +144,8 @@ export default function CPQAnalyticsQuotesPage() {
 
   if (loading) {
     return (
-      <div className="w-full h-full flex items-center justify-center py-24">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+      <div className="w-full h-full flex items-center justify-center py-6">
+        <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
         <span className="ml-3 text-gray-600">Loading quote analytics…</span>
       </div>
     )
@@ -151,9 +153,9 @@ export default function CPQAnalyticsQuotesPage() {
 
   if (error) {
     return (
-      <div className="w-full h-full px-4 py-8">
-        <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
-          <XCircle className="h-8 w-8 text-red-500 mx-auto mb-2" />
+      <div className="w-full h-full px-3 py-6">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-center">
+          <XCircle className="h-5 w-5 text-red-500 mx-auto mb-2" />
           <p className="text-red-700 font-medium">{error}</p>
         </div>
       </div>
@@ -161,18 +163,18 @@ export default function CPQAnalyticsQuotesPage() {
   }
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Header Actions */}
       <div className="mb-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Quote Analytics</h2>
+          <h2 className="text-base font-semibold text-gray-900">Quote Analytics</h2>
           <p className="text-sm text-gray-600 mt-1">Comprehensive insights into quote performance and trends</p>
         </div>
         <div className="flex items-center gap-3">
           <select
             value={timeRange}
             onChange={(e) => setTimeRange(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="last-7-days">Last 7 Days</option>
             <option value="last-30-days">Last 30 Days</option>
@@ -180,70 +182,70 @@ export default function CPQAnalyticsQuotesPage() {
             <option value="last-6-months">Last 6 Months</option>
             <option value="last-year">Last Year</option>
           </select>
-          <button type="button" onClick={exportDashboard} className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
-            <Download className="h-4 w-4" />
+          <Button type="button" onClick={exportDashboard}>
+            <Download />
             Export
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-medium text-blue-600">Total Quotes</p>
-            <FileText className="h-8 w-8 text-blue-600" />
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-sm font-medium text-gray-600">Total Quotes</p>
+            <FileText className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-3xl font-bold text-blue-900">{metrics.totalQuotes}</p>
+          <p className="text-xl font-semibold text-gray-900">{metrics.totalQuotes}</p>
           {volumeChange !== null && (
             <div className="flex items-center gap-1 mt-2 text-sm">
-              <span className={volumeChange >= 0 ? 'text-green-600 font-semibold' : 'text-red-600 font-semibold'}>
+              <span className={volumeChange >= 0 ? 'text-gray-600 font-semibold' : 'text-gray-600 font-semibold'}>
                 {volumeChange >= 0 ? '+' : ''}
                 {volumeChange}%
               </span>
-              <span className="text-blue-700">vs previous month</span>
+              <span className="text-gray-600">vs previous month</span>
             </div>
           )}
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-medium text-green-600">Converted</p>
-            <CheckCircle className="h-8 w-8 text-green-600" />
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-sm font-medium text-gray-600">Converted</p>
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-3xl font-bold text-green-900">{Math.round((metrics.totalQuotes * metrics.conversionRate) / 100)}</p>
+          <p className="text-xl font-semibold text-gray-900">{Math.round((metrics.totalQuotes * metrics.conversionRate) / 100)}</p>
           <div className="flex items-center gap-1 mt-2 text-sm">
-            <span className="text-green-700 font-semibold">{metrics.conversionRate}% conversion rate</span>
+            <span className="text-gray-600 font-semibold">{metrics.conversionRate}% conversion rate</span>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-medium text-purple-600">Total Value</p>
-            <DollarSign className="h-8 w-8 text-purple-600" />
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-sm font-medium text-gray-600">Total Value</p>
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-3xl font-bold text-purple-900">{fmtMoney(metrics.totalValue)}</p>
+          <p className="text-xl font-semibold text-gray-900">{fmtMoney(metrics.totalValue)}</p>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-medium text-orange-600">Avg Quote Value</p>
-            <TrendingUp className="h-8 w-8 text-orange-600" />
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-sm font-medium text-gray-600">Avg Quote Value</p>
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-3xl font-bold text-orange-900">{fmtMoney(metrics.avgQuoteValue)}</p>
+          <p className="text-xl font-semibold text-gray-900">{fmtMoney(metrics.avgQuoteValue)}</p>
         </div>
       </div>
 
       {/* Charts Row 1 */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
         {/* Quote Volume Trend */}
-        <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Quote Volume Trend</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Quote Volume Trend</h3>
               <p className="text-sm text-gray-600">Monthly quote creation and conversion</p>
             </div>
-            <TrendingUp className="h-6 w-6 text-blue-600" />
+            <TrendingUp className="h-4 w-4 text-blue-600" />
           </div>
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={volumeTrend}>
@@ -259,13 +261,13 @@ export default function CPQAnalyticsQuotesPage() {
         </div>
 
         {/* Quote Status Distribution */}
-        <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Quote Status Distribution</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Quote Status Distribution</h3>
               <p className="text-sm text-gray-600">Current status breakdown</p>
             </div>
-            <FileText className="h-6 w-6 text-purple-600" />
+            <FileText className="h-4 w-4 text-purple-600" />
           </div>
           <div className="flex items-center gap-3">
             <ResponsiveContainer width="50%" height={250}>
@@ -287,7 +289,7 @@ export default function CPQAnalyticsQuotesPage() {
                 <Tooltip />
               </PieChart>
             </ResponsiveContainer>
-            <div className="flex-1 space-y-3">
+            <div className="flex-1 space-y-2">
               {statusDistribution.map((status) => (
                 <div key={status.name} className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -295,7 +297,7 @@ export default function CPQAnalyticsQuotesPage() {
                     <span className="text-sm font-medium text-gray-700">{status.name}</span>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-bold text-gray-900">{status.count}</p>
+                    <p className="text-sm font-semibold text-gray-900">{status.count}</p>
                     <p className="text-xs text-gray-500">{status.value}%</p>
                   </div>
                 </div>
@@ -306,15 +308,15 @@ export default function CPQAnalyticsQuotesPage() {
       </div>
 
       {/* Charts Row 2 */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
         {/* Average Quote Value */}
-        <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Average Quote Value Trend</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Average Quote Value Trend</h3>
               <p className="text-sm text-gray-600">Average and median quote values (₹L)</p>
             </div>
-            <DollarSign className="h-6 w-6 text-green-600" />
+            <DollarSign className="h-4 w-4 text-green-600" />
           </div>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={avgQuoteValue}>
@@ -331,24 +333,24 @@ export default function CPQAnalyticsQuotesPage() {
       </div>
 
       {/* Top Performers */}
-      <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h3 className="text-lg font-bold text-gray-900">Top Performing Sales Representatives</h3>
+            <h3 className="text-sm font-semibold text-gray-900">Top Performing Sales Representatives</h3>
             <p className="text-sm text-gray-600">Ranked by total quote value generated</p>
           </div>
-          <Users className="h-6 w-6 text-purple-600" />
+          <Users className="h-4 w-4 text-purple-600" />
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <DataGrid>
             <thead>
-              <tr className="border-b border-gray-200">
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Rank</th>
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Sales Rep</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Total Quotes</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Converted</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Conversion Rate</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Total Value</th>
+              <tr>
+                <th>Rank</th>
+                <th>Sales Rep</th>
+                <th className="text-right">Total Quotes</th>
+                <th className="text-right">Converted</th>
+                <th className="text-right">Conversion Rate</th>
+                <th className="text-right">Total Value</th>
               </tr>
             </thead>
             <tbody>
@@ -358,21 +360,21 @@ export default function CPQAnalyticsQuotesPage() {
                   onClick={() => router.push(`/cpq/quotes?search=${encodeURIComponent(rep.name)}`)}
                   className="border-b border-gray-100 hover:bg-gray-50"
                 >
-                  <td className="py-3 px-4">
-                    <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-purple-100 to-purple-200 text-purple-700 font-bold text-sm">
+                  <td>
+                    <div className="flex items-center justify-center w-8 h-8 rounded-full bg-white border border-gray-200 text-purple-700 font-semibold">
                       {idx + 1}
                     </div>
                   </td>
-                  <td className="py-3 px-4">
+                  <td>
                     <p className="font-medium text-gray-900">{rep.name}</p>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <span className="text-gray-900 font-medium">{rep.quotes}</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <span className="text-green-600 font-medium">{rep.converted}</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <span className={`px-2 py-1 rounded text-xs font-semibold ${rep.conversionRate >= 50 ? 'bg-green-100 text-green-700' :
                       rep.conversionRate >= 45 ? 'bg-yellow-100 text-yellow-700' :
                         'bg-red-100 text-red-700'
@@ -380,33 +382,33 @@ export default function CPQAnalyticsQuotesPage() {
                       {rep.conversionRate}%
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <span className="text-purple-600 font-bold">{fmtMoney(rep.value)}</span>
+                  <td className="text-right">
+                    <span className="text-purple-600 font-semibold">{fmtMoney(rep.value)}</span>
                   </td>
                 </ClickableTableRow>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Quote Turnaround Time */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Quote Turnaround Time</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Quote Turnaround Time</h3>
               <p className="text-sm text-gray-600">Time from quote creation to sending it to the customer</p>
             </div>
-            <Clock className="h-6 w-6 text-blue-600" />
+            <Clock className="h-4 w-4 text-blue-600" />
           </div>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {turnaroundTime.map((item, idx) => (
               <div key={idx} className="flex items-center gap-2">
                 <div className="flex-1">
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-sm font-medium text-gray-700">{item.range}</span>
-                    <span className="text-sm font-bold text-gray-900">{item.count} quotes</span>
+                    <span className="text-sm font-semibold text-gray-900">{item.count} quotes</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2">
                     <div
@@ -419,7 +421,7 @@ export default function CPQAnalyticsQuotesPage() {
               </div>
             ))}
           </div>
-          <div className="mt-4 pt-4 border-t border-gray-200">
+          <div className="mt-3 pt-3 border-t border-gray-200">
             <p className="text-xs text-gray-600">
               {sentCount ? (
                 <>
@@ -433,13 +435,13 @@ export default function CPQAnalyticsQuotesPage() {
         </div>
 
         {/* Key Insights */}
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-md border border-purple-200 p-3">
+        <div className="bg-white rounded-lg border border-purple-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h3 className="text-lg font-bold text-purple-900">Key Insights</h3>
+              <h3 className="text-sm font-semibold text-purple-900">Key Insights</h3>
               <p className="text-sm text-purple-700">Computed from the quotes in this period</p>
             </div>
-            <TrendingUp className="h-6 w-6 text-purple-600" />
+            <TrendingUp className="h-4 w-4 text-purple-600" />
           </div>
           <div className="space-y-2">
             {insights.map((i) => (

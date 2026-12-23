@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
 import { AfterSalesPartsService, WarehouseOption } from '@/services/after-sales-parts.service';
@@ -278,28 +280,27 @@ export default function PartsRequisitionPage() {
   const stats = calculateStats();
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Parts Requisition</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Parts Requisition</h1>
           <p className="text-gray-600">Manage service parts requests and procurement</p>
         </div>
         <div className="flex gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={() => setShowFilters(!showFilters)}
-            className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
           >
-            <Filter className="w-4 h-4" />
+            <Filter />
             Filters
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => router.push('/after-sales-service/parts')}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             New Requisition
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -309,9 +310,9 @@ export default function PartsRequisitionPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Requests</p>
-              <p className="text-2xl font-bold text-gray-900">{requisitions.length}</p>
+              <p className="text-xl font-semibold text-gray-900">{requisitions.length}</p>
             </div>
-            <FileText className="w-8 h-8 text-blue-600" />
+            <FileText className="w-5 h-5 text-blue-600" />
           </div>
         </div>
         
@@ -319,9 +320,9 @@ export default function PartsRequisitionPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Pending Approval</p>
-              <p className="text-2xl font-bold text-yellow-600">{stats.pendingApproval}</p>
+              <p className="text-xl font-semibold text-yellow-600">{stats.pendingApproval}</p>
             </div>
-            <Clock className="w-8 h-8 text-yellow-600" />
+            <Clock className="w-5 h-5 text-yellow-600" />
           </div>
         </div>
         
@@ -329,9 +330,9 @@ export default function PartsRequisitionPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Value</p>
-              <p className="text-2xl font-bold text-gray-900">₹{((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</p>
             </div>
-            <Package className="w-8 h-8 text-green-600" />
+            <Package className="w-5 h-5 text-green-600" />
           </div>
         </div>
         
@@ -339,9 +340,9 @@ export default function PartsRequisitionPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Urgent</p>
-              <p className="text-2xl font-bold text-red-600">{stats.urgentRequests}</p>
+              <p className="text-xl font-semibold text-red-600">{stats.urgentRequests}</p>
             </div>
-            <AlertTriangle className="w-8 h-8 text-red-600" />
+            <AlertTriangle className="w-5 h-5 text-red-600" />
           </div>
         </div>
         
@@ -349,9 +350,9 @@ export default function PartsRequisitionPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">In Procurement</p>
-              <p className="text-2xl font-bold text-purple-600">{stats.inProcurement}</p>
+              <p className="text-xl font-semibold text-purple-600">{stats.inProcurement}</p>
             </div>
-            <ShoppingCart className="w-8 h-8 text-purple-600" />
+            <ShoppingCart className="w-5 h-5 text-purple-600" />
           </div>
         </div>
         
@@ -359,9 +360,9 @@ export default function PartsRequisitionPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Overdue</p>
-              <p className="text-2xl font-bold text-red-600">{stats.overdueItems}</p>
+              <p className="text-xl font-semibold text-red-600">{stats.overdueItems}</p>
             </div>
-            <XCircle className="w-8 h-8 text-red-600" />
+            <XCircle className="w-5 h-5 text-red-600" />
           </div>
         </div>
       </div>
@@ -370,17 +371,17 @@ export default function PartsRequisitionPage() {
       <div className="space-y-2">
         <div className="flex gap-2">
           <div className="flex-1 relative">
-            <Search className="w-5 h-5 absolute left-3 top-3 text-gray-400" />
+            <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
             <input
               type="text"
               placeholder="Search requisitions..."
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
           <select
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
           >
@@ -390,18 +391,18 @@ export default function PartsRequisitionPage() {
             <option value="totalValue">Sort by Value</option>
             <option value="status">Sort by Status</option>
           </select>
-          <button
+          <Button
+            variant="outline"
             onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
           >
             {sortOrder === 'asc' ? '↑' : '↓'}
-          </button>
+          </Button>
         </div>
 
         {showFilters && (
           <div className="bg-gray-50 p-3 rounded-lg grid grid-cols-1 md:grid-cols-4 gap-2">
             <select
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
             >
@@ -416,7 +417,7 @@ export default function PartsRequisitionPage() {
             </select>
             
             <select
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
               value={selectedPriority}
               onChange={(e) => setSelectedPriority(e.target.value)}
             >
@@ -428,7 +429,7 @@ export default function PartsRequisitionPage() {
             </select>
             
             <select
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
               value={selectedDepartment}
               onChange={(e) => setSelectedDepartment(e.target.value)}
             >
@@ -441,25 +442,25 @@ export default function PartsRequisitionPage() {
             </select>
             
             <div className="flex gap-2">
-              <button onClick={resetFilters} className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">
+              <Button variant="outline" onClick={resetFilters} className="flex-1">
                 Reset filters
-              </button>
+              </Button>
             </div>
           </div>
         )}
       </div>
 
       {isLoading && (
-        <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">Loading requisitions…</div>
+        <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading requisitions…</div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <span>{loadError}</span>
           <button onClick={load} className="font-medium underline">Retry</button>
         </div>
       )}
       {!isLoading && !loadError && requisitions.length === 0 && (
-        <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No requisitions yet. Raise one from the spare parts catalog.
         </div>
       )}
@@ -467,42 +468,42 @@ export default function PartsRequisitionPage() {
       {/* Requisitions Table */}
       <div className="bg-white rounded-lg border overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Requisition Details
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Requestor & Department
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Items & Value
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Timeline & Delivery
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Status & Priority
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Customer Info
                 </th>
-                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="text-right">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {sortedRequisitions.map((requisition) => (
                 <tr 
                   key={requisition.id} 
-                  className="hover:bg-gray-50 cursor-pointer"
+                  className="cursor-pointer"
                   onClick={() => handleRequisitionClick(requisition)}
                 >
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="space-y-1">
-                      <div className="text-sm font-medium text-gray-900">{requisition.requisitionNumber}</div>
+                      <div className="font-medium text-gray-900">{requisition.requisitionNumber}</div>
                       <div className="text-xs text-gray-500">
                         Requested: {dateText(requisition.requestDate)}
                       </div>
@@ -514,13 +515,13 @@ export default function PartsRequisitionPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="space-y-1">
-                      <div className="flex items-center text-sm font-medium text-gray-900">
+                      <div className="flex items-center font-medium text-gray-900">
                         <User className="w-4 h-4 mr-1" />
                         {requisition.requestedBy}
                       </div>
-                      <div className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getDepartmentColor(requisition.department)}`}>
+                      <div className={`inline-flex px-1.5 py-0.5 text-xs font-semibold rounded ${getDepartmentColor(requisition.department)}`}>
                         {requisition.department}
                       </div>
                       {requisition.approvedBy && (
@@ -530,12 +531,12 @@ export default function PartsRequisitionPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="space-y-1">
-                      <div className="text-sm font-medium text-gray-900">
+                      <div className="font-medium text-gray-900">
                         {requisition.totalItems} items
                       </div>
-                      <div className="text-sm font-medium text-gray-900">
+                      <div className="font-medium text-gray-900">
                         ₹{((Number(requisition.totalValue) || 0) / 1000).toFixed(1)}K
                       </div>
                       <div className="text-xs text-gray-500">
@@ -548,10 +549,10 @@ export default function PartsRequisitionPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="space-y-1">
                       {requisition.expectedDelivery && (
-                        <div className="text-sm text-gray-900">
+                        <div className="text-gray-900">
                           Expected: {dateText(requisition.expectedDelivery)}
                         </div>
                       )}
@@ -566,12 +567,12 @@ export default function PartsRequisitionPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="space-y-1">
-                      <div className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(requisition.status)}`}>
+                      <div className={`inline-flex px-1.5 py-0.5 text-xs font-semibold rounded ${getStatusColor(requisition.status)}`}>
                         {(requisition.status ?? '').replace('_', ' ').toUpperCase()}
                       </div>
-                      <div className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getPriorityColor(requisition.priority)}`}>
+                      <div className={`inline-flex px-1.5 py-0.5 text-xs font-semibold rounded ${getPriorityColor(requisition.priority)}`}>
                         {(requisition.priority ?? '').toUpperCase()}
                       </div>
                       {requisition.supplier && (
@@ -581,11 +582,11 @@ export default function PartsRequisitionPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="space-y-1">
                       {requisition.customerName ? (
                         <>
-                          <div className="text-sm font-medium text-gray-900">
+                          <div className="font-medium text-gray-900">
                             {requisition.customerName}
                           </div>
                           <div className="text-xs text-gray-500">
@@ -598,13 +599,13 @@ export default function PartsRequisitionPage() {
                           )}
                         </>
                       ) : (
-                        <div className="text-sm text-gray-500">
+                        <div className="text-gray-500">
                           Internal Request
                         </div>
                       )}
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-right text-sm font-medium">
+                  <td className="text-right font-medium">
                     <div className="flex items-center justify-end gap-2">
                       <button
                         onClick={(e) => {
@@ -612,7 +613,6 @@ export default function PartsRequisitionPage() {
                           router.push(`/after-sales-service/parts/requisition/view/${requisition.id}`);
                         }}
                         className="text-blue-600 hover:text-blue-900"
-                       
                       >
                         <Eye className="w-4 h-4" />
                       </button>
@@ -622,7 +622,6 @@ export default function PartsRequisitionPage() {
                           router.push(`/after-sales-service/parts/requisition/edit/${requisition.id}`);
                         }}
                         className="text-gray-600 hover:text-gray-900"
-                       
                       >
                         <Edit className="w-4 h-4" />
                       </button>
@@ -633,7 +632,6 @@ export default function PartsRequisitionPage() {
                             // Handle tracking
                           }}
                           className="text-green-600 hover:text-green-900"
-                         
                         >
                           <Truck className="w-4 h-4" />
                         </button>
@@ -643,16 +641,16 @@ export default function PartsRequisitionPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Requisition Details Modal */}
       {showRequisitionModal && selectedRequisition && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
           <div className="bg-white rounded-lg p-3 w-full  max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between items-center mb-3">
-              <h2 className="text-xl font-bold text-gray-900">Requisition Details</h2>
+            <div className="flex justify-between items-center mb-2">
+              <h2 className="text-base font-semibold text-gray-900">Requisition Details</h2>
               <button
                 onClick={() => setShowRequisitionModal(false)}
                 className="text-gray-400 hover:text-gray-600"
@@ -661,11 +659,11 @@ export default function PartsRequisitionPage() {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
               {/* Basic Information */}
               <div className="space-y-2">
-                <h3 className="text-lg font-semibold text-gray-900">Basic Information</h3>
-                <div className="bg-gray-50 p-3 rounded-lg space-y-3">
+                <h3 className="text-sm font-semibold text-gray-900">Basic Information</h3>
+                <div className="bg-gray-50 p-3 rounded-lg space-y-2">
                   <div className="flex justify-between">
                     <span className="text-gray-600">Requisition #:</span>
                     <span className="font-medium">{selectedRequisition.requisitionNumber}</span>
@@ -676,19 +674,19 @@ export default function PartsRequisitionPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Department:</span>
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getDepartmentColor(selectedRequisition.department)}`}>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${getDepartmentColor(selectedRequisition.department)}`}>
                       {selectedRequisition.department}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Priority:</span>
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getPriorityColor(selectedRequisition.priority)}`}>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${getPriorityColor(selectedRequisition.priority)}`}>
                       {(selectedRequisition.priority ?? '').toUpperCase()}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Status:</span>
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(selectedRequisition.status)}`}>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${getStatusColor(selectedRequisition.status)}`}>
                       {(selectedRequisition.status ?? '').replace('_', ' ').toUpperCase()}
                     </span>
                   </div>
@@ -697,8 +695,8 @@ export default function PartsRequisitionPage() {
 
               {/* Timeline */}
               <div className="space-y-2">
-                <h3 className="text-lg font-semibold text-gray-900">Timeline</h3>
-                <div className="bg-gray-50 p-3 rounded-lg space-y-3">
+                <h3 className="text-sm font-semibold text-gray-900">Timeline</h3>
+                <div className="bg-gray-50 p-3 rounded-lg space-y-2">
                   <div className="flex justify-between">
                     <span className="text-gray-600">Request Date:</span>
                     <span className="font-medium">{dateText(selectedRequisition.requestDate)}</span>
@@ -730,8 +728,8 @@ export default function PartsRequisitionPage() {
 
               {/* Financial Summary */}
               <div className="space-y-2">
-                <h3 className="text-lg font-semibold text-gray-900">Financial Summary</h3>
-                <div className="bg-gray-50 p-3 rounded-lg space-y-3">
+                <h3 className="text-sm font-semibold text-gray-900">Financial Summary</h3>
+                <div className="bg-gray-50 p-3 rounded-lg space-y-2">
                   <div className="flex justify-between">
                     <span className="text-gray-600">Total Items:</span>
                     <span className="font-medium">{selectedRequisition.totalItems}</span>
@@ -761,29 +759,29 @@ export default function PartsRequisitionPage() {
 
               {/* Items List */}
               <div className="lg:col-span-3 space-y-2">
-                <h3 className="text-lg font-semibold text-gray-900">Requisition Items</h3>
+                <h3 className="text-sm font-semibold text-gray-900">Requisition Items</h3>
                 <div className="bg-gray-50 rounded-lg overflow-hidden">
-                  <table className="w-full">
-                    <thead className="bg-gray-100">
+                  <DataGrid search={false} emptyText={null}>
+                    <thead>
                       <tr>
-                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Part</th>
-                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Quantity</th>
-                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Cost</th>
-                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Notes</th>
+                        <th>Part</th>
+                        <th>Quantity</th>
+                        <th>Cost</th>
+                        <th>Status</th>
+                        <th>Notes</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200">
+                    <tbody>
                       {(selectedRequisition.items ?? []).map((item) => (
                         <tr key={item.id}>
-                          <td className="px-4 py-2">
+                          <td>
                             <div>
-                              <div className="text-sm font-medium text-gray-900">{item.partNumber}</div>
+                              <div className="font-medium text-gray-900">{item.partNumber}</div>
                               <div className="text-xs text-gray-500">{item.partName}</div>
                             </div>
                           </td>
-                          <td className="px-4 py-2">
-                            <div className="text-sm">
+                          <td>
+                            <div>
                               <div>Req: {item.requestedQuantity}</div>
                               {item.approvedQuantity > 0 && (
                                 <div className="text-green-600">App: {item.approvedQuantity}</div>
@@ -793,31 +791,31 @@ export default function PartsRequisitionPage() {
                               )}
                             </div>
                           </td>
-                          <td className="px-4 py-2">
-                            <div className="text-sm">
+                          <td>
+                            <div>
                               <div>₹{(item.unitCost ?? 0).toLocaleString()}</div>
                               <div className="text-gray-500">Total: ₹{(item.totalCost ?? 0).toLocaleString()}</div>
                             </div>
                           </td>
-                          <td className="px-4 py-2">
-                            <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(item.status)}`}>
+                          <td>
+                            <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${getStatusColor(item.status)}`}>
                               {(item.status ?? '').toUpperCase()}
                             </span>
                           </td>
-                          <td className="px-4 py-2">
+                          <td>
                             <div className="text-xs text-gray-600">{item.notes}</div>
                           </td>
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </DataGrid>
                 </div>
               </div>
 
               {/* Justification & Notes */}
               <div className="lg:col-span-3 space-y-2">
-                <h3 className="text-lg font-semibold text-gray-900">Justification & Notes</h3>
-                <div className="bg-gray-50 p-3 rounded-lg space-y-3">
+                <h3 className="text-sm font-semibold text-gray-900">Justification & Notes</h3>
+                <div className="bg-gray-50 p-3 rounded-lg space-y-2">
                   <div>
                     <span className="text-gray-600 font-medium">Justification:</span>
                     <p className="text-gray-700 mt-1">{selectedRequisition.justification}</p>
@@ -832,60 +830,57 @@ export default function PartsRequisitionPage() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 mt-6">
-              <button
+            <div className="flex justify-end gap-3 mt-3">
+              <Button
+                variant="outline"
                 onClick={() => setShowRequisitionModal(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Close
-              </button>
+              </Button>
               {['submitted', 'draft'].includes(selectedRequisition.status) && (
-                <button
+                <Button
                   onClick={() => act('approve', selectedRequisition)}
                   disabled={acting}
-                  className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 disabled:opacity-60"
                 >
                   Approve
-                </button>
+                </Button>
               )}
               {['submitted', 'draft', 'approved'].includes(selectedRequisition.status) && (
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => act('reject', selectedRequisition)}
                   disabled={acting}
-                  className="px-4 py-2 border border-red-300 text-red-700 rounded-lg hover:bg-red-50 disabled:opacity-60"
+                  className="text-red-700"
                 >
                   Reject
-                </button>
+                </Button>
               )}
               {selectedRequisition.status === 'approved' && (
-                <button
+                <Button
                   onClick={() => openIssue(selectedRequisition)}
                   disabled={acting}
-                  className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:opacity-60"
                 >
                   Issue from Stock
-                </button>
+                </Button>
               )}
-              <button
+              <Button
                 onClick={() => router.push(`/after-sales-service/parts/requisition/edit/${selectedRequisition.id}`)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
                 Edit Requisition
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => router.push(`/after-sales-service/parts/requisition/view/${selectedRequisition.id}`)}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
               >
                 View Full Details
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       )}
       {issuing && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-[60]">
-          <div className="bg-white rounded-lg max-w-lg w-full p-6 space-y-4">
-            <h2 className="text-xl font-bold text-gray-900">Issue {issuing.requisitionNumber} from stock</h2>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-[60]">
+          <div className="bg-white rounded-lg max-w-lg w-full p-3 space-y-3">
+            <h2 className="text-base font-semibold text-gray-900">Issue {issuing.requisitionNumber} from stock</h2>
             <p className="text-sm text-gray-600">
               Posts a material issue in inventory for the approved quantities. Every part must be linked to an inventory
               item, and the warehouse must hold enough stock.
@@ -895,7 +890,7 @@ export default function PartsRequisitionPage() {
               <select
                 value={issueWarehouse}
                 onChange={(e) => setIssueWarehouse(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Requisition&apos;s warehouse, or the company&apos;s main store</option>
                 {warehouses.map((w) => (
@@ -916,20 +911,19 @@ export default function PartsRequisitionPage() {
                 ))}
             </ul>
             <div className="flex justify-end gap-2">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setIssuing(null)}
                 disabled={acting}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => act('issue', issuing, issueWarehouse)}
                 disabled={acting}
-                className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:opacity-60"
               >
                 {acting ? 'Issuing…' : 'Issue Parts'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

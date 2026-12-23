@@ -58,7 +58,7 @@ export default function VendorComparisonPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen dark:bg-gray-900">
       {/* Header */}
       <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-3 py-2">
         <div className="flex items-center gap-2">
@@ -66,19 +66,19 @@ export default function VendorComparisonPage() {
             onClick={() => router.back()}
             className="flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-4 w-4" />
             <span>Back</span>
           </button>
           <div className="h-6 w-px bg-gray-300 dark:bg-gray-600" />
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Vendor Comparison Matrix</h1>
+            <h1 className="text-xl font-semibold text-gray-900 dark:text-white">Vendor Comparison Matrix</h1>
             <p className="text-sm text-gray-600 dark:text-gray-400">Side-by-side vendor analysis with key metrics and certifications</p>
           </div>
         </div>
       </div>
 
       {/* Vendor Comparison Component */}
-      <div className="p-6">
+      <div className="p-3">
         <VendorComparisonMatrix
           {...(vendors.length > 0 ? { vendors } : {})}
           onVendorSelect={(vendorId) => router.push(`/procurement/vendors/${vendorId}`)}

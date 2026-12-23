@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { buttonVariants } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Folder, FileText, Download, Search, Grid, List, } from 'lucide-react';
 import Link from 'next/link';
@@ -63,15 +65,15 @@ export default function PortalDocumentsPage() {
     }, []);
 
     return (
-        <div className="w-full min-h-screen bg-gray-50 p-3">
-            <div className="mb-3 flex items-center justify-between">
+        <div className="p-3">
+            <div className="mb-2 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                    <Link href="/portal" className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                        <ArrowLeft className="w-5 h-5 text-gray-600" />
+                    <Link href="/portal" className={buttonVariants({ variant: 'outline' })}>
+                        <ArrowLeft />
                         <span className="text-gray-700">Back</span>
                     </Link>
                     <div>
-                        <h1 className="text-3xl font-bold text-gray-900">Documents</h1>
+                        <h1 className="text-xl font-semibold text-gray-900">Documents</h1>
                         <p className="text-gray-600 mt-1">Access your invoices, contracts, and project files</p>
                     </div>
                 </div>
@@ -80,15 +82,15 @@ export default function PortalDocumentsPage() {
             </div>
 
             {/* Toolbar */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3 mb-3 flex items-center justify-between">
+            <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3 flex items-center justify-between">
                 <div className="relative w-96">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                     <input
                         type="text"
                         placeholder="Search documents..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                     />
                 </div>
                 <div className="flex items-center gap-2 border-l border-gray-200 pl-4">
@@ -96,61 +98,61 @@ export default function PortalDocumentsPage() {
                         onClick={() => setViewMode('list')}
                         className={`p-2 rounded-lg ${viewMode === 'list' ? 'bg-gray-100 text-gray-900' : 'text-gray-500 hover:bg-gray-50'}`}
                     >
-                        <List className="w-5 h-5" />
+                        <List className="w-4 h-4" />
                     </button>
                     <button
                         onClick={() => setViewMode('grid')}
                         className={`p-2 rounded-lg ${viewMode === 'grid' ? 'bg-gray-100 text-gray-900' : 'text-gray-500 hover:bg-gray-50'}`}
                     >
-                        <Grid className="w-5 h-5" />
+                        <Grid className="w-4 h-4" />
                     </button>
                 </div>
             </div>
 
             {loadError && (
-                <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg px-4 py-3 text-sm mb-3">
+                <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg px-3 py-2 text-sm mb-2">
                     {loadError}
                 </div>
             )}
 
             {/* File List */}
             {isLoading ? (
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center text-sm text-gray-500">
+                <div className="bg-white rounded-lg border border-gray-200 p-3 text-center text-sm text-gray-500">
                     Loading documents…
                 </div>
             ) : files.length === 0 ? (
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center text-sm text-gray-500">
+                <div className="bg-white rounded-lg border border-gray-200 p-3 text-center text-sm text-gray-500">
                     No documents found.
                 </div>
             ) : viewMode === 'list' ? (
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-                    <table className="w-full text-left">
-                        <thead className="bg-gray-50 border-b border-gray-200">
+                <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                    <DataGrid search={false} emptyText={null}>
+                        <thead>
                             <tr>
-                                <th className="px-3 py-2 text-xs font-medium text-gray-500 uppercase">Name</th>
-                                <th className="px-3 py-2 text-xs font-medium text-gray-500 uppercase">Date Modified</th>
-                                <th className="px-3 py-2 text-xs font-medium text-gray-500 uppercase">Size / Items</th>
-                                <th className="px-3 py-2 text-xs font-medium text-gray-500 uppercase text-right">Actions</th>
+                                <th>Name</th>
+                                <th>Date Modified</th>
+                                <th>Size / Items</th>
+                                <th className="text-right">Actions</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-100">
+                        <tbody>
                             {files.filter((r) => rowMatches(r, searchTerm)).map((file) => (
-                                <tr key={file.id} className="hover:bg-gray-50 group">
-                                    <td className="px-3 py-2 flex items-center gap-3">
+                                <tr key={file.id} className="group">
+                                    <td className="flex items-center gap-3">
                                         {file.type === 'folder' ? (
-                                            <div className="p-2 bg-blue-50 text-blue-600 rounded">
-                                                <Folder className="w-5 h-5" />
+                                            <div className="flex-shrink-0 text-gray-400">
+                                                <Folder className="h-4 w-4" />
                                             </div>
                                         ) : (
-                                            <div className="p-2 bg-red-50 text-red-600 rounded">
-                                                <FileText className="w-5 h-5" />
+                                            <div className="flex-shrink-0 text-gray-400">
+                                                <FileText className="h-4 w-4" />
                                             </div>
                                         )}
                                         <span className="font-medium text-gray-900">{file.name}</span>
                                     </td>
-                                    <td className="px-3 py-2 text-sm text-gray-500">{file.date}</td>
-                                    <td className="px-3 py-2 text-sm text-gray-500">{file.type === 'folder' ? file.items : file.size}</td>
-                                    <td className="px-3 py-2 text-right">
+                                    <td className="text-gray-500">{file.date}</td>
+                                    <td className="text-gray-500">{file.type === 'folder' ? file.items : file.size}</td>
+                                    <td className="text-right">
                                         {file.downloadUrl ? (
                                             <a href={file.downloadUrl} target="_blank" rel="noopener noreferrer" title="Download" className="inline-flex p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100">
                                                 <Download className="w-4 h-4" />
@@ -162,25 +164,25 @@ export default function PortalDocumentsPage() {
                                 </tr>
                             ))}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
                     {files.filter((r) => rowMatches(r, searchTerm)).map((file) => (
-                        <div key={file.id} className="bg-white rounded-xl shadow-sm border border-gray-200 p-3 hover:shadow-md transition-shadow group cursor-pointer">
+                        <div key={file.id} className="bg-white rounded-lg border border-gray-200 p-3 group cursor-pointer">
                             <div className="flex justify-between items-start mb-2">
                                 {file.type === 'folder' ? (
-                                    <div className="p-3 bg-blue-50 text-blue-600 rounded-lg">
-                                        <Folder className="w-8 h-8" />
+                                    <div className="flex-shrink-0 text-gray-400">
+                                        <Folder className="h-4 w-4" />
                                     </div>
                                 ) : (
-                                    <div className="p-3 bg-red-50 text-red-600 rounded-lg">
-                                        <FileText className="w-8 h-8" />
+                                    <div className="flex-shrink-0 text-gray-400">
+                                        <FileText className="h-4 w-4" />
                                     </div>
                                 )}
                                 {file.downloadUrl && (
                                     <a href={file.downloadUrl} target="_blank" rel="noopener noreferrer" title="Download" className="text-gray-400 hover:text-gray-600">
-                                        <Download className="w-5 h-5" />
+                                        <Download className="w-4 h-4" />
                                     </a>
                                 )}
                             </div>

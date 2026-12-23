@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useMemo } from 'react';
 import type { Permission } from '@/services/role.service';
 
@@ -59,29 +60,29 @@ export function RolePermissionMatrix({
 
   return (
     <div className="overflow-x-auto">
-      <table className="min-w-full divide-y divide-gray-200 text-sm">
-        <thead className="bg-gray-50">
+      <DataGrid>
+        <thead>
           <tr>
-            <th className="px-3 py-2 text-left font-semibold text-gray-700">Module</th>
+            <th>Module</th>
             {actions.map((a) => (
-              <th key={a} className="px-3 py-2 text-center font-semibold text-gray-700">
+              <th key={a} className="text-center">
                 {label(a)}
               </th>
             ))}
-            {!readOnly && <th className="px-3 py-2 text-center font-semibold text-gray-700">All</th>}
+            {!readOnly && <th className="text-center">All</th>}
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-100">
+        <tbody>
           {visible.map((row) => {
             const ids = Object.values(row.cells).map((p) => p.id);
             const all = ids.every((id) => selected.has(id));
             return (
-              <tr key={row.module} className="hover:bg-gray-50">
-                <td className="px-3 py-2 font-medium text-gray-900">{label(row.module)}</td>
+              <tr key={row.module}>
+                <td className="font-medium text-gray-900">{label(row.module)}</td>
                 {actions.map((a) => {
                   const p = row.cells[a];
                   return (
-                    <td key={a} className="px-3 py-2 text-center">
+                    <td key={a} className="text-center">
                       {p ? (
                         <input
                           type="checkbox"
@@ -99,7 +100,7 @@ export function RolePermissionMatrix({
                   );
                 })}
                 {!readOnly && (
-                  <td className="px-3 py-2 text-center">
+                  <td className="text-center">
                     <input
                       type="checkbox"
                       aria-label={`All ${row.module}`}
@@ -113,7 +114,7 @@ export function RolePermissionMatrix({
             );
           })}
         </tbody>
-      </table>
+      </DataGrid>
     </div>
   );
 }

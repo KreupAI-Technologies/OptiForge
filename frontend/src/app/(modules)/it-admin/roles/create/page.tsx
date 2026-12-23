@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, Save, Shield, AlertTriangle, Search } from 'lucide-react';
+import { ArrowLeft, Save, AlertTriangle, Search } from 'lucide-react';
 import { RoleService, RoleStatus, roleCodeFrom, type Permission, type Role } from '@/services/role.service';
 import { RolePermissionMatrix } from '@/components/it-admin/RolePermissionMatrix';
 
@@ -99,14 +100,13 @@ function RoleForm() {
 
   return (
     <div className="min-h-screen bg-gray-50 px-3 py-2">
-      <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back">
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Back">
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <Shield className="w-6 h-6 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
               {title}
             </h1>
             <p className="text-sm text-gray-500 mt-1">
@@ -115,25 +115,24 @@ function RoleForm() {
           </div>
         </div>
         {!readOnly && (
-          <button
+          <Button
             onClick={save}
             disabled={saving || loading}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
           >
-            <Save className="w-4 h-4" />
+            <Save />
             {saving ? 'Saving…' : 'Save role'}
-          </button>
+          </Button>
         )}
       </div>
 
       {error && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
           <AlertTriangle className="h-4 w-4" />
           {error}
         </div>
       )}
       {role?.isSystemRole && (
-        <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+        <div className="mb-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
           System roles are managed by the platform and cannot be changed.
         </div>
       )}
@@ -142,7 +141,7 @@ function RoleForm() {
         <p className="text-sm text-gray-500">Loading…</p>
       ) : (
         <>
-          <div className="mb-3 grid grid-cols-1 gap-3 rounded-lg border border-gray-200 bg-white p-4 md:grid-cols-3">
+          <div className="mb-3 grid grid-cols-1 gap-3 rounded-lg border border-gray-200 bg-white p-3 md:grid-cols-3">
             <label className="block text-sm">
               <span className="font-medium text-gray-700">Role name *</span>
               <input
@@ -152,7 +151,7 @@ function RoleForm() {
                   setName(e.target.value);
                   if (mode === 'create' && !codeTouched) setCode(roleCodeFrom(e.target.value));
                 }}
-                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+                className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="e.g. Store Supervisor"
               />
             </label>
@@ -165,7 +164,7 @@ function RoleForm() {
                   setCodeTouched(true);
                   setCode(e.target.value.toUpperCase());
                 }}
-                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 font-mono"
+                className="h-8 mt-1 w-full font-mono rounded border border-gray-300 px-2 text-sm"
                 placeholder="STORE_SUPERVISOR"
               />
             </label>
@@ -175,7 +174,7 @@ function RoleForm() {
                 value={status}
                 disabled={readOnly}
                 onChange={(e) => setStatus(e.target.value as RoleStatus)}
-                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+                className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value={RoleStatus.ACTIVE}>Active</option>
                 <option value={RoleStatus.INACTIVE}>Inactive</option>
@@ -188,21 +187,21 @@ function RoleForm() {
                 disabled={readOnly}
                 onChange={(e) => setDescription(e.target.value)}
                 rows={2}
-                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+                className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </label>
           </div>
 
-          <div className="rounded-lg border border-gray-200 bg-white p-4">
+          <div className="rounded-lg border border-gray-200 bg-white p-3">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <h2 className="text-lg font-semibold text-gray-900">Permissions</h2>
+              <h2 className="text-base font-semibold text-gray-900">Permissions</h2>
               <div className="relative">
                 <Search className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                 <input
                   value={filter}
                   onChange={(e) => setFilter(e.target.value)}
                   placeholder="Filter modules"
-                  className="rounded-lg border border-gray-300 py-1.5 pl-8 pr-3 text-sm"
+                  className="h-8 pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -222,7 +221,7 @@ function RoleForm() {
 
 export default function CreateRolePage() {
   return (
-    <Suspense fallback={<div className="p-4 text-sm text-gray-500">Loading…</div>}>
+    <Suspense fallback={<div className="p-3 text-sm text-gray-500">Loading…</div>}>
       <RoleForm />
     </Suspense>
   );

@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import {
   Plus,
@@ -498,35 +499,35 @@ export default function ContractsPage() {
   })
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading contracts…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {actionError && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {actionError}
           <button onClick={() => setActionError(null)} className="ml-auto text-red-600 hover:text-red-800">Dismiss</button>
         </div>
       )}
       {!isLoading && !loadError && contracts.length === 0 && (
-        <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No contracts found.
         </div>
       )}
       {/* Header */}
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Contract Management</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Contract Management</h1>
           <p className="text-gray-500 mt-1">Manage vendor contracts, track compliance and renewals</p>
         </div>
         <div className="flex gap-3">
@@ -546,20 +547,19 @@ export default function ContractsPage() {
               }}
             />
           </label>
-          <button
+          <Button
+            variant="outline"
             onClick={handleExport}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             Export
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => setIsCreateModalOpen(true)}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             New Contract
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -567,75 +567,75 @@ export default function ContractsPage() {
       <div className="grid grid-cols-1 md:grid-cols-8 gap-2">
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <FileText className="h-8 w-8 text-gray-400" />
+            <FileText className="h-5 w-5 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+          <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
           <p className="text-sm text-gray-500 mt-1">Total Contracts</p>
         </div>
 
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="h-8 w-8 text-green-500" />
+            <CheckCircle className="h-5 w-5 text-green-500" />
           </div>
-          <p className="text-2xl font-bold text-green-600">{stats.active}</p>
+          <p className="text-xl font-semibold text-green-600">{stats.active}</p>
           <p className="text-sm text-gray-500 mt-1">Active</p>
         </div>
 
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <AlertTriangle className="h-8 w-8 text-yellow-500" />
+            <AlertTriangle className="h-5 w-5 text-yellow-500" />
             {stats.expiringSoon > 0 && (
               <span className="animate-pulse">
                 <Bell className="h-4 w-4 text-yellow-600" />
               </span>
             )}
           </div>
-          <p className="text-2xl font-bold text-yellow-600">{stats.expiringSoon}</p>
+          <p className="text-xl font-semibold text-yellow-600">{stats.expiringSoon}</p>
           <p className="text-sm text-gray-500 mt-1">Expiring Soon</p>
         </div>
 
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <FileX className="h-8 w-8 text-red-500" />
+            <FileX className="h-5 w-5 text-red-500" />
           </div>
-          <p className="text-2xl font-bold text-red-600">{stats.expired}</p>
+          <p className="text-xl font-semibold text-red-600">{stats.expired}</p>
           <p className="text-sm text-gray-500 mt-1">Expired</p>
         </div>
 
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="h-8 w-8 text-purple-500" />
+            <DollarSign className="h-5 w-5 text-purple-500" />
           </div>
-          <p className="text-2xl font-bold text-purple-600">${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</p>
+          <p className="text-xl font-semibold text-purple-600">${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</p>
           <p className="text-sm text-gray-500 mt-1">Total Value</p>
         </div>
 
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Shield className="h-8 w-8 text-blue-500" />
+            <Shield className="h-5 w-5 text-blue-500" />
           </div>
-          <p className="text-2xl font-bold text-blue-600">{stats.avgCompliance}%</p>
+          <p className="text-xl font-semibold text-blue-600">{stats.avgCompliance}%</p>
           <p className="text-sm text-gray-500 mt-1">Compliance</p>
         </div>
 
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <AlertCircle className="h-8 w-8 text-red-500" />
+            <AlertCircle className="h-5 w-5 text-red-500" />
           </div>
-          <p className="text-2xl font-bold text-red-600">{stats.highRisk}</p>
+          <p className="text-xl font-semibold text-red-600">{stats.highRisk}</p>
           <p className="text-sm text-gray-500 mt-1">High Risk</p>
         </div>
 
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <RefreshCw className="h-8 w-8 text-orange-500" />
+            <RefreshCw className="h-5 w-5 text-orange-500" />
             {stats.pendingRenewal > 0 && (
               <span className="animate-pulse">
                 <Bell className="h-4 w-4 text-orange-600" />
               </span>
             )}
           </div>
-          <p className="text-2xl font-bold text-orange-600">{stats.pendingRenewal}</p>
+          <p className="text-xl font-semibold text-orange-600">{stats.pendingRenewal}</p>
           <p className="text-sm text-gray-500 mt-1">Due Renewal</p>
         </div>
       </div>
@@ -644,20 +644,20 @@ export default function ContractsPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex flex-col lg:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search contracts, vendors..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div className="flex gap-2">
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="draft">Draft</option>
@@ -671,7 +671,7 @@ export default function ContractsPage() {
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
               <option value="purchase">Purchase</option>
@@ -685,7 +685,7 @@ export default function ContractsPage() {
             <select
               value={selectedRisk}
               onChange={(e) => setSelectedRisk(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Risk Levels</option>
               <option value="low">Low Risk</option>
@@ -705,7 +705,7 @@ export default function ContractsPage() {
           return (
             <div key={contract.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
               {/* Contract Header */}
-              <div className="p-4">
+              <div className="p-3">
                 <div className="flex items-start justify-between">
                   <div className="flex items-start gap-2 flex-1">
                     <div className="p-2 bg-gray-100 rounded-lg">
@@ -714,11 +714,11 @@ export default function ContractsPage() {
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
                         <h3 className="font-semibold text-gray-900">{contract.title}</h3>
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(contract.status)}`}>
+                        <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(contract.status)}`}>
                           {contract.status}
                         </span>
                         {contract.autoRenew && (
-                          <span className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-xs flex items-center gap-1">
+                          <span className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs flex items-center gap-1">
                             <RefreshCw className="h-3 w-3" />
                             Auto-Renew
                           </span>
@@ -728,7 +728,7 @@ export default function ContractsPage() {
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-2 text-sm text-gray-600 mb-3">
+                      <div className="flex items-center gap-2 text-sm text-gray-600 mb-2">
                         <span className="flex items-center gap-1">
                           <Building2 className="h-3 w-3" />
                           {contract.vendorName}
@@ -749,7 +749,7 @@ export default function ContractsPage() {
                         )}
                       </div>
 
-                      <div className="grid grid-cols-4 gap-2 mb-3">
+                      <div className="grid grid-cols-4 gap-2 mb-2">
                         <div>
                           <p className="text-xs text-gray-500">Start Date</p>
                           <p className="text-sm font-medium text-gray-900">{contract.startDate}</p>
@@ -790,7 +790,7 @@ export default function ContractsPage() {
                       {contract.tags && (contract.tags ?? []).length > 0 && (
                         <div className="flex gap-2">
                           {(contract.tags ?? []).map((tag) => (
-                            <span key={tag} className="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded-full">
+                            <span key={tag} className="px-1.5 py-0.5 bg-blue-100 text-blue-700 text-xs rounded">
                               {tag}
                             </span>
                           ))}
@@ -800,73 +800,73 @@ export default function ContractsPage() {
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <button
+                    <Button
+                      variant="ghost"
                       onClick={() => toggleExpanded(contract.id)}
-                      className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
                     >
                       {isExpanded ? (
                         <ChevronDown className="h-4 w-4" />
                       ) : (
                         <ChevronRight className="h-4 w-4" />
                       )}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="outline"
                       onClick={() => {
                         setSelectedContract(contract)
                         setIsViewModalOpen(true)
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                     >
-                      <Eye className="h-4 w-4 text-gray-600" />
+                      <Eye />
                       <span className="text-gray-700">View</span>
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="outline"
                       onClick={() => {
                         setSelectedContract(contract)
                         setIsAmendModalOpen(true)
                       }}
                       disabled={contract.status !== 'active'}
                       title={contract.status === 'active' ? 'Amend this contract' : 'Only active contracts can be amended'}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm disabled:opacity-50"
                     >
-                      <Edit className="h-4 w-4 text-gray-600" />
+                      <Edit />
                       <span className="text-gray-700">Amend</span>
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="outline"
                       onClick={() => toggleExpanded(contract.id)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                     >
-                      <MoreVertical className="h-4 w-4 text-gray-600" />
+                      <MoreVertical />
                       <span className="text-gray-700">More</span>
-                    </button>
+                    </Button>
                   </div>
                 </div>
 
                 {/* Expanded Content */}
                 {isExpanded && (
-                  <div className="mt-4 pt-4 border-t space-y-2">
+                  <div className="mt-3 pt-3 border-t space-y-2">
                     {/* Documents Section */}
                     <div>
-                      <h4 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                      <h4 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
                         <FileText className="h-4 w-4" />
                         Documents
                       </h4>
-                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
                         {(documents[contract.id] ?? contract.documents).map((doc, index) => (
                           <div key={index} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                            <File className="h-5 w-5 text-gray-400" />
+                            <File className="h-4 w-4 text-gray-400" />
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-medium text-gray-900 truncate">{doc.name}</p>
                               <p className="text-xs text-gray-500">{doc.type} • {doc.size}</p>
                             </div>
-                            <button
+                            <Button
+                              variant="outline"
                               onClick={() => doc.id && openUrl(AttachmentsService.downloadUrl(doc.id), '_blank')}
                               disabled={!doc.id}
-                              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm disabled:opacity-50"
                             >
-                              <Download className="h-4 w-4 text-gray-600" />
+                              <Download />
                               <span className="text-gray-700">Download</span>
-                            </button>
+                            </Button>
                           </div>
                         ))}
                         <button
@@ -885,7 +885,7 @@ export default function ContractsPage() {
                     {/* Milestones Section */}
                     {(contract.milestones ?? []).length > 0 && (
                       <div>
-                        <h4 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                        <h4 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
                           <CalendarCheck className="h-4 w-4" />
                           Milestones
                         </h4>
@@ -894,11 +894,11 @@ export default function ContractsPage() {
                             <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                               <div className="flex items-center gap-3">
                                 {milestone.status === 'completed' ? (
-                                  <CheckCircle className="h-5 w-5 text-green-600" />
+                                  <CheckCircle className="h-4 w-4 text-green-600" />
                                 ) : milestone.status === 'overdue' ? (
-                                  <AlertCircle className="h-5 w-5 text-red-600" />
+                                  <AlertCircle className="h-4 w-4 text-red-600" />
                                 ) : (
-                                  <Clock className="h-5 w-5 text-yellow-600" />
+                                  <Clock className="h-4 w-4 text-yellow-600" />
                                 )}
                                 <div>
                                   <p className="text-sm font-medium text-gray-900">{milestone.title}</p>
@@ -919,69 +919,72 @@ export default function ContractsPage() {
                     {/* Actions Bar */}
                     <div className="flex gap-3 pt-3 border-t">
                       {contract.status === 'draft' && (
-                      <button
+                      <Button
+                        size="sm"
                         onClick={() => handleSendForReview(contract)}
                         disabled={isActioning}
-                        className="px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm flex items-center gap-1 disabled:opacity-50"
                       >
-                        <Send className="h-4 w-4" />
+                        <Send />
                         Send for Review
-                      </button>
+                      </Button>
                       )}
                       {contract.status === 'under_review' && (
                         <>
-                          <button
+                          <Button
+                            size="sm"
                             onClick={() => handleApprove(contract)}
                             disabled={isActioning}
-                            className="px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm flex items-center gap-1 disabled:opacity-50"
                           >
-                            <CheckCircle className="h-4 w-4" />
+                            <CheckCircle />
                             Approve
-                          </button>
-                          <button
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
                             onClick={() => handleReject(contract)}
                             disabled={isActioning}
-                            className="px-3 py-1.5 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm flex items-center gap-1 disabled:opacity-50"
                           >
-                            <FileX className="h-4 w-4" />
+                            <FileX />
                             Send Back
-                          </button>
+                          </Button>
                         </>
                       )}
                       {(contract.status === 'active' || contract.status === 'expired') && (
-                      <button
+                      <Button
+                        size="sm"
                         onClick={() => {
                           setSelectedContract(contract)
                           setIsRenewModalOpen(true)
                         }}
-                        className="px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm flex items-center gap-1"
                       >
-                        <RefreshCw className="h-4 w-4" />
+                        <RefreshCw />
                         Renew Contract
-                      </button>
+                      </Button>
                       )}
                       {contract.status === 'active' && (
                       <>
-                      <button
+                      <Button
+                        size="sm"
                         onClick={() => {
                           setSelectedContract(contract)
                           setIsAmendModalOpen(true)
                         }}
-                        className="px-3 py-1.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm flex items-center gap-1"
                       >
-                        <FilePlus className="h-4 w-4" />
+                        <FilePlus />
                         Add Amendment
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => {
                           setSelectedContract(contract)
                           setIsTerminateModalOpen(true)
                         }}
-                        className="px-3 py-1.5 text-red-700 bg-white border border-red-300 rounded-lg hover:bg-red-50 text-sm flex items-center gap-1"
+                        className="text-red-700"
                       >
-                        <AlertCircle className="h-4 w-4" />
+                        <AlertCircle />
                         Terminate
-                      </button>
+                      </Button>
                       </>
                       )}
                     </div>
@@ -1012,10 +1015,10 @@ export default function ContractsPage() {
 
       {/* Upload Modal */}
       {showUploadModal && selectedContract && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-3 w-full max-w-2xl">
             <div className="flex justify-between items-center mb-2">
-              <h3 className="text-lg font-semibold">Upload Document</h3>
+              <h3 className="text-sm font-semibold">Upload Document</h3>
               <button
                 onClick={() => setShowUploadModal(false)}
                 className="text-gray-500 hover:text-gray-700"
@@ -1030,9 +1033,9 @@ export default function ContractsPage() {
               </p>
             </div>
 
-            <div className="border-2 border-dashed border-gray-300 rounded-lg p-8">
+            <div className="border-2 border-dashed border-gray-300 rounded-lg p-3">
               <div className="text-center">
-                <Upload className="h-12 w-12 text-gray-400 mb-2" />
+                <Upload className="h-5 w-5 text-gray-400 mb-2" />
                 <p className="text-gray-600 mb-2">Drop files here or click to upload</p>
                 <p className="text-sm text-gray-500 mb-2">
                   Supported formats: PDF, DOC, DOCX, XLS, XLSX (Max 25MB)
@@ -1057,20 +1060,19 @@ export default function ContractsPage() {
               </div>
             </div>
 
-            <div className="mt-4 flex justify-end gap-3">
-              <button
+            <div className="mt-3 flex justify-end gap-3">
+              <Button
+                variant="outline"
                 onClick={() => setShowUploadModal(false)}
-                className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleUploadDocuments}
                 disabled={isActioning || uploadFiles.length === 0}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
                 Upload Documents
-              </button>
+              </Button>
             </div>
           </div>
         </div>

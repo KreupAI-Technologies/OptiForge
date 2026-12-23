@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { FinanceService } from '@/services/finance.service';
@@ -315,21 +316,21 @@ export default function VendorManagementPage() {
   });
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-purple-50 to-indigo-50">
+    <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
       <div className="flex-1 overflow-y-auto overflow-x-hidden">
         <div className="w-full h-full px-3 py-2">
           {isLoading && (
-            <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">Loading vendors…</div>
+            <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading vendors…</div>
           )}
           {loadError && !isLoading && (
-            <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{loadError}</div>
+            <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
           )}
           {/* Header */}
-          <div className="flex justify-between items-start mb-3">
+          <div className="flex justify-between items-start mb-2">
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <Users className="h-6 w-6 text-purple-600" />
-                <h1 className="text-2xl font-bold text-gray-900">Vendor Management</h1>
+                <Users className="h-4 w-4 text-purple-600" />
+                <h1 className="text-xl font-semibold text-gray-900">Vendor Management</h1>
               </div>
               <p className="text-sm text-gray-600">Manage vendor relationships and credit terms</p>
             </div>
@@ -343,81 +344,80 @@ export default function VendorManagementPage() {
                 <Filter className="h-4 w-4" />
                 <span>Filters</span>
               </button>
-              <button
+              <Button
+                variant="outline"
                 onClick={handleExport}
-                className="flex items-center space-x-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
               >
-                <Download className="h-4 w-4" />
+                <Download />
                 <span>Export</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={openAddForm}
-                className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
               >
-                <Plus className="h-4 w-4" />
+                <Plus />
                 <span>Add Vendor</span>
-              </button>
+              </Button>
             </div>
           </div>
 
           {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
-            <div className="bg-white rounded-lg p-3 border border-gray-200 shadow-sm">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-sm font-medium text-gray-600">Total Vendors</p>
-                <Building className="h-5 w-5 text-purple-600" />
+                <Building className="h-4 w-4 text-purple-600" />
               </div>
-              <p className="text-2xl font-bold text-gray-900">{vendorStats.totalVendors}</p>
+              <p className="text-xl font-semibold text-gray-900">{vendorStats.totalVendors}</p>
               <p className="text-xs text-green-600 mt-1">{vendorStats.activeVendors} active</p>
             </div>
 
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-sm font-medium text-blue-700">Credit Limit</p>
-                <CreditCard className="h-5 w-5 text-blue-600" />
+                <p className="text-sm font-medium text-gray-600">Credit Limit</p>
+                <CreditCard className="h-4 w-4 text-gray-400" />
               </div>
-              <p className="text-2xl font-bold text-blue-900">₹{((Number(vendorStats.totalCreditLimit) || 0) / 1000000).toFixed(1)}M</p>
-              <p className="text-xs text-blue-600 mt-1">Total approved</p>
+              <p className="text-xl font-semibold text-gray-900">₹{((Number(vendorStats.totalCreditLimit) || 0) / 1000000).toFixed(1)}M</p>
+              <p className="text-xs text-gray-600 mt-1">Total approved</p>
             </div>
 
-            <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-sm font-medium text-yellow-700">Outstanding</p>
-                <DollarSign className="h-5 w-5 text-yellow-600" />
+                <p className="text-sm font-medium text-gray-600">Outstanding</p>
+                <DollarSign className="h-4 w-4 text-gray-400" />
               </div>
-              <p className="text-2xl font-bold text-yellow-900">₹{((Number(vendorStats.totalOutstanding) || 0) / 1000000).toFixed(1)}M</p>
-              <p className="text-xs text-yellow-600 mt-1">{vendorStats.totalCreditLimit > 0 ? percentText(vendorStats.totalOutstanding, vendorStats.totalCreditLimit, 1) : '0.0'}% utilized</p>
+              <p className="text-xl font-semibold text-gray-900">₹{((Number(vendorStats.totalOutstanding) || 0) / 1000000).toFixed(1)}M</p>
+              <p className="text-xs text-gray-600 mt-1">{vendorStats.totalCreditLimit > 0 ? percentText(vendorStats.totalOutstanding, vendorStats.totalCreditLimit, 1) : '0.0'}% utilized</p>
             </div>
 
-            <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-sm font-medium text-red-700">High Risk</p>
-                <AlertCircle className="h-5 w-5 text-red-600" />
+                <p className="text-sm font-medium text-gray-600">High Risk</p>
+                <AlertCircle className="h-4 w-4 text-gray-400" />
               </div>
-              <p className="text-2xl font-bold text-red-900">{vendorStats.highRiskVendors}</p>
-              <p className="text-xs text-red-600 mt-1">Vendors need attention</p>
+              <p className="text-xl font-semibold text-gray-900">{vendorStats.highRiskVendors}</p>
+              <p className="text-xs text-gray-600 mt-1">Vendors need attention</p>
             </div>
           </div>
 
           {/* Filters */}
           {showFilters && (
-            <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-3 mb-3">
+            <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
                     type="text"
                     placeholder="Search vendors..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
                 <select
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Categories</option>
                   <option value="Raw Materials">Raw Materials</option>
@@ -429,7 +429,7 @@ export default function VendorManagementPage() {
                 <select
                   value={selectedRisk}
                   onChange={(e) => setSelectedRisk(e.target.value)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Risk Levels</option>
                   <option value="low">Low Risk</option>
@@ -440,7 +440,7 @@ export default function VendorManagementPage() {
                 <select
                   value={selectedStatus}
                   onChange={(e) => setSelectedStatus(e.target.value)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Status</option>
                   <option value="active">Active</option>
@@ -454,24 +454,24 @@ export default function VendorManagementPage() {
           {/* Vendor Cards */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
             {filteredVendors.map((vendor) => (
-              <div key={vendor.vendorId} className="bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-                <div className="p-4">
+              <div key={vendor.vendorId} className="bg-white rounded-lg border border-gray-200">
+                <div className="p-3">
                   {/* Vendor Header */}
                   <div className="flex justify-between items-start mb-2">
                     <div className="flex items-start gap-3">
-                      <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                        <Building className="h-6 w-6 text-purple-600" />
+                      <div className="flex-shrink-0 text-gray-400">
+                        <Building className="h-4 w-4" />
                       </div>
                       <div>
-                        <h3 className="text-lg font-semibold text-gray-900">{vendor.vendorName}</h3>
+                        <h3 className="text-sm font-semibold text-gray-900">{vendor.vendorName}</h3>
                         <p className="text-sm text-gray-500">{vendor.vendorId}</p>
                       </div>
                     </div>
                     <div className="flex gap-2">
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(vendor.status)}`}>
+                      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(vendor.status)}`}>
                         {(vendor.status ?? '').toUpperCase()}
                       </span>
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getRiskColor(vendor.riskRating)}`}>
+                      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getRiskColor(vendor.riskRating)}`}>
                         {(vendor.riskRating ?? '').toUpperCase()}
                       </span>
                     </div>
@@ -487,7 +487,7 @@ export default function VendorManagementPage() {
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">
                       <div
-                        className={`h-2 rounded-full transition-all ${parseFloat(getCreditUtilization(vendor.currentOutstanding, vendor.creditLimit)) > 80
+                        className={`h-2 rounded-full ${parseFloat(getCreditUtilization(vendor.currentOutstanding, vendor.creditLimit)) > 80
                             ? 'bg-red-500'
                             : parseFloat(getCreditUtilization(vendor.currentOutstanding, vendor.creditLimit)) > 60
                               ? 'bg-yellow-500'
@@ -507,7 +507,7 @@ export default function VendorManagementPage() {
                   </div>
 
                   {/* Vendor Details Grid */}
-                  <div className="grid grid-cols-2 gap-3 mb-2 text-sm">
+                  <div className="grid grid-cols-2 gap-2 mb-2 text-sm">
                     <div>
                       <p className="text-gray-500 mb-1 flex items-center gap-1">
                         <Clock className="h-3 w-3" />
@@ -539,7 +539,7 @@ export default function VendorManagementPage() {
                   </div>
 
                   {/* Contact Information */}
-                  <div className="border-t border-gray-200 pt-3 mb-3">
+                  <div className="border-t border-gray-200 pt-3 mb-2">
                     <div className="grid grid-cols-1 gap-2 text-sm">
                       <div className="flex items-center gap-2 text-gray-600">
                         <Mail className="h-4 w-4" />
@@ -558,20 +558,20 @@ export default function VendorManagementPage() {
 
                   {/* Action Buttons */}
                   <div className="flex gap-2">
-                    <button
+                    <Button
                       onClick={() => setSelectedVendor(vendor)}
-                      className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm"
+                      className="flex-1"
                     >
-                      <Eye className="h-4 w-4" />
+                      <Eye />
                       View Details
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="outline"
                       onClick={() => openEditForm(vendor)}
-                      className="flex items-center justify-center gap-2 px-3 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors text-sm"
                     >
-                      <Edit className="h-4 w-4" />
+                      <Edit />
                       Edit
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -580,12 +580,12 @@ export default function VendorManagementPage() {
 
           {/* Vendor Details Modal */}
           {selectedVendor && (
-            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
+            <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
               <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-                <div className="p-6">
-                  <div className="flex justify-between items-start mb-3">
+                <div className="p-3">
+                  <div className="flex justify-between items-start mb-2">
                     <div>
-                      <h2 className="text-2xl font-bold text-gray-900">{selectedVendor.vendorName}</h2>
+                      <h2 className="text-base font-semibold text-gray-900">{selectedVendor.vendorName}</h2>
                       <p className="text-sm text-gray-500">{selectedVendor.vendorId}</p>
                     </div>
                     <button
@@ -596,23 +596,23 @@ export default function VendorManagementPage() {
                     </button>
                   </div>
 
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {/* Status & Risk */}
                     <div className="flex gap-2">
-                      <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(selectedVendor.status)}`}>
+                      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(selectedVendor.status)}`}>
                         {(selectedVendor.status ?? '').toUpperCase()}
                       </span>
-                      <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getRiskColor(selectedVendor.riskRating)}`}>
+                      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getRiskColor(selectedVendor.riskRating)}`}>
                         {(selectedVendor.riskRating ?? '').toUpperCase()} RISK
                       </span>
-                      <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-600">
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-600">
                         {selectedVendor.vendorCategory}
                       </span>
                     </div>
 
                     {/* Contact Information */}
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-3">Contact Information</h3>
+                      <h3 className="text-sm font-semibold text-gray-900 mb-2">Contact Information</h3>
                       <div className="grid grid-cols-2 gap-2 text-sm">
                         <div>
                           <p className="text-gray-500 mb-1">Contact Person</p>
@@ -641,7 +641,7 @@ export default function VendorManagementPage() {
 
                     {/* Financial Information */}
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-3">Financial Information</h3>
+                      <h3 className="text-sm font-semibold text-gray-900 mb-2">Financial Information</h3>
                       <div className="grid grid-cols-2 gap-2 text-sm">
                         <div>
                           <p className="text-gray-500 mb-1">Credit Limit</p>
@@ -672,7 +672,7 @@ export default function VendorManagementPage() {
 
                     {/* Bank & Tax Information */}
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-3">Bank & Tax Information</h3>
+                      <h3 className="text-sm font-semibold text-gray-900 mb-2">Bank & Tax Information</h3>
                       <div className="grid grid-cols-2 gap-2 text-sm">
                         <div>
                           <p className="text-gray-500 mb-1">GST Number</p>
@@ -695,7 +695,7 @@ export default function VendorManagementPage() {
 
                     {/* Performance Metrics */}
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-3">Performance Metrics</h3>
+                      <h3 className="text-sm font-semibold text-gray-900 mb-2">Performance Metrics</h3>
                       <div className="grid grid-cols-2 gap-2 text-sm">
                         <div>
                           <p className="text-gray-500 mb-1">Average Payment Days</p>
@@ -723,11 +723,11 @@ export default function VendorManagementPage() {
 
           {/* Add / Edit Vendor Modal */}
           {showForm && (
-            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
+            <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
               <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-                <div className="p-6">
-                  <div className="flex justify-between items-start mb-4">
-                    <h2 className="text-xl font-bold text-gray-900">
+                <div className="p-3">
+                  <div className="flex justify-between items-start mb-2">
+                    <h2 className="text-base font-semibold text-gray-900">
                       {form.id ? 'Edit Vendor' : 'Add Vendor'}
                     </h2>
                     <button
@@ -739,7 +739,7 @@ export default function VendorManagementPage() {
                   </div>
 
                   {formError && (
-                    <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+                    <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                       {formError}
                     </div>
                   )}
@@ -747,39 +747,39 @@ export default function VendorManagementPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Vendor Name *</label>
-                      <input value={form.vendorName} onChange={(e) => setForm({ ...form, vendorName: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
+                      <input value={form.vendorName} onChange={(e) => setForm({ ...form, vendorName: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Vendor Code</label>
-                      <input value={form.vendorCode} onChange={(e) => setForm({ ...form, vendorCode: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
+                      <input value={form.vendorCode} onChange={(e) => setForm({ ...form, vendorCode: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-                      <input value={form.vendorCategory} onChange={(e) => setForm({ ...form, vendorCategory: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
+                      <input value={form.vendorCategory} onChange={(e) => setForm({ ...form, vendorCategory: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">GST Number</label>
-                      <input value={form.gstNumber} onChange={(e) => setForm({ ...form, gstNumber: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
+                      <input value={form.gstNumber} onChange={(e) => setForm({ ...form, gstNumber: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">PAN Number</label>
-                      <input value={form.panNumber} onChange={(e) => setForm({ ...form, panNumber: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
+                      <input value={form.panNumber} onChange={(e) => setForm({ ...form, panNumber: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Credit Limit</label>
-                      <input type="number" value={form.creditLimit} onChange={(e) => setForm({ ...form, creditLimit: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
+                      <input type="number" value={form.creditLimit} onChange={(e) => setForm({ ...form, creditLimit: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Payment Terms</label>
-                      <input value={form.paymentTerms} onChange={(e) => setForm({ ...form, paymentTerms: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
+                      <input value={form.paymentTerms} onChange={(e) => setForm({ ...form, paymentTerms: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Credit Period (days)</label>
-                      <input type="number" value={form.creditPeriod} onChange={(e) => setForm({ ...form, creditPeriod: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
+                      <input type="number" value={form.creditPeriod} onChange={(e) => setForm({ ...form, creditPeriod: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Risk Rating</label>
-                      <select value={form.riskRating} onChange={(e) => setForm({ ...form, riskRating: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+                      <select value={form.riskRating} onChange={(e) => setForm({ ...form, riskRating: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                         <option value="low">Low</option>
                         <option value="medium">Medium</option>
                         <option value="high">High</option>
@@ -787,7 +787,7 @@ export default function VendorManagementPage() {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-                      <select value={form.accountStatus} onChange={(e) => setForm({ ...form, accountStatus: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+                      <select value={form.accountStatus} onChange={(e) => setForm({ ...form, accountStatus: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                         <option value="active">Active</option>
                         <option value="inactive">Inactive</option>
                         <option value="suspended">Suspended</option>
@@ -795,44 +795,43 @@ export default function VendorManagementPage() {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Contact Person</label>
-                      <input value={form.contactPerson} onChange={(e) => setForm({ ...form, contactPerson: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
+                      <input value={form.contactPerson} onChange={(e) => setForm({ ...form, contactPerson: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                      <input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
+                      <input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
-                      <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
+                      <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">City</label>
-                      <input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
+                      <input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">State</label>
-                      <input value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
+                      <input value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                     <div className="md:col-span-2">
                       <label className="block text-sm font-medium text-gray-700 mb-1">Address</label>
-                      <input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
+                      <input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                   </div>
 
-                  <div className="flex justify-end gap-2 mt-5">
-                    <button
+                  <div className="flex justify-end gap-2 mt-3">
+                    <Button
+                      variant="outline"
                       onClick={() => setShowForm(false)}
-                      className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
                     >
                       Cancel
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       onClick={handleSaveVendor}
                       disabled={saving}
-                      className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
                     >
                       {saving ? 'Saving…' : form.id ? 'Update Vendor' : 'Create Vendor'}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>

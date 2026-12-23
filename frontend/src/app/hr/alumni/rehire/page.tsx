@@ -1,7 +1,25 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
-import { UserPlus, Users, CheckCircle, Clock, XCircle, Calendar, Briefcase, Mail, Phone, TrendingUp, AlertCircle, X, Eye, ThumbsUp, ThumbsDown, Pause } from 'lucide-react';
+import {
+  UserPlus,
+  Users,
+  CheckCircle,
+  Clock,
+  XCircle,
+  Calendar,
+  Mail,
+  Phone,
+  TrendingUp,
+  AlertCircle,
+  X,
+  Eye,
+  ThumbsUp,
+  ThumbsDown,
+  Pause,
+} from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { HrSelfServiceService } from '@/services/hr-self-service.service';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -233,81 +251,81 @@ export default function Page() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Alumni Rehire Process</h1>
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Alumni Rehire Process</h1>
         <p className="text-sm text-gray-600 mt-1">Manage rehiring requests for former employees</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading rehire candidates…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Requests</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+              <p className="text-sm font-medium text-gray-600">Total Requests</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
             </div>
-            <Users className="h-8 w-8 text-blue-600" />
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600">Pending</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.pending}</p>
+              <p className="text-sm font-medium text-gray-600">Pending</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.pending}</p>
             </div>
-            <Clock className="h-8 w-8 text-yellow-600" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Approved</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.approved}</p>
+              <p className="text-sm font-medium text-gray-600">Approved</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.approved}</p>
             </div>
-            <CheckCircle className="h-8 w-8 text-green-600" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">Rejected</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{stats.rejected}</p>
+              <p className="text-sm font-medium text-gray-600">Rejected</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.rejected}</p>
             </div>
-            <XCircle className="h-8 w-8 text-red-600" />
+            <XCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Avg Score</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{stats.avgEligibilityScore}</p>
+              <p className="text-sm font-medium text-gray-600">Avg Score</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgEligibilityScore}</p>
             </div>
-            <TrendingUp className="h-8 w-8 text-purple-600" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex gap-2">
           {['all', 'pending', 'approved', 'on_hold', 'rejected'].map(status => (
             <button
@@ -326,60 +344,60 @@ export default function Page() {
       </div>
 
       {/* Rehire Requests Table */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Candidate
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Previous Role
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Proposed Role
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Eligibility
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Status
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredCandidates.map(candidate => (
-                <tr key={candidate.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={candidate.id}>
+                  <td>
                     <div>
                       <div className="font-semibold text-gray-900">{candidate.name}</div>
-                      <div className="text-sm text-gray-600">{candidate.employeeCode}</div>
+                      <div className="text-gray-600">{candidate.employeeCode}</div>
                       <div className="text-xs text-gray-500">Exit: {candidate.exitDate}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div>
-                      <div className="text-sm font-medium text-gray-900">{candidate.previousDesignation}</div>
+                      <div className="font-medium text-gray-900">{candidate.previousDesignation}</div>
                       <div className="text-xs text-gray-600">{candidate.department}</div>
                       <div className="text-xs text-gray-500">Tenure: {candidate.tenure}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div>
-                      <div className="text-sm font-medium text-gray-900">{candidate.proposedDesignation}</div>
+                      <div className="font-medium text-gray-900">{candidate.proposedDesignation}</div>
                       <div className="text-xs text-gray-600">{candidate.proposedDepartment}</div>
                       <div className="text-xs text-gray-900 font-semibold">
                         ₹{((Number(candidate.proposedCTC) || 0) / 100000).toFixed(1)}L
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div>
-                      <div className={`text-2xl font-bold ${getEligibilityColor(candidate.eligibilityScore)}`}>
+                      <div className={`text-xl font-semibold ${getEligibilityColor(candidate.eligibilityScore)}`}>
                         {candidate.eligibilityScore}
                       </div>
                       <div className="text-xs text-gray-600">{candidate.performanceRating}</div>
@@ -397,43 +415,51 @@ export default function Page() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[candidate.status]}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[candidate.status]}`}>
                       {(candidate.status ?? '').split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
                     </span>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center gap-2">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleViewDetails(candidate)}
-                        className="p-1 hover:bg-gray-100 rounded"
+                        className="h-7 w-7"
                         title="View Details"
                       >
-                        <Eye className="w-4 h-4 text-gray-600" />
-                      </button>
+                        <Eye />
+                      </Button>
                       {candidate.status === 'pending' && (
                         <>
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => handleApprove(candidate)}
-                            className="p-1 hover:bg-gray-100 rounded"
+                            className="h-7 w-7"
                             title="Approve"
                           >
-                            <ThumbsUp className="w-4 h-4 text-green-600" />
-                          </button>
-                          <button
+                            <ThumbsUp />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => handleHold(candidate)}
-                            className="p-1 hover:bg-gray-100 rounded"
+                            className="h-7 w-7"
                             title="Put On Hold"
                           >
-                            <Pause className="w-4 h-4 text-orange-600" />
-                          </button>
-                          <button
+                            <Pause />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => handleReject(candidate)}
-                            className="p-1 hover:bg-gray-100 rounded"
+                            className="h-7 w-7"
                             title="Reject"
                           >
-                            <ThumbsDown className="w-4 h-4 text-red-600" />
-                          </button>
+                            <ThumbsDown />
+                          </Button>
                         </>
                       )}
                     </div>
@@ -441,12 +467,12 @@ export default function Page() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {filteredCandidates.length === 0 && !isLoading && (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 mt-6">
+        <div className="bg-white rounded-lg border border-gray-200 mt-3">
           <EmptyState
             icon={UserPlus}
             title={rows.length === 0 ? 'No rehire requests yet' : 'No rehire requests found'}
@@ -456,9 +482,9 @@ export default function Page() {
       )}
 
       {/* Eligibility Criteria Info */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-6">
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-3">
         <div className="flex items-start gap-3">
-          <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5" />
+          <AlertCircle className="h-4 w-4 text-blue-600 mt-0.5" />
           <div>
             <h4 className="font-semibold text-blue-900 mb-2">Rehire Eligibility Criteria</h4>
             <ul className="text-sm text-blue-800 space-y-1">
@@ -475,27 +501,27 @@ export default function Page() {
 
       {/* View Details Modal */}
       {showDetailsModal && selectedCandidate && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
-            <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-3 py-2 flex items-center justify-between rounded-t-lg">
+            <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
               <div>
-                <h2 className="text-xl font-bold">Rehire Request Details</h2>
-                <p className="text-sm text-blue-100 mt-1">{selectedCandidate.employeeCode}</p>
+                <h2 className="text-base font-semibold">Rehire Request Details</h2>
+                <p className="text-sm text-gray-600 mt-1">{selectedCandidate.employeeCode}</p>
               </div>
               <button
                 onClick={() => setShowDetailsModal(false)}
-                className="text-white hover:bg-white/20 rounded-lg p-2"
+                className="text-gray-900 hover:bg-gray-100 rounded-lg p-2"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 space-y-3">
+            <div className="p-3 space-y-2">
               {/* Candidate Information */}
               <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                <h3 className="font-bold text-gray-900 mb-3">Candidate Information</h3>
+                <h3 className="font-semibold text-gray-900 mb-2">Candidate Information</h3>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <p className="text-sm text-gray-600">Name</p>
@@ -527,8 +553,7 @@ export default function Page() {
               {/* Previous vs Proposed Role */}
               <div className="grid grid-cols-2 gap-2">
                 <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                  <h3 className="font-bold text-blue-900 mb-3 flex items-center gap-2">
-                    <Briefcase className="h-5 w-5" />
+                  <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
                     Previous Role
                   </h3>
                   <div className="space-y-2">
@@ -544,8 +569,7 @@ export default function Page() {
                 </div>
 
                 <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-                  <h3 className="font-bold text-green-900 mb-3 flex items-center gap-2">
-                    <Briefcase className="h-5 w-5" />
+                  <h3 className="font-semibold text-green-900 mb-2 flex items-center gap-2">
                     Proposed Role
                   </h3>
                   <div className="space-y-2">
@@ -559,7 +583,7 @@ export default function Page() {
                     </div>
                     <div>
                       <p className="text-sm text-green-600">Proposed CTC</p>
-                      <p className="font-bold text-green-900 text-lg">
+                      <p className="font-semibold text-green-900 text-base">
                         ₹{((Number(selectedCandidate.proposedCTC) || 0) / 100000).toFixed(1)}L per annum
                       </p>
                     </div>
@@ -568,34 +592,34 @@ export default function Page() {
               </div>
 
               {/* Eligibility Assessment */}
-              <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-                <h3 className="font-bold text-purple-900 mb-3">Eligibility Assessment</h3>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <h3 className="font-semibold text-gray-600 mb-2">Eligibility Assessment</h3>
                 <div className="grid grid-cols-3 gap-2">
                   <div className="text-center">
-                    <p className="text-sm text-purple-600 mb-1">Eligibility Score</p>
-                    <p className={`text-3xl font-bold ${getEligibilityColor(selectedCandidate.eligibilityScore)}`}>
+                    <p className="text-sm text-gray-600 mb-1">Eligibility Score</p>
+                    <p className={`text-xl font-semibold ${getEligibilityColor(selectedCandidate.eligibilityScore)}`}>
                       {selectedCandidate.eligibilityScore}/100
                     </p>
                   </div>
                   <div className="text-center">
-                    <p className="text-sm text-purple-600 mb-1">Notice Period</p>
-                    <p className={`text-lg font-bold ${selectedCandidate.noticePeriodServed ? 'text-green-600' : 'text-red-600'}`}>
+                    <p className="text-sm text-gray-600 mb-1">Notice Period</p>
+                    <p className={`text-base font-semibold ${selectedCandidate.noticePeriodServed ? 'text-gray-600' : 'text-gray-600'}`}>
                       {selectedCandidate.noticePeriodServed ? '✓ Served' : '✗ Not Served'}
                     </p>
                   </div>
                   <div className="text-center">
-                    <p className="text-sm text-purple-600 mb-1">Pending Dues</p>
-                    <p className={`text-lg font-bold ${!selectedCandidate.pendingDues ? 'text-green-600' : 'text-red-600'}`}>
+                    <p className="text-sm text-gray-600 mb-1">Pending Dues</p>
+                    <p className={`text-base font-semibold ${!selectedCandidate.pendingDues ? 'text-gray-600' : 'text-gray-600'}`}>
                       {!selectedCandidate.pendingDues ? '✓ Clear' : '✗ Pending'}
                     </p>
                   </div>
                 </div>
-                <div className="mt-4">
-                  <p className="text-sm text-purple-600 mb-1">Background Check Status</p>
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full ${
-                    selectedCandidate.backgroundCheckStatus === 'cleared' ? 'bg-green-100 text-green-700' :
-                    selectedCandidate.backgroundCheckStatus === 'pending' ? 'bg-yellow-100 text-yellow-700' :
-                    'bg-red-100 text-red-700'
+                <div className="mt-3">
+                  <p className="text-sm text-gray-600 mb-1">Background Check Status</p>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${
+                    selectedCandidate.backgroundCheckStatus === 'cleared' ? 'bg-gray-100 text-gray-600' :
+                    selectedCandidate.backgroundCheckStatus === 'pending' ? 'bg-gray-100 text-gray-600' :
+                    'bg-gray-100 text-gray-600'
                   }`}>
                     {(selectedCandidate.backgroundCheckStatus ?? '').charAt(0).toUpperCase() + (selectedCandidate.backgroundCheckStatus ?? '').slice(1)}
                   </span>
@@ -604,7 +628,7 @@ export default function Page() {
 
               {/* Request Details */}
               <div className="bg-orange-50 rounded-lg p-3 border border-orange-200">
-                <h3 className="font-bold text-orange-900 mb-3">Request Details</h3>
+                <h3 className="font-semibold text-orange-900 mb-2">Request Details</h3>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <p className="text-sm text-orange-600">Requested By</p>
@@ -624,7 +648,7 @@ export default function Page() {
               {/* Current Status */}
               <div className="flex items-center justify-between p-3 bg-gray-100 rounded-lg">
                 <span className="text-gray-700 font-medium">Current Status:</span>
-                <span className={`px-4 py-2 text-sm font-semibold rounded-full ${statusColors[selectedCandidate.status]}`}>
+                <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[selectedCandidate.status]}`}>
                   {(selectedCandidate.status ?? '').split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
                 </span>
               </div>
@@ -634,44 +658,42 @@ export default function Page() {
             <div className="sticky bottom-0 bg-gray-50 px-3 py-2 flex justify-end gap-3 rounded-b-lg border-t">
               {selectedCandidate.status === 'pending' && (
                 <>
-                  <button
+                  <Button
                     onClick={() => {
                       setShowDetailsModal(false);
                       handleApprove(selectedCandidate);
                     }}
-                    className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium flex items-center gap-2"
                   >
-                    <ThumbsUp className="h-4 w-4" />
+                    <ThumbsUp />
                     Approve
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={() => {
                       setShowDetailsModal(false);
                       handleHold(selectedCandidate);
                     }}
-                    className="px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 font-medium flex items-center gap-2"
                   >
-                    <Pause className="h-4 w-4" />
+                    <Pause />
                     Put On Hold
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="destructive"
                     onClick={() => {
                       setShowDetailsModal(false);
                       handleReject(selectedCandidate);
                     }}
-                    className="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium flex items-center gap-2"
                   >
-                    <ThumbsDown className="h-4 w-4" />
+                    <ThumbsDown />
                     Reject
-                  </button>
+                  </Button>
                 </>
               )}
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setShowDetailsModal(false)}
-                className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -679,27 +701,27 @@ export default function Page() {
 
       {/* Approve Modal */}
       {showApproveModal && selectedCandidate && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
-            <div className="sticky top-0 bg-gradient-to-r from-green-600 to-emerald-600 text-white px-3 py-2 flex items-center justify-between rounded-t-lg">
+            <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
               <div>
-                <h2 className="text-xl font-bold">Approve Rehire Request</h2>
-                <p className="text-sm text-green-100 mt-1">{selectedCandidate.name} - {selectedCandidate.employeeCode}</p>
+                <h2 className="text-base font-semibold">Approve Rehire Request</h2>
+                <p className="text-sm text-gray-600 mt-1">{selectedCandidate.name} - {selectedCandidate.employeeCode}</p>
               </div>
               <button
                 onClick={() => setShowApproveModal(false)}
-                className="text-white hover:bg-white/20 rounded-lg p-2"
+                className="text-gray-900 hover:bg-gray-100 rounded-lg p-2"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 space-y-3">
+            <div className="p-3 space-y-3">
               {/* Proposed Position Summary */}
               <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                <h3 className="font-bold text-green-900 mb-3">Proposed Position</h3>
+                <h3 className="font-semibold text-green-900 mb-2">Proposed Position</h3>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <p className="text-sm text-green-600">Designation</p>
@@ -722,7 +744,7 @@ export default function Page() {
                     type="date"
                     value={approveFormData.joiningDate}
                     onChange={(e) => setApproveFormData({...approveFormData, joiningDate: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -735,7 +757,7 @@ export default function Page() {
                     type="number"
                     value={approveFormData.offerCTC}
                     onChange={(e) => setApproveFormData({...approveFormData, offerCTC: Number(e.target.value)})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                   <p className="text-sm text-gray-500 mt-1">
@@ -750,7 +772,7 @@ export default function Page() {
                   <textarea
                     value={approveFormData.approvalRemarks}
                     onChange={(e) => setApproveFormData({...approveFormData, approvalRemarks: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     rows={4}
                     placeholder="Enter approval remarks, special conditions, or notes..."
                     required
@@ -761,7 +783,7 @@ export default function Page() {
               {/* Info Box */}
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                 <div className="flex items-start gap-3">
-                  <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                  <AlertCircle className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
                   <div>
                     <p className="text-sm font-semibold text-blue-900 mb-1">Next Steps After Approval</p>
                     <ul className="text-sm text-blue-800 space-y-1">
@@ -777,20 +799,19 @@ export default function Page() {
 
             {/* Modal Footer */}
             <div className="sticky bottom-0 bg-gray-50 px-3 py-2 flex justify-end gap-3 rounded-b-lg border-t">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setShowApproveModal(false)}
-                className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={submitApproval}
                 disabled={submitting}
-                className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium flex items-center gap-2 disabled:opacity-60"
               >
-                <CheckCircle className="h-4 w-4" />
+                <CheckCircle />
                 {submitting ? 'Saving…' : 'Confirm Approval'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -798,27 +819,27 @@ export default function Page() {
 
       {/* Reject Modal */}
       {showRejectModal && selectedCandidate && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
-            <div className="sticky top-0 bg-gradient-to-r from-red-600 to-rose-600 text-white px-3 py-2 flex items-center justify-between rounded-t-lg">
+            <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
               <div>
-                <h2 className="text-xl font-bold">Reject Rehire Request</h2>
-                <p className="text-sm text-red-100 mt-1">{selectedCandidate.name} - {selectedCandidate.employeeCode}</p>
+                <h2 className="text-base font-semibold">Reject Rehire Request</h2>
+                <p className="text-sm text-gray-600 mt-1">{selectedCandidate.name} - {selectedCandidate.employeeCode}</p>
               </div>
               <button
                 onClick={() => setShowRejectModal(false)}
-                className="text-white hover:bg-white/20 rounded-lg p-2"
+                className="text-gray-900 hover:bg-gray-100 rounded-lg p-2"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 space-y-3">
+            <div className="p-3 space-y-3">
               {/* Candidate Summary */}
               <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                <h3 className="font-bold text-gray-900 mb-3">Candidate Summary</h3>
+                <h3 className="font-semibold text-gray-900 mb-2">Candidate Summary</h3>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <p className="text-sm text-gray-600">Previous Designation</p>
@@ -830,7 +851,7 @@ export default function Page() {
                   </div>
                   <div>
                     <p className="text-sm text-gray-600">Eligibility Score</p>
-                    <p className={`font-bold ${getEligibilityColor(selectedCandidate.eligibilityScore)}`}>
+                    <p className={`font-semibold ${getEligibilityColor(selectedCandidate.eligibilityScore)}`}>
                       {selectedCandidate.eligibilityScore}/100
                     </p>
                   </div>
@@ -850,7 +871,7 @@ export default function Page() {
                   <select
                     value={rejectFormData.rejectionReason}
                     onChange={(e) => setRejectFormData({...rejectFormData, rejectionReason: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   >
                     <option value="">Select rejection reason</option>
@@ -872,7 +893,7 @@ export default function Page() {
                   <textarea
                     value={rejectFormData.detailedRemarks}
                     onChange={(e) => setRejectFormData({...rejectFormData, detailedRemarks: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     rows={4}
                     placeholder="Provide detailed explanation for the rejection..."
                     required
@@ -883,7 +904,7 @@ export default function Page() {
               {/* Warning Box */}
               <div className="bg-red-50 border border-red-200 rounded-lg p-3">
                 <div className="flex items-start gap-3">
-                  <AlertCircle className="h-5 w-5 text-red-600 mt-0.5 flex-shrink-0" />
+                  <AlertCircle className="h-4 w-4 text-red-600 mt-0.5 flex-shrink-0" />
                   <div>
                     <p className="text-sm font-semibold text-red-900 mb-1">Important Notice</p>
                     <ul className="text-sm text-red-800 space-y-1">
@@ -899,20 +920,20 @@ export default function Page() {
 
             {/* Modal Footer */}
             <div className="sticky bottom-0 bg-gray-50 px-3 py-2 flex justify-end gap-3 rounded-b-lg border-t">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setShowRejectModal(false)}
-                className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="destructive"
                 onClick={submitRejection}
                 disabled={submitting}
-                className="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium flex items-center gap-2 disabled:opacity-60"
               >
-                <XCircle className="h-4 w-4" />
+                <XCircle />
                 {submitting ? 'Saving…' : 'Confirm Rejection'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -920,27 +941,27 @@ export default function Page() {
 
       {/* Hold Modal */}
       {showHoldModal && selectedCandidate && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
-            <div className="sticky top-0 bg-gradient-to-r from-orange-600 to-amber-600 text-white px-3 py-2 flex items-center justify-between rounded-t-lg">
+            <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
               <div>
-                <h2 className="text-xl font-bold">Put Rehire Request On Hold</h2>
-                <p className="text-sm text-orange-100 mt-1">{selectedCandidate.name} - {selectedCandidate.employeeCode}</p>
+                <h2 className="text-base font-semibold">Put Rehire Request On Hold</h2>
+                <p className="text-sm text-gray-600 mt-1">{selectedCandidate.name} - {selectedCandidate.employeeCode}</p>
               </div>
               <button
                 onClick={() => setShowHoldModal(false)}
-                className="text-white hover:bg-white/20 rounded-lg p-2"
+                className="text-gray-900 hover:bg-gray-100 rounded-lg p-2"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 space-y-3">
+            <div className="p-3 space-y-3">
               {/* Candidate Summary */}
               <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                <h3 className="font-bold text-gray-900 mb-3">Candidate Summary</h3>
+                <h3 className="font-semibold text-gray-900 mb-2">Candidate Summary</h3>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <p className="text-sm text-gray-600">Name</p>
@@ -970,7 +991,7 @@ export default function Page() {
                   <select
                     value={holdFormData.holdReason}
                     onChange={(e) => setHoldFormData({...holdFormData, holdReason: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   >
                     <option value="">Select hold reason</option>
@@ -992,7 +1013,7 @@ export default function Page() {
                     type="date"
                     value={holdFormData.expectedResolutionDate}
                     onChange={(e) => setHoldFormData({...holdFormData, expectedResolutionDate: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                   <p className="text-xs text-gray-500 mt-1">
@@ -1007,7 +1028,7 @@ export default function Page() {
                   <textarea
                     value={holdFormData.remarks}
                     onChange={(e) => setHoldFormData({...holdFormData, remarks: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     rows={4}
                     placeholder="Provide additional context or action items..."
                     required
@@ -1018,7 +1039,7 @@ export default function Page() {
               {/* Info Box */}
               <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
                 <div className="flex items-start gap-3">
-                  <AlertCircle className="h-5 w-5 text-orange-600 mt-0.5 flex-shrink-0" />
+                  <AlertCircle className="h-4 w-4 text-orange-600 mt-0.5 flex-shrink-0" />
                   <div>
                     <p className="text-sm font-semibold text-orange-900 mb-1">While On Hold</p>
                     <ul className="text-sm text-orange-800 space-y-1">
@@ -1034,20 +1055,19 @@ export default function Page() {
 
             {/* Modal Footer */}
             <div className="sticky bottom-0 bg-gray-50 px-3 py-2 flex justify-end gap-3 rounded-b-lg border-t">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setShowHoldModal(false)}
-                className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={submitHold}
                 disabled={submitting}
-                className="px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 font-medium flex items-center gap-2 disabled:opacity-60"
               >
-                <Pause className="h-4 w-4" />
+                <Pause />
                 {submitting ? 'Saving…' : 'Put On Hold'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Download, Filter, TrendingUp, TrendingDown, BarChart3, Activity, Clock, Target } from 'lucide-react';
@@ -148,39 +150,40 @@ export default function OEEAnalyticsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
-      {isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
-      {loadError && !isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>)}
+    <div className="p-3">
+      {isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
+      {loadError && !isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
       {/* Inline Header */}
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">OEE Analytics</h1>
+            <h1 className="text-xl font-semibold text-gray-900">OEE Analytics</h1>
             <p className="text-sm text-gray-500 mt-1">Overall Equipment Effectiveness analysis</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={handleExport} disabled={!records.length} className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2 disabled:opacity-60">
-            <Download className="w-4 h-4" />
+          <Button variant="outline" onClick={handleExport} disabled={!records.length}>
+            <Download />
             <span>Export Report</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Period Selector */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-2">
-          <Filter className="w-5 h-5 text-gray-400" />
+          <Filter className="w-4 h-4 text-gray-400" />
           <select
             value={selectedPeriod}
             onChange={(e) => setSelectedPeriod(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="current-month">Current Month (Oct 2025)</option>
             <option value="last-month">Last Month (Sep 2025)</option>
@@ -191,73 +194,73 @@ export default function OEEAnalyticsPage() {
       </div>
 
       {/* OEE Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-3 border border-purple-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">OEE</p>
-              <p className="text-3xl font-bold text-purple-900 mt-1">{currentMetrics.oee}%</p>
-              <p className="text-xs text-purple-600 mt-1">
+              <p className="text-sm font-medium text-gray-600">OEE</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currentMetrics.oee}%</p>
+              <p className="text-xs text-gray-600 mt-1">
                 {currentMetrics.oee > previousMetrics.oee ? '↑' : '↓'}
                 {Math.abs(currentMetrics.oee - previousMetrics.oee).toFixed(1)}% vs last month
               </p>
             </div>
-            <div className="p-3 bg-purple-200 rounded-lg">
-              <Target className="w-6 h-6 text-purple-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Target className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Availability</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">{currentMetrics.availability}%</p>
-              <p className="text-xs text-green-600 mt-1">{currentMetrics.downtime}h downtime</p>
+              <p className="text-sm font-medium text-gray-600">Availability</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currentMetrics.availability}%</p>
+              <p className="text-xs text-gray-600 mt-1">{currentMetrics.downtime}h downtime</p>
             </div>
-            <div className="p-3 bg-green-200 rounded-lg">
-              <Activity className="w-6 h-6 text-green-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Activity className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Performance</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">{currentMetrics.performance}%</p>
-              <p className="text-xs text-blue-600 mt-1">{currentMetrics.totalPieces} units produced</p>
+              <p className="text-sm font-medium text-gray-600">Performance</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currentMetrics.performance}%</p>
+              <p className="text-xs text-gray-600 mt-1">{currentMetrics.totalPieces} units produced</p>
             </div>
-            <div className="p-3 bg-blue-200 rounded-lg">
-              <BarChart3 className="w-6 h-6 text-blue-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <BarChart3 className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Quality</p>
-              <p className="text-3xl font-bold text-orange-900 mt-1">{currentMetrics.quality}%</p>
-              <p className="text-xs text-orange-600 mt-1">{currentMetrics.defectPieces} defects</p>
+              <p className="text-sm font-medium text-gray-600">Quality</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currentMetrics.quality}%</p>
+              <p className="text-xs text-gray-600 mt-1">{currentMetrics.defectPieces} defects</p>
             </div>
-            <div className="p-3 bg-orange-200 rounded-lg">
-              <TrendingUp className="w-6 h-6 text-orange-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <TrendingUp className="h-4 w-4" />
             </div>
           </div>
         </div>
       </div>
 
       {/* OEE Formula Breakdown */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2">OEE Calculation Breakdown</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div className="p-4 bg-green-50 border-2 border-green-200 rounded-lg">
-            <div className="flex items-center gap-2 mb-3">
-              <Activity className="w-5 h-5 text-green-600" />
-              <h4 className="text-md font-bold text-green-900">Availability</h4>
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">OEE Calculation Breakdown</h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <div className="flex items-center gap-2 mb-2">
+              <Activity className="h-4 w-4 text-gray-400" />
+              <h4 className="text-md font-semibold text-gray-600">Availability</h4>
             </div>
-            <p className="text-3xl font-bold text-green-600 mb-2">{currentMetrics.availability}%</p>
+            <p className="text-xl font-semibold text-gray-900 mb-2">{currentMetrics.availability}%</p>
             <div className="text-sm text-gray-700 space-y-1">
               <p>= Actual Run Time / Planned Production Time</p>
               <p>= {currentMetrics.actualRunTime}h / {currentMetrics.plannedProductionTime}h</p>
@@ -265,12 +268,12 @@ export default function OEEAnalyticsPage() {
             </div>
           </div>
 
-          <div className="p-4 bg-blue-50 border-2 border-blue-200 rounded-lg">
-            <div className="flex items-center gap-2 mb-3">
-              <BarChart3 className="w-5 h-5 text-blue-600" />
-              <h4 className="text-md font-bold text-blue-900">Performance</h4>
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <div className="flex items-center gap-2 mb-2">
+              <BarChart3 className="h-4 w-4 text-gray-400" />
+              <h4 className="text-md font-semibold text-gray-600">Performance</h4>
             </div>
-            <p className="text-3xl font-bold text-blue-600 mb-2">{currentMetrics.performance}%</p>
+            <p className="text-xl font-semibold text-gray-900 mb-2">{currentMetrics.performance}%</p>
             <div className="text-sm text-gray-700 space-y-1">
               <p>= (Ideal Cycle Time × Total Pieces) / Run Time</p>
               <p>= ({currentMetrics.idealCycleTime}m × {currentMetrics.totalPieces}) / {currentMetrics.actualRunTime}h</p>
@@ -278,12 +281,12 @@ export default function OEEAnalyticsPage() {
             </div>
           </div>
 
-          <div className="p-4 bg-orange-50 border-2 border-orange-200 rounded-lg">
-            <div className="flex items-center gap-2 mb-3">
-              <TrendingUp className="w-5 h-5 text-orange-600" />
-              <h4 className="text-md font-bold text-orange-900">Quality</h4>
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <div className="flex items-center gap-2 mb-2">
+              <TrendingUp className="h-4 w-4 text-gray-400" />
+              <h4 className="text-md font-semibold text-gray-600">Quality</h4>
             </div>
-            <p className="text-3xl font-bold text-orange-600 mb-2">{currentMetrics.quality}%</p>
+            <p className="text-xl font-semibold text-gray-900 mb-2">{currentMetrics.quality}%</p>
             <div className="text-sm text-gray-700 space-y-1">
               <p>= Good Pieces / Total Pieces</p>
               <p>= {currentMetrics.goodPieces} / {currentMetrics.totalPieces}</p>
@@ -291,99 +294,99 @@ export default function OEEAnalyticsPage() {
             </div>
           </div>
         </div>
-        <div className="mt-6 p-3 bg-purple-50 border-2 border-purple-200 rounded-lg">
+        <div className="mt-3 rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <h4 className="text-md font-bold text-purple-900 mb-1">Overall Equipment Effectiveness (OEE)</h4>
+              <h4 className="text-md font-semibold text-gray-600 mb-1">Overall Equipment Effectiveness (OEE)</h4>
               <p className="text-sm text-gray-700">= Availability × Performance × Quality</p>
               <p className="text-sm text-gray-700">= {currentMetrics.availability}% × {currentMetrics.performance}% × {currentMetrics.quality}%</p>
             </div>
             <div className="text-right">
-              <p className="text-4xl font-bold text-purple-600">{currentMetrics.oee}%</p>
+              <p className="text-xl font-semibold text-gray-900">{currentMetrics.oee}%</p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Monthly Trend */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2">Monthly OEE Trend</h3>
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Monthly OEE Trend</h3>
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Period</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Availability</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Performance</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Quality</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">OEE</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Total Pieces</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Good Pieces</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Downtime</th>
+                <th>Period</th>
+                <th className="text-right">Availability</th>
+                <th className="text-right">Performance</th>
+                <th className="text-right">Quality</th>
+                <th className="text-right">OEE</th>
+                <th className="text-right">Total Pieces</th>
+                <th className="text-right">Good Pieces</th>
+                <th className="text-right">Downtime</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {oeeMetrics.map((metric, idx) => (
-                <tr key={idx} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 text-sm font-medium text-gray-900">{metric.period}</td>
-                  <td className="px-4 py-3 text-sm text-right">
-                    <span className={`font-bold ${getMetricColor(metric.availability)}`}>{metric.availability}%</span>
+                <tr key={idx}>
+                  <td className="font-medium text-gray-900">{metric.period}</td>
+                  <td className="text-right">
+                    <span className={`font-semibold ${getMetricColor(metric.availability)}`}>{metric.availability}%</span>
                   </td>
-                  <td className="px-4 py-3 text-sm text-right">
-                    <span className={`font-bold ${getMetricColor(metric.performance)}`}>{metric.performance}%</span>
+                  <td className="text-right">
+                    <span className={`font-semibold ${getMetricColor(metric.performance)}`}>{metric.performance}%</span>
                   </td>
-                  <td className="px-4 py-3 text-sm text-right">
-                    <span className={`font-bold ${getMetricColor(metric.quality)}`}>{metric.quality}%</span>
+                  <td className="text-right">
+                    <span className={`font-semibold ${getMetricColor(metric.quality)}`}>{metric.quality}%</span>
                   </td>
-                  <td className="px-4 py-3 text-sm text-right">
-                    <span className="text-lg font-bold text-purple-600">{metric.oee}%</span>
+                  <td className="text-right">
+                    <span className="text-base font-semibold text-purple-600">{metric.oee}%</span>
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-900 text-right">{(metric.totalPieces ?? 0).toLocaleString()}</td>
-                  <td className="px-4 py-3 text-sm text-green-600 text-right">{(metric.goodPieces ?? 0).toLocaleString()}</td>
-                  <td className="px-4 py-3 text-sm text-red-600 text-right">{metric.downtime}h</td>
+                  <td className="text-gray-900 text-right">{(metric.totalPieces ?? 0).toLocaleString()}</td>
+                  <td className="text-green-600 text-right">{(metric.goodPieces ?? 0).toLocaleString()}</td>
+                  <td className="text-red-600 text-right">{metric.downtime}h</td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Equipment-wise OEE */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2">Equipment-wise OEE Performance</h3>
-        <div className="space-y-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Equipment-wise OEE Performance</h3>
+        <div className="space-y-2">
           {!isLoading && !equipmentOEE.length && <p className="text-sm text-gray-600">No OEE records yet.</p>}
           {equipmentOEE.map((eq, idx) => (
-            <div key={idx} className="p-4 bg-gray-50 rounded-lg">
-              <div className="flex items-center justify-between mb-3">
+            <div key={idx} className="p-3 bg-gray-50 rounded-lg">
+              <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <h4 className="text-sm font-bold text-gray-900">{eq.equipment}</h4>
-                  <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${getTrendColor(eq.trend)}`}>
+                  <h4 className="text-sm font-semibold text-gray-900">{eq.equipment}</h4>
+                  <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${getTrendColor(eq.trend)}`}>
                     {getTrendIcon(eq.trend)}
                     {eq.trend}
                   </span>
                 </div>
                 <div className="text-right">
-                  <p className={`text-2xl font-bold ${getOEEColor(eq.oee, eq.target)}`}>{eq.oee}%</p>
+                  <p className={`text-xl font-semibold ${getOEEColor(eq.oee, eq.target)}`}>{eq.oee}%</p>
                   <p className="text-xs text-gray-500">Target: {eq.target}%</p>
                 </div>
               </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
                 <div>
                   <p className="text-xs text-gray-500">Location</p>
                   <p className="text-sm font-semibold text-gray-900">{eq.location}</p>
                 </div>
                 <div>
                   <p className="text-xs text-green-600">Availability</p>
-                  <p className={`text-sm font-bold ${getMetricColor(eq.availability)}`}>{eq.availability}%</p>
+                  <p className={`text-sm font-semibold ${getMetricColor(eq.availability)}`}>{eq.availability}%</p>
                 </div>
                 <div>
                   <p className="text-xs text-blue-600">Performance</p>
-                  <p className={`text-sm font-bold ${getMetricColor(eq.performance)}`}>{eq.performance}%</p>
+                  <p className={`text-sm font-semibold ${getMetricColor(eq.performance)}`}>{eq.performance}%</p>
                 </div>
                 <div>
                   <p className="text-xs text-orange-600">Quality</p>
-                  <p className={`text-sm font-bold ${getMetricColor(eq.quality)}`}>{eq.quality}%</p>
+                  <p className={`text-sm font-semibold ${getMetricColor(eq.quality)}`}>{eq.quality}%</p>
                 </div>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-3">

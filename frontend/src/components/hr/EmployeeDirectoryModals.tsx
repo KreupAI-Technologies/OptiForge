@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { X, Download, FileText, Users, Filter, Calendar, Briefcase, Award } from 'lucide-react';
 
@@ -24,23 +25,22 @@ export function ExportEmployeesModal({ isOpen, onClose, onExport }: any) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="bg-gradient-to-r from-emerald-600 to-emerald-700 px-3 py-2 flex justify-between items-center sticky top-0">
-          <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <Download className="h-5 w-5" />
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="px-3 py-2 flex justify-between items-center sticky top-0 bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
             Export Employee Data
           </h2>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={(e) => { e.preventDefault(); onExport(formData); }} className="p-6 space-y-3">
+        <form onSubmit={(e) => { e.preventDefault(); onExport(formData); }} className="p-3 space-y-2">
           {/* Export Format */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Export Format</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               {[
                 { value: 'excel', label: 'Excel (.xlsx)', icon: FileText, color: 'green' },
                 { value: 'csv', label: 'CSV (.csv)', icon: FileText, color: 'blue' },
@@ -52,7 +52,7 @@ export function ExportEmployeesModal({ isOpen, onClose, onExport }: any) {
                     key={format.value}
                     type="button"
                     onClick={() => setFormData({ ...formData, format: format.value })}
-                    className={`p-3 border-2 rounded-lg flex flex-col items-center justify-center gap-2 transition-all ${
+                    className={`p-3 border-2 rounded-lg flex flex-col items-center justify-center gap-2 ${
                       formData.format === format.value
                         ? `border-${format.color}-500 bg-${format.color}-50`
                         : 'border-gray-200 hover:border-gray-300'
@@ -121,7 +121,6 @@ export function ExportEmployeesModal({ isOpen, onClose, onExport }: any) {
           {formData.scope === 'custom' && (
             <div className="bg-gray-50 rounded-lg p-3 space-y-3">
               <h3 className="font-medium text-gray-900 flex items-center gap-2">
-                <Filter className="h-4 w-4" />
                 Custom Filters
               </h3>
               <div className="grid grid-cols-3 gap-3">
@@ -130,7 +129,7 @@ export function ExportEmployeesModal({ isOpen, onClose, onExport }: any) {
                   <select
                     value={formData.departmentFilter}
                     onChange={(e) => setFormData({ ...formData, departmentFilter: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-emerald-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Departments</option>
                     <option value="Production">Production</option>
@@ -146,7 +145,7 @@ export function ExportEmployeesModal({ isOpen, onClose, onExport }: any) {
                   <select
                     value={formData.statusFilter}
                     onChange={(e) => setFormData({ ...formData, statusFilter: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-emerald-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Status</option>
                     <option value="active">Active</option>
@@ -159,7 +158,7 @@ export function ExportEmployeesModal({ isOpen, onClose, onExport }: any) {
                   <select
                     value={formData.employmentTypeFilter}
                     onChange={(e) => setFormData({ ...formData, employmentTypeFilter: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-emerald-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Types</option>
                     <option value="full_time">Full Time</option>
@@ -238,21 +237,20 @@ export function ExportEmployeesModal({ isOpen, onClose, onExport }: any) {
           </div>
 
           {/* Actions */}
-          <div className="flex justify-end gap-3 pt-4 border-t">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors flex items-center gap-2"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               Export Data
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -273,25 +271,24 @@ export function BulkActionsModal({ isOpen, onClose, selectedEmployees, onAction 
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-3 py-2 flex justify-between items-center">
-          <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <Users className="h-5 w-5" />
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
             Bulk Actions ({selectedEmployees?.length || 0} selected)
           </h2>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-2">
+        <form onSubmit={handleSubmit} className="p-3 space-y-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Select Action</label>
             <select
               value={actionType}
               onChange={(e) => setActionType(e.target.value)}
-              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               required
             >
               <option value="">Choose an action...</option>
@@ -309,7 +306,7 @@ export function BulkActionsModal({ isOpen, onClose, selectedEmployees, onAction 
               <label className="block text-sm font-medium text-gray-700 mb-1">New Department</label>
               <select
                 onChange={(e) => setActionData({ ...actionData, department: e.target.value })}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               >
                 <option value="">Select department...</option>
@@ -327,7 +324,7 @@ export function BulkActionsModal({ isOpen, onClose, selectedEmployees, onAction 
               <label className="block text-sm font-medium text-gray-700 mb-1">New Status</label>
               <select
                 onChange={(e) => setActionData({ ...actionData, status: e.target.value })}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               >
                 <option value="">Select status...</option>
@@ -346,7 +343,7 @@ export function BulkActionsModal({ isOpen, onClose, selectedEmployees, onAction 
                 min="1"
                 max="30"
                 onChange={(e) => setActionData({ ...actionData, days: e.target.value })}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Enter number of days"
                 required
               />
@@ -359,7 +356,7 @@ export function BulkActionsModal({ isOpen, onClose, selectedEmployees, onAction 
               <textarea
                 rows={4}
                 onChange={(e) => setActionData({ ...actionData, message: e.target.value })}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Enter notification message..."
                 required
               />
@@ -373,21 +370,20 @@ export function BulkActionsModal({ isOpen, onClose, selectedEmployees, onAction 
             </p>
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               disabled={!actionType}
             >
               Apply Action
-            </button>
+            </Button>
           </div>
         </form>
       </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import {
@@ -215,60 +216,59 @@ export default function EditSegmentPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={handleCancel}
           className="flex items-center text-gray-600 hover:text-gray-900 mb-2"
         >
-          <ArrowLeft className="h-5 w-5 mr-2" />
+          <ArrowLeft className="h-4 w-4 mr-2" />
           Back to Segment
         </button>
 
         {isLoading && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
             <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
             Loading…
           </div>
         )}
         {loadError && !isLoading && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             {loadError}
           </div>
         )}
 
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">{isNew ? 'New Segment' : 'Edit Segment'}</h1>
+            <h1 className="text-xl font-semibold text-gray-900">{isNew ? 'New Segment' : 'Edit Segment'}</h1>
             <p className="text-gray-600 mt-1">{isNew ? 'Define who belongs to the segment' : 'Modify segment criteria and settings'}</p>
           </div>
           <div className="flex gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={handleCancel}
-              className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              <X className="h-4 w-4" />
+              <X />
               <span>Cancel</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleSave}
               disabled={saving || isLoading}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
             >
-              <Save className="h-4 w-4" />
+              <Save />
               <span>{saving ? 'Saving…' : isNew ? 'Create Segment' : 'Save Changes'}</span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
         {/* Main Form */}
         <div className="lg:col-span-2 space-y-3">
           {/* Basic Information */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">Basic Information</h2>
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Basic Information</h2>
 
             <div className="space-y-2">
               <div>
@@ -279,7 +279,7 @@ export default function EditSegmentPage() {
                   type="text"
                   value={formData.name}
                   onChange={(e) => handleFieldChange('name', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter segment name"
                 />
               </div>
@@ -292,7 +292,7 @@ export default function EditSegmentPage() {
                   value={formData.description}
                   onChange={(e) => handleFieldChange('description', e.target.value)}
                   rows={3}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter segment description"
                 />
               </div>
@@ -304,7 +304,7 @@ export default function EditSegmentPage() {
                 <select
                   value={formData.status}
                   onChange={(e) => handleFieldChange('status', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="active">Active</option>
                   <option value="inactive">Inactive</option>
@@ -316,14 +316,14 @@ export default function EditSegmentPage() {
           {/* Criteria Builder */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
-              <h2 className="text-lg font-semibold text-gray-900">Segment Criteria</h2>
-              <button
+              <h2 className="text-base font-semibold text-gray-900">Segment Criteria</h2>
+              <Button
+                size="sm"
                 onClick={handleAddCriteria}
-                className="flex items-center gap-2 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
               >
-                <Plus className="h-4 w-4" />
+                <Plus />
                 <span>Add Rule</span>
-              </button>
+              </Button>
             </div>
 
             <div className="space-y-3">
@@ -343,7 +343,7 @@ export default function EditSegmentPage() {
                       <select
                         value={rule.field}
                         onChange={(e) => handleCriteriaChange(rule.id, 'field', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         {!fieldOptions.some((o) => o.value === rule.field) && (
                           <option value={rule.field}>{rule.field} (not recorded)</option>
@@ -363,7 +363,7 @@ export default function EditSegmentPage() {
                       <select
                         value={rule.operator}
                         onChange={(e) => handleCriteriaChange(rule.id, 'operator', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         {OPERATOR_OPTIONS.map(option => (
                           <option key={option.value} value={option.value}>
@@ -381,19 +381,21 @@ export default function EditSegmentPage() {
                         type="text"
                         value={rule.value}
                         onChange={(e) => handleCriteriaChange(rule.id, 'value', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Enter value"
                       />
                     </div>
                   </div>
 
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={() => handleRemoveCriteria(rule.id)}
-                    className="mt-6 p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                    className="text-red-700 mt-3"
                     title="Remove rule"
                   >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                    <Trash2 />
+                  </Button>
                 </div>
               ))}
 
@@ -405,17 +407,17 @@ export default function EditSegmentPage() {
               )}
 
               {(formData.criteria ?? []).length === 0 && (
-                <div className="text-center py-8 text-gray-500">
-                  <AlertCircle className="h-12 w-12 mb-3 text-gray-400" />
+                <div className="text-center py-6 text-gray-500">
+                  <AlertCircle className="h-5 w-5 mb-3 text-gray-400" />
                   <p className="text-sm">No criteria defined yet</p>
                   <p className="text-xs mt-1">Click "Add Rule" to start building your segment</p>
                 </div>
               )}
             </div>
 
-            <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+            <div className="mt-3 p-3 bg-blue-50 rounded-lg">
               <div className="flex items-start gap-2">
-                <Info className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                <Info className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
                 <div className="text-sm text-blue-800">
                   <p className="font-medium">Criteria Logic</p>
                   <p className="mt-1">All criteria rules are combined with AND logic. Customers must match ALL rules to be included in this segment.</p>
@@ -426,7 +428,7 @@ export default function EditSegmentPage() {
 
           {/* Criteria Summary */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">Criteria Summary</h2>
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Criteria Summary</h2>
             <div className="space-y-2">
               {(formData.criteria ?? []).map((rule, index) => (
                 <div key={rule.id} className="flex items-center gap-2 text-sm">
@@ -452,15 +454,15 @@ export default function EditSegmentPage() {
         {/* Sidebar - Preview */}
         <div className="lg:col-span-1">
           <div className="bg-white rounded-lg border border-gray-200 p-3 sticky top-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">Preview</h2>
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Preview</h2>
 
             {/* Estimated Count */}
-            <div className="mb-3">
+            <div className="mb-2">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium text-gray-600">Estimated Customers</span>
-                <Target className="h-5 w-5 text-blue-600" />
+                <Target className="h-4 w-4 text-blue-600" />
               </div>
-              <div className="text-3xl font-bold text-gray-900 mb-1">
+              <div className="text-xl font-semibold text-gray-900 mb-1">
                 {estimate?.customerCount != null ? (estimate.customerCount ?? 0).toLocaleString() : '—'}
               </div>
               <div className="flex items-center gap-1 text-sm text-gray-500">
@@ -483,10 +485,10 @@ export default function EditSegmentPage() {
             </div>
 
             {/* Status Preview */}
-            <div className="mb-3 p-3 rounded-lg bg-gray-50">
+            <div className="mb-2 p-3 rounded-lg bg-gray-50">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium text-gray-700">Segment Status</span>
-                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${
                   formData.status === 'active'
                     ? 'bg-green-100 text-green-800'
                     : 'bg-gray-100 text-gray-800'
@@ -505,7 +507,7 @@ export default function EditSegmentPage() {
             {hasUnsavedChanges && (
               <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
                 <div className="flex items-start gap-2">
-                  <AlertCircle className="h-5 w-5 text-yellow-600 mt-0.5 flex-shrink-0" />
+                  <AlertCircle className="h-4 w-4 text-yellow-600 mt-0.5 flex-shrink-0" />
                   <div className="text-sm text-yellow-800">
                     <p className="font-medium">Unsaved Changes</p>
                     <p className="mt-1 text-xs">Don't forget to save your changes before leaving this page.</p>

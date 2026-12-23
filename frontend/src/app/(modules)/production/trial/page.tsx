@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonVariants } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -142,20 +143,20 @@ export default function TrialInstallationPage() {
     };
 
     return (
-        <div className="w-full h-screen overflow-y-auto overflow-x-hidden bg-gray-50">
-            <div className="px-3 py-2 space-y-3">
+        <div className="w-full h-screen overflow-y-auto overflow-x-hidden">
+            <div className="px-3 py-2 space-y-2">
                 {/* Header */}
                 <div className="bg-white rounded-lg border border-gray-200 p-3">
                     <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
                             <Link
                                 href="/production/work-orders"
-                                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                                className={buttonVariants({ variant: 'ghost', size: 'icon' })}
                             >
-                                <ArrowLeft className="w-5 h-5" />
+                                <ArrowLeft />
                             </Link>
                             <div>
-                                <h1 className="text-3xl font-bold text-gray-900">Trial Wall Installation System</h1>
+                                <h1 className="text-xl font-semibold text-gray-900">Trial Wall Installation System</h1>
                                 <p className="text-sm text-gray-600 mt-1">
                                     Trial installation records and quality verification before client delivery
                                 </p>
@@ -170,36 +171,36 @@ export default function TrialInstallationPage() {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-600">Total Trials</p>
-                                <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+                                <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
                             </div>
-                            <Hammer className="w-8 h-8 text-gray-600" />
+                            <Hammer className="w-5 h-5 text-gray-600" />
                         </div>
                     </div>
                     <div className="bg-white p-3 rounded-lg border border-gray-200">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-green-600">Completed</p>
-                                <p className="text-2xl font-bold text-green-900">{stats.completed}</p>
+                                <p className="text-xl font-semibold text-green-900">{stats.completed}</p>
                             </div>
-                            <CheckCircle className="w-8 h-8 text-green-600" />
+                            <CheckCircle className="w-5 h-5 text-green-600" />
                         </div>
                     </div>
                     <div className="bg-white p-3 rounded-lg border border-gray-200">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-blue-600">In Progress</p>
-                                <p className="text-2xl font-bold text-blue-900">{stats.inProgress}</p>
+                                <p className="text-xl font-semibold text-blue-900">{stats.inProgress}</p>
                             </div>
-                            <TrendingUp className="w-8 h-8 text-blue-600" />
+                            <TrendingUp className="w-5 h-5 text-blue-600" />
                         </div>
                     </div>
                     <div className="bg-white p-3 rounded-lg border border-gray-200">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-red-600">Issues Found</p>
-                                <p className="text-2xl font-bold text-red-900">{stats.issuesFound}</p>
+                                <p className="text-xl font-semibold text-red-900">{stats.issuesFound}</p>
                             </div>
-                            <AlertTriangle className="w-8 h-8 text-red-600" />
+                            <AlertTriangle className="w-5 h-5 text-red-600" />
                         </div>
                     </div>
                 </div>
@@ -210,7 +211,7 @@ export default function TrialInstallationPage() {
                         <select
                             value={filterStatus}
                             onChange={(e) => setFilterStatus(e.target.value)}
-                            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                             <option value="all">All Status</option>
                             <option value="Scheduled">Scheduled</option>
@@ -223,19 +224,19 @@ export default function TrialInstallationPage() {
 
                 {/* Load states */}
                 {isLoading && (
-                    <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+                    <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
                         <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
                         Loading trial installations…
                     </div>
                 )}
                 {loadError && !isLoading && (
-                    <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                         <AlertTriangle className="h-4 w-4" />
                         {loadError}
                     </div>
                 )}
                 {!isLoading && !loadError && filteredTrials.length === 0 && (
-                    <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+                    <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
                         No trial installations found.
                     </div>
                 )}
@@ -249,27 +250,27 @@ export default function TrialInstallationPage() {
                         const progress = percentOf(passedChecks, totalChecks);
 
                         return (
-                            <div key={trial.id} className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow">
+                            <div key={trial.id} className="bg-white rounded-lg border border-gray-200 p-3">
                                 <div className="flex items-start gap-2">
                                     {/* Icon */}
-                                    <div className={`w-16 h-16 rounded-lg ${trial.approved ? 'bg-gradient-to-br from-green-500 to-emerald-600' : 'bg-gradient-to-br from-blue-500 to-purple-600'} flex items-center justify-center flex-shrink-0`}>
-                                        <Hammer className="w-8 h-8 text-white" />
+                                    <div className={`w-16 h-16 rounded-lg ${trial.approved ? 'bg-green-600' : 'bg-primary-600'} flex items-center justify-center flex-shrink-0`}>
+                                        <Hammer className="w-5 h-5 text-white" />
                                     </div>
 
                                     {/* Content */}
                                     <div className="flex-1">
-                                        <div className="flex items-start justify-between mb-3">
+                                        <div className="flex items-start justify-between mb-2">
                                             <div>
-                                                <h3 className="text-xl font-bold text-gray-900">{trial.productName}</h3>
+                                                <h3 className="text-sm font-semibold text-gray-900">{trial.productName}</h3>
                                                 <p className="text-sm text-gray-600">{trial.woNumber} - {trial.installationType}</p>
                                             </div>
                                             <div className="flex flex-col items-end gap-2">
-                                                <span className={`px-3 py-1 text-xs font-medium rounded-full flex items-center gap-1 border ${getStatusColor(trial.status)}`}>
+                                                <span className={`px-1.5 py-0.5 text-xs font-medium rounded flex items-center gap-1 border ${getStatusColor(trial.status)}`}>
                                                     <StatusIcon className="w-3 h-3" />
                                                     {trial.status}
                                                 </span>
                                                 {trial.approved && (
-                                                    <span className="px-3 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800 border border-green-300 flex items-center gap-1">
+                                                    <span className="px-1.5 py-0.5 text-xs font-medium rounded bg-green-100 text-green-800 border border-green-300 flex items-center gap-1">
                                                         <CheckCircle className="w-3 h-3" />
                                                         Approved
                                                     </span>
@@ -277,7 +278,7 @@ export default function TrialInstallationPage() {
                                             </div>
                                         </div>
 
-                                        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3 text-sm">
+                                        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 text-sm">
                                             <div>
                                                 <p className="text-xs text-gray-500">Supervisor</p>
                                                 <p className="font-medium text-gray-900 flex items-center gap-1">
@@ -305,7 +306,7 @@ export default function TrialInstallationPage() {
                                         </div>
 
                                         {/* Checklist Progress */}
-                                        <div className="mb-3">
+                                        <div className="mb-2">
                                             <div className="flex items-center justify-between text-xs mb-1">
                                                 <span className="font-semibold text-gray-700">
                                                     Checklist: {passedChecks} / {totalChecks} passed ({progress.toFixed(0)}%)
@@ -313,7 +314,7 @@ export default function TrialInstallationPage() {
                                             </div>
                                             <div className="w-full bg-gray-200 rounded-full h-2.5">
                                                 <div
-                                                    className={`h-2.5 rounded-full ${trial.approved ? 'bg-gradient-to-r from-green-500 to-emerald-600' : 'bg-gradient-to-r from-blue-500 to-purple-600'}`}
+                                                    className={`h-2.5 rounded-full ${trial.approved ? 'bg-green-600' : 'bg-primary-600'}`}
                                                     style={{ width: `${progress}%` }}
                                                 ></div>
                                             </div>
@@ -355,7 +356,7 @@ export default function TrialInstallationPage() {
                 {/* Info Box */}
                 <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
                     <div className="flex items-start gap-3">
-                        <Hammer className="w-5 h-5 text-amber-600 mt-0.5" />
+                        <Hammer className="w-4 h-4 text-amber-600 mt-0.5" />
                         <div>
                             <h3 className="text-sm font-medium text-amber-900">Trial Installation Process (Steps 5.12 & 5.13)</h3>
                             <p className="text-sm text-amber-700 mt-1">

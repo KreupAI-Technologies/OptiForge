@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
@@ -134,13 +135,13 @@ export default function ActiveEmployeesPage() {
     { key: 'employeeType', label: 'Type', sortable: true,
       render: (v: string) => {
         const colors = { permanent: 'bg-green-100 text-green-700', contract: 'bg-purple-100 text-purple-700', intern: 'bg-blue-100 text-blue-700' };
-        return <span className={`px-2 py-1 rounded-full text-xs font-medium ${colors[v as keyof typeof colors]}`}>{v.toUpperCase()}</span>;
+        return <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${colors[v as keyof typeof colors]}`}>{v.toUpperCase()}</span>;
       }
     },
     { key: 'workMode', label: 'Work Mode', sortable: true,
       render: (v: string) => {
         const colors = { onsite: 'bg-blue-100 text-blue-700', remote: 'bg-green-100 text-green-700', hybrid: 'bg-orange-100 text-orange-700' };
-        return <span className={`px-2 py-1 rounded-full text-xs font-medium ${colors[v as keyof typeof colors]}`}>{v.toUpperCase()}</span>;
+        return <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${colors[v as keyof typeof colors]}`}>{v.toUpperCase()}</span>;
       }
     },
     { key: 'joiningDate', label: 'Joining Date', sortable: true,
@@ -155,86 +156,86 @@ export default function ActiveEmployeesPage() {
   ];
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2"><CheckCircle className="h-8 w-8 text-green-600" />Active Employees</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2"><CheckCircle className="h-5 w-5 text-green-600" />Active Employees</h1>
         <p className="text-gray-600 mt-2">Currently working employees directory</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading employees…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
         <div className="bg-white border-2 border-green-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Total Active</p><p className="text-2xl font-bold text-green-600">{stats.total}</p></div>
-          <CheckCircle className="w-8 h-8 text-green-400" /></div>
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Total Active</p><p className="text-xl font-semibold text-green-600">{stats.total}</p></div>
+          <CheckCircle className="w-5 h-5 text-green-400" /></div>
         </div>
         <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Permanent</p><p className="text-2xl font-bold text-blue-600">{stats.permanent}</p></div>
-          <Users className="w-8 h-8 text-blue-400" /></div>
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Permanent</p><p className="text-xl font-semibold text-blue-600">{stats.permanent}</p></div>
+          <Users className="w-5 h-5 text-blue-400" /></div>
         </div>
         <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Contract</p><p className="text-2xl font-bold text-purple-600">{stats.contract}</p></div>
-          <Building2 className="w-8 h-8 text-purple-400" /></div>
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Contract</p><p className="text-xl font-semibold text-purple-600">{stats.contract}</p></div>
+          <Building2 className="w-5 h-5 text-purple-400" /></div>
         </div>
         <div className="bg-white border-2 border-orange-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Interns</p><p className="text-2xl font-bold text-orange-600">{stats.intern}</p></div>
-          <Award className="w-8 h-8 text-orange-400" /></div>
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Interns</p><p className="text-xl font-semibold text-orange-600">{stats.intern}</p></div>
+          <Award className="w-5 h-5 text-orange-400" /></div>
         </div>
         <div className="bg-white border-2 border-teal-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Remote</p><p className="text-2xl font-bold text-teal-600">{stats.remote}</p></div>
-          <Calendar className="w-8 h-8 text-teal-400" /></div>
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Remote</p><p className="text-xl font-semibold text-teal-600">{stats.remote}</p></div>
+          <Calendar className="w-5 h-5 text-teal-400" /></div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold text-gray-700">Active Employees List</h2>
+            <h2 className="text-base font-semibold text-gray-700">Active Employees List</h2>
             <span className="text-sm text-gray-500">({filteredData.length} employees)</span>
           </div>
-          <button onClick={() => exportToCsv('active-employees', filteredData as unknown as Record<string, unknown>[])} className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
-            <Download className="h-4 w-4" />Export
-          </button>
+          <Button onClick={() => exportToCsv('active-employees', filteredData as unknown as Record<string, unknown>[])}>
+            <Download />Export
+          </Button>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
-          <div className="flex-1 relative"><Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+          <div className="flex-1 relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
             <input type="text" placeholder="Search by name, code, or email..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent" />
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm" />
           </div>
           <button onClick={() => setShowFilters(!showFilters)}
             className={`flex items-center gap-2 px-4 py-2 border rounded-lg transition-colors ${showFilters ? 'bg-green-50 border-green-300 text-green-700' : 'border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
-            <Filter className="w-5 h-5" />Filters
+            <Filter className="w-4 h-4" />Filters
           </button>
         </div>
 
         {showFilters && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-4 pt-4 border-t">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3 pt-3 border-t">
             <div><label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
-              <select value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+              <select value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 {departments.map(dept => <option key={dept} value={dept}>{dept === 'all' ? 'All Departments' : dept}</option>)}
               </select>
             </div>
             <div><label className="block text-sm font-medium text-gray-700 mb-2">Employee Type</label>
-              <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+              <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 {employeeTypes.map(type => <option key={type} value={type}>{type === 'all' ? 'All Types' : type.toUpperCase()}</option>)}
               </select>
             </div>
             <div><label className="block text-sm font-medium text-gray-700 mb-2">Work Mode</label>
-              <select value={selectedWorkMode} onChange={(e) => setSelectedWorkMode(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+              <select value={selectedWorkMode} onChange={(e) => setSelectedWorkMode(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 {workModes.map(mode => <option key={mode} value={mode}>{mode === 'all' ? 'All Modes' : mode.toUpperCase()}</option>)}
               </select>
             </div>
@@ -243,7 +244,7 @@ export default function ActiveEmployeesPage() {
       </div>
 
       {filteredData.length === 0 && !isLoading ? (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+        <div className="bg-white rounded-lg border border-gray-200">
           <EmptyState
             icon={Users}
             title={rows.length === 0 ? 'No active employees yet' : 'No employees found'}

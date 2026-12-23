@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateText, percentOf } from '@/lib/date-text';
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
@@ -8,7 +9,6 @@ import { exportToCsv } from '@/lib/export';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { getProjectPerformance, ProjectPerformance } from '@/services/project-performance.service';
 import {
-  FolderKanban,
   TrendingUp,
   AlertTriangle,
   CheckCircle,
@@ -210,15 +210,12 @@ export default function ProjectDashboardPage() {
   };
 
   return (
-    <div className="w-full min-h-screen px-3 py-2 space-y-3 bg-slate-50 overflow-x-hidden">
+    <div className="w-full min-h-screen px-3 py-2 space-y-2 bg-slate-50 overflow-x-hidden">
       {/* Header Section */}
-      <div className="flex flex-col md:flex-row justify-between items-start gap-4">
+      <div className="flex flex-col md:flex-row justify-between items-start gap-3">
         <div className="flex items-start gap-3">
-          <div className="p-2 bg-blue-600 rounded-lg shadow-md shadow-blue-100 mt-1">
-            <FolderKanban className="h-5 w-5 text-white" />
-          </div>
           <div>
-            <h1 className="text-2xl font-black text-gray-900 tracking-tight leading-none mb-1">
+            <h1 className="text-xl font-semibold text-gray-900 leading-none mb-1">
               Project Portfolio
             </h1>
             <p className="text-sm text-gray-500 font-medium">Real-time execution oversight and strategic metrics</p>
@@ -226,79 +223,68 @@ export default function ProjectDashboardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
+          <Button
+            size="sm"
             onClick={() => setShowQuickActionsModal(true)}
-            className="flex items-center space-x-1.5 px-3 py-1.5 bg-emerald-600 text-white rounded-lg font-black uppercase tracking-tight text-[9px] hover:bg-emerald-700 transition-all shadow-md shadow-emerald-100"
           >
-            <Zap className="h-3.5 w-3.5" />
+            <Zap />
             <span>Launch Action</span>
-          </button>
+          </Button>
           <div className="h-6 w-[1px] bg-gray-200 hidden md:block"></div>
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => setShowFilterModal(true)}
-            className="p-2 bg-white border border-gray-100 rounded-lg hover:bg-gray-50 transition-all shadow-sm group"
             title="Filter Insights"
           >
-            <Filter className="h-4 w-4 text-gray-400 group-hover:text-blue-600" />
-          </button>
-          <button
+            <Filter />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => setShowAlertsModal(true)}
-            className="p-2 bg-white border border-gray-100 rounded-lg hover:bg-gray-50 transition-all shadow-sm group"
             title="Alerts"
           >
-            <Bell className="h-4 w-4 text-gray-400 group-hover:text-red-600" />
-          </button>
-          <button
+            <Bell />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => setShowRefreshModal(true)}
-            className="p-2 bg-white border border-gray-100 rounded-lg hover:bg-gray-50 transition-all shadow-sm group"
             title="Refresh Data"
           >
-            <RefreshCw className="h-4 w-4 text-gray-400 group-hover:text-emerald-600" />
-          </button>
+            <RefreshCw />
+          </Button>
           <Link
             href="/project-management/create-enhanced"
-            className="flex items-center space-x-1.5 px-3 py-1.5 bg-blue-600 text-white rounded-lg font-black uppercase tracking-tight text-[9px] hover:bg-blue-700 transition-all shadow-md shadow-blue-100"
+            className={buttonVariants({ size: 'sm' })}
           >
-            <Zap className="h-3.5 w-3.5" />
+            <Zap />
             <span>New Project</span>
           </Link>
         </div>
       </div>
 
       {/* Primary Metrics Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-        <StatHighlight
-          label="Average Progress"
-          value={`${stats.avgProjectHealth}%`}
-          subValue={`${stats.activeProjects} live of ${stats.totalProjects} projects`}
-          icon={Activity}
-          colorClass="bg-blue-600"
-        />
-        <StatHighlight
-          label="Budget Utilization"
-          value={stats.totalBudget > 0 ? percentOf(stats.spentAmount, stats.totalBudget) + '%' : '—'}
-          subValue={`${formatCurrency(stats.spentAmount)} spent`}
-          icon={DollarSign}
-          colorClass="bg-emerald-600"
-        />
-        <StatHighlight
-          label="Resource Load"
-          value={`${stats.resourceUtilization}%`}
-          subValue={`${resourceData.length} resource groups`}
-          icon={Users}
-          colorClass="bg-indigo-600"
-        />
-        <StatHighlight
-          label="Delayed or At Risk"
-          value={stats.delayedProjects.toString()}
-          subValue="By schedule, cost, milestones and issues"
-          icon={AlertTriangle}
-          colorClass="bg-rose-600"
-        />
-      </div>
+      <StatStrip
+        items={[
+          {
+            label: 'Average Progress',
+            value: `${stats.avgProjectHealth}%`,
+            note: `${stats.activeProjects} live of ${stats.totalProjects} projects`,
+          },
+          {
+            label: 'Budget Utilization',
+            value: stats.totalBudget > 0 ? percentOf(stats.spentAmount, stats.totalBudget) + '%' : '—',
+            note: `${formatCurrency(stats.spentAmount)} spent`,
+          },
+          { label: 'Resource Load', value: `${stats.resourceUtilization}%`, note: `${resourceData.length} resource groups` },
+          { label: 'Delayed or At Risk', value: stats.delayedProjects, note: 'By schedule, cost, milestones and issues' },
+        ]}
+      />
 
       {/* Visual Analytics Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         <ProjectProfitabilityGauge
           income={stats.actualRevenue}
           expenditure={stats.spentAmount}
@@ -306,28 +292,28 @@ export default function ProjectDashboardPage() {
           margin={percentOf(stats.actualRevenue - stats.spentAmount, stats.actualRevenue)}
         />
 
-        <div className="p-4">
-          <div className="flex items-center justify-between mb-4">
+        <div className="p-3">
+          <div className="flex items-center justify-between mb-2">
             <div>
-              <h3 className="text-lg font-black text-gray-900 leading-none mb-1">Resource Orbit</h3>
-              <p className="text-[10px] text-gray-400 font-bold uppercase tracking-tight">Deployment Efficiency</p>
+              <h3 className="text-sm font-semibold text-gray-900 leading-none mb-1">Resource Orbit</h3>
+              <p className="text-xs text-gray-400 font-semibold">Deployment Efficiency</p>
             </div>
-            <div className="p-2 bg-indigo-50 rounded-lg">
-              <Users className="w-4 h-4 text-indigo-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Users className="h-4 w-4" />
             </div>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {resourceData.slice(0, 4).map((resource, index) => (
               <div key={index}>
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-[10px] font-black text-gray-700 uppercase tracking-tight">{resource.role}</span>
-                  <span className="text-[9px] font-black text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded-md">{resource.utilization}% UTILIZED</span>
+                  <span className="text-xs font-semibold text-gray-700 capitalize">{resource.role}</span>
+                  <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded-md">{resource.utilization}% UTILIZED</span>
                 </div>
-                <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden shadow-inner">
+                <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
                   <div
-                    className={`h-full rounded-full transition-all duration-1000 ${resource.utilization >= 85 ? 'bg-gradient-to-r from-rose-500 to-rose-400' :
-                      resource.utilization >= 75 ? 'bg-gradient-to-r from-indigo-500 to-indigo-400' :
-                        'bg-gradient-to-r from-emerald-500 to-emerald-400'
+                    className={`h-full rounded-full ${resource.utilization >= 85 ? 'bg-red-600' :
+                      resource.utilization >= 75 ? 'bg-primary-600' :
+                        'bg-green-600'
                       }`}
                     style={{ width: `${resource.utilization}%` }}
                   ></div>
@@ -339,49 +325,49 @@ export default function ProjectDashboardPage() {
       </div>
 
       {/* Projects and Milestones */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <div className="lg:col-span-2 space-y-2.5">
-          <div className="flex items-center justify-between bg-white/50 backdrop-blur-md p-2 rounded-xl border border-white/50">
-            <h3 className="text-base font-black text-gray-900 uppercase tracking-tight">Focus Projects</h3>
-            <Link href="/project-management" className="text-[9px] font-black text-blue-600 uppercase tracking-tight hover:translate-x-0.5 transition-transform flex items-center gap-1">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
+        <div className="lg:col-span-2 space-y-2">
+          <div className="flex items-center justify-between bg-white p-2 rounded-lg border border-white/50">
+            <h3 className="text-sm font-semibold text-gray-900">Focus Projects</h3>
+            <Link href="/project-management" className="text-xs font-semibold text-blue-600 flex items-center gap-1 capitalize">
               Deep Dive <ArrowRight className="w-2.5 h-2.5" />
             </Link>
           </div>
           {loadError && (
-            <div className="text-[10px] font-bold text-red-600 bg-red-50 border border-red-100 rounded-lg p-2">
+            <div className="text-xs font-semibold text-red-600 bg-red-50 border border-red-100 rounded-lg p-2">
               {loadError}
             </div>
           )}
           {isLoading && !loadError && (
-            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-tight p-2">Loading projects…</div>
+            <div className="text-xs font-semibold text-gray-400 p-2">Loading projects…</div>
           )}
           {!isLoading && !loadError && recentProjects.length === 0 && (
-            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-tight p-2">No projects to display</div>
+            <div className="text-xs font-semibold text-gray-400 p-2">No projects to display</div>
           )}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             {recentProjects.map((project) => (
               <div
                 key={project.id}
-                className="p-3 border-l-4 border-l-blue-600 group cursor-pointer hover:border-l-blue-400 rounded-xl"
+                className="p-3 border-l-4 border-l-blue-600 group cursor-pointer hover:border-l-blue-400 rounded-lg"
                 onClick={() => openDetailsModal(project)}
               >
                 <div className="flex justify-between items-start mb-2">
                   <div className="min-w-0">
-                    <h4 className="text-sm font-black text-gray-900 leading-tight mb-0.5 group-hover:text-blue-600 transition-colors truncate">{project.name}</h4>
-                    <p className="text-[9px] text-gray-400 font-bold uppercase tracking-tight">Lead: {project.manager}</p>
+                    <h4 className="text-sm font-semibold text-gray-900 leading-tight mb-0.5 group-hover:text-blue-600 transition-colors truncate">{project.name}</h4>
+                    <p className="text-xs text-gray-400 font-semibold capitalize">Lead: {project.manager}</p>
                   </div>
-                  <span className={`px-1.5 py-0.5 rounded-md text-[8px] font-black uppercase tracking-tight flex-shrink-0 ${getStatusColor(project.status).replace('bg-', 'bg-opacity-20 text-').replace('text-', 'text-opacity-100 ')}`}>
+                  <span className={`px-1.5 py-0.5 rounded-md text-xs font-semibold uppercase flex-shrink-0 ${getStatusColor(project.status).replace('bg-', 'bg-opacity-20 text-').replace('text-', 'text-opacity-100 ')}`}>
                     {project.status}
                   </span>
                 </div>
                 <div className="mb-2">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-[8px] font-black text-gray-400 uppercase tracking-tight">EXECUTION PHASE</span>
-                    <span className="text-[8px] font-black text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded-md">{project.progress}%</span>
+                    <span className="text-xs font-semibold text-gray-400">EXECUTION PHASE</span>
+                    <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded-md">{project.progress}%</span>
                   </div>
-                  <div className="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden shadow-inner">
+                  <div className="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
                     <div
-                      className="bg-gradient-to-r from-blue-700 to-blue-500 h-full rounded-full transition-all duration-1000"
+                      className="bg-primary-600 h-full rounded-full"
                       style={{ width: `${project.progress}%` }}
                     ></div>
                   </div>
@@ -389,41 +375,41 @@ export default function ProjectDashboardPage() {
                 <div className="flex items-center justify-between pt-2 border-t border-gray-50">
                   <div className="flex items-center gap-1.5 text-gray-400">
                     <Calendar className="w-3 h-3" />
-                    <span className="text-[8px] font-bold">{project.dueDate ? dateText(project.dueDate, 'en-IN', { day: '2-digit', month: 'short' }) : 'No end date'}</span>
+                    <span className="text-xs font-semibold">{project.dueDate ? dateText(project.dueDate, 'en-IN', { day: '2-digit', month: 'short' }) : 'No end date'}</span>
                   </div>
-                  <p className="text-[8px] font-black text-gray-900 uppercase tracking-tight">BUDGET: {Math.round(project.spent / 100000)}L / {Math.round(project.budget / 100000)}L</p>
+                  <p className="text-xs font-semibold text-gray-900 capitalize">BUDGET: {Math.round(project.spent / 100000)}L / {Math.round(project.budget / 100000)}L</p>
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between bg-white/50 backdrop-blur-md p-2 rounded-xl border border-white/50">
-            <h3 className="text-base font-black text-gray-900 uppercase tracking-tight">Milestone Watch</h3>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between bg-white p-2 rounded-lg border border-white/50">
+            <h3 className="text-sm font-semibold text-gray-900">Milestone Watch</h3>
             <Target className="w-4 h-4 text-gray-400" />
           </div>
           <div className="space-y-2">
             {upcomingMilestones.length === 0 && (
-              <div className="p-3 text-[11px] text-gray-500 rounded-xl">No open milestones overdue or due in the next 30 days.</div>
+              <div className="p-3 text-xs text-gray-500 rounded-lg">No open milestones overdue or due in the next 30 days.</div>
             )}
             {upcomingMilestones.map((milestone, index) => (
-              <div key={index} className="p-3 flex items-start gap-3 hover:bg-white transition-colors cursor-pointer group rounded-xl">
-                <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 shadow-md ${milestone.days < 0 ? 'bg-rose-600 shadow-rose-100' :
-                  milestone.days <= 7 ? 'bg-orange-600 shadow-orange-100' :
-                    'bg-blue-600 shadow-blue-100'
+              <div key={index} className="p-3 flex items-start gap-3 hover:bg-white transition-colors cursor-pointer group rounded-lg">
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${milestone.days < 0 ? 'bg-rose-600' :
+                  milestone.days <= 7 ? 'bg-orange-600' :
+                    'bg-blue-600'
                   }`}>
                   <Package className="w-4 h-4 text-white" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h4 className="text-[11px] font-black text-gray-900 uppercase tracking-tight mb-0.5 group-hover:text-blue-600 transition-colors truncate">{milestone.milestone}</h4>
-                  <p className="text-[9px] text-gray-500 font-bold mb-2 truncate">{milestone.project}</p>
+                  <h4 className="text-xs font-semibold text-gray-900 mb-0.5 group-hover:text-blue-600 transition-colors truncate capitalize">{milestone.milestone}</h4>
+                  <p className="text-xs text-gray-500 font-semibold mb-2 truncate">{milestone.project}</p>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5 text-gray-400">
                       <Calendar className="w-3 h-3" />
-                      <span className="text-[8px] font-bold">{dateText(milestone.date, 'en-IN', { day: '2-digit', month: 'short' })}</span>
+                      <span className="text-xs font-semibold">{dateText(milestone.date, 'en-IN', { day: '2-digit', month: 'short' })}</span>
                     </div>
-                    <span className={`text-[8px] font-black uppercase tracking-tight px-1.5 py-0.5 rounded-md ${milestone.days < 0 ? 'bg-rose-50 text-rose-600' :
+                    <span className={`text-xs font-semibold uppercase px-1.5 py-0.5 rounded-md ${milestone.days < 0 ? 'bg-rose-50 text-rose-600' :
                       milestone.days === 0 ? 'bg-orange-50 text-orange-600' :
                         'bg-blue-50 text-blue-600'
                       }`}>
@@ -436,7 +422,7 @@ export default function ProjectDashboardPage() {
               </div>
             ))}
           </div>
-          <Link href="/project-management/milestone-timeline" className="block text-center w-full py-2 bg-white border border-gray-100 rounded-xl text-[9px] font-black uppercase tracking-tight text-gray-400 hover:text-blue-600 hover:border-blue-100 transition-all shadow-sm">
+          <Link href="/project-management/milestone-timeline" className="block text-center w-full py-2 bg-white border border-gray-100 rounded-lg text-xs font-semibold text-gray-400 hover:text-blue-600 hover:border-blue-100">
             Exploded View
           </Link>
         </div>

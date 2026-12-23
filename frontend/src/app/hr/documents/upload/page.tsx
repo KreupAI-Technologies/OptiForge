@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { Upload, FileText, X, CheckCircle, AlertCircle } from 'lucide-react';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
@@ -101,20 +102,20 @@ export default function UploadDocumentsPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Upload Documents</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Upload Documents</h1>
         <p className="text-sm text-gray-600 mt-1">Upload new documents to your employee profile</p>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-        <h2 className="text-lg font-semibold text-gray-900 mb-2">Select Document Category</h2>
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <h2 className="text-base font-semibold text-gray-900 mb-2">Select Document Category</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
           {documentCategories.map((category) => (
             <button
               key={category.value}
               onClick={() => setSelectedCategory(category.value)}
-              className={`p-4 rounded-lg border-2 transition-all text-left ${
+              className={`p-4 rounded-lg border-2 text-left ${
                 selectedCategory === category.value
                   ? 'border-blue-500 bg-blue-50'
                   : 'border-gray-200 hover:border-gray-300'
@@ -126,7 +127,7 @@ export default function UploadDocumentsPage() {
                   <p className="text-xs text-gray-500 mt-1">{category.sublabel}</p>
                 </div>
                 {selectedCategory === category.value && (
-                  <CheckCircle className="h-5 w-5 text-blue-600 flex-shrink-0" />
+                  <CheckCircle className="h-4 w-4 text-blue-600 flex-shrink-0" />
                 )}
               </div>
             </button>
@@ -135,15 +136,15 @@ export default function UploadDocumentsPage() {
       </div>
 
       {selectedCategory && (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">Upload Files</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Upload Files</h2>
 
           <div
             onDragEnter={handleDrag}
             onDragLeave={handleDrag}
             onDragOver={handleDrag}
             onDrop={handleDrop}
-            className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
+            className={`border-2 border-dashed rounded-lg p-3 text-center transition-colors ${
               dragActive
                 ? 'border-blue-500 bg-blue-50'
                 : 'border-gray-300 hover:border-gray-400'
@@ -157,7 +158,7 @@ export default function UploadDocumentsPage() {
               onChange={handleFileSelect}
               className="hidden"
             />
-            <Upload className="h-12 w-12 text-gray-400 mb-2" />
+            <Upload className="h-5 w-5 text-gray-400 mb-2" />
             <label
               htmlFor="file-upload"
               className="cursor-pointer text-blue-600 hover:text-blue-700 font-medium"
@@ -171,35 +172,37 @@ export default function UploadDocumentsPage() {
       )}
 
       {selectedFiles.length > 0 && (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">
             Selected Files ({selectedFiles.length})
           </h2>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {selectedFiles.map((file, index) => (
               <div
                 key={index}
                 className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200"
               >
                 <div className="flex items-center gap-3 flex-1 min-w-0">
-                  <FileText className="h-8 w-8 text-blue-600 flex-shrink-0" />
+                  <FileText className="h-5 w-5 text-blue-600 flex-shrink-0" />
                   <div className="min-w-0 flex-1">
                     <p className="font-medium text-gray-900 truncate">{file.name}</p>
                     <p className="text-sm text-gray-500">{formatFileSize(file.size)}</p>
                   </div>
                 </div>
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => removeFile(index)}
-                  className="ml-3 p-1 text-red-600 hover:bg-red-50 rounded"
+                  className="text-red-700 ml-3"
                 >
-                  <X className="h-5 w-5" />
-                </button>
+                  <X />
+                </Button>
               </div>
             ))}
           </div>
 
-          <div className="mt-6 pt-6 border-t border-gray-200">
-            <h3 className="font-medium text-gray-900 mb-3">Additional Information</h3>
+          <div className="mt-3 pt-3 border-t border-gray-200">
+            <h3 className="font-medium text-gray-900 mb-2">Additional Information</h3>
             <div className="space-y-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -210,13 +213,13 @@ export default function UploadDocumentsPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Add any additional notes about these documents..."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
           </div>
 
-          <div className="mt-6 flex gap-3">
+          <div className="mt-3 flex gap-3">
             <button
               onClick={handleUpload}
               disabled={uploading}
@@ -233,25 +236,25 @@ export default function UploadDocumentsPage() {
                 <>Upload {selectedFiles.length} {selectedFiles.length === 1 ? 'File' : 'Files'}</>
               )}
             </button>
-            <button
+            <Button
+              variant="outline"
               onClick={() => setSelectedFiles([])}
               disabled={uploading}
-              className="px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Clear All
-            </button>
+            </Button>
           </div>
 
           {uploadSuccess && (
-            <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg flex items-center gap-2 text-green-800">
-              <CheckCircle className="h-5 w-5" />
+            <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg flex items-center gap-2 text-green-800">
+              <CheckCircle className="h-4 w-4" />
               <span className="font-medium">Upload successful! Documents submitted for verification.</span>
             </div>
           )}
 
           {uploadError && (
-            <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2 text-red-800">
-              <AlertCircle className="h-5 w-5" />
+            <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2 text-red-800">
+              <AlertCircle className="h-4 w-4" />
               <span className="font-medium">{uploadError}</span>
             </div>
           )}
@@ -260,7 +263,7 @@ export default function UploadDocumentsPage() {
 
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          <AlertCircle className="h-5 w-5" />
+          <AlertCircle className="h-4 w-4" />
           Upload Guidelines
         </h3>
         <ul className="text-sm text-blue-800 space-y-1 ml-7">

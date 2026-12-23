@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentText, timeText } from '@/lib/date-text';
 import React, { useState, useEffect, useRef } from 'react';
 import {
@@ -172,94 +174,93 @@ export default function TripTrackingPage() {
   });
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <Navigation className="w-8 h-8 text-indigo-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Trip Tracking</span>
           </h1>
           <p className="text-gray-600 mt-1">Monitor and track trip progress in real-time</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button onClick={() => setDialog({ mode: 'create' })} className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center space-x-2">
-            <Plus className="w-4 h-4" />
+          <Button onClick={() => setDialog({ mode: 'create' })}>
+            <Plus />
             <span>Create Trip</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading trips…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg p-3 border border-indigo-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Navigation className="w-8 h-8 text-indigo-600" />
-            <span className="text-2xl font-bold text-indigo-900">{totalTrips}</span>
+            <Navigation className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{totalTrips}</span>
           </div>
-          <div className="text-sm font-medium text-indigo-700">Total Trips</div>
-          <div className="text-xs text-indigo-600 mt-1">Active & Completed</div>
+          <div className="text-sm font-medium text-gray-600">Total Trips</div>
+          <div className="text-xs text-gray-600 mt-1">Active & Completed</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Truck className="w-8 h-8 text-green-600" />
-            <span className="text-2xl font-bold text-green-900">{inProgress}</span>
+            <Truck className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{inProgress}</span>
           </div>
-          <div className="text-sm font-medium text-green-700">In Progress</div>
-          <div className="text-xs text-green-600 mt-1">Currently Moving</div>
+          <div className="text-sm font-medium text-gray-600">In Progress</div>
+          <div className="text-xs text-gray-600 mt-1">Currently Moving</div>
         </div>
 
-        <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-3 border border-gray-200">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-8 h-8 text-gray-600" />
-            <span className="text-2xl font-bold text-gray-900">{completed}</span>
+            <CheckCircle className="w-5 h-5 text-gray-600" />
+            <span className="text-xl font-semibold text-gray-900">{completed}</span>
           </div>
           <div className="text-sm font-medium text-gray-700">Completed</div>
           <div className="text-xs text-gray-600 mt-1">Successfully Finished</div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="w-8 h-8 text-blue-600" />
-            <span className="text-2xl font-bold text-blue-900">{onTimePercentage}%</span>
+            <TrendingUp className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{onTimePercentage}%</span>
           </div>
-          <div className="text-sm font-medium text-blue-700">On-Time Rate</div>
-          <div className="text-xs text-blue-600 mt-1">Performance</div>
+          <div className="text-sm font-medium text-gray-600">On-Time Rate</div>
+          <div className="text-xs text-gray-600 mt-1">Performance</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div className="relative">
-            <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search trips..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="scheduled">Scheduled</option>
@@ -272,7 +273,7 @@ export default function TripTrackingPage() {
           <select
             value={dateFilter}
             onChange={(e) => setDateFilter(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Time</option>
             <option value="today">Today</option>
@@ -283,46 +284,46 @@ export default function TripTrackingPage() {
       </div>
 
       {/* Trips Table */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="bg-white rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Trip Details</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vehicle & Driver</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Route</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Schedule</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Current Location</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Progress</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Performance</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th>Trip Details</th>
+                <th>Vehicle & Driver</th>
+                <th>Route</th>
+                <th>Schedule</th>
+                <th>Current Location</th>
+                <th>Progress</th>
+                <th>Performance</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredTrips.map((trip) => (
-                <tr key={trip.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={trip.id}>
+                  <td>
                     <div className="font-medium text-gray-900">{trip.tripId}</div>
-                    <div className="text-sm text-gray-600">Dispatch: {trip.dispatchId}</div>
+                    <div className="text-gray-600">Dispatch: {trip.dispatchId}</div>
                     <div className="text-xs text-gray-500 mt-1 flex items-center space-x-2">
                       <Package className="w-3 h-3" />
                       <span>{trip.shipments} shipments • {((Number(trip.totalWeight) || 0) / 1000).toFixed(1)}T</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="flex items-center space-x-2 text-sm font-medium text-gray-900">
+                  <td>
+                    <div className="flex items-center space-x-2 font-medium text-gray-900">
                       <Truck className="w-4 h-4 text-gray-400" />
                       <span>{trip.vehicleNumber}</span>
                     </div>
-                    <div className="text-sm text-gray-600 mt-1">{trip.driverName}</div>
+                    <div className="text-gray-600 mt-1">{trip.driverName}</div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm text-gray-900">{trip.origin}</div>
-                    <div className="text-sm text-gray-600">→ {trip.destination}</div>
+                  <td>
+                    <div className="text-gray-900">{trip.origin}</div>
+                    <div className="text-gray-600">→ {trip.destination}</div>
                     <div className="text-xs text-gray-500 mt-1">{trip.routeCode} • {trip.distance}km</div>
                   </td>
-                  <td className="px-3 py-2 text-sm">
+                  <td>
                     <div className="flex items-center space-x-1 text-gray-900">
                       <Calendar className="w-3 h-3 text-gray-400" />
                       <span>{trip.departureDate}</span>
@@ -337,8 +338,8 @@ export default function TripTrackingPage() {
                       </div>
                     )}
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="flex items-center space-x-2 text-sm text-gray-900">
+                  <td>
+                    <div className="flex items-center space-x-2 text-gray-900">
                       <MapPin className="w-4 h-4 text-blue-500" />
                       <span>{trip.currentLocation}</span>
                     </div>
@@ -349,7 +350,7 @@ export default function TripTrackingPage() {
                       </div>
                     )}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="flex items-center space-x-2 mb-2">
                       <div className="flex-1 bg-gray-200 rounded-full h-2 w-20">
                         <div
@@ -357,7 +358,7 @@ export default function TripTrackingPage() {
                           style={{ width: `${trip.completionPercentage}%` }}
                         />
                       </div>
-                      <span className="text-sm font-bold text-indigo-900">
+                      <span className="font-semibold text-gray-900">
                         {trip.completionPercentage}%
                       </span>
                     </div>
@@ -365,7 +366,7 @@ export default function TripTrackingPage() {
                       {trip.deliveredShipments}/{trip.shipments} delivered
                     </div>
                   </td>
-                  <td className="px-3 py-2 text-xs">
+                  <td>
                     {trip.actualDuration !== null && (
                       <>
                         <div className="text-gray-900">Duration: {Number(trip.actualDuration ?? 0).toFixed(1)}h</div>
@@ -380,43 +381,43 @@ export default function TripTrackingPage() {
                       </>
                     )}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="flex items-center space-x-2">
                       {getStatusIcon(trip.currentStatus)}
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(trip.currentStatus)}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(trip.currentStatus)}`}>
                         {(trip.currentStatus ?? '').replace('-', ' ').toUpperCase()}
                       </span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
+                  <td>
                     <div className="flex items-center space-x-2">
-                      <button onClick={() => setDialog({ mode: 'view', record: rawOf.current.get(trip) })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                        <Eye className="w-4 h-4 text-gray-600" />
+                      <Button variant="outline" size="sm" onClick={() => setDialog({ mode: 'view', record: rawOf.current.get(trip) })}>
+                        <Eye />
                         <span className="text-gray-700">View</span>
-                      </button>
-                      <button onClick={() => setDialog({ mode: 'edit', record: rawOf.current.get(trip) })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                        <Edit2 className="w-4 h-4 text-gray-600" />
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => setDialog({ mode: 'edit', record: rawOf.current.get(trip) })}>
+                        <Edit2 />
                         <span className="text-gray-700">Edit</span>
-                      </button>
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Trip Analytics Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="bg-white rounded-lg shadow p-3">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+        <div className="bg-white rounded-lg p-3">
           <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-indigo-100 rounded-lg">
-              <Navigation className="w-6 h-6 text-indigo-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Navigation className="h-4 w-4" />
             </div>
             <h3 className="font-semibold text-gray-900">Real-Time Tracking</h3>
           </div>
-          <p className="text-sm text-gray-600 mb-3">
+          <p className="text-sm text-gray-600 mb-2">
             Monitor trip progress with live location updates, GPS tracking, and ETA calculations.
           </p>
           <div className="text-xs text-gray-500 space-y-1">
@@ -426,14 +427,14 @@ export default function TripTrackingPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-3">
+        <div className="bg-white rounded-lg p-3">
           <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <TrendingUp className="w-6 h-6 text-green-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <TrendingUp className="h-4 w-4" />
             </div>
             <h3 className="font-semibold text-gray-900">Performance Metrics</h3>
           </div>
-          <p className="text-sm text-gray-600 mb-3">
+          <p className="text-sm text-gray-600 mb-2">
             Track fuel consumption, average speed, delays, and overall trip efficiency.
           </p>
           <div className="text-xs text-gray-500 space-y-1">
@@ -443,14 +444,14 @@ export default function TripTrackingPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-3">
+        <div className="bg-white rounded-lg p-3">
           <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-orange-100 rounded-lg">
-              <Package className="w-6 h-6 text-orange-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Package className="h-4 w-4" />
             </div>
             <h3 className="font-semibold text-gray-900">Shipment Tracking</h3>
           </div>
-          <p className="text-sm text-gray-600 mb-3">
+          <p className="text-sm text-gray-600 mb-2">
             Monitor shipment delivery progress, tracking delivered vs. remaining shipments.
           </p>
           <div className="text-xs text-gray-500 space-y-1">

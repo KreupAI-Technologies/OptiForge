@@ -86,9 +86,7 @@ export const ChannelSelector: React.FC<ChannelSelectorProps> = ({
             key={channel.id}
             onClick={() => onChannelChange(channel.id)}
             className={`
-              ${sizeClasses[size]}
-              flex items-center gap-2 rounded-lg font-medium transition-all
-              ${isActive
+              ${sizeClasses[size]} flex items-center gap-2 rounded-lg font-medium ${isActive
                 ? `${channel.bgColor} ${channel.color} ring-2 ring-offset-1 ring-${(channel.color ?? '').split('-')[1]}-500`
                 : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
               }
@@ -98,10 +96,8 @@ export const ChannelSelector: React.FC<ChannelSelectorProps> = ({
             <Icon className={`${iconSizes[size]} flex-shrink-0`} />
             <span className="flex-1 text-left">{channel.label}</span>
             {showCounts && channel.count !== undefined && (
-              <span className={`
-                ml-auto px-2 py-0.5 text-xs font-semibold rounded-full
-                ${isActive
-                  ? 'bg-white/50'
+              <span className={`ml-auto px-1.5 py-0.5 text-xs font-semibold rounded ${isActive
+                  ? 'bg-white'
                   : 'bg-gray-100 text-gray-700'
                 }
               `}>

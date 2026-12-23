@@ -1,7 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { Activity, Phone, Mail, Calendar, CheckCircle2, MessageSquare, FileText, Clock, TrendingUp, Users, Target, Bell } from 'lucide-react';
+import { Activity, Phone, Mail, Calendar, CheckCircle2, FileText, Clock, TrendingUp, Target, Bell } from 'lucide-react';
 import { crmService, asArray, type CrmActivityRecord } from '@/services/crm.service';
 import CrmDataState from './CrmDataState';
 import { ActivityRecordDialog, type ActivityKind, type ActivityRecordInput } from './ActivityRecordDialog';
@@ -130,11 +131,10 @@ export default function ActivityManagementTracking() {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {/* Header */}
       <div>
-        <h2 className="text-2xl font-bold text-gray-900 flex items-center">
-          <Activity className="h-8 w-8 text-green-600 mr-3" />
+        <h2 className="text-base font-semibold text-gray-900 flex items-center">
           Activity Management & Tracking
         </h2>
         <p className="text-gray-600 mt-1">Email tracking, call logging, meeting scheduling with comprehensive activity timeline</p>
@@ -150,110 +150,110 @@ export default function ActivityManagementTracking() {
 
       {/* Statistics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-7 gap-2">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Activities</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.totalActivities}</p>
+              <p className="text-sm font-medium text-gray-600">Total Activities</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalActivities}</p>
             </div>
-            <Activity className="h-8 w-8 text-blue-600" />
+            <Activity className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Completed Today</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.completedToday}</p>
+              <p className="text-sm font-medium text-gray-600">Completed Today</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.completedToday}</p>
             </div>
-            <CheckCircle2 className="h-8 w-8 text-green-600" />
+            <CheckCircle2 className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600">Pending</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.pendingTasks}</p>
+              <p className="text-sm font-medium text-gray-600">Pending</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.pendingTasks}</p>
             </div>
-            <Clock className="h-8 w-8 text-yellow-600" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">Overdue</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{stats.overdueTasks}</p>
+              <p className="text-sm font-medium text-gray-600">Overdue</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.overdueTasks}</p>
             </div>
-            <Bell className="h-8 w-8 text-red-600" />
+            <Bell className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg p-3 border border-indigo-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-indigo-600">Calls Made</p>
-              <p className="text-2xl font-bold text-indigo-900 mt-1">{stats.callsMade}</p>
+              <p className="text-sm font-medium text-gray-600">Calls Made</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.callsMade}</p>
             </div>
-            <Phone className="h-8 w-8 text-indigo-600" />
+            <Phone className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Emails Sent</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{stats.emailsSent}</p>
+              <p className="text-sm font-medium text-gray-600">Emails Sent</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.emailsSent}</p>
             </div>
-            <Mail className="h-8 w-8 text-purple-600" />
+            <Mail className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3 border border-teal-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-teal-600">Email Open Rate</p>
-              <p className="text-2xl font-bold text-teal-900 mt-1">{Number(stats.emailOpenRate ?? 0).toFixed(0)}%</p>
+              <p className="text-sm font-medium text-gray-600">Email Open Rate</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{Number(stats.emailOpenRate ?? 0).toFixed(0)}%</p>
             </div>
-            <TrendingUp className="h-8 w-8 text-teal-600" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Quick Actions */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-center space-x-3">
-          <button onClick={() => setNewActivity('call')} className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-            <Phone className="h-4 w-4" />
+          <Button onClick={() => setNewActivity('call')}>
+            <Phone />
             <span>Log Call</span>
-          </button>
-          <button onClick={() => setNewActivity('email')} className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
-            <Mail className="h-4 w-4" />
+          </Button>
+          <Button onClick={() => setNewActivity('email')}>
+            <Mail />
             <span>Log Email</span>
-          </button>
-          <button onClick={() => setNewActivity('meeting')} className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
-            <Calendar className="h-4 w-4" />
+          </Button>
+          <Button onClick={() => setNewActivity('meeting')}>
+            <Calendar />
             <span>Schedule Meeting</span>
-          </button>
-          <button onClick={() => setNewActivity('task')} className="flex items-center space-x-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors">
-            <CheckCircle2 className="h-4 w-4" />
+          </Button>
+          <Button onClick={() => setNewActivity('task')}>
+            <CheckCircle2 />
             <span>Create Task</span>
-          </button>
-          <button onClick={() => setNewActivity('note')} className="flex items-center space-x-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">
-            <FileText className="h-4 w-4" />
+          </Button>
+          <Button variant="outline" onClick={() => setNewActivity('note')}>
+            <FileText />
             <span>Add Note</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-        <div className="flex items-center space-x-4">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <div className="flex items-center space-x-3">
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Types</option>
             <option value="call">Calls</option>
@@ -265,7 +265,7 @@ export default function ActivityManagementTracking() {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="completed">Completed</option>
@@ -278,9 +278,8 @@ export default function ActivityManagementTracking() {
       </div>
 
       {/* Activity Timeline */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-3 flex items-center">
-          <Clock className="h-5 w-5 text-green-600 mr-2" />
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
           Activity Timeline
         </h3>
 
@@ -296,33 +295,33 @@ export default function ActivityManagementTracking() {
                   <div className="absolute left-5 top-12 bottom-0 w-0.5 bg-gray-300"></div>
                 )}
 
-                <div className="flex items-start space-x-4">
+                <div className="flex items-start space-x-3">
                   {/* Activity Icon */}
-                  <div className={`h-10 w-10 rounded-full flex items-center justify-center border-2 flex-shrink-0 ${activityColors[activity.type]}`}>
-                    <ActivityIcon className="h-5 w-5" />
+                  <div className="flex-shrink-0 text-gray-400">
+                    <ActivityIcon className="h-4 w-4" />
                   </div>
 
                   {/* Activity Content */}
-                  <div className="flex-1 bg-gray-50 rounded-lg p-3 border border-gray-200 hover:shadow-md transition-shadow">
+                  <div className="flex-1 bg-gray-50 rounded-lg p-3 border border-gray-200">
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex-1">
                         <div className="flex items-center space-x-3 mb-1">
-                          <h4 className="text-sm font-bold text-gray-900">{activity.subject}</h4>
-                          <span className={`px-2 py-0.5 text-xs font-semibold rounded-full capitalize ${statusColors[activity.status]}`}>
+                          <h4 className="text-sm font-semibold text-gray-900">{activity.subject}</h4>
+                          <span className={`px-1.5 py-0.5 text-xs font-semibold rounded capitalize ${statusColors[activity.status]}`}>
                             {activity.status}
                           </span>
                           {activity.emailOpened && (
-                            <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-green-100 text-green-700">
+                            <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-green-100 text-green-700">
                               Email Opened
                             </span>
                           )}
                         </div>
                         <p className="text-sm text-gray-700 mb-2">{activity.description}</p>
-                        <div className="flex items-center space-x-4 text-xs text-gray-500">
-                          <span>👤 {activity.assignedTo}</span>
-                          <span>🔗 {activity.relatedTo}</span>
-                          <span>📅 {activity.dueDate}</span>
-                          <span>🕒 {activity.timestamp}</span>
+                        <div className="flex items-center space-x-3 text-xs text-gray-500">
+                          <span>{activity.assignedTo}</span>
+                          <span>{activity.relatedTo}</span>
+                          <span>{activity.dueDate}</span>
+                          <span>{activity.timestamp}</span>
                         </div>
                         {activity.duration && (
                           <div className="mt-2 flex items-center space-x-1 text-xs text-gray-600">
@@ -347,13 +346,12 @@ export default function ActivityManagementTracking() {
       </div>
 
       {/* Sales Activity Reports */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-            <Users className="h-5 w-5 text-blue-600 mr-2" />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
             Activity by Team Member
           </h3>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {Array.from(new Set(activities.map((a) => a.assignedTo || 'Unassigned'))).sort().length === 0 && (
               <p className="text-sm text-gray-500">No activities yet.</p>
             )}
@@ -369,7 +367,7 @@ export default function ActivityManagementTracking() {
                         style={{ width: `${activities.length ? (memberActivities / activities.length) * 100 : 0}%` }}
                       ></div>
                     </div>
-                    <span className="text-sm font-bold text-gray-900 w-8 text-right">{memberActivities}</span>
+                    <span className="text-sm font-semibold text-gray-900 w-8 text-right">{memberActivities}</span>
                   </div>
                 </div>
               );
@@ -377,12 +375,11 @@ export default function ActivityManagementTracking() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-            <MessageSquare className="h-5 w-5 text-purple-600 mr-2" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
             Activity Type Breakdown
           </h3>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {['call', 'email', 'meeting', 'task', 'note'].map((type) => {
               const typeActivities = activities.filter(a => a.type === type).length;
               return (
@@ -398,7 +395,7 @@ export default function ActivityManagementTracking() {
                         style={{ width: `${activities.length ? (typeActivities / activities.length) * 100 : 0}%` }}
                       ></div>
                     </div>
-                    <span className="text-sm font-bold text-gray-900 w-8 text-right">{typeActivities}</span>
+                    <span className="text-sm font-semibold text-gray-900 w-8 text-right">{typeActivities}</span>
                   </div>
                 </div>
               );
